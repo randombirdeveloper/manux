@@ -118,9 +118,10 @@ class AdminNewsletterController
         $content = trim((string)($body['content'] ?? ''));
         $audience = (string)($body['target_audience'] ?? 'all');
         $roleId = !empty($body['target_role_id']) ? (int)$body['target_role_id'] : null;
+        $templateId = !empty($body['template_id']) ? (int)$body['template_id'] : null;
 
         if ($subject !== '' && $content !== '') {
-            $this->dispatcher->dispatchCampaign($subject, $content, $audience, $roleId);
+            $this->dispatcher->dispatchCampaign($subject, $content, $audience, $roleId, $templateId);
         }
 
         return new Psr7Response(302, ['Location' => route('admin.newsletter')]);

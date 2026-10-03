@@ -62,4 +62,3 @@ class ExportLayoutCommand implements CommandInterface
         return 0;
     }
 }
-

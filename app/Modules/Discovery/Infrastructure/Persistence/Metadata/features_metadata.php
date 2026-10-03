@@ -79,4 +79,57 @@ return [
             ],
         ],
     ],
+    'App\\Domain\\Entities\\ActivityItem' => [
+        'table' => 'activity_items',
+        'primary_key' => 'id',
+        'version' => null,
+        'soft_delete' => null,
+        'columns' => [
+            'id' => [
+                'name' => 'id',
+                'type' => 'int',
+                'nullable' => true,
+            ],
+            'tenant_id' => [
+                'name' => 'tenant_id',
+                'type' => 'string',
+                'nullable' => false,
+            ],
+            'user_id' => [
+                'name' => 'user_id',
+                'type' => 'integer',
+                'nullable' => false,
+            ],
+            'type' => [
+                'name' => 'type',
+                'type' => 'string',
+                'nullable' => false,
+            ],
+            'subject_id' => [
+                'name' => 'subject_id',
+                'type' => 'integer',
+                'nullable' => true,
+            ],
+            'subject_type' => [
+                'name' => 'subject_type',
+                'type' => 'string',
+                'nullable' => true,
+            ],
+            'data' => [
+                'name' => 'data',
+                'type' => 'string',
+                'nullable' => true,
+            ],
+            'visibility' => [
+                'name' => 'visibility',
+                'type' => 'string',
+                'nullable' => false,
+            ],
+            'created_at' => [
+                'name' => 'created_at',
+                'type' => 'string',
+                'nullable' => false,
+            ],
+        ],
+    ],
 ];

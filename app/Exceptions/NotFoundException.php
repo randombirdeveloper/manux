@@ -13,4 +13,3 @@ class NotFoundException extends HttpException
         parent::__construct(404, $message, $code, $previous, $headers, $context);
     }
 }
-

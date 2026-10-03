@@ -26,15 +26,16 @@ $userThreads = is_array($threads ?? null) ? $threads : ($userThreads ?? []);
             $thViews = (int)($thObj ? ($th->views ?? ($th->views_count ?? 0)) : ($th['views'] ?? ($th['views_count'] ?? 0)));
             $thDate = (string)($thObj ? ($th->created_at ?? '') : ($th['created_at'] ?? ''));
             $rawThAvatar = $thObj ? ($th->author_avatar ?? ($th->avatar ?? null)) : ($th['author_avatar'] ?? ($th['avatar'] ?? null));
-            $itemThAvatar = !empty($rawThAvatar) ? \App\Core\UploadPathConfig::getAvatarUrl((string)$rawThAvatar) : $uAvatar;
+            $itemThAvatar = !empty($rawThAvatar) ? \App\Core\UploadPathConfig::getAvatarUrl((string)$rawThAvatar) : ($uAvatar !== '' ? \App\Core\UploadPathConfig::getAvatarUrl($uAvatar) : '');
+            $thAuthorName = (string)($thObj ? ($th->username ?? ($th->author_username ?? $uName)) : ($th['username'] ?? ($th['author_username'] ?? $uName)));
+            $thAuthorInitials = mb_strtoupper(mb_substr($thAuthorName !== '' ? $thAuthorName : 'U', 0, 2, 'UTF-8'), 'UTF-8');
             $thUrl = thread_url($th);
             ?>
             <a href="<?= sanitize($thUrl) ?>" class="profile-thread-item">
-                <div class="profile-thread-item__avatar">
+                <div class="profile-thread-item__avatar user-avatar-wrap relative overflow-hidden inline-flex items-center justify-center">
+                    <div class="avatar-fallback profile-item-avatar absolute inset-0 flex items-center justify-center font-bold" data-avatar-fallback aria-hidden="true"><?= sanitize($thAuthorInitials) ?></div>
                     <?php if ($itemThAvatar !== ''): ?>
-                        <img src="<?= sanitize($itemThAvatar) ?>" alt="<?= sanitize($uName) ?>" class="profile-item-avatar" />
-                    <?php else: ?>
-                        <div class="avatar-fallback avatar-fallback--sm profile-item-avatar"><?= sanitize($initials) ?></div>
+                        <img src="<?= sanitize($itemThAvatar) ?>" alt="<?= sanitize($thAuthorName) ?>" data-avatar-img class="user-avatar-img profile-item-avatar w-full h-full object-cover absolute inset-0 opacity-0 transition-opacity duration-200" loading="eager" decoding="async" />
                     <?php endif; ?>
                 </div>
                 <div class="profile-thread-item__main">

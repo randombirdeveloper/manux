@@ -11,22 +11,33 @@ $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken();
             <input type="hidden" name="_token" value="<?= sanitize($csrfToken) ?>">
             <div>
                 <label class="block text-sm font-medium text-slate-300 mb-1.5"><?= sanitize(__('moderation.title')) ?></label>
-                <input type="text" name="title" value="<?= sanitize($thread->title) ?>" class="w-full bg-dark-card border border-dark-border rounded-lg px-4 py-2.5 text-white text-sm focus:border-indigo-500 focus:outline-none">
+                <div class="input-icon-wrapper">
+                    <i class="fa-solid fa-heading input-icon-lead"></i>
+                    <input type="text" name="title" value="<?= sanitize($thread->title) ?>" class="input-with-icon w-full bg-dark-card border border-dark-border rounded-lg px-4 py-2.5 text-white text-sm focus:border-indigo-500 focus:outline-none">
+                </div>
             </div>
             <div>
                 <label class="block text-sm font-medium text-slate-300 mb-1.5"><?= sanitize(__('moderation.prefix')) ?></label>
-                <select name="prefix_id" class="w-full bg-dark-card border border-dark-border rounded-lg px-4 py-2.5 text-white text-sm focus:border-indigo-500 focus:outline-none">
-                    <option value=""><?= sanitize(__('moderation.no_prefix')) ?></option>
-                    <?php foreach ($prefixes ?? [] as $pref): ?>
-                        <option value="<?= (int)$pref->id ?>" <?= (int)($thread->prefix_id ?? 0) === (int)$pref->id ? 'selected' : '' ?>>
-                            <?= sanitize($pref->name) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
+                <div class="input-icon-wrapper">
+                    <i class="fa-solid fa-tag input-icon-lead"></i>
+                    <select name="prefix_id" class="input-with-icon w-full bg-dark-card border border-dark-border rounded-lg px-4 py-2.5 text-white text-sm focus:border-indigo-500 focus:outline-none">
+                        <option value=""><?= sanitize(__('moderation.no_prefix')) ?></option>
+                        <?php foreach ($prefixes ?? [] as $pref): ?>
+                            <option value="<?= (int)$pref->id ?>" <?= (int)($thread->prefix_id ?? 0) === (int)$pref->id ? 'selected' : '' ?>>
+                                <?= sanitize($pref->name) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
             </div>
             <div>
                 <label class="block text-sm font-medium text-slate-300 mb-1.5"><?= sanitize(__('moderation.content')) ?></label>
-                <textarea name="content" rows="6" class="w-full bg-dark-card border border-dark-border rounded-lg p-4 text-white text-sm focus:border-indigo-500 focus:outline-none"><?= sanitize($thread->content) ?></textarea>
+                <?= (new \App\View\Components\Forum\RichEditorComponent())->render([
+                    'name' => 'content',
+                    'id' => 'modThreadContent',
+                    'value' => (string)($thread->content ?? ''),
+                    'min_height' => '200px',
+                ]) ?>
             </div>
             <div class="flex items-center gap-3 p-4 bg-dark-card rounded-lg border border-dark-border">
                 <input type="checkbox" name="is_adult" id="is_adult" value="1" <?= !empty($adultContent?->is_adult) ? 'checked' : '' ?> class="rounded bg-dark-surface border-dark-border text-rose-600 focus:ring-0 w-4 h-4">
@@ -51,24 +62,30 @@ $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken();
             <input type="hidden" name="_token" value="<?= sanitize($csrfToken) ?>">
             <div>
                 <label class="block text-sm font-medium text-slate-300 mb-1.5"><?= sanitize(__('moderation.target_category')) ?></label>
-                <select name="target_category_id" class="w-full bg-dark-card border border-dark-border rounded-lg px-4 py-2.5 text-white text-sm focus:border-indigo-500 focus:outline-none" required>
-                    <?php foreach ($categories ?? [] as $cat): ?>
-                        <option value="<?= (int)$cat->id ?>" <?= (int)$thread->category_id === (int)$cat->id ? 'selected' : '' ?>>
-                            <?= sanitize(localized_value($cat->name)) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
+                <div class="input-icon-wrapper">
+                    <i class="fa-solid fa-folder input-icon-lead"></i>
+                    <select name="target_category_id" class="input-with-icon w-full bg-dark-card border border-dark-border rounded-lg px-4 py-2.5 text-white text-sm focus:border-indigo-500 focus:outline-none" required>
+                        <?php foreach ($categories ?? [] as $cat): ?>
+                            <option value="<?= (int)$cat->id ?>" <?= (int)$thread->category_id === (int)$cat->id ? 'selected' : '' ?>>
+                                <?= sanitize(localized_value($cat->name)) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
             </div>
             <div>
                 <label class="block text-sm font-medium text-slate-300 mb-1.5"><?= sanitize(__('moderation.prefix')) ?></label>
-                <select name="prefix_id" class="w-full bg-dark-card border border-dark-border rounded-lg px-4 py-2.5 text-white text-sm focus:border-indigo-500 focus:outline-none">
-                    <option value=""><?= sanitize(__('moderation.no_prefix')) ?></option>
-                    <?php foreach ($prefixes ?? [] as $pref): ?>
-                        <option value="<?= (int)$pref->id ?>" <?= (int)($thread->prefix_id ?? 0) === (int)$pref->id ? 'selected' : '' ?>>
-                            <?= sanitize($pref->name) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
+                <div class="input-icon-wrapper">
+                    <i class="fa-solid fa-tag input-icon-lead"></i>
+                    <select name="prefix_id" class="input-with-icon w-full bg-dark-card border border-dark-border rounded-lg px-4 py-2.5 text-white text-sm focus:border-indigo-500 focus:outline-none">
+                        <option value=""><?= sanitize(__('moderation.no_prefix')) ?></option>
+                        <?php foreach ($prefixes ?? [] as $pref): ?>
+                            <option value="<?= (int)$pref->id ?>" <?= (int)($thread->prefix_id ?? 0) === (int)$pref->id ? 'selected' : '' ?>>
+                                <?= sanitize($pref->name) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
             </div>
             <div class="flex items-center justify-end gap-3 pt-4 border-t border-dark-border">
                 <button type="submit" class="px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-sm font-medium transition">

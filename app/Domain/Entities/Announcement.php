@@ -15,6 +15,9 @@ class Announcement
     public int|bool $is_active = 1;
     public ?string $start_date = null;
     public ?string $end_date = null;
+    public string $publication_status = 'published';
+    public ?string $publish_at = null;
+    public ?string $published_at = null;
     public string $created_at = '';
     public string $updated_at = '';
 

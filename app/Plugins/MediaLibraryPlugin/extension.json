@@ -26,5 +26,11 @@
         "views": [
             "Resources/views"
         ]
-    }
+    },
+    "capabilities": [
+        "database",
+        "admin_routes",
+        "filesystem"
+    ],
+    "minFrameworkVersion": "1.0.0"
 }

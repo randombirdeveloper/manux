@@ -5,40 +5,49 @@ declare(strict_types=1);
 namespace App\Infrastructure\Persistence;
 
 use App\Database\Connection;
+use App\Database\Query\Expression;
+use App\Database\Query\QueryBuilder;
 use App\Domain\Entities\MediaPreset;
 use App\Domain\Media\MediaPresetRepositoryInterface;
 use PDO;
 
 final class DatabaseMediaPresetRepository implements MediaPresetRepositoryInterface
 {
-    private ?PDO $pdo;
+    private ?Connection $connection;
 
-    public function __construct(?PDO $pdo = null)
+    public function __construct(Connection|PDO|null $connection = null)
     {
-        if ($pdo !== null) {
-            $this->pdo = $pdo;
+        if ($connection instanceof Connection) {
+            $this->connection = $connection;
+        } elseif ($connection instanceof PDO) {
+            $this->connection = new Connection($connection);
         } else {
             try {
-                $conn = Connection::getSharedInstance() ?? new Connection();
-                $pdo = $conn->getPdo();
-                $this->pdo = $pdo instanceof PDO ? $pdo : null;
+                $this->connection = Connection::getSharedInstance() ?? (function_exists('app') && app()->has(Connection::class) ? app(Connection::class) : new Connection());
             } catch (\Throwable) {
-                $this->pdo = null;
+                $this->connection = null;
             }
         }
     }
 
+    private function newQueryBuilder(): ?QueryBuilder
+    {
+        if ($this->connection === null) {
+            return null;
+        }
+
+        return (new QueryBuilder($this->connection))->table('media_presets');
+    }
+
     public function findById(int $id): ?MediaPreset
     {
-        if ($this->pdo === null) {
+        $query = $this->newQueryBuilder();
+        if ($query === null) {
             return null;
         }
 
         try {
-            $stmt = $this->pdo->prepare('SELECT * FROM media_presets WHERE id = :id LIMIT 1');
-            $stmt->execute(['id' => $id]);
-            $row = $stmt->fetch(PDO::FETCH_ASSOC);
-
+            $row = $query->where('id', '=', $id)->first();
             return is_array($row) ? $this->mapRowToEntity($row) : null;
         } catch (\Throwable) {
             return null;
@@ -47,15 +56,13 @@ final class DatabaseMediaPresetRepository implements MediaPresetRepositoryInterf
 
     public function findBySlug(string $slug): ?MediaPreset
     {
-        if ($this->pdo === null) {
+        $query = $this->newQueryBuilder();
+        if ($query === null) {
             return null;
         }
 
         try {
-            $stmt = $this->pdo->prepare('SELECT * FROM media_presets WHERE slug = :slug LIMIT 1');
-            $stmt->execute(['slug' => $slug]);
-            $row = $stmt->fetch(PDO::FETCH_ASSOC);
-
+            $row = $query->where('slug', '=', $slug)->first();
             return is_array($row) ? $this->mapRowToEntity($row) : null;
         } catch (\Throwable) {
             return null;
@@ -64,20 +71,17 @@ final class DatabaseMediaPresetRepository implements MediaPresetRepositoryInterf
 
     public function getByType(string $type, bool $activeOnly = true): array
     {
-        if ($this->pdo === null) {
+        $query = $this->newQueryBuilder();
+        if ($query === null) {
             return [];
         }
 
         try {
-            $sql = 'SELECT * FROM media_presets WHERE type = :type';
+            $query->where('type', '=', $type);
             if ($activeOnly) {
-                $sql .= ' AND is_active = 1';
+                $query->where('is_active', '=', 1);
             }
-            $sql .= ' ORDER BY id ASC';
-
-            $stmt = $this->pdo->prepare($sql);
-            $stmt->execute(['type' => $type]);
-            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $rows = $query->orderBy('id', 'asc')->get();
 
             return array_map([$this, 'mapRowToEntity'], is_array($rows) ? $rows : []);
         } catch (\Throwable) {
@@ -87,28 +91,20 @@ final class DatabaseMediaPresetRepository implements MediaPresetRepositoryInterf
 
     public function getAvatars(?string $category = null, bool $activeOnly = true): array
     {
-        if ($this->pdo === null) {
+        $query = $this->newQueryBuilder();
+        if ($query === null) {
             return [];
         }
 
         try {
-            $sql = 'SELECT * FROM media_presets WHERE type = \'avatar\'';
-            $params = [];
-
+            $query->where('type', '=', 'avatar');
             if ($activeOnly) {
-                $sql .= ' AND is_active = 1';
+                $query->where('is_active', '=', 1);
             }
-
             if ($category !== null && $category !== '' && $category !== 'all') {
-                $sql .= ' AND category = :category';
-                $params['category'] = $category;
+                $query->where('category', '=', $category);
             }
-
-            $sql .= ' ORDER BY id ASC';
-
-            $stmt = $this->pdo->prepare($sql);
-            $stmt->execute($params);
-            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $rows = $query->orderBy('id', 'asc')->get();
 
             return array_map([$this, 'mapRowToEntity'], is_array($rows) ? $rows : []);
         } catch (\Throwable) {
@@ -118,28 +114,20 @@ final class DatabaseMediaPresetRepository implements MediaPresetRepositoryInterf
 
     public function getBanners(?string $category = null, bool $activeOnly = true): array
     {
-        if ($this->pdo === null) {
+        $query = $this->newQueryBuilder();
+        if ($query === null) {
             return [];
         }
 
         try {
-            $sql = 'SELECT * FROM media_presets WHERE type = \'banner\'';
-            $params = [];
-
+            $query->where('type', '=', 'banner');
             if ($activeOnly) {
-                $sql .= ' AND is_active = 1';
+                $query->where('is_active', '=', 1);
             }
-
             if ($category !== null && $category !== '' && $category !== 'all') {
-                $sql .= ' AND category = :category';
-                $params['category'] = $category;
+                $query->where('category', '=', $category);
             }
-
-            $sql .= ' ORDER BY id ASC';
-
-            $stmt = $this->pdo->prepare($sql);
-            $stmt->execute($params);
-            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $rows = $query->orderBy('id', 'asc')->get();
 
             return array_map([$this, 'mapRowToEntity'], is_array($rows) ? $rows : []);
         } catch (\Throwable) {
@@ -149,7 +137,8 @@ final class DatabaseMediaPresetRepository implements MediaPresetRepositoryInterf
 
     public function save(MediaPreset $preset): bool
     {
-        if ($this->pdo === null) {
+        $query = $this->newQueryBuilder();
+        if ($query === null) {
             return false;
         }
 
@@ -158,9 +147,7 @@ final class DatabaseMediaPresetRepository implements MediaPresetRepositoryInterf
 
         try {
             if ($preset->id !== null && $preset->id > 0) {
-                $stmt = $this->pdo->prepare('UPDATE media_presets SET type = :type, slug = :slug, title = :title, category = :category, image_path = :image_path, is_active = :is_active, updated_at = :updated_at WHERE id = :id');
-                return $stmt->execute([
-                    'id' => $preset->id,
+                $affected = $query->where('id', '=', $preset->id)->update([
                     'type' => $preset->type,
                     'slug' => $preset->slug,
                     'title' => $preset->title,
@@ -169,10 +156,11 @@ final class DatabaseMediaPresetRepository implements MediaPresetRepositoryInterf
                     'is_active' => $preset->is_active,
                     'updated_at' => $preset->updated_at,
                 ]);
+
+                return $affected >= 0;
             }
 
-            $stmt = $this->pdo->prepare('INSERT INTO media_presets (type, slug, title, category, image_path, is_active, created_at, updated_at) VALUES (:type, :slug, :title, :category, :image_path, :is_active, :created_at, :updated_at)');
-            $success = $stmt->execute([
+            $id = $query->insertGetId([
                 'type' => $preset->type,
                 'slug' => $preset->slug,
                 'title' => $preset->title,
@@ -183,11 +171,12 @@ final class DatabaseMediaPresetRepository implements MediaPresetRepositoryInterf
                 'updated_at' => $now,
             ]);
 
-            if ($success) {
-                $preset->id = (int)$this->pdo->lastInsertId();
+            if ($id > 0) {
+                $preset->id = (int)$id;
+                return true;
             }
 
-            return $success;
+            return false;
         } catch (\Throwable) {
             return false;
         }
@@ -195,13 +184,13 @@ final class DatabaseMediaPresetRepository implements MediaPresetRepositoryInterf
 
     public function delete(int $id): bool
     {
-        if ($this->pdo === null) {
+        $query = $this->newQueryBuilder();
+        if ($query === null) {
             return false;
         }
 
         try {
-            $stmt = $this->pdo->prepare('DELETE FROM media_presets WHERE id = :id');
-            return $stmt->execute(['id' => $id]);
+            return $query->where('id', '=', $id)->delete() > 0;
         } catch (\Throwable) {
             return false;
         }
@@ -209,16 +198,18 @@ final class DatabaseMediaPresetRepository implements MediaPresetRepositoryInterf
 
     public function toggle(int $id): bool
     {
-        if ($this->pdo === null) {
+        $query = $this->newQueryBuilder();
+        if ($query === null) {
             return false;
         }
 
         try {
-            $stmt = $this->pdo->prepare('UPDATE media_presets SET is_active = CASE WHEN is_active = 1 THEN 0 ELSE 1 END, updated_at = :now WHERE id = :id');
-            return $stmt->execute([
-                'id' => $id,
-                'now' => date('Y-m-d H:i:s'),
+            $affected = $query->where('id', '=', $id)->update([
+                'is_active' => new Expression('CASE WHEN is_active = 1 THEN 0 ELSE 1 END'),
+                'updated_at' => date('Y-m-d H:i:s'),
             ]);
+
+            return $affected > 0;
         } catch (\Throwable) {
             return false;
         }
@@ -226,23 +217,18 @@ final class DatabaseMediaPresetRepository implements MediaPresetRepositoryInterf
 
     public function hasSlug(string $slug, ?int $excludeId = null): bool
     {
-        if ($this->pdo === null) {
+        $query = $this->newQueryBuilder();
+        if ($query === null) {
             return false;
         }
 
         try {
-            $sql = 'SELECT COUNT(*) FROM media_presets WHERE slug = :slug';
-            $params = ['slug' => $slug];
-
+            $query->where('slug', '=', $slug);
             if ($excludeId !== null) {
-                $sql .= ' AND id != :id';
-                $params['id'] = $excludeId;
+                $query->where('id', '!=', $excludeId);
             }
 
-            $stmt = $this->pdo->prepare($sql);
-            $stmt->execute($params);
-
-            return ((int)$stmt->fetchColumn()) > 0;
+            return $query->count() > 0;
         } catch (\Throwable) {
             return false;
         }

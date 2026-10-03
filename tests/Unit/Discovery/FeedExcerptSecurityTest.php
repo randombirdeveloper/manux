@@ -81,11 +81,9 @@ class FeedExcerptSecurityTest extends TestCase
     {
         $text = str_repeat('Deneme kelimesi ve test içeriği. ', 50);
 
-        
         $short = $this->service->generateExcerpt($text, 50);
         self::assertLessThanOrEqual(165, mb_strlen($short, 'UTF-8'));
 
-        
         $long = $this->service->generateExcerpt($text, 2000);
         self::assertLessThanOrEqual(805, mb_strlen($long, 'UTF-8'));
     }

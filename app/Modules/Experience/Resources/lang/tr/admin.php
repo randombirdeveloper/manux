@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'themes' => 
+    'themes' =>
     array (
       'activate' => 'Aktif Et',
       'active_badge' => 'Aktif Tema',
@@ -23,7 +23,7 @@ return array (
       'unnamed' => 'İsimsiz Tema',
       'version' => 'Sürüm',
     ),
-    'ui_showcase' => 
+    'ui_showcase' =>
     array (
       'accent_color' => 'Tema Vurgu Rengi',
       'accordion_demo_1' => 'Tailwind stili ile dinamik katlanabilir panelleri gösteren akordeon içeriği.',

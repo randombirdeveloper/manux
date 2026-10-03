@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'mal' => 
+  'mal' =>
   array (
     'admin_subtitle' => 'MAL API anahtarlarını, senkronizasyon sıklığını ve arayüz slotlarını yapılandırın.',
     'admin_title' => 'MyAnimeList Entegrasyon Ayarları',

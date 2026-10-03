@@ -3,16 +3,16 @@
 declare(strict_types=1);
 
 return array (
-  'api.v1.get.polls.id' => 
+  'api.v1.get.polls.id' =>
   array (
     'name' => 'api.v1.get.polls.id',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/polls/{id}',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\PollApiController',
       1 => 'show',
@@ -20,13 +20,13 @@ return array (
     'authenticated' => false,
     'permission' => NULL,
     'plugin' => 'poll',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -34,16 +34,16 @@ return array (
       ),
     ),
   ),
-  'api.v1.post.polls.id.vote' => 
+  'api.v1.post.polls.id.vote' =>
   array (
     'name' => 'api.v1.post.polls.id.vote',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/polls/{id}/vote',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\PollApiController',
       1 => 'vote',
@@ -51,13 +51,13 @@ return array (
     'authenticated' => true,
     'permission' => NULL,
     'plugin' => 'poll',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -66,16 +66,16 @@ return array (
       ),
     ),
   ),
-  'api.v1.get.polls.id.results' => 
+  'api.v1.get.polls.id.results' =>
   array (
     'name' => 'api.v1.get.polls.id.results',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/polls/{id}/results',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\PollApiController',
       1 => 'results',
@@ -83,17 +83,212 @@ return array (
     'authenticated' => false,
     'permission' => NULL,
     'plugin' => 'poll',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
         2 => 422,
+      ),
+    ),
+  ),
+  'api.v1.get.threads.id.poll' =>
+  array (
+    'name' => 'api.v1.get.threads.id.poll',
+    'scope' => 'api',
+    'methods' =>
+    array (
+      0 => 'GET',
+    ),
+    'path' => '/api/v1/threads/{threadId}/poll',
+    'callback' =>
+    array (
+      0 => 'App\\Http\\Controllers\\Api\\V1\\PollApiController',
+      1 => 'showForThread',
+    ),
+    'authenticated' => false,
+    'permission' => NULL,
+    'plugin' => 'poll',
+    'responses' =>
+    array (
+      'success' =>
+      array (
+        0 => 200,
+      ),
+      'errors' =>
+      array (
+        0 => 404,
+      ),
+    ),
+  ),
+  'api.v1.post.threads.id.poll' =>
+  array (
+    'name' => 'api.v1.post.threads.id.poll',
+    'scope' => 'api',
+    'methods' =>
+    array (
+      0 => 'POST',
+    ),
+    'path' => '/api/v1/threads/{threadId}/poll',
+    'callback' =>
+    array (
+      0 => 'App\\Http\\Controllers\\Api\\V1\\PollApiController',
+      1 => 'createForThread',
+    ),
+    'authenticated' => true,
+    'permission' => NULL,
+    'plugin' => 'poll',
+    'responses' =>
+    array (
+      'success' =>
+      array (
+        0 => 201,
+      ),
+      'errors' =>
+      array (
+        0 => 400,
+        1 => 401,
+        2 => 403,
+        3 => 404,
+        4 => 409,
+        5 => 422,
+      ),
+    ),
+  ),
+  'api.v1.patch.threads.id.poll' =>
+  array (
+    'name' => 'api.v1.patch.threads.id.poll',
+    'scope' => 'api',
+    'methods' =>
+    array (
+      0 => 'PATCH',
+    ),
+    'path' => '/api/v1/threads/{threadId}/poll',
+    'callback' =>
+    array (
+      0 => 'App\\Http\\Controllers\\Api\\V1\\PollApiController',
+      1 => 'updateForThread',
+    ),
+    'authenticated' => true,
+    'permission' => NULL,
+    'plugin' => 'poll',
+    'responses' =>
+    array (
+      'success' =>
+      array (
+        0 => 200,
+      ),
+      'errors' =>
+      array (
+        0 => 400,
+        1 => 401,
+        2 => 403,
+        3 => 404,
+        4 => 409,
+        5 => 422,
+      ),
+    ),
+  ),
+  'api.v1.post.threads.id.poll.close' =>
+  array (
+    'name' => 'api.v1.post.threads.id.poll.close',
+    'scope' => 'api',
+    'methods' =>
+    array (
+      0 => 'POST',
+    ),
+    'path' => '/api/v1/threads/{threadId}/poll/close',
+    'callback' =>
+    array (
+      0 => 'App\\Http\\Controllers\\Api\\V1\\PollApiController',
+      1 => 'closeForThread',
+    ),
+    'authenticated' => true,
+    'permission' => NULL,
+    'plugin' => 'poll',
+    'responses' =>
+    array (
+      'success' =>
+      array (
+        0 => 200,
+      ),
+      'errors' =>
+      array (
+        0 => 400,
+        1 => 401,
+        2 => 403,
+        3 => 404,
+      ),
+    ),
+  ),
+  'api.v1.post.threads.id.poll.reopen' =>
+  array (
+    'name' => 'api.v1.post.threads.id.poll.reopen',
+    'scope' => 'api',
+    'methods' =>
+    array (
+      0 => 'POST',
+    ),
+    'path' => '/api/v1/threads/{threadId}/poll/reopen',
+    'callback' =>
+    array (
+      0 => 'App\\Http\\Controllers\\Api\\V1\\PollApiController',
+      1 => 'reopenForThread',
+    ),
+    'authenticated' => true,
+    'permission' => NULL,
+    'plugin' => 'poll',
+    'responses' =>
+    array (
+      'success' =>
+      array (
+        0 => 200,
+      ),
+      'errors' =>
+      array (
+        0 => 400,
+        1 => 401,
+        2 => 403,
+        3 => 404,
+        4 => 422,
+      ),
+    ),
+  ),
+  'api.v1.delete.threads.id.poll' =>
+  array (
+    'name' => 'api.v1.delete.threads.id.poll',
+    'scope' => 'api',
+    'methods' =>
+    array (
+      0 => 'DELETE',
+    ),
+    'path' => '/api/v1/threads/{threadId}/poll',
+    'callback' =>
+    array (
+      0 => 'App\\Http\\Controllers\\Api\\V1\\PollApiController',
+      1 => 'deleteForThread',
+    ),
+    'authenticated' => true,
+    'permission' => NULL,
+    'plugin' => 'poll',
+    'responses' =>
+    array (
+      'success' =>
+      array (
+        0 => 200,
+      ),
+      'errors' =>
+      array (
+        0 => 400,
+        1 => 401,
+        2 => 403,
+        3 => 404,
+        4 => 409,
       ),
     ),
   ),

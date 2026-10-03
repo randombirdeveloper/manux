@@ -19,4 +19,3 @@ class InRule implements RuleInterface
         return __('validation.in', ['field' => $field, 'values' => implode(', ', $params)]);
     }
 }
-

@@ -57,4 +57,3 @@ declare(strict_types=1);
         <?= $tableHtml ?>
     </div>
 </div>
-

@@ -20,7 +20,7 @@ class MybbHeaderConfig
 
     public function loadDefaultConfig(): void
     {
-        
+
         $this->addTab('dashboard', [
             'key' => 'dashboard',
             'label' => 'admin.nav.dashboard',
@@ -28,7 +28,6 @@ class MybbHeaderConfig
             'route' => 'admin.dashboard',
         ]);
 
-        
         $sidebarConfig = new SidebarConfig();
         $sections = $sidebarConfig->getSections();
 

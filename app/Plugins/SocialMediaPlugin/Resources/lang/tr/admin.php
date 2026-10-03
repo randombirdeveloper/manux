@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'social' => 
+    'social' =>
     array (
       'active_links' => 'Aktif Sosyal Bağlantılar',
       'add' => 'Sosyal Platform Ekle',

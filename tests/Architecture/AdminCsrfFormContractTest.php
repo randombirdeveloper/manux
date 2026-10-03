@@ -23,11 +23,11 @@ final class AdminCsrfFormContractTest extends TestCase
             }
 
             $contents = (string)file_get_contents($file->getPathname());
-            
+
             preg_match_all('/<form\b[^>]*>/i', $contents, $formMatches);
             foreach ($formMatches[0] as $formTag) {
                 if (preg_match('/method=["\'](?:POST|PUT|PATCH|DELETE)["\']/i', $formTag) === 1) {
-                    
+
                     if (preg_match('/csrf_field\s*\(|CsrfMiddleware::getField\s*\(|name=["\']_token["\']/i', $contents) !== 1) {
                         $violations[] = $file->getPathname();
                     }

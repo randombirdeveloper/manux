@@ -76,7 +76,6 @@ class ForumNavigationProvider
         return '';
     }
 
-
     public function getMenuData(?int $userId = null, string $tenantId = 'default', string $locale = 'tr'): array
     {
         $cacheKey = ($userId ?? 0) . ':' . $tenantId . ':' . $locale;

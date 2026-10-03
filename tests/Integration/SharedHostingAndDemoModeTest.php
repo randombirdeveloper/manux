@@ -48,7 +48,6 @@ class SharedHostingAndDemoModeTest extends TestCase
         $postRes = $middleware->process($postReq, $dummyHandler);
         $this->assertTrue($postRes->getStatusCode() === 403, 'POST mutations must be blocked with 403 in demo mode');
 
-        
         $settingsMgr->updateSetting('demo_mode', false);
     }
 
@@ -73,7 +72,6 @@ class SharedHostingAndDemoModeTest extends TestCase
     {
         $controller = app(AdminSettingsController::class);
 
-        
         $req = new Psr7Request('POST', route_path('admin.settings.store'), [], 'php://input', '1.1', [], [], [], ['site_name' => 'Hacked Name']);
         $req = $req->withAttribute('user_id', 999);
 

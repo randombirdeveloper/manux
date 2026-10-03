@@ -22,7 +22,6 @@ class DriversAndInfrastructureExhaustiveTest extends TestCase
     {
         $driver = new RedisCacheDriver(['host' => '127.0.0.1', 'port' => 6379]);
 
-        
         $this->assertNull($driver->get('test_key'));
         $this->assertFalse($driver->has('test_key'));
         $this->assertFalse($driver->set('test_key', 'val'));
@@ -95,7 +94,6 @@ class DriversAndInfrastructureExhaustiveTest extends TestCase
         $this->assertTrue($driver->delete($file));
         $this->assertFalse($driver->exists($file));
 
-        
         if (is_dir($storageDir)) {
             @rmdir($storageDir);
         }

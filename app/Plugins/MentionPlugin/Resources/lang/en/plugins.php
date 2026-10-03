@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'mention' => 
+  'mention' =>
   array (
     'author' => 'Social Lab',
     'description' => 'Parses @username mentions in posts and delivers instant notifications.',

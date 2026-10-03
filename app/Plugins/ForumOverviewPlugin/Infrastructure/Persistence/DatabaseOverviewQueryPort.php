@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Plugins\ForumOverviewPlugin\Infrastructure\Persistence;
 
 use App\Database\Connection;
+use App\Database\DatabaseInspectionService;
 use App\Database\MemoryPdo;
+use App\Database\Query\QueryBuilder;
+use App\Database\TableGateway;
 use App\Plugins\ForumOverviewPlugin\DTO\OverviewQuery;
 use App\Plugins\ForumOverviewPlugin\DTO\OverviewSnapshot;
 use App\Plugins\ForumOverviewPlugin\Ports\OverviewQueryPortInterface;
@@ -15,21 +18,27 @@ use Throwable;
 final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
 {
     use OverviewTopicQueriesTrait;
+    use OverviewPopularQueriesTrait;
     use OverviewMemberQueriesTrait;
 
-    private PDO|MemoryPdo $pdo;
+    private Connection $connection;
+    private DatabaseInspectionService $inspectionService;
+    private TableGateway $tableGateway;
 
     public function __construct(?Connection $connection = null, PDO|MemoryPdo|null $pdo = null)
     {
-        if ($pdo !== null) {
-            $this->pdo = $pdo;
-        } elseif ($connection !== null) {
-            $this->pdo = $connection->getPdo();
+        if ($connection !== null) {
+            $this->connection = $connection;
+        } elseif ($pdo !== null) {
+            $this->connection = new Connection($pdo);
         } elseif (function_exists('app') && app()->has(Connection::class)) {
-            $this->pdo = app(Connection::class)->getPdo();
+            $this->connection = app(Connection::class);
         } else {
-            $this->pdo = (new Connection())->getPdo();
+            $this->connection = Connection::getSharedInstance() ?? new Connection();
         }
+
+        $this->inspectionService = new DatabaseInspectionService($this->connection);
+        $this->tableGateway = new TableGateway($this->connection);
     }
 
     public function fetch(OverviewQuery $query): OverviewSnapshot
@@ -61,47 +70,43 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
         );
     }
 
-    private function buildCategoryFilterSql(OverviewQuery $query, string $alias = 'c'): array
+    private function applyCategoryFilter(QueryBuilder $builder, OverviewQuery $query, string $alias = 'c'): void
     {
         $mode = $query->categoryFilterMode;
         $ids = $query->categoryFilterIds;
 
         if (empty($ids) || $mode === 'all') {
-            return ['', []];
+            return;
         }
 
-        $placeholders = [];
-        $params = [];
-        foreach ($ids as $idx => $id) {
-            $pName = ':cat_id_' . $idx;
-            $placeholders[] = $pName;
-            $params[$pName] = (int)$id;
-        }
-        $inClause = implode(', ', $placeholders);
-
+        $intIds = array_map('intval', $ids);
         if ($mode === 'whitelist') {
-            return ["AND {$alias}.id IN ({$inClause})", $params];
+            $builder->whereIn("{$alias}.id", $intIds);
+        } elseif ($mode === 'blacklist') {
+            $builder->whereNotIn("{$alias}.id", $intIds);
         }
-
-        if ($mode === 'blacklist') {
-            return ["AND {$alias}.id NOT IN ({$inClause})", $params];
-        }
-
-        return ['', []];
     }
 
-    private function buildTenantFilterSql(string $alias, ?int $tenantId): string
+    private function applyTenantFilter(QueryBuilder $builder, string $alias, ?int $tenantId): void
     {
         if ($tenantId === null) {
-            return '';
+            return;
         }
 
-        return " AND ({$alias}.tenant_id = {$tenantId} OR {$alias}.tenant_id IS NULL)";
+        $builder->where(function (QueryBuilder $q) use ($alias, $tenantId) {
+            $q->where("{$alias}.tenant_id", '=', $tenantId)
+              ->orWhereNull("{$alias}.tenant_id");
+        });
     }
 
-    private function buildThreadVisibilitySql(string $alias): string
+    private function applyThreadVisibility(QueryBuilder $builder, string $alias = 't'): void
     {
-        return $this->hasColumn('threads', 'is_private') ? "AND COALESCE({$alias}.is_private, 0) = 0" : '';
+        if ($this->hasColumn('threads', 'is_private')) {
+            $builder->where(function (QueryBuilder $q) use ($alias) {
+                $q->where("{$alias}.is_private", '=', 0)
+                  ->orWhereNull("{$alias}.is_private");
+            });
+        }
     }
 
     private function resolveTenantId(string $tenantKey): int
@@ -116,11 +121,14 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
 
         try {
             if ($this->hasTable('tenants')) {
-                $stmt = $this->pdo->prepare('SELECT id FROM tenants WHERE slug = :slug LIMIT 1');
-                $stmt->execute([':slug' => $tenantKey]);
-                $id = $stmt->fetchColumn();
-                if ($id !== false && $id !== null) {
-                    return (int)$id;
+                $row = (new QueryBuilder($this->connection))
+                    ->table('tenants')
+                    ->select('id')
+                    ->where('slug', '=', $tenantKey)
+                    ->first();
+
+                if (is_array($row) && isset($row['id'])) {
+                    return (int)$row['id'];
                 }
             }
         } catch (Throwable $e) {
@@ -134,15 +142,7 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
     private function hasTable(string $table): bool
     {
         try {
-            $driver = $this->pdo instanceof PDO ? (string)$this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME) : 'sqlite';
-            if ($driver === 'sqlite') {
-                $stmt = $this->pdo->prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = :t");
-                $stmt->execute([':t' => $table]);
-                return $stmt->fetchColumn() !== false;
-            }
-            $stmt = $this->pdo->prepare('SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :t');
-            $stmt->execute([':t' => $table]);
-            return $stmt->fetchColumn() !== false;
+            return $this->tableGateway->hasTable($table);
         } catch (Throwable $e) {
             error_log('[DatabaseOverviewQueryPort] hasTable failed: ' . $e->getMessage());
             return false;
@@ -152,23 +152,7 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
     private function hasColumn(string $table, string $column): bool
     {
         try {
-            $driver = $this->pdo instanceof PDO ? (string)$this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME) : 'sqlite';
-            if ($driver === 'sqlite') {
-                $stmt = $this->pdo->query("PRAGMA table_info({$table})");
-                if ($stmt === false) {
-                    return false;
-                }
-                $cols = $stmt->fetchAll(PDO::FETCH_ASSOC);
-                foreach ($cols as $col) {
-                    if (is_array($col) && ($col['name'] ?? '') === $column) {
-                        return true;
-                    }
-                }
-                return false;
-            }
-            $stmt = $this->pdo->prepare('SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :t AND COLUMN_NAME = :c');
-            $stmt->execute([':t' => $table, ':c' => $column]);
-            return $stmt->fetchColumn() !== false;
+            return $this->inspectionService->hasColumn($table, $column);
         } catch (Throwable $e) {
             error_log('[DatabaseOverviewQueryPort] hasColumn failed: ' . $e->getMessage());
             return false;

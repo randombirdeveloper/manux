@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'search' => 
+    'search' =>
     array (
       'confirm_reindex' => 'Arama indeksini yeniden oluşturmak istediğinize emin misiniz? Bu işlem biraz zaman alabilir.',
       'index_status' => 'Arama Motoru Durumu',

@@ -6,34 +6,28 @@ namespace App\Core;
 
 class FeatureFlags
 {
-    private static array $flags = [
-        'new_editor' => true,
-        'graphql_api' => true,
-        'ai_moderation' => false,
-        'dark_mode_v2' => true,
-    ];
-
-    public static function isEnabled(string $flagName, ?int $userId = null): bool
+    public static function isEnabled(string $flagName, ?int $userId = null, string|int|null $tenantId = null, array $context = []): bool
     {
-        if (!isset(self::$flags[$flagName])) {
-            return false;
-        }
-
-        $value = self::$flags[$flagName];
-        if (is_bool($value)) {
-            return $value;
-        }
-
-        if (is_callable($value)) {
-            return (bool)$value($userId);
-        }
-
-        return false;
+        return FeatureFlagManager::getInstance()->isEnabled($flagName, $userId, $tenantId, $context);
     }
 
-    public static function setFlag(string $flagName, bool|callable $value): void
+    public static function setFlag(string $flagName, bool|callable|FeatureFlagDefinition $value): void
     {
-        self::$flags[$flagName] = $value;
+        FeatureFlagManager::getInstance()->setFlag($flagName, $value);
+    }
+
+    public static function register(FeatureFlagDefinition $definition): void
+    {
+        FeatureFlagManager::getInstance()->register($definition);
+    }
+
+    public static function all(?int $userId = null, string|int|null $tenantId = null, array $context = []): array
+    {
+        return FeatureFlagManager::getInstance()->all($userId, $tenantId, $context);
+    }
+
+    public static function reset(): void
+    {
+        FeatureFlagManager::getInstance()->reset();
     }
 }
-

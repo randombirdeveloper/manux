@@ -198,7 +198,7 @@ final class PostReactionTest extends TestCase
     public function testReactorsKeysetPagination(): void
     {
         $pdo = $this->connection->getPdo();
-        $pdo->exec("INSERT OR IGNORE INTO users (id, username, email, password_hash, role_id, created_at, updated_at) VALUES 
+        $pdo->exec("INSERT OR IGNORE INTO users (id, username, email, password_hash, role_id, created_at, updated_at) VALUES
             (101, 'user101', 'u101@ex.com', 'h', 1, '2026-09-01 10:00:00', '2026-09-01 10:00:00'),
             (102, 'user102', 'u102@ex.com', 'h', 1, '2026-09-01 10:00:00', '2026-09-01 10:00:00'),
             (103, 'user103', 'u103@ex.com', 'h', 1, '2026-09-01 10:00:00', '2026-09-01 10:00:00')");

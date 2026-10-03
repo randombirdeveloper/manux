@@ -63,4 +63,3 @@ final class SessionManager
         return $revoked;
     }
 }
-

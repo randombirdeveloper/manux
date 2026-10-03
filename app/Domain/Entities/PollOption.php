@@ -10,4 +10,3 @@ class PollOption
     public string $option_text = '';
     public int $votes_count = 0;
 }
-

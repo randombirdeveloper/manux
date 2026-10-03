@@ -14,7 +14,7 @@ services:
       - DB_PORT=3306
       - DB_DATABASE=manux_test
       - DB_USERNAME=forum_user
-      - DB_PASSWORD=forum_secret
+      - DB_PASSWORD=forum_password
     volumes:
       - .:/var/www/html
     command: ["vendor/bin/phpunit"]

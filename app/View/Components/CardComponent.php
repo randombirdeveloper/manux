@@ -61,4 +61,3 @@ class CardComponent extends AbstractComponent
         </div>";
     }
 }
-

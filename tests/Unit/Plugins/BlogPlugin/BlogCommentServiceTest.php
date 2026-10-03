@@ -83,4 +83,65 @@ final class BlogCommentServiceTest extends TestCase
         self::assertCount(1, $tree);
         self::assertNull($tree[0]->getGuestEmail());
     }
+
+    public function testAddAnonymousCommentForUser(): void
+    {
+        $post = new BlogPost(1, 'default', 1, 1, null, null, 'slug', BlogPostStatus::PUBLISHED, 1, 'open', 0, '2026-01-01', '2026-01-01');
+        $this->postRepo->method('findById')->with(1)->willReturn($post);
+        $this->commentRepo->method('save')->willReturn(43);
+
+        $comment = $this->service->addComment(1, [
+            'content' => 'Anonymous user comment',
+            'is_anonymous' => '1',
+        ], 5, '127.0.0.1', 'Mozilla/5.0');
+
+        self::assertTrue($comment->isAnonymous());
+        self::assertSame(5, $comment->getUserId());
+    }
+
+    public function testAddAnonymousCommentForGuestRelaxesEmailValidation(): void
+    {
+        $post = new BlogPost(1, 'default', 1, 1, null, null, 'slug', BlogPostStatus::PUBLISHED, 1, 'open', 0, '2026-01-01', '2026-01-01');
+        $this->postRepo->method('findById')->with(1)->willReturn($post);
+        $this->commentRepo->method('save')->willReturn(44);
+
+        $comment = $this->service->addComment(1, [
+            'content' => 'Anonymous guest comment without email',
+            'is_anonymous' => '1',
+        ], null, '127.0.0.1', 'Mozilla/5.0');
+
+        self::assertTrue($comment->isAnonymous());
+        self::assertNull($comment->getUserId());
+    }
+
+    public function testSanitizeAnonymousCommentsScrubsDataForNonModerators(): void
+    {
+        $comment = new BlogComment(1, 'default', 1, null, 10, null, null, 'Secret comment', BlogCommentStatus::APPROVED, '192.168.1.1', 'Firefox', '2026-01-01', '2026-01-01', true);
+        $comment->setAuthorData(['id' => 10, 'username' => 'SuperAdmin', 'avatar' => '/img/avatar.png']);
+
+        $this->commentRepo->method('getTreeByPostId')->willReturn([$comment]);
+
+        $tree = $this->service->getTreeForPost(1, 'default', false);
+        self::assertCount(1, $tree);
+        $sanitized = $tree[0];
+        self::assertTrue($sanitized->isAnonymous());
+        self::assertNull($sanitized->getAuthorData());
+        self::assertNull($sanitized->getGuestEmail());
+    }
+
+    public function testBlogCommentToPublicArrayDoesNotExposeSensitiveData(): void
+    {
+        $comment = new BlogComment(99, 'default', 1, null, 10, 'John', 'john@example.com', 'Public text', BlogCommentStatus::APPROVED, '10.0.0.1', 'SecretAgent', '2026-01-01', '2026-01-01', true);
+        $comment->setAuthorData(['id' => 10, 'username' => 'SuperAdmin', 'avatar' => '/img/avatar.png']);
+
+        $publicData = $comment->toPublicArray();
+        self::assertSame(99, $publicData['id']);
+        self::assertSame(1, $publicData['post_id']);
+        self::assertSame('Public text', $publicData['content']);
+        self::assertTrue($publicData['is_anonymous']);
+        self::assertArrayNotHasKey('ip_address', $publicData);
+        self::assertArrayNotHasKey('user_agent', $publicData);
+        self::assertArrayNotHasKey('guest_email', $publicData);
+        self::assertNotSame('SuperAdmin', $publicData['author_name']);
+    }
 }

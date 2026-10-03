@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'admin.topics' => 
+  'admin.topics' =>
   array (
     'name' => 'admin.topics',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminTopicController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -19,22 +19,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/topics',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'thread.view',
     'plugin' => NULL,
   ),
-  'admin.topics.add' => 
+  'admin.topics.add' =>
   array (
     'name' => 'admin.topics.add',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminTopicController',
       1 => 'add',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -42,22 +42,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/topics/add',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'thread.create',
     'plugin' => NULL,
   ),
-  'admin.topics.store' => 
+  'admin.topics.store' =>
   array (
     'name' => 'admin.topics.store',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminTopicController',
       1 => 'store',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -65,22 +65,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/topics',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'thread.create',
     'plugin' => NULL,
   ),
-  'admin.topics.edit' => 
+  'admin.topics.edit' =>
   array (
     'name' => 'admin.topics.edit',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminTopicController',
       1 => 'edit',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -88,22 +88,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/topics/edit/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'thread.edit_any',
     'plugin' => NULL,
   ),
-  'admin.topics.update' => 
+  'admin.topics.update' =>
   array (
     'name' => 'admin.topics.update',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminTopicController',
       1 => 'update',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -111,22 +111,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/topics/update/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'thread.edit_any',
     'plugin' => NULL,
   ),
-  'admin.topics.lock' => 
+  'admin.topics.lock' =>
   array (
     'name' => 'admin.topics.lock',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminTopicController',
       1 => 'lock',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -134,22 +134,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/topics/lock/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'thread.lock',
     'plugin' => NULL,
   ),
-  'admin.topics.unlock' => 
+  'admin.topics.unlock' =>
   array (
     'name' => 'admin.topics.unlock',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminTopicController',
       1 => 'unlock',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -157,22 +157,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/topics/unlock/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'thread.lock',
     'plugin' => NULL,
   ),
-  'admin.topics.delete' => 
+  'admin.topics.delete' =>
   array (
     'name' => 'admin.topics.delete',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminTopicController',
       1 => 'delete',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'DELETE',
     ),
@@ -180,22 +180,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/topics/delete/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'thread.delete_any',
     'plugin' => NULL,
   ),
-  'admin.topics.bulk' => 
+  'admin.topics.bulk' =>
   array (
     'name' => 'admin.topics.bulk',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminTopicController',
       1 => 'bulkAction',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -203,7 +203,7 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/topics/bulk',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),

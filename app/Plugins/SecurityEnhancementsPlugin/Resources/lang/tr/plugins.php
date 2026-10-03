@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'security_enhancements' => 
+  'security_enhancements' =>
   array (
     'author' => 'Güvenlik Laboratuvarı',
     'captcha_required' => 'Yeniden denemeden önce CAPTCHA doğrulamasını tamamlayın.',

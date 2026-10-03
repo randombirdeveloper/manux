@@ -144,8 +144,8 @@
                     showCancelButton: true,
                     confirmButtonColor: '#eb1536',
                     cancelButtonColor: '#374151',
-                    confirmButtonText: 'OK',
-                    cancelButtonText: 'Cancel'
+                    confirmButtonText: deleteBtn.dataset.confirmBtn || '',
+                    cancelButtonText: deleteBtn.dataset.cancelBtn || ''
                 })
                 if (!result.isConfirmed) return
             }
@@ -275,8 +275,8 @@
                     showCancelButton: true,
                     confirmButtonColor: '#eb1536',
                     cancelButtonColor: '#374151',
-                    confirmButtonText: 'OK',
-                    cancelButtonText: 'Cancel'
+                    confirmButtonText: resetBtn.dataset.confirmBtn || '',
+                    cancelButtonText: resetBtn.dataset.cancelBtn || ''
                 })
                 if (!result.isConfirmed) return
             }

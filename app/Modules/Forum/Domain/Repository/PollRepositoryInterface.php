@@ -14,6 +14,10 @@ interface PollRepositoryInterface
 
     public function findByThreadId(int $threadId): ?Poll;
 
+    public function findByThreadIdAndTenant(int $threadId, ?int $tenantId): ?Poll;
+
+    public function findWithTenant(int $id, ?int $tenantId): ?Poll;
+
     public function save(Poll $poll): void;
 
     public function delete(Poll $poll): void;

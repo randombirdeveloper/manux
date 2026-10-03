@@ -27,6 +27,8 @@ final class UnlocalizedTextAuditor
         'public/build',
         'public/assets',
         'public/themes',
+        'public/plugins',
+        'public/test',
         '.system_generated',
         'scratch',
     ];

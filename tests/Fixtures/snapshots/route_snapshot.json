@@ -2807,6 +2807,296 @@
         "permission": "system.logs",
         "plugin": null
     },
+    "admin.mail_templates": {
+        "name": "admin.mail_templates",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminMailTemplateController",
+            "index"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.mail_templates",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/mail-templates",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.settings",
+        "plugin": null
+    },
+    "admin.mail_templates.assign": {
+        "name": "admin.mail_templates.assign",
+        "scope": "web",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminMailTemplateController",
+            "assign"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.mail_templates_assign",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/mail-templates/assign",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.settings",
+        "plugin": null
+    },
+    "admin.mail_templates.create": {
+        "name": "admin.mail_templates.create",
+        "scope": "web",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminMailTemplateController",
+            "create"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.mail_templates_create",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/mail-templates",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.settings",
+        "plugin": null
+    },
+    "admin.mail_templates.delete": {
+        "name": "admin.mail_templates.delete",
+        "scope": "web",
+        "methods": [
+            "DELETE"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminMailTemplateController",
+            "delete"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.mail_templates_delete",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/mail-templates/{id}/delete",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.settings",
+        "plugin": null
+    },
+    "admin.mail_templates.draft": {
+        "name": "admin.mail_templates.draft",
+        "scope": "web",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminMailTemplateController",
+            "saveDraft"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.mail_templates_draft",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/mail-templates/{id}/draft",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.settings",
+        "plugin": null
+    },
+    "admin.mail_templates.duplicate": {
+        "name": "admin.mail_templates.duplicate",
+        "scope": "web",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminMailTemplateController",
+            "duplicate"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.mail_templates_duplicate",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/mail-templates/{id}/duplicate",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.settings",
+        "plugin": null
+    },
+    "admin.mail_templates.edit": {
+        "name": "admin.mail_templates.edit",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminMailTemplateController",
+            "edit"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.mail_templates_edit",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/mail-templates/{id}/edit",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.settings",
+        "plugin": null
+    },
+    "admin.mail_templates.preview": {
+        "name": "admin.mail_templates.preview",
+        "scope": "web",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminMailTemplateController",
+            "preview"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.mail_templates_preview",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/mail-templates/preview",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.settings",
+        "plugin": null
+    },
+    "admin.mail_templates.publish": {
+        "name": "admin.mail_templates.publish",
+        "scope": "web",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminMailTemplateController",
+            "publish"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.mail_templates_publish",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/mail-templates/{id}/publish",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.settings",
+        "plugin": null
+    },
+    "admin.mail_templates.send_test": {
+        "name": "admin.mail_templates.send_test",
+        "scope": "web",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminMailTemplateController",
+            "sendTest"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.mail_templates_send_test",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/mail-templates/test-send",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.settings",
+        "plugin": null
+    },
     "admin.mail_test": {
         "name": "admin.mail_test",
         "scope": "web",
@@ -3817,6 +4107,64 @@
         ],
         "permission": "moderation.act",
         "plugin": null
+    },
+    "admin.newsletter": {
+        "name": "admin.newsletter",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Plugins\\NewsletterPlugin\\Controllers\\AdminNewsletterController",
+            "index"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.newsletter",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/newsletter",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.settings",
+        "plugin": "newsletter"
+    },
+    "admin.newsletter.dispatch": {
+        "name": "admin.newsletter.dispatch",
+        "scope": "web",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Plugins\\NewsletterPlugin\\Controllers\\AdminNewsletterController",
+            "dispatch"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.newsletter_dispatch",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/newsletter/dispatch",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.settings",
+        "plugin": "newsletter"
     },
     "admin.notification_templates": {
         "name": "admin.notification_templates",
@@ -7276,7 +7624,7 @@
             "thread": false
         },
         "path": "/api/v1/blog/posts/{id}/comments",
-        "authenticated": true,
+        "authenticated": false,
         "permission": null,
         "plugin": "blog",
         "responses": {
@@ -8027,9 +8375,45 @@
             ],
             "errors": [
                 400,
+                401,
                 404,
-                422,
-                401
+                422
+            ]
+        }
+    },
+    "api.v1.delete.threads.id.poll": {
+        "name": "api.v1.delete.threads.id.poll",
+        "scope": "api",
+        "methods": [
+            "DELETE"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\PollApiController",
+            "deleteForThread"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/threads/{threadId}/poll",
+        "authenticated": true,
+        "permission": null,
+        "plugin": "poll",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403,
+                404,
+                409
             ]
         }
     },
@@ -8202,6 +8586,38 @@
                 401,
                 403,
                 404
+            ]
+        }
+    },
+    "api.v1.get.activities.feed": {
+        "name": "api.v1.get.activities.feed",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\ActivityApiController",
+            "getFeed"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/activities/feed",
+        "authenticated": false,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400
             ]
         }
     },
@@ -9666,6 +10082,40 @@
             ]
         }
     },
+    "api.v1.get.social.relationship": {
+        "name": "api.v1.get.social.relationship",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\SocialApiController",
+            "relationship"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/social/relationship/{id}",
+        "authenticated": true,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                404
+            ]
+        }
+    },
     "api.v1.get.social.visitors": {
         "name": "api.v1.get.social.visitors",
         "scope": "api",
@@ -9974,6 +10424,38 @@
             ]
         }
     },
+    "api.v1.get.threads.id.poll": {
+        "name": "api.v1.get.threads.id.poll",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\PollApiController",
+            "showForThread"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/threads/{threadId}/poll",
+        "authenticated": false,
+        "permission": null,
+        "plugin": "poll",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                404
+            ]
+        }
+    },
     "api.v1.get.threads.offline": {
         "name": "api.v1.get.threads.offline",
         "scope": "api",
@@ -10038,6 +10520,74 @@
             ],
             "errors": [
                 400,
+                404,
+                422
+            ]
+        }
+    },
+    "api.v1.get.threads.thread_id.ratings": {
+        "name": "api.v1.get.threads.thread_id.ratings",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\ThreadRatingApiController",
+            "getRatings"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/threads/{threadId}/ratings",
+        "authenticated": false,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                404
+            ]
+        }
+    },
+    "api.v1.get.threads.thread_id.subscription": {
+        "name": "api.v1.get.threads.thread_id.subscription",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\SubscriptionApiController",
+            "getSubscription"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/threads/{threadId}/subscription",
+        "authenticated": true,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
                 404,
                 422
             ]
@@ -10209,6 +10759,39 @@
             ]
         }
     },
+    "api.v1.get.users.activities": {
+        "name": "api.v1.get.users.activities",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\ActivityApiController",
+            "getUserActivities"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/users/{userId}/activities",
+        "authenticated": false,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                404
+            ]
+        }
+    },
     "api.v1.get.users.mention_search": {
         "name": "api.v1.get.users.mention_search",
         "scope": "api",
@@ -10263,6 +10846,40 @@
             "thread": false
         },
         "path": "/api/v1/users/{userId}/badges",
+        "authenticated": false,
+        "permission": null,
+        "plugin": "badge",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                404,
+                422
+            ]
+        }
+    },
+    "api.v1.get.users.user_id.badges.progress": {
+        "name": "api.v1.get.users.user_id.badges.progress",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\BadgeApiController",
+            "userBadgeProgress"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/users/{userId}/badges/progress",
         "authenticated": false,
         "permission": null,
         "plugin": "badge",
@@ -10725,6 +11342,253 @@
             "errors": [
                 400,
                 404,
+                422
+            ]
+        }
+    },
+    "api.v1.moderation.ai.check": {
+        "name": "api.v1.moderation.ai.check",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Plugins\\AiModeratorPlugin\\Controllers\\AiModeratorApiController",
+            "check"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/moderation/ai/check",
+        "authenticated": false,
+        "permission": null,
+        "plugin": "ai_moderator",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                404,
+                422
+            ]
+        }
+    },
+    "api.v1.moderation.ai.feedback": {
+        "name": "api.v1.moderation.ai.feedback",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Plugins\\AiModeratorPlugin\\Controllers\\AiModeratorApiController",
+            "feedback"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/moderation/ai/feedback",
+        "authenticated": true,
+        "permission": null,
+        "plugin": "ai_moderator",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403,
+                404,
+                422
+            ]
+        }
+    },
+    "api.v1.moderation.ai.quarantine": {
+        "name": "api.v1.moderation.ai.quarantine",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Plugins\\AiModeratorPlugin\\Controllers\\AiModeratorApiController",
+            "quarantine"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/moderation/ai/quarantine",
+        "authenticated": true,
+        "permission": null,
+        "plugin": "ai_moderator",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403,
+                404,
+                422
+            ]
+        }
+    },
+    "api.v1.moderation.ai.quarantine.resolve": {
+        "name": "api.v1.moderation.ai.quarantine.resolve",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Plugins\\AiModeratorPlugin\\Controllers\\AiModeratorApiController",
+            "resolveQuarantine"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/moderation/ai/quarantine/resolve",
+        "authenticated": true,
+        "permission": null,
+        "plugin": "ai_moderator",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403,
+                404,
+                422
+            ]
+        }
+    },
+    "api.v1.newsletter.subscribe": {
+        "name": "api.v1.newsletter.subscribe",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Plugins\\NewsletterPlugin\\Controllers\\NewsletterWebController",
+            "subscribe"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/newsletter/subscribe",
+        "authenticated": false,
+        "permission": null,
+        "plugin": "newsletter",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                404,
+                500
+            ]
+        }
+    },
+    "api.v1.newsletter.unsubscribe": {
+        "name": "api.v1.newsletter.unsubscribe",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Plugins\\NewsletterPlugin\\Controllers\\NewsletterWebController",
+            "unsubscribe"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/newsletter/unsubscribe/{token}",
+        "authenticated": false,
+        "permission": null,
+        "plugin": "newsletter",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                404,
+                500
+            ]
+        }
+    },
+    "api.v1.patch.threads.id.poll": {
+        "name": "api.v1.patch.threads.id.poll",
+        "scope": "api",
+        "methods": [
+            "PATCH"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\PollApiController",
+            "updateForThread"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/threads/{threadId}/poll",
+        "authenticated": true,
+        "permission": null,
+        "plugin": "poll",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403,
+                404,
+                409,
                 422
             ]
         }
@@ -12798,9 +13662,9 @@
             ],
             "errors": [
                 400,
+                401,
                 404,
-                422,
-                401
+                422
             ]
         }
     },
@@ -12868,10 +13732,10 @@
             ],
             "errors": [
                 400,
-                404,
-                422,
                 401,
-                403
+                403,
+                404,
+                422
             ]
         }
     },
@@ -12904,10 +13768,118 @@
             ],
             "errors": [
                 400,
-                404,
-                422,
                 401,
-                403
+                403,
+                404,
+                422
+            ]
+        }
+    },
+    "api.v1.post.threads.id.poll": {
+        "name": "api.v1.post.threads.id.poll",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\PollApiController",
+            "createForThread"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/threads/{threadId}/poll",
+        "authenticated": true,
+        "permission": null,
+        "plugin": "poll",
+        "responses": {
+            "success": [
+                201
+            ],
+            "errors": [
+                400,
+                401,
+                403,
+                404,
+                409,
+                422
+            ]
+        }
+    },
+    "api.v1.post.threads.id.poll.close": {
+        "name": "api.v1.post.threads.id.poll.close",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\PollApiController",
+            "closeForThread"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/threads/{threadId}/poll/close",
+        "authenticated": true,
+        "permission": null,
+        "plugin": "poll",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403,
+                404
+            ]
+        }
+    },
+    "api.v1.post.threads.id.poll.reopen": {
+        "name": "api.v1.post.threads.id.poll.reopen",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\PollApiController",
+            "reopenForThread"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/threads/{threadId}/poll/reopen",
+        "authenticated": true,
+        "permission": null,
+        "plugin": "poll",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403,
+                404,
+                422
             ]
         }
     },
@@ -13011,9 +13983,9 @@
             ],
             "errors": [
                 400,
+                401,
                 404,
-                422,
-                401
+                422
             ]
         }
     },
@@ -13052,6 +14024,42 @@
             ]
         }
     },
+    "api.v1.post.threads.thread_id.ratings": {
+        "name": "api.v1.post.threads.thread_id.ratings",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\ThreadRatingApiController",
+            "rate"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/threads/{threadId}/ratings",
+        "authenticated": true,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200,
+                201
+            ],
+            "errors": [
+                400,
+                401,
+                404,
+                422
+            ]
+        }
+    },
     "api.v1.post.threads.thread_id.subscribe": {
         "name": "api.v1.post.threads.thread_id.subscribe",
         "scope": "api",
@@ -13082,9 +14090,9 @@
             ],
             "errors": [
                 400,
+                401,
                 404,
-                422,
-                401
+                422
             ]
         }
     },
@@ -13603,9 +14611,44 @@
             ],
             "errors": [
                 400,
+                401,
                 404,
-                422,
-                401
+                422
+            ]
+        }
+    },
+    "api.v1.put.threads.thread_id.subscription": {
+        "name": "api.v1.put.threads.thread_id.subscription",
+        "scope": "api",
+        "methods": [
+            "PUT"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\SubscriptionApiController",
+            "updateSubscription"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/threads/{threadId}/subscription",
+        "authenticated": true,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                404,
+                422
             ]
         }
     },
@@ -13709,6 +14752,282 @@
                 400,
                 401,
                 403
+            ]
+        }
+    },
+    "api.v1.pwa.cache_manifest": {
+        "name": "api.v1.pwa.cache_manifest",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Plugins\\PwaPlugin\\Controllers\\PwaApiController",
+            "cacheManifest"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/pwa/cache-manifest",
+        "authenticated": false,
+        "permission": null,
+        "plugin": "pwa",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                404,
+                422
+            ]
+        }
+    },
+    "api.v1.pwa.storage_stats": {
+        "name": "api.v1.pwa.storage_stats",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Plugins\\PwaPlugin\\Controllers\\PwaApiController",
+            "storageStats"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/pwa/storage-stats",
+        "authenticated": false,
+        "permission": null,
+        "plugin": "pwa",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                404,
+                422
+            ]
+        }
+    },
+    "api.v1.pwa.sync": {
+        "name": "api.v1.pwa.sync",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Plugins\\PwaPlugin\\Controllers\\PwaApiController",
+            "sync"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/pwa/sync",
+        "authenticated": false,
+        "permission": null,
+        "plugin": "pwa",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                404,
+                422
+            ]
+        }
+    },
+    "api.v1.season_hub.calendar_ics": {
+        "name": "api.v1.season_hub.calendar_ics",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Plugins\\SeasonHubPlugin\\Controllers\\SeasonHubApiController",
+            "calendarIcs"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/season-hub/calendar.ics",
+        "authenticated": false,
+        "permission": null,
+        "plugin": "season_hub",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                404,
+                422
+            ]
+        }
+    },
+    "api.v1.season_hub.current": {
+        "name": "api.v1.season_hub.current",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Plugins\\SeasonHubPlugin\\Controllers\\SeasonHubApiController",
+            "current"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/season-hub/current",
+        "authenticated": false,
+        "permission": null,
+        "plugin": "season_hub",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                404,
+                422
+            ]
+        }
+    },
+    "api.v1.season_hub.schedule": {
+        "name": "api.v1.season_hub.schedule",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Plugins\\SeasonHubPlugin\\Controllers\\SeasonHubApiController",
+            "schedule"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/season-hub/schedule",
+        "authenticated": false,
+        "permission": null,
+        "plugin": "season_hub",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                404,
+                422
+            ]
+        }
+    },
+    "api.v1.season_hub.watchlist.get": {
+        "name": "api.v1.season_hub.watchlist.get",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Plugins\\SeasonHubPlugin\\Controllers\\SeasonHubApiController",
+            "getWatchlist"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/season-hub/watchlist",
+        "authenticated": true,
+        "permission": null,
+        "plugin": "season_hub",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403,
+                404,
+                422
+            ]
+        }
+    },
+    "api.v1.season_hub.watchlist.update": {
+        "name": "api.v1.season_hub.watchlist.update",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Plugins\\SeasonHubPlugin\\Controllers\\SeasonHubApiController",
+            "updateWatchlist"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/season-hub/watchlist",
+        "authenticated": true,
+        "permission": null,
+        "plugin": "season_hub",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403,
+                404,
+                422
             ]
         }
     },
@@ -14769,7 +16088,9 @@
         "prefix_href": "",
         "slug": "/discover",
         "prefix_slug": "",
-        "middlewares": [],
+        "middlewares": [
+            "App\\Http\\Middlewares\\GuestIdentityMiddleware:feed.discover.view"
+        ],
         "permission": null,
         "plugin": null
     },
@@ -16289,6 +17610,33 @@
         "href": "routes.notifications_mark_read",
         "prefix_href": "",
         "slug": "/notifications/mark-read/{id}",
+        "prefix_slug": "",
+        "middlewares": [],
+        "permission": null,
+        "plugin": null
+    },
+    "og.thread": {
+        "name": "og.thread",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\DynamicOgImageController",
+            "thread"
+        ],
+        "policy_type": "localized_public",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.og_thread",
+        "prefix_href": "",
+        "slug": "/og/thread/{id}",
         "prefix_slug": "",
         "middlewares": [],
         "permission": null,

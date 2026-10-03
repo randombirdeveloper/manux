@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'realtime_stream' => 
+  'realtime_stream' =>
   array (
     'author' => 'Echtzeit-Labor',
     'connected' => 'Live-Kanal verbunden.',

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'site_seo' => 
+  'site_seo' =>
   array (
     'admin_subtitle' => 'Site geneli OpenGraph, Twitter Kartları, robotlar ve JSON-LD yapısal verilerini yapılandırın.',
     'admin_title' => 'Site SEO ve Meta Yönetimi',

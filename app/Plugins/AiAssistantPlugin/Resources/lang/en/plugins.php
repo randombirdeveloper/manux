@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'ai_assistant' => 
+  'ai_assistant' =>
   array (
     'api_key' => 'API key',
     'api_key_saved' => 'A key is already stored',

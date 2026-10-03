@@ -6,6 +6,7 @@ $isSidebarLayoutActive = isset($isSidebarLayout) ? (bool)$isSidebarLayout : fals
 $activeCommunityPos = isset($_COOKIE['community_layout_position']) && in_array($_COOKIE['community_layout_position'], ['side', 'bottom'], true)
     ? $_COOKIE['community_layout_position']
     : 'side';
+$isDataSaverActive = class_exists(\App\Plugins\DataSaverPlugin\DataSaverPlugin::class) && \App\Plugins\DataSaverPlugin\DataSaverPlugin::isAttached();
 ?>
 <button type="button" id="theme-customizer-toggle" data-theme-customizer-toggle aria-label="<?= sanitize(__('admin.theme_widget.title')) ?>" aria-expanded="false" aria-controls="theme-customizer-panel" title="<?= sanitize(__('admin.theme_widget.title')) ?>" class="theme-customizer-toggle">
     <i class="fa-solid fa-palette"></i>
@@ -23,14 +24,17 @@ $activeCommunityPos = isset($_COOKIE['community_layout_position']) && in_array($
     </div>
 
     <div class="theme-customizer-tabs" role="tablist" aria-label="<?= sanitize(__('theme.customizer.tabs_label')) ?>">
-        <button type="button" role="tab" id="tab-btn-colors" aria-selected="true" aria-controls="tab-pane-colors" class="theme-customizer-tab active" data-tab-target="colors">
-            <i class="fa-solid fa-palette"></i>
-            <span><?= sanitize(__('theme.customizer.tab_colors')) ?></span>
+        <button type="button" role="tab" id="tab-btn-colors" aria-selected="true" aria-controls="tab-pane-colors" class="theme-customizer-tab active" data-tab-target="colors" aria-label="<?= sanitize(__('theme.customizer.tab_colors')) ?>" title="<?= sanitize(__('theme.customizer.tab_colors')) ?>">
+            <i class="fa-solid fa-palette" aria-hidden="true"></i>
         </button>
-        <button type="button" role="tab" id="tab-btn-layout" aria-selected="false" aria-controls="tab-pane-layout" class="theme-customizer-tab" data-tab-target="layout">
-            <i class="fa-solid fa-table-columns"></i>
-            <span><?= sanitize(__('theme.customizer.tab_layout')) ?></span>
+        <button type="button" role="tab" id="tab-btn-layout" aria-selected="false" aria-controls="tab-pane-layout" class="theme-customizer-tab" data-tab-target="layout" tabindex="-1" aria-label="<?= sanitize(__('theme.customizer.tab_layout')) ?>" title="<?= sanitize(__('theme.customizer.tab_layout')) ?>">
+            <i class="fa-solid fa-table-columns" aria-hidden="true"></i>
         </button>
+        <?php if ($isDataSaverActive): ?>
+        <button type="button" role="tab" id="tab-btn-optimization" aria-selected="false" aria-controls="tab-pane-optimization" class="theme-customizer-tab" data-tab-target="optimization" tabindex="-1" aria-label="<?= sanitize(__('theme.customizer.tab_optimization')) ?>" title="<?= sanitize(__('theme.customizer.tab_optimization')) ?>">
+            <i class="fa-solid fa-battery-half" aria-hidden="true"></i>
+        </button>
+        <?php endif; ?>
     </div>
 
     <div id="tab-pane-colors" role="tabpanel" aria-labelledby="tab-btn-colors" class="theme-customizer-tab-pane active" data-tab-pane="colors">
@@ -106,13 +110,15 @@ $activeCommunityPos = isset($_COOKIE['community_layout_position']) && in_array($
                 </button>
             </div>
         </div>
+    </div>
 
-        <?php if (class_exists(\App\Plugins\DataSaverPlugin\DataSaverPlugin::class) && \App\Plugins\DataSaverPlugin\DataSaverPlugin::isAttached()): ?>
+    <?php if ($isDataSaverActive): ?>
+    <div id="tab-pane-optimization" role="tabpanel" aria-labelledby="tab-btn-optimization" class="theme-customizer-tab-pane hidden" data-tab-pane="optimization">
         <div class="theme-customizer-section">
             <?php \App\Core\FileLoader::include(\App\Core\Path::themePartial('default', 'data-saver-control.php'), ['controlId' => 'customizer-ds']); ?>
         </div>
-        <?php endif; ?>
     </div>
+    <?php endif; ?>
 
     <div class="theme-customizer-panel__footer">
         <button type="button" data-theme-reset class="btn btn--ghost btn--sm">

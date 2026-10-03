@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'reputation_conceal' => 
+  'reputation_conceal' =>
   array (
     'admin_subtitle' => 'Configure default score thresholds and hide rules.',
     'admin_title' => 'Content Conceal Settings',

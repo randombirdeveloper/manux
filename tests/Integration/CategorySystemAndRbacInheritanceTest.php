@@ -62,12 +62,10 @@ class CategorySystemAndRbacInheritanceTest extends TestCase
     {
         $rbac = new RbacEngine();
 
-        
         $inheritedForAdmin = $rbac->getInheritedRoleIds(2);
         $this->assertTrue(in_array(3, $inheritedForAdmin, true), 'Admin (2) must inherit Moderator (3) permissions');
         $this->assertTrue(in_array(\App\Domain\Entities\Role::ROLE_MEMBER, $inheritedForAdmin, true), 'Admin (2) must inherit Member permissions');
 
-        
         $labelTr = $rbac->getPermissionLabel('thread.view', 'tr');
         $this->assertTrue(!empty($labelTr), 'Permission key thread.view must resolve localized label in TR');
 

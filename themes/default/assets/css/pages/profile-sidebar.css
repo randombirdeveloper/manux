@@ -66,8 +66,10 @@
     justify-content: center;
     font-weight: var(--font-weight-bold);
     font-size: var(--font-size-sm);
-    color: var(--color-primary);
-    background-color: var(--color-primary-subtle);
+    color: var(--color-on-primary, #ffffff);
+    background: var(--color-primary-gradient, var(--color-primary));
+    user-select: none;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
 .profile-sidebar__user-info {
@@ -184,4 +186,3 @@
     background-color: var(--color-surface);
     border-color: var(--color-border);
 }
-

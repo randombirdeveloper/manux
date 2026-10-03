@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'badges' => 
+    'badges' =>
     array (
       'active_badges' => 'Aktif Rozetler',
       'confirm_delete' => 'Bu rozeti silmek istediğinize emin misiniz?',

@@ -3,105 +3,111 @@
 declare(strict_types=1);
 
 return array (
-  'App\\Domain\\Entities\\Category' => 
+  'App\\Domain\\Entities\\Category' =>
   array (
     'table' => 'categories',
     'primary_key' => 'id',
     'version' => NULL,
     'soft_delete' => 'deleted_at',
-    'columns' => 
+    'columns' =>
     array (
-      'id' => 
+      'id' =>
       array (
         'name' => 'id',
         'type' => 'int',
         'nullable' => true,
       ),
-      'name' => 
+      'name' =>
       array (
         'name' => 'name',
         'type' => 'string',
         'nullable' => false,
       ),
-      'slug' => 
+      'slug' =>
       array (
         'name' => 'slug',
         'type' => 'string',
         'nullable' => false,
       ),
-      'description' => 
+      'description' =>
       array (
         'name' => 'description',
         'type' => 'string',
         'nullable' => true,
       ),
-      'parent_id' => 
+      'parent_id' =>
       array (
         'name' => 'parent_id',
         'type' => 'integer',
         'nullable' => true,
       ),
-      'icon' => 
+      'icon' =>
       array (
         'name' => 'icon',
         'type' => 'string',
         'nullable' => true,
       ),
-      'image' => 
+      'image' =>
       array (
         'name' => 'image',
         'type' => 'string',
         'nullable' => true,
       ),
-      'icon_type' => 
+      'icon_type' =>
       array (
         'name' => 'icon_type',
         'type' => 'string',
         'nullable' => false,
       ),
-      'layout_type' => 
+      'layout_type' =>
       array (
         'name' => 'layout_type',
         'type' => 'string',
         'nullable' => false,
       ),
-      'order_position' => 
+      'order_position' =>
       array (
         'name' => 'order_position',
         'type' => 'integer',
         'nullable' => false,
       ),
-      'access_type' => 
+      'access_type' =>
       array (
         'name' => 'access_type',
         'type' => 'string',
         'nullable' => false,
       ),
-      'is_active' => 
+      'is_active' =>
       array (
         'name' => 'is_active',
         'type' => 'boolean',
         'nullable' => false,
       ),
-      'is_popular' => 
+      'is_popular' =>
       array (
         'name' => 'is_popular',
         'type' => 'boolean',
         'nullable' => false,
       ),
-      'created_at' => 
+      'auto_close_after_days' =>
+      array (
+        'name' => 'auto_close_after_days',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'created_at' =>
       array (
         'name' => 'created_at',
         'type' => 'string',
         'nullable' => false,
       ),
-      'updated_at' => 
+      'updated_at' =>
       array (
         'name' => 'updated_at',
         'type' => 'string',
         'nullable' => false,
       ),
-      'deleted_at' => 
+      'deleted_at' =>
       array (
         'name' => 'deleted_at',
         'type' => 'string',
@@ -109,33 +115,33 @@ return array (
       ),
     ),
   ),
-  'App\\Domain\\Entities\\CategoryRoleAccess' => 
+  'App\\Domain\\Entities\\CategoryRoleAccess' =>
   array (
     'table' => 'category_role_access',
     'primary_key' => 'id',
     'version' => NULL,
     'soft_delete' => NULL,
-    'columns' => 
+    'columns' =>
     array (
-      'id' => 
+      'id' =>
       array (
         'name' => 'id',
         'type' => 'int',
         'nullable' => true,
       ),
-      'category_id' => 
+      'category_id' =>
       array (
         'name' => 'category_id',
         'type' => 'int',
         'nullable' => false,
       ),
-      'role' => 
+      'role' =>
       array (
         'name' => 'role',
         'type' => 'string',
         'nullable' => false,
       ),
-      'created_at' => 
+      'created_at' =>
       array (
         'name' => 'created_at',
         'type' => 'string',
@@ -143,69 +149,69 @@ return array (
       ),
     ),
   ),
-  'App\\Domain\\Entities\\CategorySeoMetadata' => 
+  'App\\Domain\\Entities\\CategorySeoMetadata' =>
   array (
     'table' => 'category_seo_metadata',
     'primary_key' => 'id',
     'version' => NULL,
     'soft_delete' => NULL,
-    'columns' => 
+    'columns' =>
     array (
-      'id' => 
+      'id' =>
       array (
         'name' => 'id',
         'type' => 'int',
         'nullable' => true,
       ),
-      'category_id' => 
+      'category_id' =>
       array (
         'name' => 'category_id',
         'type' => 'int',
         'nullable' => false,
       ),
-      'meta_title' => 
+      'meta_title' =>
       array (
         'name' => 'meta_title',
         'type' => 'string',
         'nullable' => true,
       ),
-      'meta_description' => 
+      'meta_description' =>
       array (
         'name' => 'meta_description',
         'type' => 'string',
         'nullable' => true,
       ),
-      'meta_keywords' => 
+      'meta_keywords' =>
       array (
         'name' => 'meta_keywords',
         'type' => 'string',
         'nullable' => true,
       ),
-      'canonical_url' => 
+      'canonical_url' =>
       array (
         'name' => 'canonical_url',
         'type' => 'string',
         'nullable' => true,
       ),
-      'og_image' => 
+      'og_image' =>
       array (
         'name' => 'og_image',
         'type' => 'string',
         'nullable' => true,
       ),
-      'robots_control' => 
+      'robots_control' =>
       array (
         'name' => 'robots_control',
         'type' => 'string',
         'nullable' => true,
       ),
-      'created_at' => 
+      'created_at' =>
       array (
         'name' => 'created_at',
         'type' => 'string',
         'nullable' => false,
       ),
-      'updated_at' => 
+      'updated_at' =>
       array (
         'name' => 'updated_at',
         'type' => 'string',

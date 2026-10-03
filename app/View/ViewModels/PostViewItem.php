@@ -21,7 +21,8 @@ final class PostViewItem
         public readonly string $createdAt,
         public readonly bool $isSolution,
         public readonly string $content,
-        public readonly string $signature
+        public readonly string $signature,
+        public readonly array $authorStats = []
     ) {
     }
 
@@ -43,6 +44,7 @@ final class PostViewItem
             'is_solution' => $this->isSolution,
             'content' => $this->content,
             'signature' => $this->signature,
+            'author_stats', 'authorStats' => $this->authorStats,
             default => null,
         };
     }

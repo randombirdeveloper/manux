@@ -26,5 +26,10 @@
         "views": [
             "Resources/views"
         ]
-    }
+    },
+    "capabilities": [
+        "admin_routes",
+        "filesystem"
+    ],
+    "minFrameworkVersion": "1.0.0"
 }

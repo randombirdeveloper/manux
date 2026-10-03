@@ -76,20 +76,17 @@ final class ThreadComposerViewTest extends TestCase
         $this->bus->register(CreateThreadCommand::class, new CreateThreadHandler($threadRepo, $validator, $outbox, $postRepo, $prefixRepo));
         $this->bus->register(UpdateThreadCommand::class, new UpdateThreadHandler($threadRepo, $validator, $this->auth, $outbox, $this->translator, $prefixRepo));
 
-        
         $cat = new Category();
         $cat->id = 1;
         $cat->name = 'Genel Tartışma';
         $cat->slug = 'genel-tartisma';
         $this->store->save($cat);
 
-        
         $author = new User();
         $author->id = 1;
         $author->username = 'testauthor';
         $this->store->save($author);
 
-        
         $thread = new Thread();
         $thread->id = 10;
         $thread->user_id = 1;
@@ -124,7 +121,6 @@ final class ThreadComposerViewTest extends TestCase
     {
         $comp = new BreadcrumbComponent();
 
-        
         $html1 = $comp->render(['show_home' => false], [
             'breadcrumbs' => [
                 ['label' => 'Ana Sayfa', 'url' => '/', 'active' => false],
@@ -139,7 +135,6 @@ final class ThreadComposerViewTest extends TestCase
         $this->assertStringContainsString('<span itemprop=\'name\'>Yeni Konu</span>', $html1);
         $this->assertStringNotContainsString('href="#"', $html1);
 
-        
         $html2 = $comp->render(['show_home' => false], [
             'breadcrumbs' => [
                 ['label' => 'Ana Sayfa', 'url' => '/', 'active' => false],
@@ -159,32 +154,27 @@ final class ThreadComposerViewTest extends TestCase
         $this->assertSame(200, $response->getStatusCode());
         $body = (string)$response->getBody();
 
-        
         $this->assertStringContainsString('thread-composer', $body);
         $this->assertStringContainsString('thread-composer__card', $body);
 
-        
         $this->assertStringContainsString('id="threadForm"', $body);
         $this->assertStringContainsString('id="inputTitle"', $body);
         $this->assertStringContainsString('id="selectCategory"', $body);
         $this->assertStringContainsString('id="selectPrefix"', $body);
-        $this->assertStringContainsString('id="editorVisual"', $body);
+        $this->assertStringContainsString('data-rich-editor', $body);
         $this->assertStringContainsString('id="inputContent"', $body);
         $this->assertStringContainsString('data-attachment-uploader', $body);
 
-        
         $this->assertStringContainsString('thread-composer__btn--cancel', $body);
         $this->assertStringContainsString('id="btnTogglePreview"', $body);
         $this->assertStringContainsString('aria-controls="threadPreviewPanel"', $body);
         $this->assertStringContainsString('aria-expanded="false"', $body);
         $this->assertStringContainsString('thread-composer__btn--submit', $body);
 
-        
         $this->assertStringContainsString('id="threadPreviewPanel"', $body);
         $this->assertStringContainsString('thread-composer__preview hidden', $body);
         $this->assertStringContainsString('aria-hidden="true"', $body);
 
-        
         $this->assertStringContainsString('breadcrumb-bar', $body);
         $this->assertStringNotContainsString(route_path('categories.show', ['slug' => 'genel-tartisma']), $body);
     }
@@ -213,10 +203,10 @@ final class ThreadComposerViewTest extends TestCase
         $this->assertStringContainsString('threadEditForm', $body);
         $this->assertStringContainsString('Var Olan Konu Başlığı', $body);
         $this->assertStringContainsString('Genel Tartışma', $body);
-        
+
         $this->assertStringContainsString(route_path('categories.show', ['slug' => 'genel-tartisma']), $body);
         $this->assertStringContainsString('/threads/10', $body);
-        
+
         $this->assertStringContainsString((string)__('threads.save_changes'), $body);
     }
 
@@ -233,9 +223,8 @@ final class ThreadComposerViewTest extends TestCase
         $this->assertSame(400, $response->getStatusCode());
         $body = (string)$response->getBody();
 
-        
         $this->assertStringContainsString('thread-composer__error-alert', $body);
-        
+
         $this->assertMatchesRegularExpression('/value="1"\s+selected/', $body);
     }
 }

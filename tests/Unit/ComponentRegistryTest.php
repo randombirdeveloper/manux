@@ -90,4 +90,3 @@ class ComponentRegistryTest extends TestCase
         $this->assertStringContainsString((string)__('components.forum.no_threads'), $html);
     }
 }
-

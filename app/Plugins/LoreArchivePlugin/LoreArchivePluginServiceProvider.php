@@ -13,11 +13,18 @@ use App\Database\Connection;
 use App\Plugins\LoreArchivePlugin\Infrastructure\Persistence\DatabaseLoreEntryRepository;
 use App\Plugins\LoreArchivePlugin\Repositories\LoreEntryRepositoryInterface;
 use App\Plugins\LoreArchivePlugin\Services\LoreArchiveService;
+use Framework\Contracts\Extension\MigrationContributorInterface;
 use Framework\Contracts\Extension\RegistrationContext;
 use Framework\Contracts\Extension\RuntimeContext;
 
-final class LoreArchivePluginServiceProvider implements FeatureProviderInterface
+final class LoreArchivePluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface
 {
+    public function migrations(): array
+    {
+        return [
+            \App\Plugins\LoreArchivePlugin\Migrations\CreateLoreEntriesTable::class,
+        ];
+    }
     public static function manifest(): FeatureManifest
     {
         return new FeatureManifest('lore-archive', FeatureType::PLUGIN, self::class, 100);

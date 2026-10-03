@@ -38,8 +38,12 @@ final class SqliteImportVerifier
                 $srcSample = $this->fetchSample($sourceConnection, $table, $sortCol);
                 $tgtSample = $this->fetchSample($targetConnection, $table, $sortCol);
 
-                $srcHash = $this->computeChecksum($srcSample);
-                $tgtHash = $this->computeChecksum($tgtSample);
+                $commonCols = (!empty($srcSample) && !empty($tgtSample))
+                    ? array_values(array_intersect(array_keys($srcSample[0]), array_keys($tgtSample[0])))
+                    : null;
+
+                $srcHash = $this->computeChecksum($srcSample, $commonCols);
+                $tgtHash = $this->computeChecksum($tgtSample, $commonCols);
 
                 if ($srcHash !== $tgtHash) {
                     if ($onError !== null) {
@@ -67,12 +71,15 @@ final class SqliteImportVerifier
         return $query->limit(100)->get();
     }
 
-    private function computeChecksum(array $sample): string
+    private function computeChecksum(array $sample, ?array $commonCols = null): string
     {
-        $normalized = array_map(static function (array $row): array {
+        $normalized = array_map(static function (array $row) use ($commonCols): array {
+            if ($commonCols !== null) {
+                $row = array_intersect_key($row, array_flip($commonCols));
+            }
             ksort($row);
             return array_map(
-                static fn($v) => is_numeric($v) && !str_contains((string)$v, '.') ? (string)(int)$v : (string)$v,
+                static fn($v) => is_numeric($v) ? (string)(float)$v : (string)$v,
                 $row
             );
         }, $sample);

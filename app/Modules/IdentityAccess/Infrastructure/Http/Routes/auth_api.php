@@ -3,29 +3,29 @@
 declare(strict_types=1);
 
 return array (
-  'api.v1.post.auth.register' => 
+  'api.v1.post.auth.register' =>
   array (
     'name' => 'api.v1.post.auth.register',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/auth/register',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\AuthApiController',
       1 => 'register',
     ),
     'authenticated' => false,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 201,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -33,29 +33,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.post.auth.login' => 
+  'api.v1.post.auth.login' =>
   array (
     'name' => 'api.v1.post.auth.login',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/auth/login',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\AuthApiController',
       1 => 'login',
     ),
     'authenticated' => false,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -63,29 +63,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.post.auth.forgot.password' => 
+  'api.v1.post.auth.forgot.password' =>
   array (
     'name' => 'api.v1.post.auth.forgot.password',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/auth/forgot-password',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\AuthApiController',
       1 => 'forgotPassword',
     ),
     'authenticated' => false,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -93,29 +93,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.post.auth.reset.password' => 
+  'api.v1.post.auth.reset.password' =>
   array (
     'name' => 'api.v1.post.auth.reset.password',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/auth/reset-password',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\AuthApiController',
       1 => 'resetPassword',
     ),
     'authenticated' => false,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -123,29 +123,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.get.auth.me' => 
+  'api.v1.get.auth.me' =>
   array (
     'name' => 'api.v1.get.auth.me',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/auth/me',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\AuthApiController',
       1 => 'me',
     ),
     'authenticated' => true,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -154,29 +154,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.post.auth.revoke.token' => 
+  'api.v1.post.auth.revoke.token' =>
   array (
     'name' => 'api.v1.post.auth.revoke.token',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/auth/revoke-token',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\AuthApiController',
       1 => 'revokeToken',
     ),
     'authenticated' => true,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -185,29 +185,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.post.auth.logout' => 
+  'api.v1.post.auth.logout' =>
   array (
     'name' => 'api.v1.post.auth.logout',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/auth/logout',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\AuthApiController',
       1 => 'logout',
     ),
     'authenticated' => true,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 401,

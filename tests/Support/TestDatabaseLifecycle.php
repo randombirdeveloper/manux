@@ -220,6 +220,7 @@ final class TestDatabaseLifecycle
 
         if ($this->driver === 'sqlite') {
             $this->cleanSqlite();
+            $this->cleanCacheDirectory();
             return;
         }
 
@@ -246,6 +247,29 @@ final class TestDatabaseLifecycle
                 $pdo->exec("DROP DATABASE IF EXISTS `{$testDb}`");
             } catch (Throwable) {
             }
+        }
+
+        $this->cleanCacheDirectory();
+    }
+
+    private function cleanCacheDirectory(): void
+    {
+        $cacheDirectory = (string)($_ENV['TEST_CACHE_DIRECTORY'] ?? '');
+        if ($cacheDirectory === '' || !str_starts_with(basename($cacheDirectory), 'forumm-phpunit-cache-')) {
+            return;
+        }
+
+        $paths = glob($cacheDirectory . DIRECTORY_SEPARATOR . '*');
+        if ($paths !== false) {
+            foreach ($paths as $path) {
+                if (is_file($path)) {
+                    @unlink($path);
+                }
+            }
+        }
+
+        if (is_dir($cacheDirectory)) {
+            @rmdir($cacheDirectory);
         }
     }
 

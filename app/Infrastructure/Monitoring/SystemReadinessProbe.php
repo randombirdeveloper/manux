@@ -97,4 +97,3 @@ final class SystemReadinessProbe implements ReadinessProbeInterface
         return $this->searchManager->isHealthy();
     }
 }
-

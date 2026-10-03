@@ -41,6 +41,10 @@ final class ForumOverviewPublicController
 
         $roleId = isset($_SESSION['user']['role_id']) ? (int)$_SESSION['user']['role_id'] : 2;
         $snapshot = $this->dataService->getSnapshot($tenantKey, $roleId, $settings);
+        $locale = (string)($request->getAttribute('locale') ?? ($queryParams['lang'] ?? (function_exists('current_locale') ? current_locale() : 'tr')));
+        if ($locale === '') {
+            $locale = 'tr';
+        }
 
         $html = $this->templateEngine->render('plugin.forum_overview::public/tab_content', [
             'blockKey' => $tab,
@@ -48,6 +52,7 @@ final class ForumOverviewPublicController
             'snapshot' => $snapshot,
             'avatarProvider' => $this->dataService->getAvatarProvider(),
             'templateEngine' => $this->templateEngine,
+            'locale' => $locale,
         ]);
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);

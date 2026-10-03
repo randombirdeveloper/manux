@@ -9,24 +9,77 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!container) return;
         const dropdown = container.querySelector('[data-select-dropdown]');
         const trigger = container.querySelector('[data-select-trigger]');
-        const parentGroup = container.closest('.space-y-1\\.5, .form-group, [class*="space-y"]') || container.parentElement;
 
         if (isOpen) {
+            if (trigger && dropdown) {
+                const triggerRect = trigger.getBoundingClientRect();
+                const viewportHeight = window.innerHeight || document.documentElement?.clientHeight || 800;
+                const spaceBelow = viewportHeight - triggerRect.bottom;
+                const spaceAbove = triggerRect.top;
+                const estimatedHeight = dropdown.offsetHeight || 240;
+                const openUpwards = spaceBelow < estimatedHeight && spaceAbove > spaceBelow;
+                if (openUpwards) {
+                    container.classList.add('custom-select--dropup');
+                } else {
+                    container.classList.remove('custom-select--dropup');
+                }
+
+                if (container.dataset.selectOverlay === 'popover') {
+                    if (typeof dropdown.showPopover === 'function') {
+                        dropdown.setAttribute('popover', 'manual');
+                        try {
+                            dropdown.showPopover();
+                        } catch (_) {}
+                    }
+                    const popoverTop = openUpwards ? Math.max(8, triggerRect.top - estimatedHeight - 4) : triggerRect.bottom + 4;
+                    const popoverRules = {
+                        position: 'fixed',
+                        top: popoverTop + 'px',
+                        left: triggerRect.left + 'px',
+                        width: triggerRect.width + 'px',
+                        'z-index': '99999'
+                    };
+                    if (window.CspStyleRegistry && typeof window.CspStyleRegistry.apply === 'function') {
+                        window.CspStyleRegistry.apply(dropdown, popoverRules);
+                    }
+                }
+            }
             if (dropdown) {
                 dropdown.classList.remove('hidden');
             }
             container.classList.add('custom-select-open');
-            if (parentGroup && parentGroup !== document.body && !parentGroup.matches('form, main, body, html')) {
-                parentGroup.classList.add('custom-select-parent-open');
+            document.body?.classList.add('has-custom-select-open');
+            let parentEl = container.parentElement;
+            while (parentEl && parentEl !== document.body && parentEl.nodeType === 1 && !parentEl.matches('body, html')) {
+                parentEl.classList.add('custom-select-parent-open');
+                parentEl = parentEl.parentElement;
             }
             if (trigger) trigger.setAttribute('aria-expanded', 'true');
         } else {
+            if (container.dataset.selectOverlay === 'popover') {
+                if (typeof dropdown?.hidePopover === 'function') {
+                    try {
+                        dropdown.hidePopover();
+                    } catch (_) {}
+                }
+                if (dropdown && window.CspStyleRegistry && typeof window.CspStyleRegistry.clear === 'function') {
+                    window.CspStyleRegistry.clear(dropdown);
+                }
+            }
+            container.classList.remove('custom-select--dropup');
             if (dropdown) {
                 dropdown.classList.add('hidden');
             }
             container.classList.remove('custom-select-open');
-            if (parentGroup) {
-                parentGroup.classList.remove('custom-select-parent-open');
+            let parentEl = container.parentElement;
+            while (parentEl && parentEl !== document.body && parentEl.nodeType === 1 && !parentEl.matches('body, html')) {
+                if (!parentEl.querySelector('.custom-select-container.custom-select-open')) {
+                    parentEl.classList.remove('custom-select-parent-open');
+                }
+                parentEl = parentEl.parentElement;
+            }
+            if (!document.querySelector('.custom-select-container.custom-select-open')) {
+                document.body?.classList.remove('has-custom-select-open');
             }
             if (trigger) trigger.setAttribute('aria-expanded', 'false');
         }
@@ -92,8 +145,18 @@ document.addEventListener('DOMContentLoaded', () => {
         trigger.setAttribute('aria-activedescendant', option.id);
         const searchInput = container.querySelector('[data-select-search]');
         if (searchInput) searchInput.setAttribute('aria-activedescendant', option.id);
-        if (typeof option.scrollIntoView === 'function') {
-            option.scrollIntoView({ block: 'nearest' });
+
+        const list = option.closest('[data-select-options-list]');
+        if (list) {
+            const optionTop = option.offsetTop;
+            const optionBottom = optionTop + option.offsetHeight;
+            const listScrollTop = list.scrollTop;
+            const listHeight = list.clientHeight;
+            if (optionTop < listScrollTop) {
+                list.scrollTop = optionTop;
+            } else if (optionBottom > listScrollTop + listHeight) {
+                list.scrollTop = optionBottom - listHeight;
+            }
         }
     }
 
@@ -282,89 +345,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    document.addEventListener('click', (e) => {
-        const tagRemove = e.target.closest('[data-tag-remove]');
-        if (tagRemove) {
-            e.stopPropagation();
-            const container = tagRemove.closest('[data-custom-select]');
-            if (!container) return;
-            const removeVal = tagRemove.dataset.tagRemove;
-            let selected = JSON.parse(container.dataset.selectValue || '[]');
-            selected = selected.filter(v => v !== removeVal);
-            container.dataset.selectValue = JSON.stringify(selected);
-            syncCustomSelect(container);
-            return;
-        }
-
-        const trigger = e.target.closest('[data-select-trigger]');
-        if (trigger) {
-            e.stopPropagation();
-            const container = trigger.closest('[data-custom-select]');
-            if (!container) return;
-            const dropdown = container.querySelector('[data-select-dropdown]');
-            if (!dropdown) return;
-
-            const wasOpen = !dropdown.classList.contains('hidden');
-            closeAllCustomSelects(container);
-
-            if (wasOpen) {
-                setCustomSelectOpenState(container, false);
-            } else {
-                setCustomSelectOpenState(container, true);
-                const selected = JSON.parse(container.dataset.selectValue || '[]');
-                const activeOption = findCustomSelectOption(container, selected[0]) || getVisibleCustomSelectOptions(container)[0];
-                if (activeOption) setActiveCustomSelectOption(container, activeOption);
-                const searchInput = dropdown.querySelector('[data-select-search]');
-                if (searchInput) {
-                    searchInput.value = '';
-                    filterCustomSelectOptions(searchInput);
-                    setTimeout(() => searchInput.focus(), 50);
-                }
-            }
-            return;
-        }
-
-        const optionEl = e.target.closest('[data-select-option]');
-        if (optionEl) {
-            e.stopPropagation();
-            const container = optionEl.closest('[data-custom-select]');
-            if (!container) return;
-            const isMultiple = container.dataset.selectMultiple === 'true';
-            const val = optionEl.dataset.optionValue;
-            let selected = JSON.parse(container.dataset.selectValue || '[]');
-
-            if (isMultiple) {
-                if (selected.includes(val)) {
-                    selected = selected.filter(v => v !== val);
-                } else {
-                    selected.push(val);
-                }
-            } else {
-                selected = [val];
-                setCustomSelectOpenState(container, false);
-            }
-
-            container.dataset.selectValue = JSON.stringify(selected);
-            setActiveCustomSelectOption(container, optionEl);
-            syncCustomSelect(container);
-            return;
-        }
-
-        const clearBtn = e.target.closest('[data-select-clear]');
-        if (clearBtn) {
-            e.stopPropagation();
-            const container = clearBtn.closest('[data-custom-select]');
-            if (!container) return;
-            container.dataset.selectValue = '[]';
-            syncCustomSelect(container);
-            return;
-        }
-
-        if (!e.target.closest('[data-custom-select]')) {
-            closeAllCustomSelects(null);
-        }
-    });
-
     const trNormalize = (str) => String(str || '')
         .toLowerCase()
         .replace(/İ/g, 'i')
@@ -387,6 +367,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const qNorm = trNormalize(rawQ);
         let visibleCount = 0;
 
+        const clearBtn = container.querySelector('[data-select-search-clear]');
+        if (clearBtn) {
+            if (rawQ.length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+        }
+
         container.querySelectorAll('[data-select-option]').forEach(opt => {
             const rawLabel = opt.dataset.optionLabel || opt.textContent || '';
             const labelNorm = trNormalize(rawLabel);
@@ -405,12 +394,17 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!noResults) {
                 noResults = document.createElement('div');
                 noResults.className = 'custom-select-no-results';
-                noResults.textContent = uiText.noOptions || '';
                 noResults.setAttribute('role', 'status');
                 noResults.setAttribute('aria-live', 'polite');
                 const list = container.querySelector('[data-select-options-list]');
                 if (list) list.appendChild(noResults);
             }
+            noResults.replaceChildren();
+            const noResultsIcon = createCustomSelectIcon('fa-magnifying-glass');
+            if (noResultsIcon) noResults.appendChild(noResultsIcon);
+            const noResultsSpan = document.createElement('span');
+            noResultsSpan.textContent = uiText.noOptions || '';
+            noResults.appendChild(noResultsSpan);
             noResults.classList.remove('hidden');
         } else if (noResults) {
             noResults.classList.add('hidden');
@@ -425,14 +419,204 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    ['input', 'keyup', 'change', 'search'].forEach(evtType => {
-        document.addEventListener(evtType, (e) => {
-            const searchInput = e.target.closest('[data-select-search]');
-            if (searchInput) {
-                filterCustomSelectOptions(searchInput);
+    if (!window.__adminCustomSelectEventsBound) {
+        window.__adminCustomSelectEventsBound = true;
+
+        document.addEventListener('click', (e) => {
+            const tagRemove = e.target.closest('[data-tag-remove]');
+            if (tagRemove) {
+                e.stopPropagation();
+                const container = tagRemove.closest('[data-custom-select]');
+                if (!container) return;
+                const removeVal = tagRemove.dataset.tagRemove;
+                let selected = JSON.parse(container.dataset.selectValue || '[]');
+                selected = selected.filter(v => v !== removeVal);
+                container.dataset.selectValue = JSON.stringify(selected);
+                syncCustomSelect(container);
+                return;
+            }
+
+            const trigger = e.target.closest('[data-select-trigger]');
+            if (trigger) {
+                e.stopPropagation();
+                const container = trigger.closest('[data-custom-select]');
+                if (!container) return;
+                const dropdown = container.querySelector('[data-select-dropdown]');
+                if (!dropdown) return;
+
+                const wasOpen = !dropdown.classList.contains('hidden');
+                closeAllCustomSelects(container);
+
+                if (wasOpen) {
+                    setCustomSelectOpenState(container, false);
+                } else {
+                    setCustomSelectOpenState(container, true);
+                    const selected = JSON.parse(container.dataset.selectValue || '[]');
+                    const activeOption = findCustomSelectOption(container, selected[0]) || getVisibleCustomSelectOptions(container)[0];
+                    if (activeOption) setActiveCustomSelectOption(container, activeOption);
+                    const searchInput = dropdown.querySelector('[data-select-search]');
+                    if (searchInput) {
+                        searchInput.value = '';
+                        filterCustomSelectOptions(searchInput);
+                        setTimeout(() => searchInput.focus(), 50);
+                    }
+                }
+                return;
+            }
+
+            const optionEl = e.target.closest('[data-select-option]');
+            if (optionEl) {
+                e.stopPropagation();
+                const container = optionEl.closest('[data-custom-select]');
+                if (!container) return;
+                const isMultiple = container.dataset.selectMultiple === 'true';
+                const val = optionEl.dataset.optionValue;
+                let selected = JSON.parse(container.dataset.selectValue || '[]');
+
+                if (isMultiple) {
+                    if (selected.includes(val)) {
+                        selected = selected.filter(v => v !== val);
+                    } else {
+                        selected.push(val);
+                    }
+                } else {
+                    selected = [val];
+                    setCustomSelectOpenState(container, false);
+                }
+
+                container.dataset.selectValue = JSON.stringify(selected);
+                setActiveCustomSelectOption(container, optionEl);
+                syncCustomSelect(container);
+                return;
+            }
+
+            const clearBtn = e.target.closest('[data-select-clear]');
+            if (clearBtn) {
+                e.stopPropagation();
+                const container = clearBtn.closest('[data-custom-select]');
+                if (!container) return;
+                container.dataset.selectValue = '[]';
+                syncCustomSelect(container);
+                return;
+            }
+
+            const searchClear = e.target.closest('[data-select-search-clear]');
+            if (searchClear) {
+                e.stopPropagation();
+                const searchWrap = searchClear.closest('.custom-select-search-wrap');
+                const searchInput = searchWrap?.querySelector('[data-select-search]');
+                if (searchInput) {
+                    searchInput.value = '';
+                    filterCustomSelectOptions(searchInput);
+                    searchInput.focus();
+                }
+                return;
+            }
+
+            if (!e.target.closest('[data-custom-select]')) {
+                closeAllCustomSelects(null);
             }
         });
-    });
+
+        ['input', 'keyup', 'change', 'search'].forEach(evtType => {
+            document.addEventListener(evtType, (e) => {
+                const searchInput = e.target.closest('[data-select-search]');
+                if (searchInput) {
+                    filterCustomSelectOptions(searchInput);
+                }
+            });
+        });
+
+        ['htmx:afterSwap', 'htmx:load', 'turbo:load'].forEach(evtType => {
+            document.addEventListener(evtType, () => {
+                convertNativeSelectsToCustomSelects();
+                document.querySelectorAll('[data-custom-select]').forEach(configureCustomSelectAccessibility);
+            });
+        });
+
+        try {
+            const mutationObserver = new MutationObserver((mutations) => {
+                let needsConversion = false;
+                for (const m of mutations) {
+                    for (const node of m.addedNodes) {
+                        if (node.nodeType === 1) {
+                            if (node.tagName === 'SELECT' && !node.dataset.customSelectConverted) {
+                                needsConversion = true;
+                                break;
+                            }
+                            if (node.querySelector && node.querySelector('select:not([data-custom-select-converted])')) {
+                                needsConversion = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (needsConversion) break;
+                }
+                if (needsConversion) {
+                    convertNativeSelectsToCustomSelects();
+                    document.querySelectorAll('[data-custom-select]').forEach(configureCustomSelectAccessibility);
+                }
+            });
+            if (document.body) {
+                mutationObserver.observe(document.body, { childList: true, subtree: true });
+            }
+        } catch (_) {}
+
+        document.addEventListener('keydown', (e) => {
+            const container = e.target.closest('[data-custom-select]');
+            if (!container) {
+                if (e.key === 'Escape') closeAllCustomSelects(null);
+                return;
+            }
+
+            const trigger = container.querySelector('[data-select-trigger]');
+            const dropdown = container.querySelector('[data-select-dropdown]');
+            if (!trigger || !dropdown) return;
+
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                setCustomSelectOpenState(container, false);
+                trigger.focus();
+                return;
+            }
+
+            if (e.key === 'Tab') {
+                setCustomSelectOpenState(container, false);
+                return;
+            }
+
+            const options = getVisibleCustomSelectOptions(container);
+            if (options.length === 0) return;
+            const activeId = trigger.getAttribute('aria-activedescendant');
+            const activeIndex = Math.max(0, options.findIndex(option => option.id === activeId));
+
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Home' || e.key === 'End') {
+                e.preventDefault();
+                setCustomSelectOpenState(container, true);
+                const nextIndex = e.key === 'Home'
+                    ? 0
+                    : e.key === 'End'
+                        ? options.length - 1
+                        : e.key === 'ArrowDown'
+                            ? Math.min(activeIndex + 1, options.length - 1)
+                            : Math.max(activeIndex - 1, 0);
+                setActiveCustomSelectOption(container, options[nextIndex]);
+                return;
+            }
+
+            if (e.key === 'Enter' && !dropdown.classList.contains('hidden')) {
+                const activeOption = options.find(option => option.id === activeId);
+                if (activeOption) {
+                    e.preventDefault();
+                    activeOption.click();
+                }
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            closeAllCustomSelects(null);
+        }, { passive: true });
+    }
 
     function convertNativeSelectsToCustomSelects() {
         document.querySelectorAll('select:not([data-custom-select-converted])').forEach(nativeSelect => {
@@ -474,6 +658,9 @@ document.addEventListener('DOMContentLoaded', () => {
             container.dataset.selectOptions = JSON.stringify(options.map(o => ({ value: o.value, label: o.label })));
             container.dataset.selectValue = JSON.stringify(selectedValues);
             container.dataset.selectName = selectName;
+            if (nativeSelect.dataset.selectOverlay) {
+                container.dataset.selectOverlay = nativeSelect.dataset.selectOverlay;
+            }
 
             if (isMultiple) {
                 selectedValues.forEach(v => {
@@ -539,7 +726,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 searchInput.dataset.selectSearch = '';
                 searchInput.autocomplete = 'off';
                 searchInput.setAttribute('aria-label', uiText.selectSearchPlaceholder || '');
-                searchWrapper.append(searchIcon, searchInput);
+                const searchClearBtn = document.createElement('button');
+                searchClearBtn.type = 'button';
+                searchClearBtn.className = 'custom-select-search-clear hidden';
+                searchClearBtn.dataset.selectSearchClear = '';
+                searchClearBtn.setAttribute('aria-label', uiText.clear || '');
+                searchClearBtn.tabIndex = -1;
+                const clearIcon = createCustomSelectIcon('fa-xmark') || createCustomSelectIcon('fa-circle-xmark');
+                if (clearIcon) searchClearBtn.appendChild(clearIcon);
+                searchWrapper.append(searchIcon, searchInput, searchClearBtn);
                 searchBox.appendChild(searchWrapper);
                 dropdown.appendChild(searchBox);
             }
@@ -595,92 +790,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     convertNativeSelectsToCustomSelects();
     document.querySelectorAll('[data-custom-select]').forEach(configureCustomSelectAccessibility);
-
-    ['htmx:afterSwap', 'htmx:load', 'turbo:load'].forEach(evtType => {
-        document.addEventListener(evtType, () => {
-            convertNativeSelectsToCustomSelects();
-            document.querySelectorAll('[data-custom-select]').forEach(configureCustomSelectAccessibility);
-        });
-    });
-
-    try {
-        const mutationObserver = new MutationObserver((mutations) => {
-            let needsConversion = false;
-            for (const m of mutations) {
-                for (const node of m.addedNodes) {
-                    if (node.nodeType === 1) {
-                        if (node.tagName === 'SELECT' && !node.dataset.customSelectConverted) {
-                            needsConversion = true;
-                            break;
-                        }
-                        if (node.querySelector && node.querySelector('select:not([data-custom-select-converted])')) {
-                            needsConversion = true;
-                            break;
-                        }
-                    }
-                }
-                if (needsConversion) break;
-            }
-            if (needsConversion) {
-                convertNativeSelectsToCustomSelects();
-                document.querySelectorAll('[data-custom-select]').forEach(configureCustomSelectAccessibility);
-            }
-        });
-        if (document.body) {
-            mutationObserver.observe(document.body, { childList: true, subtree: true });
-        }
-    } catch (_) {}
-
-    document.addEventListener('keydown', (e) => {
-        const container = e.target.closest('[data-custom-select]');
-        if (!container) {
-            if (e.key === 'Escape') closeAllCustomSelects(null);
-            return;
-        }
-
-        const trigger = container.querySelector('[data-select-trigger]');
-        const dropdown = container.querySelector('[data-select-dropdown]');
-        if (!trigger || !dropdown) return;
-
-        if (e.key === 'Escape') {
-            e.preventDefault();
-            setCustomSelectOpenState(container, false);
-            trigger.focus();
-            return;
-        }
-
-        if (e.key === 'Tab') {
-            setCustomSelectOpenState(container, false);
-            return;
-        }
-
-        const options = getVisibleCustomSelectOptions(container);
-        if (options.length === 0) return;
-        const activeId = trigger.getAttribute('aria-activedescendant');
-        const activeIndex = Math.max(0, options.findIndex(option => option.id === activeId));
-
-        if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Home' || e.key === 'End') {
-            e.preventDefault();
-            setCustomSelectOpenState(container, true);
-            const nextIndex = e.key === 'Home'
-                ? 0
-                : e.key === 'End'
-                    ? options.length - 1
-                    : e.key === 'ArrowDown'
-                        ? Math.min(activeIndex + 1, options.length - 1)
-                        : Math.max(activeIndex - 1, 0);
-            setActiveCustomSelectOption(container, options[nextIndex]);
-            return;
-        }
-
-        if (e.key === 'Enter' && !dropdown.classList.contains('hidden')) {
-            const activeOption = options.find(option => option.id === activeId);
-            if (activeOption) {
-                e.preventDefault();
-                activeOption.click();
-            }
-        }
-    });
 
     window.syncCustomSelect = syncCustomSelect;
     window.closeAllCustomSelects = closeAllCustomSelects;

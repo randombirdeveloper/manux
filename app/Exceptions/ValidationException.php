@@ -21,4 +21,3 @@ class ValidationException extends HttpException
         return $this->errors;
     }
 }
-

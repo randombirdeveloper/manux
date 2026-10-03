@@ -13,7 +13,7 @@ $showAvatar = $settings->shouldShowAvatarForBlock('forum_totals');
 <div class="overview-totals-grid">
     <div class="overview-total">
         <div class="overview-total__header">
-            <span><?= htmlspecialchars(__('plugins.forum_overview.totals.topics')) ?></span>
+            <span><?= htmlspecialchars((string)__('plugins.forum_overview.totals.topics', [], $locale ?? null)) ?></span>
             <span class="overview-total__icon">
                 <i class="fa-solid fa-comments"></i>
             </span>
@@ -25,7 +25,7 @@ $showAvatar = $settings->shouldShowAvatarForBlock('forum_totals');
 
     <div class="overview-total">
         <div class="overview-total__header">
-            <span><?= htmlspecialchars(__('plugins.forum_overview.totals.posts')) ?></span>
+            <span><?= htmlspecialchars((string)__('plugins.forum_overview.totals.posts', [], $locale ?? null)) ?></span>
             <span class="overview-total__icon">
                 <i class="fa-solid fa-message"></i>
             </span>
@@ -37,7 +37,7 @@ $showAvatar = $settings->shouldShowAvatarForBlock('forum_totals');
 
     <div class="overview-total">
         <div class="overview-total__header">
-            <span><?= htmlspecialchars(__('plugins.forum_overview.totals.members')) ?></span>
+            <span><?= htmlspecialchars((string)__('plugins.forum_overview.totals.members', [], $locale ?? null)) ?></span>
             <span class="overview-total__icon">
                 <i class="fa-solid fa-users"></i>
             </span>
@@ -49,7 +49,7 @@ $showAvatar = $settings->shouldShowAvatarForBlock('forum_totals');
 
     <div class="overview-total">
         <div class="overview-total__header">
-            <span><?= htmlspecialchars(__('plugins.forum_overview.totals.online')) ?></span>
+            <span><?= htmlspecialchars((string)__('plugins.forum_overview.totals.online', [], $locale ?? null)) ?></span>
             <span class="overview-total__icon">
                 <i class="fa-solid fa-signal"></i>
             </span>
@@ -61,7 +61,7 @@ $showAvatar = $settings->shouldShowAvatarForBlock('forum_totals');
 
     <div class="overview-total">
         <div class="overview-total__header">
-            <span><?= htmlspecialchars(__('plugins.forum_overview.totals.latest_member')) ?></span>
+            <span><?= htmlspecialchars((string)__('plugins.forum_overview.totals.latest_member', [], $locale ?? null)) ?></span>
             <span class="overview-total__icon">
                 <i class="fa-solid fa-user-plus"></i>
             </span>
@@ -70,22 +70,26 @@ $showAvatar = $settings->shouldShowAvatarForBlock('forum_totals');
             <?php if ($latestMember !== null && !empty($latestMember['username'])): ?>
                 <?php
                 $latestId = (int)($latestMember['id'] ?? 0);
-                $latestName = (string)$latestMember['username'];
-                $latestUrl = function_exists('site_url') ? site_url('/user/' . $latestId) : '/user/' . $latestId;
+                $latestName = trim((string)$latestMember['username']);
+                $displayLatestName = $latestName !== '' ? $latestName : (string)__('admin.common.unknown_author', [], $locale ?? null);
+                $latestUsernameParam = $latestName !== '' ? $latestName : 'user';
+                $latestUrl = function_exists('route')
+                    ? route('user.profile', ['username' => $latestUsernameParam, 'id' => (string)$latestId], $locale ?? null)
+                    : '/user/' . $latestId;
                 ?>
                 <div class="overview-total__latest">
                     <?php if ($showAvatar): ?>
                         <div class="overview-avatar-wrap">
-                            <?= $avatarProvider->getAvatar($latestId, $latestName, 'xs') ?>
+                            <?= $avatarProvider->getAvatar($latestId, $displayLatestName, 'xs') ?>
                         </div>
                     <?php endif; ?>
                     <a href="<?= htmlspecialchars($latestUrl) ?>">
-                        <?= htmlspecialchars($latestName) ?>
+                        <?= htmlspecialchars($displayLatestName) ?>
                     </a>
                 </div>
             <?php else: ?>
                 <span class="overview-item__meta">
-                    <?= htmlspecialchars(__('plugins.forum_overview.totals.no_member_yet')) ?>
+                    <?= htmlspecialchars((string)__('plugins.forum_overview.totals.no_member_yet', [], $locale ?? null)) ?>
                 </span>
             <?php endif; ?>
         </div>

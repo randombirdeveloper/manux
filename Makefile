@@ -21,7 +21,13 @@ seed:
 dev:
 	php -S 0.0.0.0:8000 -t public/
 
-check: test
+check: test phpstan test-js
+
+phpstan:
+	vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+
+test-js:
+	npm run test:unit
 
 theme-compile:
 	php bin/console theme:compile

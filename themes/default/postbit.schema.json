@@ -6,7 +6,7 @@
     "orientation": {
       "type": "string",
       "enum": ["horizontal", "vertical"],
-      "default": "horizontal"
+      "default": "vertical"
     },
     "user_override_allowed": {
       "type": "boolean",

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Queue\Jobs;
 
+use App\Mail\Domain\Contracts\TemplatedMailSenderInterface;
 use App\Notifications\DigestNotification;
 use App\Notifications\MailerInterface;
 use App\Queue\Job;
@@ -35,7 +36,22 @@ class SendDigestJob extends Job
         $notification = new DigestNotification($this->userId, $this->frequency, $this->notifications, $this->threads);
         $mailData = $notification->toMail();
 
-        app(MailerInterface::class)->send($this->toEmail, $mailData['subject'], $mailData['html']);
+        $sender = function_exists('app') && app()->has(TemplatedMailSenderInterface::class)
+            ? app(TemplatedMailSenderInterface::class)
+            : null;
+
+        if ($sender !== null) {
+            $sender->send('digest', $this->toEmail, [
+                'frequency' => $this->frequency,
+                'notifications_count' => count($this->notifications),
+                'threads_count' => count($this->threads),
+                'summary_html' => (string)($mailData['html'] ?? ''),
+                'forum_url' => function_exists('url') ? url('') : '',
+                'app_name' => defined('APP_NAME') ? APP_NAME : 'Forum',
+            ], function_exists('current_locale') ? current_locale() : 'tr');
+        } else {
+            app(MailerInterface::class)->send($this->toEmail, $mailData['subject'], $mailData['html']);
+        }
     }
 
     public function isInQuietHours(): bool

@@ -124,7 +124,7 @@ class MiddlewaresExhaustiveEdgeCasesTest extends TestCase
     {
         $_SESSION = [
             'user_id' => 10,
-            'role_id' => 4, 
+            'role_id' => 4,
         ];
         $middleware = new AdminAuthMiddleware(new PrincipalAuthorizationFake([10 => 4]));
         $request = new Psr7Request('GET', '/admin/dashboard');
@@ -139,11 +139,16 @@ class MiddlewaresExhaustiveEdgeCasesTest extends TestCase
     public function testAdminAuthMiddlewareAuthenticatedAdminInjectsAttributes(): void
     {
         $entityManager = new \App\Database\EntityManager();
-        $role = $entityManager->findOneBy(\App\Domain\Entities\Role::class, ['code' => 'super_admin']);
-        $user = $entityManager->findOneBy(\App\Domain\Entities\User::class, ['username' => 'admin']);
+        $role = $entityManager->findOneBy(\App\Domain\Entities\Role::class, ['code' => 'super_admin'])
+            ?? $entityManager->findOneBy(\App\Domain\Entities\Role::class, ['slug' => 'super_admin'])
+            ?? $entityManager->find(\App\Domain\Entities\Role::class, 1);
+        $user = $entityManager->findOneBy(\App\Domain\Entities\User::class, ['username' => 'admin'])
+            ?? $entityManager->find(\App\Domain\Entities\User::class, 1);
+        $userId = (int)($user?->id ?? 1);
+        $roleId = (int)($role?->id ?? 1);
         $_SESSION = [
-            'user_id' => $user?->id,
-            'role_id' => $role?->id,
+            'user_id' => $userId,
+            'role_id' => $roleId,
         ];
         $middleware = $this->adminMiddleware();
         $request = new Psr7Request('GET', '/admin/dashboard');
@@ -153,8 +158,8 @@ class MiddlewaresExhaustiveEdgeCasesTest extends TestCase
 
         $this->assertTrue($handler->called);
         $this->assertNotNull($handler->lastRequest);
-        $this->assertEquals($user?->id, $handler->lastRequest->getAttribute('user_id'));
-        $this->assertEquals($role?->id, $handler->lastRequest->getAttribute('role_id'));
+        $this->assertEquals($userId, $handler->lastRequest->getAttribute('user_id'));
+        $this->assertEquals($roleId, $handler->lastRequest->getAttribute('role_id'));
         $this->assertTrue($handler->lastRequest->getAttribute('granted_admin_access'));
     }
 

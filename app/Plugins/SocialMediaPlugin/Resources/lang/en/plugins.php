@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'social_media' => 
+  'social_media' =>
   array (
     'author' => 'Forum Core Team',
     'description' => 'Dynamic social media integration with secure platform enum and theme hooks.',

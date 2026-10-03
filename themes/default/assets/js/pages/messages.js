@@ -54,13 +54,14 @@ export function initMessagesPage() {
   const endpointStream = appEl.dataset.endpointStream || '/api/v1/realtime/stream/dm_';
   const endpointRecipients = appEl.dataset.endpointRecipients || '/api/v1/dm/recipients';
 
-  const i18nDeleteConfirm = appEl.dataset.i18nDeleteConfirm || 'Delete message?';
-  const i18nDeleted = appEl.dataset.i18nDeleted || 'This message was deleted.';
-  const i18nConfirmYes = appEl.dataset.i18nConfirmYes || 'Yes';
-  const i18nCancel = appEl.dataset.i18nCancel || 'Cancel';
-  const i18nSending = appEl.dataset.i18nSending || 'Sending...';
-  const i18nSendFailed = appEl.dataset.i18nSendFailed || 'Failed to send message. Please retry.';
-  const i18nSearchNoResults = appEl.dataset.i18nSearchNoResults || 'No users found.';
+  const i18nDeleteConfirm = appEl.dataset.i18nDeleteConfirm || '';
+  const i18nDeleted = appEl.dataset.i18nDeleted || '';
+  const i18nConfirmYes = appEl.dataset.i18nConfirmYes || '';
+  const i18nCancel = appEl.dataset.i18nCancel || '';
+  const i18nSending = appEl.dataset.i18nSending || '';
+  const i18nSendFailed = appEl.dataset.i18nSendFailed || '';
+  const i18nSearchNoResults = appEl.dataset.i18nSearchNoResults || '';
+  const i18nErrorTitle = appEl.dataset.i18nErrorTitle || '';
 
   const searchInput = document.getElementById('dm-search-input');
   const convList = document.getElementById('dm-conversations-list');
@@ -607,7 +608,7 @@ export function initMessagesPage() {
           if (typeof window.Swal !== 'undefined') {
             window.Swal.fire({
               icon: 'error',
-              title: 'Error',
+              title: i18nErrorTitle || '',
               text: errorMsg,
             });
           }
@@ -622,7 +623,7 @@ export function initMessagesPage() {
         if (typeof window.Swal !== 'undefined') {
           window.Swal.fire({
             icon: 'error',
-            title: 'Error',
+            title: i18nErrorTitle || '',
             text: i18nSendFailed,
           });
         }

@@ -249,6 +249,12 @@ function initMediaLibrary(root) {
                 return;
             }
 
+            const dupTierBtn = e.target.closest('[data-action="duplicate-tier-list"]');
+            if (dupTierBtn && dupTierBtn.dataset.tierlistId) {
+                duplicateTierList(Number(dupTierBtn.dataset.tierlistId));
+                return;
+            }
+
             const incBtn = e.target.closest('[data-action="increment-progress"]');
             if (incBtn && incBtn.dataset.entryId && incBtn.dataset.type) {
                 incrementProgress(Number(incBtn.dataset.entryId), incBtn.dataset.type);
@@ -271,6 +277,10 @@ function initMediaLibrary(root) {
             submitTemplate(e, tplId);
         });
     }
+
+    container.querySelectorAll('[data-tier-color]').forEach((el) => {
+        el.style.backgroundColor = el.dataset.tierColor;
+    });
 }
 
 if (typeof window !== 'undefined') {
@@ -286,4 +296,3 @@ if (document.readyState === 'loading') {
 document.addEventListener('htmx:afterSwap', (e) => {
     initMediaLibrary(e.target instanceof Element ? e.target : document);
 });
-

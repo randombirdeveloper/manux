@@ -66,4 +66,3 @@ class EntityManagerCategoryRepository implements CategoryRepositoryInterface, Le
         return $this->findBy(['parent_id' => $parentId], ['display_order' => 'ASC']);
     }
 }
-

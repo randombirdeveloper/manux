@@ -65,4 +65,3 @@ class GdprManager
         return true;
     }
 }
-

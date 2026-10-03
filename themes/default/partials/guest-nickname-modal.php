@@ -43,7 +43,10 @@ $requiredMsg = (string)__('auth.guest_nickname_required');
                 <label for="modal-guest-nickname-input" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
                     <?= sanitize($label) ?> <span class="text-danger">*</span>
                 </label>
-                <input type="text" id="modal-guest-nickname-input" name="nickname" required minlength="3" maxlength="30" value="<?= sanitize($storedNickname) ?>" placeholder="<?= sanitize($placeholder) ?>" class="form-input w-full rounded-xl p-3 bg-surface border border-white/10 text-white" />
+                <div class="input-icon-wrapper">
+                    <span class="input-icon-lead" aria-hidden="true"><i class="fa-solid fa-user-pen"></i></span>
+                    <input type="text" id="modal-guest-nickname-input" name="nickname" required minlength="3" maxlength="30" value="<?= sanitize($storedNickname) ?>" placeholder="<?= sanitize($placeholder) ?>" class="form-input input-with-icon w-full rounded-xl p-3 bg-surface border border-white/10 text-white" />
+                </div>
                 <div id="guest-nickname-feedback" class="text-xs text-danger mt-1.5 hidden"></div>
             </div>
 

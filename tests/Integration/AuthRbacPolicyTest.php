@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
-
 use PHPUnit\Framework\TestCase;
 use App\Auth\Gate;
 use App\Auth\PersonalAccessToken;
@@ -42,18 +41,15 @@ class AuthRbacPolicyTest extends TestCase
             new \App\Infrastructure\Persistence\EntityManagerPermissionRepository($this->em),
             new \App\Modules\IdentityAccess\Infrastructure\Persistence\DatabaseRolePermissionRepository($this->em)
         );
-        
+
         $adminRole = $this->em->findOneBy(\App\Domain\Entities\Role::class, ['slug' => 'admin']);
-        
+
         $memberRole = $this->em->findOneBy(\App\Domain\Entities\Role::class, ['slug' => 'member']);
 
-        
         self::assertTrue($rbac->roleHasPermission($adminRole->id, 'thread.create'));
 
-        
         self::assertTrue($rbac->roleHasPermission($memberRole->id, 'thread.create'));
 
-        
         self::assertFalse($rbac->roleHasPermission($memberRole->id, 'system.admin_access'));
     }
 
@@ -83,13 +79,10 @@ class AuthRbacPolicyTest extends TestCase
             new \App\Modules\IdentityAccess\Infrastructure\Persistence\DatabaseRolePermissionRepository($this->em)
         )));
 
-        
         self::assertTrue(Gate::allows($owner, 'update', $thread));
 
-        
         self::assertTrue(Gate::allows($admin, 'update', $thread));
 
-        
         self::assertFalse(Gate::allows($stranger, 'update', $thread));
     }
 

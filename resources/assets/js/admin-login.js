@@ -474,12 +474,12 @@
             const username = usernameInput ? usernameInput.value.trim() : ''
             const password = passwordInput ? passwordInput.value : ''
 
-            const okText = metaConfig.swalOk || 'Tamam'
-            const validationText = cardDataset.swalValidationRequired || metaConfig.swalValidationRequired || 'Lütfen kullanıcı adı/e-posta ve şifre giriniz.'
-            const failedTitle = cardDataset.swalLoginFailedTitle || metaConfig.swalLoginFailedTitle || metaConfig.swalError || 'Giriş Başarısız'
-            const successTitle = cardDataset.swalLoginSuccessTitle || metaConfig.swalLoginSuccessTitle || metaConfig.swalSuccess || 'Başarılı'
-            const successText = cardDataset.swalLoginSuccess || metaConfig.swalLoginSuccess || 'Giriş başarılı, yönlendiriliyorsunuz...'
-            const processingText = cardDataset.swalLoginProcessing || metaConfig.swalLoginProcessing || 'Giriş yapılıyor...'
+            const okText = metaConfig.swalOk || cardDataset.swalOk || ''
+            const validationText = cardDataset.swalValidationRequired || metaConfig.swalValidationRequired || ''
+            const failedTitle = cardDataset.swalLoginFailedTitle || metaConfig.swalLoginFailedTitle || metaConfig.swalError || ''
+            const successTitle = cardDataset.swalLoginSuccessTitle || metaConfig.swalLoginSuccessTitle || metaConfig.swalSuccess || ''
+            const successText = cardDataset.swalLoginSuccess || metaConfig.swalLoginSuccess || ''
+            const processingText = cardDataset.swalLoginProcessing || metaConfig.swalLoginProcessing || ''
 
             if (!username || !password) {
                 if (typeof window.Swal !== 'undefined') {
@@ -549,7 +549,7 @@
                 if (response.ok && (!data || data.success !== false)) {
                     const finalSuccessTitle = (data && data.title) || successTitle
                     const finalSuccessMsg = (data && (data.message || data.success)) || successText
-                    const redirectUrl = (data && data.redirect) || cardDataset.redirectUrl || '/admin'
+                    const redirectUrl = (data && data.redirect) || cardDataset.redirectUrl || cardDataset.adminUrl || ''
 
                     if (typeof window.Swal !== 'undefined') {
                         let redirected = false
@@ -649,4 +649,3 @@
         })
     }
 })()
-

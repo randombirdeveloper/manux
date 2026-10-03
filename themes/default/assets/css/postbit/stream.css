@@ -27,11 +27,20 @@
 .postbit__permalink {
     color: var(--color-text-dim);
     text-decoration: none;
-    transition: color var(--transition-fast);
+    transition: color var(--transition-fast), transform var(--transition-fast);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
 }
 
 .postbit__permalink:hover {
-    color: var(--color-text);
+    color: var(--color-primary);
+    transform: scale(1.15);
+}
+
+.postbit__permalink:active {
+    transform: scale(0.95);
 }
 
 .postbit__attachments {

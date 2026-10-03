@@ -695,6 +695,11 @@
                     const isActive = b === tabBtn;
                     b.classList.toggle('active', isActive);
                     b.setAttribute('aria-selected', isActive ? 'true' : 'false');
+                    if (isActive) {
+                        b.removeAttribute('tabindex');
+                    } else {
+                        b.setAttribute('tabindex', '-1');
+                    }
                 }
                 const panes = panel.querySelectorAll('[data-tab-pane]');
                 for (let i = 0; i < panes.length; i++) {
@@ -766,6 +771,10 @@
             manager.apply({ mode: defMode, accent: defAccent }, { skipSave: true });
             manager.applyCommunityPosition('side', { skipReload: true, skipSave: true });
             manager.applyLayout('classic', { skipReload: !wasSidebar && !wasNotSide, skipSave: true });
+            const tabColors = document.querySelector('#tab-btn-colors, [data-tab-target="colors"]');
+            if (tabColors && typeof tabColors.click === 'function') {
+                tabColors.click();
+            }
             if (window.__appConfig?.api?.themePreferences) {
                 const activeTheme = document.documentElement.dataset.themeName || manager.getState().theme || window.__appConfig?.activeTheme || 'default';
                 fetch(window.__appConfig.api.themePreferences, {
@@ -798,6 +807,38 @@
     });
 
     document.addEventListener('keydown', (e) => {
+        const activeTarget = (e.target && typeof e.target.closest === 'function') ? e.target : (document.activeElement && typeof document.activeElement.closest === 'function' ? document.activeElement : null);
+        const focusedTab = activeTarget?.closest('[role="tab"][data-tab-target]');
+        const tabList = focusedTab?.closest('[role="tablist"]');
+        if (focusedTab && tabList) {
+            const tabs = Array.from(tabList.querySelectorAll('[role="tab"][data-tab-target]'));
+            const currentIndex = tabs.indexOf(focusedTab);
+            let nextIndex = -1;
+
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                e.preventDefault();
+                nextIndex = (currentIndex + 1) % tabs.length;
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                nextIndex = 0;
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                nextIndex = tabs.length - 1;
+            }
+
+            if (nextIndex >= 0 && nextIndex !== currentIndex) {
+                const targetTab = tabs[nextIndex];
+                targetTab.click();
+                if (typeof targetTab.focus === 'function') {
+                    targetTab.focus();
+                }
+                return;
+            }
+        }
+
         if (e.key === 'Escape') {
             const panel = document.querySelector('[data-theme-customizer-panel]');
             if (panel && !panel.classList.contains('hidden')) {

@@ -319,4 +319,3 @@ describe('profile avatar modal and banner search', () => {
         expect(card.classList.contains('has-loaded')).toBe(true);
     });
 });
-

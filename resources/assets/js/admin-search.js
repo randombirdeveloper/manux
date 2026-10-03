@@ -28,17 +28,17 @@
         const dataset = modal?.dataset || {};
         const swalConfig = document.querySelector('[data-swal-config]')?.dataset || {};
         return {
-            searchUrl: dataset.searchUrl || '/admin/search/live',
-            searching: swalConfig.searching || 'Aranıyor...',
-            searchFailed: swalConfig.searchFailed || 'Arama başarısız oldu.',
-            searchNoResults: swalConfig.searchNoResults || 'Sonuç bulunamadı.',
-            all: dataset.all || 'Hepsi',
-            tools: dataset.tools || 'Araçlar',
-            members: dataset.members || 'Üyeler',
-            topics: dataset.topics || 'Konular',
-            categories: dataset.categories || 'Kategoriler',
-            roles: dataset.roles || 'Roller',
-            close: dataset.close || 'Kapat',
+            searchUrl: dataset.searchUrl || '',
+            searching: swalConfig.searching || dataset.searching || '',
+            searchFailed: swalConfig.searchFailed || dataset.searchFailed || '',
+            searchNoResults: swalConfig.searchNoResults || dataset.searchNoResults || '',
+            all: dataset.all || '',
+            tools: dataset.tools || '',
+            members: dataset.members || '',
+            topics: dataset.topics || '',
+            categories: dataset.categories || '',
+            roles: dataset.roles || '',
+            close: dataset.close || '',
         };
     };
 
@@ -204,7 +204,7 @@
             const emptyText = query.length >= 2
                 ? cfg.searchNoResults.replace(':query', query)
                 : cfg.searchNoResults.replace('":query"', '').trim();
-            renderStatus(emptyText || 'Sonuç bulunamadı.');
+            renderStatus(emptyText || cfg.searchNoResults || '');
             return;
         }
 
@@ -255,6 +255,7 @@
                     e.preventDefault();
                     return;
                 }
+                closeModal();
             });
 
             list.appendChild(link);
@@ -389,7 +390,12 @@
             if (targetItem) {
                 const targetUrl = safeInternalUrl(targetItem.url);
                 if (targetUrl) {
-                    window.location.href = targetUrl;
+                    closeModal();
+                    if (window.AdminSpaNavigation && typeof window.AdminSpaNavigation.visit === 'function') {
+                        window.AdminSpaNavigation.visit(targetUrl);
+                    } else {
+                        window.location.href = targetUrl;
+                    }
                 }
             }
         }

@@ -252,3 +252,43 @@ html.light .hover\:bg-dark-hover:hover:not(.hover\:bg-brand-600, .hover\:bg-bran
     background-color: #e2e8f0 !important;
     color: #0f172a !important;
 }
+
+.admin-spa-progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--brand-primary, #6366f1), var(--brand-accent, #a855f7));
+    box-shadow: 0 0 10px var(--color-primary-glow, color-mix(in srgb, var(--brand-primary, #6366f1) 70%, transparent));
+    z-index: 99999;
+    opacity: 0;
+    transform: scaleX(0);
+    transform-origin: 0% 50%;
+    transition: transform 0.2s ease, opacity 0.15s ease;
+    pointer-events: none;
+}
+
+body.is-admin-navigating .admin-spa-progress-bar {
+    opacity: 1;
+    transform: scaleX(0.75);
+    transition: transform 8s cubic-bezier(0.1, 0.5, 0.1, 1), opacity 0.1s ease;
+}
+
+body.is-admin-navigating-settling .admin-spa-progress-bar {
+    opacity: 1;
+    transform: scaleX(1);
+    transition: transform 0.15s ease, opacity 0.2s ease 0.1s;
+}
+
+#main-content.htmx-swapping {
+    opacity: 0.85;
+    transition: opacity 0.15s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-spa-progress-bar,
+    #main-content.htmx-swapping {
+        transition: none !important;
+    }
+}

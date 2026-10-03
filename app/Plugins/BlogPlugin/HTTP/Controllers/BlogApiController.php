@@ -172,10 +172,11 @@ class BlogApiController
             return $this->json([
                 'success' => true,
                 'message' => $autoApprove ? __('blog.comments.added_success') : __('blog.comments.pending_moderation'),
-                'comment' => $comment->toArray(),
+                'comment' => $comment->toPublicArray(),
             ]);
         } catch (Throwable $e) {
-            return $this->json(['error' => $e->getMessage()], 400);
+            $errorMessage = function_exists('__') ? __($e->getMessage()) : $e->getMessage();
+            return $this->json(['error' => $errorMessage], 400);
         }
     }
 

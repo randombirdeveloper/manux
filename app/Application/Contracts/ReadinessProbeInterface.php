@@ -10,4 +10,3 @@ interface ReadinessProbeInterface
 
     public function detailedChecks(): array;
 }
-

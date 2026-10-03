@@ -25,6 +25,18 @@
         ],
         "views": [
             "Resources/views"
-        ]
-    }
+        ],
+        "assets": {
+            "js": [
+                "Resources/assets/js/rich-editor.js"
+            ],
+            "css": [
+                "Resources/assets/css/rich-editor.css"
+            ]
+        }
+    },
+    "capabilities": [
+        "database"
+    ],
+    "minFrameworkVersion": "1.0.0"
 }

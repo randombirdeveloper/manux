@@ -74,13 +74,11 @@ final class NotificationChannelsTest extends TestCase
         $channel = new DatabaseChannel(new \App\Infrastructure\Persistence\EntityManagerNotificationRepository($this->em));
         $notification = new SampleTestNotification();
 
-        
         $entity1 = $channel->send(10, $notification);
         $this->assertTrue($entity1->user_id === 10, 'User ID should match');
         $this->assertTrue($entity1->type === SampleTestNotification::class, 'Type should be notification class');
         $this->assertTrue(str_contains($entity1->data, 'Welcome Notification'), 'Data should contain JSON body');
 
-        
         $entity2 = $channel->send(20, 'SYSTEM_ALERT', ['message' => 'Maintenance scheduled']);
         $this->assertTrue($entity2->user_id === 20);
         $this->assertTrue($entity2->type === 'SYSTEM_ALERT');

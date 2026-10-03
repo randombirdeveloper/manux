@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'admin.private_messages' => 
+  'admin.private_messages' =>
   array (
     'name' => 'admin.private_messages',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminPrivateMessageController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -19,22 +19,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/private-messages',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'pm.view_all',
     'plugin' => NULL,
   ),
-  'admin.private_messages.view' => 
+  'admin.private_messages.view' =>
   array (
     'name' => 'admin.private_messages.view',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminPrivateMessageController',
       1 => 'view',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -42,22 +42,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/private-messages/view/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'pm.view_all',
     'plugin' => NULL,
   ),
-  'admin.notification_templates' => 
+  'admin.notification_templates' =>
   array (
     'name' => 'admin.notification_templates',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminNotificationTemplateController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -65,22 +65,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/notification-templates',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => NULL,
   ),
-  'admin.notification_templates.add' => 
+  'admin.notification_templates.add' =>
   array (
     'name' => 'admin.notification_templates.add',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminNotificationTemplateController',
       1 => 'add',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -88,22 +88,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/notification-templates/add',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => NULL,
   ),
-  'admin.notification_templates.store' => 
+  'admin.notification_templates.store' =>
   array (
     'name' => 'admin.notification_templates.store',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminNotificationTemplateController',
       1 => 'store',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -111,22 +111,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/notification-templates',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => NULL,
   ),
-  'admin.notification_templates.edit' => 
+  'admin.notification_templates.edit' =>
   array (
     'name' => 'admin.notification_templates.edit',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminNotificationTemplateController',
       1 => 'edit',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -134,22 +134,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/notification-templates/edit/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => NULL,
   ),
-  'admin.notification_templates.update' => 
+  'admin.notification_templates.update' =>
   array (
     'name' => 'admin.notification_templates.update',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminNotificationTemplateController',
       1 => 'update',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -157,22 +157,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/notification-templates/update/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => NULL,
   ),
-  'admin.notification_templates.delete' => 
+  'admin.notification_templates.delete' =>
   array (
     'name' => 'admin.notification_templates.delete',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminNotificationTemplateController',
       1 => 'destroy',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'DELETE',
     ),
@@ -180,7 +180,7 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/notification-templates/delete/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),

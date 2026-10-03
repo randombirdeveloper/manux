@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-
 use PHPUnit\Framework\TestCase;
 use App\Application\Contracts\SchemaDriftInspectorInterface;
 use App\Console\Commands\DbSchemaInspectCommand;

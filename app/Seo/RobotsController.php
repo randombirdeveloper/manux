@@ -60,4 +60,3 @@ class RobotsController
         return new Psr7Response(200, ['Content-Type' => 'text/plain; charset=UTF-8'], $content);
     }
 }
-

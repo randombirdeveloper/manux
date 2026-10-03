@@ -42,7 +42,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: 'npm'
 
       - name: Get Composer Cache Directory
@@ -66,13 +66,30 @@ jobs:
         run: find app config routes -type f -name "*.php" -exec php -l {} +
 
       - name: Comment Guard Enforcement
-        run: vendor/bin/phpunit tests/Architecture/NoFirstPartyCommentsTest.php
+        run: |
+          php bin/strip-comments.php --check
+          vendor/bin/phpunit tests/Architecture/NoFirstPartyCommentsTest.php
+
+      - name: SQL and ORM Quality Gate
+        run: php bin/sql-audit.php --check
+
+      - name: Frontend Inline Assets Quality Gate
+        run: php bin/audit-inline-assets.php --check
+
+      - name: Unlocalized Text Quality Gate
+        run: php bin/audit-unlocalized-text.php --strict
+
+      - name: Localized URLs Quality Gate
+        run: php bin/localize-urls.php --app-only --web-only
 
       - name: i18n Parity and Placeholders
         run: vendor/bin/phpunit tests/Architecture/TranslationCatalogParityTest.php tests/Architecture/TranslationPlaceholderParityTest.php tests/Architecture/EscapedTranslationRenderingTest.php
 
       - name: Route and Translation Snapshot Parity
         run: vendor/bin/phpunit tests/Architecture/FeatureSnapshotParityTest.php
+
+      - name: Route Artifacts and Drift Verification
+        run: php bin/console routes:verify
 
       - name: Migration Dry Run Check
         run: php bin/console migrate:dry-run

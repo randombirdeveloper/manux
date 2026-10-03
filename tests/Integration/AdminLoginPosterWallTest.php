@@ -92,4 +92,3 @@ final class AdminLoginPosterWallTest extends TestCase
         $this->assertStringContainsString('admin-login-wall', $body);
     }
 }
-

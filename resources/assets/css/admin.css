@@ -2,7 +2,6 @@
 @import url('./admin-navigation.css');
 @import url('./admin-dialogs.css');
 
-
 :root {
     color-scheme: dark;
     --brand-primary: #eb1536;
@@ -15,7 +14,6 @@
     --admin-border: rgba(255, 255, 255, 0.08);
     --admin-border-strong: rgba(255, 255, 255, 0.12);
 }
-
 
 html.light {
     color-scheme: light;
@@ -49,7 +47,6 @@ html.light body {
     color: #0f172a !important;
 }
 
-
 html.light .bg-dark-bg { background-color: #f8fafc !important; }
 html.light .bg-dark-surface { background-color: #ffffff !important; }
 html.light .bg-dark-elevated { background-color: #ffffff !important; }
@@ -63,7 +60,6 @@ html.light .border-dark-border\/30 { border-color: var(--admin-border-subtle) !i
 html.light .border-slate-800 { border-color: var(--admin-border-strong) !important; }
 html.light .border-slate-700 { border-color: var(--admin-border) !important; }
 html.light .text-dark-muted { color: #64748b !important; }
-
 
 html.light p.text-white,
 html.light h1.text-white,
@@ -115,7 +111,6 @@ html.light .hover\:bg-brand-700:hover {
     color: #ffffff !important;
 }
 
-
 .border-dark-surface {
     border-color: #0a0b0e !important;
     border-width: 1px !important;
@@ -128,7 +123,6 @@ html.light .border-dark-surface {
     box-shadow: none !important;
 }
 
-
 html.light :is(.bg-dark-bg\/40, .bg-dark-bg\/50, .bg-dark-bg\/60, .bg-dark-bg\/80, .bg-dark-surface\/60, .bg-dark-surface\/80, .bg-dark-surface\/90, .bg-white\/\[0\.02\], .bg-white\/5, .bg-white\/10, .bg-white\/20) {
     background-color: #f1f5f9 !important;
     color: #0f172a !important;
@@ -138,7 +132,6 @@ html.light :is(.bg-dark-bg\/40, .bg-dark-bg\/50, .bg-dark-bg\/60, .bg-dark-bg\/8
 html.light :is(.bg-dark-bg\/40, .bg-dark-bg\/50, .bg-dark-bg\/60, .bg-dark-bg\/80, .bg-dark-surface\/60, .bg-dark-surface\/80, .bg-dark-surface\/90, .bg-white\/\[0\.02\], .bg-white\/5, .bg-white\/10, .bg-white\/20) :is(i, svg, span) {
     color: #0f172a !important;
 }
-
 
 html.light .bg-white\/\[0\.02\],
 html.light .bg-white\/5,
@@ -159,7 +152,6 @@ html.light .divide-dark-border > :not([hidden]) ~ :not([hidden]) {
     border-color: var(--admin-border-subtle) !important;
 }
 
-
 html.light .text-slate-300,
 html.light .text-slate-200,
 html.light .text-slate-100,
@@ -172,7 +164,6 @@ html.light .text-slate-400,
 html.light .text-gray-400 {
     color: #475569 !important;
 }
-
 
 html.light .bg-brand-600,
 html.light button.bg-brand-600,
@@ -209,7 +200,6 @@ html.light .from-brand-700 *,
 html.light .to-brand-500 * {
     color: #ffffff !important;
 }
-
 
 html.light :is(.bg-emerald-500\/10, .bg-emerald-500\/15) {
     background-color: var(--admin-success-surface) !important;
@@ -268,7 +258,6 @@ html.light :is(.bg-brand-600\/5, .bg-brand-600\/10, .bg-brand-600\/15, .bg-brand
     border: 1px solid var(--brand-border) !important;
 }
 
-
 html.light .data-table-container {
     background-color: #ffffff !important;
     border-color: var(--admin-border) !important;
@@ -325,7 +314,6 @@ html.light [data-table-card]:hover {
     box-shadow: 0 4px 12px -2px rgba(37, 99, 235, 0.12) !important;
 }
 
-
 html.light :is(button, a):is(.bg-dark-bg, .bg-dark-bg\/40, .bg-dark-bg\/50, .bg-dark-bg\/60, .bg-dark-bg\/80) {
     background-color: #ffffff !important;
     color: #0f172a !important;
@@ -347,7 +335,6 @@ html.light :is(button, a):is(.bg-dark-bg, .bg-dark-bg\/40, .bg-dark-bg\/50, .bg-
 html.light :is(button, a):is(.bg-dark-bg, .bg-dark-bg\/40, .bg-dark-bg\/50, .bg-dark-bg\/60, .bg-dark-bg\/80):hover * {
     color: var(--brand-primary) !important;
 }
-
 
 html.light input[type="text"],
 html.light input[type="email"],
@@ -434,7 +421,6 @@ html.light .custom-select-tag {
 html.light .custom-select-tag * {
     color: #0f172a !important;
 }
-
 
 html.light #theme-customizer-panel {
     background-color: #ffffff !important;

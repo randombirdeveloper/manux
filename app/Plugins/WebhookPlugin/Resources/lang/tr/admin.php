@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'webhooks' => 
+    'webhooks' =>
     array (
       'confirm_delete' => 'Bu webhook kaydını silmek istediğinize emin misiniz?',
       'create_webhook' => 'Yeni Webhook Ekle',
@@ -22,7 +22,7 @@ return array (
       'test_webhook' => 'Test İsteği Gönder',
       'title' => 'Giden Webhooklar',
     ),
-    'webhook_deliveries' => 
+    'webhook_deliveries' =>
     array (
       'delivered_at' => 'Teslim Zamanı',
       'duration_ms' => 'Süre (ms)',

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'page_builder' => 
+  'page_builder' =>
   array (
     'add_subtitle' => 'İçerik ve meta verileriyle yeni bir sayfa oluşturun.',
     'author' => 'İçerik Ekibi',

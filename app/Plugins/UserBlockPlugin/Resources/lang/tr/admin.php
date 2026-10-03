@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'blocks' => 
+    'blocks' =>
     array (
       'hide_profile' => 'Engellenen Kişiden Profili Gizle',
       'hide_profile_help' => 'Etkinleştirildiğinde, engellenen kullanıcı engelleyen kişinin profilini göremez.',

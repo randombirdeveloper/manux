@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'admin.announcements' => 
+  'admin.announcements' =>
   array (
     'name' => 'admin.announcements',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminAnnouncementController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -19,22 +19,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/announcements',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => 'announcement',
   ),
-  'admin.announcements.create' => 
+  'admin.announcements.create' =>
   array (
     'name' => 'admin.announcements.create',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminAnnouncementController',
       1 => 'create',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -42,22 +42,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/announcements/create',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => 'announcement',
   ),
-  'admin.announcements.delete' => 
+  'admin.announcements.delete' =>
   array (
     'name' => 'admin.announcements.delete',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminAnnouncementController',
       1 => 'delete',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'DELETE',
     ),
@@ -65,22 +65,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/announcements/delete/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => 'announcement',
   ),
-  'admin.announcements.bulk' => 
+  'admin.announcements.bulk' =>
   array (
     'name' => 'admin.announcements.bulk',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminAnnouncementController',
       1 => 'bulkAction',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -88,7 +88,7 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/announcements/bulk',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),

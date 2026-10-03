@@ -27,10 +27,17 @@ if (typeof window !== 'undefined' && window.htmx) {
 
 import { setupProgressBar } from './progress-bar.js';
 import { bindFormValidation, setupSearchCards, applyStoredStates } from './app-helpers.js';
-import { mountModules, unmountModules } from './page-module-registry.js';
+import { registerPageModule, mountModules, unmountModules } from './page-module-registry.js';
 import { initInstantPreload } from '../navigation/instant-preload.js';
+import { initBlogHero, unmountBlogHero } from '../blog-hero.js';
 
-export { setupProgressBar, mountModules, unmountModules, initInstantPreload };
+registerPageModule('blog-hero', {
+  selector: '[data-blog-hero="true"], [data-blog-slider="true"]',
+  mount: (root) => initBlogHero(root),
+  unmount: (root) => unmountBlogHero(root)
+});
+
+export { setupProgressBar, mountModules, unmountModules, initInstantPreload, initBlogHero, unmountBlogHero };
 
 const initApp = () => {
   setupProgressBar();
@@ -482,6 +489,7 @@ const initApp = () => {
     tabLink.classList.add('tab-link--active');
     tabLink.setAttribute('aria-selected', 'true');
     targetPane.classList.add('active');
+    initAvatarFallbacks(targetPane);
   });
 
   initOverview();
@@ -491,6 +499,7 @@ const initApp = () => {
   initWebVitals();
   applyStoredStates();
   bindFormValidation();
+  initBlogHero(document);
   mountModules(document);
 
   document.addEventListener('htmx:beforeCleanupElement', (event) => {
@@ -503,6 +512,17 @@ const initApp = () => {
     }
   });
 
+  document.addEventListener('htmx:afterSettle', (event) => {
+    const target = event.target instanceof Element ? event.target : document;
+    initAvatarFallbacks(target);
+    initBlogHero(target);
+  });
+
+  document.addEventListener('htmx:historyRestore', () => {
+    initBlogHero(document);
+    mountModules(document);
+  });
+
   document.addEventListener('htmx:afterSwap', (event) => {
     const target = event.target instanceof Element ? event.target : document;
     initOverview(target);
@@ -510,6 +530,7 @@ const initApp = () => {
     initAvatarFallbacks(target);
     applyStoredStates(target);
     bindFormValidation(target);
+    initBlogHero(target);
     mountModules(target);
     window.ThemeManager?.syncControls(target);
 

@@ -47,6 +47,8 @@ return [
     'optimistic_lock_conflict' => 'Optimistischer Sperrkonflikt: Die Entität wurde von einer anderen Transaktion geändert',
     'page_not_found' => 'Seite nicht gefunden.',
     'query_complexity_exceeded' => 'Abfragekomplexitätsgrenze überschritten.',
+    'query_depth_exceeded' => 'Abfragetiefengrenze überschritten.',
+    'graphql_introspection_disabled' => 'GraphQL-Introspektion ist deaktiviert.',
     'realtime_configuration_missing' => 'Die Echtzeit-Integrationskonfiguration ist unvollständig.',
     'realtime_endpoint_invalid' => 'Der Echtzeit-Integrationsendpunkt ist ungültig.',
     'realtime_topic_invalid' => 'Das Echtzeit-Thema ist ungültig.',
@@ -80,4 +82,7 @@ return [
     'nav_categories_desc' => 'Entdecken Sie alle Diskussionsforen und Bereiche.',
     'nav_back_title' => 'Zurück',
     'nav_back_desc' => 'Kehren Sie zur vorherigen Seite zurück.',
+    'scheduled_task_failed' => 'Geplante Aufgabe fehlgeschlagen: :task',
+    'invalid_command' => 'Die bereitgestellten Befehlsdaten sind ungültig.',
+    'indexnow_failed' => 'Sofortige Suchmaschinenindexierungsanfrage fehlgeschlagen.',
 ];

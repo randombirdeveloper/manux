@@ -24,7 +24,8 @@ class BlogComment
         private ?string $ipAddress,
         private ?string $userAgent,
         private string $createdAt,
-        private string $updatedAt
+        private string $updatedAt,
+        private bool $isAnonymous = false
     ) {}
 
     public function getId(): ?int
@@ -152,6 +153,16 @@ class BlogComment
         $this->authorData = $authorData;
     }
 
+    public function isAnonymous(): bool
+    {
+        return $this->isAnonymous;
+    }
+
+    public function setIsAnonymous(bool $isAnonymous): void
+    {
+        $this->isAnonymous = $isAnonymous;
+    }
+
     public function toArray(): array
     {
         return [
@@ -166,8 +177,29 @@ class BlogComment
             'status' => $this->status->value,
             'ip_address' => $this->ipAddress,
             'user_agent' => $this->userAgent,
+            'is_anonymous' => $this->isAnonymous,
             'created_at' => $this->createdAt,
             'updated_at' => $this->updatedAt,
+        ];
+    }
+
+    public function toPublicArray(): array
+    {
+        $anonymousLabel = function_exists('__') ? (string)__('blog.common.anonymous_author') : '';
+        $guestLabel = function_exists('__') ? (string)__('blog.common.guest') : '';
+        $authorName = $this->isAnonymous
+            ? $anonymousLabel
+            : ($this->userId ? (string)($this->authorData['username'] ?? $anonymousLabel) : ($this->guestName ?? $guestLabel));
+
+        return [
+            'id' => $this->id,
+            'post_id' => $this->postId,
+            'parent_id' => $this->parentId,
+            'content' => $this->content,
+            'status' => $this->status->value,
+            'is_anonymous' => $this->isAnonymous,
+            'author_name' => $authorName,
+            'created_at' => $this->createdAt,
         ];
     }
 }

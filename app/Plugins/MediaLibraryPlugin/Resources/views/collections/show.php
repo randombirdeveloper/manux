@@ -13,17 +13,17 @@ $isOwner = (bool)($isOwner ?? false);
 <div class="media-page" data-media-config data-collections-url="<?= sanitize(route('api.v1.collections.index')) ?>" data-collections-redirect="<?= sanitize(route('media.collections')) ?>">
     <div class="media-header">
         <div>
-            <a href="<?= sanitize(route('media.collections')) ?>" class="media-btn media-btn--secondary media-btn--sm" style="margin-bottom: 0.5rem;">
+            <a href="<?= sanitize(route('media.collections')) ?>" class="media-btn media-btn--secondary media-btn--sm media-btn--mb">
                 <i class="fa-solid fa-arrow-left"></i> <?= sanitize(__('media.nav.custom_lists')) ?>
             </a>
             <h1 class="media-header__title">
                 <?= sanitize($list ? $list->getTitle() : '') ?>
-                <span class="media-card__badge" style="position: static; font-size: 0.75rem;">
+                <span class="media-card__badge media-card__badge--static-sm">
                     <?= sanitize($list ? $list->getVisibility()->label() : '') ?>
                 </span>
             </h1>
             <?php if ($list && $list->getDescription()): ?>
-                <p style="color: var(--theme-text-muted); margin: 0.5rem 0 0 0; max-width: 700px;">
+                <p class="media-card__desc--wide">
                     <?= sanitize($list->getDescription()) ?>
                 </p>
             <?php endif; ?>
@@ -75,5 +75,3 @@ $isOwner = (bool)($isOwner ?? false);
 </div>
 
 <?php \App\Core\FileLoader::include(\App\Core\Path::app('Plugins/MediaLibraryPlugin/Resources/views/search/modal.php')); ?>
-
-

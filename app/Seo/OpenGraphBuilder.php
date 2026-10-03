@@ -25,6 +25,10 @@ final class OpenGraphBuilder
             'twitter:description' => $description,
         ];
 
+        if ($image === '' && !empty($data['thread_id']) && function_exists('route')) {
+            $image = route('og.thread', ['id' => (int)$data['thread_id']]);
+        }
+
         if ($image !== '') {
             $tags['og:image'] = $image;
             $tags['twitter:image'] = $image;

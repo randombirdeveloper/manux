@@ -182,6 +182,12 @@ final class BlogHeroAndAiBadgeTest extends TestCase
         self::assertStringContainsString('blog-ai-badge', $html);
         self::assertStringContainsString('blog-hero-btn--prev', $html);
         self::assertStringContainsString('blog-hero-btn--next', $html);
+        self::assertStringContainsString('data-slider-prev="true"', $html);
+        self::assertStringContainsString('data-slider-next="true"', $html);
+        self::assertStringNotContainsString('swiper-button-prev', $html);
+        self::assertStringNotContainsString('swiper-button-next', $html);
+        self::assertSame(1, substr_count($html, 'fa-chevron-left'));
+        self::assertSame(1, substr_count($html, 'fa-chevron-right'));
         self::assertStringContainsString('data-hero-autoplay-toggle="true"', $html);
     }
 

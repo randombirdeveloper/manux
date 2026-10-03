@@ -42,7 +42,6 @@ class VotingAndBookmarkTest extends TestCase
         $this->setUp();
         $controller = new VoteApiController(new EntityManagerVoteRepository($this->em), $this->translator);
 
-        
         $req = (new Psr7Request('POST', route_path('api.v1.post.threads.thread_id.vote', ['threadId' => 1]), [], json_encode(['value' => 1])))->withAttribute('auth_user_id', 1);
         $res = $controller->voteThread($req, 1);
         $this->assertTrue($res->getStatusCode() === 200, 'Vote thread should return 200 OK');
@@ -51,7 +50,6 @@ class VotingAndBookmarkTest extends TestCase
         $this->assertTrue($vote !== null, 'Vote should be saved');
         $this->assertTrue($vote->value === 1, 'Vote value should be 1');
 
-        
         $reqPost = (new Psr7Request('POST', route_path('api.v1.post.posts.post_id.vote', ['postId' => 5]), [], json_encode(['value' => -1])))->withAttribute('auth_user_id', 1);
         $resPost = $controller->votePost($reqPost, 5);
         $this->assertTrue($resPost->getStatusCode() === 200, 'Vote post should return 200 OK');
@@ -67,7 +65,6 @@ class VotingAndBookmarkTest extends TestCase
         $bmController = new BookmarkApiController(new EntityManagerBookmarkRepository($this->em), $this->translator);
         $subController = new SubscriptionApiController(new EntityManagerSubscriptionRepository($this->em), $this->translator);
 
-        
         $reqBm1 = (new Psr7Request('POST', route_path('api.v1.post.threads.thread_id.bookmark', ['threadId' => 1])))->withAttribute('auth_user_id', 1);
         $resBm1 = $bmController->toggle($reqBm1, 1);
         $this->assertTrue($resBm1->getStatusCode() === 201, 'Bookmark add should return 201 Created');
@@ -75,14 +72,12 @@ class VotingAndBookmarkTest extends TestCase
         $bm = $this->em->findOneBy(Bookmark::class, ['user_id' => 1, 'thread_id' => 1]);
         $this->assertTrue($bm !== null, 'Bookmark entity should exist');
 
-        
         $resBm2 = $bmController->toggle($reqBm1, 1);
         $this->assertTrue($resBm2->getStatusCode() === 200, 'Bookmark remove should return 200 OK');
 
         $bmDeleted = $this->em->findOneBy(Bookmark::class, ['user_id' => 1, 'thread_id' => 1]);
         $this->assertTrue($bmDeleted === null, 'Bookmark entity should be deleted');
 
-        
         $reqSub = (new Psr7Request('POST', route_path('api.v1.post.threads.thread_id.subscribe', ['threadId' => 1])))->withAttribute('auth_user_id', 1);
         $resSub1 = $subController->toggle($reqSub, 1);
         $this->assertTrue($resSub1->getStatusCode() === 201, 'Subscribe should return 201 Created');

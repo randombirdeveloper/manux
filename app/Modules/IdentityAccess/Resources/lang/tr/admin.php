@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'members' => 
+    'members' =>
     array (
       'ban' => 'Hesabı Yasakla (Ban)',
       'banned' => 'Yasaklı',
@@ -24,7 +24,7 @@ return array (
       'unban' => 'Yasağı Kaldır',
       'username' => 'Kullanıcı Adı',
     ),
-    'roles' => 
+    'roles' =>
     array (
       'admin' => 'Yöneticiler',
       'all_groups' => 'Tüm Gruplar',
@@ -128,7 +128,7 @@ return array (
       'permission_groups' => 'İzin Grupları & Yetkiler',
       'permission_help_toggle' => 'Sekmelere tek tıklayarak grubu görüntüleyebilir, çift tıklayarak grubun tüm izinlerini seçip kaldırabilirsiniz.',
       'permissions_for' => ':role Rolü İzinleri',
-      'presets' => 
+      'presets' =>
       array (
         'brand_indigo' => 'Brand Indigo',
         'crimson_royal' => 'Crimson Royal',
@@ -159,7 +159,7 @@ return array (
       'validation_name_required' => 'Lütfen geçerli bir rol adı giriniz.',
       'vip_member' => 'VIP Üyeler',
     ),
-    'tokens' => 
+    'tokens' =>
     array (
       'abilities' => 'Yetki Kapsamları',
       'confirm_revoke' => 'Bu erişim tokenını derhal iptal etmek istediğinize emin misiniz?',

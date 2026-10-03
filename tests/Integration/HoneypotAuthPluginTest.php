@@ -77,7 +77,7 @@ class HoneypotAuthPluginTest extends TestCase
         $row = $stmt->fetch(\PDO::FETCH_ASSOC);
 
         if (!$row) {
-            
+
             $stmt = $pdo->query("SELECT * FROM honeypot_login_attempts ORDER BY id DESC LIMIT 1");
             $row = $stmt->fetch(\PDO::FETCH_ASSOC);
         }

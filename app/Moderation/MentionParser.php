@@ -28,4 +28,3 @@ final class MentionParser
         }, $content) ?? $content;
     }
 }
-

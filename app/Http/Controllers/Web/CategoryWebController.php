@@ -77,7 +77,7 @@ class CategoryWebController
                     $currentCat = $this->categories->find($matchedCatId);
                     if ($currentCat instanceof Category) {
                         $canonicalSlug = !empty($currentCat->slug) ? $currentCat->slug : (string)$currentCat->id;
-                        $targetUrl = '/categories/' . rawurlencode($canonicalSlug);
+                        $targetUrl = route_path('categories.index') . '/' . rawurlencode($canonicalSlug);
                         $queryParams = $request->getQueryParams();
                         if (!empty($queryParams)) {
                             $targetUrl .= '?' . http_build_query($queryParams);

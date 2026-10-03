@@ -3,34 +3,34 @@
 declare(strict_types=1);
 
 return array (
-  'api.v1.post.uploads' => 
+  'api.v1.post.uploads' =>
   array (
     'name' => 'api.v1.post.uploads',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/uploads',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\RichEditorApiController',
       1 => 'upload',
     ),
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ApiAuthMiddleware',
     ),
     'authenticated' => false,
     'permission' => NULL,
     'plugin' => 'rich_editor',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -38,16 +38,16 @@ return array (
       ),
     ),
   ),
-  'api.v1.get.users.mention_search' => 
+  'api.v1.get.users.mention_search' =>
   array (
     'name' => 'api.v1.get.users.mention_search',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/users/mention-search',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\RichEditorApiController',
       1 => 'mentionSearch',
@@ -55,13 +55,13 @@ return array (
     'authenticated' => false,
     'permission' => NULL,
     'plugin' => 'rich_editor',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -69,34 +69,30 @@ return array (
       ),
     ),
   ),
-  'api.v1.post.markdown.preview' => 
+  'api.v1.post.markdown.preview' =>
   array (
     'name' => 'api.v1.post.markdown.preview',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/markdown/preview',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\RichEditorApiController',
       1 => 'preview',
     ),
-    'middlewares' => 
-    array (
-      0 => 'App\\Http\\Middlewares\\ApiAuthMiddleware',
-    ),
     'authenticated' => false,
     'permission' => NULL,
     'plugin' => 'rich_editor',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -104,16 +100,16 @@ return array (
       ),
     ),
   ),
-  'api.v1.get.emojis' => 
+  'api.v1.get.emojis' =>
   array (
     'name' => 'api.v1.get.emojis',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/emojis',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\RichEditorApiController',
       1 => 'emojis',
@@ -121,13 +117,13 @@ return array (
     'authenticated' => false,
     'permission' => NULL,
     'plugin' => 'rich_editor',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,

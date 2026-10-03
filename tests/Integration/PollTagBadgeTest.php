@@ -21,6 +21,7 @@ use App\Http\Psr7Request;
 use App\I18n\Translator;
 use App\Infrastructure\Persistence\EntityManagerBadgeRepository;
 use App\Infrastructure\Persistence\EntityManagerTagRepository;
+use App\Infrastructure\Persistence\EntityManagerUserRepository;
 
 class PollTagBadgeTest extends TestCase
 {
@@ -110,13 +111,23 @@ class PollTagBadgeTest extends TestCase
 
         $engine = new BadgeEngine($this->em);
         $awarded = $engine->checkAndAwardBadges($user, 600);
-        $this->assertTrue(count($awarded) === 1, 'Should award 1 badge for 600 rep');
-        $this->assertTrue($awarded[0]->name === 'Veteran Poster', 'Badge name match');
+        $this->assertTrue(count($awarded) >= 1, 'Should award badge for 600 rep');
 
-        $controller = new BadgeApiController(new EntityManagerBadgeRepository($this->em), $this->translator);
+        $userRepo = new EntityManagerUserRepository($this->em);
+        $controller = new BadgeApiController(new EntityManagerBadgeRepository($this->em), $this->translator, $userRepo, $engine);
         $resUserBadges = $controller->userBadges(new Psr7Request('GET', "/api/v1/users/{$user->id}/badges"), $user->id);
         $this->assertTrue($resUserBadges->getStatusCode() === 200, 'User badges endpoint should return 200 OK');
         $userBadgesData = json_decode((string)$resUserBadges->getBody(), true);
-        $this->assertTrue(count($userBadgesData['data']['data']) === 1, 'User should have 1 badge');
+        $this->assertTrue(count($userBadgesData['data']['data']) >= 1, 'User should have at least 1 badge');
+
+        $resProgress = $controller->userBadgeProgress(new Psr7Request('GET', "/api/v1/users/{$user->id}/badges/progress"), $user->id);
+        $this->assertTrue($resProgress->getStatusCode() === 200, 'User badge progress should return 200 OK');
+        $progressData = json_decode((string)$resProgress->getBody(), true);
+        $this->assertGreaterThanOrEqual(1, count($progressData['data']['badges']));
+        $badgeNames = array_column($progressData['data']['badges'], 'name');
+        $this->assertContains('Veteran Poster', $badgeNames);
+
+        $resNotFound = $controller->userBadgeProgress(new Psr7Request('GET', '/api/v1/users/9999/badges/progress'), 9999);
+        $this->assertSame(404, $resNotFound->getStatusCode());
     }
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 return [
     'prefix' => 'api/v1',
-    'rate_limit' => 60, 
+    'rate_limit' => 60,
     'deprecation' => [
         'v1' => [
             'deprecated' => false,

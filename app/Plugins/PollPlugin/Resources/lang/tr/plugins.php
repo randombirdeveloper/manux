@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'poll' => 
+  'poll' =>
   array (
     'allow_multiple' => 'Üyelerin birden fazla seçenek seçmesine izin ver',
     'author' => 'Etkileşim Ekibi',
@@ -15,7 +15,7 @@ return array (
     'options_placeholder' => 'Her satıra bir seçenek yazın',
     'question' => 'Anket Sorusu',
   ),
-  'poll_voting' => 
+  'poll_voting' =>
   array (
     'already_voted' => 'Bu ankette zaten oy kullandınız.',
     'invalid_option' => 'Seçilen anket seçeneği geçersiz.',

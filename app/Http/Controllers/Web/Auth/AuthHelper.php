@@ -25,7 +25,19 @@ class AuthHelper
     public static function sanitizeReturnTo(string $returnTo): string
     {
         $returnTo = trim($returnTo);
-        if ($returnTo === '' || !str_starts_with($returnTo, '/')) {
+        if ($returnTo === '') {
+            return '';
+        }
+
+        if (str_starts_with($returnTo, 'http://') || str_starts_with($returnTo, 'https://')) {
+            $parsed = parse_url($returnTo);
+            $path = $parsed['path'] ?? '/';
+            $query = isset($parsed['query']) && is_string($parsed['query']) && $parsed['query'] !== '' ? '?' . $parsed['query'] : '';
+            $fragment = isset($parsed['fragment']) && is_string($parsed['fragment']) && $parsed['fragment'] !== '' ? '#' . $parsed['fragment'] : '';
+            $returnTo = $path . $query . $fragment;
+        }
+
+        if (!str_starts_with($returnTo, '/')) {
             return '';
         }
 

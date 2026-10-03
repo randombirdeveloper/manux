@@ -108,4 +108,3 @@ class LocalDriver implements FilesystemInterface
         return $content;
     }
 }
-

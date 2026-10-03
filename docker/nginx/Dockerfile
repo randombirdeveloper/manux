@@ -1,5 +1,6 @@
 FROM node:24-alpine AS asset-builder
 WORKDIR /app
+RUN apk add --no-cache php83 php83-iconv php83-mbstring php83-tokenizer && ln -sf /usr/bin/php83 /usr/bin/php
 COPY package*.json ./
 RUN npm ci
 COPY . .

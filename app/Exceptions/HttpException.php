@@ -21,7 +21,7 @@ class HttpException extends AppException
     ) {
         $this->statusCode = $statusCode;
         $this->headers = $headers;
-        parent::__construct($message, $code, $previous, $context);
+        parent::__construct($message, $code !== 0 ? $code : $statusCode, $previous, $context);
     }
 
     public function getStatusCode(): int
@@ -34,4 +34,3 @@ class HttpException extends AppException
         return $this->headers;
     }
 }
-

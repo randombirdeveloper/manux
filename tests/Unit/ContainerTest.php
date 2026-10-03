@@ -166,4 +166,3 @@ class ContainerTest extends TestCase
         $this->container->get('NonExistentCustomServiceIdentifier');
     }
 }
-

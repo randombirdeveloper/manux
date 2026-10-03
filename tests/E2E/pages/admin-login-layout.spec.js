@@ -279,5 +279,3 @@ test.describe('Admin login theme and field state styles', () => {
         expect(primaryColor).toBe('rgb(245, 158, 11)');
     });
 });
-
-

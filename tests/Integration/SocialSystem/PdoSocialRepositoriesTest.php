@@ -43,7 +43,7 @@ final class PdoSocialRepositoriesTest extends TestCase
     private function seedTestUsers(): void
     {
         $pdo = $this->connection->getPdo();
-        $pdo->exec("INSERT INTO users (id, username, email, password_hash, role_id, created_at, updated_at) VALUES 
+        $pdo->exec("INSERT INTO users (id, username, email, password_hash, role_id, created_at, updated_at) VALUES
             (1, 'alice', 'alice@example.com', 'hash1', 1, datetime('now'), datetime('now')),
             (2, 'bob', 'bob@example.com', 'hash2', 1, datetime('now'), datetime('now')),
             (3, 'charlie', 'charlie@example.com', 'hash3', 1, datetime('now'), datetime('now')),

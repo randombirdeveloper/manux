@@ -3,19 +3,19 @@
 declare(strict_types=1);
 
 return array (
-  'streak' => 
+  'streak' =>
   array (
     'current' => 'Mevcut Seri: :count gün',
     'best' => 'En İyi Seri: :count gün',
     'freeze_used' => 'Seri dondurma hakkı kullanıldı.',
   ),
-  'quests' => 
+  'quests' =>
   array (
     'daily_title' => 'Günlük Görevler',
     'claim_reward' => 'Ödülü Al',
     'completed' => 'Tamamlandı',
   ),
-  'shop' => 
+  'shop' =>
   array (
     'title' => 'Puan Mağazası',
     'buy' => 'Satın Al',
@@ -24,7 +24,7 @@ return array (
     'insufficient_points' => 'Yetersiz itibar puanı.',
     'purchased_success' => 'Ürün başarıyla satın alındı.',
   ),
-  'leaderboard' => 
+  'leaderboard' =>
   array (
     'title' => 'Liderlik Tablosu',
     'all_time' => 'Tüm Zamanlar',

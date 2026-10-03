@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'spotlight' => 
+    'spotlight' =>
     array (
       'no_results' => 'No matching tools found.',
       'placeholder' => 'Search admin tools, settings, users... (Esc to close)',

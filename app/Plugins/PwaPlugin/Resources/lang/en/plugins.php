@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'pwa' => 
+  'pwa' =>
   array (
     'author' => 'Mobile Lab',
     'description' => 'Progressive Web App support and offline caching.',

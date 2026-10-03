@@ -29,33 +29,33 @@ $isLoggedIn = (bool)($isLoggedIn ?? false);
     </div>
 
     <?php if ($isLoggedIn && !empty($myTierLists)): ?>
-        <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--theme-text); margin: 1.5rem 0 1rem 0;">
+        <h2 class="media-title--lg">
             <?= sanitize(__('media.nav.my_library')) ?>
         </h2>
-        <div class="media-grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); margin-bottom: 2.5rem;">
+        <div class="media-grid media-grid--tierlists media-grid--mb">
             <?php foreach ($myTierLists as $tl): ?>
                 <div class="media-card">
-                    <div class="media-card__content" style="padding: 1.25rem;">
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
-                            <h3 class="media-card__title" style="font-size: 1.1rem;">
-                                <a href="/tier-lists/<?= $tl->getId() ?>" style="color: inherit; text-decoration: none;">
+                    <div class="media-card__content media-card__content--padded">
+                        <div class="media-card__header-flex">
+                            <h3 class="media-card__title media-card__title--md">
+                                <a href="<?= sanitize(route('media.tierlists.show', ['id' => $tl->getId()])) ?>" class="media-card__link">
                                     <?= sanitize($tl->getTitle()) ?>
                                 </a>
                             </h3>
-                            <span class="media-card__badge" style="position: static; font-size: 0.7rem;">
+                            <span class="media-card__badge media-card__badge--static">
                                 <?= sanitize($tl->getVisibility()->label()) ?>
                             </span>
                         </div>
                         <?php if ($tl->getDescription()): ?>
-                            <p style="font-size: 0.85rem; color: var(--theme-text-muted); margin: 0 0 1rem 0; line-height: 1.4;">
+                            <p class="media-card__desc">
                                 <?= sanitize($tl->getDescription()) ?>
                             </p>
                         <?php endif; ?>
-                        <div class="media-card__progress" style="border: none; padding: 0;">
-                            <a href="/tier-lists/<?= $tl->getId() ?>/edit" class="media-btn media-btn--secondary media-btn--sm">
+                        <div class="media-card__progress media-card__progress--clean">
+                            <a href="<?= sanitize(route('media.tierlists.edit', ['id' => $tl->getId()])) ?>" class="media-btn media-btn--secondary media-btn--sm">
                                 <i class="fa-solid fa-pen"></i> <?= sanitize(__('media.common.edit')) ?>
                             </a>
-                            <a href="/tier-lists/<?= $tl->getId() ?>" class="media-btn media-btn--primary media-btn--sm">
+                            <a href="<?= sanitize(route('media.tierlists.show', ['id' => $tl->getId()])) ?>" class="media-btn media-btn--primary media-btn--sm">
                                 <?= sanitize(__('media.common.details')) ?> &rarr;
                             </a>
                         </div>
@@ -65,7 +65,7 @@ $isLoggedIn = (bool)($isLoggedIn ?? false);
         </div>
     <?php endif; ?>
 
-    <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--theme-text); margin: 1.5rem 0 1rem 0;">
+    <h2 class="media-title--lg">
         <?= sanitize(__('media.enums.visibility.public')) ?>
     </h2>
     <?php if (empty($publicTierLists)): ?>
@@ -75,22 +75,22 @@ $isLoggedIn = (bool)($isLoggedIn ?? false);
             __('media.errors.not_found')
         ) ?>
     <?php else: ?>
-        <div class="media-grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">
+        <div class="media-grid media-grid--tierlists">
             <?php foreach ($publicTierLists as $tl): ?>
                 <div class="media-card">
-                    <div class="media-card__content" style="padding: 1.25rem;">
-                        <h3 class="media-card__title" style="font-size: 1.1rem; margin-bottom: 0.5rem;">
-                            <a href="/tier-lists/<?= $tl->getId() ?>" style="color: inherit; text-decoration: none;">
+                    <div class="media-card__content media-card__content--padded">
+                        <h3 class="media-card__title media-card__title--md media-card__title--mb">
+                            <a href="<?= sanitize(route('media.tierlists.show', ['id' => $tl->getId()])) ?>" class="media-card__link">
                                 <?= sanitize($tl->getTitle()) ?>
                             </a>
                         </h3>
                         <?php if ($tl->getDescription()): ?>
-                            <p style="font-size: 0.85rem; color: var(--theme-text-muted); margin: 0 0 1rem 0; line-height: 1.4;">
+                            <p class="media-card__desc">
                                 <?= sanitize($tl->getDescription()) ?>
                             </p>
                         <?php endif; ?>
-                        <div class="media-card__progress" style="border: none; padding: 0;">
-                            <a href="/tier-lists/<?= $tl->getId() ?>" class="media-btn media-btn--secondary media-btn--sm">
+                        <div class="media-card__progress media-card__progress--clean">
+                            <a href="<?= sanitize(route('media.tierlists.show', ['id' => $tl->getId()])) ?>" class="media-btn media-btn--secondary media-btn--sm">
                                 <?= sanitize(__('media.common.details')) ?> &rarr;
                             </a>
                         </div>

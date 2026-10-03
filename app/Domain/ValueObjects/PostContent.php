@@ -51,4 +51,3 @@ final class PostContent
         return $this->sanitized;
     }
 }
-

@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'search' => 
+    'search' =>
     array (
       'confirm_reindex' => 'Sind Sie sicher, dass Sie den Suchindex neu aufbauen möchten? Dies kann etwas dauern.',
       'index_status' => 'Suchmaschinenstatus',

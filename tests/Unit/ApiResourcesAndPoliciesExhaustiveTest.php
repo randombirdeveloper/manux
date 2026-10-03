@@ -157,13 +157,11 @@ class ApiResourcesAndPoliciesExhaustiveTest extends TestCase
         $admin->id = 40;
         $admin->role_id = Role::ROLE_ADMIN;
 
-        
         $this->assertTrue($policy->update($author, $thread));
         $this->assertTrue($policy->update($mod, $thread));
         $this->assertTrue($policy->update($admin, $thread));
         $this->assertFalse($policy->update($stranger, $thread));
 
-        
         $this->assertTrue($policy->delete($mod, $thread));
         $this->assertTrue($policy->delete($admin, $thread));
         $this->assertFalse($policy->delete($stranger, $thread));
@@ -193,19 +191,16 @@ class ApiResourcesAndPoliciesExhaustiveTest extends TestCase
         $member2->id = 11;
         $member2->role_id = 3;
 
-        
         $this->assertTrue($policy->ban($admin, $member1));
         $this->assertTrue($policy->ban($staff, $member1));
         $this->assertFalse($policy->ban($admin, $admin));
         $this->assertFalse($policy->ban($staff, $admin));
         $this->assertFalse($policy->ban($member1, $member2));
 
-        
         $this->assertTrue($policy->editProfile($member1, $member1));
         $this->assertTrue($policy->editProfile($admin, $member1));
         $this->assertFalse($policy->editProfile($member2, $member1));
 
-        
         $this->assertTrue($policy->viewProfile($member1, $member2));
     }
 }

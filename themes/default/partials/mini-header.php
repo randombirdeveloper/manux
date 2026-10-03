@@ -11,7 +11,7 @@ $popularCategories = header_config()->getPopularCategories(10);
                 <i class="fa-solid fa-fire text-xs"></i>
                 <span><?= sanitize(__('theme.header.popular_categories')) ?>:</span>
             </span>
-            
+
             <?php if (!empty($popularCategories)): ?>
                 <?php foreach ($popularCategories as $cat): ?>
                     <?php

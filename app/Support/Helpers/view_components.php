@@ -181,4 +181,42 @@ if (!function_exists('admin_field')) {
     }
 }
 
+if (!function_exists('render_blog_cover_placeholder')) {
+    function render_blog_cover_placeholder(int|string $id = 0, string $title = '', string $size = 'normal'): string
+    {
+        $rawId = (string)$id;
+        $cleanId = preg_replace('/[^a-zA-Z0-9_-]/', '', $rawId);
+        if ($cleanId === '') {
+            $cleanId = substr(md5($title !== '' ? $title : (string)microtime(true)), 0, 8);
+        }
+        $sizeClass = $size === 'large' ? ' blog-cover-placeholder--large' : '';
+        $gradId = 'bcp-grad-' . $cleanId;
+        $patId = 'bcp-pat-' . $cleanId;
 
+        return '<div class="blog-cover-placeholder' . $sizeClass . '" aria-hidden="true" data-placeholder-id="' . $cleanId . '">'
+            . '<svg class="blog-cover-placeholder__svg" viewBox="0 0 800 450" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">'
+            . '<defs>'
+            . '<linearGradient id="' . $gradId . '" x1="0%" y1="0%" x2="100%" y2="100%">'
+            . '<stop offset="0%" stop-color="#1C2330" />'
+            . '<stop offset="50%" stop-color="#151A23" />'
+            . '<stop offset="100%" stop-color="#0D1016" />'
+            . '</linearGradient>'
+            . '<pattern id="' . $patId . '" width="32" height="32" patternUnits="userSpaceOnUse">'
+            . '<path d="M 32 0 L 0 32 M 0 0 L 32 32" fill="none" stroke="rgba(255, 255, 255, 0.03)" stroke-width="1" />'
+            . '<circle cx="16" cy="16" r="1" fill="rgba(255, 255, 255, 0.05)" />'
+            . '</pattern>'
+            . '<radialGradient id="' . $gradId . '-glow" cx="80%" cy="20%" r="60%">'
+            . '<stop offset="0%" class="blog-cover-placeholder__glow-stop" stop-color="var(--color-primary-glow, color-mix(in srgb, var(--color-primary, #eb1536) 28%, transparent))" />'
+            . '<stop offset="100%" stop-color="transparent" />'
+            . '</radialGradient>'
+            . '</defs>'
+            . '<rect width="100%" height="100%" fill="url(#' . $gradId . ')" />'
+            . '<rect width="100%" height="100%" fill="url(#' . $gradId . '-glow)" />'
+            . '<rect width="100%" height="100%" fill="url(#' . $patId . ')" />'
+            . '</svg>'
+            . '<div class="blog-cover-placeholder__badge">'
+            . '<i class="fa-regular fa-image blog-cover-placeholder__icon" aria-hidden="true"></i>'
+            . '</div>'
+            . '</div>';
+    }
+}

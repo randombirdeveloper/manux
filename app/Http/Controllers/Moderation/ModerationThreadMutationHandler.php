@@ -52,11 +52,13 @@ final class ModerationThreadMutationHandler
 
         if ($content !== '' && $content !== $oldContent) {
             $thread->content = $content;
+            $thread->content_format = 'markdown_v1';
 
             $firstPosts = $this->posts?->findBy(['thread_id' => $threadId], ['id' => 'ASC'], 1) ?? [];
             $firstPost = $firstPosts[0] ?? null;
             if ($firstPost instanceof Post) {
                 $firstPost->content = $content;
+                $firstPost->content_format = 'markdown_v1';
                 $firstPost->updated_at = date('Y-m-d H:i:s');
                 $this->posts?->save($firstPost);
 
@@ -65,6 +67,7 @@ final class ModerationThreadMutationHandler
                 $revision->user_id = $userId;
                 $revision->old_content = $oldContent;
                 $revision->new_content = $content;
+                $revision->content_format = 'markdown_v1';
                 $revision->edit_reason = trim((string)($body['edit_reason'] ?? $this->translator->trans('moderation.moderator_edit')));
                 $this->revisions?->save($revision);
             }
@@ -127,9 +130,9 @@ final class ModerationThreadMutationHandler
         }
 
         $now = date('Y-m-d H:i:s');
+        $targetThreads = !empty($threadIds) ? $this->threads->findBy(['id' => $threadIds]) : [];
         if ($action === 'delete') {
-            foreach ($threadIds as $tId) {
-                $t = $this->threads->find($tId);
+            foreach ($targetThreads as $t) {
                 if ($t instanceof Thread) {
                     $t->deleted_at = $now;
                     $this->threads->save($t);
@@ -137,8 +140,7 @@ final class ModerationThreadMutationHandler
             }
             $this->audit?->log('moderation.bulk_threads_deleted', $userId, ['thread_ids' => $threadIds]);
         } elseif ($action === 'restore') {
-            foreach ($threadIds as $tId) {
-                $t = $this->threads->find($tId);
+            foreach ($targetThreads as $t) {
                 if ($t instanceof Thread) {
                     $t->deleted_at = null;
                     $this->threads->save($t);

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'newsletter' => 
+  'newsletter' =>
   array (
     'active_subscribers' => 'Aktive Abonnenten',
     'admin_subtitle' => 'Kampagnen verfassen, Zielgruppen auswählen und Zustellungsmetriken überwachen.',

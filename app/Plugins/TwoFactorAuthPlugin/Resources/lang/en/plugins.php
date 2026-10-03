@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'two_factor' => 
+  'two_factor' =>
   array (
     'author' => 'Security Lab',
     'confirm_and_activate' => 'Confirm & Activate',

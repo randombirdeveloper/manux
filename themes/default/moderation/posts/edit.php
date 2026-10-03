@@ -14,11 +14,19 @@ $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken();
             <input type="hidden" name="_token" value="<?= sanitize($csrfToken) ?>">
             <div>
                 <label class="block text-sm font-medium text-slate-300 mb-1.5"><?= sanitize(__('moderation.content')) ?></label>
-                <textarea name="content" rows="8" class="w-full bg-dark-card border border-dark-border rounded-lg p-4 text-white text-sm focus:border-indigo-500 focus:outline-none" required><?= sanitize($post->content) ?></textarea>
+                <?= (new \App\View\Components\Forum\RichEditorComponent())->render([
+                    'name' => 'content',
+                    'id' => 'modPostContent',
+                    'value' => (string)($post->content ?? ''),
+                    'min_height' => '200px',
+                ]) ?>
             </div>
             <div>
                 <label class="block text-sm font-medium text-slate-300 mb-1.5"><?= sanitize(__('moderation.reason')) ?></label>
-                <input type="text" name="edit_reason" placeholder="<?= sanitize(__('moderation.moderator_edit')) ?>" class="w-full bg-dark-card border border-dark-border rounded-lg px-4 py-2.5 text-white text-sm focus:border-indigo-500 focus:outline-none">
+                <div class="input-icon-wrapper">
+                    <span class="input-icon-lead" aria-hidden="true"><i class="fa-solid fa-comment-dots"></i></span>
+                    <input type="text" name="edit_reason" placeholder="<?= sanitize(__('moderation.moderator_edit')) ?>" class="w-full bg-dark-card border border-dark-border rounded-lg px-4 py-2.5 text-white text-sm focus:border-indigo-500 focus:outline-none input-with-icon">
+                </div>
             </div>
             <div class="flex items-center justify-end gap-3 pt-4 border-t border-dark-border">
                 <a href="<?= route('moderation.posts') ?>" class="px-4 py-2 bg-dark-card border border-dark-border text-slate-300 hover:text-white rounded-lg text-sm font-medium transition">

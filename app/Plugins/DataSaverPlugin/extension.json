@@ -26,5 +26,9 @@
                 "Resources/assets/js/data-saver.js"
             ]
         }
-    }
+    },
+    "capabilities": [
+        "database"
+    ],
+    "minFrameworkVersion": "1.0.0"
 }

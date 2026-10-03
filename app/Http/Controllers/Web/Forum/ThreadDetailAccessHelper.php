@@ -113,7 +113,8 @@ final class ThreadDetailAccessHelper
         $themeName = $view->getThemeManager()->getActiveTheme();
         $customizer = Container::getInstance()->has(ThemeCustomizer::class) ? Container::getInstance()->get(ThemeCustomizer::class) : null;
         $customs = $customizer !== null ? $customizer->getCustomizations($themeName, $tenantId, 'postbit') : [];
-        $defaultOrientation = (string)($customs['postbit']['orientation'] ?? 'horizontal');
+        $defaultOrientation = (string)($customs['postbit']['orientation'] ?? 'vertical');
+        $defaultOrientation = in_array($defaultOrientation, ['horizontal', 'vertical'], true) ? $defaultOrientation : 'vertical';
         $allowOverride = !isset($customs['postbit']['user_override_allowed']) || $customs['postbit']['user_override_allowed'] === '1' || $customs['postbit']['user_override_allowed'] === true;
 
         $postbitOrientation = $defaultOrientation;

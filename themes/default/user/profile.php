@@ -73,6 +73,18 @@ if (str_starts_with($userAvatarRaw, 'preset:')) {
     $activePresetAvatarName = (string)($allAvatars[$activeSlug]['name'] ?? '');
 }
 $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken();
+
+$canModerate = (bool)($canModerate ?? false);
+$canWarn = (bool)($canWarn ?? false);
+$canBan = (bool)($canBan ?? false);
+$canChangeRole = (bool)($canChangeRole ?? false);
+$targetActiveBan = $targetActiveBan ?? null;
+$targetWarningPoints = (int)($targetWarningPoints ?? 0);
+$hasActiveBan = $targetActiveBan !== null && (is_object($targetActiveBan) ? $targetActiveBan->isActive() : false);
+
+if ($canModerate && !$isSelf) {
+    \App\View\Theme\StyleLoader::getInstance()->enqueue('profile_moderation_js');
+}
 ?>
 <div class="site-container py-6">
     <div class="profile-hero">
@@ -99,8 +111,8 @@ $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken();
         <div class="profile-header">
             <div class="profile-header__main">
                 <div class="profile-avatar-wrap image-loader-wrap <?= $uAvatar === '' ? 'is-loaded' : 'is-loading' ?>" id="profile-avatar-wrap">
-                    <img src="<?= sanitize($uAvatar !== '' ? $uAvatar : '/assets/images/default-avatar.svg') ?>" alt="<?= sanitize($uName) ?>" class="profile-avatar <?= $uAvatar === '' ? 'hidden' : '' ?>" id="profile-avatar-img" loading="lazy" />
                     <div class="avatar-fallback <?= $uAvatar !== '' ? 'hidden' : '' ?>" id="profile-avatar-fallback"><?= sanitize($initials) ?></div>
+                    <img src="<?= sanitize($uAvatar) ?>" alt="<?= sanitize($uName) ?>" class="profile-avatar <?= $uAvatar === '' ? 'hidden' : '' ?>" id="profile-avatar-img" loading="lazy" />
                     <div class="image-loader-retry hidden" id="profile-avatar-retry" role="status">
                         <button type="button" class="btn btn--xs btn--glass" title="<?= sanitize(__('theme.profile.retry_image')) ?>" aria-label="<?= sanitize(__('theme.profile.retry_image')) ?>">
                             <i class="fa-solid fa-rotate-right"></i>
@@ -117,6 +129,18 @@ $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken();
                     <div class="profile-header__badges">
                         <h1 class="profile-name"><?= sanitize($uName) ?></h1>
                         <span class="badge <?= $badgeClass ?>"><?= sanitize($uRole) ?></span>
+                        <?php if ($hasActiveBan && $canModerate): ?>
+                            <span class="profile-mod-ban-badge"><i class="fa-solid fa-ban"></i> <?= sanitize(__('moderation.profile_banned_badge')) ?></span>
+                        <?php endif; ?>
+                        <?php if ($canModerate && $targetWarningPoints > 0): ?>
+                            <?php
+                            $wpClass = $targetWarningPoints < 40 ? 'low' : ($targetWarningPoints < 70 ? 'medium' : 'high');
+                            ?>
+                            <span class="profile-mod-warning-badge profile-mod-warning-badge--<?= $wpClass ?>" title="<?= sanitize(__('moderation.profile_warning_points')) ?>">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                <?= $targetWarningPoints ?>/100
+                            </span>
+                        <?php endif; ?>
                         <?php if ($uCustomTitle !== ''): ?>
                             <span class="text-xs text-muted italic"><?= sanitize($uCustomTitle) ?></span>
                         <?php endif; ?>
@@ -186,6 +210,49 @@ $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken();
                             <i class="fa-solid fa-paper-plane mr-1.5"></i>
                             <span><?= sanitize(__('theme.profile.send_dm')) ?></span>
                         </a>
+                    <?php endif; ?>
+
+                    <?php if ($canModerate && !$isSelf): ?>
+                        <div class="profile-mod-dropdown" id="profile-mod-dropdown">
+                            <button type="button" class="profile-mod-dropdown__trigger" id="profile-mod-trigger" aria-expanded="false" aria-haspopup="true" aria-controls="profile-mod-menu">
+                                <i class="fa-solid fa-shield-halved"></i>
+                                <span><?= sanitize(__('moderation.profile_actions')) ?></span>
+                                <i class="fa-solid fa-chevron-down profile-mod-dropdown__arrow"></i>
+                            </button>
+                            <div class="profile-mod-dropdown__menu" id="profile-mod-menu" role="menu">
+                                <?php if ($canWarn): ?>
+                                    <button type="button" class="profile-mod-dropdown__item profile-mod-dropdown__item--warn" role="menuitem" data-mod-action="warn">
+                                        <i class="fa-solid fa-triangle-exclamation"></i>
+                                        <span><?= sanitize(__('moderation.profile_warn')) ?></span>
+                                    </button>
+                                <?php endif; ?>
+                                <?php if ($canBan): ?>
+                                    <?php if ($hasActiveBan): ?>
+                                        <button type="button" class="profile-mod-dropdown__item profile-mod-dropdown__item--revoke" role="menuitem" data-mod-action="revoke-ban">
+                                            <i class="fa-solid fa-lock-open"></i>
+                                            <span><?= sanitize(__('moderation.profile_revoke_ban')) ?></span>
+                                        </button>
+                                    <?php else: ?>
+                                        <button type="button" class="profile-mod-dropdown__item profile-mod-dropdown__item--ban" role="menuitem" data-mod-action="ban">
+                                            <i class="fa-solid fa-ban"></i>
+                                            <span><?= sanitize(__('moderation.profile_ban')) ?></span>
+                                        </button>
+                                    <?php endif; ?>
+                                <?php endif; ?>
+                                <?php if ($canChangeRole): ?>
+                                    <div class="profile-mod-dropdown__divider"></div>
+                                    <button type="button" class="profile-mod-dropdown__item profile-mod-dropdown__item--role" role="menuitem" data-mod-action="change-role">
+                                        <i class="fa-solid fa-user-tag"></i>
+                                        <span><?= sanitize(__('moderation.profile_change_role')) ?></span>
+                                    </button>
+                                <?php endif; ?>
+                                <div class="profile-mod-dropdown__divider"></div>
+                                <button type="button" class="profile-mod-dropdown__item profile-mod-dropdown__item--info" role="menuitem" data-mod-action="info">
+                                    <i class="fa-solid fa-circle-info"></i>
+                                    <span><?= sanitize(__('moderation.profile_mod_history')) ?></span>
+                                </button>
+                            </div>
+                        </div>
                     <?php endif; ?>
                 <?php endif; ?>
             </div>
@@ -368,51 +435,59 @@ $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken();
     }
     ?>
     <div class="tabs" data-profile-user-id="<?= $userId ?>">
-        <ul class="tabs-nav" role="tablist">
-            <li class="tab-item">
-                <button type="button" class="tab-link <?= ($activeTab === 'threads') ? 'tab-link--active' : '' ?>" data-target="#tab-threads" data-tab="threads" role="tab" aria-selected="<?= ($activeTab === 'threads') ? 'true' : 'false' ?>">
-                    <i class="fa-solid fa-comments text-xs"></i>
-                    <span><?= sanitize(__('theme.profile.threads')) ?></span>
-                    <span class="tab-count"><?= count($userThreads) ?></span>
-                </button>
-            </li>
-            <li class="tab-item">
-                <button type="button" class="tab-link <?= ($activeTab === 'posts') ? 'tab-link--active' : '' ?>" data-target="#tab-posts" data-tab="posts" role="tab" aria-selected="<?= ($activeTab === 'posts') ? 'true' : 'false' ?>">
-                    <i class="fa-solid fa-pen-nib text-xs"></i>
-                    <span><?= sanitize(__('theme.profile.posts')) ?></span>
-                    <span class="tab-count"><?= count($userPosts) ?></span>
-                </button>
-            </li>
-            <li class="tab-item">
-                <button type="button" class="tab-link <?= ($activeTab === 'followers') ? 'tab-link--active' : '' ?>" data-target="#tab-followers" data-tab="followers" role="tab" aria-selected="<?= ($activeTab === 'followers') ? 'true' : 'false' ?>">
-                    <i class="fa-solid fa-users text-xs"></i>
-                    <span><?= sanitize(__('theme.profile.followers')) ?></span>
-                    <span class="tab-count"><?= $followerCount ?></span>
-                </button>
-            </li>
-            <li class="tab-item">
-                <button type="button" class="tab-link <?= ($activeTab === 'friends') ? 'tab-link--active' : '' ?>" data-target="#tab-friends" data-tab="friends" role="tab" aria-selected="<?= ($activeTab === 'friends') ? 'true' : 'false' ?>">
-                    <i class="fa-solid fa-user-group text-xs"></i>
-                    <span><?= sanitize(__('theme.profile.friends')) ?></span>
-                    <span class="tab-count"><?= $canViewFriends ? $friendCount : '–' ?></span>
-                </button>
-            </li>
-            <?php if ($showVisitorsTab): ?>
+        <div class="profile-tabs-track" id="profile-tabs-track" data-profile-tabs-track>
+            <button type="button" class="profile-tabs-nav-btn profile-tabs-nav-btn--prev" data-profile-tabs-nav="prev" aria-label="<?= sanitize(__('theme.pagination.previous')) ?>" aria-controls="profile-tabs-nav" disabled>
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <ul class="tabs-nav profile-tabs-nav" id="profile-tabs-nav" role="tablist">
                 <li class="tab-item">
-                    <button type="button" class="tab-link <?= ($activeTab === 'visitors') ? 'tab-link--active' : '' ?>" data-target="#tab-visitors" data-tab="visitors" role="tab" aria-selected="<?= ($activeTab === 'visitors') ? 'true' : 'false' ?>">
-                        <i class="fa-solid fa-eye text-xs"></i>
-                        <span><?= sanitize(__('theme.profile.visitors')) ?></span>
-                        <span class="tab-count"><?= $visitorCount ?></span>
+                    <button type="button" class="tab-link <?= ($activeTab === 'threads') ? 'tab-link--active' : '' ?>" data-target="#tab-threads" data-tab="threads" role="tab" aria-selected="<?= ($activeTab === 'threads') ? 'true' : 'false' ?>">
+                        <i class="fa-solid fa-comments text-xs"></i>
+                        <span><?= sanitize(__('theme.profile.threads')) ?></span>
+                        <span class="tab-count"><?= count($userThreads) ?></span>
                     </button>
                 </li>
-            <?php endif; ?>
-            <li class="tab-item">
-                <button type="button" class="tab-link <?= ($activeTab === 'about') ? 'tab-link--active' : '' ?>" data-target="#tab-about" data-tab="about" role="tab" aria-selected="<?= ($activeTab === 'about') ? 'true' : 'false' ?>">
-                    <i class="fa-solid fa-address-card text-xs"></i>
-                    <span><?= sanitize(__('theme.profile.about')) ?></span>
-                </button>
-            </li>
-        </ul>
+                <li class="tab-item">
+                    <button type="button" class="tab-link <?= ($activeTab === 'posts') ? 'tab-link--active' : '' ?>" data-target="#tab-posts" data-tab="posts" role="tab" aria-selected="<?= ($activeTab === 'posts') ? 'true' : 'false' ?>">
+                        <i class="fa-solid fa-pen-nib text-xs"></i>
+                        <span><?= sanitize(__('theme.profile.posts')) ?></span>
+                        <span class="tab-count"><?= count($userPosts) ?></span>
+                    </button>
+                </li>
+                <li class="tab-item">
+                    <button type="button" class="tab-link <?= ($activeTab === 'followers') ? 'tab-link--active' : '' ?>" data-target="#tab-followers" data-tab="followers" role="tab" aria-selected="<?= ($activeTab === 'followers') ? 'true' : 'false' ?>">
+                        <i class="fa-solid fa-users text-xs"></i>
+                        <span><?= sanitize(__('theme.profile.followers')) ?></span>
+                        <span class="tab-count"><?= $followerCount ?></span>
+                    </button>
+                </li>
+                <li class="tab-item">
+                    <button type="button" class="tab-link <?= ($activeTab === 'friends') ? 'tab-link--active' : '' ?>" data-target="#tab-friends" data-tab="friends" role="tab" aria-selected="<?= ($activeTab === 'friends') ? 'true' : 'false' ?>">
+                        <i class="fa-solid fa-user-group text-xs"></i>
+                        <span><?= sanitize(__('theme.profile.friends')) ?></span>
+                        <span class="tab-count"><?= $canViewFriends ? $friendCount : '–' ?></span>
+                    </button>
+                </li>
+                <?php if ($showVisitorsTab): ?>
+                    <li class="tab-item">
+                        <button type="button" class="tab-link <?= ($activeTab === 'visitors') ? 'tab-link--active' : '' ?>" data-target="#tab-visitors" data-tab="visitors" role="tab" aria-selected="<?= ($activeTab === 'visitors') ? 'true' : 'false' ?>">
+                            <i class="fa-solid fa-eye text-xs"></i>
+                            <span><?= sanitize(__('theme.profile.visitors')) ?></span>
+                            <span class="tab-count"><?= $visitorCount ?></span>
+                        </button>
+                    </li>
+                <?php endif; ?>
+                <li class="tab-item">
+                    <button type="button" class="tab-link <?= ($activeTab === 'about') ? 'tab-link--active' : '' ?>" data-target="#tab-about" data-tab="about" role="tab" aria-selected="<?= ($activeTab === 'about') ? 'true' : 'false' ?>">
+                        <i class="fa-solid fa-address-card text-xs"></i>
+                        <span><?= sanitize(__('theme.profile.about')) ?></span>
+                    </button>
+                </li>
+            </ul>
+            <button type="button" class="profile-tabs-nav-btn profile-tabs-nav-btn--next" data-profile-tabs-nav="next" aria-label="<?= sanitize(__('theme.pagination.next')) ?>" aria-controls="profile-tabs-nav" disabled>
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </div>
 
         <div class="tab-content">
             <div class="tab-pane <?= ($activeTab === 'threads') ? 'active' : '' ?>" id="tab-threads" data-tab="threads" data-loaded="<?= ($activeTab === 'threads') ? '1' : '0' ?>" data-error-text="<?= sanitize(__('theme.profile.tab_error')) ?>" role="tabpanel">
@@ -467,3 +542,7 @@ $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken();
         </div>
     </div>
 </div>
+
+<?php if ($canModerate && !$isSelf): ?>
+    <?php load_partial('user/partials/profile-moderation-modals', get_defined_vars()); ?>
+<?php endif; ?>

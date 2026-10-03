@@ -27,6 +27,10 @@ final class PollPluginServiceProvider implements FeatureProviderInterface
 
     public function boot(RuntimeContext $context): void
     {
+        \App\View\SlotRegistry::register('thread.composer.after_content', \App\Plugins\PollPlugin\Components\ThreadPollComposerComponent::class, 10, [], 'poll');
+        \App\View\SlotRegistry::register('thread.detail.header_actions', \App\Plugins\PollPlugin\Components\ThreadPollHeaderActionComponent::class, 10, [], 'poll');
+        \App\View\SlotRegistry::register('thread.detail.before_posts', \App\Plugins\PollPlugin\Components\ThreadPollCardComponent::class, 10, [], 'poll');
+        \App\View\SlotRegistry::register('thread.detail.modals', \App\Plugins\PollPlugin\Components\ThreadPollModalComponent::class, 10, [], 'poll');
     }
 
     public function routes(): array

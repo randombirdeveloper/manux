@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Plugins;
 
+use App\Core\Routing\RouteCatalog;
 use App\Database\Connection;
 use App\Http\Psr7Request;
 use App\Http\Responders\AdminResponder;
@@ -41,6 +42,8 @@ final class ForumOverviewIntegrationTest extends TestCase
 
     protected function setUp(): void
     {
+        RouteCatalog::getDefaultInstance()->reset();
+        RouteCatalog::getDefaultInstance()->ensureLoaded();
         (new ForumOverviewPlugin())->detach();
         $this->pdo = new PDO('sqlite::memory:');
         $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -345,5 +348,116 @@ final class ForumOverviewIntegrationTest extends TestCase
         $invalidRequest = new Psr7Request('GET', route_path('forum_overview.fragment') . '?tab=non_existent_tab', [], '', '1.1', ['tenant_id' => 'default']);
         $invalidResponse = $controller->fragment($invalidRequest);
         self::assertSame(400, $invalidResponse->getStatusCode());
+    }
+
+    public function testMemberAndLatestMemberProfileLinksInAllThreeLanguages(): void
+    {
+        $plugin = new ForumOverviewPlugin();
+        $plugin->attach();
+
+        $customSettings = new OverviewSettings(
+            enabledTabs: ['online_members', 'forum_totals']
+        );
+
+        $trHtml = $this->dataService->renderOverview('default', 1, 'tr', $customSettings, true, 'widget-tr');
+        $enHtml = $this->dataService->renderOverview('default', 1, 'en', $customSettings, true, 'widget-en');
+        $deHtml = $this->dataService->renderOverview('default', 1, 'de', $customSettings, true, 'widget-de');
+
+        self::assertStringContainsString(route('user.profile', ['username' => 'alice', 'id' => '1'], 'tr'), $trHtml);
+        self::assertStringContainsString(route('user.profile', ['username' => 'bob', 'id' => '2'], 'tr'), $trHtml);
+        self::assertStringContainsString('/kullanici/alice-1', $trHtml);
+        self::assertStringContainsString('/kullanici/bob-2', $trHtml);
+
+        self::assertStringContainsString(route('user.profile', ['username' => 'alice', 'id' => '1'], 'en'), $enHtml);
+        self::assertStringContainsString(route('user.profile', ['username' => 'bob', 'id' => '2'], 'en'), $enHtml);
+        self::assertStringContainsString('/user/alice-1', $enHtml);
+        self::assertStringContainsString('/user/bob-2', $enHtml);
+
+        self::assertStringContainsString(route('user.profile', ['username' => 'alice', 'id' => '1'], 'de'), $deHtml);
+        self::assertStringContainsString(route('user.profile', ['username' => 'bob', 'id' => '2'], 'de'), $deHtml);
+        self::assertStringContainsString('/benutzer/alice-1', $deHtml);
+        self::assertStringContainsString('/benutzer/bob-2', $deHtml);
+
+        self::assertStringNotContainsString('href="http://localhost:8080/user/1"', $trHtml);
+        self::assertStringNotContainsString('href="http://localhost:8080/user/2"', $trHtml);
+    }
+
+    public function testTopicAndReplyLinksInAllThreeLanguagesWithPostAnchor(): void
+    {
+        $plugin = new ForumOverviewPlugin();
+        $plugin->attach();
+
+        $customSettings = new OverviewSettings(
+            enabledTabs: ['recent_topics', 'recent_replies']
+        );
+
+        $trHtml = $this->dataService->renderOverview('default', 1, 'tr', $customSettings, true, 'widget-tr');
+        $enHtml = $this->dataService->renderOverview('default', 1, 'en', $customSettings, true, 'widget-en');
+        $deHtml = $this->dataService->renderOverview('default', 1, 'de', $customSettings, true, 'widget-de');
+
+        self::assertStringContainsString('/konu/first-thread-1', $trHtml);
+        self::assertStringContainsString('/konu/first-thread-1#post-1', $trHtml);
+
+        self::assertStringContainsString('/thread/first-thread-1', $enHtml);
+        self::assertStringContainsString('/thread/first-thread-1#post-1', $enHtml);
+
+        self::assertStringContainsString('/thema/first-thread-1', $deHtml);
+        self::assertStringContainsString('/thema/first-thread-1#post-1', $deHtml);
+    }
+
+    public function testCategoryLinksUseCategorySlugAndNeverLeakTopicSlugAndFallbackToIdWhenSlugEmpty(): void
+    {
+        $now = date('Y-m-d H:i:s');
+        $this->pdo->exec("INSERT INTO categories (id, name, slug, description, icon, tenant_id, is_active, created_at, updated_at) VALUES (10, 'No Slug Cat', '', 'Desc', 'fa-folder', 1, 1, '{$now}', '{$now}')");
+        $this->pdo->exec("INSERT INTO threads (id, title, slug, views, user_id, category_id, tenant_id, created_at, updated_at) VALUES (10, 'Thread In Empty Cat', 'topic-slug-ten', 10, 1, 10, 1, '{$now}', '{$now}')");
+
+        $this->pdo->exec("INSERT INTO categories (id, name, slug, description, icon, tenant_id, is_active, created_at, updated_at) VALUES (11, 'Distinct Cat', 'distinct-category-slug', 'Desc', 'fa-folder', 1, 1, '{$now}', '{$now}')");
+        $this->pdo->exec("INSERT INTO threads (id, title, slug, views, user_id, category_id, tenant_id, created_at, updated_at) VALUES (11, 'Thread In Distinct Cat', 'topic-slug-eleven', 10, 1, 11, 1, '{$now}', '{$now}')");
+
+        $plugin = new ForumOverviewPlugin();
+        $plugin->attach();
+
+        $customSettings = new OverviewSettings(
+            enabledTabs: ['recent_topics']
+        );
+
+        $trHtml = $this->dataService->renderOverview('default', 1, 'tr', $customSettings, true, 'cat-test-tr');
+        $enHtml = $this->dataService->renderOverview('default', 1, 'en', $customSettings, true, 'cat-test-en');
+        $deHtml = $this->dataService->renderOverview('default', 1, 'de', $customSettings, true, 'cat-test-de');
+
+        self::assertStringContainsString('/kategori/distinct-category-slug', $trHtml);
+        self::assertStringContainsString('/category/distinct-category-slug', $enHtml);
+        self::assertStringContainsString('/kategorie/distinct-category-slug', $deHtml);
+
+        self::assertStringNotContainsString('/kategori/topic-slug-eleven', $trHtml);
+        self::assertStringNotContainsString('/category/topic-slug-eleven', $enHtml);
+        self::assertStringNotContainsString('/kategorie/topic-slug-eleven', $deHtml);
+
+        self::assertStringContainsString('/kategori/10', $trHtml);
+        self::assertStringContainsString('/category/10', $enHtml);
+        self::assertStringContainsString('/kategorie/10', $deHtml);
+
+        self::assertStringNotContainsString('/kategori/topic-slug-ten', $trHtml);
+        self::assertStringNotContainsString('/category/topic-slug-ten', $enHtml);
+        self::assertStringNotContainsString('/kategorie/topic-slug-ten', $deHtml);
+    }
+
+    public function testAutoRefreshGeneratesRegisteredFragmentRouteInShell(): void
+    {
+        $plugin = new ForumOverviewPlugin();
+        $plugin->attach();
+
+        $customSettings = new OverviewSettings(
+            autoRefreshEnabled: true,
+            autoRefreshIntervalSeconds: 30,
+            enabledTabs: ['recent_topics']
+        );
+
+        $html = $this->dataService->renderOverview('default', 1, 'tr', $customSettings, true, 'auto-test');
+
+        self::assertStringContainsString('hx-get="' . route('forum_overview.fragment', [], 'tr') . '?tab=recent_topics"', $html);
+        self::assertStringContainsString('hx-trigger="every 30s"', $html);
+        self::assertStringContainsString('overview-poller', $html);
+        self::assertStringNotContainsString('plugins_forum_overview_fragment', $html);
     }
 }

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'bot_notifier' => 
+  'bot_notifier' =>
   array (
     'author' => 'Entegrasyon Ekibi',
     'description' => 'Yeni konuları, acil raporları ve sistem uyarılarını Discord ve Telegram kanallarına fırlatır.',

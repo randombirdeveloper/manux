@@ -11,6 +11,7 @@ class PostRevision
     public string $old_content = '';
     public string $new_content = '';
     public ?string $edit_reason = null;
+    public string $content_format = 'legacy_auto';
     public string $created_at = '';
 
     public function __construct()
@@ -18,4 +19,3 @@ class PostRevision
         $this->created_at = date('Y-m-d H:i:s');
     }
 }
-

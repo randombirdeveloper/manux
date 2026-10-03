@@ -72,7 +72,7 @@ class ComponentRegistry
     {
         $contract = $this->getContract($componentName);
         if ($contract === null) {
-            return true; 
+            return true;
         }
         return $contract->canBeChildOf($containerRoleOrType);
     }

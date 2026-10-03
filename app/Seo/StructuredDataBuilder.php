@@ -59,6 +59,18 @@ final class StructuredDataBuilder
             $schema['image'] = (string)$thread['image'];
         }
 
+        if (isset($thread['rating_count']) && (int)$thread['rating_count'] >= 5 && isset($thread['rating_sum'])) {
+            $rCount = (int)$thread['rating_count'];
+            $rSum = (float)$thread['rating_sum'];
+            $schema['aggregateRating'] = [
+                '@type' => 'AggregateRating',
+                'ratingValue' => round($rSum / max(1, $rCount), 2),
+                'ratingCount' => $rCount,
+                'bestRating' => 5,
+                'worstRating' => 1,
+            ];
+        }
+
         foreach ($posts as $post) {
             if (!empty($post['is_solution'])) {
                 $solver = (string)($post['author_username'] ?? $post['username'] ?? '');

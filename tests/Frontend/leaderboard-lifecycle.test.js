@@ -45,7 +45,6 @@ describe('Leaderboard Lifecycle and Listener Idempotency', () => {
   it('re-initializes newly swapped leaderboard content upon HTMX events', () => {
     initLeaderboard();
 
-    // Simulate HTMX swapping in new content
     const container = document.getElementById('leaderboard-app');
     container.innerHTML = `
       <div class="leaderboard-filters">

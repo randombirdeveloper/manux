@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'user_block' => 
+  'user_block' =>
   array (
     'author' => 'Privacy Lab',
     'blocked_success' => 'User blocked successfully.',

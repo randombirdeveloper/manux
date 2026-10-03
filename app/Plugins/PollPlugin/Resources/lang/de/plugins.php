@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'poll' => 
+  'poll' =>
   array (
     'allow_multiple' => 'Mehrfachauswahl erlauben',
     'author' => 'Interaktives Team',
@@ -15,7 +15,7 @@ return array (
     'options_placeholder' => 'Eine Option pro Zeile eingeben',
     'question' => 'Umfragefrage',
   ),
-  'poll_voting' => 
+  'poll_voting' =>
   array (
     'already_voted' => 'Sie haben an dieser Umfrage bereits teilgenommen.',
     'invalid_option' => 'Ungültige Umfrageoption ausgewählt.',

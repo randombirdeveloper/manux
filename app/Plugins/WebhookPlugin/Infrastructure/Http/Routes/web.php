@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'admin.webhooks' => 
+  'admin.webhooks' =>
   array (
     'name' => 'admin.webhooks',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminWebhookController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -19,22 +19,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/webhooks',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => 'webhook',
   ),
-  'admin.webhooks.add' => 
+  'admin.webhooks.add' =>
   array (
     'name' => 'admin.webhooks.add',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminWebhookController',
       1 => 'add',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -42,22 +42,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/webhooks/add',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => 'webhook',
   ),
-  'admin.webhooks.store' => 
+  'admin.webhooks.store' =>
   array (
     'name' => 'admin.webhooks.store',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminWebhookController',
       1 => 'store',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -65,22 +65,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/webhooks',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => 'webhook',
   ),
-  'admin.webhooks.edit' => 
+  'admin.webhooks.edit' =>
   array (
     'name' => 'admin.webhooks.edit',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminWebhookController',
       1 => 'edit',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -88,22 +88,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/webhooks/edit/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => 'webhook',
   ),
-  'admin.webhooks.update' => 
+  'admin.webhooks.update' =>
   array (
     'name' => 'admin.webhooks.update',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminWebhookController',
       1 => 'update',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -111,22 +111,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/webhooks/update/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => 'webhook',
   ),
-  'admin.webhooks.delete' => 
+  'admin.webhooks.delete' =>
   array (
     'name' => 'admin.webhooks.delete',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminWebhookController',
       1 => 'destroy',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'DELETE',
     ),
@@ -134,22 +134,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/webhooks/delete/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => 'webhook',
   ),
-  'admin.webhooks.bulk' => 
+  'admin.webhooks.bulk' =>
   array (
     'name' => 'admin.webhooks.bulk',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminWebhookController',
       1 => 'bulkAction',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -157,22 +157,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/webhooks/bulk',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => 'webhook',
   ),
-  'admin.webhooks.test' => 
+  'admin.webhooks.test' =>
   array (
     'name' => 'admin.webhooks.test',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminWebhookController',
       1 => 'test',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -180,7 +180,7 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/webhooks/test/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),

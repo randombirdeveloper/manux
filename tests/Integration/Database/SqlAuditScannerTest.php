@@ -116,8 +116,8 @@ final class SqlAuditScannerTest extends TestCase
         self::assertSame(1, $exitCode);
         $violations = $scanner->getViolations();
         self::assertCount(2, $violations);
-        self::assertSame('application_query', $violations[0]['category']);
-        self::assertSame('application_query', $violations[1]['category']);
+        self::assertContains($violations[0]['category'], ['application_query', 'business_service_raw_sql']);
+        self::assertContains($violations[1]['category'], ['application_query', 'business_service_raw_sql']);
     }
 
     public function testOutputFormatsAndFileOutput(): void

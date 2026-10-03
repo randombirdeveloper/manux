@@ -95,9 +95,19 @@ return array_merge([
                 'type' => 'int',
                 'nullable' => true,
             ],
+            'event_id' => [
+                'name' => 'event_id',
+                'type' => 'string',
+                'nullable' => true,
+            ],
             'event_name' => [
                 'name' => 'event_name',
                 'type' => 'string',
+                'nullable' => false,
+            ],
+            'schema_version' => [
+                'name' => 'schema_version',
+                'type' => 'int',
                 'nullable' => false,
             ],
             'payload' => [
@@ -107,8 +117,63 @@ return array_merge([
             ],
             'status' => [
                 'name' => 'status',
+                'type' => 'int',
+                'nullable' => false,
+            ],
+            'error' => [
+                'name' => 'error',
+                'type' => 'string',
+                'nullable' => true,
+            ],
+            'error_class' => [
+                'name' => 'error_class',
+                'type' => 'string',
+                'nullable' => true,
+            ],
+            'tenant_id' => [
+                'name' => 'tenant_id',
                 'type' => 'string',
                 'nullable' => false,
+            ],
+            'aggregate_type' => [
+                'name' => 'aggregate_type',
+                'type' => 'string',
+                'nullable' => true,
+            ],
+            'aggregate_id' => [
+                'name' => 'aggregate_id',
+                'type' => 'string',
+                'nullable' => true,
+            ],
+            'correlation_id' => [
+                'name' => 'correlation_id',
+                'type' => 'string',
+                'nullable' => true,
+            ],
+            'causation_id' => [
+                'name' => 'causation_id',
+                'type' => 'string',
+                'nullable' => true,
+            ],
+            'attempts' => [
+                'name' => 'attempts',
+                'type' => 'int',
+                'nullable' => false,
+            ],
+            'claim_token' => [
+                'name' => 'claim_token',
+                'type' => 'string',
+                'nullable' => true,
+            ],
+            'lease_expires_at' => [
+                'name' => 'lease_expires_at',
+                'type' => 'string',
+                'nullable' => true,
+            ],
+            'available_at' => [
+                'name' => 'available_at',
+                'type' => 'string',
+                'nullable' => true,
             ],
             'created_at' => [
                 'name' => 'created_at',

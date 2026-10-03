@@ -78,14 +78,14 @@ $user = $user ?? null;
                                 </td>
                                 <td>
                                     <?php foreach ($post->getCategories() as $cat): ?>
-                                        <span class="blog-badge blog-badge--sm" style="background-color: <?= sanitize($cat->getColor()) ?>20; color: <?= sanitize($cat->getColor()) ?>;">
+                                        <span class="blog-badge blog-badge--sm" data-cat-color="<?= sanitize($cat->getColor()) ?>">
                                             <?= sanitize($cat->getName()) ?>
                                         </span>
                                     <?php endforeach; ?>
                                 </td>
                                 <td>
                                     <?php if ($rev ? $rev->isAiGenerated() : $post->isAiGenerated()): ?>
-                                        <span class="blog-badge blog-badge--sm" style="background-color: rgba(234, 179, 8, 0.15); color: rgb(234, 179, 8);"><i class="fa-solid fa-robot"></i> <?= sanitize(__('blog.ai_generated')) ?></span>
+                                        <span class="blog-badge blog-badge--sm blog-badge--ai"><i class="fa-solid fa-robot"></i> <?= sanitize(__('blog.ai_generated')) ?></span>
                                     <?php else: ?>
                                         <span class="text-xs text-muted-foreground">-</span>
                                     <?php endif; ?>
@@ -115,7 +115,7 @@ $user = $user ?? null;
                                         </a>
                                     <?php endif; ?>
                                     <?php if ($revStatus && ($revStatus->value === 'draft' || $revStatus->value === 'rejected')): ?>
-                                        <form action="<?= sanitize($submitUrl) ?>" method="POST" style="display:inline;">
+                                        <form action="<?= sanitize($submitUrl) ?>" method="POST" class="inline">
                                             <button type="submit" class="blog-btn-icon blog-btn-icon--submit" title="<?= sanitize(__('blog.author.submit_for_review')) ?>" data-confirm="<?= sanitize(__('blog.author.submit_for_review')) ?>?">
                                                 <i class="fa-solid fa-paper-plane"></i>
                                             </button>

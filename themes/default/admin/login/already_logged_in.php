@@ -16,10 +16,7 @@ $siteName = (string)($siteName ?? (function_exists('config') ? config('app.name'
 $logoSrc = (string)(function_exists('config') ? config('app.logo', '') : '');
 $adminDashboardUrl = (string)($redirectUrl ?? '');
 if ($adminDashboardUrl === '') {
-    $adminDashboardUrl = function_exists('route') ? (string)route('admin.dashboard') : (function_exists('admin_url') ? (string)admin_url() : '/admin');
-}
-if ($adminDashboardUrl === '') {
-    $adminDashboardUrl = '/admin';
+    $adminDashboardUrl = function_exists('route') ? (string)route('admin.dashboard') : (function_exists('admin_url') ? (string)admin_url() : '');
 }
 
 $appearanceService = new AdminLoginAppearanceService();

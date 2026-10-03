@@ -3,16 +3,16 @@
 declare(strict_types=1);
 
 return array (
-  'api.v1.post.threads.id.typing' => 
+  'api.v1.post.threads.id.typing' =>
   array (
     'name' => 'api.v1.post.threads.id.typing',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/threads/{id}/typing',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Plugins\\LiveInteractionsPlugin\\Controllers\\LiveInteractionsController',
       1 => 'typing',
@@ -20,13 +20,13 @@ return array (
     'authenticated' => true,
     'permission' => NULL,
     'plugin' => 'live_interactions',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -35,16 +35,16 @@ return array (
       ),
     ),
   ),
-  'api.v1.post.threads.id.presence' => 
+  'api.v1.post.threads.id.presence' =>
   array (
     'name' => 'api.v1.post.threads.id.presence',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/threads/{id}/presence',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Plugins\\LiveInteractionsPlugin\\Controllers\\LiveInteractionsController',
       1 => 'presence',
@@ -52,13 +52,13 @@ return array (
     'authenticated' => true,
     'permission' => NULL,
     'plugin' => 'live_interactions',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -67,16 +67,16 @@ return array (
       ),
     ),
   ),
-  'api.v1.delete.threads.id.presence' => 
+  'api.v1.delete.threads.id.presence' =>
   array (
     'name' => 'api.v1.delete.threads.id.presence',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'DELETE',
     ),
     'path' => '/api/v1/threads/{id}/presence',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Plugins\\LiveInteractionsPlugin\\Controllers\\LiveInteractionsController',
       1 => 'leave',
@@ -84,13 +84,13 @@ return array (
     'authenticated' => true,
     'permission' => NULL,
     'plugin' => 'live_interactions',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -99,16 +99,16 @@ return array (
       ),
     ),
   ),
-  'api.v1.post.threads.id.live_vote' => 
+  'api.v1.post.threads.id.live_vote' =>
   array (
     'name' => 'api.v1.post.threads.id.live_vote',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/threads/{id}/live-vote',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Plugins\\LiveInteractionsPlugin\\Controllers\\LiveInteractionsController',
       1 => 'vote',
@@ -116,13 +116,13 @@ return array (
     'authenticated' => true,
     'permission' => NULL,
     'plugin' => 'live_interactions',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,

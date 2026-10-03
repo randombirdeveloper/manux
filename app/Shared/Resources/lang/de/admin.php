@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'common' => 
+  'common' =>
   array (
     'actions' => 'Aktionen',
     'activate' => 'Aktivieren',
@@ -25,6 +25,7 @@ return array (
     'card_view' => 'Kartenansicht',
     'cards' => 'Karten',
     'click_to_copy' => 'Doppelklicken zum Kopieren',
+    'clear' => 'Leeren',
     'close' => 'Schließen',
     'column_double' => '2 Spalten (Doppelt)',
     'correlation_id' => 'Correlation ID',
@@ -99,6 +100,10 @@ return array (
     'table_view' => 'Tabellenansicht',
     'toggle_group' => 'Gruppe umschalten',
     'transfer_ownership' => 'Themen-Eigentum übertragen',
+    'unsaved_changes_title' => 'Ungespeicherte Änderungen',
+    'unsaved_changes_text' => 'Sie haben ungespeicherte Änderungen auf dieser Seite. Wenn Sie fortfahren, gehen diese verloren. Möchten Sie fortfahren?',
+    'unsaved_changes_leave' => 'Seite verlassen',
+    'unsaved_changes_stay' => 'Bleiben und bearbeiten',
     'total_records' => 'Einträge insgesamt',
     'active_records' => 'Aktive Einträge',
     'visible_records' => 'Angezeigte Liste',
@@ -132,7 +137,7 @@ return array (
     'warning' => 'Warnung',
     'yes' => 'Ja',
   ),
-  'bulk_dialogs' => 
+  'bulk_dialogs' =>
   array (
     'category_delete_cascade_help' => 'Die Kategorie und alle Unterkategorien werden dauerhaft gelöscht.',
     'category_delete_confirm' => 'Kategorie löschen',
@@ -167,7 +172,7 @@ return array (
     'blacklist' => 'Blacklist (Sperren)',
     'administrator_role' => 'Administratoren',
   ),
-  'dashboard' => 
+  'dashboard' =>
   array (
     'active_threads' => 'Aktive Themen',
     'ago' => 'vor :time',
@@ -211,7 +216,7 @@ return array (
     'view_all' => 'Alle anzeigen',
     'view_history' => 'Alle anzeigen',
   ),
-  'error_page' => 
+  'error_page' =>
   array (
     'appearance_mode' => 'Erscheinungsbild-Modus',
     'back_to_home' => 'Zur Startseite',
@@ -237,12 +242,12 @@ return array (
     'title' => 'Systemfehler',
     'title_label' => 'Titel',
   ),
-  'footer' => 
+  'footer' =>
   array (
     'copyright' => 'Alle Rechte vorbehalten.',
     'version' => 'Manux v2.5',
   ),
-  'header' => 
+  'header' =>
   array (
     'default_user_name' => 'Administrator',
     'english_flag_alt' => 'Flagge der Vereinigten Staaten',
@@ -279,7 +284,7 @@ return array (
     'user_menu' => 'Benutzermenü',
     'view_site' => 'Website anzeigen',
   ),
-  'login' => 
+  'login' =>
   array (
     'already_logged_in_desc' => 'Sie sind bereits angemeldet. Weiterleitung erfolgt in Kürze.',
     'already_logged_in_title' => 'Bereits angemeldet',
@@ -313,7 +318,7 @@ return array (
     'username_placeholder' => 'Benutzername oder E-Mail-Adresse',
     'validation_required' => 'Bitte Benutzername/E-Mail und Passwort eingeben.',
   ),
-  'menu' => 
+  'menu' =>
   array (
     'announcements' => 'Ankündigungen',
     'mail_test' => 'E-Mail-Diagnose',
@@ -322,7 +327,7 @@ return array (
     'security' => 'Sicherheitszentrum',
     'system' => 'System & Telemetrie',
   ),
-  'nav' => 
+  'nav' =>
   array (
     'announcements' => 'Ankündigungen',
     'appearance' => 'Erscheinungsbild',
@@ -357,11 +362,12 @@ return array (
     'tags' => 'Schlagwörter',
     'themes' => 'Themes',
     'login_appearance' => 'Login-Erscheinungsbild',
+    'mail_templates' => 'E-Mail-Vorlagen',
     'topics' => 'Themen',
     'ui_showcase' => 'UI Framework Showcase',
     'webhooks_group' => 'Webhook-Verwaltung',
   ),
-  'login_appearance' => 
+  'login_appearance' =>
   array (
     'title' => 'Login-Erscheinungsbild',
     'subtitle' => 'Passen Sie die Posterwand, Kartenbreite, Deckkraft und den Hintergrundmodus der Login-Seite an.',
@@ -435,7 +441,7 @@ return array (
     'reset_local' => 'Auf Website-Standard zurücksetzen',
     'close' => 'Schließen',
   ),
-  'popover' => 
+  'popover' =>
   array (
     'mark_all_read' => 'Alle als gelesen markieren',
     'no_messages' => 'Keine ungelesenen Nachrichten.',
@@ -449,7 +455,7 @@ return array (
     'view_all_messages' => 'Alle Nachrichten anzeigen',
     'view_all_notifications' => 'Alle Benachrichtigungen anzeigen',
   ),
-  'analytics' => 
+  'analytics' =>
   array (
     'activity' => 'Community-Aktivität',
     'categories' => 'Kategorie-Interaktion',
@@ -464,7 +470,7 @@ return array (
     'title' => 'Analyse-Dashboard',
     'users' => 'Benutzer',
   ),
-  'routes' => 
+  'routes' =>
   array (
     'announcements' => 'announcements',
     'categories' => 'kategorien',
@@ -486,7 +492,7 @@ return array (
     'topics' => 'themen',
     'ui_showcase' => 'ui-showcase',
   ),
-  'table' => 
+  'table' =>
   array (
     'apply_filter' => 'Anwenden',
     'clear_filter' => 'Zurücksetzen',
@@ -495,7 +501,7 @@ return array (
     'filter_all' => 'Alle',
     'filter_by' => 'Nach :column filtern',
   ),
-  'theme_widget' => 
+  'theme_widget' =>
   array (
     'accent_palette' => 'Akzentfarben-Palette',
     'amber_gold' => 'Bernsteingelb',
@@ -518,7 +524,7 @@ return array (
     'solid_red' => 'Karmesinrot (Standard)',
     'title' => 'Theme-Anpassung',
   ),
-  'theme_editor' => 
+  'theme_editor' =>
   array (
     'default_appearance_mode' => 'Standard-Erscheinungsbildmodus',
     'default_accent_color' => 'Standard-Akzentfarbe',
@@ -566,7 +572,7 @@ return array (
     'accent_amber' => 'Bernsteingold',
     'accent_cyan' => 'Cyanblau',
   ),
-  'localization' => 
+  'localization' =>
   array (
     'title' => 'Sprach-, URL- und Datumsverwaltung',
     'subtitle' => 'Verwalten Sie Seitenpfadwörter, Sprachpräfixe und Datumsformate mit Live-Vorschau.',
@@ -632,7 +638,7 @@ return array (
     'audit_info' => 'Audit- und Sicherheitsinformationen',
     'audit_desc' => 'Gespeicherte Richtlinien unterliegen der Revisionskontrolle.',
     'restore_revision' => 'Revision wiederherstellen',
-    'sample' => 
+    'sample' =>
     array (
       'home' => 'Startseite',
       'category' => 'Kategorie',

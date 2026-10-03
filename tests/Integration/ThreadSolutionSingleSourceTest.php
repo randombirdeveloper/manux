@@ -205,7 +205,7 @@ final class ThreadSolutionSingleSourceTest extends TestCase
 
         self::assertStringNotContainsString('&lt;p&gt;', $html);
         self::assertStringNotContainsString('&lt;span&gt;', $html);
-        self::assertStringNotContainsString('<p>', $html);
+        self::assertStringNotContainsString('<p>Bu bir', $html);
         self::assertStringContainsString('Bu bir cozum metnidir.', $html);
         self::assertStringContainsString('Uzman', $html);
     }

@@ -57,7 +57,6 @@ final class PageBuilderAndDataBindingTest extends TestCase
         $this->assertStringContainsString("class='panel category-section", $rawContent);
         $this->assertStringContainsString("site-statistics-section", $rawContent);
 
-        
         $wrappedContent = $renderer->renderLayout('home', []);
         $this->assertTrue(is_string($wrappedContent), 'Wrapped content should be string');
         $this->assertTrue(str_contains($wrappedContent, '<!DOCTYPE html>'), 'Wrapped content should contain HTML doc type');

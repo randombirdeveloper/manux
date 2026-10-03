@@ -96,9 +96,13 @@ final class CustomSelectRenderer
 
         if ($isSearchable) {
             $searchPlaceholder = sanitize(__('admin.common.search'));
+            $clearLabel = sanitize((string)__('admin.common.clear'));
             $html .= "<div class='custom-select-search-wrap'>";
+            $html .= "<div class='custom-select-search-wrap__inner'>";
             $html .= "<span class='custom-select-search-wrap__icon' aria-hidden='true'><i class='fa-solid fa-magnifying-glass'></i></span>";
             $html .= "<input type='text' aria-label='{$searchPlaceholder}' aria-controls='{$listboxId}' class='custom-select-search' placeholder='{$searchPlaceholder}' data-select-search autocomplete='off'>";
+            $html .= "<button type='button' class='custom-select-search-clear hidden' data-select-search-clear aria-label='{$clearLabel}' tabindex='-1'><i class='fa-solid fa-xmark'></i></button>";
+            $html .= "</div>";
             $html .= "</div>";
         }
 

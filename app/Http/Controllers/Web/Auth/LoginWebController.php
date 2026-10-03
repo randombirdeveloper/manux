@@ -38,7 +38,7 @@ class LoginWebController
         }
 
         $params = $request->getQueryParams();
-        $returnTo = AuthHelper::sanitizeReturnTo((string)($params['return_to'] ?? ''));
+        $returnTo = AuthHelper::sanitizeReturnTo((string)($params['return_to'] ?? ($params['return'] ?? '')));
 
         $html = $this->view->render('auth/login', [
             'title' => $this->trans('auth.login_title'),
@@ -58,7 +58,7 @@ class LoginWebController
         $identifier = trim((string)($body['identifier'] ?? ($body['email'] ?? '')));
         $password = (string)($body['password'] ?? '');
         $remember = !empty($body['remember']);
-        $returnTo = AuthHelper::sanitizeReturnTo((string)($body['return_to'] ?? ''));
+        $returnTo = AuthHelper::sanitizeReturnTo((string)($body['return_to'] ?? ($body['return'] ?? '')));
 
         $serverParams = $request->getServerParams();
         $ipAddress = (string)($serverParams['REMOTE_ADDR'] ?? '0.0.0.0');

@@ -10,8 +10,14 @@ const isEligibleLink = (anchor) => {
   if (url.origin !== window.location.origin) return false;
   if (url.pathname === window.location.pathname && url.search === window.location.search) return false;
 
-  const ignoredPrefixes = ['/logout', '/api/', '/admin/', '/storage/', '/assets/', '/build/'];
+  const ignoredPrefixes = ['/api/', '/storage/', '/assets/', '/build/'];
   if (ignoredPrefixes.some(p => url.pathname.startsWith(p))) return false;
+
+  const adminPrefix = window.__appConfig?.adminPrefix || 'admin';
+  if (url.pathname === '/' + adminPrefix || url.pathname.startsWith('/' + adminPrefix + '/')) return false;
+
+  const pathLower = url.pathname.toLowerCase();
+  if (pathLower.includes('logout') || pathLower.includes('cikis') || pathLower.includes('abmelden')) return false;
 
   if (document.documentElement.classList.contains('data-saver-high') || document.documentElement.classList.contains('data-saver-medium')) {
     return false;

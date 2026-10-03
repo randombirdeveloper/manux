@@ -9,7 +9,11 @@ use App\View\Theme\ThemeHookEngine;
     ->enqueue('attachment_uploader_css')
     ->enqueue('thread_composer_css')
     ->enqueue('threads_form_js')
-    ->enqueue('attachment_uploader_js');
+    ->enqueue('attachment_uploader_js')
+    ->enqueue('rich_editor_css')
+    ->enqueue('rich_editor_js')
+    ->enqueue('poll_css')
+    ->enqueue('poll_js');
 
 $isEdit = !empty($isEdit);
 $categories = $categories ?? [];
@@ -143,7 +147,10 @@ if ($isEdit) {
                     <label for="inputGuestNickname" class="thread-composer__label">
                         <?= sanitize((string)__('auth.guest_nickname_label')) ?> <span class="required">*</span>
                     </label>
-                    <input type="text" id="inputGuestNickname" name="guest_nickname" required minlength="3" maxlength="30" value="<?= sanitize((string)($guestNickname ?? '')) ?>" placeholder="<?= sanitize((string)__('auth.guest_nickname_placeholder')) ?>" class="form-input" />
+                    <div class="input-icon-wrapper">
+                        <span class="input-icon-lead" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
+                        <input type="text" id="inputGuestNickname" name="guest_nickname" required minlength="3" maxlength="30" value="<?= sanitize((string)($guestNickname ?? '')) ?>" placeholder="<?= sanitize((string)__('auth.guest_nickname_placeholder')) ?>" class="form-input input-with-icon" />
+                    </div>
                     <p class="text-xs text-muted mt-1"><?= sanitize((string)__('threads.guest_posting_notice')) ?></p>
                 </div>
             <?php endif; ?>
@@ -152,7 +159,10 @@ if ($isEdit) {
                 <label for="inputTitle" class="thread-composer__label">
                     <?= sanitize((string)__('threads.title_label')) ?> <span class="required">*</span>
                 </label>
-                <input type="text" id="inputTitle" name="title" required maxlength="255" value="<?= sanitize($valTitle) ?>" placeholder="<?= sanitize((string)__('threads.title_placeholder')) ?>" class="form-input" />
+                <div class="input-icon-wrapper">
+                    <span class="input-icon-lead" aria-hidden="true"><i class="fa-solid fa-heading"></i></span>
+                    <input type="text" id="inputTitle" name="title" required maxlength="255" value="<?= sanitize($valTitle) ?>" placeholder="<?= sanitize((string)__('threads.title_placeholder')) ?>" class="form-input input-with-icon" />
+                </div>
             </div>
 
             <div class="thread-composer__grid-2">
@@ -160,67 +170,61 @@ if ($isEdit) {
                     <label for="selectCategory" class="thread-composer__label">
                         <?= sanitize((string)__('components.navbar.categories')) ?> <span class="required">*</span>
                     </label>
-                    <select id="selectCategory" name="category_id" required class="form-select">
-                        <option value=""><?= sanitize((string)__('threads.category_select')) ?></option>
-                        <?php foreach ($categories as $cat): ?>
-                            <?php
-                            $cId = (int)($cat->id ?? ($cat['id'] ?? 0));
-                            $rawName = $cat->name ?? ($cat['name'] ?? '');
-                            $cName = localized_value($rawName);
-                            ?>
-                            <option value="<?= $cId ?>" <?= $valCategoryId === $cId ? 'selected' : '' ?>>
-                                <?= sanitize($cName) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
+                    <div class="input-icon-wrapper">
+                        <span class="input-icon-lead" aria-hidden="true"><i class="fa-solid fa-folder"></i></span>
+                        <select id="selectCategory" name="category_id" required class="form-select input-with-icon">
+                            <option value=""><?= sanitize((string)__('threads.category_select')) ?></option>
+                            <?php foreach ($categories as $cat): ?>
+                                <?php
+                                $cId = (int)($cat->id ?? ($cat['id'] ?? 0));
+                                $rawName = $cat->name ?? ($cat['name'] ?? '');
+                                $cName = localized_value($rawName);
+                                ?>
+                                <option value="<?= $cId ?>" <?= $valCategoryId === $cId ? 'selected' : '' ?>>
+                                    <?= sanitize($cName) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
                 </div>
 
                 <div class="thread-composer__field">
                     <label for="selectPrefix" class="thread-composer__label">
                         <?= sanitize((string)__('threads.prefix_label')) ?>
                     </label>
-                    <select id="selectPrefix" name="prefix_id" class="form-select">
-                        <option value=""><?= sanitize((string)__('threads.no_prefix')) ?></option>
-                        <?php foreach ($prefixes as $prf): ?>
-                            <?php
-                            $pId = (int)($prf->id ?? ($prf['id'] ?? 0));
-                            $pName = (string)($prf->name ?? ($prf['name'] ?? ''));
-                            ?>
-                            <option value="<?= $pId ?>" <?= $valPrefixId === $pId ? 'selected' : '' ?>>
-                                <?= sanitize($pName) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
+                    <div class="input-icon-wrapper">
+                        <span class="input-icon-lead" aria-hidden="true"><i class="fa-solid fa-tag"></i></span>
+                        <select id="selectPrefix" name="prefix_id" class="form-select input-with-icon">
+                            <option value=""><?= sanitize((string)__('threads.no_prefix')) ?></option>
+                            <?php foreach ($prefixes as $prf): ?>
+                                <?php
+                                $pId = (int)($prf->id ?? ($prf['id'] ?? 0));
+                                $pName = (string)($prf->name ?? ($prf['name'] ?? ''));
+                                ?>
+                                <option value="<?= $pId ?>" <?= $valPrefixId === $pId ? 'selected' : '' ?>>
+                                    <?= sanitize($pName) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
                 </div>
             </div>
 
             <div class="thread-composer__field">
-                <label for="editorVisual" class="thread-composer__label">
+                <label class="thread-composer__label">
                     <?= sanitize((string)__('messages.content')) ?> <span class="required">*</span>
                 </label>
-                <div class="thread-composer__editor-wrapper">
-                    <div class="wysiwyg-toolbar" role="toolbar" aria-label="<?= sanitize((string)__('messages.content')) ?>">
-                        <button type="button" class="wysiwyg-btn" data-cmd="bold" title="<?= sanitize((string)__('threads.bold')) ?>" aria-label="<?= sanitize((string)__('threads.bold')) ?>"><i class="fa-solid fa-bold"></i></button>
-                        <button type="button" class="wysiwyg-btn" data-cmd="italic" title="<?= sanitize((string)__('threads.italic')) ?>" aria-label="<?= sanitize((string)__('threads.italic')) ?>"><i class="fa-solid fa-italic"></i></button>
-                        <button type="button" class="wysiwyg-btn" data-cmd="underline" title="<?= sanitize((string)__('threads.underline')) ?>" aria-label="<?= sanitize((string)__('threads.underline')) ?>"><i class="fa-solid fa-underline"></i></button>
-                        <button type="button" class="wysiwyg-btn" data-cmd="strikeThrough" title="<?= sanitize((string)__('threads.strike')) ?>" aria-label="<?= sanitize((string)__('threads.strike')) ?>"><i class="fa-solid fa-strikethrough"></i></button>
-                        <span class="wysiwyg-separator"></span>
-                        <button type="button" class="wysiwyg-btn" data-cmd="formatBlock" data-val="blockquote" title="<?= sanitize((string)__('threads.quote')) ?>" aria-label="<?= sanitize((string)__('threads.quote')) ?>"><i class="fa-solid fa-quote-left"></i></button>
-                        <button type="button" class="wysiwyg-btn" data-cmd="formatBlock" data-val="pre" title="<?= sanitize((string)__('threads.code')) ?>" aria-label="<?= sanitize((string)__('threads.code')) ?>"><i class="fa-solid fa-code"></i></button>
-                        <button type="button" class="wysiwyg-btn" data-cmd="insertUnorderedList" title="<?= sanitize((string)__('threads.bullet_list')) ?>" aria-label="<?= sanitize((string)__('threads.bullet_list')) ?>"><i class="fa-solid fa-list-ul"></i></button>
-                        <button type="button" class="wysiwyg-btn" data-cmd="insertOrderedList" title="<?= sanitize((string)__('threads.number_list')) ?>" aria-label="<?= sanitize((string)__('threads.number_list')) ?>"><i class="fa-solid fa-list-ol"></i></button>
-                        <span class="wysiwyg-separator"></span>
-                        <button type="button" id="btnInsertLink" class="wysiwyg-btn" title="<?= sanitize((string)__('threads.link')) ?>" aria-label="<?= sanitize((string)__('threads.link')) ?>"><i class="fa-solid fa-link"></i></button>
-                        <button type="button" id="btnInsertImage" class="wysiwyg-btn" title="<?= sanitize((string)__('threads.image')) ?>" aria-label="<?= sanitize((string)__('threads.image')) ?>"><i class="fa-solid fa-image"></i></button>
-                        <button type="button" id="btnInsertEmoji" class="wysiwyg-btn" title="<?= sanitize((string)__('threads.emoji')) ?>" aria-label="<?= sanitize((string)__('threads.emoji')) ?>"><i class="fa-solid fa-face-smile"></i></button>
-                        <?= ThemeHookEngine::getInstance()->renderHook('threads_editor_toolbar') ?>
-                        <button type="button" class="wysiwyg-btn wysiwyg-btn--danger" data-cmd="removeFormat" title="<?= sanitize((string)__('threads.clear_format')) ?>" aria-label="<?= sanitize((string)__('threads.clear_format')) ?>"><i class="fa-solid fa-eraser"></i></button>
-                    </div>
-
-                    <div id="editorVisual" contenteditable="true" aria-label="<?= sanitize((string)__('messages.content')) ?>" class="wysiwyg-editor"><?= sanitize($valContent) ?></div>
-                    <textarea id="inputContent" name="content" rows="8" required class="hidden" aria-label="<?= sanitize((string)__('messages.content')) ?>"><?= sanitize($valContent) ?></textarea>
-                </div>
+                <?= (new \App\View\Components\Forum\RichEditorComponent())->render([
+                    'name' => 'content',
+                    'id' => 'threadContentEditor',
+                    'textarea_id' => 'inputContent',
+                    'value' => $valContent,
+                    'placeholder' => (string)__('messages.content'),
+                    'min_height' => '240px',
+                ]) ?>
             </div>
+
+            <?= render_slot('thread.composer.after_content', ['is_edit' => $isEdit, 'thread' => $thread]) ?>
 
             <div class="attachment-uploader"
                  data-attachment-uploader
@@ -283,20 +287,29 @@ if ($isEdit) {
                 </div>
             </div>
 
-            <div class="thread-composer__options">
-                <label class="thread-composer__checkbox-label">
-                    <input type="checkbox" id="togglePinned" name="is_pinned" value="1" class="form-checkbox" <?= $valPinned ? 'checked' : '' ?> />
-                    <span><i class="fa-solid fa-thumbtack mr-1 text-primary"></i><?= sanitize((string)__('messages.pinned')) ?></span>
+            <div class="thread-composer__options" role="group">
+                <label class="thread-composer__checkbox-label thread-composer__option-card <?= $valPinned ? 'is-pinned-checked' : '' ?>">
+                    <input type="checkbox" id="togglePinned" name="is_pinned" value="1" class="form-checkbox thread-composer__checkbox" <?= $valPinned ? 'checked' : '' ?> />
+                    <span class="thread-composer__option-icon thread-composer__option-icon--pinned" aria-hidden="true">
+                        <i class="fa-solid fa-thumbtack"></i>
+                    </span>
+                    <span class="thread-composer__option-text"><?= sanitize((string)__('messages.pinned')) ?></span>
                 </label>
 
-                <label class="thread-composer__checkbox-label">
-                    <input type="checkbox" id="toggleLocked" name="is_locked" value="1" class="form-checkbox" <?= $valLocked ? 'checked' : '' ?> />
-                    <span><i class="fa-solid fa-lock mr-1 text-warning"></i><?= sanitize((string)__('theme.thread.locked')) ?></span>
+                <label class="thread-composer__checkbox-label thread-composer__option-card <?= $valLocked ? 'is-locked-checked' : '' ?>">
+                    <input type="checkbox" id="toggleLocked" name="is_locked" value="1" class="form-checkbox thread-composer__checkbox" <?= $valLocked ? 'checked' : '' ?> />
+                    <span class="thread-composer__option-icon thread-composer__option-icon--locked" aria-hidden="true">
+                        <i class="fa-solid fa-lock"></i>
+                    </span>
+                    <span class="thread-composer__option-text"><?= sanitize((string)__('theme.thread.locked')) ?></span>
                 </label>
 
-                <label class="thread-composer__checkbox-label">
-                    <input type="checkbox" id="toggleAdult" name="is_adult" value="1" class="form-checkbox" <?= $valAdult ? 'checked' : '' ?> />
-                    <span><i class="fa-solid fa-shield-halved mr-1 text-rose-500"></i><?= sanitize((string)__('adult_content.is_adult_field')) ?></span>
+                <label class="thread-composer__checkbox-label thread-composer__option-card <?= $valAdult ? 'is-adult-checked' : '' ?>">
+                    <input type="checkbox" id="toggleAdult" name="is_adult" value="1" class="form-checkbox thread-composer__checkbox" <?= $valAdult ? 'checked' : '' ?> />
+                    <span class="thread-composer__option-icon thread-composer__option-icon--adult" aria-hidden="true">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </span>
+                    <span class="thread-composer__option-text"><?= sanitize((string)__('adult_content.is_adult_field')) ?></span>
                 </label>
             </div>
 
@@ -367,4 +380,3 @@ if ($isEdit) {
         </section>
     </div>
 </div>
-

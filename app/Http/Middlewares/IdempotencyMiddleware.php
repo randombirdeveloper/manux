@@ -4,22 +4,33 @@ declare(strict_types=1);
 
 namespace App\Http\Middlewares;
 
-use Psr\SimpleCache\CacheInterface;
+use App\Application\Contracts\IdempotencyStoreInterface;
 use App\Http\Psr7Response;
+use App\Infrastructure\Services\DefaultIdempotencyStore;
+use App\Tenancy\TenantContext;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
+use Psr\SimpleCache\CacheInterface;
 
 class IdempotencyMiddleware implements MiddlewareInterface
 {
-    private static array $inMemoryCache = [];
-    private ?CacheInterface $cache;
+    private IdempotencyStoreInterface $store;
     private int $ttl;
 
-    public function __construct(?CacheInterface $cache = null, int $ttl = 86400)
-    {
-        $this->cache = $cache ?? (class_exists(\App\Cache\Cache::class) ? new \App\Cache\Cache() : null);
+    public function __construct(
+        CacheInterface|IdempotencyStoreInterface|null $storeOrCache = null,
+        int $ttl = 86400
+    ) {
+        if ($storeOrCache instanceof IdempotencyStoreInterface) {
+            $this->store = $storeOrCache;
+        } elseif ($storeOrCache instanceof CacheInterface) {
+            $this->store = new DefaultIdempotencyStore($storeOrCache);
+        } else {
+            $this->store = new DefaultIdempotencyStore();
+        }
+
         $this->ttl = $ttl;
     }
 
@@ -31,59 +42,70 @@ class IdempotencyMiddleware implements MiddlewareInterface
         }
 
         $idempotencyKey = $request->getHeaderLine('Idempotency-Key');
-        if (empty($idempotencyKey)) {
+        if ($idempotencyKey === '') {
             $idempotencyKey = $request->getHeaderLine('X-Idempotency-Key');
         }
-        if (empty($idempotencyKey)) {
+        if ($idempotencyKey === '') {
             return $handler->handle($request);
         }
 
-        $cacheKey = 'idempotency:' . md5($idempotencyKey);
+        $bodyContent = (string)$request->getBody();
+        $fingerprint = hash('sha256', $bodyContent);
 
-        $cached = $this->getCachedResponse($cacheKey);
-        if ($cached !== null) {
-            return $cached->withHeader('X-Cache-Hit', 'Idempotency');
+        $tenantId = (string)($request->getAttribute('tenant_id') ?: TenantContext::getTenantId() ?: 'default');
+        $serverParams = $request->getServerParams();
+        $remoteAddr = isset($serverParams['REMOTE_ADDR']) ? (string)$serverParams['REMOTE_ADDR'] : 'anonymous';
+        $principalId = (string)($request->getAttribute('user_id') ?: $remoteAddr);
+        $path = $request->getUri()->getPath();
+
+        $scopeInput = implode(':', [$tenantId, $principalId, $method, $path, $idempotencyKey]);
+        $cacheKey = 'idempotency:v2:' . hash('sha256', $scopeInput);
+
+        $existing = $this->store->get($cacheKey);
+        if ($existing !== null) {
+            $existingFingerprint = (string)($existing['fingerprint'] ?? '');
+            if ($existingFingerprint !== '' && !hash_equals($existingFingerprint, $fingerprint)) {
+                return new Psr7Response(
+                    409,
+                    ['Content-Type' => 'application/problem+json'],
+                    json_encode([
+                        'type' => 'https://tools.ietf.org/html/rfc9457',
+                        'title' => 'Conflict',
+                        'status' => 409,
+                        'detail' => 'idempotency_payload_conflict',
+                    ], JSON_THROW_ON_ERROR)
+                );
+            }
+
+            if (($existing['status'] ?? null) === 'completed' && is_array($existing['response'] ?? null)) {
+                $respData = $existing['response'];
+                $cachedResponse = new Psr7Response(
+                    (int)($respData['status'] ?? 200),
+                    (array)($respData['headers'] ?? []),
+                    (string)($respData['body'] ?? '')
+                );
+                return $cachedResponse->withHeader('X-Cache-Hit', 'Idempotency');
+            }
         }
+
+        $this->store->reserve($cacheKey, $fingerprint, $this->ttl);
 
         $response = $handler->handle($request);
 
         if ($response->getStatusCode() < 500) {
-            $this->storeCachedResponse($cacheKey, $response);
+            $this->store->complete(
+                $cacheKey,
+                [
+                    'status' => $response->getStatusCode(),
+                    'headers' => $response->getHeaders(),
+                    'body' => (string)$response->getBody(),
+                ],
+                $this->ttl
+            );
+        } else {
+            $this->store->fail($cacheKey);
         }
 
         return $response;
     }
-
-    private function getCachedResponse(string $cacheKey): ?ResponseInterface
-    {
-        if (isset(self::$inMemoryCache[$cacheKey])) {
-            $data = self::$inMemoryCache[$cacheKey];
-            return new Psr7Response($data['status'], $data['headers'], $data['body']);
-        }
-
-        if ($this->cache !== null && $this->cache->has($cacheKey)) {
-            $data = json_decode((string)$this->cache->get($cacheKey), true);
-            if ($data) {
-                return new Psr7Response($data['status'], $data['headers'], $data['body']);
-            }
-        }
-
-        return null;
-    }
-
-    private function storeCachedResponse(string $cacheKey, ResponseInterface $response): void
-    {
-        $data = [
-            'status' => $response->getStatusCode(),
-            'headers' => $response->getHeaders(),
-            'body' => (string)$response->getBody(),
-        ];
-
-        self::$inMemoryCache[$cacheKey] = $data;
-
-        if ($this->cache !== null) {
-            $this->cache->set($cacheKey, json_encode($data), $this->ttl);
-        }
-    }
 }
-

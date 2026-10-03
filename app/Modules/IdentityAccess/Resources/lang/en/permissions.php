@@ -3,22 +3,22 @@
 declare(strict_types=1);
 
 return array (
-  'category' => 
+  'category' =>
   array (
     'create' => 'Create Category',
     'delete' => 'Delete Category',
     'edit' => 'Edit Category',
     'view' => 'View Categories',
   ),
-  'feed' => 
+  'feed' =>
   array (
-    'discover' => 
+    'discover' =>
     array (
       'view' => 'View Discovery Feed',
     ),
     'discover_view' => 'View Discovery Feed',
   ),
-  'groups' => 
+  'groups' =>
   array (
     'categories' => 'Category Management',
     'languages' => 'Language & Translation Management',
@@ -30,13 +30,22 @@ return array (
     'themes' => 'Theme & Extension Management',
     'threads' => 'Thread & Discussion Management',
     'profile' => 'Profile & Media Permissions',
+    'communities' => 'Community & Faction Management',
   ),
-  'language' => 
+  'communities' =>
+  array (
+    'reputation' =>
+    array (
+      'manage' => 'Manage Community Reputation',
+    ),
+    'reputation_manage' => 'Manage Community Reputation',
+  ),
+  'language' =>
   array (
     'edit' => 'Edit Translations',
     'view' => 'View Languages',
   ),
-  'member' => 
+  'member' =>
   array (
     'create' => 'Add New Member',
     'delete' => 'Delete / Ban Member',
@@ -44,19 +53,19 @@ return array (
     'edit_role' => 'Change Member Role',
     'view' => 'View Members',
   ),
-  'moderation' => 
+  'moderation' =>
   array (
     'act' => 'Resolve / Dismiss Reports',
     'panel_access' => 'Access Moderation Panel',
     'pm_audit' => 'Audit Private Messages',
     'view' => 'View Moderation Queue',
   ),
-  'plugin' => 
+  'plugin' =>
   array (
     'manage' => 'Manage Plugins',
     'view' => 'View Plugins',
   ),
-  'post' => 
+  'post' =>
   array (
     'create' => 'Post Reply',
     'delete' => 'Delete Own Post',
@@ -66,21 +75,21 @@ return array (
     'react' => 'React to Post',
     'view' => 'View Posts',
   ),
-  'profile' => 
+  'profile' =>
   array (
     'avatar_upload_denied' => 'You do not have permission to upload a custom avatar. Please choose an avatar from the gallery.',
     'cover_upload_denied' => 'You do not have permission to upload a custom cover. Please choose an image from the gallery.',
     'upload_avatar' => 'Upload Custom Avatar',
     'upload_cover' => 'Upload Custom Cover',
   ),
-  'role' => 
+  'role' =>
   array (
     'create' => 'Create Role',
     'delete' => 'Delete Role',
     'edit' => 'Edit Role Permissions',
     'view' => 'View Roles',
   ),
-  'system' => 
+  'system' =>
   array (
     'admin_access' => 'Access Admin Panel',
     'backups' => 'Manage System Backups',
@@ -88,18 +97,18 @@ return array (
     'settings_edit' => 'Edit System Settings',
     'settings_view' => 'View System Settings',
   ),
-  'theme' => 
+  'theme' =>
   array (
     'customize' => 'Customize Theme',
     'install' => 'Install/Uninstall Theme',
-    'pagebuilder' => 
+    'pagebuilder' =>
     array (
       'publish' => 'Publish Design & Layout',
     ),
     'pagebuilder_publish' => 'Publish Design & Layout',
     'view' => 'View Themes',
   ),
-  'thread' => 
+  'thread' =>
   array (
     'create' => 'Create New Thread',
     'delete' => 'Delete Own Thread',

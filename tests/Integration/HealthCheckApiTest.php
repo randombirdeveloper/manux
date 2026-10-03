@@ -48,7 +48,7 @@ final class HealthCheckApiTest extends TestCase
             $table->id();
         });
         $probe = new SystemReadinessProbe($conn, new SearchManager());
-        
+
         $mockProbe = $this->createMock(\App\Application\Contracts\ReadinessProbeInterface::class);
         $mockProbe->method('detailedChecks')->willReturn([
             'database' => ['status' => 'down', 'latency_ms' => 1.2],

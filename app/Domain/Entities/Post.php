@@ -14,6 +14,11 @@ class Post
     public string $updated_at = '';
     public ?string $deleted_at = null;
     public ?string $author_name = null;
+    public bool $is_wiki = false;
+    public bool $wiki_locked = false;
+    public ?int $last_edited_by = null;
+    public int $version = 1;
+    public string $content_format = 'legacy_auto';
 
     public function __construct(array $attributes = [])
     {
@@ -52,4 +57,3 @@ class Post
         return $this;
     }
 }
-

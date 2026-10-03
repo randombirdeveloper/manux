@@ -26,5 +26,9 @@
             "js": [],
             "css": []
         }
-    }
+    },
+    "capabilities": [
+        "database"
+    ],
+    "minFrameworkVersion": "1.0.0"
 }

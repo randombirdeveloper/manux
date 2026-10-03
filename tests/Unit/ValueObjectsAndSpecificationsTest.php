@@ -30,7 +30,7 @@ final class ValueObjectsAndSpecificationsTest extends TestCase
             new Email('invalid-email-string');
             $this->assertTrue(false, 'Should throw InvalidArgumentException for invalid email');
         } catch (InvalidArgumentException) {
-            
+
         }
     }
 
@@ -45,7 +45,7 @@ final class ValueObjectsAndSpecificationsTest extends TestCase
             new PostContent('hi', 5, 100);
             $this->assertTrue(false, 'Should throw exception if content is under minimum length');
         } catch (InvalidArgumentException) {
-            
+
         }
     }
 

@@ -16,6 +16,8 @@ interface AttachmentRepositoryInterface
 
     public function findPendingByUser(int $userId): array;
 
+    public function findBy(array $criteria): array;
+
     public function save(object $attachment): void;
 
     public function delete(object $attachment): void;

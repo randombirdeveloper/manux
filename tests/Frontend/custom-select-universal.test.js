@@ -135,4 +135,126 @@ describe('universal custom select conversion and behavior', () => {
         expect(dynamicSelect.classList.contains('custom-select-native-hidden')).toBe(true);
         expect(dynamicSelect.previousElementSibling.classList.contains('custom-select-container')).toBe(true);
     });
+
+    it('adds custom-select--dropup when space below trigger is smaller than dropdown height', () => {
+        const nativeSelect = document.getElementById('single-cat');
+        const container = nativeSelect.previousElementSibling;
+        const trigger = container.querySelector('[data-select-trigger]');
+
+        trigger.getBoundingClientRect = () => ({
+            top: 700,
+            bottom: 742,
+            left: 50,
+            right: 250,
+            width: 200,
+            height: 42,
+        });
+
+        trigger.click();
+
+        expect(container.classList.contains('custom-select-open')).toBe(true);
+        expect(container.classList.contains('custom-select--dropup')).toBe(true);
+    });
+
+    it('scrolls only options list when navigating options via keyboard', () => {
+        const nativeSelect = document.getElementById('single-cat');
+        const container = nativeSelect.previousElementSibling;
+        const trigger = container.querySelector('[data-select-trigger]');
+        const list = container.querySelector('[data-select-options-list]');
+
+        list.scrollTop = 0;
+        Object.defineProperty(list, 'clientHeight', { value: 100, configurable: true });
+
+        const options = container.querySelectorAll('[data-select-option]');
+        const lastOption = options[options.length - 1];
+        Object.defineProperty(lastOption, 'offsetTop', { value: 180, configurable: true });
+        Object.defineProperty(lastOption, 'offsetHeight', { value: 30, configurable: true });
+
+        trigger.click();
+
+        const downArrowEvent = new KeyboardEvent('keydown', { key: 'End', bubbles: true });
+        container.dispatchEvent(downArrowEvent);
+
+        expect(list.scrollTop).toBeGreaterThanOrEqual(110);
+    });
+
+    it('renders search wrapper structure with search icon and proper classes', () => {
+        const nativeSelect = document.getElementById('single-cat');
+        const container = nativeSelect.previousElementSibling;
+        const searchWrap = container.querySelector('.custom-select-search-wrap');
+        expect(searchWrap).not.toBeNull();
+
+        const searchInner = searchWrap.querySelector('.custom-select-search-wrap__inner');
+        expect(searchInner).not.toBeNull();
+
+        const searchIcon = searchInner.querySelector('.custom-select-search-wrap__icon');
+        expect(searchIcon).not.toBeNull();
+
+        const searchInput = searchInner.querySelector('.custom-select-search');
+        expect(searchInput).not.toBeNull();
+        expect(searchInput.getAttribute('placeholder')).toBe('Arayın...');
+    });
+
+    it('manages is-selected class on checkmark elements only for active options', () => {
+        const nativeSelect = document.getElementById('single-cat');
+        const container = nativeSelect.previousElementSibling;
+
+        const options = container.querySelectorAll('[data-select-option]');
+        expect(options.length).toBe(4);
+
+        const firstCheck = options[0].querySelector('.custom-select-check');
+        expect(firstCheck).not.toBeNull();
+        expect(firstCheck.classList.contains('is-selected')).toBe(true);
+
+        const secondCheck = options[1].querySelector('.custom-select-check');
+        expect(secondCheck).not.toBeNull();
+        expect(secondCheck.classList.contains('is-selected')).toBe(false);
+
+        options[1].click();
+
+        expect(firstCheck.classList.contains('is-selected')).toBe(false);
+        expect(secondCheck.classList.contains('is-selected')).toBe(true);
+    });
+
+    it('renders search clear button and clears search input on click', () => {
+        const nativeSelect = document.getElementById('single-cat');
+        const container = nativeSelect.previousElementSibling;
+        const searchInput = container.querySelector('[data-select-search]');
+        const clearBtn = container.querySelector('[data-select-search-clear]');
+        expect(searchInput).not.toBeNull();
+        expect(clearBtn).not.toBeNull();
+        expect(clearBtn.classList.contains('hidden')).toBe(true);
+
+        searchInput.value = 'tartısma';
+        searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+
+        expect(clearBtn.classList.contains('hidden')).toBe(false);
+
+        clearBtn.click();
+
+        expect(searchInput.value).toBe('');
+        expect(clearBtn.classList.contains('hidden')).toBe(true);
+
+        const visibleOptions = Array.from(container.querySelectorAll('[data-select-option]'))
+            .filter(opt => !opt.classList.contains('custom-select-option-hidden'));
+        expect(visibleOptions.length).toBe(4);
+    });
+
+    it('sets custom-select-parent-open and body has-custom-select-open when opened and cleans up when closed', () => {
+        const nativeSelect = document.getElementById('single-cat');
+        const container = nativeSelect.previousElementSibling;
+        const trigger = container.querySelector('[data-select-trigger]');
+
+        trigger.click();
+
+        expect(container.classList.contains('custom-select-open')).toBe(true);
+        expect(document.body.classList.contains('has-custom-select-open')).toBe(true);
+        expect(document.getElementById('test-form').classList.contains('custom-select-parent-open')).toBe(true);
+
+        trigger.click();
+
+        expect(container.classList.contains('custom-select-open')).toBe(false);
+        expect(document.body.classList.contains('has-custom-select-open')).toBe(false);
+        expect(document.getElementById('test-form').classList.contains('custom-select-parent-open')).toBe(false);
+    });
 });

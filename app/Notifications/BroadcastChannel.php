@@ -28,4 +28,3 @@ class BroadcastChannel
         return $this->broadcastManager->publish($topic, $data);
     }
 }
-

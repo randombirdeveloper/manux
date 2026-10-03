@@ -24,6 +24,9 @@
     --color-surface: var(--bg-dark-surface);
     --color-bg-elevated: var(--bg-dark-elevated);
     --color-surface-elevated: var(--bg-dark-elevated);
+    --bg-surface: var(--color-surface);
+    --bg-elevated: var(--color-surface-elevated);
+    --glass-bg: var(--color-surface);
     --color-bg-hover: var(--bg-dark-hover);
     --color-surface-hover: var(--bg-dark-hover);
     --color-hover: var(--bg-dark-hover);
@@ -227,6 +230,9 @@ html.light,
     --color-surface: var(--bg-dark-surface);
     --color-bg-elevated: var(--bg-dark-elevated);
     --color-surface-elevated: var(--bg-dark-elevated);
+    --bg-surface: var(--color-surface);
+    --bg-elevated: var(--color-surface-elevated);
+    --glass-bg: var(--color-surface);
     --color-bg-hover: var(--bg-dark-hover);
     --color-surface-hover: var(--bg-dark-hover);
     --color-hover: #E4E9F2;
@@ -415,7 +421,6 @@ html.ocean ::-webkit-scrollbar-track,
 [data-theme="ocean"] ::-webkit-scrollbar-track {
     background: #090e1a;
 }
-
 
 html.accent-crimson,
 [data-theme-accent="crimson"] {

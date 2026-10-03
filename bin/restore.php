@@ -22,7 +22,6 @@ if (!is_file($inputFile)) {
 
 $container = CliBootstrap::init();
 
-/** @var Connection $connection */
 $connection = $container->get(Connection::class);
 $builder = new QueryBuilder($connection);
 

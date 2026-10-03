@@ -59,6 +59,11 @@ class DatabaseAttachmentRepository implements AttachmentRepositoryInterface, Leg
         ], ['id' => 'ASC']);
     }
 
+    public function findBy(array $criteria): array
+    {
+        return $this->entityStore->findBy(Attachment::class, $criteria);
+    }
+
     public function save(object $attachment): void
     {
         $this->entityStore->save($attachment);

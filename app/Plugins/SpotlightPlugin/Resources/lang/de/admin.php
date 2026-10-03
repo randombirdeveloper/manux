@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'spotlight' => 
+    'spotlight' =>
     array (
       'no_results' => 'Keine passenden Werkzeuge gefunden.',
       'placeholder' => 'Werkzeuge, Einstellungen, Benutzer suchen... (Esc zum Schließen)',

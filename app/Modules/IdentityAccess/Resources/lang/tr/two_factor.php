@@ -8,7 +8,7 @@ return array (
   'invalid_code' => 'Geçersiz 2FA doğrulama kodu.',
   'secret_generated' => 'Yeni 2FA anahtarı başarıyla oluşturuldu.',
   'verification_required' => 'İki faktörlü doğrulama gerekli.',
-  'recovery' => 
+  'recovery' =>
   array (
     'title' => '2FA Yedek Kurtarma Kodları',
     'description' => 'Bu yedek kodları güvenli bir yerde saklayın. Her kod yalnızca bir kez kullanılabilir.',

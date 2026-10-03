@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'notification_templates' => 
+    'notification_templates' =>
     array (
       'body_template' => 'Body Template',
       'channel' => 'Channel (Mail/Database)',
@@ -22,7 +22,7 @@ return array (
       'subject' => 'Subject Line',
       'title' => 'Notification Templates',
     ),
-    'private_messages' => 
+    'private_messages' =>
     array (
       'content' => 'Message Excerpt',
       'receiver' => 'Receiver',

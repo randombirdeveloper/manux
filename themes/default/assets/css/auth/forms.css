@@ -114,13 +114,13 @@
 }
 
 .auth-input:focus {
-    border-color: var(--brand-primary, #eb1536);
-    box-shadow: 0 0 0 3px var(--brand-ring, rgba(235, 21, 54, 0.2));
+    border-color: var(--color-primary, var(--brand-primary));
+    box-shadow: 0 0 0 3px var(--brand-ring, color-mix(in srgb, var(--color-primary, #d91438) 20%, transparent));
     background-color: var(--color-surface, #12161e);
 }
 
 .auth-field:focus-within .auth-field__icon {
-    color: var(--brand-primary, #eb1536);
+    color: var(--color-primary, var(--brand-primary));
 }
 
 .auth-input--has-toggle {
@@ -174,8 +174,8 @@
 }
 
 .auth-checkbox__input:checked + .auth-checkbox__custom {
-    background-color: var(--brand-primary, #eb1536);
-    border-color: var(--brand-primary, #eb1536);
+    background-color: var(--color-primary, var(--brand-primary));
+    border-color: var(--color-primary, var(--brand-primary));
 }
 
 .auth-checkbox__input:checked + .auth-checkbox__custom::after {
@@ -190,7 +190,7 @@
 }
 
 .auth-checkbox__input:focus-visible + .auth-checkbox__custom {
-    box-shadow: 0 0 0 3px var(--brand-ring, rgba(235, 21, 54, 0.25));
+    box-shadow: 0 0 0 3px var(--brand-ring, color-mix(in srgb, var(--color-primary, #d91438) 25%, transparent));
 }
 
 .auth-checkbox__label {
@@ -219,13 +219,13 @@
 }
 
 .auth-btn--primary {
-    background: var(--color-primary-gradient, linear-gradient(135deg, var(--brand-primary, #eb1536) 0%, var(--brand-hover, #be123c) 100%));
+    background: var(--color-primary-gradient, linear-gradient(135deg, var(--color-primary, #d91438) 0%, var(--color-primary-hover, #b80f2e) 100%));
     color: var(--color-on-primary, #ffffff);
-    box-shadow: 0 4px 14px -2px var(--brand-shadow, rgba(235, 21, 54, 0.35));
+    box-shadow: 0 4px 14px -2px var(--color-primary-glow, var(--brand-shadow, rgba(217, 20, 56, 0.35)));
 }
 
 .auth-btn--primary:hover:not(:disabled) {
-    box-shadow: 0 6px 20px -2px var(--brand-shadow, rgba(235, 21, 54, 0.5));
+    box-shadow: 0 6px 20px -2px var(--color-primary-glow, var(--brand-shadow, rgba(217, 20, 56, 0.5)));
     transform: translateY(-1px);
     filter: brightness(1.05);
 }
@@ -283,7 +283,7 @@
 }
 
 .auth-link {
-    color: var(--brand-primary, #eb1536);
+    color: var(--color-primary, var(--brand-primary));
     text-decoration: none;
     font-size: var(--font-size-sm, 0.875rem);
     transition: color 0.15s ease, text-decoration-color 0.15s ease;
@@ -291,7 +291,7 @@
 
 .auth-link:hover {
     text-decoration: underline;
-    color: var(--color-primary-hover, #be123c);
+    color: var(--color-primary-hover, var(--brand-hover));
 }
 
 .auth-link--strong {

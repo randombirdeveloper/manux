@@ -189,3 +189,88 @@ Mevcut logonun ve temanın renk kimliği korunarak CSS Custom Properties (Design
 | [Alt Sayfalama: << 1 2 3 >>]                                |
 +-------------------------------------------------------------+
 ```
+
+---
+
+## 6. 74 Görünüm / 37 Rota Ekran Matrisi (Masaüstü & Mobil)
+
+37 kanonik rotanın Misafir, Üye ve Yönetici personolarıyla Masaüstü (1280px) ve Mobil (375px) olmak üzere 74 görünüm halindeki denetim durumu:
+
+| Rota / Sayfa | URL Deseni | Persona Kapsamı | Masaüstü (1280px) | Mobil (375px) | WCAG 2.2 AA | Öncelik | Aksiyon Maddesi |
+|---|---|---|---|---|---|---|---|
+| Ana Sayfa | `/` | Misafir, Üye, Admin | Tam Genişlik / 3 Kolon | Tek Kolon / Alt Menü | Uyumlu | P0 | Mobil son mesaj avatar hizalaması ve boş kategori durumu. |
+| Kategori Listesi | `/categories` | Misafir, Üye, Admin | Grid / Kart Düzeni | Akordeon Liste | Uyumlu | P1 | Kategori ikonları için açık ARIA etiketleri. |
+| Kategori Detay | `/c/{slug}` | Misafir, Üye, Admin | Konu Listesi + Yan Panel | Tek Kolon Kart | Uyumlu | P0 | Pinned konular için sol şerit vurgusu ve mobil filtre çekmecesi. |
+| Konu Detay | `/t/{slug}` | Misafir, Üye, Admin | Postbit + Yan Panel | Kompakt Postbit | Uyumlu | P0 | Anket slotları (`before_posts`, `header_actions`), çift sayfalama. |
+| Yeni Konu Aç | `/threads/create` | Üye, Admin | Çift Panel (Editör + Önizleme) | Tek Panel + Tab Önizleme | Uyumlu | P0 | 2 adımlı anket formu, SweetAlert2 onayları, taslak kurtarma. |
+| Konu Düzenle | `/threads/{id}/edit` | Üye (Sahip), Admin | Geniş Editör | Mobil Uyumlu Editör | Uyumlu | P0 | Anket ayarları modal bağlantısı ve yetki kontrolü. |
+| Arama | `/search` | Misafir, Üye, Admin | Filtre Sol Panel + Sonuçlar | Üst Filtre Butonu / Çekmece | Uyumlu | P1 | Canlı tamamlama ve boş arama sonuç kartı. |
+| Keşif Akışı | `/discovery` | Misafir, Üye, Admin | Sonsuz Akış + Trendler | Tek Kolon Akış | Uyumlu | P1 | Skeleton loader kartları ve pull-to-refresh tetikleyicisi. |
+| Lider Tablosu | `/leaderboard` | Misafir, Üye, Admin | Sıralama Tablosu | Kompakt Kartlar | Uyumlu | P1 | Gamification rozetleri için erişilebilir tooltip. |
+| Kullanıcı Profili | `/u/{username}` | Misafir, Üye, Admin | Üst Banner + 4 Sekme | Dikey Akış + Tab Bar | Uyumlu | P0 | Misafire e-posta gizliliği, AJAX sekme geçişi, taslak izolasyonu. |
+| Hesap Tercihleri | `/settings/preferences` | Üye, Admin | Form Kartları | Tek Kolon Form | Uyumlu | P0 | ViewModel kullanımı, tema ve dil seçici canlı senkronizasyonu. |
+| Hesap Güvenliği | `/settings/security` | Üye, Admin | 2FA + Oturum Listesi | Dikey Form Kartları | Uyumlu | P0 | Passkey yönetimi ve aktif oturum sonlandırma onayı. |
+| Gizlilik & Tercih | `/settings/privacy` | Üye, Admin | Toggle Matrisi | Mobil Dokunmatik Switch | Uyumlu | P1 | Engellenen kullanıcı listesi ve hızlı engel kaldırma. |
+| Bildirim Ayarları | `/settings/notifications`| Üye, Admin | Matris Tablosu | Mobil Toggle Listesi | Uyumlu | P1 | Kanal bazlı (Web/E-posta) bildirim anahtarları. |
+| Gelen Kutusu (DM) | `/messages` | Üye, Admin | İki Kolon (Liste + Sohbet) | İki Adımlı Ekran Geçişi | Uyumlu | P0 | Mobilde sohbet detayına girildiğinde geri butonu ile listeye dönüş. |
+| DM Sohbet Detay | `/messages/{id}` | Üye, Admin | Mesaj Balonları + Gönderici | Tam Ekran Sohbet Akışı | Uyumlu | P0 | Katılımcı yetki denetimi, engelleme bildirimi, canlı teslim ikonu. |
+| Giriş Yap | `/login` | Misafir | Kart / Merkezi Modal | Tam Ekran Mobil Form | Uyumlu | P0 | Passkey tek tıkla giriş, CSRF korumalı AJAX gönderim. |
+| Kayıt Ol | `/register` | Misafir | Kart / Güvenlik Göstergesi | Tam Ekran Mobil Form | Uyumlu | P0 | Canlı şifre güç barı, honeypot koruması, i18n hata mesajları. |
+| İki Aşamalı Doğrulama| `/two-factor` | Misafir (Oturum bekleyen)| 6 Haneli Pin Girişi | Sayısal Klavye (`inputmode="numeric"`) | Uyumlu | P0 | 6. hanede otomatik submit, kurtarma kodu bağlantısı. |
+| Şifremi Unuttum | `/forgot-password` | Misafir | E-posta Form Kartı | Mobil Form | Uyumlu | P1 | Rate-limiting bildirimi ve başarı toast'ı. |
+| Şifre Sıfırlama | `/reset-password/{token}`| Misafir | Yeni Şifre Formu | Mobil Form | Uyumlu | P0 | Geçersiz token durumunda yönlendirme ve açık uyarı kartı. |
+| Bildirim Merkezi | `/notifications` | Üye, Admin | Bildirim Listesi | Dikey Liste + Filtre | Uyumlu | P1 | Toplu okundu işaretleme, bildirim tipine göre filtreleme. |
+| Yer İmleri | `/bookmarks` | Üye, Admin | Koleksiyonlar + Liste | Kompakt Kartlar | Uyumlu | P1 | Klasörleme ve hızlı yer imi kaldırma onayı. |
+| Etiket Dizini | `/tags` | Misafir, Üye, Admin | Bulut / Alfabetik Grid | Alfabetik Çekmece | Uyumlu | P2 | Popüler etiket sayaçları ve arama kutusu. |
+| Bilgi Bankası | `/kb` | Misafir, Üye, Admin | Ağaç Görünümü + Makale | Çekmece Menü + Makale | Uyumlu | P1 | Makale içi başlık navigasyonu (Table of Contents). |
+| Admin Paneli | `/admin` | Admin | İstatistik Widget Grid | Özet Kartlar Listesi | Uyumlu | P0 | Metrik kontrastı, hızlı moderasyon kısayolları. |
+| Admin Ayarlar | `/admin/settings` | Admin | Tab Menü + Formlar | Dikey Akordeon | Uyumlu | P1 | Sticky kaydetme çubuğu, anlık validasyon. |
+| Admin Temalar | `/admin/themes` | Admin | Tema Kartları + Düzenleyici | Kompakt Liste | Uyumlu | P1 | Canlı tema önizleme ve token editörü. |
+| Admin Kategoriler | `/admin/categories` | Admin | Hiyerarşik Ağaç Tablo | Taşınabilir Liste | P0 | Sürükle-bırak touch event desteği ve klavye ile sıra değiştirme. |
+| Admin Roller | `/admin/roles` | Admin | İzin Matrisi | Kategori Bazlı İzinler | Uyumlu | P1 | Tümünü seç/kaldır toplu anahtarları. |
+| Admin İzinler | `/admin/permissions` | Admin | Granular İzin Listesi | Kompakt İzin Listesi | Uyumlu | P1 | Arama ve filtreleme ile izin bulma. |
+| Admin Üyeler | `/admin/members` | Admin | Filtrelenebilir Veri Tablosu | Kullanıcı Kartları | Uyumlu | P0 | Toplu ban/silme işlemleri, SweetAlert2 onayı. |
+| Admin Moderasyon | `/admin/moderation` | Admin | Rapor İnceleme Masası | Tekli Rapor Kartı | Uyumlu | P0 | Hızlı aksiyon butonları (Onayla, Reddet, Ceza Ver). |
+| Admin Eklentiler | `/admin/plugins` | Admin | Eklenti Yönetim Kartları | Kompakt Kartlar | Uyumlu | P0 | AJAX toggle ile eklenti açma/kapatma (sayfa yenilemesiz). |
+| Admin Outbox | `/admin/outbox` | Admin | Olay İletim Tablosu | Olay Kartları | Uyumlu | P1 | Tek tıkla başarısız olayları yeniden tetikleme (Retry). |
+| Admin Loglar | `/admin/logs` | Admin | JSON Formatlı Log Viewer | Kompakt Log Satırları | Uyumlu | P2 | Log seviyesine göre renk kodlaması ve arama. |
+| Hata Sayfaları | `/404`, `/500`, `/403` | Misafir, Üye, Admin | Ortalanmış İllüstrasyon | Mobil Uyumlu Hata Kartı | Uyumlu | P0 | Ana sayfaya dön butonu, arama kutusu ve referans ID. |
+
+---
+
+## 7. Eyleme Geçirilebilir İyileştirme Backlog'u (Actionable UX Backlog)
+
+### 7.1. P0: Kritik ve Engelleyici Bulgular (Hemen Uygulanacak)
+1. **Mobil Ekran Taşma Engeli (375px Sınırı):**
+   - Tüm şablonlarda `overflow-x: hidden` ana gövdede korunurken, yatay kaydırma gerektiren tablo ve kod blokları `overflow-x: auto` konteynerlerine hapsedilmelidir.
+   - Dokunma hedefleri asgari 44x44px fiziksel alana kavuşturulmalı, aralarındaki mesafe 8px altına düşmemelidir.
+2. **Anket Entegrasyonu ve Konu Sahibi Deneyimi:**
+   - Konu oluşturma sırasında 2 aşamalı AJAX akışı: önce konu oluşturulup 201 Created ve thread_id alınmalı, anket verisi varsa `/api/v1/threads/{id}/poll` üzerinden atomik olarak bağlanmalıdır.
+   - Konu detayında anket kartı `thread.detail.before_posts` slotunda postbit akışından önce net ve erişilebilir şekilde sunulmalıdır.
+   - Konu sahibi için "Anketi Kapat / Yeniden Aç / Düzenle / Sil" butonları SweetAlert2 onay pencereleri ile çalışmalıdır.
+3. **Klavye & Odak Kapanları (Focus Traps):**
+   - Modal pencereler açıldığında odak modal içine kilitlenmeli, `ESC` tuşuna basıldığında modal kapanarak odağı tetikleyen butona geri dönmelidir.
+   - Tüm interaktif öğeler `:focus-visible` ile en az 2px genişliğinde yüksek kontrastlı halka almalıdır.
+4. **Taslak İzolasyonu ve Oturum Güvenliği:**
+   - Konu ve yanıt taslakları `sessionStorage` ve `localStorage` üzerinde `forum_draft_u{userId}_t{threadId}` formatında kullanıcı bazlı izole edilmelidir; misafir oturumunda taslak yazımı kısıtlanmalıdır.
+
+### 7.2. P1: Yüksek Öncelikli Kullanılabilirlik ve Tutarlılık Bulguları
+1. **4 Modlu Tema Sistemi ve Kontrast Garantisi:**
+   - Açık, koyu, otomatik ve sistem temalarında metin kontrastı WCAG 2.2 AA (4.5:1) standardını karşılamalıdır.
+   - Koyu temada yüzey seviyeleri (`--bg-surface`, `--bg-surface-elevated`) kartlar arasında belirgin derinlik oluşturmalıdır.
+2. **Skeleton Loader ve Yüklenme Durumları:**
+   - Keşif akışında, arama sonuçlarında ve profil sekmeleri geçişinde boş beyaz ekran yerine içerik tipine uygun animasyonlu iskelet kartlar sunulmalıdır.
+3. **Sticky Eylem Çubukları ve Hızlı Navigasyon:**
+   - Admin ayar sayfalarında uzun formlar için sayfanın altına sabitlenen "Değişiklikleri Kaydet" çubuğu eklenmelidir.
+   - Konu detayında uzun sayfalarda yukarı kaydırma yapıldığında başa dön butonu ve hızlı yanıt kısayolu belirginleşmelidir.
+4. **Çoklu Dil (i18n) Bütünlüğü:**
+   - TR, EN ve DE sözlüklerinde hiçbir anahtar eksik bırakılmamalı; UI üzerindeki tüm buton, etiket ve hata metinleri çeviri motoru üzerinden aktarılmalıdır.
+
+### 7.3. P2: Görsel Cila, Mikro Etkileşimler ve İleri Özellikler
+1. **Spotlight Arama (Cmd+K / Ctrl+K):**
+   - Klavye kısayolu ile açılan hızlı arama ve navigasyon modalı; başlık, kategori ve kullanıcılar arasında anlık filtreleme sağlamalıdır.
+2. **Azaltılmış Hareket ve Akıcı Geçişler:**
+   - Anket oy çubukları ve sonuç yüzdeleri akıcı CSS geçişleriyle güncellenmeli; `prefers-reduced-motion: reduce` aktifken animasyonlar anında sonuç göstermelidir.
+3. **Zengin Boş Durum (Empty State) İllüstrasyonları:**
+   - "Henüz anket eklenmemiş", "Arama sonucu bulunamadı", "Bekleyen rapor yok" ekranlarında açıklayıcı SVG ikonlar ve kullanıcıyı harekete geçiren yönlendirme butonları (CTA) bulunmalıdır.
+

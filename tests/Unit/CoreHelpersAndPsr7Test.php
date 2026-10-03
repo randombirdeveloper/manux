@@ -72,7 +72,6 @@ class CoreHelpersAndPsr7Test extends TestCase
         $this->assertEquals('', $uri->getUserInfo());
         $this->assertEquals($urlStr, (string)$uri);
 
-        
         $this->assertSame($uri, $uri->withScheme('http'));
         $this->assertSame($uri, $uri->withHost('other.com'));
         $this->assertSame($uri, $uri->withPort(80));

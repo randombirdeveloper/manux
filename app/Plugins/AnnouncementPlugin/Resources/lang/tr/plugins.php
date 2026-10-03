@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'announcement' => 
+  'announcement' =>
   array (
     'author' => 'Forum Çekirdek Ekibi',
     'description' => 'Topluluk genelinde zamanlanmış bildirim ve duyuru afişleri yayınlar.',

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
-
 use PHPUnit\Framework\TestCase;
 use App\Database\Connection;
 use App\Database\MigrationRunner;
@@ -76,13 +75,11 @@ class QueueWorkerTest extends TestCase
         self::assertTrue($processed);
         self::assertTrue(SampleSuccessJob::$executed);
 
-        
         $failingJob = new SampleFailingJob();
         $driver->push($failingJob, 'default');
 
-        
         $worker->processNextJob('default');
-        
+
         $worker->processNextJob('default');
 
         $pdo = $connection->getPdo();

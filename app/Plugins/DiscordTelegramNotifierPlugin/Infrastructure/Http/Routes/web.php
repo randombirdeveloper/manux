@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'admin.bot_notifications' => 
+  'admin.bot_notifications' =>
   array (
     'name' => 'admin.bot_notifications',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminBotNotificationController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -19,22 +19,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/bot-notifications',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => 'bot_notifier',
   ),
-  'admin.bot_notifications.save' => 
+  'admin.bot_notifications.save' =>
   array (
     'name' => 'admin.bot_notifications.save',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminBotNotificationController',
       1 => 'save',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -42,22 +42,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/bot-notifications/save',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => 'bot_notifier',
   ),
-  'admin.bot_notifications.test' => 
+  'admin.bot_notifications.test' =>
   array (
     'name' => 'admin.bot_notifications.test',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminBotNotificationController',
       1 => 'testSend',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -65,7 +65,7 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/bot-notifications/test',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),

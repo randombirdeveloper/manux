@@ -54,7 +54,6 @@ class AuthFlowTest extends TestCase
             $mailer
         );
 
-        
         $regReq = new Psr7Request('POST', route_path('api.v1.post.auth.register'), [], json_encode([
             'username' => 'authuser',
             'email' => 'authuser@example.com',
@@ -63,7 +62,6 @@ class AuthFlowTest extends TestCase
         $regRes = $controller->register($regReq);
         $this->assertTrue($regRes->getStatusCode() === 201, 'Registration should return 201 Created');
 
-        
         $loginReq = new Psr7Request('POST', route_path('api.v1.post.auth.login'), [], json_encode([
             'email' => 'authuser@example.com',
             'password' => 'secret123',
@@ -71,7 +69,6 @@ class AuthFlowTest extends TestCase
         $loginRes = $controller->login($loginReq);
         $this->assertTrue($loginRes->getStatusCode() === 200, 'Login should return 200 OK');
 
-        
         $forgotReq = new Psr7Request('POST', route_path('api.v1.post.auth.forgot.password'), [], json_encode([
             'email' => 'authuser@example.com',
         ]));
@@ -84,7 +81,6 @@ class AuthFlowTest extends TestCase
         $token = $matches[1] ?? null;
         $this->assertNotNull($token);
 
-        
         $resetReq = new Psr7Request('POST', route_path('api.v1.post.auth.reset.password'), [], json_encode([
             'token' => $token,
             'password' => 'newsecret456',
@@ -95,7 +91,6 @@ class AuthFlowTest extends TestCase
         $reusedResetRes = $controller->resetPassword($resetReq);
         $this->assertSame(400, $reusedResetRes->getStatusCode());
 
-        
         $newLoginReq = new Psr7Request('POST', route_path('api.v1.post.auth.login'), [], json_encode([
             'email' => 'authuser@example.com',
             'password' => 'newsecret456',

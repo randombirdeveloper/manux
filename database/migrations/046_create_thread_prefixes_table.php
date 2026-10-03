@@ -37,14 +37,12 @@ return new class extends Migration
             $table->primary(['prefix_id', 'role_id']);
         });
 
-        try {
-            $pdo->exec("ALTER TABLE `threads` ADD COLUMN `prefix_id` INT NULL");
-        } catch (\Throwable $e) {
-        }
+        $this->addColumn($pdo, 'threads', 'prefix_id', 'INT NULL');
     }
 
     public function down(object $pdo): void
     {
+        $this->dropColumn($pdo, 'threads', 'prefix_id');
         $this->dropTableIfExists($pdo, 'thread_prefix_roles');
         $this->dropTableIfExists($pdo, 'thread_prefix_categories');
         $this->dropTableIfExists($pdo, 'thread_prefixes');

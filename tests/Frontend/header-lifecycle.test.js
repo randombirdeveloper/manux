@@ -124,6 +124,29 @@ describe('Header Lifecycle and Listener Idempotency', () => {
     expect(menu.classList.contains('show')).toBe(false);
   });
 
+  it('closes dropdown when clicking dropdown menu link or pressing Escape', () => {
+    initHeader();
+    const toggle = document.querySelector('.dropdown-toggle');
+    const dropdown = toggle.closest('.dropdown');
+    const menu = dropdown.querySelector('.dropdown-menu');
+    const item = menu.querySelector('a');
+
+    toggle.click();
+    expect(dropdown.classList.contains('is-active')).toBe(true);
+    expect(menu.classList.contains('show')).toBe(true);
+
+    item.click();
+    expect(dropdown.classList.contains('is-active')).toBe(false);
+    expect(menu.classList.contains('show')).toBe(false);
+
+    toggle.click();
+    expect(dropdown.classList.contains('is-active')).toBe(true);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(dropdown.classList.contains('is-active')).toBe(false);
+    expect(menu.classList.contains('show')).toBe(false);
+  });
+
   it('re-attaches cleanly after HTMX transition without duplicating on existing elements', () => {
     initHeader();
 

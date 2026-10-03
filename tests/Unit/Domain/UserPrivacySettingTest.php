@@ -98,4 +98,3 @@ final class UserPrivacySettingTest extends TestCase
         $this->assertTrue($setting->canViewProfile(false, false, true));
     }
 }
-

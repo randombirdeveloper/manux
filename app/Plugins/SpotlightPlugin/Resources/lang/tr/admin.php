@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'spotlight' => 
+    'spotlight' =>
     array (
       'no_results' => 'Eşleşen araç bulunamadı.',
       'placeholder' => 'Yönetim araçlarını, ayarları, üyeleri arayın... (Kapatmak için Esc)',

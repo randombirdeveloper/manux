@@ -46,4 +46,3 @@ $template = $template ?? null;
         </form>
     </div>
 </div>
-

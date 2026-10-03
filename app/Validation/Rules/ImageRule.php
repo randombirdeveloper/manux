@@ -26,4 +26,3 @@ class ImageRule implements RuleInterface
         return 'validation.image';
     }
 }
-

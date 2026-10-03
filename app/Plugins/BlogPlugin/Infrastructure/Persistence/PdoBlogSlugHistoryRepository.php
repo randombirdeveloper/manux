@@ -6,24 +6,25 @@ namespace App\Plugins\BlogPlugin\Infrastructure\Persistence;
 
 use App\Database\Connection;
 use App\Database\MemoryPdo;
+use App\Database\Query\QueryBuilder;
 use App\Plugins\BlogPlugin\Domain\Entities\BlogSlugHistory;
 use App\Plugins\BlogPlugin\Domain\Repositories\BlogSlugHistoryRepositoryInterface;
 use PDO;
 
 class PdoBlogSlugHistoryRepository implements BlogSlugHistoryRepositoryInterface
 {
-    private PDO|MemoryPdo $pdo;
+    private Connection|PDO|MemoryPdo $connection;
 
     public function __construct(?Connection $connection = null, PDO|MemoryPdo|null $pdo = null)
     {
         if ($pdo !== null) {
-            $this->pdo = $pdo;
+            $this->connection = $pdo;
         } elseif ($connection !== null) {
-            $this->pdo = $connection->getPdo();
+            $this->connection = $connection;
         } elseif (function_exists('app') && app()->has(Connection::class)) {
-            $this->pdo = app(Connection::class)->getPdo();
+            $this->connection = app(Connection::class);
         } else {
-            $this->pdo = (new Connection())->getPdo();
+            $this->connection = new Connection();
         }
     }
 
@@ -33,33 +34,27 @@ class PdoBlogSlugHistoryRepository implements BlogSlugHistoryRepositoryInterface
             return;
         }
 
-        $stmt = $this->pdo->prepare('INSERT INTO blog_slug_history (
-            tenant_id, post_id, old_slug, new_slug, entity_type, created_at
-        ) VALUES (
-            :tenant_id, :post_id, :old_slug, :new_slug, :entity_type, :created_at
-        )');
-
-        $stmt->execute([
-            'tenant_id' => $tenantId,
-            'post_id' => $postId,
-            'old_slug' => $oldSlug,
-            'new_slug' => $newSlug,
-            'entity_type' => $entityType,
-            'created_at' => date('Y-m-d H:i:s'),
-        ]);
+        (new QueryBuilder($this->connection))
+            ->table('blog_slug_history')
+            ->insert([
+                'tenant_id' => $tenantId,
+                'post_id' => $postId,
+                'old_slug' => $oldSlug,
+                'new_slug' => $newSlug,
+                'entity_type' => $entityType,
+                'created_at' => date('Y-m-d H:i:s'),
+            ]);
     }
 
     public function findRedirect(string $tenantId, string $slug, string $entityType = 'post'): ?BlogSlugHistory
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM blog_slug_history
-            WHERE tenant_id = :tenant_id AND entity_type = :entity_type AND old_slug = :old_slug
-            ORDER BY created_at DESC LIMIT 1');
-        $stmt->execute([
-            'tenant_id' => $tenantId,
-            'entity_type' => $entityType,
-            'old_slug' => $slug,
-        ]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = (new QueryBuilder($this->connection))
+            ->table('blog_slug_history')
+            ->where('tenant_id', $tenantId)
+            ->where('entity_type', $entityType)
+            ->where('old_slug', $slug)
+            ->orderBy('created_at', 'DESC')
+            ->first();
 
         if (!$row) {
             return null;

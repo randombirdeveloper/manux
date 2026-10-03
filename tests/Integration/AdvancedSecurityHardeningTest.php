@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
-
 use PHPUnit\Framework\TestCase;
 use App\Database\EntityManager;
 use App\Exceptions\ForbiddenException;
@@ -24,7 +23,7 @@ class AdvancedSecurityHardeningTest extends TestCase
 {
     public function testSqlInjectionGuardBlocksCommentAndUnionEvasion(): void
     {
-        
+
         $caught = false;
         try {
             SqlInjectionGuard::inspect("admin' --");
@@ -33,7 +32,6 @@ class AdvancedSecurityHardeningTest extends TestCase
         }
         self::assertTrue($caught);
 
-        
         $caught2 = false;
         try {
             SqlInjectionGuard::inspect("1 UNION SELECT username, password FROM users");
@@ -42,7 +40,6 @@ class AdvancedSecurityHardeningTest extends TestCase
         }
         self::assertTrue($caught2);
 
-        
         $caught3 = false;
         try {
             SqlInjectionGuard::inspect("1; DROP TABLE users;");
@@ -51,7 +48,6 @@ class AdvancedSecurityHardeningTest extends TestCase
         }
         self::assertTrue($caught3);
 
-        
         $caught4 = false;
         try {
             SqlInjectionGuard::inspect("1 AND SLEEP(5)");
@@ -92,15 +88,13 @@ class AdvancedSecurityHardeningTest extends TestCase
 
     public function testIdorGuardEnforcesResourceOwnershipAndRoleAccess(): void
     {
-        
+
         IdorGuard::checkOwnership(10, 10, false);
         self::assertTrue(true);
 
-        
         IdorGuard::checkOwnership(10, 99, true);
         self::assertTrue(true);
 
-        
         $caught = false;
         try {
             IdorGuard::checkOwnership(10, 20, false, 'Post');
@@ -139,7 +133,6 @@ class AdvancedSecurityHardeningTest extends TestCase
             }
         };
 
-        
         $req = (new Psr7Request('POST', '/api/v1/posts'))
             ->withHeader('Host', 'localhost')
             ->withHeader('Origin', 'http://evil.com')

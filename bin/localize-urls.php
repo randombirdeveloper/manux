@@ -11,10 +11,8 @@ final class UrlLocalizationScanner
     private array $findings = [];
     private int $inspectedFilesCount = 0;
 
-    /** @var array<string, array{name: string, scope: string, pattern: string, locale: string}> */
     private array $exactRoutes = [];
 
-    /** @var array<int, array{name: string, scope: string, pattern: string, regex: string, params: array<string>, locale: string, len: int}> */
     private array $dynamicRoutes = [];
 
     private const EXCLUDED_DIRS = [
@@ -176,7 +174,7 @@ final class UrlLocalizationScanner
         }
 
         foreach ($routeData as $name => $def) {
-            // Ignore asset streaming endpoints to avoid flagging static assets as routes
+
             if ($name === 'static.assets' || $name === 'static.themes') {
                 continue;
             }
@@ -219,7 +217,6 @@ final class UrlLocalizationScanner
             }
         }
 
-        // Sort dynamic routes by pattern length descending so most specific patterns match first
         usort($this->dynamicRoutes, static fn(array $a, array $b): int => $b['len'] <=> $a['len']);
     }
 
@@ -347,17 +344,14 @@ final class UrlLocalizationScanner
                 continue;
             }
 
-            // Skip router registration lines
             if (preg_match('/\$router->(?:get|post|put|delete|patch|match|any)\s*\(/', $line)) {
                 continue;
             }
 
-            // Skip PHP filesystem operations concatenating directories
             if (preg_match('/(?:__DIR__|dirname\s*\([^)]*\))\s*\.\s*[\'"]/', $line)) {
                 continue;
             }
 
-            // 1. Function call replacements (url / site_url)
             if (!$this->options['non-function-only']) {
                 if (preg_match('~function_exists\s*\(\s*[\'"]route[\'"]\s*\)\s*\?\s*(route\s*\((?:[^()]|\([^()]*\))*\))\s*:\s*(?:url|site_url)\s*\((?:[^()]|\([^()]*\))*\)~', $line, $matches)) {
                     $this->findings[] = [
@@ -438,7 +432,6 @@ final class UrlLocalizationScanner
                 }
             }
 
-            // 2. HTML Attributes: href, action, hx-*, data-*
             if (preg_match_all('/(?:href|action|hx-get|hx-post|hx-put|hx-delete|data-[a-zA-Z0-9_-]+)\s*=\s*(["\'])([^"\'>]+)\1/', $line, $attrMatches, PREG_SET_ORDER)) {
                 foreach ($attrMatches as $am) {
                     $val = (string)$am[2];
@@ -467,9 +460,6 @@ final class UrlLocalizationScanner
                 }
             }
 
-            // 3. String literals in PHP / JS / Templates:
-            // Match paths: '/path', "/path", `/path`
-            // Also match full local test URLs: 'http://localhost:8080/path', etc.
             $pattern = '/([\"\'`])((?:https?:\/\/(?:localhost|127\.0\.0\.1|acme\.forum\.com|tenant1\.forum\.com)(?::\d+)?)?(\/[a-zA-Z0-9_\-\.\/\{\}\$\?&=%#+:@~]+))\1/';
             if (preg_match_all($pattern, $line, $strMatches, PREG_SET_ORDER)) {
                 foreach ($strMatches as $sm) {
@@ -481,7 +471,6 @@ final class UrlLocalizationScanner
                         continue;
                     }
 
-                    // Check if string is wrapped inside a helper or client method
                     if ($this->isWrappedOrExternalClient($line, $fullMatchedString)) {
                         continue;
                     }
@@ -550,25 +539,22 @@ final class UrlLocalizationScanner
 
     private function matchRoutePath(string $rawPath): ?array
     {
-        // Strip query string and fragment
+
         $clean = explode('?', explode('#', $rawPath)[0])[0];
         $clean = rtrim($clean, '/');
         if ($clean === '') {
             $clean = '/';
         }
 
-        // Exact match
         if (isset($this->exactRoutes[$clean])) {
             return $this->exactRoutes[$clean];
         }
 
-        // Normalized match with variable placeholders
         $norm = preg_replace('/\{\$[a-zA-Z0-9_>$-]+\}|\$[a-zA-Z0-9_]+/', '__PARAM__', $clean);
         if (isset($this->exactRoutes[$norm])) {
             return $this->exactRoutes[$norm];
         }
 
-        // Dynamic regex match
         foreach ($this->dynamicRoutes as $d) {
             if (preg_match($d['regex'], $clean) || preg_match($d['regex'], $norm)) {
                 return $d;

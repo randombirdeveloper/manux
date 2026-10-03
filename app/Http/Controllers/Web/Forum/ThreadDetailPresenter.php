@@ -114,7 +114,7 @@ class ThreadDetailPresenter
             return new Psr7Response(301, ['Location' => $targetUrl], '');
         }
 
-        $thread = $this->commandBus->dispatch(new RecordThreadViewCommand($id));
+        $thread = $this->commandBus->dispatch(new RecordThreadViewCommand($id, $thread));
         if (!$thread instanceof Thread) {
             return $this->notFoundResponse();
         }

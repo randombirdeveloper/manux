@@ -21,7 +21,7 @@ $template = $template ?? null;
             <div class="text-sm text-gray-400 mb-2"><?= sanitize(__('media.tier_editor.title')) ?></div>
             <div class="flex gap-2 flex-wrap">
                 <?php foreach ($template?->getDefaultTiers() ?? [] as $tier): ?>
-                    <span class="px-3 py-1 rounded font-bold text-gray-900" style="background-color: <?= sanitize((string)($tier['color'] ?? '#ff7f7f')) ?>;">
+                    <span class="px-3 py-1 rounded font-bold text-gray-900" data-dynamic-bg="<?= sanitize((string)($tier['color'] ?? '#ff7f7f')) ?>" data-tier-color="<?= sanitize((string)($tier['color'] ?? '#ff7f7f')) ?>">
                         <?= sanitize((string)($tier['label'] ?? '')) ?>
                     </span>
                 <?php endforeach; ?>

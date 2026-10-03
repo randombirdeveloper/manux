@@ -19,4 +19,3 @@ class FileRule implements RuleInterface
         return 'validation.file';
     }
 }
-

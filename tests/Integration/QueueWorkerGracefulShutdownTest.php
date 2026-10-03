@@ -29,4 +29,3 @@ final class QueueWorkerGracefulShutdownTest extends TestCase
         self::assertTrue($worker->memoryExceeded(1));
     }
 }
-

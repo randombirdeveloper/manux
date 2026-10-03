@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'poll' => 
+  'poll' =>
   array (
     'allow_multiple' => 'Allow members to select multiple choices',
     'author' => 'Interactive Team',
@@ -15,7 +15,7 @@ return array (
     'options_placeholder' => 'Enter one option per line',
     'question' => 'Poll Question',
   ),
-  'poll_voting' => 
+  'poll_voting' =>
   array (
     'already_voted' => 'You have already voted on this poll.',
     'invalid_option' => 'Selected poll option is invalid.',

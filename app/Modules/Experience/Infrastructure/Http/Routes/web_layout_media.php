@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'admin.themes.layout' => 
+  'admin.themes.layout' =>
   array (
     'name' => 'admin.themes.layout',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminThemeController',
       1 => 'layout',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -19,22 +19,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/themes/layout',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'theme.customize',
     'plugin' => NULL,
   ),
-  'admin.themes.layout.preview' => 
+  'admin.themes.layout.preview' =>
   array (
     'name' => 'admin.themes.layout.preview',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminThemeController',
       1 => 'previewLayout',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
       1 => 'POST',
@@ -43,22 +43,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/themes/layout/preview',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'theme.customize',
     'plugin' => NULL,
   ),
-  'admin.themes.layout.update' => 
+  'admin.themes.layout.update' =>
   array (
     'name' => 'admin.themes.layout.update',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminThemeController',
       1 => 'updateLayout',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -66,22 +66,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/themes/layout',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'theme.customize',
     'plugin' => NULL,
   ),
-  'admin.media' => 
+  'admin.media' =>
   array (
     'name' => 'admin.media',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminMediaController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -89,22 +89,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/media',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => NULL,
   ),
-  'admin.media.delete' => 
+  'admin.media.delete' =>
   array (
     'name' => 'admin.media.delete',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminMediaController',
       1 => 'delete',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'DELETE',
     ),
@@ -112,22 +112,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/media/delete',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => NULL,
   ),
-  'admin.media.clean' => 
+  'admin.media.clean' =>
   array (
     'name' => 'admin.media.clean',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminMediaController',
       1 => 'cleanOrphans',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -135,22 +135,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/media/clean',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => NULL,
   ),
-  'admin.media.presets' => 
+  'admin.media.presets' =>
   array (
     'name' => 'admin.media.presets',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminMediaPresetController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -158,22 +158,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/media/presets',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => NULL,
   ),
-  'admin.media.presets.store' => 
+  'admin.media.presets.store' =>
   array (
     'name' => 'admin.media.presets.store',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminMediaPresetController',
       1 => 'store',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -181,22 +181,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/media/presets/store',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => NULL,
   ),
-  'admin.media.presets.delete' => 
+  'admin.media.presets.delete' =>
   array (
     'name' => 'admin.media.presets.delete',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminMediaPresetController',
       1 => 'delete',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'DELETE',
     ),
@@ -204,22 +204,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/media/presets/delete',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => NULL,
   ),
-  'admin.media.presets.toggle' => 
+  'admin.media.presets.toggle' =>
   array (
     'name' => 'admin.media.presets.toggle',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminMediaPresetController',
       1 => 'toggle',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -227,7 +227,7 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/media/presets/toggle',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),

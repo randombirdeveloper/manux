@@ -176,4 +176,5 @@ return array (
   'media_presets_store' => '/medien/vorlagen/erstellen',
   'media_presets_delete' => '/medien/vorlagen/loeschen',
   'media_presets_toggle' => '/medien/vorlagen/status',
+  'og_thread' => '/og/thema/{id}',
 );

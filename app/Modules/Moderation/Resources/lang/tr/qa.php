@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 return array (
-  'badge' => 
+  'badge' =>
   array (
     'solved' => 'Çözüldü',
     'unsolved' => 'Çözülmedi',
   ),
-  'filter' => 
+  'filter' =>
   array (
     'solved' => 'Çözüldü',
     'unsolved' => 'Çözülmedi',

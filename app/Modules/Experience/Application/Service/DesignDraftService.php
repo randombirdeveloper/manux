@@ -24,19 +24,22 @@ class DesignDraftService
 
     public function getOrCreateDraft(string $tenantId, string $theme, int $userId): array
     {
-        $pdo = $this->em->getConnection()->getPdo();
-        $stmt = $pdo->prepare('SELECT * FROM forum_design_drafts WHERE tenant_id = ? AND theme = ? AND user_id = ? LIMIT 1');
-        $stmt->execute([$tenantId, $theme, $userId]);
-        $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+        $row = $this->em->query('forum_design_drafts')
+            ->where('tenant_id', $tenantId)
+            ->where('theme', $theme)
+            ->where('user_id', $userId)
+            ->first();
 
         if ($row) {
             return $this->formatDraftRow($row);
         }
 
-        
-        $stateStmt = $pdo->prepare('SELECT active_release_version FROM forum_design_state WHERE tenant_id = ? AND theme = ? LIMIT 1');
-        $stateStmt->execute([$tenantId, $theme]);
-        $baseVer = (int)($stateStmt->fetchColumn() ?: 1);
+        $state = $this->em->query('forum_design_state')
+            ->select('active_release_version')
+            ->where('tenant_id', $tenantId)
+            ->where('theme', $theme)
+            ->first();
+        $baseVer = (int)($state['active_release_version'] ?? 1);
 
         $forumShell = function_exists('app') && app()->has(\App\View\Shell\ForumShell::class)
             ? app(\App\View\Shell\ForumShell::class)
@@ -44,9 +47,15 @@ class DesignDraftService
         $initialDoc = $forumShell->resolveShellDocument($tenantId, $theme)->toArray();
         $docs = ['shell' => $initialDoc];
 
-        $pageStmt = $pdo->prepare('SELECT slug, layout_data FROM page_layouts WHERE tenant_id = ? AND theme = ? AND scope != ? AND is_active = 1');
-        $pageStmt->execute([$tenantId, $theme, 'shell']);
-        while ($pageRow = $pageStmt->fetch(\PDO::FETCH_ASSOC)) {
+        $pageRows = $this->em->query('page_layouts')
+            ->select('slug', 'layout_data')
+            ->where('tenant_id', $tenantId)
+            ->where('theme', $theme)
+            ->where('scope', '!=', 'shell')
+            ->where('is_active', 1)
+            ->get();
+
+        foreach ($pageRows as $pageRow) {
             $pData = json_decode((string)$pageRow['layout_data'], true);
             if (is_array($pData)) {
                 $pageSlug = (string)($pData['slug'] ?? ($pData['scope_key'] ?? $pageRow['slug']));
@@ -56,12 +65,17 @@ class DesignDraftService
         $docsJson = json_encode($docs, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
 
         $now = date('Y-m-d H:i:s');
-        $ins = $pdo->prepare('
-            INSERT INTO forum_design_drafts (tenant_id, theme, user_id, base_release_version, draft_version, documents_json, category_mutations_json, created_at, updated_at)
-            VALUES (?, ?, ?, ?, 1, ?, NULL, ?, ?)
-        ');
-        $ins->execute([$tenantId, $theme, $userId, $baseVer, $docsJson, $now, $now]);
-        $draftId = (int)$pdo->lastInsertId();
+        $draftId = $this->em->query('forum_design_drafts')->insertGetId([
+            'tenant_id' => $tenantId,
+            'theme' => $theme,
+            'user_id' => $userId,
+            'base_release_version' => $baseVer,
+            'draft_version' => 1,
+            'documents_json' => $docsJson,
+            'category_mutations_json' => null,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
 
         return [
             'id' => $draftId,
@@ -79,19 +93,19 @@ class DesignDraftService
 
     public function getDraftById(int $draftId, int $userId): ?array
     {
-        $pdo = $this->em->getConnection()->getPdo();
-        $stmt = $pdo->prepare('SELECT * FROM forum_design_drafts WHERE id = ? AND user_id = ? LIMIT 1');
-        $stmt->execute([$draftId, $userId]);
-        $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+        $row = $this->em->query('forum_design_drafts')
+            ->where('id', $draftId)
+            ->where('user_id', $userId)
+            ->first();
         return $row ? $this->formatDraftRow($row) : null;
     }
 
     public function saveDraft(int $draftId, int $userId, array $draftData, int $expectedVersion): array
     {
-        $pdo = $this->em->getConnection()->getPdo();
-        $stmt = $pdo->prepare('SELECT * FROM forum_design_drafts WHERE id = ? AND user_id = ? LIMIT 1');
-        $stmt->execute([$draftId, $userId]);
-        $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+        $row = $this->em->query('forum_design_drafts')
+            ->where('id', $draftId)
+            ->where('user_id', $userId)
+            ->first();
 
         if (!$row) {
             throw new RuntimeException(function_exists('__') ? (string)__('builder.draft_not_found', [], 'Taslak bulunamadı.') : 'Taslak bulunamadı.', 404);
@@ -117,14 +131,19 @@ class DesignDraftService
         $resJson = is_array($resMutations) ? json_encode($resMutations, JSON_UNESCAPED_UNICODE) : (is_string($resMutations) ? $resMutations : null);
 
         $now = date('Y-m-d H:i:s');
-        $upd = $pdo->prepare('
-            UPDATE forum_design_drafts 
-            SET draft_version = ?, documents_json = ?, category_mutations_json = ?, resource_mutations_json = ?, updated_at = ?
-            WHERE id = ? AND user_id = ? AND draft_version = ?
-        ');
-        $upd->execute([$nextVersion, $docsJson, $catJson, $resJson, $now, $draftId, $userId, $currentVersion]);
+        $affected = $this->em->query('forum_design_drafts')
+            ->where('id', $draftId)
+            ->where('user_id', $userId)
+            ->where('draft_version', $currentVersion)
+            ->update([
+                'draft_version' => $nextVersion,
+                'documents_json' => $docsJson,
+                'category_mutations_json' => $catJson,
+                'resource_mutations_json' => $resJson,
+                'updated_at' => $now,
+            ]);
 
-        if ($upd->rowCount() === 0) {
+        if ($affected === 0) {
             throw new RuntimeException(function_exists('__') ? (string)__('builder.concurrent_conflict_message', [], 'Taslak kaydedilirken eşzamanlı değişiklik çakışması oluştu.') : 'Taslak kaydedilirken eşzamanlı değişiklik çakışması oluştu.', 409);
         }
 

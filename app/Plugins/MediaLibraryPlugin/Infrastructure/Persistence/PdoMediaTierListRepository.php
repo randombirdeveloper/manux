@@ -6,6 +6,7 @@ namespace App\Plugins\MediaLibraryPlugin\Infrastructure\Persistence;
 
 use App\Database\Connection;
 use App\Database\MemoryPdo;
+use App\Database\Query\QueryBuilder;
 use App\Plugins\MediaLibraryPlugin\Domain\Entities\MediaTierList;
 use App\Plugins\MediaLibraryPlugin\Domain\Enums\MediaVisibility;
 use App\Plugins\MediaLibraryPlugin\Domain\Repositories\MediaTierListRepositoryInterface;
@@ -30,52 +31,44 @@ class PdoMediaTierListRepository implements MediaTierListRepositoryInterface
 
     public function findById(int $id): ?MediaTierList
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM media_tier_lists WHERE id = :id LIMIT 1');
-        $stmt->execute(['id' => $id]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = (new QueryBuilder($this->pdo))
+            ->table('media_tier_lists')
+            ->where('id', '=', $id)
+            ->first();
 
         return $row ? $this->hydrate($row) : null;
     }
 
     public function findBySlug(string $slug, int $userId, string $tenantId = 'default'): ?MediaTierList
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM media_tier_lists WHERE tenant_id = :tenant_id AND user_id = :user_id AND slug = :slug LIMIT 1');
-        $stmt->execute([
-            'tenant_id' => $tenantId,
-            'user_id' => $userId,
-            'slug' => $slug,
-        ]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = (new QueryBuilder($this->pdo))
+            ->table('media_tier_lists')
+            ->where('tenant_id', '=', $tenantId)
+            ->where('user_id', '=', $userId)
+            ->where('slug', '=', $slug)
+            ->first();
 
         return $row ? $this->hydrate($row) : null;
     }
 
     public function save(MediaTierList $tierList): int
     {
-        $stmt = $this->pdo->prepare('INSERT INTO media_tier_lists (
-            tenant_id, user_id, template_id, title, slug, description,
-            visibility, cover_image_path, cover_entry_id, tiers_json,
-            created_at, updated_at
-        ) VALUES (
-            :tenant_id, :user_id, :template_id, :title, :slug, :description,
-            :visibility, :cover_image_path, :cover_entry_id, :tiers_json,
-            :created_at, :updated_at
-        )');
-
-        $stmt->execute([
-            'tenant_id' => $tierList->getTenantId(),
-            'user_id' => $tierList->getUserId(),
-            'template_id' => $tierList->getTemplateId(),
-            'title' => $tierList->getTitle(),
-            'slug' => $tierList->getSlug(),
-            'description' => $tierList->getDescription(),
-            'visibility' => $tierList->getVisibility()->value,
-            'cover_image_path' => $tierList->getCoverImagePath(),
-            'cover_entry_id' => $tierList->getCoverEntryId(),
-            'tiers_json' => json_encode($tierList->getTiers()),
-            'created_at' => $tierList->getCreatedAt(),
-            'updated_at' => $tierList->getUpdatedAt(),
-        ]);
+        (new QueryBuilder($this->pdo))
+            ->table('media_tier_lists')
+            ->insert([
+                'tenant_id' => $tierList->getTenantId(),
+                'user_id' => $tierList->getUserId(),
+                'template_id' => $tierList->getTemplateId(),
+                'title' => $tierList->getTitle(),
+                'slug' => $tierList->getSlug(),
+                'description' => $tierList->getDescription(),
+                'visibility' => $tierList->getVisibility()->value,
+                'cover_image_path' => $tierList->getCoverImagePath(),
+                'cover_entry_id' => $tierList->getCoverEntryId(),
+                'tiers_json' => json_encode($tierList->getTiers()),
+                'created_at' => $tierList->getCreatedAt(),
+                'updated_at' => $tierList->getUpdatedAt(),
+            ]);
 
         $id = (int)$this->pdo->lastInsertId();
         $tierList->setId($id);
@@ -89,87 +82,75 @@ class PdoMediaTierListRepository implements MediaTierListRepositoryInterface
             return false;
         }
 
-        $stmt = $this->pdo->prepare('UPDATE media_tier_lists SET
-            tenant_id = :tenant_id,
-            user_id = :user_id,
-            template_id = :template_id,
-            title = :title,
-            slug = :slug,
-            description = :description,
-            visibility = :visibility,
-            cover_image_path = :cover_image_path,
-            cover_entry_id = :cover_entry_id,
-            tiers_json = :tiers_json,
-            updated_at = :updated_at
-            WHERE id = :id');
+        (new QueryBuilder($this->pdo))
+            ->table('media_tier_lists')
+            ->where('id', '=', $tierList->getId())
+            ->update([
+                'tenant_id' => $tierList->getTenantId(),
+                'user_id' => $tierList->getUserId(),
+                'template_id' => $tierList->getTemplateId(),
+                'title' => $tierList->getTitle(),
+                'slug' => $tierList->getSlug(),
+                'description' => $tierList->getDescription(),
+                'visibility' => $tierList->getVisibility()->value,
+                'cover_image_path' => $tierList->getCoverImagePath(),
+                'cover_entry_id' => $tierList->getCoverEntryId(),
+                'tiers_json' => json_encode($tierList->getTiers()),
+                'updated_at' => $tierList->getUpdatedAt(),
+            ]);
 
-        return $stmt->execute([
-            'id' => $tierList->getId(),
-            'tenant_id' => $tierList->getTenantId(),
-            'user_id' => $tierList->getUserId(),
-            'template_id' => $tierList->getTemplateId(),
-            'title' => $tierList->getTitle(),
-            'slug' => $tierList->getSlug(),
-            'description' => $tierList->getDescription(),
-            'visibility' => $tierList->getVisibility()->value,
-            'cover_image_path' => $tierList->getCoverImagePath(),
-            'cover_entry_id' => $tierList->getCoverEntryId(),
-            'tiers_json' => json_encode($tierList->getTiers()),
-            'updated_at' => $tierList->getUpdatedAt(),
-        ]);
+        return true;
     }
 
     public function delete(int $id): bool
     {
-        $stmt = $this->pdo->prepare('DELETE FROM media_tier_lists WHERE id = :id');
-        return $stmt->execute(['id' => $id]);
+        (new QueryBuilder($this->pdo))
+            ->table('media_tier_lists')
+            ->where('id', '=', $id)
+            ->delete();
+
+        return true;
     }
 
     public function getUserTierLists(int $userId, string $tenantId = 'default', bool $includePrivate = false): array
     {
-        $sql = 'SELECT * FROM media_tier_lists WHERE tenant_id = :tenant_id AND user_id = :user_id';
-        $params = [
-            'tenant_id' => $tenantId,
-            'user_id' => $userId,
-        ];
+        $builder = (new QueryBuilder($this->pdo))
+            ->table('media_tier_lists')
+            ->where('tenant_id', '=', $tenantId)
+            ->where('user_id', '=', $userId);
 
         if (!$includePrivate) {
-            $sql .= ' AND visibility = :visibility';
-            $params['visibility'] = MediaVisibility::PUBLIC->value;
+            $builder->where('visibility', '=', MediaVisibility::PUBLIC->value);
         }
 
-        $sql .= ' ORDER BY updated_at DESC, id DESC';
+        $rows = $builder->orderBy('updated_at', 'desc')->orderBy('id', 'desc')->get();
 
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->execute($params);
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-        return array_map(fn(array $row): MediaTierList => $this->hydrate($row), $rows);
+        return array_map(fn(array $row): MediaTierList => $this->hydrate($row), is_array($rows) ? $rows : []);
     }
 
     public function getPublicTierLists(string $tenantId = 'default', int $page = 1, int $perPage = 20): array
     {
         $offset = max(0, ($page - 1) * $perPage);
-        $stmt = $this->pdo->prepare('SELECT * FROM media_tier_lists WHERE tenant_id = :tenant_id AND visibility = :visibility ORDER BY updated_at DESC, id DESC LIMIT :limit OFFSET :offset');
-        $stmt->bindValue(':tenant_id', $tenantId, PDO::PARAM_STR);
-        $stmt->bindValue(':visibility', MediaVisibility::PUBLIC->value, PDO::PARAM_STR);
-        $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
-        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
-        $stmt->execute();
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $rows = (new QueryBuilder($this->pdo))
+            ->table('media_tier_lists')
+            ->where('tenant_id', '=', $tenantId)
+            ->where('visibility', '=', MediaVisibility::PUBLIC->value)
+            ->orderBy('updated_at', 'desc')
+            ->orderBy('id', 'desc')
+            ->offset($offset)
+            ->limit($perPage)
+            ->get();
 
-        return array_map(fn(array $row): MediaTierList => $this->hydrate($row), $rows);
+        return array_map(fn(array $row): MediaTierList => $this->hydrate($row), is_array($rows) ? $rows : []);
     }
 
     public function countPublicTierLists(string $tenantId = 'default'): int
     {
-        $stmt = $this->pdo->prepare('SELECT COUNT(*) FROM media_tier_lists WHERE tenant_id = :tenant_id AND visibility = :visibility');
-        $stmt->execute([
-            'tenant_id' => $tenantId,
-            'visibility' => MediaVisibility::PUBLIC->value,
-        ]);
-
-        return (int)$stmt->fetchColumn();
+        return (new QueryBuilder($this->pdo))
+            ->table('media_tier_lists')
+            ->where('tenant_id', '=', $tenantId)
+            ->where('visibility', '=', MediaVisibility::PUBLIC->value)
+            ->count();
     }
 
     private function hydrate(array $row): MediaTierList

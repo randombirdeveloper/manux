@@ -61,13 +61,13 @@ class FeedScoringEngineTest extends TestCase
             'reply_count' => 0,
             'view_count' => 0,
             'like_count' => 0,
-            'thread_created_at' => '2020-01-01 00:00:00', 
+            'thread_created_at' => '2020-01-01 00:00:00',
         ];
 
         $contextLearningOn = [
             'learn_from_behavior' => true,
             'followed_categories' => [],
-            'category_affinities' => [3 => 10.0], 
+            'category_affinities' => [3 => 10.0],
             'subscribed_authors' => [],
             'subscribed_threads' => [],
         ];
@@ -83,7 +83,6 @@ class FeedScoringEngineTest extends TestCase
         $scoreOn = $this->engine->calculateScore($topic, $contextLearningOn);
         $scoreOff = $this->engine->calculateScore($topic, $contextLearningOff);
 
-        
         self::assertGreaterThan($scoreOff, $scoreOn);
         self::assertEqualsWithDelta(0.25, $scoreOn, 0.05);
         self::assertEqualsWithDelta(0.0, $scoreOff, 0.05);
@@ -108,7 +107,7 @@ class FeedScoringEngineTest extends TestCase
             'reply_count' => 0,
             'view_count' => 0,
             'like_count' => 0,
-            'thread_created_at' => date('Y-m-d H:i:s', time() - (30 * 86400)), 
+            'thread_created_at' => date('Y-m-d H:i:s', time() - (30 * 86400)),
         ];
 
         $context = [

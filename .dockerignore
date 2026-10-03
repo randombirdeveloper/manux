@@ -5,13 +5,13 @@ node_modules
 tests
 testsprite_tests
 test-results
+public/test
 storage/*.sqlite
 storage/cache/*
 storage/logs/*
 .phpunit.result.cache
 vitest.config.js
 playwright.config.js
-docker
 docker-compose*.yml
 .env
 .env.*

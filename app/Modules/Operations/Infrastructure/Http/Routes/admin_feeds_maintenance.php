@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'graphql' => 
+  'graphql' =>
   array (
     'name' => 'graphql',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\GraphQL\\GraphQLController',
       1 => 'handle',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -19,21 +19,21 @@ return array (
     'prefix_href' => '',
     'slug' => '/graphql',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'feed.index' => 
+  'feed.index' =>
   array (
     'name' => 'feed.index',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\FeedController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -41,21 +41,21 @@ return array (
     'prefix_href' => '',
     'slug' => '/feed',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'feed.category' => 
+  'feed.category' =>
   array (
     'name' => 'feed.category',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\FeedController',
       1 => 'category',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -63,21 +63,21 @@ return array (
     'prefix_href' => '',
     'slug' => '/feed/category/{slug}',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'feed.thread' => 
+  'feed.thread' =>
   array (
     'name' => 'feed.thread',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\FeedController',
       1 => 'thread',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -85,21 +85,21 @@ return array (
     'prefix_href' => '',
     'slug' => '/feed/thread/{id}',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'seo.sitemap' => 
+  'seo.sitemap' =>
   array (
     'name' => 'seo.sitemap',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\SitemapWebController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -107,21 +107,21 @@ return array (
     'prefix_href' => '',
     'slug' => '/sitemap.xml',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'seo.robots' => 
+  'seo.robots' =>
   array (
     'name' => 'seo.robots',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\SitemapWebController',
       1 => 'robots',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -129,21 +129,21 @@ return array (
     'prefix_href' => '',
     'slug' => '/robots.txt',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'static.themes' => 
+  'static.themes' =>
   array (
     'name' => 'static.themes',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\AssetController',
       1 => 'theme',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -151,21 +151,21 @@ return array (
     'prefix_href' => '',
     'slug' => '/themes/{path:.*}',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'static.assets' => 
+  'static.assets' =>
   array (
     'name' => 'static.assets',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\AssetController',
       1 => 'public',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -173,21 +173,21 @@ return array (
     'prefix_href' => '',
     'slug' => '/assets/{path:.*}',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'admin.dashboard' => 
+  'admin.dashboard' =>
   array (
     'name' => 'admin.dashboard',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\AdminBuilderWebController',
       1 => 'dashboard',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -195,7 +195,7 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),

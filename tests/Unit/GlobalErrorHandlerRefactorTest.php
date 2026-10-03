@@ -106,7 +106,6 @@ class GlobalErrorHandlerRefactorTest extends TestCase
         $container = new Container();
         $pipeline = new Pipeline();
 
-        
         $pipeline->pipe(new class implements \Psr\Http\Server\MiddlewareInterface {
             public function process(\Psr\Http\Message\ServerRequestInterface $request, RequestHandlerInterface $handler): \Psr\Http\Message\ResponseInterface {
                 throw new NotFoundException('Thread does not exist');

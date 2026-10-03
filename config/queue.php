@@ -7,6 +7,7 @@ return [
         \App\Queue\Jobs\DeliverWebhookJob::class,
         \App\Queue\Jobs\DispatchWebhookJob::class,
         \App\Queue\Jobs\GenerateSitemapJob::class,
+        \App\Queue\Jobs\IndexNowPublisherJob::class,
         \App\Queue\Jobs\IndexThreadInSearchJob::class,
         \App\Queue\Jobs\ProcessMediaUploadJob::class,
         \App\Queue\Jobs\SendEmailNotificationJob::class,

@@ -7,21 +7,21 @@ use App\Database\Migration;
 return new class extends Migration {
     public function up(object $pdo): void
     {
-        $pdo->exec("CREATE INDEX IF NOT EXISTS idx_threads_category_created ON threads (category_id, created_at)");
-        $pdo->exec("CREATE INDEX IF NOT EXISTS idx_threads_user ON threads (user_id)");
-        $pdo->exec("CREATE INDEX IF NOT EXISTS idx_posts_thread ON posts (thread_id)");
-        $pdo->exec("CREATE INDEX IF NOT EXISTS idx_posts_user ON posts (user_id)");
-        $pdo->exec("CREATE INDEX IF NOT EXISTS idx_outbox_status_created ON outbox_messages (status, created_at)");
-        $pdo->exec("CREATE INDEX IF NOT EXISTS idx_notifications_user_read ON notifications (user_id, read_at)");
+        $this->addIndex($pdo, 'threads', 'idx_threads_category_created', ['category_id', 'created_at']);
+        $this->addIndex($pdo, 'threads', 'idx_threads_user', ['user_id']);
+        $this->addIndex($pdo, 'posts', 'idx_posts_thread', ['thread_id']);
+        $this->addIndex($pdo, 'posts', 'idx_posts_user', ['user_id']);
+        $this->addIndex($pdo, 'outbox_messages', 'idx_outbox_status_created', ['status', 'created_at']);
+        $this->addIndex($pdo, 'notifications', 'idx_notifications_user_read', ['user_id', 'read_at']);
     }
 
     public function down(object $pdo): void
     {
-        $pdo->exec("DROP INDEX IF EXISTS idx_threads_category_created");
-        $pdo->exec("DROP INDEX IF EXISTS idx_threads_user");
-        $pdo->exec("DROP INDEX IF EXISTS idx_posts_thread");
-        $pdo->exec("DROP INDEX IF EXISTS idx_posts_user");
-        $pdo->exec("DROP INDEX IF EXISTS idx_outbox_status_created");
-        $pdo->exec("DROP INDEX IF EXISTS idx_notifications_user_read");
+        $this->dropIndex($pdo, 'notifications', 'idx_notifications_user_read');
+        $this->dropIndex($pdo, 'outbox_messages', 'idx_outbox_status_created');
+        $this->dropIndex($pdo, 'posts', 'idx_posts_user');
+        $this->dropIndex($pdo, 'posts', 'idx_posts_thread');
+        $this->dropIndex($pdo, 'threads', 'idx_threads_user');
+        $this->dropIndex($pdo, 'threads', 'idx_threads_category_created');
     }
 };

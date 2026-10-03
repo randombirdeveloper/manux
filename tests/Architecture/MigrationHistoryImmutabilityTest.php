@@ -19,5 +19,19 @@ final class MigrationHistoryImmutabilityTest extends TestCase
         }
 
         self::assertSame($checksums, $actual);
+
+        $transformationsFile = $root . '/database/migration-transformations.json';
+        if (file_exists($transformationsFile)) {
+            $manifest = json_decode((string)file_get_contents($transformationsFile), true);
+            self::assertIsArray($manifest);
+            $transformations = $manifest['transformations'] ?? [];
+            self::assertIsArray($transformations);
+            foreach ($transformations as $file => $entry) {
+                self::assertArrayHasKey('original_sha256', $entry);
+                self::assertArrayHasKey('transformed_sha256', $entry);
+                self::assertSame($entry['transformed_sha256'], hash_file('sha256', $root . '/database/migrations/' . $file));
+                self::assertSame($entry['transformed_sha256'], $checksums[$file] ?? null);
+            }
+        }
     }
 }

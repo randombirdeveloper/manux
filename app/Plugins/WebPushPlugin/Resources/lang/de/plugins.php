@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'web_push' => 
+  'web_push' =>
   array (
     'author' => 'Mobiles Kern-Team',
     'default_body' => 'Neue Benachrichtigung',

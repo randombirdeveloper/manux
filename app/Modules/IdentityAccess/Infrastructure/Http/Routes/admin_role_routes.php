@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'admin.roles' => 
+  'admin.roles' =>
   array (
     'name' => 'admin.roles',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminRoleController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -19,22 +19,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/roles',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'role.view',
     'plugin' => NULL,
   ),
-  'admin.roles.edit' => 
+  'admin.roles.edit' =>
   array (
     'name' => 'admin.roles.edit',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminRoleController',
       1 => 'edit',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -42,22 +42,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/roles/edit/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'role.edit',
     'plugin' => NULL,
   ),
-  'admin.roles.store' => 
+  'admin.roles.store' =>
   array (
     'name' => 'admin.roles.store',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminRoleController',
       1 => 'store',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -65,22 +65,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/roles/permissions',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'role.edit',
     'plugin' => NULL,
   ),
-  'admin.roles.create' => 
+  'admin.roles.create' =>
   array (
     'name' => 'admin.roles.create',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminRoleController',
       1 => 'create',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
       1 => 'POST',
@@ -89,22 +89,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/roles/create',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'role.create',
     'plugin' => NULL,
   ),
-  'admin.roles.update' => 
+  'admin.roles.update' =>
   array (
     'name' => 'admin.roles.update',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminRoleController',
       1 => 'update',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -112,22 +112,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/roles/update',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'role.edit',
     'plugin' => NULL,
   ),
-  'admin.roles.delete' => 
+  'admin.roles.delete' =>
   array (
     'name' => 'admin.roles.delete',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminRoleController',
       1 => 'delete',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'DELETE',
     ),
@@ -135,7 +135,7 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/roles/delete/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),

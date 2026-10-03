@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
-
 use PHPUnit\Framework\TestCase;
 use App\Database\Connection;
 use App\Database\EntityManager;
@@ -46,7 +45,6 @@ class DatabaseOrmTest extends TestCase
         $rolledBack = $this->runner->rollback();
         self::assertCount(count($ran), $rolledBack);
 
-        
         $this->runner->runUp();
         self::assertTrue(true);
     }
@@ -66,17 +64,14 @@ class DatabaseOrmTest extends TestCase
 
         self::assertNotNull($user->id);
 
-        
         $found = $this->em->find(User::class, $user->id);
         self::assertNotNull($found);
         self::assertSame('johndoe', $found->username);
 
-        
         $found->username = 'john_updated';
         $this->em->persist($found);
         $this->em->flush();
 
-        
         $updated = $this->em->find(User::class, $user->id);
         self::assertSame('john_updated', $updated->username);
     }
@@ -95,7 +90,6 @@ class DatabaseOrmTest extends TestCase
 
         $id = $thread->id;
 
-        
         $this->em->remove($thread);
         $this->em->flush();
 

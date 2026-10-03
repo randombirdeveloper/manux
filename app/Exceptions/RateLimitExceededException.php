@@ -15,4 +15,3 @@ class RateLimitExceededException extends HttpException
         parent::__construct(429, $message, $code, $previous, $headers, $context);
     }
 }
-

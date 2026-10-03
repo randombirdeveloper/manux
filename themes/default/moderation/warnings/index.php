@@ -11,20 +11,29 @@ $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken();
             <input type="hidden" name="_token" value="<?= sanitize($csrfToken) ?>">
             <div>
                 <label class="block text-xs font-medium text-slate-300 mb-1"><?= sanitize(__('moderation.target')) ?> (<?= sanitize(__('moderation.user_id')) ?>)</label>
-                <input type="number" name="target_user_id" placeholder="<?= sanitize(__('moderation.user_id')) ?>" required class="w-full bg-dark-card border border-dark-border rounded-lg px-3 py-2 text-white text-sm focus:border-indigo-500 focus:outline-none">
+                <div class="input-icon-wrapper">
+                    <span class="input-icon-lead" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
+                    <input type="number" name="target_user_id" placeholder="<?= sanitize(__('moderation.user_id')) ?>" required class="w-full bg-dark-card border border-dark-border rounded-lg px-3 py-2 text-white text-sm focus:border-indigo-500 focus:outline-none input-with-icon">
+                </div>
             </div>
             <div>
                 <label class="block text-xs font-medium text-slate-300 mb-1"><?= sanitize(__('moderation.reason')) ?></label>
-                <select name="reason_id" class="w-full bg-dark-card border border-dark-border rounded-lg px-3 py-2 text-white text-sm focus:border-indigo-500 focus:outline-none">
-                    <option value=""><?= sanitize(__('moderation.reason')) ?>...</option>
-                    <?php foreach ($reasons ?? [] as $r): ?>
-                        <option value="<?= (int)$r->id ?>"><?= sanitize($r->title ?? $r->reason ?? '') ?> (<?= (int)($r->points ?? 20) ?> <?= sanitize(__('moderation.pts')) ?>)</option>
-                    <?php endforeach; ?>
-                </select>
+                <div class="input-icon-wrapper">
+                    <span class="input-icon-lead" aria-hidden="true"><i class="fa-solid fa-list-check"></i></span>
+                    <select name="reason_id" class="w-full bg-dark-card border border-dark-border rounded-lg px-3 py-2 text-white text-sm focus:border-indigo-500 focus:outline-none input-with-icon">
+                        <option value=""><?= sanitize(__('moderation.reason')) ?>...</option>
+                        <?php foreach ($reasons ?? [] as $r): ?>
+                            <option value="<?= (int)$r->id ?>"><?= sanitize($r->title ?? $r->reason ?? '') ?> (<?= (int)($r->points ?? 20) ?> <?= sanitize(__('moderation.pts')) ?>)</option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
             </div>
             <div>
                 <label class="block text-xs font-medium text-slate-300 mb-1"><?= sanitize(__('moderation.points')) ?></label>
-                <input type="number" name="points" placeholder="20" class="w-full bg-dark-card border border-dark-border rounded-lg px-3 py-2 text-white text-sm focus:border-indigo-500 focus:outline-none">
+                <div class="input-icon-wrapper">
+                    <span class="input-icon-lead" aria-hidden="true"><i class="fa-solid fa-scale-unbalanced"></i></span>
+                    <input type="number" name="points" placeholder="20" class="w-full bg-dark-card border border-dark-border rounded-lg px-3 py-2 text-white text-sm focus:border-indigo-500 focus:outline-none input-with-icon">
+                </div>
             </div>
             <div class="flex items-end">
                 <button type="submit" class="w-full px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium transition">

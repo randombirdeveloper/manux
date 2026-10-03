@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'members' => 
+    'members' =>
     array (
       'ban' => 'Benutzer sperren',
       'banned' => 'Gesperrt',
@@ -24,7 +24,7 @@ return array (
       'unban' => 'Entsperren',
       'username' => 'Benutzername',
     ),
-    'roles' => 
+    'roles' =>
     array (
       'admin' => 'Administrator',
       'all_groups' => 'Alle Gruppen',
@@ -128,7 +128,7 @@ return array (
       'permission_groups' => 'Berechtigungsgruppen & Rechte',
       'permission_help_toggle' => 'Klicken Sie einmal auf die Registerkarte, um die Gruppe anzuzeigen; doppelklicken Sie, um alle Berechtigungen der Gruppe umzuschalten.',
       'permissions_for' => 'Berechtigungen für :role',
-      'presets' => 
+      'presets' =>
       array (
         'brand_indigo' => 'Brand Indigo',
         'crimson_royal' => 'Crimson Royal',
@@ -159,7 +159,7 @@ return array (
       'validation_name_required' => 'Bitte geben Sie einen gültigen Rollennamen ein.',
       'vip_member' => 'VIP-Mitglied',
     ),
-    'tokens' => 
+    'tokens' =>
     array (
       'abilities' => 'Berechtigungsbereiche',
       'confirm_revoke' => 'Möchten Sie dieses Zugriffstoken wirklich sofort widerrufen?',

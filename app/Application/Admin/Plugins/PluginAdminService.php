@@ -22,7 +22,18 @@ final class PluginAdminService
             $name = (is_object($p) && method_exists($p, 'getName')) ? (string)$p->getName() : (string)$p;
             $slug = (is_object($p) && method_exists($p, 'getSlug')) ? (string)$p->getSlug() : (is_string($key) ? $key : $name);
             $status = ($this->pluginManager->isAttached($slug) && $this->pluginManager->isAttached($name)) ? 'active' : 'inactive';
+            $manifest = $this->pluginManager->getManifest($slug) ?? $this->pluginManager->getManifest($name);
+            $capabilities = $manifest !== null ? $manifest->getCapabilities() : [];
+            $capData = [];
+            foreach ($capabilities as $cap) {
+                $capData[] = [
+                    'value' => $cap->value,
+                    'label' => $cap->label(),
+                    'badge_color' => $cap->badgeColor(),
+                ];
+            }
             $settingsRoute = ($p instanceof \App\Plugins\ConfigurablePluginInterface) ? $p->getSettingsRouteName() : null;
+
             $plugins[] = [
                 'id' => $slug,
                 'name' => $name,
@@ -30,6 +41,11 @@ final class PluginAdminService
                 'author' => $author,
                 'status' => $status,
                 'settings_route' => $settingsRoute,
+                'contract_version' => $manifest?->getContractVersion() ?? '1.0',
+                'min_framework_version' => $manifest?->getMinFrameworkVersion() ?? '1.0.0',
+                'capabilities' => $capData,
+                'has_checksum' => $manifest?->getChecksum() !== null,
+                'trust_status' => ($manifest?->getChecksum() !== null || $manifest?->getSignature() !== null) ? 'verified' : 'unverified',
             ];
         }
         return $plugins;

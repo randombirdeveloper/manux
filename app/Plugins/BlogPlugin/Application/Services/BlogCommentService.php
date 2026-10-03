@@ -26,6 +26,7 @@ class BlogCommentService
 
         if (!$isModerator) {
             $this->sanitizeGuestEmails($tree);
+            $this->sanitizeAnonymousComments($tree);
         }
 
         return $tree;
@@ -67,18 +68,21 @@ class BlogCommentService
             }
         }
 
+        $isAnonymous = !empty($data['is_anonymous']);
         $guestName = null;
         $guestEmail = null;
 
         if ($userId === null) {
-            $guestName = trim((string)($data['guest_name'] ?? ''));
-            $guestEmail = trim((string)($data['guest_email'] ?? ''));
+            if (!$isAnonymous) {
+                $guestName = trim((string)($data['guest_name'] ?? ''));
+                $guestEmail = trim((string)($data['guest_email'] ?? ''));
 
-            if ($guestName === '') {
-                throw new InvalidArgumentException('blog.validation.guest_name_required');
-            }
-            if ($guestEmail === '' || !filter_var($guestEmail, FILTER_VALIDATE_EMAIL)) {
-                throw new InvalidArgumentException('blog.validation.guest_email_invalid');
+                if ($guestName === '') {
+                    throw new InvalidArgumentException('blog.validation.guest_name_required');
+                }
+                if ($guestEmail === '' || !filter_var($guestEmail, FILTER_VALIDATE_EMAIL)) {
+                    throw new InvalidArgumentException('blog.validation.guest_email_invalid');
+                }
             }
         }
 
@@ -98,7 +102,8 @@ class BlogCommentService
             $ipAddress,
             $userAgent,
             $now,
-            $now
+            $now,
+            $isAnonymous
         );
 
         $id = $this->commentRepo->save($comment);
@@ -140,6 +145,23 @@ class BlogCommentService
                 $comment->setGuestEmail(null);
                 if (!empty($comment->getReplies())) {
                     $this->sanitizeGuestEmails($comment->getReplies());
+                }
+            }
+        }
+    }
+
+    private function sanitizeAnonymousComments(array $comments): void
+    {
+        $anonymousLabel = function_exists('__') ? (string)__('blog.common.anonymous_author') : '';
+        foreach ($comments as $comment) {
+            if ($comment instanceof BlogComment) {
+                if ($comment->isAnonymous()) {
+                    $comment->setAuthorData(null);
+                    $comment->setGuestName($anonymousLabel);
+                    $comment->setGuestEmail(null);
+                }
+                if (!empty($comment->getReplies())) {
+                    $this->sanitizeAnonymousComments($comment->getReplies());
                 }
             }
         }

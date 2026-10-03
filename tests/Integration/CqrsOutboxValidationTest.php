@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
-
 use PHPUnit\Framework\TestCase;
 use App\Cqrs\CommandBus;
 use App\Cqrs\Commands\CreateThreadCommand;

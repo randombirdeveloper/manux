@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'admin.badges.add' => 
+  'admin.badges.add' =>
   array (
     'name' => 'admin.badges.add',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminBadgeController',
       1 => 'add',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -19,22 +19,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/badges/add',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'member.edit',
     'plugin' => NULL,
   ),
-  'admin.badges.store' => 
+  'admin.badges.store' =>
   array (
     'name' => 'admin.badges.store',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminBadgeController',
       1 => 'store',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -42,22 +42,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/badges',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'member.edit',
     'plugin' => NULL,
   ),
-  'admin.badges.edit' => 
+  'admin.badges.edit' =>
   array (
     'name' => 'admin.badges.edit',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminBadgeController',
       1 => 'edit',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -65,22 +65,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/badges/edit/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'member.edit',
     'plugin' => NULL,
   ),
-  'admin.badges.update' => 
+  'admin.badges.update' =>
   array (
     'name' => 'admin.badges.update',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminBadgeController',
       1 => 'update',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -88,22 +88,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/badges/update/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'member.edit',
     'plugin' => NULL,
   ),
-  'admin.badges.delete' => 
+  'admin.badges.delete' =>
   array (
     'name' => 'admin.badges.delete',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminBadgeController',
       1 => 'delete',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'DELETE',
     ),
@@ -111,22 +111,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/badges/delete/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'member.edit',
     'plugin' => NULL,
   ),
-  'admin.badges.bulk' => 
+  'admin.badges.bulk' =>
   array (
     'name' => 'admin.badges.bulk',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminBadgeController',
       1 => 'bulkAction',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -134,22 +134,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/badges/bulk',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'member.edit',
     'plugin' => NULL,
   ),
-  'admin.post_revisions' => 
+  'admin.post_revisions' =>
   array (
     'name' => 'admin.post_revisions',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminPostRevisionController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -157,22 +157,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/post-revisions',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'moderation.view',
     'plugin' => NULL,
   ),
-  'admin.post_revisions.view' => 
+  'admin.post_revisions.view' =>
   array (
     'name' => 'admin.post_revisions.view',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminPostRevisionController',
       1 => 'view',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -180,22 +180,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/post-revisions/view/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'moderation.view',
     'plugin' => NULL,
   ),
-  'admin.post_revisions.revert' => 
+  'admin.post_revisions.revert' =>
   array (
     'name' => 'admin.post_revisions.revert',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminPostRevisionController',
       1 => 'revert',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -203,7 +203,7 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/post-revisions/revert/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),

@@ -38,6 +38,16 @@ describe('Auth Flow Frontend Interactions', () => {
       </div>
     `;
 
+    const store = {};
+    const mockStorage = {
+      getItem: vi.fn((key) => store[key] || null),
+      setItem: vi.fn((key, val) => { store[key] = String(val); }),
+      removeItem: vi.fn((key) => { delete store[key]; }),
+      clear: vi.fn(() => { Object.keys(store).forEach(k => delete store[k]); })
+    };
+    Object.defineProperty(window, 'localStorage', { value: mockStorage, writable: true });
+    Object.defineProperty(globalThis, 'localStorage', { value: mockStorage, writable: true });
+
     delete window.Swal;
     if (typeof window.initAuth === 'function') {
       window.initAuth();
@@ -104,5 +114,18 @@ describe('Auth Flow Frontend Interactions', () => {
     toggle.click();
     expect(root.getAttribute('data-theme')).toBe('dark');
     expect(root.classList.contains('dark')).toBe(true);
+  });
+
+  it('synchronizes stored theme accent from localStorage on init', () => {
+    const root = document.documentElement;
+    localStorage.setItem('theme_accent', 'emerald');
+
+    if (typeof window.initAuth === 'function') {
+      window.initAuth();
+    }
+
+    expect(root.dataset.themeAccent).toBe('emerald');
+    expect(root.classList.contains('accent-emerald')).toBe(true);
+    localStorage.removeItem('theme_accent');
   });
 });

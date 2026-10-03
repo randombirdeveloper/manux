@@ -32,4 +32,3 @@ class UserBannedEvent implements DomainEventInterface
         return $this->stopped;
     }
 }
-

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'mal' => 
+  'mal' =>
   array (
     'admin_subtitle' => 'Konfigurieren Sie MAL-API-Schlüssel, Synchronisationszeiten und Slot-Einbindungen.',
     'admin_title' => 'MyAnimeList-Integrationseinstellungen',

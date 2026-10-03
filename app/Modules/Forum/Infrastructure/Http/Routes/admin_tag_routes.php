@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'admin.tags' => 
+  'admin.tags' =>
   array (
     'name' => 'admin.tags',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminTagController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -19,22 +19,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/tags',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'category.view',
     'plugin' => NULL,
   ),
-  'admin.tags.add' => 
+  'admin.tags.add' =>
   array (
     'name' => 'admin.tags.add',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminTagController',
       1 => 'add',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -42,22 +42,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/tags/add',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'category.create',
     'plugin' => NULL,
   ),
-  'admin.tags.store' => 
+  'admin.tags.store' =>
   array (
     'name' => 'admin.tags.store',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminTagController',
       1 => 'store',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -65,22 +65,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/tags',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'category.create',
     'plugin' => NULL,
   ),
-  'admin.tags.edit' => 
+  'admin.tags.edit' =>
   array (
     'name' => 'admin.tags.edit',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminTagController',
       1 => 'edit',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -88,22 +88,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/tags/edit/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'category.edit',
     'plugin' => NULL,
   ),
-  'admin.tags.update' => 
+  'admin.tags.update' =>
   array (
     'name' => 'admin.tags.update',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminTagController',
       1 => 'update',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -111,22 +111,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/tags/update/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'category.edit',
     'plugin' => NULL,
   ),
-  'admin.tags.delete' => 
+  'admin.tags.delete' =>
   array (
     'name' => 'admin.tags.delete',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminTagController',
       1 => 'delete',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'DELETE',
     ),
@@ -134,22 +134,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/tags/delete/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'category.delete',
     'plugin' => NULL,
   ),
-  'admin.tags.bulk' => 
+  'admin.tags.bulk' =>
   array (
     'name' => 'admin.tags.bulk',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminTagController',
       1 => 'bulkAction',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -157,7 +157,7 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/tags/bulk',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),

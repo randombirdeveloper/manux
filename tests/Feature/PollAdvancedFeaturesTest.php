@@ -98,6 +98,6 @@ final class PollAdvancedFeaturesTest extends TestCase
         self::assertNotEmpty($votes);
         $savedVote = $votes[0];
         self::assertInstanceOf(Vote::class, $savedVote);
-        self::assertSame(0, $savedVote->user_id);
+        self::assertSame(77, $savedVote->user_id);
     }
 }

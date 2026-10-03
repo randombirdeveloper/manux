@@ -3,29 +3,29 @@
 declare(strict_types=1);
 
 return array (
-  'api.v1.post.threads.thread_id.vote' => 
+  'api.v1.post.threads.thread_id.vote' =>
   array (
     'name' => 'api.v1.post.threads.thread_id.vote',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/threads/{threadId}/vote',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\VoteApiController',
       1 => 'voteThread',
     ),
     'authenticated' => true,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -34,29 +34,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.put.posts.id.reactions.type' => 
+  'api.v1.put.posts.id.reactions.type' =>
   array (
     'name' => 'api.v1.put.posts.id.reactions.type',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'PUT',
     ),
     'path' => '/api/v1/posts/{id}/reactions/{type}',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\PostReactionApiController',
       1 => 'add',
     ),
     'authenticated' => true,
     'permission' => 'post.react',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -66,29 +66,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.delete.posts.id.reactions.type' => 
+  'api.v1.delete.posts.id.reactions.type' =>
   array (
     'name' => 'api.v1.delete.posts.id.reactions.type',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'DELETE',
     ),
     'path' => '/api/v1/posts/{id}/reactions/{type}',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\PostReactionApiController',
       1 => 'remove',
     ),
     'authenticated' => true,
     'permission' => 'post.react',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -98,29 +98,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.get.posts.id.reactions' => 
+  'api.v1.get.posts.id.reactions' =>
   array (
     'name' => 'api.v1.get.posts.id.reactions',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/posts/{id}/reactions',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\PostReactionApiController',
       1 => 'summary',
     ),
     'authenticated' => false,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -128,29 +128,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.post.posts.post_id.vote' => 
+  'api.v1.post.posts.post_id.vote' =>
   array (
     'name' => 'api.v1.post.posts.post_id.vote',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/posts/{postId}/vote',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\VoteApiController',
       1 => 'votePost',
     ),
     'authenticated' => true,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,

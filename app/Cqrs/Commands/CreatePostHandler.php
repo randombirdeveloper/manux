@@ -60,6 +60,7 @@ class CreatePostHandler implements CommandHandlerInterface
         $post->thread_id = $command->thread_id;
         $post->user_id = $command->user_id;
         $post->content = $command->content;
+        $post->content_format = 'markdown_v1';
         $post->created_at = date('Y-m-d H:i:s');
         $post->updated_at = date('Y-m-d H:i:s');
         if ($command->guest_nickname !== null && $command->guest_nickname !== '') {

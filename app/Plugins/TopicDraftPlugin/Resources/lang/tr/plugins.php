@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'topic_draft' => 
+  'topic_draft' =>
   array (
     'admin_subtitle' => 'Otomatik kaydetme sıklığını ve depolama motorunu yapılandırın.',
     'admin_title' => 'Taslak Sistemi Ayarları',

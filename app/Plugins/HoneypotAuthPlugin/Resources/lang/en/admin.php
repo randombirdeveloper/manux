@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'honeypot' => 
+    'honeypot' =>
     array (
       'clear_logs' => 'Clear Bot Logs',
       'confirm_clear' => 'Are you sure you want to clear all honeypot trap logs?',

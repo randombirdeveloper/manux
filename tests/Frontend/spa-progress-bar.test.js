@@ -25,22 +25,18 @@ describe('SPA Top Progress Bar (spa-progress-bar)', () => {
   it('triggers immediately on boosted navigation and transitions to loading after 200ms', () => {
     expect(bar.classList.contains('is-active')).toBe(false);
 
-    // Boosted navigation begins
     const event = new CustomEvent('htmx:beforeRequest', {
       detail: { boosted: true, target: document.getElementById('main-content') },
     });
     document.dispatchEvent(event);
 
-    // Immediately visible
     expect(bar.classList.contains('is-active')).toBe(true);
     expect(bar.classList.contains('is-loading')).toBe(false);
 
-    // After 100ms, still in initial active state
     vi.advanceTimersByTime(100);
     expect(bar.classList.contains('is-active')).toBe(true);
     expect(bar.classList.contains('is-loading')).toBe(false);
 
-    // After 200ms, transitions to waiting / loading state
     vi.advanceTimersByTime(100);
     expect(bar.classList.contains('is-loading')).toBe(true);
   });
@@ -64,23 +60,18 @@ describe('SPA Top Progress Bar (spa-progress-bar)', () => {
   it('maintains visibility for at least 200ms even on fast transitions', () => {
     const detail = { boosted: true, target: document.getElementById('main-content') };
 
-    // Request starts
     document.dispatchEvent(new CustomEvent('htmx:beforeRequest', { detail }));
     expect(bar.classList.contains('is-active')).toBe(true);
 
-    // Fast server response in 50ms
     vi.advanceTimersByTime(50);
     document.dispatchEvent(new CustomEvent('htmx:beforeSwap', { detail }));
     document.dispatchEvent(new CustomEvent('htmx:afterSwap', { detail }));
 
-    // At 50ms, it should STILL be active because minimum 200ms has not passed yet!
     expect(bar.classList.contains('is-finished')).toBe(false);
 
-    // Advance remaining 150ms (total 200ms)
     vi.advanceTimersByTime(150);
     expect(bar.classList.contains('is-finished')).toBe(true);
 
-    // After fadeout delay (250ms), bar resets completely
     vi.advanceTimersByTime(250);
     expect(bar.classList.contains('is-active')).toBe(false);
     expect(bar.classList.contains('is-finished')).toBe(false);
@@ -92,17 +83,14 @@ describe('SPA Top Progress Bar (spa-progress-bar)', () => {
     document.dispatchEvent(new CustomEvent('htmx:beforeRequest', { detail }));
     expect(bar.classList.contains('is-active')).toBe(true);
 
-    // Network / HTTP error occurs
     document.dispatchEvent(new CustomEvent('htmx:responseError', { detail }));
 
     expect(bar.classList.contains('is-error')).toBe(true);
     expect(bar.classList.contains('is-active')).toBe(false);
 
-    // Stays red for 500ms
     vi.advanceTimersByTime(400);
     expect(bar.classList.contains('is-error')).toBe(true);
 
-    // Cleared after 500ms
     vi.advanceTimersByTime(150);
     expect(bar.classList.contains('is-error')).toBe(false);
   });
@@ -122,22 +110,17 @@ describe('SPA Top Progress Bar (spa-progress-bar)', () => {
     const detail1 = { boosted: true, target: document.getElementById('main-content') };
     const detail2 = { boosted: true, target: document.getElementById('main-content') };
 
-    // Request 1 starts
     document.dispatchEvent(new CustomEvent('htmx:beforeRequest', { detail: detail1 }));
     expect(bar.classList.contains('is-active')).toBe(true);
 
-    // Advance 100ms, Request 2 starts (e.g. user clicked another link)
     vi.advanceTimersByTime(100);
     document.dispatchEvent(new CustomEvent('htmx:beforeRequest', { detail: detail2 }));
 
-    // Stale Request 1 finishes now
     document.dispatchEvent(new CustomEvent('htmx:afterSwap', { detail: detail1 }));
 
-    // Progress bar must NOT be dismissed by Request 1; it remains active for Request 2!
     vi.advanceTimersByTime(250);
     expect(bar.classList.contains('is-active')).toBe(true);
 
-    // Now Request 2 finishes
     document.dispatchEvent(new CustomEvent('htmx:afterSwap', { detail: detail2 }));
     vi.advanceTimersByTime(50);
     expect(bar.classList.contains('is-finished')).toBe(true);

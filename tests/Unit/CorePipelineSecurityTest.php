@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-
 use PHPUnit\Framework\TestCase;
 use App\Cache\Cache;
 use App\Core\Container;
@@ -125,15 +124,12 @@ class CorePipelineSecurityTest extends TestCase
 
         $request = new Psr7Request();
 
-        
         $resp1 = $limiter->process($request, $handler);
         self::assertSame(200, $resp1->getStatusCode());
 
-        
         $resp2 = $limiter->process($request, $handler);
         self::assertSame(200, $resp2->getStatusCode());
 
-        
         $resp3 = $limiter->process($request, $handler);
         self::assertSame(429, $resp3->getStatusCode());
         self::assertTrue($resp3->hasHeader('X-RateLimit-Limit'));

@@ -137,6 +137,7 @@ class PostApiController extends ApiController
         $post->thread_id = $threadId;
         $post->user_id = $userId;
         $post->content = XssFilter::cleanHtml($content);
+        $post->content_format = (string)($body['content_format'] ?? 'markdown_v1');
         $post->created_at = date('Y-m-d H:i:s');
         $post->updated_at = date('Y-m-d H:i:s');
         $this->posts->save($post);
@@ -173,16 +174,19 @@ class PostApiController extends ApiController
         if (isset($body['content'])) {
             $newContent = XssFilter::cleanHtml(trim((string)$body['content']));
             if ($newContent !== $post->content) {
+                $format = (string)($body['content_format'] ?? 'markdown_v1');
                 $revision = new PostRevision();
                 $revision->post_id = (int)$post->id;
                 $revision->user_id = $currentUserId;
                 $revision->old_content = $post->content;
                 $revision->new_content = $newContent;
+                $revision->content_format = $format;
                 $revision->edit_reason = isset($body['reason']) ? trim((string)$body['reason']) : (isset($body['edit_reason']) ? trim((string)$body['edit_reason']) : null);
                 $revision->created_at = date('Y-m-d H:i:s');
                 $this->revisions->save($revision);
 
                 $post->content = $newContent;
+                $post->content_format = $format;
             }
         }
         $post->updated_at = date('Y-m-d H:i:s');

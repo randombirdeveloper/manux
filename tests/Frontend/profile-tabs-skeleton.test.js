@@ -20,7 +20,7 @@ describe('Profile Tabs Skeleton & Lazy Loading & Image Loader', () => {
                     </div>
                 </div>
 
-                <div class="tabs">
+                <div class="tabs" data-profile-user-id="testuser-1">
                     <ul class="tabs-nav" role="tablist">
                         <li class="tab-item">
                             <button type="button" class="tab-link tab-link--active" data-target="#tab-threads" data-tab="threads" role="tab" aria-selected="true">Threads</button>
@@ -77,8 +77,8 @@ describe('Profile Tabs Skeleton & Lazy Loading & Image Loader', () => {
     it('caches initial active SSR tab on page initialization', () => {
         initProfilePage(document);
 
-        expect(profileTabCache.has('threads')).toBe(true);
-        expect(profileTabCache.get('threads')).toContain('Initial SSR Threads Content');
+        expect(profileTabCache.has('testuser-1:threads')).toBe(true);
+        expect(profileTabCache.get('testuser-1:threads')).toContain('Initial SSR Threads Content');
     });
 
     it('fetches tab content via HTMX and caches it on first click', async () => {
@@ -105,12 +105,12 @@ describe('Profile Tabs Skeleton & Lazy Loading & Image Loader', () => {
         });
 
         expect(postsPane.innerHTML).toBe(postsHtml);
-        expect(profileTabCache.get('posts')).toBe(postsHtml);
+        expect(profileTabCache.get('testuser-1:posts')).toBe(postsHtml);
     });
 
     it('immediately restores tab from in-memory cache on subsequent clicks without network request', async () => {
         const postsHtml = '<div class="post-list">Cached Posts</div>';
-        profileTabCache.set('posts', postsHtml);
+        profileTabCache.set('testuser-1:posts', postsHtml);
 
         window.fetch = vi.fn();
 

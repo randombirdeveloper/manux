@@ -55,7 +55,6 @@ class UserProfileApiController extends ApiController
         return $this->jsonResponse($result);
     }
 
-
     public function updatePassword(ServerRequestInterface $request): Psr7Response
     {
         $userId = $this->authenticatedUserId($request);
@@ -79,7 +78,7 @@ class UserProfileApiController extends ApiController
             return $this->jsonError((string)$first, 422);
         }
 
-        $user->password_hash = password_hash($newPassword, PASSWORD_BCRYPT);
+        $user->password_hash = password_hash($newPassword, PASSWORD_ARGON2ID);
         $user->updated_at = date('Y-m-d H:i:s');
         $user->version = (int)$user->version + 1;
         $this->userRepo->save($user);

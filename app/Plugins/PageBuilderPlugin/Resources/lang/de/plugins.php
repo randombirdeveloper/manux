@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'page_builder' => 
+  'page_builder' =>
   array (
     'add_subtitle' => 'Neue CMS-Seite mit Inhalten und Metadaten erstellen.',
     'author' => 'CMS-Team',

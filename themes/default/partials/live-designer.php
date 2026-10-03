@@ -100,7 +100,7 @@ $designerI18nJson = json_encode($designerI18n, JSON_UNESCAPED_UNICODE);
      aria-modal="false"
      aria-labelledby="live-designer-title"
      class="live-designer-panel hidden">
-    
+
     <div class="live-designer-panel__header">
         <div class="live-designer-panel__header-left">
             <div class="live-designer-panel__brand">

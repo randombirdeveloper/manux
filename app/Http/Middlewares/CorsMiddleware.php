@@ -73,4 +73,3 @@ class CorsMiddleware implements MiddlewareInterface
             ->withHeader('Vary', 'Origin');
     }
 }
-

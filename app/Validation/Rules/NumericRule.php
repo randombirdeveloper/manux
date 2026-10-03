@@ -16,4 +16,3 @@ class NumericRule implements RuleInterface
         return __('validation.numeric', ['field' => $field]);
     }
 }
-

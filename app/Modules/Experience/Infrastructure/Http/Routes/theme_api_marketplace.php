@@ -3,29 +3,29 @@
 declare(strict_types=1);
 
 return array (
-  'api.v1.post.theme.license.verify' => 
+  'api.v1.post.theme.license.verify' =>
   array (
     'name' => 'api.v1.post.theme.license.verify',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/theme/license/verify',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\ThemeMarketplaceApiController',
       1 => 'verifyLicense',
     ),
     'authenticated' => true,
     'permission' => 'theme.install',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -35,29 +35,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.post.theme.compile' => 
+  'api.v1.post.theme.compile' =>
   array (
     'name' => 'api.v1.post.theme.compile',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/theme/compile',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\ThemeMarketplaceApiController',
       1 => 'compile',
     ),
     'authenticated' => true,
     'permission' => 'theme.install',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -67,29 +67,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.get.theme.live.sync' => 
+  'api.v1.get.theme.live.sync' =>
   array (
     'name' => 'api.v1.get.theme.live.sync',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/theme/live-sync',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\ThemeMarketplaceApiController',
       1 => 'liveSync',
     ),
     'authenticated' => true,
     'permission' => 'theme.customize',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -99,29 +99,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.get.user.theme.preferences' => 
+  'api.v1.get.user.theme.preferences' =>
   array (
     'name' => 'api.v1.get.user.theme.preferences',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/user/theme-preferences',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\UserThemePreferenceApiController',
       1 => 'getPreferences',
     ),
     'authenticated' => true,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 401,
@@ -129,29 +129,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.put.user.theme.preferences' => 
+  'api.v1.put.user.theme.preferences' =>
   array (
     'name' => 'api.v1.put.user.theme.preferences',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'PUT',
     ),
     'path' => '/api/v1/user/theme-preferences',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\UserThemePreferenceApiController',
       1 => 'updatePreferences',
     ),
     'authenticated' => true,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 401,
@@ -159,29 +159,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.get.translations.overrides' => 
+  'api.v1.get.translations.overrides' =>
   array (
     'name' => 'api.v1.get.translations.overrides',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/translations/overrides',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\TranslationOverrideApiController',
       1 => 'index',
     ),
     'authenticated' => true,
     'permission' => 'theme.customize',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 401,
@@ -189,29 +189,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.post.translations.overrides' => 
+  'api.v1.post.translations.overrides' =>
   array (
     'name' => 'api.v1.post.translations.overrides',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/translations/overrides',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\TranslationOverrideApiController',
       1 => 'store',
     ),
     'authenticated' => true,
     'permission' => 'theme.customize',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 401,
@@ -220,29 +220,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.delete.translations.overrides' => 
+  'api.v1.delete.translations.overrides' =>
   array (
     'name' => 'api.v1.delete.translations.overrides',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'DELETE',
     ),
     'path' => '/api/v1/translations/overrides',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\TranslationOverrideApiController',
       1 => 'delete',
     ),
     'authenticated' => true,
     'permission' => 'theme.customize',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 401,

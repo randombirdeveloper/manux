@@ -65,8 +65,8 @@ class AdminTopicController extends AbstractAdminController
                 $name = $user !== null ? $user->username : $this->trans('admin.modules.topics.user_fallback', ['id' => $userId]);
                 $initials = mb_strtoupper(mb_substr($name, 0, 2, 'UTF-8'), 'UTF-8');
                 $avatarUrl = ($user !== null && !empty($user->avatar)) ? $user->avatar : (($user !== null && !empty($user->avatar_url)) ? $user->avatar_url : null);
-                
-                $avatarHtml = $avatarUrl 
+
+                $avatarHtml = $avatarUrl
                     ? "<img src='{$avatarUrl}' class='w-7 h-7 rounded-full object-cover shrink-0 border border-brand-600/30'>"
                     : "<div class='w-7 h-7 rounded-full bg-brand-600/20 border border-brand-600/40 text-brand-400 font-bold text-[10px] flex items-center justify-center shrink-0'>{$initials}</div>";
 

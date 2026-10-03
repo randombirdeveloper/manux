@@ -41,6 +41,8 @@ final class TenantContextMiddleware implements MiddlewareInterface
             }
         }
 
+        \App\Tenancy\TenantContext::setTenantId($tenant);
+
         if (function_exists('app')) {
             app()->instance('tenant_id', $tenant);
         }

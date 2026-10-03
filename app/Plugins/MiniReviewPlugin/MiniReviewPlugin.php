@@ -119,4 +119,3 @@ final class MiniReviewPlugin implements PluginInterface, ContentBlockContributor
         return '<div class="minireview-placeholder"><span class="text-sm text-dark-muted"><i class="fa-solid fa-star-half-stroke mr-1.5"></i>' . $text . '</span></div>';
     }
 }
-

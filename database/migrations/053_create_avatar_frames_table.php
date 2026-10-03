@@ -20,19 +20,14 @@ return new class extends Migration
             $table->dateTime('created_at')->default('CURRENT_TIMESTAMP');
         });
 
-        try {
-            $pdo->exec("ALTER TABLE `users` ADD COLUMN `banner_url` VARCHAR(255) NULL");
-        } catch (\Throwable $e) {
-        }
-
-        try {
-            $pdo->exec("ALTER TABLE `users` ADD COLUMN `avatar_frame_id` INT NULL");
-        } catch (\Throwable $e) {
-        }
+        $this->addColumn($pdo, 'users', 'banner_url', 'VARCHAR(255) NULL');
+        $this->addColumn($pdo, 'users', 'avatar_frame_id', 'INT NULL');
     }
 
     public function down(object $pdo): void
     {
+        $this->dropColumn($pdo, 'users', 'avatar_frame_id');
+        $this->dropColumn($pdo, 'users', 'banner_url');
         $this->dropTableIfExists($pdo, 'avatar_frames');
     }
 };

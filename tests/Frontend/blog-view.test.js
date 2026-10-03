@@ -33,6 +33,8 @@ describe('Blog View Mode Component', () => {
         </button>
       </div>
 
+      <div class="blog-hero-slot" id="blog-hero-slot">Hero</div>
+
       <div id="blog-filters-top-slot" class="blog-filters-top-slot">
         <form id="blog-filter-form" class="blog-filter-form" method="get" action="/blog">
           <input type="search" name="q" value="" placeholder="Search..." />
@@ -208,5 +210,21 @@ describe('Blog View Mode Component', () => {
 
     const layout = document.querySelector('.blog-layout');
     expect(layout.getAttribute('data-layout-mode')).toBe('sidebar');
+  });
+
+  it('hides hero slot in sidebar mode and restores it in top mode', () => {
+    initBlogViewMode(document);
+
+    const heroSlot = document.querySelector('#blog-hero-slot');
+    const sidebarBtn = document.querySelector('[data-blog-view-mode="sidebar"]');
+    const topBtn = document.querySelector('[data-blog-view-mode="top"]');
+
+    expect(heroSlot.style.display).toBe('');
+
+    sidebarBtn.click();
+    expect(heroSlot.style.display).toBe('none');
+
+    topBtn.click();
+    expect(heroSlot.style.display).toBe('');
   });
 });

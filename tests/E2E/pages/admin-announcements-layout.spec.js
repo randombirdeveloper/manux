@@ -15,7 +15,7 @@ function getAdminCss() {
                 }
             }
         } catch (e) {
-            // fallback below
+
         }
     }
     const adminCssPath = path.resolve(process.cwd(), 'public/build/assets/admin-style-bhy_LmMV.css');
@@ -379,18 +379,15 @@ test.describe('Admin Announcements UI & Cascade Architecture', () => {
             const rowBox = await row.boundingBox();
             expect(rowBox).not.toBeNull();
 
-            // Switch card fills 100% of container width
             expect(Math.abs(rowBox.width - containerBox.width)).toBeLessThanOrEqual(1.5);
             expect(rowBox.height).toBeGreaterThanOrEqual(44);
 
-            // Switch control itself is 44x24px
             const toggle = row.locator('.admin-toggle');
             const toggleBox = await toggle.boundingBox();
             expect(toggleBox).not.toBeNull();
             expect(Math.abs(toggleBox.width - 44)).toBeLessThanOrEqual(1);
             expect(Math.abs(toggleBox.height - 24)).toBeLessThanOrEqual(1);
 
-            // Verify thumb measurements and containment
             const track = row.locator('.admin-toggle__track');
             const trackBox = await track.boundingBox();
             expect(trackBox).not.toBeNull();
@@ -411,7 +408,6 @@ test.describe('Admin Announcements UI & Cascade Architecture', () => {
             expect(thumbStyle.height).toBe('18px');
             expect(thumbStyle.transform).toContain('matrix');
 
-            // Text container has flex: 1 1 auto, min-width: 0
             const textEl = row.locator('.admin-toggle-text');
             const textComputed = await textEl.evaluate((el) => {
                 const style = window.getComputedStyle(el);
@@ -431,14 +427,11 @@ test.describe('Admin Announcements UI & Cascade Architecture', () => {
         const firstInput = page.locator('#announcement_is_active');
         const firstTrack = page.locator('label[for="announcement_is_active"] .admin-toggle__track');
 
-        // Initially checked
         expect(await firstInput.isChecked()).toBe(true);
 
-        // Click to uncheck
         await page.locator('label[for="announcement_is_active"]').click();
         expect(await firstInput.isChecked()).toBe(false);
 
-        // Wait for CSS transition (200ms) to complete
         await page.waitForTimeout(250);
 
         const uncheckTransform = await firstTrack.evaluate((el) => {
@@ -446,7 +439,6 @@ test.describe('Admin Announcements UI & Cascade Architecture', () => {
         });
         expect(uncheckTransform === 'none' || uncheckTransform.includes('matrix(1, 0, 0, 1, 0, 0)')).toBe(true);
 
-        // Click to re-check
         await page.locator('label[for="announcement_is_active"]').click();
         expect(await firstInput.isChecked()).toBe(true);
 
@@ -458,7 +450,6 @@ test.describe('Admin Announcements UI & Cascade Architecture', () => {
         expect(checkTransform).toContain('matrix');
         expect(checkTransform).toContain('20');
 
-        // Test keyboard focus
         await firstInput.focus();
         const focusRing = await firstTrack.evaluate((el) => {
             const style = window.getComputedStyle(el);
@@ -469,7 +460,6 @@ test.describe('Admin Announcements UI & Cascade Architecture', () => {
         });
         expect(focusRing.boxShadow).toContain('rgb');
 
-        // Toggle via keyboard space
         await page.keyboard.press('Space');
         expect(await firstInput.isChecked()).toBe(false);
     });

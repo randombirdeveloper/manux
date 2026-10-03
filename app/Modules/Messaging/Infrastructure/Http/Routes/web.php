@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'notifications.index' => 
+  'notifications.index' =>
   array (
     'name' => 'notifications.index',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\NotificationCenterController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -19,25 +19,25 @@ return array (
     'prefix_href' => '',
     'slug' => '/notifications',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
-    'navigation' => 
+    'navigation' =>
     array (
       'notifications' => true,
     ),
   ),
-  'notifications.mark_all_read' => 
+  'notifications.mark_all_read' =>
   array (
     'name' => 'notifications.mark_all_read',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\NotificationCenterController',
       1 => 'markAllRead',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -45,21 +45,21 @@ return array (
     'prefix_href' => '',
     'slug' => '/notifications/mark-all-read',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'notifications.mark_read' => 
+  'notifications.mark_read' =>
   array (
     'name' => 'notifications.mark_read',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\NotificationCenterController',
       1 => 'markRead',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -67,21 +67,21 @@ return array (
     'prefix_href' => '',
     'slug' => '/notifications/mark-read/{id}',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'messages.index' => 
+  'messages.index' =>
   array (
     'name' => 'messages.index',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\DirectMessageWebController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -89,12 +89,12 @@ return array (
     'prefix_href' => '',
     'slug' => '/messages',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
-    'navigation' => 
+    'navigation' =>
     array (
       'messages' => true,
     ),

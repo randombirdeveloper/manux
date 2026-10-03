@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'web_push' => 
+  'web_push' =>
   array (
     'author' => 'Mobile Core Team',
     'default_body' => 'New notification',

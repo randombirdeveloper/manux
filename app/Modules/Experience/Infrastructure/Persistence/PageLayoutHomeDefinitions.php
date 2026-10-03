@@ -8,6 +8,11 @@ final class PageLayoutHomeDefinitions
 {
     public static function homeLayout(bool $includeBlogSlider = true): array
     {
+        $announcementTitle = function_exists('__') ? (string)__('theme.community.announcements') : 'Announcements';
+        $announcementContent = function_exists('__') ? (string)__('theme.community.announcement_welcome') : 'Welcome to our community!';
+        $announcementBadge = function_exists('__') ? (string)__('theme.community.announcements') : 'Notice';
+        $activeMembersTitle = function_exists('__') ? (string)__('theme.community.title') : 'Community Members';
+
         $sections = [
             [
                 'id' => 'sec-hero',
@@ -23,6 +28,66 @@ final class PageLayoutHomeDefinitions
                                         'id' => 'w-hero',
                                         'component' => 'hero',
                                         'props' => ['align' => 'left'],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+            [
+                'id' => 'sec-main',
+                'settings' => ['background' => 'transparent', 'full_width' => false],
+                'rows' => [
+                    [
+                        'id' => 'row-main',
+                        'columns' => [
+                            [
+                                'id' => 'col-content',
+                                'settings' => ['span' => 8, 'span_wide' => 8],
+                                'widgets' => [
+                                    [
+                                        'id' => 'w-overview',
+                                        'component' => 'forum-overview',
+                                        'props' => [
+                                            'mode' => 'tabs',
+                                            'enabled_tabs' => [
+                                                'recent_topics',
+                                                'active_topics',
+                                                'recent_replies',
+                                                'most_replied_topics',
+                                                'most_viewed_topics',
+                                                'unanswered_topics',
+                                            ],
+                                        ],
+                                    ],
+                                    [
+                                        'id' => 'w-categories',
+                                        'component' => 'category-list',
+                                        'props' => ['show_icons' => true, 'show_subcategories' => true, 'columns' => 1, 'layout' => 'list'],
+                                    ],
+                                ],
+                            ],
+                            [
+                                'id' => 'col-sidebar',
+                                'settings' => ['span' => 4, 'span_wide' => 4],
+                                'widgets' => [
+                                    [
+                                        'id' => 'w-announcement',
+                                        'component' => 'announcement',
+                                        'props' => [
+                                            'title' => $announcementTitle,
+                                            'content' => $announcementContent,
+                                            'badge' => $announcementBadge,
+                                        ],
+                                    ],
+                                    [
+                                        'id' => 'w-active-members',
+                                        'component' => 'active-members',
+                                        'props' => [
+                                            'title' => $activeMembersTitle,
+                                            'limit' => 12,
+                                        ],
                                     ],
                                 ],
                             ],
@@ -60,67 +125,6 @@ final class PageLayoutHomeDefinitions
                 ],
             ];
         }
-
-        $sections[] = [
-            'id' => 'sec-main',
-            'settings' => ['background' => 'transparent', 'full_width' => false],
-            'rows' => [
-                [
-                    'id' => 'row-main',
-                    'columns' => [
-                        [
-                            'id' => 'col-content',
-                            'settings' => ['span' => 8, 'span_wide' => 8],
-                            'widgets' => [
-                                [
-                                    'id' => 'w-overview',
-                                    'component' => 'forum-overview',
-                                    'props' => [
-                                        'mode' => 'tabs',
-                                        'enabled_tabs' => [
-                                            'recent_topics',
-                                            'active_topics',
-                                            'recent_replies',
-                                            'most_replied_topics',
-                                            'most_viewed_topics',
-                                            'unanswered_topics',
-                                        ],
-                                    ],
-                                ],
-                                [
-                                    'id' => 'w-categories',
-                                    'component' => 'category-list',
-                                    'props' => ['show_icons' => true, 'show_subcategories' => true, 'columns' => 1, 'layout' => 'list'],
-                                ],
-                            ],
-                        ],
-                        [
-                            'id' => 'col-sidebar',
-                            'settings' => ['span' => 4, 'span_wide' => 4],
-                            'widgets' => [
-                                [
-                                    'id' => 'w-announcement',
-                                    'component' => 'announcement',
-                                    'props' => [
-                                        'title' => 'Topluluk Duyurusu',
-                                        'content' => 'Topluluğumuza hoş geldiniz! Yeni tartışmalara katılabilir, deneyimlerinizi paylaşabilir ve sorularınızı sorabilirsiniz.',
-                                        'badge' => 'Duyuru',
-                                    ],
-                                ],
-                                [
-                                    'id' => 'w-active-members',
-                                    'component' => 'active-members',
-                                    'props' => [
-                                        'title' => 'Topluluk Üyeleri',
-                                        'limit' => 12,
-                                    ],
-                                ],
-                            ],
-                        ],
-                    ],
-                ],
-            ],
-        ];
 
         $sections[] = [
             'id' => 'sec-forum-stats',

@@ -79,11 +79,11 @@ final class CategoryTableFactory
                 $depth = (int)($row['depth'] ?? 0);
                 $depthClass = 'category-depth-' . min(8, max(0, $depth));
                 $connector = $depth > 0 ? "<span class='category-table__name-connector font-mono' aria-hidden='true'>└──</span>" : "";
-                $popularBadge = !empty($row['is_popular']) 
-                    ? "<span class='category-table__badge-popular'><i class='fa-solid fa-fire'></i><span>{$popularBadgeLabel}</span></span>" 
+                $popularBadge = !empty($row['is_popular'])
+                    ? "<span class='category-table__badge-popular'><i class='fa-solid fa-fire'></i><span>{$popularBadgeLabel}</span></span>"
                     : "";
                 $nameClass = $depth === 0 ? "category-table__name-title category-table__name-title--root" : "category-table__name-title category-table__name-title--sub";
-                
+
                 return "<div class='category-table__name-cell tree-node-cell py-0.5 {$depthClass}'>
                     {$connector}
                     <span class='{$nameClass}'>" . sanitize((string)$val) . "</span>

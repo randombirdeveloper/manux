@@ -23,4 +23,3 @@ class MaxRule implements RuleInterface
         return 'validation.max';
     }
 }
-

@@ -82,7 +82,6 @@ describe('mobile-bottom-bar', () => {
         expect(homeItem?.classList.contains('active')).toBe(true);
         expect(homeItem?.getAttribute('aria-current')).toBe('page');
 
-        // FAB is configured for reply
         expect(fab?.getAttribute('data-nav-target')).toBe('reply');
         expect(fab?.getAttribute('href')).toBe('#reply-form');
         expect(fab?.getAttribute('aria-current')).toBeNull();
@@ -107,16 +106,13 @@ describe('mobile-bottom-bar', () => {
     it('ignores partial sub-component htmx swap inside main-content', () => {
         loadScript();
 
-        // Initially on search
         setMainContentNavigation({ search: true });
         const main = document.getElementById('main-content');
         document.dispatchEvent(new CustomEvent('htmx:afterSwap', { detail: { target: main } }));
 
-        // Now a child element within main swaps (e.g. notification badge or comment list)
         const subComponent = document.createElement('div');
         main.appendChild(subComponent);
 
-        // Even if subComponent swaps without dataset change, menu stays intact
         document.dispatchEvent(new CustomEvent('htmx:afterSwap', { detail: { target: subComponent } }));
 
         const searchItem = document.querySelector('[data-nav-target="search"]');

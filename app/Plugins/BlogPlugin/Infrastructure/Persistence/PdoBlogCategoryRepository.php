@@ -6,32 +6,36 @@ namespace App\Plugins\BlogPlugin\Infrastructure\Persistence;
 
 use App\Database\Connection;
 use App\Database\MemoryPdo;
+use App\Database\Query\Expression;
+use App\Database\Query\JoinClause;
+use App\Database\Query\QueryBuilder;
 use App\Plugins\BlogPlugin\Domain\Entities\BlogCategory;
 use App\Plugins\BlogPlugin\Domain\Repositories\BlogCategoryRepositoryInterface;
 use PDO;
 
 class PdoBlogCategoryRepository implements BlogCategoryRepositoryInterface
 {
-    private PDO|MemoryPdo $pdo;
+    private Connection|PDO|MemoryPdo $connection;
 
     public function __construct(?Connection $connection = null, PDO|MemoryPdo|null $pdo = null)
     {
         if ($pdo !== null) {
-            $this->pdo = $pdo;
+            $this->connection = $pdo;
         } elseif ($connection !== null) {
-            $this->pdo = $connection->getPdo();
+            $this->connection = $connection;
         } elseif (function_exists('app') && app()->has(Connection::class)) {
-            $this->pdo = app(Connection::class)->getPdo();
+            $this->connection = app(Connection::class);
         } else {
-            $this->pdo = (new Connection())->getPdo();
+            $this->connection = new Connection();
         }
     }
 
     public function findById(int $id): ?BlogCategory
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM blog_categories WHERE id = :id LIMIT 1');
-        $stmt->execute(['id' => $id]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = (new QueryBuilder($this->connection))
+            ->table('blog_categories')
+            ->where('id', $id)
+            ->first();
 
         if (!$row) {
             return null;
@@ -47,10 +51,10 @@ class PdoBlogCategoryRepository implements BlogCategoryRepositoryInterface
             return [];
         }
 
-        $placeholders = implode(',', array_fill(0, count($cleanIds), '?'));
-        $stmt = $this->pdo->prepare("SELECT * FROM blog_categories WHERE id IN ({$placeholders})");
-        $stmt->execute($cleanIds);
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $rows = (new QueryBuilder($this->connection))
+            ->table('blog_categories')
+            ->whereIn('id', $cleanIds)
+            ->get();
 
         $results = [];
         foreach ($rows as $row) {
@@ -63,9 +67,11 @@ class PdoBlogCategoryRepository implements BlogCategoryRepositoryInterface
 
     public function findBySlug(string $slug, string $tenantId = 'default'): ?BlogCategory
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM blog_categories WHERE slug = :slug AND tenant_id = :tenant_id LIMIT 1');
-        $stmt->execute(['slug' => $slug, 'tenant_id' => $tenantId]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = (new QueryBuilder($this->connection))
+            ->table('blog_categories')
+            ->where('slug', $slug)
+            ->where('tenant_id', $tenantId)
+            ->first();
 
         if (!$row) {
             return null;
@@ -76,16 +82,26 @@ class PdoBlogCategoryRepository implements BlogCategoryRepositoryInterface
 
     public function all(string $tenantId = 'default'): array
     {
-        $stmt = $this->pdo->prepare('SELECT c.*,
-            (SELECT COUNT(DISTINCT p.id) FROM blog_posts p
-             INNER JOIN blog_post_revisions r ON r.id = COALESCE(p.published_revision_id, p.current_revision_id)
-             INNER JOIN blog_revision_categories rc ON rc.revision_id = r.id
-             WHERE rc.category_id = c.id AND p.status = "published" AND p.deleted_at IS NULL) as post_count
-            FROM blog_categories c
-            WHERE c.tenant_id = :tenant_id
-            ORDER BY c.display_order ASC, c.name ASC');
-        $stmt->execute(['tenant_id' => $tenantId]);
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $rows = (new QueryBuilder($this->connection))
+            ->table('blog_categories', 'c')
+            ->select('c.*')
+            ->selectSub(function (QueryBuilder $sub): void {
+                $sub->table('blog_posts', 'p')
+                    ->join('blog_post_revisions', function (JoinClause $j): void {
+                        $j->on('r.id', '=', 'COALESCE(p.published_revision_id, p.current_revision_id)');
+                    }, 'r')
+                    ->join('blog_revision_categories', function (JoinClause $j): void {
+                        $j->on('rc.revision_id', '=', 'r.id')
+                            ->whereColumn('rc.category_id', '=', 'c.id');
+                    }, 'rc')
+                    ->select(new Expression('COUNT(DISTINCT p.id)'))
+                    ->where('p.status', 'published')
+                    ->whereNull('p.deleted_at');
+            }, 'post_count')
+            ->where('c.tenant_id', $tenantId)
+            ->orderBy('c.display_order', 'ASC')
+            ->orderBy('c.name', 'ASC')
+            ->get();
 
         $results = [];
         foreach ($rows as $row) {
@@ -99,27 +115,23 @@ class PdoBlogCategoryRepository implements BlogCategoryRepositoryInterface
 
     public function save(BlogCategory $category): int
     {
-        $stmt = $this->pdo->prepare('INSERT INTO blog_categories (
-            tenant_id, parent_id, name, slug, description, color, display_order, created_at, updated_at
-        ) VALUES (
-            :tenant_id, :parent_id, :name, :slug, :description, :color, :display_order, :created_at, :updated_at
-        )');
+        $id = (new QueryBuilder($this->connection))
+            ->table('blog_categories')
+            ->insertGetId([
+                'tenant_id' => $category->getTenantId(),
+                'parent_id' => $category->getParentId(),
+                'name' => $category->getName(),
+                'slug' => $category->getSlug(),
+                'description' => $category->getDescription(),
+                'color' => $category->getColor(),
+                'display_order' => $category->getDisplayOrder(),
+                'created_at' => $category->getCreatedAt(),
+                'updated_at' => $category->getUpdatedAt(),
+            ]);
 
-        $stmt->execute([
-            'tenant_id' => $category->getTenantId(),
-            'parent_id' => $category->getParentId(),
-            'name' => $category->getName(),
-            'slug' => $category->getSlug(),
-            'description' => $category->getDescription(),
-            'color' => $category->getColor(),
-            'display_order' => $category->getDisplayOrder(),
-            'created_at' => $category->getCreatedAt(),
-            'updated_at' => $category->getUpdatedAt(),
-        ]);
-
-        $id = (int)$this->pdo->lastInsertId();
-        $category->setId($id);
-        return $id;
+        $intId = (int)$id;
+        $category->setId($intId);
+        return $intId;
     }
 
     public function update(BlogCategory $category): bool
@@ -128,34 +140,31 @@ class PdoBlogCategoryRepository implements BlogCategoryRepositoryInterface
             return false;
         }
 
-        $stmt = $this->pdo->prepare('UPDATE blog_categories SET
-            tenant_id = :tenant_id,
-            parent_id = :parent_id,
-            name = :name,
-            slug = :slug,
-            description = :description,
-            color = :color,
-            display_order = :display_order,
-            updated_at = :updated_at
-            WHERE id = :id');
+        $affected = (new QueryBuilder($this->connection))
+            ->table('blog_categories')
+            ->where('id', $category->getId())
+            ->update([
+                'tenant_id' => $category->getTenantId(),
+                'parent_id' => $category->getParentId(),
+                'name' => $category->getName(),
+                'slug' => $category->getSlug(),
+                'description' => $category->getDescription(),
+                'color' => $category->getColor(),
+                'display_order' => $category->getDisplayOrder(),
+                'updated_at' => $category->getUpdatedAt(),
+            ]);
 
-        return $stmt->execute([
-            'id' => $category->getId(),
-            'tenant_id' => $category->getTenantId(),
-            'parent_id' => $category->getParentId(),
-            'name' => $category->getName(),
-            'slug' => $category->getSlug(),
-            'description' => $category->getDescription(),
-            'color' => $category->getColor(),
-            'display_order' => $category->getDisplayOrder(),
-            'updated_at' => $category->getUpdatedAt(),
-        ]);
+        return $affected >= 0;
     }
 
     public function delete(int $id): bool
     {
-        $stmt = $this->pdo->prepare('DELETE FROM blog_categories WHERE id = :id');
-        return $stmt->execute(['id' => $id]);
+        $affected = (new QueryBuilder($this->connection))
+            ->table('blog_categories')
+            ->where('id', $id)
+            ->delete();
+
+        return $affected >= 0;
     }
 
     public function getTree(string $tenantId = 'default'): array
@@ -184,11 +193,10 @@ class PdoBlogCategoryRepository implements BlogCategoryRepositoryInterface
 
     public function reassignPosts(int $fromCategoryId, int $toCategoryId): void
     {
-        $stmt = $this->pdo->prepare('UPDATE blog_revision_categories SET category_id = :to_id WHERE category_id = :from_id');
-        $stmt->execute([
-            'to_id' => $toCategoryId,
-            'from_id' => $fromCategoryId,
-        ]);
+        (new QueryBuilder($this->connection))
+            ->table('blog_revision_categories')
+            ->where('category_id', $fromCategoryId)
+            ->update(['category_id' => $toCategoryId]);
     }
 
     private function hydrate(array $row): BlogCategory

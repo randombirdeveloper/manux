@@ -34,21 +34,15 @@ class DesignRollbackService
 
     public function getReleases(string $tenantId, string $theme, int $limit = 20): array
     {
-        $pdo = $this->em->getConnection()->getPdo();
-        $stmt = $pdo->prepare('
-            SELECT r.*, u.username as publisher_name
-            FROM forum_design_releases r
-            LEFT JOIN users u ON u.id = r.publisher_id
-            WHERE r.tenant_id = ? AND r.theme = ?
-            ORDER BY r.release_version DESC
-            LIMIT ?
-        ');
-        $stmt->bindValue(1, $tenantId, \PDO::PARAM_STR);
-        $stmt->bindValue(2, $theme, \PDO::PARAM_STR);
-        $stmt->bindValue(3, $limit, \PDO::PARAM_INT);
-        $stmt->execute();
+        $rows = $this->em->query('forum_design_releases', 'r')
+            ->leftJoin('users', 'u.id', '=', 'r.publisher_id', 'u')
+            ->select('r.*', 'u.username as publisher_name')
+            ->where('r.tenant_id', $tenantId)
+            ->where('r.theme', $theme)
+            ->orderBy('r.release_version', 'DESC')
+            ->limit($limit)
+            ->get();
 
-        $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
         $releases = [];
         foreach ($rows as $row) {
             $releases[] = [
@@ -70,11 +64,7 @@ class DesignRollbackService
 
     public function restoreDraftFromRelease(int $releaseId, int $userId, bool $includeCategories = false): array
     {
-        $pdo = $this->em->getConnection()->getPdo();
-
-        $stmt = $pdo->prepare('SELECT * FROM forum_design_releases WHERE id = ? LIMIT 1');
-        $stmt->execute([$releaseId]);
-        $release = $stmt->fetch(\PDO::FETCH_ASSOC);
+        $release = $this->em->query('forum_design_releases')->where('id', $releaseId)->first();
 
         if (!$release) {
             throw new NotFoundException(function_exists('__') ? (string)__('builder.release_not_found', [], 'Geri yüklenecek yayın bulunamadı.') : 'Geri yüklenecek yayın bulunamadı.');
@@ -84,13 +74,12 @@ class DesignRollbackService
         $theme = (string)$release['theme'];
         $manifest = json_decode((string)$release['manifest_json'], true) ?: [];
 
-        
         if ($userId !== 1) {
             $session = $_SESSION ?? [];
             $isAdmin = !empty($session['is_admin'])
                 || !empty($session['user']['is_admin'])
                 || (($session['role'] ?? ($session['user']['role'] ?? '')) === 'admin');
-            $userRoleId = $this->getUserRoleId($userId, $pdo);
+            $userRoleId = $this->getUserRoleId($userId);
             if (!$isAdmin && $userRoleId !== 1 && $this->rbac !== null) {
                 if (!$this->rbac->roleHasPermission($userRoleId, 'theme.customize')) {
                     throw new ForbiddenException(function_exists('__') ? (string)__('builder.customize_forbidden', [], 'Tasarım düzenleme yetkiniz bulunmamaktadır.') : 'Tasarım düzenleme yetkiniz bulunmamaktadır.');
@@ -101,7 +90,6 @@ class DesignRollbackService
             }
         }
 
-        
         $documents = [];
         foreach ($manifest as $key => $meta) {
             $parts = explode(':', (string)$key);
@@ -109,26 +97,20 @@ class DesignRollbackService
             $revId = (int)($meta['revision_id'] ?? 0);
 
             if ($revId > 0) {
-                $revStmt = $pdo->prepare('SELECT data_json FROM layout_revisions WHERE id = ? LIMIT 1');
-                $revStmt->execute([$revId]);
-                $dataJson = $revStmt->fetchColumn();
-                if ($dataJson) {
-                    $documents[$scope] = json_decode((string)$dataJson, true);
+                $rev = $this->em->query('layout_revisions')->select('data_json')->where('id', $revId)->first();
+                if ($rev && !empty($rev['data_json'])) {
+                    $documents[$scope] = json_decode((string)$rev['data_json'], true);
                 }
             }
         }
 
-        
         $categoryMutations = [];
         if ($includeCategories) {
-            $catRevStmt = $pdo->prepare('
-                SELECT snapshot_before_json, snapshot_after_json 
-                FROM category_tree_revisions 
-                WHERE tenant_id = ? AND tree_version = ?
-                LIMIT 1
-            ');
-            $catRevStmt->execute([$tenantId, (int)$release['category_tree_version']]);
-            $catRow = $catRevStmt->fetch(\PDO::FETCH_ASSOC);
+            $catRow = $this->em->query('category_tree_revisions')
+                ->select('snapshot_before_json', 'snapshot_after_json')
+                ->where('tenant_id', $tenantId)
+                ->where('tree_version', (int)$release['category_tree_version'])
+                ->first();
             if ($catRow && !empty($catRow['snapshot_after_json'])) {
                 $categoryMutations = json_decode((string)$catRow['snapshot_after_json'], true) ?: [];
             }
@@ -136,9 +118,12 @@ class DesignRollbackService
 
         $resMutations = json_decode((string)($release['resource_mutations_json'] ?? '{}'), true) ?: [];
 
-        $stateStmt = $pdo->prepare('SELECT active_release_version FROM forum_design_state WHERE tenant_id = ? AND theme = ? LIMIT 1');
-        $stateStmt->execute([$tenantId, $theme]);
-        $currentActiveVer = (int)($stateStmt->fetchColumn() ?: 1);
+        $state = $this->em->query('forum_design_state')
+            ->select('active_release_version')
+            ->where('tenant_id', $tenantId)
+            ->where('theme', $theme)
+            ->first();
+        $currentActiveVer = (int)($state['active_release_version'] ?? 1);
 
         $draft = $this->draftService->getOrCreateDraft($tenantId, $theme, $userId);
         $draftId = (int)$draft['id'];
@@ -150,10 +135,13 @@ class DesignRollbackService
             'resource_mutations' => $resMutations,
         ], $expectedVer);
 
-        
         $now = date('Y-m-d H:i:s');
-        $updBase = $pdo->prepare('UPDATE forum_design_drafts SET base_release_version = ?, updated_at = ? WHERE id = ?');
-        $updBase->execute([$currentActiveVer, $now, $draftId]);
+        $this->em->query('forum_design_drafts')
+            ->where('id', $draftId)
+            ->update([
+                'base_release_version' => $currentActiveVer,
+                'updated_at' => $now,
+            ]);
 
         $this->invalidateLayoutCache($theme);
 
@@ -171,10 +159,9 @@ class DesignRollbackService
         }
     }
 
-    private function getUserRoleId(int $userId, \PDO|\App\Database\MemoryPdo $pdo): int
+    private function getUserRoleId(int $userId): int
     {
-        $stmt = $pdo->prepare('SELECT role_id FROM users WHERE id = ? LIMIT 1');
-        $stmt->execute([$userId]);
-        return (int)($stmt->fetchColumn() ?: 0);
+        $user = $this->em->query('users')->select('role_id')->where('id', $userId)->first();
+        return (int)($user['role_id'] ?? 0);
     }
 }

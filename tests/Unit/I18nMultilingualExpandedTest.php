@@ -51,7 +51,6 @@ class I18nMultilingualExpandedTest extends TestCase
         $this->setUp();
         $this->translator->setLocale('de');
 
-        
         $trans = $this->translator->trans('messages.unauthorized');
         $this->assertTrue(!empty($trans), 'Fallback locale translation should not be empty');
     }

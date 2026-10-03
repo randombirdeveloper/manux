@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'similar_topics' => 
+  'similar_topics' =>
   array (
     'author' => 'Search & AI Team',
     'description' => 'Detects related discussions and duplicate titles as the user types.',

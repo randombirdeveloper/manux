@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'common' => 
+  'common' =>
   array (
     'actions' => 'Actions',
     'activate' => 'Activate',
@@ -25,6 +25,7 @@ return array (
     'card_view' => 'Card Grid Layout View',
     'cards' => 'Cards',
     'click_to_copy' => 'Double-click to copy',
+    'clear' => 'Clear',
     'close' => 'Close',
     'column_double' => '2 Columns (Double)',
     'correlation_id' => 'Correlation ID',
@@ -99,6 +100,10 @@ return array (
     'table_view' => 'Table Layout View',
     'toggle_group' => 'Toggle Group',
     'transfer_ownership' => 'Transfer Topic Ownership',
+    'unsaved_changes_title' => 'Unsaved Changes',
+    'unsaved_changes_text' => 'You have unsaved changes on this page. If you leave, your changes will be lost. Do you want to continue?',
+    'unsaved_changes_leave' => 'Leave Page',
+    'unsaved_changes_stay' => 'Stay and Edit',
     'total_records' => 'Total Records',
     'active_records' => 'Active Records',
     'visible_records' => 'Visible List',
@@ -132,7 +137,7 @@ return array (
     'warning' => 'Warning',
     'yes' => 'Yes',
   ),
-  'bulk_dialogs' => 
+  'bulk_dialogs' =>
   array (
     'category_delete_cascade_help' => 'The category and all of its descendants will be permanently deleted.',
     'category_delete_confirm' => 'Delete Category',
@@ -167,7 +172,7 @@ return array (
     'blacklist' => 'Blacklist (Deny)',
     'administrator_role' => 'Administrators',
   ),
-  'dashboard' => 
+  'dashboard' =>
   array (
     'active_threads' => 'Active Threads',
     'ago' => ':time ago',
@@ -211,7 +216,7 @@ return array (
     'view_all' => 'View All',
     'view_history' => 'View All',
   ),
-  'error_page' => 
+  'error_page' =>
   array (
     'appearance_mode' => 'Appearance Mode',
     'back_to_home' => 'Back to Home',
@@ -237,12 +242,12 @@ return array (
     'title' => 'System Error',
     'title_label' => 'Title',
   ),
-  'footer' => 
+  'footer' =>
   array (
     'copyright' => 'All Rights Reserved.',
     'version' => 'Manux v2.5',
   ),
-  'header' => 
+  'header' =>
   array (
     'default_user_name' => 'Administrator',
     'english_flag_alt' => 'United States flag',
@@ -279,7 +284,7 @@ return array (
     'user_menu' => 'User Menu',
     'view_site' => 'View Public Forum Site',
   ),
-  'login' => 
+  'login' =>
   array (
     'already_logged_in_desc' => 'You are already signed in. Redirecting in a few seconds.',
     'already_logged_in_title' => 'Already Signed In',
@@ -313,7 +318,7 @@ return array (
     'username_placeholder' => 'Username or email address',
     'validation_required' => 'Please enter username/email and password.',
   ),
-  'menu' => 
+  'menu' =>
   array (
     'announcements' => 'Announcements',
     'mail_test' => 'Mail Diagnostic',
@@ -322,7 +327,7 @@ return array (
     'security' => 'Security Center',
     'system' => 'System & Telemetry',
   ),
-  'nav' => 
+  'nav' =>
   array (
     'announcements' => 'Announcements',
     'appearance' => 'Appearance',
@@ -357,11 +362,12 @@ return array (
     'tags' => 'Tags',
     'themes' => 'Themes',
     'login_appearance' => 'Login Appearance',
+    'mail_templates' => 'Email Templates',
     'topics' => 'Topics',
     'ui_showcase' => 'UI Framework Showcase',
     'webhooks_group' => 'Webhooks Management',
   ),
-  'login_appearance' => 
+  'login_appearance' =>
   array (
     'title' => 'Admin Login Appearance',
     'subtitle' => 'Customize the login page poster wall, card width, overlay opacity, and background mode.',
@@ -435,7 +441,7 @@ return array (
     'reset_local' => 'Reset to Site Defaults',
     'close' => 'Close',
   ),
-  'popover' => 
+  'popover' =>
   array (
     'mark_all_read' => 'Mark all read',
     'no_messages' => 'No unread messages.',
@@ -449,7 +455,7 @@ return array (
     'view_all_messages' => 'View All Messages',
     'view_all_notifications' => 'View All Notifications',
   ),
-  'analytics' => 
+  'analytics' =>
   array (
     'activity' => 'Community activity',
     'categories' => 'Category engagement',
@@ -464,7 +470,7 @@ return array (
     'title' => 'Analytics Dashboard',
     'users' => 'Users',
   ),
-  'routes' => 
+  'routes' =>
   array (
     'announcements' => 'announcements',
     'categories' => 'categories',
@@ -486,7 +492,7 @@ return array (
     'topics' => 'topics',
     'ui_showcase' => 'ui-showcase',
   ),
-  'table' => 
+  'table' =>
   array (
     'apply_filter' => 'Apply',
     'clear_filter' => 'Reset',
@@ -495,7 +501,7 @@ return array (
     'filter_all' => 'All',
     'filter_by' => 'Filter by :column',
   ),
-  'theme_widget' => 
+  'theme_widget' =>
   array (
     'accent_palette' => 'Accent Color Palette',
     'amber_gold' => 'Amber Gold',
@@ -518,7 +524,7 @@ return array (
     'solid_red' => 'Solid Red (Default)',
     'title' => 'Theme Customizer',
   ),
-  'theme_editor' => 
+  'theme_editor' =>
   array (
     'default_appearance_mode' => 'Default Appearance Mode',
     'default_accent_color' => 'Default Accent Color',
@@ -566,7 +572,7 @@ return array (
     'accent_amber' => 'Amber',
     'accent_cyan' => 'Cyan',
   ),
-  'localization' => 
+  'localization' =>
   array (
     'title' => 'Language, URL & Date Management',
     'subtitle' => 'Manage page path words, language prefixes, and date presentation formats with live preview.',
@@ -632,7 +638,7 @@ return array (
     'audit_info' => 'Audit & Security Information',
     'audit_desc' => 'Saved policies are revisioned; changes are logged and previous versions can be restored.',
     'restore_revision' => 'Restore Revision',
-    'sample' => 
+    'sample' =>
     array (
       'home' => 'Home Page',
       'category' => 'Category',

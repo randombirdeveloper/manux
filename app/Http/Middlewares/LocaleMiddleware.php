@@ -135,4 +135,3 @@ class LocaleMiddleware implements MiddlewareInterface
         return $this->defaultLocale;
     }
 }
-

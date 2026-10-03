@@ -3,28 +3,28 @@
 declare(strict_types=1);
 
 return array (
-  'badges' => 
+  'badges' =>
   array (
-    'pioneer' => 
+    'pioneer' =>
     array (
       'description' => 'Early contributor badge',
       'name' => 'Pioneer',
     ),
   ),
-  'categories' => 
+  'categories' =>
   array (
-    'general' => 
+    'general' =>
     array (
       'description' => 'Community discussion',
       'name' => 'General Discussion',
     ),
   ),
-  'errors' => 
+  'errors' =>
   array (
     'admin_password_required' => 'ADMIN_INITIAL_PASSWORD is required for the first seed.',
     'admin_role_missing' => 'The initial administrator role is missing.',
   ),
-  'permissions' => 
+  'permissions' =>
   array (
     'admin_access' => 'Access administration',
     'admin_builder' => 'Manage page builder',
@@ -85,49 +85,49 @@ return array (
     'thread_pin' => 'Pin threads',
     'thread_view' => 'View threads',
   ),
-  'roles' => 
+  'roles' =>
   array (
-    'administrator' => 
+    'administrator' =>
     array (
       'description' => 'System administration and moderation',
       'name' => 'Administrator',
     ),
-    'banned' => 
+    'banned' =>
     array (
       'description' => 'Restricted account without publishing rights',
       'name' => 'Banned',
     ),
-    'guest' => 
+    'guest' =>
     array (
       'description' => 'Unauthenticated visitor',
       'name' => 'Guest',
     ),
-    'member' => 
+    'member' =>
     array (
       'description' => 'Standard forum membership',
       'name' => 'Member',
     ),
-    'moderator' => 
+    'moderator' =>
     array (
       'description' => 'Content and category moderation',
       'name' => 'Moderator',
     ),
-    'super_admin' => 
+    'super_admin' =>
     array (
       'description' => 'Unrestricted system administration',
       'name' => 'Super Administrator',
     ),
   ),
-  'shop' => 
+  'shop' =>
   array (
     'colored_username' => 'Colored Username',
     'hide_ads' => 'Hide Advertisements',
     'profile_frame' => 'Profile Frame',
     'special_badge' => 'Special Badge',
   ),
-  'tags' => 
+  'tags' =>
   array (
-    'general' => 
+    'general' =>
     array (
       'name' => 'General',
     ),

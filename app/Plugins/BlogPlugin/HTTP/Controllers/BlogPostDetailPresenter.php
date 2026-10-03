@@ -73,15 +73,24 @@ final class BlogPostDetailPresenter
         $isModerator = $this->isUserModerator();
         $comments = $commentService->getTreeForPost((int)$post->getId(), $tenantId, $isModerator);
         $siteUrl = function_exists('site_url') ? site_url('') : '';
+        $relativeUrl = function_exists('route') ? route('blog.show', ['slug' => $post->getSlug()]) : '/blog/yazi/' . $post->getSlug();
+        $postUrl = $relativeUrl;
+        if ($siteUrl !== '' && !str_starts_with($postUrl, 'http://') && !str_starts_with($postUrl, 'https://')) {
+            $postUrl = rtrim($siteUrl, '/') . '/' . ltrim($postUrl, '/');
+        }
+
         $schemaJson = json_encode($seoService->generateJsonLd($post, __('blog.common.app_name'), $siteUrl), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         $openGraph = $seoService->generateOpenGraph($post, __('blog.common.app_name'), $siteUrl);
         $popularPosts = $statsService->getPopularPosts($tenantId, 4, 30);
+        $totalCommentsCount = $this->countComments($comments);
 
         $html = $view->render('plugin.blog::frontend/show', [
             'pageTitle' => $revision->getTitle(),
             'post' => $post,
             'revision' => $revision,
             'comments' => $comments,
+            'totalCommentsCount' => $totalCommentsCount,
+            'postUrl' => $postUrl,
             'schemaJson' => $schemaJson,
             'openGraph' => $openGraph,
             'popularPosts' => $popularPosts,
@@ -91,6 +100,21 @@ final class BlogPostDetailPresenter
         ], $layout);
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);
+    }
+
+    private function countComments(array $comments): int
+    {
+        $count = 0;
+        foreach ($comments as $comment) {
+            $count++;
+            if (is_object($comment) && method_exists($comment, 'getReplies')) {
+                $replies = $comment->getReplies();
+                if (!empty($replies) && is_array($replies)) {
+                    $count += $this->countComments($replies);
+                }
+            }
+        }
+        return $count;
     }
 
     private function isUserModerator(): bool

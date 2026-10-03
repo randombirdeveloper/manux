@@ -68,14 +68,14 @@ $version = $revision ? $revision->getVersion() : 1;
                                 <button type="button" class="blog-tb-btn" data-format="code" title="<?= sanitize(__('blog.editor.code')) ?>"><i class="fa-solid fa-code"></i></button>
                                 <button type="button" class="blog-tb-btn" data-format="link" title="<?= sanitize(__('blog.editor.link')) ?>"><i class="fa-solid fa-link"></i></button>
                                 <button type="button" class="blog-tb-btn" data-format="image" title="<?= sanitize(__('blog.editor.image')) ?>"><i class="fa-solid fa-image"></i></button>
-                                <input type="file" id="inline-image-file-input" style="display:none;" accept="image/*" />
+                                <input type="file" id="inline-image-file-input" class="hidden" hidden accept="image/*" />
                             </div>
 
                             <div class="blog-editor-body-split" id="editor-body-container">
                                 <div class="blog-editor-pane blog-editor-pane--write">
                                     <textarea name="content" id="article-content" rows="18" placeholder="<?= sanitize(__('blog.editor.content_placeholder')) ?>" class="blog-editor-textarea"><?= sanitize($revision ? localized_value($revision->getContent()) : '') ?></textarea>
                                 </div>
-                                <div class="blog-editor-pane blog-editor-pane--preview user-content-typography" id="editor-live-preview" style="display: none;"></div>
+                                <div class="blog-editor-pane blog-editor-pane--preview user-content-typography hidden" id="editor-live-preview" hidden></div>
                             </div>
 
                             <div class="blog-editor-excerpt-wrap">
@@ -90,12 +90,12 @@ $version = $revision ? $revision->getVersion() : 1;
                             <h3 class="blog-widget__title"><i class="fa-solid fa-image"></i> <?= sanitize(__('blog.editor.cover_image')) ?></h3>
                             <div class="blog-cover-picker">
                                 <input type="hidden" name="cover_image_path" id="cover-image-path" value="<?= sanitize($revision ? ($revision->getCoverImagePath() ?? '') : '') ?>" />
-                                <div class="blog-cover-preview" id="cover-preview-box" style="<?= ($revision && $revision->getCoverImagePath()) ? 'background-image: url(' . sanitize($revision->getCoverImagePath()) . ');' : '' ?>">
+                                <div class="blog-cover-preview" id="cover-preview-box" data-bg-image="<?= ($revision && $revision->getCoverImagePath()) ? sanitize($revision->getCoverImagePath()) : '' ?>">
                                     <div class="blog-cover-preview__overlay">
                                         <label for="cover-file-input" class="blog-btn blog-btn--sm blog-btn--primary">
                                             <i class="fa-solid fa-upload"></i> <?= sanitize(__('blog.editor.upload_cover')) ?>
                                         </label>
-                                        <input type="file" id="cover-file-input" style="display:none;" accept="image/*" />
+                                        <input type="file" id="cover-file-input" class="hidden" hidden accept="image/*" />
                                     </div>
                                 </div>
                             </div>
@@ -108,7 +108,7 @@ $version = $revision ? $revision->getVersion() : 1;
                                     <label class="blog-checkbox-label">
                                         <input type="checkbox" name="category_ids[]" value="<?= $cat->getId() ?>" <?= in_array($cat->getId(), $selectedCategoryIds, true) ? 'checked' : '' ?> />
                                         <span class="blog-checkbox-custom"></span>
-                                        <span class="blog-cat-dot" style="background-color: <?= sanitize($cat->getColor()) ?>;"></span>
+                                        <span class="blog-cat-dot" data-bg-color="<?= sanitize($cat->getColor()) ?>"></span>
                                         <span class="blog-cat-text"><?= sanitize($cat->getName()) ?></span>
                                     </label>
                                 <?php endforeach; ?>

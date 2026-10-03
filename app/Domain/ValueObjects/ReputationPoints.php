@@ -43,4 +43,3 @@ final class ReputationPoints
         return (string) $this->points;
     }
 }
-

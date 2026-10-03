@@ -78,5 +78,3 @@ return [
         'memory_threshold_exceeded' => 'Memory usage exceeded threshold (:usage MB > :threshold MB)',
     ],
 ];
-
-

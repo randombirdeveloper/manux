@@ -54,8 +54,8 @@ abstract class ApiController
                 }
             }
         }
-        if ($userId <= 0 && isset($_SESSION['user_id']) && (int)$_SESSION['user_id'] > 0) {
-            $userId = (int)$_SESSION['user_id'];
+        if ($userId <= 0) {
+            $userId = (int)($_SESSION['user_id'] ?? ($_SESSION['user']['id'] ?? ($_SESSION['admin_user_id'] ?? 0)));
         }
 
         return max(0, $userId);
@@ -104,6 +104,11 @@ abstract class ApiController
             $body['content'] = $data['content'];
         } elseif (isset($inner['content'])) {
             $body['content'] = $inner['content'];
+        }
+        if (isset($data['html'])) {
+            $body['html'] = $data['html'];
+        } elseif (isset($inner['html'])) {
+            $body['html'] = $inner['html'];
         }
         if (isset($data['title'])) {
             $body['title'] = $data['title'];

@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'announcements' => 
+    'announcements' =>
     array (
       'active' => 'Aktif',
       'active_help' => 'Sitede ziyaretçilere ve üyelere gösterilir.',

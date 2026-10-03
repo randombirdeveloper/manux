@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'admin.mail_test' => 
+  'admin.mail_test' =>
   array (
     'name' => 'admin.mail_test',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminMailTestController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -19,22 +19,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/mail-test',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => 'mail-tester',
   ),
-  'admin.mail_test.send' => 
+  'admin.mail_test.send' =>
   array (
     'name' => 'admin.mail_test.send',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminMailTestController',
       1 => 'sendTest',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -42,7 +42,7 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/mail-test/send',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),

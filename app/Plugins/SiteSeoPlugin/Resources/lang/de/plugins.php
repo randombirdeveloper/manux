@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'site_seo' => 
+  'site_seo' =>
   array (
     'admin_subtitle' => 'Konfigurieren Sie OpenGraph, Twitter-Karten, Robots und strukturierte JSON-LD-Daten.',
     'admin_title' => 'Website-SEO-Verwaltung',

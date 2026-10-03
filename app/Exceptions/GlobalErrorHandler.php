@@ -154,4 +154,3 @@ class GlobalErrorHandler
         return new ExceptionHandler();
     }
 }
-

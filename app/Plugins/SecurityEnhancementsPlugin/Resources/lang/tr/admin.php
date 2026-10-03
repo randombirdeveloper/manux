@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'security_center' => 
+    'security_center' =>
     array (
       'ban_ip' => 'IP / CIDR Engelle',
       'banned_at' => 'Engellenme Zamanı',

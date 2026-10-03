@@ -71,4 +71,3 @@ class ImportLayoutCommand implements CommandInterface
         return 0;
     }
 }
-

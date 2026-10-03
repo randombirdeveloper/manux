@@ -28,6 +28,16 @@ class Thread
     public ?string $username = null;
     public ?int $reply_count = null;
     public bool $is_solved = false;
+    public ?string $last_post_at = null;
+    public ?string $locked_at = null;
+    public ?string $lock_reason = null;
+    public string $publication_status = 'published';
+    public ?string $publish_at = null;
+    public ?string $published_at = null;
+    public int $rating_sum = 0;
+    public int $rating_count = 0;
+    public float $bayesian_rating = 0.0;
+    public string $content_format = 'legacy_auto';
 
     public function __construct(array $attributes = [])
     {
@@ -66,4 +76,3 @@ class Thread
         return $this;
     }
 }
-

@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'honeypot' => 
+    'honeypot' =>
     array (
       'clear_logs' => 'Protokolle leeren',
       'confirm_clear' => 'Möchten Sie alle Bot-Protokolle wirklich leeren?',

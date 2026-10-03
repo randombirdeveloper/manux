@@ -52,4 +52,3 @@ class ShortcodeEngine
         self::$shortcodes = [];
     }
 }
-

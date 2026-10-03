@@ -5,31 +5,46 @@ declare(strict_types=1);
 namespace App\Modules\Discovery\Application\Service;
 
 use App\Auth\RbacEngine;
+use App\Application\Contracts\ContentAccessConstraintInterface;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Exceptions\ForbiddenException;
+use App\Exceptions\HttpException;
+use PDO;
 
 class DiscoveryFeedQueryService
 {
     private EntityManager $em;
     private FeedSessionManager $sessionManager;
-    private FeedExcerptService $excerptService;
+    private FeedTopicFeatureIndexer $indexer;
+    private FeedCardPresenter $cardPresenter;
     private ?RbacEngine $rbac;
+    private ?ContentAccessConstraintInterface $contentAccess;
+    private FeedContentHydrator $hydrator;
 
     public function __construct(
         ?EntityManager $em = null,
         ?FeedSessionManager $sessionManager = null,
         ?FeedExcerptService $excerptService = null,
-        ?RbacEngine $rbac = null
+        ?RbacEngine $rbac = null,
+        ?ContentAccessConstraintInterface $contentAccess = null,
+        ?FeedTopicFeatureIndexer $indexer = null,
+        ?FeedCardPresenter $cardPresenter = null,
+        ?FeedContentHydrator $hydrator = null
     ) {
         $this->em = $em ?? (function_exists('app') && app()->has(EntityManager::class)
             ? app(EntityManager::class)
             : new EntityManager(new Connection()));
         $this->sessionManager = $sessionManager ?? new FeedSessionManager($this->em);
-        $this->excerptService = $excerptService ?? new FeedExcerptService();
+        $this->indexer = $indexer ?? new FeedTopicFeatureIndexer($this->em, $excerptService);
+        $this->cardPresenter = $cardPresenter ?? new FeedCardPresenter();
         $this->rbac = $rbac ?? (function_exists('app') && app()->has(RbacEngine::class)
             ? app(RbacEngine::class)
             : null);
+        $this->contentAccess = $contentAccess ?? (function_exists('app') && app()->has(ContentAccessConstraintInterface::class)
+            ? app(ContentAccessConstraintInterface::class)
+            : null);
+        $this->hydrator = $hydrator ?? new FeedContentHydrator($this->cardPresenter, $this->contentAccess, $this->sessionManager);
     }
 
     public function checkAccess(int $userId, int $userRoleId): bool
@@ -38,116 +53,76 @@ class DiscoveryFeedQueryService
             return true;
         }
 
-        
         return $this->rbac->roleHasPermission($userRoleId, 'feed.discover.view');
     }
 
-    public function getFeed(string $tenantId, int $userId, int $userRoleId, ?string $cursor = null, int $limit = 20, ?string $sessionId = null): array
-    {
+    public function getFeed(
+        string $tenantId,
+        int $userId,
+        int $userRoleId,
+        ?string $cursor = null,
+        int $limit = 20,
+        ?string $sessionId = null,
+        ?int $sessionOwnerId = null,
+        string $source = 'all',
+        string $sort = 'for_you'
+    ): array {
         if (!$this->checkAccess($userId, $userRoleId)) {
-            throw new ForbiddenException('Keşif akışını görüntüleme yetkiniz bulunmamaktadır.');
+            throw new ForbiddenException((string)(function_exists('__') ? __('feeds.unauthorized_view') : 'feeds.unauthorized_view'));
         }
 
         $limit = max(1, min(40, $limit));
         $pdo = $this->em->getConnection()->getPdo();
 
-        
-        $this->ensureTopicFeatures($tenantId);
+        $numericTenantId = $this->resolveNumericTenantId($tenantId);
+        if ($tenantId !== 'default' && $numericTenantId === null) {
+            $this->purgeTenantFeatures($tenantId);
+            return [
+                'items' => [],
+                'next_cursor' => null,
+                'has_more' => false,
+                'session_id' => $sessionId ?? '',
+                'algorithm_version' => 1,
+                'preference_version' => 1,
+                'learn_from_behavior' => false,
+                'source' => $source,
+                'sort' => $sort,
+            ];
+        }
 
         $currentRank = 0;
         $currentSessionId = $sessionId;
 
         if (!empty($cursor)) {
             $decoded = $this->sessionManager->decodeCursor($cursor);
-            if ($decoded !== null) {
-                $currentSessionId = (string)$decoded['session_id'];
-                $currentRank = (int)$decoded['rank_position'];
+            if ($decoded === null) {
+                throw new HttpException(400, 'feeds.invalid_cursor');
             }
+            if ($sessionId !== null && !hash_equals($sessionId, (string)$decoded['session_id'])) {
+                throw new HttpException(400, 'feeds.invalid_cursor');
+            }
+            $currentSessionId = (string)$decoded['session_id'];
+            $currentRank = (int)$decoded['rank_position'];
         }
 
-        $session = $this->sessionManager->getOrCreateSession($tenantId, $userId, $currentSessionId);
-        $this->sessionManager->generateSessionItems($session, 100);
+        $ownerId = $sessionOwnerId ?? $userId;
+        $session = $this->sessionManager->getOrCreateSession($tenantId, $ownerId, $currentSessionId, $source, $sort);
+        $this->sessionManager->generateSessionItems($session, 100, $currentRank);
+        $preferences = $this->sessionManager->getPreferences($tenantId, $ownerId);
 
         $sessionId = (string)$session['session_id'];
+        $cards = $this->fetchHydratedCards($pdo, $session, $tenantId, $numericTenantId, $userId, $currentRank, $limit);
 
-        
-        $itemStmt = $pdo->prepare('
-            SELECT i.rank_position, i.thread_id, i.is_discovery, i.reason_code,
-                   f.title, f.slug, f.safe_excerpt, f.reply_count, f.view_count, f.like_count, f.thread_created_at,
-                   f.category_id, c.name as category_name, c.slug as category_slug,
-                   f.author_id, u.username as author_name, u.avatar as author_avatar
-            FROM feed_session_items i
-            JOIN feed_topic_features f ON f.thread_id = i.thread_id
-            JOIN categories c ON c.id = f.category_id
-            LEFT JOIN users u ON u.id = f.author_id
-            WHERE i.session_id = ? AND i.rank_position > ?
-            ORDER BY i.rank_position ASC
-            LIMIT ?
-        ');
-        $itemStmt->bindValue(1, $sessionId, \PDO::PARAM_STR);
-        $itemStmt->bindValue(2, $currentRank, \PDO::PARAM_INT);
-        $itemStmt->bindValue(3, $limit + 1, \PDO::PARAM_INT);
-        $itemStmt->execute();
-
-        $rows = $itemStmt->fetchAll(\PDO::FETCH_ASSOC);
-        $hasMore = count($rows) > $limit;
+        $hasMore = count($cards) > $limit;
         if ($hasMore) {
-            array_pop($rows);
+            array_pop($cards);
         }
-
-        $cards = [];
-        $lastRank = $currentRank;
-
-        foreach ($rows as $row) {
-            $lastRank = (int)$row['rank_position'];
-            $threadId = (int)$row['thread_id'];
-            $slug = (string)$row['slug'];
-            $threadUrl = function_exists('thread_url')
-                ? thread_url(['id' => $threadId, 'slug' => $slug, 'title' => (string)($row['title'] ?? '')])
-                : (function_exists('route')
-                    ? (!empty($slug) ? route('threads.show', ['slug' => $slug]) : route('threads.show', ['id' => $threadId]))
-                    : (!empty($slug) ? '/konu/' . rawurlencode($slug) : '/thread/' . $threadId));
-
-            $authorName = (string)($row['author_name'] ?? (function_exists('__') ? __('feeds.guest', [], 'Misafir') : 'Misafir'));
-            $authorId = (int)$row['author_id'];
-            $authorUrl = function_exists('route') && $authorId > 0
-                ? route('user.profile', ['username' => $authorName, 'id' => (string)$authorId])
-                : '/profil/' . rawurlencode($authorName);
-
-            $catSlug = (string)$row['category_slug'];
-            $categoryUrl = function_exists('route') && !empty($catSlug)
-                ? route('categories.show', ['slug' => $catSlug])
-                : '/kategori/' . rawurlencode($catSlug);
-
-            $cards[] = [
-                'thread_id' => $threadId,
-                'title' => (string)$row['title'],
-                'slug' => $slug,
-                'url' => $threadUrl,
-                'safe_excerpt' => (string)$row['safe_excerpt'],
-                'author' => [
-                    'id' => $authorId,
-                    'name' => $authorName,
-                    'avatar' => (string)($row['author_avatar'] ?? ''),
-                    'url' => $authorUrl,
-                ],
-                'category' => [
-                    'id' => (int)$row['category_id'],
-                    'name' => (string)$row['category_name'],
-                    'slug' => $catSlug,
-                    'url' => $categoryUrl,
-                ],
-                'stats' => [
-                    'replies' => (int)$row['reply_count'],
-                    'views' => (int)$row['view_count'],
-                    'likes' => (int)$row['like_count'],
-                ],
-                'created_at' => (string)$row['thread_created_at'],
-                'created_at_human' => $this->timeAgo((string)$row['thread_created_at']),
-                'is_discovery' => (bool)$row['is_discovery'],
-                'reason_code' => (string)$row['reason_code'],
-            ];
+        $lastCard = end($cards);
+        $lastRank = is_array($lastCard) ? (int)$lastCard['rank_position'] : $currentRank;
+        foreach ($cards as &$card) {
+            unset($card['rank_position']);
         }
+        unset($card);
 
         $nextCursor = ($hasMore && $lastRank > 0)
             ? $this->sessionManager->encodeCursor($sessionId, $lastRank)
@@ -159,89 +134,42 @@ class DiscoveryFeedQueryService
             'has_more' => $hasMore,
             'session_id' => $sessionId,
             'algorithm_version' => 1,
+            'preference_version' => (int)$session['preference_version'],
+            'learn_from_behavior' => (bool)$preferences['learn_from_behavior'],
+            'source' => $source,
+            'sort' => $sort,
         ];
+    }
+
+    public function resolveNumericTenantId(string $tenantId): ?int
+    {
+        return $this->indexer->resolveNumericTenantId($tenantId);
+    }
+
+    public function purgeTenantFeatures(string $tenantId): void
+    {
+        $this->indexer->purgeTenantFeatures($tenantId);
     }
 
     public function ensureTopicFeatures(string $tenantId): void
     {
-        $pdo = $this->em->getConnection()->getPdo();
-        $cntStmt = $pdo->prepare('SELECT COUNT(*) FROM feed_topic_features WHERE tenant_id = ?');
-        $cntStmt->execute([$tenantId]);
-        if ((int)$cntStmt->fetchColumn() > 0) {
-            return;
-        }
-
-        
-        $threadStmt = $pdo->prepare('
-            SELECT t.id, t.category_id, t.user_id, t.title, t.slug, t.content, t.views, t.is_locked, t.is_pinned, t.created_at
-            FROM threads t
-            JOIN categories c ON c.id = t.category_id
-            WHERE t.deleted_at IS NULL AND c.is_active = 1
-            ORDER BY t.id DESC
-            LIMIT 500
-        ');
-        $threadStmt->execute();
-        $threads = $threadStmt->fetchAll(\PDO::FETCH_ASSOC);
-
-        if (empty($threads)) {
-            return;
-        }
-
-        $ins = $pdo->prepare('
-            INSERT INTO feed_topic_features (
-                thread_id, tenant_id, category_id, author_id, title, slug, safe_excerpt,
-                reply_count, view_count, like_count, random_key, is_pinned, is_locked,
-                content_version, thread_created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
-        ');
-
-        $now = date('Y-m-d H:i:s');
-        foreach ($threads as $t) {
-            $excerpt = $this->excerptService->generateExcerpt((string)$t['content'], 320);
-            $randomKey = random_int(1, 10000);
-            $ins->execute([
-                (int)$t['id'],
-                $tenantId,
-                (int)$t['category_id'],
-                (int)$t['user_id'],
-                (string)$t['title'],
-                (string)$t['slug'],
-                $excerpt,
-                0,
-                (int)$t['views'],
-                0,
-                $randomKey,
-                (int)$t['is_pinned'],
-                (int)$t['is_locked'],
-                (string)$t['created_at'],
-                $now,
-            ]);
-        }
+        $this->indexer->ensureTopicFeatures($tenantId);
     }
 
-    private function timeAgo(string $datetime): string
+    public function setForcedBlogActive(?bool $active): void
     {
-        $time = strtotime($datetime);
-        if ($time === false) {
-            return $datetime;
-        }
-        $diff = max(0, time() - $time);
+        $this->hydrator->setForcedBlogActive($active);
+    }
 
-        if ($diff < 60) {
-            return function_exists('__') ? (string)__('feeds.time_just_now', [], 'az önce') : 'az önce';
-        }
-        if ($diff < 3600) {
-            $m = (int)($diff / 60);
-            return function_exists('__') ? (string)__('feeds.time_minutes_ago', ['count' => $m], "{$m} dakika önce") : "{$m} dakika önce";
-        }
-        if ($diff < 86400) {
-            $h = (int)($diff / 3600);
-            return function_exists('__') ? (string)__('feeds.time_hours_ago', ['count' => $h], "{$h} saat önce") : "{$h} saat önce";
-        }
-        if ($diff < 604800) {
-            $d = (int)($diff / 86400);
-            return function_exists('__') ? (string)__('feeds.time_days_ago', ['count' => $d], "{$d} gün önce") : "{$d} gün önce";
-        }
-        return date('d.m.Y', $time);
+    private function fetchHydratedCards(
+        PDO|\App\Database\MemoryPdo $pdo,
+        array $session,
+        string $tenantId,
+        ?int $numericTenantId,
+        int $userId,
+        int $currentRank,
+        int $limit
+    ): array {
+        return $this->hydrator->hydrateCards($pdo, $session, $tenantId, $numericTenantId, $userId, $currentRank, $limit);
     }
 }

@@ -13,6 +13,9 @@
     let dbInstance = null;
     let ioObserver = null;
     let isInitialized = false;
+    let mediaRegionSequence = 0;
+
+    const MEDIA_REGION_SELECTOR = '[data-data-saver-region], [role="dialog"], .notification-drawer, .forum-sidebar, .site-container, .container, .site-main > .site-container, .site-main, .site-footer, main, footer';
 
     function getSavedLevel() {
         try {
@@ -92,7 +95,7 @@
         }
 
         if (level === 'medium' || level === 'high') {
-            adaptMediaElements();
+            adaptMediaElements(document, true);
         } else if (level === 'low') {
             applyEcoMode();
         } else {
@@ -143,6 +146,9 @@
                 el.classList.remove('hidden');
                 delete el.dataset.src;
                 delete el.dataset.srcset;
+                if (typeof window !== 'undefined' && typeof window.initAvatarFallbacks === 'function' && (el.hasAttribute('data-avatar-img') || el.classList.contains('user-avatar-img') || el.dataset.mediaType === 'avatar')) {
+                    window.initAvatarFallbacks(el.closest('.user-avatar-wrap, .profile-avatar-wrap, [data-user-avatar]') || el.parentElement || document);
+                }
             }
         } else if (el.tagName === 'VIDEO' || el.tagName === 'AUDIO') {
             if (el.dataset.poster) el.poster = el.dataset.poster;
@@ -160,14 +166,22 @@
         el.removeAttribute('data-data-saver-adapted');
     }
 
-    function restoreMediaElements() {
-        const adaptedImages = document.querySelectorAll('img[data-data-saver-adapted], img[data-src], video[data-src], iframe[data-src], [data-bg-image]');
+    function restoreMediaElements(scope) {
+        const root = (scope && typeof scope.querySelectorAll === 'function') ? scope : document;
+        const adaptedImages = root.querySelectorAll('img[data-data-saver-adapted], img[data-src], video[data-src], iframe[data-src], [data-bg-image], .data-saver-media, img[data-saver-deferred], [data-saver-avatar-deferred] img');
         adaptedImages.forEach(el => {
-            const card = el.previousElementSibling?.classList.contains('data-saver-image-card')
+            const card = el.previousElementSibling?.classList?.contains('data-saver-image-card')
                 ? el.previousElementSibling
                 : null;
             if (card) {
                 card.remove();
+            }
+            const wrap = el.closest?.('[data-saver-avatar-deferred]');
+            if (wrap) {
+                wrap.removeAttribute('data-saver-avatar-deferred');
+                wrap.removeAttribute('role');
+                wrap.removeAttribute('tabindex');
+                wrap.removeAttribute('aria-label');
             }
             activateSingleMedia(el);
             if (el.dataset.originalSrc) {
@@ -175,22 +189,42 @@
                 delete el.dataset.originalSrc;
             }
             el.removeAttribute('data-data-saver-adapted');
-            el.classList.remove('hidden');
+            el.removeAttribute('data-saver-deferred');
+            el.removeAttribute('data-saver-region-id');
+            el.removeAttribute('data-manually-loaded');
+            delete el.dataset.manuallyLoaded;
+            delete el.dataset.dataSaverAdapted;
+            delete el.dataset.saverDeferred;
+            el.classList.remove('hidden', 'opacity-0');
         });
-        const bulkBtn = document.getElementById('data-saver-bulk-bar');
-        if (bulkBtn) bulkBtn.remove();
-        updateBlockedCounter(0);
+        const deferredWraps = root.querySelectorAll('[data-saver-avatar-deferred]');
+        deferredWraps.forEach(wrap => {
+            wrap.removeAttribute('data-saver-avatar-deferred');
+            wrap.removeAttribute('role');
+            wrap.removeAttribute('tabindex');
+            wrap.removeAttribute('aria-label');
+        });
+        if (root === document) {
+            document.querySelectorAll('[data-saver-region-bar]').forEach(bar => bar.remove());
+            document.querySelectorAll('[data-saver-region-id]').forEach(region => region.removeAttribute('data-saver-region-id'));
+            document.querySelectorAll('img[data-saver-region-id]').forEach(img => img.removeAttribute('data-saver-region-id'));
+            updateBlockedCounter(0);
+        }
+        if (typeof window !== 'undefined' && typeof window.initAvatarFallbacks === 'function') {
+            window.initAvatarFallbacks(root);
+        }
     }
 
-    function applyEcoMode() {
-        const videos = document.querySelectorAll('video');
+    function applyEcoMode(scope) {
+        const root = (scope && typeof scope.querySelectorAll === 'function') ? scope : document;
+        const videos = root.querySelectorAll('video');
         videos.forEach(v => {
             v.autoplay = false;
             v.preload = 'none';
         });
 
         const observer = getIntersectionObserver();
-        const lazyElements = document.querySelectorAll('img[data-src], [data-bg-image]');
+        const lazyElements = root.querySelectorAll('img[data-src], [data-bg-image]');
         lazyElements.forEach(el => {
             if (observer) {
                 observer.observe(el);
@@ -198,20 +232,27 @@
                 activateSingleMedia(el);
             }
         });
-        updateBlockedCounter(0);
+        if (root === document) {
+            updateBlockedCounter(0);
+        }
     }
 
-    function adaptMediaElements() {
+    function adaptMediaElements(scope, force = false) {
+        const root = (scope && typeof scope.querySelectorAll === 'function') ? scope : document;
         const isHigh = currentEffectiveLevel === 'high';
-        const targets = document.querySelectorAll('.post-content img, .postbit-content img, [data-post-content] img, img[data-src]');
-        let count = 0;
-
+        const targets = root.querySelectorAll('.post-content img, .postbit-content img, [data-post-content] img, .user-content-typography img, .blog-article__content img, img.blog-card__cover, img.blog-article__cover, img[data-cover-img], .blog-card__cover-link img, .blog-article__cover-wrap img, img[data-src], img.hero-card__avatar, .hero-card img, img.user-avatar-img, img[data-avatar-img], [data-user-avatar] img, .blog-card__author-avatar, .blog-hero-slide__author-avatar, .blog-article__author-avatar, .blog-comment__avatar, .blog-card__author img, .blog-article__author img, .blog-comment__avatar-wrap img, [data-media-type="avatar"], .data-saver-media, .lang-btn__flag, .language-selection-btn__flag');
         targets.forEach(img => {
             if (img.closest('.site-header, .navbar, .brand') || img.hasAttribute('data-no-data-saver')) return;
             const isAvatar = img.classList.contains('avatar')
+                || img.hasAttribute('data-avatar-img')
+                || img.classList.contains('user-avatar-img')
+                || img.classList.contains('blog-card__author-avatar')
+                || img.classList.contains('blog-hero-slide__author-avatar')
+                || img.classList.contains('blog-article__author-avatar')
+                || img.classList.contains('blog-comment__avatar')
                 || img.dataset.mediaType === 'avatar'
                 || (typeof img.className === 'string' && img.className.includes('avatar'))
-                || Boolean(img.closest('.discussion-row__avatar-col, .thread-card__avatar, .thread-row__avatar, .feed-card__avatar-link, .postbit__avatar-wrap, [class*="avatar"]'));
+                || Boolean(img.closest('.discussion-row__avatar-col, .thread-card__avatar, .thread-row__avatar, .feed-card__avatar-link, .postbit__avatar-wrap, .hero-card__avatar-wrap, .hero-card__lead, .profile-thread-item__avatar, .profile-user-card__avatar, .user-avatar-wrap, .blog-card__author, .blog-article__author, .blog-comment__avatar-wrap, .blog-hero-slide__author, [data-user-avatar], [class*="avatar"]'));
             if (isAvatar && !isHigh) {
                 const observer = getIntersectionObserver();
                 if (observer) observer.observe(img);
@@ -219,156 +260,288 @@
                 return;
             }
 
-            if (img.dataset.dataSaverAdapted) {
-                count++;
+            if (img.dataset.dataSaverAdapted === '1') {
+                return;
+            }
+
+            if (!force && img.dataset.manuallyLoaded === '1') {
                 return;
             }
 
             const originalSrc = img.getAttribute('src') || img.dataset.src;
             if (!originalSrc || originalSrc.startsWith('data:')) return;
 
+            const altText = img.getAttribute('alt') || '';
+            const tooltipText = img.getAttribute('data-load-text') || (isAvatar ? 'Görseli Yükle' : (altText ? `${altText} — Yükle` : 'Görseli Yükle'));
+
+            const avatarWrap = img.closest('.user-avatar-wrap, .profile-avatar-wrap, .profile-thread-item__avatar, .profile-user-card__avatar, .blog-card__author, .blog-article__author, .blog-comment__avatar-wrap, .blog-hero-slide__author, [data-user-avatar]') || img.parentElement;
+            const avatarFallback = avatarWrap ? avatarWrap.querySelector('[data-avatar-fallback], .avatar-fallback, .user-avatar-fallback, .blog-card__author-avatar--initial, .blog-hero-slide__author-avatar--initial, .blog-article__author-avatar--initial, .blog-comment__avatar--initial') : null;
+
             img.dataset.dataSaverAdapted = '1';
             img.dataset.originalSrc = originalSrc;
+            img.dataset.saverRegionId = getMediaRegionId(resolveMediaRegion(img));
             img.removeAttribute('src');
+            img.classList.remove('opacity-100', 'is-loaded');
+            img.classList.add('opacity-0', 'hidden');
 
-            const altText = img.getAttribute('alt') || '';
-            const card = document.createElement('div');
-            card.className = isAvatar
-                ? 'data-saver-image-card data-saver-image-card--avatar'
-                : 'data-saver-image-card data-saver-image-card--media';
-
-            const tooltipText = isAvatar ? 'Görseli Yükle' : (altText ? `${altText} — Yükle` : 'Görseli Yükle');
-
-            card.setAttribute('role', 'button');
-            card.setAttribute('tabindex', '0');
-            card.setAttribute('aria-label', tooltipText);
-
-            if (isAvatar) {
-                card.innerHTML = `
-                    <i class="fa-solid fa-user" aria-hidden="true"></i>
-                    <span class="data-saver-tooltip" role="tooltip">Görseli Yükle</span>
-                    <span class="sr-only">${escapeHtml(altText || 'Avatar')}</span>
-                    <button type="button" class="sr-only btn-load-single-image" tabindex="-1" aria-hidden="true"></button>
-                `;
-            } else {
-                card.innerHTML = `
-                    <i class="fa-solid fa-image text-xs text-primary/80" aria-hidden="true"></i>
-                    <span class="text-xs text-muted font-medium truncate max-w-[200px]">${altText ? escapeHtml(altText) : 'Görsel'}</span>
-                    <span class="data-saver-tooltip" role="tooltip">Görseli Yükle</span>
-                    <span class="sr-only">${escapeHtml(altText)}</span>
-                    <button type="button" class="sr-only btn-load-single-image" tabindex="-1" aria-hidden="true"></button>
-                `;
-            }
-
-            img.classList.add('hidden');
-            img.parentNode.insertBefore(card, img);
-
-            const handleLoad = (e) => {
-                if (e) e.stopPropagation();
-                loadImage(img, card);
-            };
-
-            card.addEventListener('click', handleLoad);
-            card.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    handleLoad(e);
+            if (isAvatar && avatarWrap && avatarFallback) {
+                img.setAttribute('data-saver-deferred', '1');
+                img.dataset.saverDeferred = '1';
+                avatarWrap.setAttribute('data-saver-avatar-deferred', '1');
+                avatarWrap.setAttribute('role', 'button');
+                avatarWrap.setAttribute('tabindex', '0');
+                if (tooltipText) {
+                    avatarWrap.setAttribute('aria-label', tooltipText);
                 }
-            });
+                avatarFallback.classList.remove('hidden');
+                avatarFallback.removeAttribute('aria-hidden');
 
-            const loadBtn = card.querySelector('.btn-load-single-image');
-            if (loadBtn) {
-                loadBtn.addEventListener('click', handleLoad);
+                if (!avatarWrap.__saverAvatarBound) {
+                    avatarWrap.__saverAvatarBound = true;
+                    const onAvatarActivate = (e) => {
+                        if (avatarWrap.hasAttribute('data-saver-avatar-deferred')) {
+                            if (e) {
+                                e.preventDefault();
+                                e.stopPropagation();
+                            }
+                            loadImage(img, null, avatarWrap);
+                        }
+                    };
+                    avatarWrap.addEventListener('click', onAvatarActivate);
+                    avatarWrap.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            onAvatarActivate(e);
+                        }
+                    });
+                }
+            } else {
+                const card = document.createElement('div');
+                card.className = isAvatar
+                    ? 'data-saver-image-card data-saver-image-card--avatar'
+                    : 'data-saver-image-card data-saver-image-card--media';
+
+                card.setAttribute('role', 'button');
+                card.setAttribute('tabindex', '0');
+                if (tooltipText) {
+                    card.setAttribute('aria-label', tooltipText);
+                }
+
+                const fallbackTooltip = isAvatar ? 'Görseli Yükle' : (altText ? `${altText} — Yükle` : 'Görseli Yükle');
+                const tooltipContent = tooltipText || fallbackTooltip;
+
+                if (isAvatar) {
+                    card.innerHTML = `
+                        <i class="fa-solid fa-user" aria-hidden="true"></i>
+                        <span class="data-saver-tooltip" role="tooltip">${escapeHtml(tooltipContent)}</span>
+                        <span class="sr-only">${escapeHtml(altText || 'Avatar')}</span>
+                        <button type="button" class="sr-only btn-load-single-image" tabindex="-1" aria-hidden="true"></button>
+                    `;
+                } else {
+                    card.innerHTML = `
+                        <i class="fa-solid fa-image text-xs text-primary/80" aria-hidden="true"></i>
+                        <span class="text-xs text-muted font-medium truncate max-w-[200px]">${altText ? escapeHtml(altText) : 'Görsel'}</span>
+                        <span class="data-saver-tooltip" role="tooltip">${escapeHtml(tooltipContent)}</span>
+                        <span class="sr-only">${escapeHtml(altText)}</span>
+                        <button type="button" class="sr-only btn-load-single-image" tabindex="-1" aria-hidden="true"></button>
+                    `;
+                }
+
+                img.parentNode.insertBefore(card, img);
+
+                const handleLoad = (e) => {
+                    if (e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                    }
+                    loadImage(img, card, avatarWrap);
+                };
+
+                card.addEventListener('click', handleLoad);
+                card.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        handleLoad(e);
+                    }
+                });
+
+                const loadBtn = card.querySelector('.btn-load-single-image');
+                if (loadBtn) {
+                    loadBtn.addEventListener('click', handleLoad);
+                }
             }
-
-            count++;
         });
 
-        updateBlockedCounter(count);
-        ensureBulkLoadButton();
+        updateBlockedCounter(getBlockedCount());
+        ensureRegionLoadButtons();
     }
 
-    function loadImage(img, card) {
+    function refreshMedia(scope) {
+        const root = (scope && typeof scope.querySelectorAll === 'function') ? scope : document;
+        if (currentEffectiveLevel === 'medium' || currentEffectiveLevel === 'high') {
+            adaptMediaElements(root);
+        } else if (currentEffectiveLevel === 'low') {
+            applyEcoMode(root);
+        } else {
+            restoreMediaElements(root);
+        }
+    }
+
+    function loadImage(img, card, avatarWrap) {
         if (!img) return;
+        const regionId = img.dataset.saverRegionId || '';
+        const wrap = avatarWrap || img.closest('.user-avatar-wrap, .profile-avatar-wrap, .profile-thread-item__avatar, .profile-user-card__avatar, .blog-card__author, .blog-article__author, .blog-comment__avatar-wrap, .blog-hero-slide__author, [data-user-avatar]');
         const src = img.dataset.originalSrc || img.dataset.src;
         if (src) {
             img.src = src;
             if (img.dataset.srcset) img.srcset = img.dataset.srcset;
+            delete img.dataset.src;
         }
-        img.classList.remove('hidden');
+        img.classList.remove('hidden', 'opacity-0');
+        img.classList.add('opacity-100', 'is-loaded');
+        img.dataset.manuallyLoaded = '1';
         img.removeAttribute('data-data-saver-adapted');
+        img.removeAttribute('data-saver-deferred');
+        delete img.dataset.saverDeferred;
+        delete img.dataset.dataSaverAdapted;
+        img.removeAttribute('data-saver-region-id');
         if (card && card.parentNode) {
             card.parentNode.removeChild(card);
         }
-        const remaining = document.querySelectorAll('.data-saver-image-card').length;
+        if (wrap) {
+            wrap.removeAttribute('data-saver-avatar-deferred');
+            wrap.removeAttribute('role');
+            wrap.removeAttribute('tabindex');
+            wrap.removeAttribute('aria-label');
+            const fallback = wrap.querySelector('[data-avatar-fallback], .avatar-fallback, .user-avatar-fallback, .blog-card__author-avatar--initial, .blog-hero-slide__author-avatar--initial, .blog-article__author-avatar--initial, .blog-comment__avatar--initial');
+            if (fallback) {
+                fallback.classList.add('hidden');
+                fallback.setAttribute('aria-hidden', 'true');
+            }
+        }
+        const remaining = getBlockedCount();
         updateBlockedCounter(remaining);
+        ensureRegionLoadButtons(regionId);
+        if (typeof window !== 'undefined' && typeof window.initAvatarFallbacks === 'function') {
+            window.initAvatarFallbacks(wrap || img.parentElement || document);
+        }
     }
 
-    function ensureBulkLoadButton() {
-        const adaptedCards = document.querySelectorAll('.data-saver-image-card');
-        if (adaptedCards.length <= 1) {
-            const existing = document.getElementById('data-saver-bulk-bar');
-            if (existing) existing.remove();
-            return;
+    function resolveMediaRegion(img) {
+        const customRegion = img.closest('[data-data-saver-region], [role="dialog"], .notification-drawer, .forum-sidebar');
+        if (customRegion) {
+            return customRegion;
         }
 
-        let bulkBar = document.getElementById('data-saver-bulk-bar');
-        if (bulkBar) {
-            const countSpan = bulkBar.querySelector('[data-bulk-count]');
-            if (countSpan) countSpan.textContent = String(adaptedCards.length);
-            return;
+        const container = img.closest('.site-container, .container');
+        if (container) {
+            return container;
         }
 
-        let container = document.querySelector('.thread-posts, .posts-container');
-        if (!container) {
-            container = document.querySelector('.site-main > .site-container, main > .site-container, .site-main > .container, main > .container, .site-container, .container');
+        const mainOrFooter = img.closest('.site-main, .site-footer, main, footer');
+        if (mainOrFooter) {
+            const innerContainer = mainOrFooter.querySelector('.site-container, .container');
+            if (innerContainer) {
+                return innerContainer;
+            }
+            return mainOrFooter;
         }
-        if (!container) {
-            container = document.querySelector('main');
-        }
-        if (!container) return;
 
-        bulkBar = document.createElement('div');
-        bulkBar.id = 'data-saver-bulk-bar';
-        bulkBar.className = 'card status-card status-card--warning status-card--compact status-card--motion my-6 w-full';
-        bulkBar.setAttribute('role', 'status');
-        bulkBar.innerHTML = `
+        return document.querySelector('.site-container, .container, .site-main, main') || document.body;
+    }
+
+    function getMediaRegionId(region) {
+        if (!region.dataset.saverRegionId) {
+            mediaRegionSequence++;
+            region.dataset.saverRegionId = `media-region-${mediaRegionSequence}`;
+        }
+        return region.dataset.saverRegionId;
+    }
+
+    function getBlockedImages(regionId = '') {
+        return Array.from(document.querySelectorAll('img[data-data-saver-adapted="1"]')).filter(img => {
+            return regionId === '' || img.dataset.saverRegionId === regionId;
+        });
+    }
+
+    function ensureRegionLoadButtons(changedRegionId = '') {
+        const groups = new Map();
+        getBlockedImages().forEach(img => {
+            const region = resolveMediaRegion(img);
+            const regionId = img.dataset.saverRegionId || getMediaRegionId(region);
+            img.dataset.saverRegionId = regionId;
+            if (!groups.has(regionId)) groups.set(regionId, { region, images: [] });
+            groups.get(regionId).images.push(img);
+        });
+
+        document.querySelectorAll('[data-saver-region-bar]').forEach(bar => {
+            const regionId = bar.dataset.saverRegionBar || '';
+            if (!groups.has(regionId)) bar.remove();
+        });
+
+        groups.forEach(({ region, images }, regionId) => {
+            if (changedRegionId !== '' && changedRegionId !== regionId) return;
+            let regionBar = document.querySelector(`[data-saver-region-bar="${regionId}"]`);
+            if (!regionBar) {
+                regionBar = createRegionLoadButton(regionId);
+                region.insertBefore(regionBar, region.firstChild);
+            }
+            syncBulkBarContent(regionBar, images.length);
+            if (regionBar.dataset.loading !== '1') regionBar.classList.remove('hidden');
+        });
+    }
+
+    function createRegionLoadButton(regionId) {
+        const regionBar = document.createElement('div');
+        regionBar.className = 'data-saver-region-bar card status-card status-card--warning status-card--compact status-card--motion my-6 w-full';
+        regionBar.dataset.saverRegionBar = regionId;
+        regionBar.setAttribute('role', 'status');
+        regionBar.innerHTML = `
             <div class="status-card__icon-wrap" aria-hidden="true">
                 <i class="fa-solid fa-bolt"></i>
             </div>
             <div class="status-card__content">
-                <h4 class="status-card__title font-semibold text-sm">Veri Tasarrufu</h4>
-                <div class="status-card__message text-xs text-muted">
-                    Bu sayfada yüklenmemiş <strong data-bulk-count class="font-bold text-foreground">${adaptedCards.length}</strong> görsel ertelendi.
-                </div>
+                <h4 class="status-card__title font-semibold text-sm" data-bulk-title></h4>
+                <div class="status-card__message text-xs text-muted" data-bulk-message></div>
             </div>
             <div class="status-card__actions">
-                <button type="button" id="btn-load-all-images" class="btn btn--sm btn--primary flex items-center gap-1.5 font-medium">
+                <button type="button" data-load-region-media class="btn btn--sm btn--primary flex items-center gap-1.5 font-medium">
                     <i class="fa-solid fa-download" aria-hidden="true"></i>
-                    <span>Bu Sayfadaki Görselleri Yükle</span>
+                    <span data-bulk-action></span>
                 </button>
             </div>
         `;
-
-        const breadcrumb = container.querySelector('.breadcrumb-bar, .site-breadcrumbs, .breadcrumbs, [data-breadcrumb]');
-        if (breadcrumb && breadcrumb.nextSibling) {
-            container.insertBefore(bulkBar, breadcrumb.nextSibling);
-        } else {
-            container.insertBefore(bulkBar, container.firstChild);
-        }
-
-        document.getElementById('btn-load-all-images')?.addEventListener('click', () => {
-            loadAllImagesConcurrently();
-            bulkBar.classList.add('hidden');
+        regionBar.querySelector('[data-load-region-media]')?.addEventListener('click', () => {
+            regionBar.dataset.loading = '1';
+            regionBar.classList.add('hidden');
+            loadImagesConcurrently(getBlockedImages(regionId), () => {
+                delete regionBar.dataset.loading;
+                ensureRegionLoadButtons(regionId);
+            });
         });
+        return regionBar;
     }
 
-    function loadAllImagesConcurrently() {
-        const adaptedImages = Array.from(document.querySelectorAll('img[data-data-saver-adapted="1"]'));
-        if (adaptedImages.length === 0) return;
+    function syncBulkBarContent(bulkBar, count) {
+        const source = document.querySelector('[data-data-saver-container]');
+        const counter = document.querySelector('[data-saver-blocked-counter]');
+        const template = source?.dataset.blockedTemplate || counter?.dataset.template || ':count';
+        const titleEl = bulkBar.querySelector('[data-bulk-title]');
+        const messageEl = bulkBar.querySelector('[data-bulk-message]');
+        const actionEl = bulkBar.querySelector('[data-bulk-action]');
+
+        if (titleEl) titleEl.textContent = source?.dataset.bulkTitle || '';
+        if (messageEl) messageEl.textContent = template.replace(':count', String(count));
+        if (actionEl) actionEl.textContent = source?.dataset.loadPageMedia || '';
+    }
+
+    function loadImagesConcurrently(adaptedImages, onComplete = null) {
+        if (adaptedImages.length === 0) {
+            if (typeof onComplete === 'function') onComplete();
+            return;
+        }
 
         let activeCount = 0;
         let index = 0;
+        let completed = false;
 
         function next() {
             while (activeCount < MAX_CONCURRENT_DOWNLOADS && index < adaptedImages.length) {
@@ -376,11 +549,12 @@
                 const card = img.previousElementSibling?.classList.contains('data-saver-image-card')
                     ? img.previousElementSibling
                     : null;
+                const wrap = img.closest('.user-avatar-wrap, .profile-avatar-wrap, .profile-thread-item__avatar, .profile-user-card__avatar, [data-user-avatar]');
 
                 activeCount++;
                 const temp = new Image();
                 temp.onload = () => {
-                    loadImage(img, card);
+                    loadImage(img, card, wrap);
                     activeCount--;
                     next();
                 };
@@ -388,26 +562,34 @@
                     activeCount--;
                     if (card) {
                         const btn = card.querySelector('.btn-load-single-image');
-                        if (btn) btn.textContent = 'Yeniden Dene';
+                        if (btn) btn.textContent = '...';
                     }
                     next();
                 };
                 temp.src = img.dataset.originalSrc || img.dataset.src;
+            }
+            if (!completed && activeCount === 0 && index >= adaptedImages.length) {
+                completed = true;
+                if (typeof onComplete === 'function') onComplete();
             }
         }
 
         next();
     }
 
+    function loadAllImagesConcurrently() {
+        loadImagesConcurrently(getBlockedImages());
+    }
+
     function getBlockedCount() {
-        return document.querySelectorAll('.data-saver-image-card').length;
+        return document.querySelectorAll('.data-saver-image-card, [data-saver-avatar-deferred]').length;
     }
 
     function updateBlockedCounter(count) {
         const counters = document.querySelectorAll('[data-saver-blocked-counter]');
         counters.forEach(counter => {
             if (count > 0) {
-                const tpl = counter.dataset.template || ':count medya engellendi';
+                const tpl = counter.dataset.template || ':count';
                 counter.textContent = tpl.replace(':count', String(count));
                 counter.classList.remove('hidden');
             } else {
@@ -453,7 +635,8 @@
         const idx = Math.max(0, LEVEL_MAP.indexOf(configured === 'auto' ? effective : configured));
         const fillPercent = (idx / (LEVEL_MAP.length - 1)) * 100;
 
-        document.querySelectorAll('[data-saver-slider], .perf-slider').forEach(slider => {
+        document.querySelectorAll('[data-saver-slider], .data-saver-track-wrapper .perf-slider').forEach(slider => {
+            if (slider.closest('#feed-preferences-modal') || slider.classList.contains('feed-pref-slider') || slider.id === 'feed-pref-ratio') return;
             if (slider.value !== String(idx)) {
                 slider.value = String(idx);
             }
@@ -461,6 +644,7 @@
         });
 
         document.querySelectorAll('[data-saver-track-fill]').forEach(fill => {
+            if (fill.closest('#feed-preferences-modal') || fill.classList.contains('feed-track-fill') || fill.id === 'feed-ratio-fill') return;
             fill.style.width = fillPercent + '%';
         });
 
@@ -491,7 +675,8 @@
             badge.classList.add(`badge--${variant}`);
         });
 
-        document.querySelectorAll('.perf-slider-tick').forEach(tick => {
+        document.querySelectorAll('.data-saver-track-wrapper .perf-slider-tick, .perf-slider-tick[data-level-idx]').forEach(tick => {
+            if (tick.closest('#feed-preferences-modal') || tick.classList.contains('feed-slider-tick')) return;
             const tickIdx = parseInt(tick.dataset.levelIdx, 10);
             if (!isNaN(tickIdx)) {
                 tick.classList.toggle('active', tickIdx === idx);
@@ -529,8 +714,8 @@
         isInitialized = true;
 
         document.addEventListener('input', (e) => {
-            const slider = e.target.closest('[data-saver-slider], .perf-slider');
-            if (!slider) return;
+            const slider = e.target.closest('[data-saver-slider], .data-saver-track-wrapper .perf-slider, .perf-slider');
+            if (!slider || slider.closest('#feed-preferences-modal') || slider.classList.contains('feed-pref-slider') || slider.id === 'feed-pref-ratio') return;
             const val = parseInt(slider.value, 10);
             const targetLevel = LEVEL_MAP[val] || 'off';
             setSavedLevel(targetLevel);
@@ -549,8 +734,8 @@
                 return;
             }
 
-            const slider = e.target.closest('[data-saver-slider], .perf-slider');
-            if (slider) {
+            const slider = e.target.closest('[data-saver-slider], .data-saver-track-wrapper .perf-slider, .perf-slider');
+            if (slider && !slider.closest('#feed-preferences-modal') && !slider.classList.contains('feed-pref-slider') && slider.id !== 'feed-pref-ratio') {
                 const val = parseInt(slider.value, 10);
                 const targetLevel = LEVEL_MAP[val] || 'off';
                 setSavedLevel(targetLevel);
@@ -566,7 +751,7 @@
 
         document.addEventListener('click', (e) => {
             const tick = e.target.closest('.perf-slider-tick');
-            if (tick) {
+            if (tick && !tick.closest('#feed-preferences-modal') && !tick.classList.contains('feed-slider-tick') && typeof tick.dataset.levelIdx !== 'undefined') {
                 const tickIdx = parseInt(tick.dataset.levelIdx, 10);
                 if (!isNaN(tickIdx) && LEVEL_MAP[tickIdx]) {
                     setSavedLevel(LEVEL_MAP[tickIdx]);
@@ -591,6 +776,14 @@
 
         document.addEventListener('htmx:afterSettle', () => {
             syncAllControls();
+        });
+
+        document.addEventListener('profile:tabLoaded', (e) => {
+            const container = e.detail?.container || document;
+            refreshMedia(container);
+            if (typeof window !== 'undefined' && typeof window.initAvatarFallbacks === 'function') {
+                window.initAvatarFallbacks(container);
+            }
         });
 
         const conn = typeof navigator !== 'undefined' ? (navigator.connection || navigator.mozConnection || navigator.webkitConnection) : null;
@@ -678,7 +871,7 @@
 
             store.put({
                 id: threadId,
-                title: payload.thread?.title || 'Konu',
+                title: payload.thread?.title || '',
                 savedAt: new Date().toISOString(),
                 payload: payload
             });
@@ -757,6 +950,8 @@
         saveThreadForOffline,
         loadAllImages: loadAllImagesConcurrently,
         loadSingleMedia: loadImage,
-        syncControls: syncAllControls
+        syncControls: syncAllControls,
+        refreshMedia: refreshMedia,
+        processContainer: refreshMedia
     };
 })();

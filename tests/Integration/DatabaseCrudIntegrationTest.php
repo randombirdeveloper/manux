@@ -36,7 +36,6 @@ class DatabaseCrudIntegrationTest extends TestCase
 
         $this->assertTrue($user->id !== null && $user->id > 0, 'Persisted user should have ID');
 
-        
         $found = $em->find(User::class, $user->id);
         $this->assertTrue($found !== null, 'Saved user should be queryable via EntityManager::find');
         $this->assertTrue($found->username === 'integration_user', 'Found user username should match');
@@ -45,7 +44,6 @@ class DatabaseCrudIntegrationTest extends TestCase
         $em->persist($found);
         $em->flush();
 
-        
         $updated = $em->find(User::class, $user->id);
         $this->assertTrue($updated->username === 'updated_user', 'Updated username should persist');
 

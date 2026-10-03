@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'webhooks' => 
+    'webhooks' =>
     array (
       'confirm_delete' => 'Are you sure you want to delete this webhook?',
       'create_webhook' => 'Create Webhook',
@@ -22,7 +22,7 @@ return array (
       'test_webhook' => 'Send Test Payload',
       'title' => 'Outgoing Webhooks',
     ),
-    'webhook_deliveries' => 
+    'webhook_deliveries' =>
     array (
       'delivered_at' => 'Delivered At',
       'duration_ms' => 'Duration (ms)',

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'thread_seo' => 
+  'thread_seo' =>
   array (
     'author' => 'SEO-Team',
     'description' => 'Optimiert automatisch Suchmaschinen-Metadaten für Forenthemen.',

@@ -106,4 +106,3 @@ final class BlogViewModeIntegrationTest extends TestCase
         self::assertStringContainsString('canCreateBlog', $content);
     }
 }
-

@@ -192,7 +192,7 @@ class SidebarBuilder
                     $sanitizedLabel = sanitize($itemLabel);
 
                     $html .= "<div class='sidebar-item-group'>";
-                    $html .= "<button type='button' data-sidebar-dropdown='{$dropdownId}' class='sidebar-link sidebar-link--dropdown {$activeClass}' title='{$sanitizedLabel}' aria-label='{$sanitizedLabel}'>";
+                    $html .= "<button type='button' data-sidebar-dropdown='{$dropdownId}' data-admin-route-parent='{$item['key']}' class='sidebar-link sidebar-link--dropdown {$activeClass}' title='{$sanitizedLabel}' aria-label='{$sanitizedLabel}'>";
                     $html .= "<div class='sidebar-link__inner'>";
                     $html .= "<span class='sidebar-link__icon {$circleClass}'>";
                     $html .= "<i class='fa-solid {$iconClass}'></i>";
@@ -218,7 +218,7 @@ class SidebarBuilder
                         $subCircleClass = $isSubActive ? 'sidebar-sublink__icon--active' : '';
 
                         $html .= "<li>";
-                        $html .= "<a href='{$subUrl}' class='sidebar-sublink {$subActiveClass}' title='{$sanitizedSubLabel}' aria-label='{$sanitizedSubLabel}'>";
+                        $html .= "<a href='{$subUrl}' data-admin-route='{$child['key']}' data-admin-route-alias='{$child['route']}' data-admin-parent='{$item['key']}' class='sidebar-sublink {$subActiveClass}' title='{$sanitizedSubLabel}' aria-label='{$sanitizedSubLabel}'>";
                         $html .= "<span class='sidebar-sublink__icon {$subCircleClass}'>";
                         $html .= "<i class='fa-solid {$subIcon}'></i>";
                         $html .= "</span>";
@@ -231,7 +231,7 @@ class SidebarBuilder
                 } else {
                     $sanitizedLabel = sanitize($itemLabel);
                     $html .= "<div class='sidebar-item-group'>";
-                    $html .= "<a href='{$itemUrl}' class='sidebar-link {$activeClass}' title='{$sanitizedLabel}' aria-label='{$sanitizedLabel}'>";
+                    $html .= "<a href='{$itemUrl}' data-admin-route='{$item['key']}' data-admin-route-alias='{$item['route']}' class='sidebar-link {$activeClass}' title='{$sanitizedLabel}' aria-label='{$sanitizedLabel}'>";
                     $html .= "<div class='sidebar-link__inner'>";
                     $html .= "<span class='sidebar-link__icon {$circleClass}'>";
                     $html .= "<i class='fa-solid {$iconClass}'></i>";

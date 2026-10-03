@@ -153,6 +153,47 @@ abstract class Migration
         }
     }
 
+    final protected function addUniqueIndex(object $pdo, string $table, string $index, array $columns): void
+    {
+        assert($pdo instanceof PDO || $pdo instanceof MemoryPdo || $pdo instanceof MigrationDatabase);
+        $this->assertIdentifier($table);
+        $this->assertIdentifier($index);
+        $escapedColumns = [];
+
+        foreach ($columns as $column) {
+            $this->assertIdentifier($column);
+            $escapedColumns[] = "`{$column}`";
+        }
+
+        if (!$this->hasIndex($pdo, $table, $index)) {
+            $pdo->exec("CREATE UNIQUE INDEX `{$index}` ON `{$table}` (" . implode(', ', $escapedColumns) . ')');
+        }
+    }
+
+    final protected function addFullTextIndex(object $pdo, string $table, string $index, array $columns): void
+    {
+        assert($pdo instanceof PDO || $pdo instanceof MemoryPdo || $pdo instanceof MigrationDatabase);
+        $this->assertIdentifier($table);
+        $this->assertIdentifier($index);
+        $escapedColumns = [];
+
+        foreach ($columns as $column) {
+            $this->assertIdentifier($column);
+            $escapedColumns[] = "`{$column}`";
+        }
+
+        if ($this->hasIndex($pdo, $table, $index)) {
+            return;
+        }
+
+        if ($this->driver($pdo) === 'sqlite') {
+            $pdo->exec("CREATE INDEX `{$index}` ON `{$table}` (" . implode(', ', $escapedColumns) . ')');
+            return;
+        }
+
+        $pdo->exec("ALTER TABLE `{$table}` ADD FULLTEXT INDEX `{$index}` (" . implode(', ', $escapedColumns) . ')');
+    }
+
     final protected function dropIndex(object $pdo, string $table, string $index): void
     {
         assert($pdo instanceof PDO || $pdo instanceof MemoryPdo || $pdo instanceof MigrationDatabase);

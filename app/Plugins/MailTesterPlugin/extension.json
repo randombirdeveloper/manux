@@ -26,5 +26,11 @@
         "views": [
             "Resources/views"
         ]
-    }
+    },
+    "capabilities": [
+        "admin_routes",
+        "ai",
+        "network"
+    ],
+    "minFrameworkVersion": "1.0.0"
 }

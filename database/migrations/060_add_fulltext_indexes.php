@@ -14,12 +14,8 @@ return new class extends Migration
             return;
         }
 
-        if (!$this->hasIndex($pdo, 'threads', 'ft_threads_title')) {
-            $pdo->exec('ALTER TABLE `threads` ADD FULLTEXT INDEX `ft_threads_title` (`title`)');
-        }
-        if (!$this->hasIndex($pdo, 'posts', 'ft_posts_content')) {
-            $pdo->exec('ALTER TABLE `posts` ADD FULLTEXT INDEX `ft_posts_content` (`content`)');
-        }
+        $this->addFullTextIndex($pdo, 'threads', 'ft_threads_title', ['title']);
+        $this->addFullTextIndex($pdo, 'posts', 'ft_posts_content', ['content']);
     }
 
     public function down(object $pdo): void

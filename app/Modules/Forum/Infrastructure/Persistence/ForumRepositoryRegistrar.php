@@ -28,6 +28,10 @@ use App\Application\Admin\Categories\CategoryImageUploaderInterface;
 use App\Application\Admin\Categories\CategorySeoWriterInterface;
 use App\Infrastructure\Services\LocalCategoryImageUploader;
 use App\Infrastructure\Services\NullCategorySeoWriter;
+use App\Infrastructure\Persistence\EntityManagerThreadRedirectRepository;
+use App\Infrastructure\Persistence\EntityManagerThreadRatingRepository;
+use App\Modules\Forum\Domain\Repository\ThreadRedirectRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRatingRepositoryInterface;
 use Framework\Contracts\Extension\RegistrationContext;
 
 final class ForumRepositoryRegistrar
@@ -87,6 +91,14 @@ final class ForumRepositoryRegistrar
 
         $context->singleton(CategorySlugAliasRepositoryInterface::class, function () use ($context) {
             return new DatabaseCategorySlugAliasRepository($context->get(EntityStoreInterface::class));
+        });
+
+        $context->singleton(ThreadRedirectRepositoryInterface::class, function () use ($context) {
+            return new EntityManagerThreadRedirectRepository($context->get(EntityStoreInterface::class));
+        });
+
+        $context->singleton(ThreadRatingRepositoryInterface::class, function () use ($context) {
+            return new EntityManagerThreadRatingRepository($context->get(EntityStoreInterface::class));
         });
     }
 }

@@ -87,6 +87,21 @@ return array_merge([
                 'type' => 'string',
                 'nullable' => true,
             ],
+            'publication_status' => [
+                'name' => 'publication_status',
+                'type' => 'string',
+                'nullable' => false,
+            ],
+            'publish_at' => [
+                'name' => 'publish_at',
+                'type' => 'string',
+                'nullable' => true,
+            ],
+            'published_at' => [
+                'name' => 'published_at',
+                'type' => 'string',
+                'nullable' => true,
+            ],
             'created_at' => [
                 'name' => 'created_at',
                 'type' => 'string',

@@ -104,4 +104,26 @@ describe('DataSaver Avatar Compact Placement & Zero Nick Overlap Test', () => {
         expect(img.classList.contains('hidden')).toBe(false);
         expect(img.src).toBe('https://example.test/uploads/avatars/admin.png');
     });
+
+    it('adapts welcome hero card member avatar into compact avatar card', () => {
+        const heroSection = document.createElement('section');
+        heroSection.className = 'hero-card hero-card--member';
+        heroSection.innerHTML = `
+            <div class="hero-card__body hero-card__body--compact">
+                <div class="hero-card__lead">
+                    <div class="hero-card__avatar-wrap">
+                        <img data-src="https://example.test/avatars/user.png" alt="user" class="hero-card__avatar user-avatar-img" data-media-type="avatar" />
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(heroSection);
+
+        document.dispatchEvent(new window.Event('DOMContentLoaded'));
+
+        const wrap = heroSection.querySelector('.hero-card__avatar-wrap');
+        const card = wrap.querySelector('.data-saver-image-card');
+        expect(card).not.toBeNull();
+        expect(card.classList.contains('data-saver-image-card--avatar')).toBe(true);
+    });
 });

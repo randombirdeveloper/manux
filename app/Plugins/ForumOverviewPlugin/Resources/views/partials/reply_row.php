@@ -4,15 +4,21 @@ declare(strict_types=1);
 
 $threadId = (int)($row['thread_id'] ?? 0);
 $postId = (int)($row['id'] ?? 0);
-$postUrl = route('threads.show', ['id' => $threadId]) . '#post-' . $postId;
+$threadData = [
+    'id' => $threadId,
+    'slug' => (string)($row['thread_slug'] ?? ''),
+    'title' => (string)($row['thread_title'] ?? ''),
+];
+$postUrl = thread_url($threadData, [], 'post-' . $postId, $locale ?? null);
 $showAvatar = $settings->shouldShowAvatarForBlock($blockKey ?? 'recent_replies');
 $dateStr = !empty($row['created_at']) ? format_localized_date((string)$row['created_at'], $locale ?? null) : '';
 $userId = (int)($row['user_id'] ?? 0);
 $username = trim((string)($row['username'] ?? ''));
-$displayUsername = $username !== '' ? $username : (string)__('admin.common.unknown_author');
+$displayUsername = $username !== '' ? $username : (string)__('admin.common.unknown_author', [], $locale ?? null);
 $catId = (int)($row['category_id'] ?? 0);
-$catSlug = (string)($row['category_slug'] ?? ($row['slug'] ?? (string)$catId));
-$catUrl = route('categories.show', ['slug' => $catSlug, 'id' => (string)$catId]);
+$catSlug = trim((string)($row['category_slug'] ?? ''));
+$catSlugParam = $catSlug !== '' ? $catSlug : (string)$catId;
+$catUrl = route('categories.show', ['slug' => $catSlugParam, 'id' => (string)$catId], $locale ?? null);
 ?>
 <div class="overview-item<?= $showAvatar ? '' : ' overview-item--no-avatar' ?>">
     <div class="overview-item__primary">
@@ -39,7 +45,7 @@ $catUrl = route('categories.show', ['slug' => $catSlug, 'id' => (string)$catId])
             <div class="overview-item__meta">
                 <?php if ($settings->showAuthor): ?>
                     <span class="overview-item__meta-entry">
-                        <span class="overview-item__meta-label sr-only"><?= htmlspecialchars(__('plugins.forum_overview.ui.by')) ?></span>
+                        <span class="overview-item__meta-label sr-only"><?= htmlspecialchars((string)__('plugins.forum_overview.ui.by', [], $locale ?? null)) ?></span>
                         <span class="overview-item__author"><?= htmlspecialchars($displayUsername) ?></span>
                     </span>
                 <?php endif; ?>
@@ -47,7 +53,7 @@ $catUrl = route('categories.show', ['slug' => $catSlug, 'id' => (string)$catId])
                 <?php if ($settings->showCategory && !empty($row['category_name'])): ?>
                     <span class="overview-item__meta-separator">·</span>
                     <span class="overview-item__meta-entry">
-                        <span class="overview-item__meta-label sr-only"><?= htmlspecialchars(__('plugins.forum_overview.ui.in')) ?></span>
+                        <span class="overview-item__meta-label sr-only"><?= htmlspecialchars((string)__('plugins.forum_overview.ui.in', [], $locale ?? null)) ?></span>
                         <a href="<?= sanitize($catUrl) ?>" class="overview-item__category">
                             <span><?= htmlspecialchars((string)$row['category_name']) ?></span>
                         </a>

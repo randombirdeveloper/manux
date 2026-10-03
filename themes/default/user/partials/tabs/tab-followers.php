@@ -17,7 +17,8 @@ $userFollowers = is_array($followers ?? null) ? $followers : ($userFollowers ?? 
             <?php
             $fId = (int)($follower['id'] ?? 0);
             $fName = (string)($follower['username'] ?? '');
-            $fAvatar = (string)($follower['avatar'] ?? '');
+            $fAvatarRaw = (string)($follower['avatar'] ?? '');
+            $fAvatar = \App\Core\UploadPathConfig::getAvatarUrl($fAvatarRaw);
             $fTitle = (string)($follower['custom_title'] ?? '');
             $fRep = (int)($follower['reputation'] ?? 0);
             $fInitials = mb_strtoupper(mb_substr($fName !== '' ? $fName : 'U', 0, 2, 'UTF-8'), 'UTF-8');
@@ -27,7 +28,7 @@ $userFollowers = is_array($followers ?? null) ? $followers : ($userFollowers ?? 
                 <div class="profile-user-card__avatar user-avatar-wrap relative overflow-hidden inline-flex items-center justify-center">
                     <div class="avatar-fallback absolute inset-0 flex items-center justify-center font-bold" data-avatar-fallback aria-hidden="true"><?= sanitize($fInitials) ?></div>
                     <?php if ($fAvatar !== ''): ?>
-                        <img src="<?= sanitize($fAvatar) ?>" alt="<?= sanitize($fName) ?>" data-avatar-img class="user-avatar-img w-full h-full object-cover absolute inset-0 opacity-0 transition-opacity duration-200" loading="lazy" />
+                        <img src="<?= sanitize($fAvatar) ?>" alt="<?= sanitize($fName) ?>" data-avatar-img class="user-avatar-img w-full h-full object-cover absolute inset-0 opacity-0 transition-opacity duration-200" loading="eager" decoding="async" />
                     <?php endif; ?>
                 </div>
                 <div class="profile-user-card__info">

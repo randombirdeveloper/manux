@@ -19,5 +19,10 @@
         "translations": [
             "Resources/lang"
         ]
-    }
+    },
+    "capabilities": [
+        "ai",
+        "network"
+    ],
+    "minFrameworkVersion": "1.0.0"
 }

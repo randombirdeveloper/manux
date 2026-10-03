@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'custom_pages.show' => 
+  'custom_pages.show' =>
   array (
     'name' => 'custom_pages.show',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Plugins\\PageBuilderPlugin\\Controllers\\CustomPageWebController',
       1 => 'show',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -19,21 +19,21 @@ return array (
     'prefix_href' => '',
     'slug' => '/pages/{slug}',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => 'page_builder',
   ),
-  'admin.custom_pages' => 
+  'admin.custom_pages' =>
   array (
     'name' => 'admin.custom_pages',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Plugins\\PageBuilderPlugin\\Controllers\\AdminCustomPageController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -41,22 +41,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/custom-pages',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => 'page_builder',
   ),
-  'admin.custom_pages.add' => 
+  'admin.custom_pages.add' =>
   array (
     'name' => 'admin.custom_pages.add',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Plugins\\PageBuilderPlugin\\Controllers\\AdminCustomPageController',
       1 => 'add',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -64,22 +64,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/custom-pages/add',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => 'page_builder',
   ),
-  'admin.custom_pages.store' => 
+  'admin.custom_pages.store' =>
   array (
     'name' => 'admin.custom_pages.store',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Plugins\\PageBuilderPlugin\\Controllers\\AdminCustomPageController',
       1 => 'store',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -87,22 +87,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/custom-pages',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => 'page_builder',
   ),
-  'admin.custom_pages.edit' => 
+  'admin.custom_pages.edit' =>
   array (
     'name' => 'admin.custom_pages.edit',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Plugins\\PageBuilderPlugin\\Controllers\\AdminCustomPageController',
       1 => 'edit',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -110,22 +110,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/custom-pages/edit/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => 'page_builder',
   ),
-  'admin.custom_pages.update' => 
+  'admin.custom_pages.update' =>
   array (
     'name' => 'admin.custom_pages.update',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Plugins\\PageBuilderPlugin\\Controllers\\AdminCustomPageController',
       1 => 'update',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -133,22 +133,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/custom-pages/update/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => 'page_builder',
   ),
-  'admin.custom_pages.delete' => 
+  'admin.custom_pages.delete' =>
   array (
     'name' => 'admin.custom_pages.delete',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Plugins\\PageBuilderPlugin\\Controllers\\AdminCustomPageController',
       1 => 'destroy',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'DELETE',
     ),
@@ -156,22 +156,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/custom-pages/delete/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => 'page_builder',
   ),
-  'admin.custom_pages.bulk' => 
+  'admin.custom_pages.bulk' =>
   array (
     'name' => 'admin.custom_pages.bulk',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Plugins\\PageBuilderPlugin\\Controllers\\AdminCustomPageController',
       1 => 'bulkAction',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -179,7 +179,7 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/custom-pages/bulk',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),

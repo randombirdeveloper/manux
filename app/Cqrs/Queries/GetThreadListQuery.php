@@ -14,4 +14,3 @@ class GetThreadListQuery implements QueryInterface
         public int $offset = 0
     ) {}
 }
-

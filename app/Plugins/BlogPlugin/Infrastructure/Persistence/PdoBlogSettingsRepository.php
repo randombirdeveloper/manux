@@ -6,33 +6,36 @@ namespace App\Plugins\BlogPlugin\Infrastructure\Persistence;
 
 use App\Database\Connection;
 use App\Database\MemoryPdo;
+use App\Database\Query\QueryBuilder;
 use App\Plugins\BlogPlugin\Domain\Repositories\BlogSettingsRepositoryInterface;
 use PDO;
 
 class PdoBlogSettingsRepository implements BlogSettingsRepositoryInterface
 {
-    private PDO|MemoryPdo $pdo;
+    private Connection|PDO|MemoryPdo $connection;
 
     public function __construct(?Connection $connection = null, PDO|MemoryPdo|null $pdo = null)
     {
         if ($pdo !== null) {
-            $this->pdo = $pdo;
+            $this->connection = $pdo;
         } elseif ($connection !== null) {
-            $this->pdo = $connection->getPdo();
+            $this->connection = $connection;
         } elseif (function_exists('app') && app()->has(Connection::class)) {
-            $this->pdo = app(Connection::class)->getPdo();
+            $this->connection = app(Connection::class);
         } else {
-            $this->pdo = (new Connection())->getPdo();
+            $this->connection = new Connection();
         }
     }
 
     public function get(string $tenantId, string $key, mixed $default = null): mixed
     {
-        $stmt = $this->pdo->prepare('SELECT setting_value FROM blog_settings WHERE tenant_id = :tenant_id AND setting_key = :key LIMIT 1');
-        $stmt->execute(['tenant_id' => $tenantId, 'key' => $key]);
-        $val = $stmt->fetchColumn();
+        $val = (new QueryBuilder($this->connection))
+            ->table('blog_settings')
+            ->where('tenant_id', $tenantId)
+            ->where('setting_key', $key)
+            ->value('setting_value');
 
-        if ($val === false) {
+        if ($val === null) {
             return $default;
         }
 
@@ -42,9 +45,11 @@ class PdoBlogSettingsRepository implements BlogSettingsRepositoryInterface
 
     public function all(string $tenantId = 'default'): array
     {
-        $stmt = $this->pdo->prepare('SELECT setting_key, setting_value FROM blog_settings WHERE tenant_id = :tenant_id');
-        $stmt->execute(['tenant_id' => $tenantId]);
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $rows = (new QueryBuilder($this->connection))
+            ->table('blog_settings')
+            ->select('setting_key', 'setting_value')
+            ->where('tenant_id', $tenantId)
+            ->get();
 
         $results = [];
         foreach ($rows as $row) {
@@ -61,22 +66,27 @@ class PdoBlogSettingsRepository implements BlogSettingsRepositoryInterface
         $json = is_string($value) ? $value : json_encode($value);
         $now = date('Y-m-d H:i:s');
 
-        $stmt = $this->pdo->prepare('SELECT id FROM blog_settings WHERE tenant_id = :tenant_id AND setting_key = :key LIMIT 1');
-        $stmt->execute(['tenant_id' => $tenantId, 'key' => $key]);
-        $id = $stmt->fetchColumn();
+        $id = (new QueryBuilder($this->connection))
+            ->table('blog_settings')
+            ->where('tenant_id', $tenantId)
+            ->where('setting_key', $key)
+            ->value('id');
 
-        if ($id !== false) {
-            $upd = $this->pdo->prepare('UPDATE blog_settings SET setting_value = :val, updated_at = :updated_at WHERE id = :id');
-            $upd->execute(['val' => $json, 'updated_at' => $now, 'id' => $id]);
+        if ($id !== null) {
+            (new QueryBuilder($this->connection))
+                ->table('blog_settings')
+                ->where('id', (int)$id)
+                ->update(['setting_value' => $json, 'updated_at' => $now]);
         } else {
-            $ins = $this->pdo->prepare('INSERT INTO blog_settings (tenant_id, setting_key, setting_value, created_at, updated_at) VALUES (:tenant_id, :key, :val, :created_at, :updated_at)');
-            $ins->execute([
-                'tenant_id' => $tenantId,
-                'key' => $key,
-                'val' => $json,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ]);
+            (new QueryBuilder($this->connection))
+                ->table('blog_settings')
+                ->insert([
+                    'tenant_id' => $tenantId,
+                    'setting_key' => $key,
+                    'setting_value' => $json,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
         }
     }
 

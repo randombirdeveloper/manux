@@ -78,12 +78,28 @@ class HeroComponent extends AbstractComponent
             $newTopicText = $this->sanitize((string)__('components.hero.new_topic'));
             $newTopicUrl = route('threads.create');
 
+            $avatarUrl = function_exists('current_user_avatar') ? (string)current_user_avatar($userId) : '';
+            $initials = $this->sanitize(mb_strtoupper(mb_substr($displayName, 0, 2, 'UTF-8'), 'UTF-8'));
+            $profileUrl = $this->sanitize(route('user.profile', ['username' => $displayName, 'id' => (string)$userId]));
+            $safeAvatar = $this->sanitize($avatarUrl);
+            $avatarImgHtml = $avatarUrl !== ''
+                ? "<img src='{$safeAvatar}' data-src='{$safeAvatar}' alt='{$displayName}' class='hero-card__avatar user-avatar-img' data-media-type='avatar' data-avatar-img loading='lazy' width='52' height='52' />"
+                : "";
+
             return "<section class='hero-card hero-card--member' data-hero-member>
                 <div class='hero-card__body hero-card__body--compact'>
-                    <div class='hero-card__content'>
-                        <span class='hero-card__eyebrow'><span></span>{$eyebrow}</span>
-                        <h1 class='hero-card__title hero-card__title--compact'>{$greeting}</h1>
-                        <p class='hero-card__subtitle hero-card__subtitle--compact'>{$memberSubtitle}</p>
+                    <div class='hero-card__lead'>
+                        <a href='{$profileUrl}' class='hero-card__avatar-link' aria-label='{$displayName}'>
+                            <div class='hero-card__avatar-wrap'>
+                                {$avatarImgHtml}
+                                <div class='hero-card__avatar-fallback avatar-fallback" . ($avatarUrl !== '' ? ' hidden' : '') . "'>{$initials}</div>
+                            </div>
+                        </a>
+                        <div class='hero-card__content'>
+                            <span class='hero-card__eyebrow'><span></span>{$eyebrow}</span>
+                            <h1 class='hero-card__title hero-card__title--compact'>{$greeting}</h1>
+                            <p class='hero-card__subtitle hero-card__subtitle--compact'>{$memberSubtitle}</p>
+                        </div>
                     </div>
                     <div class='hero-card__actions hero-card__actions--compact'>
                         <a href='{$exploreUrl}' class='btn btn--secondary btn--sm'>

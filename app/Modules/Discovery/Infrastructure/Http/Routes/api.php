@@ -3,29 +3,29 @@
 declare(strict_types=1);
 
 return array (
-  'api.v1.get.search.instant' => 
+  'api.v1.get.search.instant' =>
   array (
     'name' => 'api.v1.get.search.instant',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/search/instant',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\InstantSearchApiController',
       1 => 'search',
     ),
     'authenticated' => false,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -33,15 +33,15 @@ return array (
       ),
     ),
   ),
-  'api.v1.get.feed.discover' => 
+  'api.v1.get.feed.discover' =>
   array (
     'name' => 'api.v1.get.feed.discover',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\DiscoveryApiController',
       1 => 'discover',
@@ -50,28 +50,28 @@ return array (
     'authenticated' => false,
     'permission' => NULL,
     'plugin' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 403,
       ),
     ),
   ),
-  'api.v1.get.user.feed-preferences' => 
+  'api.v1.get.user.feed-preferences' =>
   array (
     'name' => 'api.v1.get.user.feed-preferences',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\DiscoveryApiController',
       1 => 'getPreferences',
@@ -80,27 +80,27 @@ return array (
     'authenticated' => true,
     'permission' => NULL,
     'plugin' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 401,
       ),
     ),
   ),
-  'api.v1.post.feed.events' => 
+  'api.v1.post.feed.events' =>
   array (
     'name' => 'api.v1.post.feed.events',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\DiscoveryApiController',
       1 => 'recordEvents',
@@ -109,27 +109,27 @@ return array (
     'authenticated' => false,
     'permission' => NULL,
     'plugin' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
       ),
     ),
   ),
-  'api.v1.post.feed.feedback' => 
+  'api.v1.post.feed.feedback' =>
   array (
     'name' => 'api.v1.post.feed.feedback',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\DiscoveryApiController',
       1 => 'feedback',
@@ -138,13 +138,13 @@ return array (
     'authenticated' => true,
     'permission' => NULL,
     'plugin' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 401,
@@ -152,15 +152,15 @@ return array (
       ),
     ),
   ),
-  'api.v1.post.user.feed-preferences.reset-learning' => 
+  'api.v1.post.user.feed-preferences.reset-learning' =>
   array (
     'name' => 'api.v1.post.user.feed-preferences.reset-learning',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\DiscoveryApiController',
       1 => 'resetLearning',
@@ -169,27 +169,27 @@ return array (
     'authenticated' => true,
     'permission' => NULL,
     'plugin' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 401,
       ),
     ),
   ),
-  'api.v1.put.user.feed-preferences' => 
+  'api.v1.put.user.feed-preferences' =>
   array (
     'name' => 'api.v1.put.user.feed-preferences',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'PUT',
     ),
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\DiscoveryApiController',
       1 => 'updatePreferences',
@@ -198,13 +198,13 @@ return array (
     'authenticated' => true,
     'permission' => NULL,
     'plugin' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 401,
@@ -212,4 +212,24 @@ return array (
       ),
     ),
   ),
+  'api.v1.get.activities.feed' => [
+    'name' => 'api.v1.get.activities.feed',
+    'scope' => 'api',
+    'methods' => ['GET'],
+    'callback' => ['App\\Http\\Controllers\\Api\\V1\\ActivityApiController', 'getFeed'],
+    'path' => '/api/v1/activities/feed',
+    'authenticated' => false,
+    'permission' => null,
+    'responses' => ['success' => [200], 'errors' => [400]],
+  ],
+  'api.v1.get.users.activities' => [
+    'name' => 'api.v1.get.users.activities',
+    'scope' => 'api',
+    'methods' => ['GET'],
+    'callback' => ['App\\Http\\Controllers\\Api\\V1\\ActivityApiController', 'getUserActivities'],
+    'path' => '/api/v1/users/{userId}/activities',
+    'authenticated' => false,
+    'permission' => null,
+    'responses' => ['success' => [200], 'errors' => [400, 404]],
+  ],
 );

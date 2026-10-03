@@ -13,6 +13,9 @@ return [
     'email' => ':field geçerli bir e-posta adresi olmalıdır.',
     'email_invalid' => 'Lütfen geçerli bir e-posta adresi girin.',
     'email_taken' => 'Bu e-posta adresi zaten kullanımda.',
+    'field_required' => 'Bu alan zorunludur.',
+    'field_email' => 'Geçerli bir e-posta adresi giriniz.',
+    'field_min_length' => 'Bu alan en az :min karakter olmalıdır.',
     'exists' => 'Seçilen :field geçersizdir.',
     'fields' => [
         'content' => 'içerik',
@@ -45,4 +48,11 @@ return [
     'username_invalid_chars' => 'Kullanıcı adı geçersiz karakterler içeriyor.',
     'username_length' => 'Kullanıcı adı 3 ile 100 karakter arasında olmalıdır.',
     'username_taken' => 'Bu kullanıcı adı zaten alınmış.',
+    'invalid_rating' => 'Değerlendirme 1 ile 5 arasında bir tam sayı olmalıdır.',
+    'invalid_url' => 'Belirtilen URL geçersizdir.',
+    'only_https_allowed' => 'Yalnızca güvenli HTTPS bağlantıları kabul edilir.',
+    'too_many_redirects' => 'Bağlantı çok fazla yönlendirme içeriyor.',
+    'invalid_host' => 'Geçersiz sunucu adresi.',
+    'dns_resolution_failed' => 'Alan adı çözümlenemedi.',
+    'private_ip_forbidden' => 'Özel ve yerel ağ adreslerine erişim yasaktır.',
 ];

@@ -19,4 +19,3 @@ class DateRule implements RuleInterface
         return 'validation.date';
     }
 }
-

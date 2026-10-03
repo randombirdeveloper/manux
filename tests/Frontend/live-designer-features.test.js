@@ -422,4 +422,3 @@ describe('Live Designer Features Suite', () => {
     expect(app.activeTab).toBe('catalog');
   });
 });
-

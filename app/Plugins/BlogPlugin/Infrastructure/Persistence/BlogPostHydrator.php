@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Plugins\BlogPlugin\Infrastructure\Persistence;
 
 use App\Database\MemoryPdo;
+use App\Database\Query\QueryBuilder;
 use App\Plugins\BlogPlugin\Domain\Entities\BlogPost;
 use App\Plugins\BlogPlugin\Domain\Entities\BlogPostRevision;
 use App\Plugins\BlogPlugin\Domain\Enums\BlogPostStatus;
@@ -35,9 +36,11 @@ final class BlogPostHydrator
 
         $revisionId = $post->getLiveRevisionId() ?? $post->getPublishedRevisionId() ?? $post->getCurrentRevisionId();
         if ($revisionId !== null) {
-            $stmt = $pdo->prepare('SELECT * FROM blog_post_revisions WHERE id = :id LIMIT 1');
-            $stmt->execute(['id' => $revisionId]);
-            $revRow = $stmt->fetch(PDO::FETCH_ASSOC);
+            $revRow = (new QueryBuilder($pdo))
+                ->table('blog_post_revisions')
+                ->where('id', $revisionId)
+                ->first();
+
             if ($revRow) {
                 $revision = new BlogPostRevision(
                     (int)$revRow['id'],

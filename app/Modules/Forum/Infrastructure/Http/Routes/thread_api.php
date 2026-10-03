@@ -2,286 +2,135 @@
 
 declare(strict_types=1);
 
-return array (
-  'api.v1.get.threads' => 
-  array (
+return [
+  'api.v1.get.threads' => [
     'name' => 'api.v1.get.threads',
     'scope' => 'api',
-    'methods' => 
-    array (
-      0 => 'GET',
-    ),
+    'methods' => ['GET'],
     'path' => '/api/v1/threads',
-    'callback' => 
-    array (
-      0 => 'App\\Http\\Controllers\\Api\\V1\\ThreadApiController',
-      1 => 'index',
-    ),
+    'callback' => ['App\\Http\\Controllers\\Api\\V1\\ThreadApiController', 'index'],
     'authenticated' => false,
-    'permission' => NULL,
-    'responses' => 
-    array (
-      'success' => 
-      array (
-        0 => 200,
-      ),
-      'errors' => 
-      array (
-        0 => 400,
-        1 => 404,
-        2 => 422,
-      ),
-    ),
-  ),
-  'api.v1.get.threads.id' => 
-  array (
+    'permission' => null,
+    'responses' => ['success' => [200], 'errors' => [400, 404, 422]],
+  ],
+  'api.v1.get.threads.id' => [
     'name' => 'api.v1.get.threads.id',
     'scope' => 'api',
-    'methods' => 
-    array (
-      0 => 'GET',
-    ),
+    'methods' => ['GET'],
     'path' => '/api/v1/threads/{id}',
-    'callback' => 
-    array (
-      0 => 'App\\Http\\Controllers\\Api\\V1\\ThreadApiController',
-      1 => 'show',
-    ),
+    'callback' => ['App\\Http\\Controllers\\Api\\V1\\ThreadApiController', 'show'],
     'authenticated' => false,
-    'permission' => NULL,
-    'responses' => 
-    array (
-      'success' => 
-      array (
-        0 => 200,
-      ),
-      'errors' => 
-      array (
-        0 => 400,
-        1 => 404,
-        2 => 422,
-      ),
-    ),
-  ),
-  'api.v1.post.threads' => 
-  array (
+    'permission' => null,
+    'responses' => ['success' => [200], 'errors' => [400, 404, 422]],
+  ],
+  'api.v1.post.threads' => [
     'name' => 'api.v1.post.threads',
     'scope' => 'api',
-    'methods' => 
-    array (
-      0 => 'POST',
-    ),
+    'methods' => ['POST'],
     'path' => '/api/v1/threads',
-    'callback' => 
-    array (
-      0 => 'App\\Http\\Controllers\\Api\\V1\\ThreadApiController',
-      1 => 'store',
-    ),
+    'callback' => ['App\\Http\\Controllers\\Api\\V1\\ThreadApiController', 'store'],
     'authenticated' => true,
-    'permission' => NULL,
-    'responses' => 
-    array (
-      'success' => 
-      array (
-        0 => 201,
-      ),
-      'errors' => 
-      array (
-        0 => 400,
-        1 => 404,
-        2 => 422,
-        3 => 401,
-      ),
-    ),
-  ),
-  'api.v1.put.threads.id' => 
-  array (
+    'permission' => null,
+    'responses' => ['success' => [201], 'errors' => [400, 401, 404, 422]],
+  ],
+  'api.v1.put.threads.id' => [
     'name' => 'api.v1.put.threads.id',
     'scope' => 'api',
-    'methods' => 
-    array (
-      0 => 'PUT',
-    ),
+    'methods' => ['PUT'],
     'path' => '/api/v1/threads/{id}',
-    'callback' => 
-    array (
-      0 => 'App\\Http\\Controllers\\Api\\V1\\ThreadApiController',
-      1 => 'update',
-    ),
+    'callback' => ['App\\Http\\Controllers\\Api\\V1\\ThreadApiController', 'update'],
     'authenticated' => true,
-    'permission' => NULL,
-    'responses' => 
-    array (
-      'success' => 
-      array (
-        0 => 200,
-      ),
-      'errors' => 
-      array (
-        0 => 400,
-        1 => 404,
-        2 => 422,
-        3 => 401,
-      ),
-    ),
-  ),
-  'api.v1.delete.threads.id' => 
-  array (
+    'permission' => null,
+    'responses' => ['success' => [200], 'errors' => [400, 401, 404, 422]],
+  ],
+  'api.v1.delete.threads.id' => [
     'name' => 'api.v1.delete.threads.id',
     'scope' => 'api',
-    'methods' => 
-    array (
-      0 => 'DELETE',
-    ),
+    'methods' => ['DELETE'],
     'path' => '/api/v1/threads/{id}',
-    'callback' => 
-    array (
-      0 => 'App\\Http\\Controllers\\Api\\V1\\ThreadApiController',
-      1 => 'delete',
-    ),
+    'callback' => ['App\\Http\\Controllers\\Api\\V1\\ThreadApiController', 'delete'],
     'authenticated' => true,
-    'permission' => NULL,
-    'responses' => 
-    array (
-      'success' => 
-      array (
-        0 => 200,
-      ),
-      'errors' => 
-      array (
-        0 => 400,
-        1 => 404,
-        2 => 422,
-        3 => 401,
-      ),
-    ),
-  ),
-  'api.v1.post.threads.id.lock' => 
-  array (
+    'permission' => null,
+    'responses' => ['success' => [200], 'errors' => [400, 401, 404, 422]],
+  ],
+  'api.v1.post.threads.id.lock' => [
     'name' => 'api.v1.post.threads.id.lock',
     'scope' => 'api',
-    'methods' => 
-    array (
-      0 => 'POST',
-    ),
+    'methods' => ['POST'],
     'path' => '/api/v1/threads/{id}/lock',
-    'callback' => 
-    array (
-      0 => 'App\\Http\\Controllers\\Api\\V1\\ThreadApiController',
-      1 => 'lock',
-    ),
+    'callback' => ['App\\Http\\Controllers\\Api\\V1\\ThreadApiController', 'lock'],
     'authenticated' => true,
     'permission' => 'thread.lock',
-    'responses' => 
-    array (
-      'success' => 
-      array (
-        0 => 200,
-      ),
-      'errors' => 
-      array (
-        0 => 400,
-        1 => 404,
-        2 => 422,
-        3 => 401,
-        4 => 403,
-      ),
-    ),
-  ),
-  'api.v1.post.threads.id.pin' => 
-  array (
+    'responses' => ['success' => [200], 'errors' => [400, 401, 403, 404, 422]],
+  ],
+  'api.v1.post.threads.id.pin' => [
     'name' => 'api.v1.post.threads.id.pin',
     'scope' => 'api',
-    'methods' => 
-    array (
-      0 => 'POST',
-    ),
+    'methods' => ['POST'],
     'path' => '/api/v1/threads/{id}/pin',
-    'callback' => 
-    array (
-      0 => 'App\\Http\\Controllers\\Api\\V1\\ThreadApiController',
-      1 => 'pin',
-    ),
+    'callback' => ['App\\Http\\Controllers\\Api\\V1\\ThreadApiController', 'pin'],
     'authenticated' => true,
     'permission' => 'thread.pin',
-    'responses' => 
-    array (
-      'success' => 
-      array (
-        0 => 200,
-      ),
-      'errors' => 
-      array (
-        0 => 400,
-        1 => 404,
-        2 => 422,
-        3 => 401,
-        4 => 403,
-      ),
-    ),
-  ),
-  'api.v1.post.threads.thread_id.bookmark' => 
-  array (
+    'responses' => ['success' => [200], 'errors' => [400, 401, 403, 404, 422]],
+  ],
+  'api.v1.post.threads.thread_id.bookmark' => [
     'name' => 'api.v1.post.threads.thread_id.bookmark',
     'scope' => 'api',
-    'methods' => 
-    array (
-      0 => 'POST',
-    ),
+    'methods' => ['POST'],
     'path' => '/api/v1/threads/{threadId}/bookmark',
-    'callback' => 
-    array (
-      0 => 'App\\Http\\Controllers\\Api\\V1\\BookmarkApiController',
-      1 => 'toggle',
-    ),
+    'callback' => ['App\\Http\\Controllers\\Api\\V1\\BookmarkApiController', 'toggle'],
     'authenticated' => true,
-    'permission' => NULL,
-    'responses' => 
-    array (
-      'success' => 
-      array (
-        0 => 200,
-        1 => 201,
-      ),
-      'errors' => 
-      array (
-        0 => 400,
-        1 => 404,
-        2 => 422,
-        3 => 401,
-      ),
-    ),
-  ),
-  'api.v1.post.threads.thread_id.subscribe' => 
-  array (
+    'permission' => null,
+    'responses' => ['success' => [200, 201], 'errors' => [400, 401, 404, 422]],
+  ],
+  'api.v1.post.threads.thread_id.subscribe' => [
     'name' => 'api.v1.post.threads.thread_id.subscribe',
     'scope' => 'api',
-    'methods' => 
-    array (
-      0 => 'POST',
-    ),
+    'methods' => ['POST'],
     'path' => '/api/v1/threads/{threadId}/subscribe',
-    'callback' => 
-    array (
-      0 => 'App\\Http\\Controllers\\Api\\V1\\SubscriptionApiController',
-      1 => 'toggle',
-    ),
+    'callback' => ['App\\Http\\Controllers\\Api\\V1\\SubscriptionApiController', 'toggle'],
     'authenticated' => true,
-    'permission' => NULL,
-    'responses' => 
-    array (
-      'success' => 
-      array (
-        0 => 200,
-        1 => 201,
-      ),
-      'errors' => 
-      array (
-        0 => 400,
-        1 => 404,
-        2 => 422,
-        3 => 401,
-      ),
-    ),
-  ),
-);
+    'permission' => null,
+    'responses' => ['success' => [200, 201], 'errors' => [400, 401, 404, 422]],
+  ],
+  'api.v1.get.threads.thread_id.subscription' => [
+    'name' => 'api.v1.get.threads.thread_id.subscription',
+    'scope' => 'api',
+    'methods' => ['GET'],
+    'path' => '/api/v1/threads/{threadId}/subscription',
+    'callback' => ['App\\Http\\Controllers\\Api\\V1\\SubscriptionApiController', 'getSubscription'],
+    'authenticated' => true,
+    'permission' => null,
+    'responses' => ['success' => [200], 'errors' => [400, 401, 404, 422]],
+  ],
+  'api.v1.put.threads.thread_id.subscription' => [
+    'name' => 'api.v1.put.threads.thread_id.subscription',
+    'scope' => 'api',
+    'methods' => ['PUT'],
+    'path' => '/api/v1/threads/{threadId}/subscription',
+    'callback' => ['App\\Http\\Controllers\\Api\\V1\\SubscriptionApiController', 'updateSubscription'],
+    'authenticated' => true,
+    'permission' => null,
+    'responses' => ['success' => [200], 'errors' => [400, 401, 404, 422]],
+  ],
+  'api.v1.post.threads.thread_id.ratings' => [
+    'name' => 'api.v1.post.threads.thread_id.ratings',
+    'scope' => 'api',
+    'methods' => ['POST'],
+    'path' => '/api/v1/threads/{threadId}/ratings',
+    'callback' => ['App\\Http\\Controllers\\Api\\V1\\ThreadRatingApiController', 'rate'],
+    'authenticated' => true,
+    'permission' => null,
+    'responses' => ['success' => [200, 201], 'errors' => [400, 401, 404, 422]],
+  ],
+  'api.v1.get.threads.thread_id.ratings' => [
+    'name' => 'api.v1.get.threads.thread_id.ratings',
+    'scope' => 'api',
+    'methods' => ['GET'],
+    'path' => '/api/v1/threads/{threadId}/ratings',
+    'callback' => ['App\\Http\\Controllers\\Api\\V1\\ThreadRatingApiController', 'getRatings'],
+    'authenticated' => false,
+    'permission' => null,
+    'responses' => ['success' => [200], 'errors' => [400, 404]],
+  ],
+];

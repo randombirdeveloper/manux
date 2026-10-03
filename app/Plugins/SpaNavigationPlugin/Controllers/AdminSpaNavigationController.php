@@ -30,6 +30,7 @@ class AdminSpaNavigationController
     public function index(Psr7Request $request): Psr7Response
     {
         $enabled = (bool)$this->settings->getSetting('spa_navigation_enabled', true);
+        $adminEnabled = (bool)$this->settings->getSetting('spa_navigation_admin_enabled', true);
         $engine = (string)$this->settings->getSetting('spa_navigation_engine', 'turbo');
 
         $engineOptions = [
@@ -43,6 +44,11 @@ class AdminSpaNavigationController
                 'label' => $this->translator->trans('plugins.spa_navigation.enable_toggle'),
                 'checked' => $enabled,
                 'help' => $this->translator->trans('plugins.spa_navigation.toggle_help'),
+            ])
+            ->toggle('spa_navigation_admin_enabled', [
+                'label' => $this->translator->trans('plugins.spa_navigation.admin_enable_toggle'),
+                'checked' => $adminEnabled,
+                'help' => $this->translator->trans('plugins.spa_navigation.admin_toggle_help'),
             ])
             ->select('spa_navigation_engine', $engineOptions, [
                 'label' => $this->translator->trans('plugins.spa_navigation.engine_type'),
@@ -63,6 +69,7 @@ class AdminSpaNavigationController
         $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
 
         $this->settings->setSetting('spa_navigation_enabled', !empty($body['spa_navigation_enabled']));
+        $this->settings->setSetting('spa_navigation_admin_enabled', !empty($body['spa_navigation_admin_enabled']));
         $this->settings->setSetting('spa_navigation_engine', (string)($body['spa_navigation_engine'] ?? 'turbo'));
 
         return new Psr7Response(302, ['Location' => route('admin.spa')]);

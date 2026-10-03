@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Discovery\Application\Service;
 
 use App\Database\Connection;
+use App\Database\EntityManager;
 use App\Domain\Entities\KnowledgeGuide;
 use App\Domain\Entities\KnowledgeGuideRevision;
 use App\Domain\Repositories\CommunityFeatureRepositoryInterface;
@@ -16,13 +17,15 @@ final class KnowledgeBaseService
 {
     private KnowledgeBaseRepositoryInterface $repo;
     private CommunityFeatureRepositoryInterface $featureRepo;
+    private EntityManager $em;
 
     public function __construct(
         ?KnowledgeBaseRepositoryInterface $repo = null,
         ?CommunityFeatureRepositoryInterface $featureRepo = null,
         ?Connection $connection = null
     ) {
-        $conn = $connection ?? new Connection();
+        $conn = $connection ?? (function_exists('app') && app()->has(Connection::class) ? app(Connection::class) : new Connection());
+        $this->em = new EntityManager($conn);
         $this->repo = $repo ?? new DatabaseKnowledgeBaseRepository($conn);
         $this->featureRepo = $featureRepo ?? new DatabaseCommunityFeatureRepository($conn);
     }
@@ -141,5 +144,54 @@ final class KnowledgeBaseService
             ],
             'articleBody' => (string)($guide['body'] ?? ''),
         ];
+    }
+
+    public function getGuideSteps(int $guideId, int $userId = 0): array
+    {
+        try {
+            $steps = $this->em->query('knowledge_guide_steps')
+                ->where('guide_id', $guideId)
+                ->orderBy('step_order', 'ASC')
+                ->get();
+
+            $completedStepIds = [];
+            if ($userId > 0) {
+                $progressRows = $this->em->query('knowledge_guide_step_progress')
+                    ->select('step_id')
+                    ->where('user_id', $userId)
+                    ->where('guide_id', $guideId)
+                    ->get();
+                $completedStepIds = array_column($progressRows, 'step_id');
+            }
+
+            foreach ($steps as &$step) {
+                $step['is_completed'] = in_array((int)$step['id'], $completedStepIds, true);
+            }
+            unset($step);
+
+            return is_array($steps) ? $steps : [];
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    public function completeGuideStep(int $userId, int $guideId, int $stepId): bool
+    {
+        if ($userId <= 0 || $guideId <= 0 || $stepId <= 0) {
+            return false;
+        }
+
+        try {
+            $now = date('Y-m-d H:i:s');
+            $this->em->query('knowledge_guide_step_progress')->upsert([
+                'user_id' => $userId,
+                'guide_id' => $guideId,
+                'step_id' => $stepId,
+                'completed_at' => $now,
+            ], ['user_id', 'guide_id', 'step_id'], ['completed_at']);
+            return true;
+        } catch (\Throwable) {
+            return false;
+        }
     }
 }

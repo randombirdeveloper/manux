@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'search' => 
+    'search' =>
     array (
       'confirm_reindex' => 'Are you sure you want to rebuild the search index? This may take some time.',
       'index_status' => 'Search Engine Status',

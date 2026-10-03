@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'moderation.posts' => 
+  'moderation.posts' =>
   array (
     'name' => 'moderation.posts',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Moderation\\ModerationPostController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -19,22 +19,22 @@ return array (
     'prefix_href' => NULL,
     'slug' => '/moderation/posts',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ModerationAuthMiddleware',
     ),
     'permission' => 'moderation.panel_access',
     'plugin' => NULL,
   ),
-  'moderation.posts.edit' => 
+  'moderation.posts.edit' =>
   array (
     'name' => 'moderation.posts.edit',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Moderation\\ModerationPostController',
       1 => 'edit',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -42,22 +42,22 @@ return array (
     'prefix_href' => NULL,
     'slug' => '/moderation/posts/{id}/edit',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ModerationAuthMiddleware',
     ),
     'permission' => 'moderation.edit_post',
     'plugin' => NULL,
   ),
-  'moderation.posts.update' => 
+  'moderation.posts.update' =>
   array (
     'name' => 'moderation.posts.update',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Moderation\\ModerationPostController',
       1 => 'update',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -65,22 +65,22 @@ return array (
     'prefix_href' => NULL,
     'slug' => '/moderation/posts/{id}/edit',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ModerationAuthMiddleware',
     ),
     'permission' => 'moderation.edit_post',
     'plugin' => NULL,
   ),
-  'moderation.posts.delete' => 
+  'moderation.posts.delete' =>
   array (
     'name' => 'moderation.posts.delete',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Moderation\\ModerationPostController',
       1 => 'delete',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -88,22 +88,22 @@ return array (
     'prefix_href' => NULL,
     'slug' => '/moderation/posts/{id}/delete',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ModerationAuthMiddleware',
     ),
     'permission' => 'moderation.delete_post',
     'plugin' => NULL,
   ),
-  'moderation.posts.restore' => 
+  'moderation.posts.restore' =>
   array (
     'name' => 'moderation.posts.restore',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Moderation\\ModerationPostController',
       1 => 'restore',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -111,22 +111,22 @@ return array (
     'prefix_href' => NULL,
     'slug' => '/moderation/posts/{id}/restore',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ModerationAuthMiddleware',
     ),
     'permission' => 'moderation.delete_post',
     'plugin' => NULL,
   ),
-  'moderation.posts.batch' => 
+  'moderation.posts.batch' =>
   array (
     'name' => 'moderation.posts.batch',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Moderation\\ModerationPostController',
       1 => 'batch',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -134,7 +134,7 @@ return array (
     'prefix_href' => NULL,
     'slug' => '/moderation/posts/batch',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ModerationAuthMiddleware',
     ),

@@ -65,7 +65,7 @@ declare(strict_types=1);
             <i class="fa-solid fa-bell text-brand-600"></i>
             <span><?= sanitize(__('admin.modules.ui_showcase.badges_alerts_title')) ?></span>
         </h3>
-        
+
         <div class="flex flex-wrap items-center gap-3 pt-2">
             <span class="badge badge--primary"><?= sanitize(__('admin.modules.ui_showcase.primary_button')) ?></span>
             <span class="badge badge--success"><?= sanitize(__('admin.common.active')) ?></span>
@@ -95,7 +95,7 @@ declare(strict_types=1);
             <i class="fa-solid fa-layer-group text-brand-600"></i>
             <span><?= sanitize(__('admin.modules.ui_showcase.accordions_title')) ?></span>
         </h3>
-        
+
         <div class="space-y-3 pt-2">
             <div class="border border-dark-border rounded-xl overflow-hidden bg-dark-bg/40">
                 <div class="accordion-header p-4 flex items-center justify-between cursor-pointer border-b border-dark-border hover:bg-dark-hover/50 transition-colors">

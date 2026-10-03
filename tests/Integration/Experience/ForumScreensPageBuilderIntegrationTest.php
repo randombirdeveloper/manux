@@ -254,15 +254,27 @@ final class ForumScreensPageBuilderIntegrationTest extends TestCase
             ['posts' => [$post], 'postbitOrientation' => 'vertical']
         );
         self::assertStringContainsString('postbit--horizontal', $explicitHtml);
-        self::assertSame(1, substr_count($explicitHtml, 'id="user-hover-card"'));
-        self::assertStringContainsString('data-postbit-mode=', $explicitHtml);
+
+        $threadHeaderComp = new ThreadHeaderComponent();
+        $headerHtml = $threadHeaderComp->render([], [
+            'thread' => (object)['id' => 1, 'title' => 'Test', 'slug' => 'test-1', 'created_at' => '2026-09-08 10:00:00', 'views' => 10],
+            'isThreadDetail' => true,
+            'postbitConfig' => ['user_override_allowed' => true],
+        ]);
+        self::assertStringContainsString('data-postbit-mode=', $headerHtml);
+
+        $fixedHeaderHtml = $threadHeaderComp->render([], [
+            'thread' => (object)['id' => 1, 'title' => 'Test', 'slug' => 'test-1', 'created_at' => '2026-09-08 10:00:00', 'views' => 10],
+            'isThreadDetail' => true,
+            'postbitConfig' => ['user_override_allowed' => false],
+        ]);
+        self::assertStringNotContainsString('data-postbit-mode=', $fixedHeaderHtml);
 
         $fixedHtml = $postListComp->render([], [
             'posts' => [$post],
             'postbitOrientation' => 'vertical',
             'postbitConfig' => ['user_override_allowed' => false, 'visible_user_fields' => ['reputation' => false]],
         ]);
-        self::assertStringNotContainsString('data-postbit-mode=', $fixedHtml);
         self::assertStringContainsString('postbit--vertical', $fixedHtml);
         self::assertStringContainsString('data-reputation=""', $fixedHtml);
     }

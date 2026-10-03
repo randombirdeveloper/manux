@@ -176,4 +176,5 @@ return array (
   'media_presets_store' => '/medya/presetler/ekle',
   'media_presets_delete' => '/medya/presetler/sil',
   'media_presets_toggle' => '/medya/presetler/durum',
+  'og_thread' => '/og/konu/{id}',
 );

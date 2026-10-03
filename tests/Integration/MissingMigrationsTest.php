@@ -22,7 +22,6 @@ class MissingMigrationsTest extends TestCase
 
         $this->assertTrue(count($ran) >= 23, 'At least 23 migrations should run up, got ' . count($ran));
 
-        
         $pdo = $connection->getPdo();
         $tables = $pdo->query("SELECT name FROM sqlite_master WHERE type='table'")->fetchAll(\PDO::FETCH_COLUMN);
 

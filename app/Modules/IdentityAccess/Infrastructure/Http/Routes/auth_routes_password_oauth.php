@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'password.request' => 
+  'password.request' =>
   array (
     'name' => 'password.request',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\AuthWebController',
       1 => 'showForgotPassword',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -19,21 +19,21 @@ return array (
     'prefix_href' => '',
     'slug' => '/forgot-password',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'password.email' => 
+  'password.email' =>
   array (
     'name' => 'password.email',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\AuthWebController',
       1 => 'forgotPassword',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -41,21 +41,21 @@ return array (
     'prefix_href' => '',
     'slug' => '/forgot-password',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'password.reset' => 
+  'password.reset' =>
   array (
     'name' => 'password.reset',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\AuthWebController',
       1 => 'showResetPassword',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -63,21 +63,21 @@ return array (
     'prefix_href' => '',
     'slug' => '/reset-password',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'password.update' => 
+  'password.update' =>
   array (
     'name' => 'password.update',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\AuthWebController',
       1 => 'resetPassword',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -85,21 +85,21 @@ return array (
     'prefix_href' => '',
     'slug' => '/reset-password',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'verification.notice' => 
+  'verification.notice' =>
   array (
     'name' => 'verification.notice',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\AuthWebController',
       1 => 'showVerificationNotice',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -107,21 +107,21 @@ return array (
     'prefix_href' => '',
     'slug' => '/verification-notice',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'verification.resend' => 
+  'verification.resend' =>
   array (
     'name' => 'verification.resend',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\AuthWebController',
       1 => 'resendVerification',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -129,21 +129,21 @@ return array (
     'prefix_href' => '',
     'slug' => '/verification-resend',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'verification.show' => 
+  'verification.show' =>
   array (
     'name' => 'verification.show',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\AuthWebController',
       1 => 'showVerificationConfirm',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -151,21 +151,21 @@ return array (
     'prefix_href' => '',
     'slug' => '/verify-email/{token}',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'verification.confirm' => 
+  'verification.confirm' =>
   array (
     'name' => 'verification.confirm',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\AuthWebController',
       1 => 'confirmVerification',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -173,21 +173,21 @@ return array (
     'prefix_href' => '',
     'slug' => '/verify-email/{token}',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'auth.oauth.redirect' => 
+  'auth.oauth.redirect' =>
   array (
     'name' => 'auth.oauth.redirect',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\AuthOAuthWebController',
       1 => 'redirect',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -195,21 +195,21 @@ return array (
     'prefix_href' => '',
     'slug' => '/auth/oauth/{provider}',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'auth.oauth.callback' => 
+  'auth.oauth.callback' =>
   array (
     'name' => 'auth.oauth.callback',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\AuthOAuthWebController',
       1 => 'callback',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -217,7 +217,7 @@ return array (
     'prefix_href' => '',
     'slug' => '/auth/oauth/{provider}/callback',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,

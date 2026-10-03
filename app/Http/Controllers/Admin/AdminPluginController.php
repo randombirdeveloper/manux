@@ -57,6 +57,19 @@ class AdminPluginController extends AbstractAdminController
             ->addColumn('author', $this->trans('admin.modules.plugins.author'), function($val) {
                 return "<span class='text-dark-muted'>" . sanitize((string)$val) . "</span>";
             })
+            ->addColumn('capabilities', $this->trans('plugins.capabilities_label'), function($val, $row) {
+                $caps = (array)($row['capabilities'] ?? []);
+                if (empty($caps)) {
+                    return "<span class='text-xs text-dark-muted'>—</span>";
+                }
+                $badges = [];
+                foreach ($caps as $cap) {
+                    $color = sanitize((string)($cap['badge_color'] ?? 'bg-dark-bg text-dark-muted border-dark-border'));
+                    $label = sanitize((string)($cap['label'] ?? ''));
+                    $badges[] = "<span class='px-2 py-0.5 rounded text-[10px] font-medium border {$color}'>{$label}</span>";
+                }
+                return "<div class='flex flex-wrap gap-1'>" . implode('', $badges) . "</div>";
+            })
             ->addColumn('status', $this->trans('admin.common.status'), function($val) use ($activeBadge, $disabledBadge) {
                 return $val === 'active'
                     ? "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 uppercase'>{$activeBadge}</span>"

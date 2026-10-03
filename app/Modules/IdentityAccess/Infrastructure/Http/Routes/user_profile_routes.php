@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'user.profile' => 
+  'user.profile' =>
   array (
     'name' => 'user.profile',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\UserWebController',
       1 => 'profile',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -19,12 +19,12 @@ return array (
     'prefix_href' => '',
     'slug' => '/u/{username}-{id}',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
-    'navigation' => 
+    'navigation' =>
     array (
       'profile' => true,
     ),

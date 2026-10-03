@@ -26,8 +26,6 @@ final class IndexabilityPolicy implements IndexabilityPolicyInterface
     private const NON_INDEXABLE_PATH_PREFIXES = [
         '/auth/',
         '/api/',
-        '/messages',
-        '/conversations',
     ];
 
     private const NOINDEX_CONTENT_TYPES = [
@@ -143,6 +141,7 @@ final class IndexabilityPolicy implements IndexabilityPolicyInterface
             'login', 'login.post', 'register', 'register.post', 'logout',
             'admin.login', 'admin.login.post', 'admin.logout', 'admin.dashboard',
             'notifications.index', 'conversations.index', 'conversations.show',
+            'messages.index',
             'bookmarks.index', 'subscriptions.index', 'user.settings',
         ];
         if (class_exists(\App\Core\Routing\RouteCatalog::class)) {

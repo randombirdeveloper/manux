@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Plugins\HoneypotAuthPlugin;
 
+use Framework\Contracts\Extension\MigrationContributorInterface;
 use Framework\Contracts\Extension\RegistrationContext;
 use Framework\Contracts\Extension\RuntimeContext;
 use App\Core\Features\FeatureManifest;
@@ -14,8 +15,14 @@ use App\Core\Routing\RouteDefinition;
 use App\Core\Routing\RouteScope;
 use App\Core\View\ViewSource;
 
-final class HoneypotAuthPluginServiceProvider implements FeatureProviderInterface
+final class HoneypotAuthPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface
 {
+    public function migrations(): array
+    {
+        return [
+            \App\Plugins\HoneypotAuthPlugin\Migrations\CreateHoneypotLoginsTable::class,
+        ];
+    }
     public static function manifest(): FeatureManifest
     {
         return new FeatureManifest('honeypot', FeatureType::PLUGIN, self::class, 100);

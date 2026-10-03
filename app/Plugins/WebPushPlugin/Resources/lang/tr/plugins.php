@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'web_push' => 
+  'web_push' =>
   array (
     'author' => 'Mobil Çekirdek Ekibi',
     'default_body' => 'Yeni bildirim',

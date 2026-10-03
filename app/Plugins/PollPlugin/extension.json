@@ -1,7 +1,7 @@
 {
     "id": "poll",
     "type": "plugin",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "contractVersion": "1.0",
     "provider": "App\\Plugins\\PollPlugin\\PollPluginServiceProvider",
     "dependencies": {
@@ -25,6 +25,19 @@
         ],
         "views": [
             "Resources/views"
-        ]
-    }
+        ],
+        "assets": {
+            "js": [
+                "Resources/assets/js/poll.js"
+            ],
+            "css": [
+                "Resources/assets/css/poll.css"
+            ]
+        }
+    },
+    "capabilities": [
+        "admin_routes",
+        "database"
+    ],
+    "minFrameworkVersion": "1.0.0"
 }

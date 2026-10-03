@@ -5,12 +5,20 @@ import { initThemeModeToggle } from './theme/theme-mode-toggle.js';
 let globalListenersBound = false;
 
 function closeAllDropdowns() {
-  document.querySelectorAll('.dropdown.is-active').forEach(function(dd) {
-    dd.classList.remove('is-active');
-    var m = dd.querySelector('.dropdown-menu');
+  document.querySelectorAll('.dropdown.is-active, .dropdown-menu.show').forEach(function(dd) {
+    if (dd.classList.contains('dropdown')) {
+      dd.classList.remove('is-active');
+    }
+    if (dd.classList.contains('dropdown-menu')) {
+      dd.classList.remove('show');
+    }
+    var m = dd.querySelector ? dd.querySelector('.dropdown-menu') : null;
     if (m) m.classList.remove('show');
-    var t = dd.querySelector('.dropdown-toggle');
+    var t = dd.querySelector ? dd.querySelector('.dropdown-toggle') : null;
     if (t) t.setAttribute('aria-expanded', 'false');
+  });
+  document.querySelectorAll('.dropdown-toggle[aria-expanded="true"], [data-dropdown-toggle][aria-expanded="true"]').forEach(function(t) {
+    t.setAttribute('aria-expanded', 'false');
   });
 }
 
@@ -185,7 +193,23 @@ export function initHeader(root = document) {
         }
       }
 
-      if (!e.target.closest('.dropdown') || e.target.closest('.dropdown a, .dropdown-item')) {
+      var toggle = e.target.closest('.dropdown-toggle, [data-dropdown-toggle]');
+      if (toggle && !toggle.dataset.headerBound) {
+        var parent = toggle.closest('.dropdown');
+        if (parent) {
+          var isExpanded = parent.classList.contains('is-active');
+          closeAllDropdowns();
+          if (!isExpanded) {
+            parent.classList.add('is-active');
+            var menuEl = parent.querySelector('.dropdown-menu');
+            if (menuEl) menuEl.classList.add('show');
+            toggle.setAttribute('aria-expanded', 'true');
+          }
+          return;
+        }
+      }
+
+      if (!e.target.closest('.dropdown') || e.target.closest('.dropdown a, .dropdown-item, [data-dropdown-close]')) {
         closeAllDropdowns();
       }
 

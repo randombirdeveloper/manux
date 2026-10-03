@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'direct_message' => 
+  'direct_message' =>
   array (
     'author' => 'Gerçek Zamanlı Ekibi',
     'cannot_message_self' => 'Kendinize mesaj gönderemezsiniz.',

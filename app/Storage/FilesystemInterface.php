@@ -13,4 +13,3 @@ interface FilesystemInterface
     public function url(string $path): string;
     public function temporaryUrl(string $path, int $expiresInSeconds = 3600): string;
 }
-

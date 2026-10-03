@@ -110,6 +110,25 @@ describe('Blog Filter Toggle Component', () => {
     expect(toggleBtn.getAttribute('aria-expanded')).toBe('true');
   });
 
+  it('closes all open custom selects when collapsing filter panel', () => {
+    let closed = false;
+    window.closeAllCustomSelects = () => {
+      closed = true;
+    };
+
+    const toggleBtn = document.querySelector('#blog-filter-toggle');
+    const fieldsPanel = document.querySelector('#blog-filter-fields-panel');
+    fieldsPanel.classList.add('is-expanded');
+    toggleBtn.classList.add('is-active');
+    toggleBtn.setAttribute('aria-expanded', 'true');
+
+    initBlogFilterToggle(document);
+    toggleBtn.click();
+
+    expect(fieldsPanel.classList.contains('is-expanded')).toBe(false);
+    expect(closed).toBe(true);
+  });
+
   it('returns without error when elements are missing', () => {
     document.body.innerHTML = '<div>No filters here</div>';
     expect(() => initBlogFilterToggle(document)).not.toThrow();

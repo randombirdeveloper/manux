@@ -10,16 +10,36 @@ use RecursiveIteratorIterator;
 
 final class TranslationCatalogParityTest extends TestCase
 {
-    public function testLocaleCatalogsContainTheSameKeys(): void
+    public function testCoreLocaleCatalogsContainTheSameKeys(): void
+    {
+        $this->assertLocalesMatch(__DIR__ . '/../../lang');
+    }
+
+    public function testModuleLocaleCatalogsContainTheSameKeys(): void
+    {
+        $dirs = glob(__DIR__ . '/../../app/Modules/*/Resources/lang') ?: [];
+        foreach ($dirs as $dir) {
+            $this->assertLocalesMatch($dir);
+        }
+    }
+
+    public function testPluginLocaleCatalogsContainTheSameKeys(): void
+    {
+        $dirs = glob(__DIR__ . '/../../app/Plugins/*/Resources/lang') ?: [];
+        foreach ($dirs as $dir) {
+            $this->assertLocalesMatch($dir);
+        }
+    }
+
+    private function assertLocalesMatch(string $baseDir): void
     {
         $catalogs = [];
-
         foreach (['en', 'tr', 'de'] as $locale) {
-            $catalogs[$locale] = $this->catalogKeys(__DIR__ . '/../../lang/' . $locale);
+            $catalogs[$locale] = $this->catalogKeys($baseDir . '/' . $locale);
         }
 
-        self::assertSame($catalogs['en'], $catalogs['tr']);
-        self::assertSame($catalogs['en'], $catalogs['de']);
+        self::assertSame($catalogs['en'], $catalogs['tr'], "TR mismatch in {$baseDir}");
+        self::assertSame($catalogs['en'], $catalogs['de'], "DE mismatch in {$baseDir}");
     }
 
     private function catalogKeys(string $directory): array

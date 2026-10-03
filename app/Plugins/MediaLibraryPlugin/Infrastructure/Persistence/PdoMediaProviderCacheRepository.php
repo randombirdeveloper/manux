@@ -6,6 +6,7 @@ namespace App\Plugins\MediaLibraryPlugin\Infrastructure\Persistence;
 
 use App\Database\Connection;
 use App\Database\MemoryPdo;
+use App\Database\Query\QueryBuilder;
 use App\Plugins\MediaLibraryPlugin\Domain\Entities\MediaProviderCache;
 use App\Plugins\MediaLibraryPlugin\Domain\Repositories\MediaProviderCacheRepositoryInterface;
 use PDO;
@@ -29,13 +30,12 @@ class PdoMediaProviderCacheRepository implements MediaProviderCacheRepositoryInt
 
     public function get(string $provider, string $providerItemId, string $mediaType): ?MediaProviderCache
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM media_provider_cache WHERE provider = :provider AND provider_item_id = :provider_item_id AND media_type = :media_type LIMIT 1');
-        $stmt->execute([
-            'provider' => $provider,
-            'provider_item_id' => $providerItemId,
-            'media_type' => $mediaType,
-        ]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = (new QueryBuilder($this->pdo))
+            ->table('media_provider_cache')
+            ->where('provider', '=', $provider)
+            ->where('provider_item_id', '=', $providerItemId)
+            ->where('media_type', '=', $mediaType)
+            ->first();
 
         if (!$row) {
             return null;
@@ -56,56 +56,55 @@ class PdoMediaProviderCacheRepository implements MediaProviderCacheRepositoryInt
         $createdAt = date('Y-m-d H:i:s');
         $payloadJson = json_encode($payload);
 
-        $stmtCheck = $this->pdo->prepare('SELECT id FROM media_provider_cache WHERE provider = :provider AND provider_item_id = :provider_item_id AND media_type = :media_type LIMIT 1');
-        $stmtCheck->execute([
-            'provider' => $provider,
-            'provider_item_id' => $providerItemId,
-            'media_type' => $mediaType,
-        ]);
-        $existingId = $stmtCheck->fetchColumn();
+        $existingId = (new QueryBuilder($this->pdo))
+            ->table('media_provider_cache')
+            ->where('provider', '=', $provider)
+            ->where('provider_item_id', '=', $providerItemId)
+            ->where('media_type', '=', $mediaType)
+            ->value('id');
 
-        if ($existingId !== false) {
-            $stmtUpdate = $this->pdo->prepare('UPDATE media_provider_cache SET payload_json = :payload_json, expires_at = :expires_at, created_at = :created_at WHERE id = :id');
-            $stmtUpdate->execute([
-                'payload_json' => $payloadJson,
-                'expires_at' => $expiresAt,
-                'created_at' => $createdAt,
-                'id' => (int)$existingId,
-            ]);
+        if ($existingId !== null) {
+            (new QueryBuilder($this->pdo))
+                ->table('media_provider_cache')
+                ->where('id', '=', (int)$existingId)
+                ->update([
+                    'payload_json' => $payloadJson,
+                    'expires_at' => $expiresAt,
+                    'created_at' => $createdAt,
+                ]);
         } else {
-            $stmtInsert = $this->pdo->prepare('INSERT INTO media_provider_cache (
-                provider, provider_item_id, media_type, payload_json, expires_at, created_at
-            ) VALUES (
-                :provider, :provider_item_id, :media_type, :payload_json, :expires_at, :created_at
-            )');
-            $stmtInsert->execute([
-                'provider' => $provider,
-                'provider_item_id' => $providerItemId,
-                'media_type' => $mediaType,
-                'payload_json' => $payloadJson,
-                'expires_at' => $expiresAt,
-                'created_at' => $createdAt,
-            ]);
+            (new QueryBuilder($this->pdo))
+                ->table('media_provider_cache')
+                ->insert([
+                    'provider' => $provider,
+                    'provider_item_id' => $providerItemId,
+                    'media_type' => $mediaType,
+                    'payload_json' => $payloadJson,
+                    'expires_at' => $expiresAt,
+                    'created_at' => $createdAt,
+                ]);
         }
     }
 
     public function delete(string $provider, string $providerItemId, string $mediaType): bool
     {
-        $stmt = $this->pdo->prepare('DELETE FROM media_provider_cache WHERE provider = :provider AND provider_item_id = :provider_item_id AND media_type = :media_type');
-        return $stmt->execute([
-            'provider' => $provider,
-            'provider_item_id' => $providerItemId,
-            'media_type' => $mediaType,
-        ]);
+        (new QueryBuilder($this->pdo))
+            ->table('media_provider_cache')
+            ->where('provider', '=', $provider)
+            ->where('provider_item_id', '=', $providerItemId)
+            ->where('media_type', '=', $mediaType)
+            ->delete();
+
+        return true;
     }
 
     public function clearExpired(): int
     {
         $now = date('Y-m-d H:i:s');
-        $stmt = $this->pdo->prepare('DELETE FROM media_provider_cache WHERE expires_at < :now');
-        $stmt->execute(['now' => $now]);
-
-        return $stmt->rowCount();
+        return (new QueryBuilder($this->pdo))
+            ->table('media_provider_cache')
+            ->where('expires_at', '<', $now)
+            ->delete();
     }
 
     private function hydrate(array $row): MediaProviderCache

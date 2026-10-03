@@ -12,8 +12,8 @@ use Psr\Http\Server\RequestHandlerInterface;
 
 final class HttpCacheMiddleware implements MiddlewareInterface
 {
-    private const ANON_VARY = 'Accept-Encoding, Accept-Language, Accept, HX-Request, X-Requested-With, Cookie';
-    private const AUTH_VARY = 'Accept-Encoding, Accept-Language, Accept, HX-Request, X-Requested-With, Cookie';
+    private const ANON_VARY = 'Accept-Encoding, Accept-Language, Accept, HX-Request, X-Requested-With, Cookie, X-Tenant-ID';
+    private const AUTH_VARY = 'Accept-Encoding, Accept-Language, Accept, HX-Request, X-Requested-With, Cookie, X-Tenant-ID';
 
     private const HASHED_ASSET_PATTERN = '/\.[a-f0-9]{8,}\.(js|css|woff2?|png|jpe?g|webp|avif|svg)$/i';
 
@@ -124,7 +124,7 @@ final class HttpCacheMiddleware implements MiddlewareInterface
 
         $routeName = (string)($request->getAttribute('route_name') ?? '');
         if ($routeName !== '') {
-            $sensitiveRoutePrefixes = ['admin.', 'messages.', 'conversations.', 'notifications.', 'user.settings.', 'auth.'];
+            $sensitiveRoutePrefixes = ['admin.', 'messages.', 'conversations.', 'notifications.', 'user.settings.', 'auth.', 'discovery.', 'api.v1.get.feed.'];
             foreach ($sensitiveRoutePrefixes as $sp) {
                 if (str_starts_with($routeName, $sp) || $routeName === rtrim($sp, '.')) {
                     return true;
@@ -154,6 +154,7 @@ final class HttpCacheMiddleware implements MiddlewareInterface
             'notifications.index',
             'conversations.index',
             'conversations.show',
+            'messages.index',
             'user.sessions.index',
             'login',
             'register',
@@ -177,10 +178,6 @@ final class HttpCacheMiddleware implements MiddlewareInterface
             if ($path === $sp || str_starts_with($path, $sp . '/')) {
                 return true;
             }
-        }
-
-        if (str_starts_with($path, '/messages')) {
-            return true;
         }
 
         $queryParams = $request->getQueryParams();
@@ -229,4 +226,3 @@ final class HttpCacheMiddleware implements MiddlewareInterface
         return $response->withHeader('Cache-Control', 'private, no-cache, must-revalidate');
     }
 }
-

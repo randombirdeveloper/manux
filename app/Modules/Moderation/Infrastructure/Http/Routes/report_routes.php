@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'moderation.reports' => 
+  'moderation.reports' =>
   array (
     'name' => 'moderation.reports',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Moderation\\ModerationReportController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -19,22 +19,22 @@ return array (
     'prefix_href' => NULL,
     'slug' => '/moderation/reports',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ModerationAuthMiddleware',
     ),
     'permission' => 'moderation.panel_access',
     'plugin' => NULL,
   ),
-  'moderation.reports.show' => 
+  'moderation.reports.show' =>
   array (
     'name' => 'moderation.reports.show',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Moderation\\ModerationReportController',
       1 => 'show',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -42,22 +42,22 @@ return array (
     'prefix_href' => NULL,
     'slug' => '/moderation/reports/{id}',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ModerationAuthMiddleware',
     ),
     'permission' => 'moderation.panel_access',
     'plugin' => NULL,
   ),
-  'moderation.reports.update' => 
+  'moderation.reports.update' =>
   array (
     'name' => 'moderation.reports.update',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Moderation\\ModerationReportController',
       1 => 'update',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -65,22 +65,22 @@ return array (
     'prefix_href' => NULL,
     'slug' => '/moderation/reports/{id}',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ModerationAuthMiddleware',
     ),
     'permission' => 'moderation.panel_access',
     'plugin' => NULL,
   ),
-  'moderation.warnings' => 
+  'moderation.warnings' =>
   array (
     'name' => 'moderation.warnings',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Moderation\\ModerationWarningController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -88,22 +88,22 @@ return array (
     'prefix_href' => NULL,
     'slug' => '/moderation/warnings',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ModerationAuthMiddleware',
     ),
     'permission' => 'moderation.warn_user',
     'plugin' => NULL,
   ),
-  'moderation.warnings.store' => 
+  'moderation.warnings.store' =>
   array (
     'name' => 'moderation.warnings.store',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Moderation\\ModerationWarningController',
       1 => 'store',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -111,22 +111,22 @@ return array (
     'prefix_href' => NULL,
     'slug' => '/moderation/warnings',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ModerationAuthMiddleware',
     ),
     'permission' => 'moderation.warn_user',
     'plugin' => NULL,
   ),
-  'moderation.warnings.revoke' => 
+  'moderation.warnings.revoke' =>
   array (
     'name' => 'moderation.warnings.revoke',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Moderation\\ModerationWarningController',
       1 => 'revoke',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -134,22 +134,22 @@ return array (
     'prefix_href' => NULL,
     'slug' => '/moderation/warnings/{id}/revoke',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ModerationAuthMiddleware',
     ),
     'permission' => 'moderation.warn_user',
     'plugin' => NULL,
   ),
-  'moderation.bans' => 
+  'moderation.bans' =>
   array (
     'name' => 'moderation.bans',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Moderation\\ModerationBanController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -157,22 +157,22 @@ return array (
     'prefix_href' => NULL,
     'slug' => '/moderation/bans',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ModerationAuthMiddleware',
     ),
     'permission' => 'moderation.panel_access',
     'plugin' => NULL,
   ),
-  'moderation.bans.store' => 
+  'moderation.bans.store' =>
   array (
     'name' => 'moderation.bans.store',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Moderation\\ModerationBanController',
       1 => 'store',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -180,22 +180,22 @@ return array (
     'prefix_href' => NULL,
     'slug' => '/moderation/bans',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ModerationAuthMiddleware',
     ),
     'permission' => 'moderation.panel_access',
     'plugin' => NULL,
   ),
-  'moderation.bans.revoke' => 
+  'moderation.bans.revoke' =>
   array (
     'name' => 'moderation.bans.revoke',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Moderation\\ModerationBanController',
       1 => 'revoke',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -203,22 +203,22 @@ return array (
     'prefix_href' => NULL,
     'slug' => '/moderation/bans/{id}/revoke',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ModerationAuthMiddleware',
     ),
     'permission' => 'moderation.panel_access',
     'plugin' => NULL,
   ),
-  'moderation.audit' => 
+  'moderation.audit' =>
   array (
     'name' => 'moderation.audit',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Moderation\\ModerationAuditController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -226,7 +226,7 @@ return array (
     'prefix_href' => NULL,
     'slug' => '/moderation/audit',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ModerationAuthMiddleware',
     ),

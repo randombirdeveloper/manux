@@ -26,4 +26,3 @@ abstract class Notification
         return [];
     }
 }
-

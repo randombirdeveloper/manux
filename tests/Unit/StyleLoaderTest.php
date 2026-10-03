@@ -28,6 +28,9 @@ final class StyleLoaderTest extends TestCase
 
         $headScripts = $this->loader->renderScripts(false);
         $this->assertStringContainsString('id="script-sweetalert2_js"', $headScripts);
+        $this->assertStringContainsString('id="script-htmx"', $headScripts);
+        $this->assertStringContainsString('id="script-htmx_ext_head_support"', $headScripts);
+        $this->assertStringContainsString('hx-preserve="true"', $headScripts);
 
         $footerScripts = $this->loader->renderScripts(true);
         $this->assertStringContainsString('id="script-theme_app_js"', $footerScripts);
@@ -158,13 +161,9 @@ final class StyleLoaderTest extends TestCase
         $this->assertStringContainsString('type="module"', $footerScripts);
         $this->assertStringContainsString('id="script-theme_mobile_bar_js"', $footerScripts);
         $this->assertStringContainsString('defer="defer"', $footerScripts);
-
-        
         $this->assertMatchesRegularExpression('/<script id="script-theme_header_js"[^>]*type="module"/', $footerScripts);
         $this->assertMatchesRegularExpression('/<script id="script-theme_app_js"[^>]*type="module"/', $footerScripts);
         $this->assertMatchesRegularExpression('/<script id="script-theme_mobile_bar_js"[^>]*defer="defer"/', $footerScripts);
-
-        
         $this->loader->enqueueLeaderboard();
         $scriptsWithLeaderboard = $this->loader->renderScripts(true);
         $this->assertStringContainsString('id="script-theme_leaderboard_js"', $scriptsWithLeaderboard);
@@ -193,6 +192,7 @@ final class StyleLoaderTest extends TestCase
         $this->assertTrue($this->loader->hasScript('theme_auth_js'));
 
         $this->assertFalse($this->loader->hasScript('htmx'));
+        $this->assertFalse($this->loader->hasScript('htmx_ext_head_support'));
         $this->assertFalse($this->loader->hasScript('theme_app_js'));
         $this->assertFalse($this->loader->hasScript('theme_header_js'));
         $this->assertFalse($this->loader->hasScript('theme_mobile_bar_js'));
@@ -280,5 +280,15 @@ final class StyleLoaderTest extends TestCase
         $this->assertStringContainsString('type="module"', $scripts);
         $this->assertStringNotContainsString('defer="defer"', $scripts);
     }
-}
 
+    public function testUserSettingsScriptRegistration(): void
+    {
+        $this->loader->clear();
+        $this->loader->enqueue('user_settings_js');
+
+        $this->assertTrue($this->loader->hasScript('user_settings_js'));
+        $scripts = $this->loader->renderScripts(true);
+        $this->assertStringContainsString('id="script-user_settings_js"', $scripts);
+        $this->assertStringContainsString('defer="defer"', $scripts);
+    }
+}

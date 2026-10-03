@@ -50,7 +50,17 @@ final class DatabaseSearchFallback implements SearchFallbackInterface
             $boundedLimit
         );
 
-        return array_map(fn(array $row): array => $this->withHighlight($row, $definition['fields'], $query), $rows);
+        return array_map(function (array $row) use ($definition, $query): array {
+            unset(
+                $row['password_hash'],
+                $row['two_factor_secret'],
+                $row['two_factor_recovery_codes'],
+                $row['remember_token'],
+                $row['email_verification_token'],
+                $row['password_reset_token']
+            );
+            return $this->withHighlight($row, $definition['fields'], $query);
+        }, $rows);
     }
 
     private function definition(string $indexName): array

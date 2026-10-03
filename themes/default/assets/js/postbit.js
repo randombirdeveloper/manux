@@ -2,8 +2,12 @@ import './user-hover-card.js';
 import './postbit-layout.js';
 import './dm-chat-bridge.js';
 import { initMentionAutocomplete } from './mention-autocomplete.js';
+import { initTopicActions } from './topic-actions.js';
 import './postbit-actions.js';
 (() => {
+  if (typeof initTopicActions !== 'undefined') {
+    initTopicActions();
+  }
   if (window.__postbitScriptLoaded) {
     if (window.initPostbit) {
       window.initPostbit();
@@ -11,6 +15,38 @@ import './postbit-actions.js';
     return;
   }
   window.__postbitScriptLoaded = true;
+
+  const showStatusCard = (type, title, message = '') => {
+    let container = document.querySelector('#reply-form-status-container');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'reply-form-status-container';
+      container.className = 'w-full mb-3';
+      const form = document.querySelector('#reply-form');
+      if (form) {
+        form.prepend(container);
+      }
+    }
+    const iconClass = type === 'warning' ? 'fa-solid fa-triangle-exclamation' : (type === 'danger' || type === 'error' ? 'fa-solid fa-circle-exclamation' : (type === 'success' ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-info'));
+    const variantClass = type === 'error' ? 'danger' : type;
+    const safeTitle = String(title || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const safeMsg = String(message || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const contentHtml = safeMsg
+      ? `${safeTitle ? `<h4 class="status-card__title">${safeTitle}</h4>` : ''}<p class="status-card__message">${safeMsg}</p>`
+      : `<p class="status-card__message">${safeTitle}</p>`;
+
+    container.innerHTML = `
+      <div class="card status-card status-card--${variantClass} status-card--compact status-card--motion w-full mb-2" role="alert">
+        <div class="status-card__icon-wrap">
+          <i class="${iconClass}"></i>
+        </div>
+        <div class="status-card__content">
+          ${contentHtml}
+        </div>
+      </div>
+    `;
+    container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
 
   const showToastNotification = (type, title, message = '') => {
     if (typeof Swal !== 'undefined') {
@@ -122,35 +158,115 @@ import './postbit-actions.js';
     return `<p>${out}</p>`;
   };
 
-  document.addEventListener('click', async (e) => {
-    const previewBtn = e.target.closest('[data-action="toggle-reply-preview"]');
-    if (!previewBtn) return;
-    e.preventDefault();
+  const setupCodeCopyButtons = () => {
+    const swalConfig = document.querySelector('[data-swal-config]')?.dataset || {};
+    const copyCodeLabel = swalConfig.labelCopyCode || '';
+    const codeCopiedLabel = swalConfig.labelCodeCopied || '';
 
-    const previewBox = document.querySelector('#reply-preview-box');
-    const textarea = document.querySelector('#thread-reply-textarea');
-    if (!previewBox || !textarea) return;
+    document.querySelectorAll('.postbit__message pre').forEach((pre) => {
+      if (pre.querySelector('.code-copy-btn')) return;
 
-    const isHidden = previewBox.classList.contains('hidden') || previewBox.hidden;
-    if (isHidden) {
-      previewBox.classList.remove('hidden');
-      previewBox.hidden = false;
-      previewBtn.classList.add('btn--active');
-      const text = textarea.value.trim();
-      const emptyText = previewBox.dataset.emptyText || '';
-      const loadingText = previewBox.dataset.loadingText || '';
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'code-copy-btn';
+      copyBtn.setAttribute('aria-label', copyCodeLabel);
+      copyBtn.setAttribute('title', copyCodeLabel);
 
-      if (!text) {
-        previewBox.innerHTML = `<p class="text-muted italic text-slate-400">${emptyText}</p>`;
-        return;
-      }
+      const copyIcon = document.createElement('i');
+      copyIcon.className = 'fa-regular fa-copy';
+      copyBtn.appendChild(copyIcon);
 
-      previewBox.innerHTML = `<div class="text-sm text-slate-400"><i class="fa-solid fa-spinner fa-spin"></i> ${loadingText}</div>`;
+      copyBtn.addEventListener('click', async () => {
+        const code = pre.querySelector('code')?.innerText || pre.innerText;
+        try {
+          await navigator.clipboard.writeText(code);
+          const checkIcon = document.createElement('i');
+          checkIcon.className = 'fa-solid fa-check text-emerald-400';
+          copyBtn.replaceChildren(checkIcon);
+          copyBtn.setAttribute('aria-label', codeCopiedLabel);
+          setTimeout(() => {
+            const resetIcon = document.createElement('i');
+            resetIcon.className = 'fa-regular fa-copy';
+            copyBtn.replaceChildren(resetIcon);
+            copyBtn.setAttribute('aria-label', copyCodeLabel);
+          }, 2000);
+        } catch (copyErr) {}
+      });
 
-      const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-      try {
-        const previewEndpoint = window.__appConfig?.api?.markdownPreview || '';
-        if (!previewEndpoint) return;
+      pre.appendChild(copyBtn);
+    });
+  };
+
+  let previewDebounceTimer = null;
+
+  const renderReplyPreview = async (previewBox, text) => {
+    if (!previewBox) return;
+    const emptyText = previewBox.dataset.emptyText || '';
+    const loadingText = previewBox.dataset.loadingText || '';
+    const previewTitle = previewBox.dataset.previewTitle || '';
+    const previewDesc = previewBox.dataset.previewDesc || '';
+    const previewClose = previewBox.dataset.previewClose || '';
+
+    if (!text) {
+      previewBox.innerHTML = `
+        <div class="reply-preview-card card p-0 rounded-2xl bg-surface-elevated border border-white/10 shadow-lg overflow-hidden transition-all">
+          <div class="reply-preview-card__header flex items-center justify-between px-5 py-3 border-b border-white/10 bg-surface/50">
+            <div class="flex items-center gap-2.5">
+              <span class="reply-preview__live-dot reply-preview__live-dot--idle"></span>
+              <i class="fa-solid fa-feather-pointed text-xs text-muted"></i>
+              <span class="text-xs font-bold uppercase tracking-wider text-muted">${previewTitle}</span>
+            </div>
+            <button type="button" class="reply-preview__close-btn" data-action="toggle-reply-preview" title="${previewClose}" aria-label="${previewClose}">
+              <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+          </div>
+          <div class="p-6">
+            <div class="card status-card status-card--neutral status-card--compact status-card--motion w-full border-0 bg-transparent p-0 shadow-none">
+              <div class="status-card__icon-wrap" aria-hidden="true">
+                <i class="fa-solid fa-pen-nib"></i>
+              </div>
+              <div class="status-card__content">
+                <h4 class="status-card__title">${emptyText}</h4>
+                <p class="status-card__message">${previewDesc || emptyText}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    const words = text.split(/\s+/).filter(Boolean).length;
+    const chars = text.length;
+    const statsText = `${words} kelime • ${chars} karakter`;
+
+    previewBox.innerHTML = `
+      <div class="reply-preview-card card p-0 rounded-2xl bg-surface-elevated border border-white/10 shadow-lg overflow-hidden transition-all">
+        <div class="reply-preview-card__header flex items-center justify-between px-5 py-3 border-b border-white/10 bg-surface/50">
+          <div class="flex items-center gap-2.5">
+            <span class="reply-preview__live-dot reply-preview__live-dot--busy"></span>
+            <i class="fa-solid fa-spinner fa-spin text-xs text-primary"></i>
+            <span class="text-xs font-bold uppercase tracking-wider text-primary">${loadingText}</span>
+          </div>
+        </div>
+        <div class="p-6">
+          <div class="card status-card status-card--info status-card--compact status-card--motion w-full border-0 bg-transparent p-0 shadow-none">
+            <div class="status-card__icon-wrap" aria-hidden="true">
+              <i class="fa-solid fa-spinner fa-spin"></i>
+            </div>
+            <div class="status-card__content">
+              <p class="status-card__message">${loadingText}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    let htmlContent = '';
+    try {
+      const previewEndpoint = window.__appConfig?.api?.markdownPreview || '';
+      if (previewEndpoint) {
         const res = await fetch(previewEndpoint, {
           method: 'POST',
           headers: {
@@ -160,22 +276,63 @@ import './postbit-actions.js';
           },
           body: JSON.stringify({ content: text }),
         });
-
         if (res.ok) {
           const data = await res.json();
           if (data && data.html) {
-            previewBox.innerHTML = sanitizeHtml(data.html);
-            return;
+            htmlContent = data.html;
           }
         }
-        previewBox.innerHTML = sanitizeHtml(renderSimpleMarkdownFallback(text));
-      } catch (apiErr) {
-        previewBox.innerHTML = sanitizeHtml(renderSimpleMarkdownFallback(text));
       }
+    } catch (err) {}
+
+    if (!htmlContent) {
+      htmlContent = renderSimpleMarkdownFallback(text);
+    }
+
+    previewBox.innerHTML = `
+      <div class="reply-preview-card card p-0 rounded-2xl bg-surface-elevated border border-white/10 shadow-lg overflow-hidden transition-all">
+        <div class="reply-preview-card__header flex items-center justify-between px-5 py-3 border-b border-white/10 bg-surface/50">
+          <div class="flex items-center gap-2.5">
+            <span class="reply-preview__live-dot"></span>
+            <i class="fa-solid fa-eye text-xs text-primary"></i>
+            <span class="text-xs font-bold uppercase tracking-wider text-primary">${previewTitle}</span>
+          </div>
+          <div class="flex items-center gap-3 text-xs text-muted">
+            <span class="reply-preview__stats">${statsText}</span>
+            <button type="button" class="reply-preview__close-btn" data-action="toggle-reply-preview" title="${previewClose}" aria-label="${previewClose}">
+              <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+          </div>
+        </div>
+        <div class="reply-preview-card__body p-5 postbit__message">
+          ${sanitizeHtml(htmlContent)}
+        </div>
+      </div>
+    `;
+
+    setupCodeCopyButtons();
+  };
+
+  document.addEventListener('click', async (e) => {
+    const previewBtn = e.target.closest('[data-action="toggle-reply-preview"]');
+    if (!previewBtn) return;
+    e.preventDefault();
+
+    const previewBox = document.querySelector('#reply-preview-box');
+    const textarea = document.querySelector('#thread-reply-textarea');
+    const toggleBtns = document.querySelectorAll('[data-action="toggle-reply-preview"]');
+    if (!previewBox || !textarea) return;
+
+    const isHidden = previewBox.classList.contains('hidden') || previewBox.hidden;
+    if (isHidden) {
+      previewBox.classList.remove('hidden');
+      previewBox.hidden = false;
+      toggleBtns.forEach((btn) => btn.classList.add('btn--active'));
+      await renderReplyPreview(previewBox, textarea.value.trim());
     } else {
       previewBox.classList.add('hidden');
       previewBox.hidden = true;
-      previewBtn.classList.remove('btn--active');
+      toggleBtns.forEach((btn) => btn.classList.remove('btn--active'));
     }
   });
 
@@ -207,11 +364,23 @@ import './postbit-actions.js';
       }
 
       replyTextarea.addEventListener('input', () => {
+        const container = document.querySelector('#reply-form-status-container');
+        if (container && replyTextarea.value.trim()) {
+          container.innerHTML = '';
+        }
         const val = replyTextarea.value;
         if (val.trim()) {
           localStorage.setItem(draftStorageKey, val);
         } else {
           localStorage.removeItem(draftStorageKey);
+        }
+
+        const previewBox = document.querySelector('#reply-preview-box');
+        if (previewBox && !previewBox.classList.contains('hidden') && !previewBox.hidden) {
+          clearTimeout(previewDebounceTimer);
+          previewDebounceTimer = setTimeout(() => {
+            renderReplyPreview(previewBox, val.trim());
+          }, 250);
         }
       });
     }
@@ -260,7 +429,9 @@ import './postbit-actions.js';
 
         if (textarea && !textarea.value.trim()) {
           e.preventDefault();
-          showToastNotification('warning', emptyReplyMsg);
+          const warningText = emptyReplyMsg || (document.documentElement.lang === 'en' ? 'Please enter a reply text.' : (document.documentElement.lang === 'de' ? 'Bitte geben Sie einen Antworttext ein.' : 'Lütfen bir yanıt metni girin.'));
+          showStatusCard('warning', warningText);
+          showToastNotification('warning', warningText);
           textarea.focus();
           return;
         }
@@ -308,6 +479,7 @@ import './postbit-actions.js';
             }
 
             if (errorCode === 'thread_locked') {
+              showStatusCard('warning', threadLockedTitle, threadLockedMsg);
               if (typeof Swal !== 'undefined') {
                 Swal.fire({
                   icon: 'warning',
@@ -321,6 +493,7 @@ import './postbit-actions.js';
               return;
             }
 
+            showStatusCard('danger', errorMsg);
             showToastNotification('error', errorMsg);
             return;
           }
@@ -348,6 +521,7 @@ import './postbit-actions.js';
             submitBtn.innerHTML = originalBtnText;
           }
 
+          showStatusCard('danger', replyErrorMsg);
           showToastNotification('error', replyErrorMsg);
         } catch (fetchErr) {
           replyForm.dataset.submitting = 'false';
@@ -356,6 +530,7 @@ import './postbit-actions.js';
             submitBtn.innerHTML = originalBtnText;
           }
 
+          showStatusCard('danger', connectionErrorMsg);
           showToastNotification('error', connectionErrorMsg);
         }
       });
@@ -465,45 +640,6 @@ import './postbit-actions.js';
     }
   });
 
-  const setupCodeCopyButtons = () => {
-    const swalConfig = document.querySelector('[data-swal-config]')?.dataset || {};
-    const copyCodeLabel = swalConfig.labelCopyCode || '';
-    const codeCopiedLabel = swalConfig.labelCodeCopied || '';
-
-    document.querySelectorAll('.postbit__message pre').forEach((pre) => {
-      if (pre.querySelector('.code-copy-btn')) return;
-
-      const copyBtn = document.createElement('button');
-      copyBtn.type = 'button';
-      copyBtn.className = 'code-copy-btn';
-      copyBtn.setAttribute('aria-label', copyCodeLabel);
-      copyBtn.setAttribute('title', copyCodeLabel);
-
-      const copyIcon = document.createElement('i');
-      copyIcon.className = 'fa-regular fa-copy';
-      copyBtn.appendChild(copyIcon);
-
-      copyBtn.addEventListener('click', async () => {
-        const code = pre.querySelector('code')?.innerText || pre.innerText;
-        try {
-          await navigator.clipboard.writeText(code);
-          const checkIcon = document.createElement('i');
-          checkIcon.className = 'fa-solid fa-check text-emerald-400';
-          copyBtn.replaceChildren(checkIcon);
-          copyBtn.setAttribute('aria-label', codeCopiedLabel);
-          setTimeout(() => {
-            const resetIcon = document.createElement('i');
-            resetIcon.className = 'fa-regular fa-copy';
-            copyBtn.replaceChildren(resetIcon);
-            copyBtn.setAttribute('aria-label', copyCodeLabel);
-          }, 2000);
-        } catch (copyErr) {}
-      });
-
-      pre.appendChild(copyBtn);
-    });
-  };
-
   const handlePostAnchor = () => {
     const hash = window.location.hash;
     if (hash && hash.startsWith('#post-')) {
@@ -527,10 +663,67 @@ import './postbit-actions.js';
     });
   }
 
+  const handlePostbitTabClick = (e) => {
+    const btn = e.target.closest('[data-postbit-tab-btn]');
+    if (!btn) return;
+    e.preventDefault();
+
+    const targetTab = btn.dataset.postbitTabBtn;
+    const container = btn.closest('.postbit') || btn.closest('[data-postbit-tabs]');
+    if (!container) return;
+
+    const allButtons = container.querySelectorAll('[data-postbit-tab-btn]');
+    allButtons.forEach((b) => {
+      const isActive = b === btn;
+      b.classList.toggle('postbit__tab-btn--active', isActive);
+      b.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    });
+
+    const allPanes = container.querySelectorAll('[data-postbit-pane]');
+    allPanes.forEach((pane) => {
+      const isTarget = pane.dataset.postbitPane === targetTab;
+      pane.classList.toggle('postbit__tab-pane--active', isTarget);
+      if (isTarget) {
+        pane.removeAttribute('hidden');
+      } else {
+        pane.setAttribute('hidden', '');
+      }
+    });
+  };
+
+  const handlePostbitTabKeydown = (e) => {
+    const btn = e.target.closest('[data-postbit-tab-btn]');
+    if (!btn) return;
+
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      const nav = btn.closest('.postbit__tabs-nav');
+      if (!nav) return;
+      const buttons = Array.from(nav.querySelectorAll('[data-postbit-tab-btn]'));
+      const index = buttons.indexOf(btn);
+      if (index === -1) return;
+
+      let nextIndex = e.key === 'ArrowRight' ? index + 1 : index - 1;
+      if (nextIndex < 0) nextIndex = buttons.length - 1;
+      if (nextIndex >= buttons.length) nextIndex = 0;
+
+      buttons[nextIndex].focus();
+      buttons[nextIndex].click();
+    }
+  };
+
+  const setupPostbitTabs = () => {
+    document.removeEventListener('click', handlePostbitTabClick);
+    document.addEventListener('click', handlePostbitTabClick);
+    document.removeEventListener('keydown', handlePostbitTabKeydown);
+    document.addEventListener('keydown', handlePostbitTabKeydown);
+  };
+
   window.initPostbit = () => {
     setupCodeCopyButtons();
     setupReplyEditor();
     handlePostAnchor();
+    setupPostbitTabs();
     if (window.initUserHoverCard) {
       window.initUserHoverCard();
     }

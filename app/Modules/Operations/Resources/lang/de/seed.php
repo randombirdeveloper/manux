@@ -3,28 +3,28 @@
 declare(strict_types=1);
 
 return array (
-  'badges' => 
+  'badges' =>
   array (
-    'pioneer' => 
+    'pioneer' =>
     array (
       'description' => 'Abzeichen für frühe Mitwirkende',
       'name' => 'Pionier',
     ),
   ),
-  'categories' => 
+  'categories' =>
   array (
-    'general' => 
+    'general' =>
     array (
       'description' => 'Diskussionen der Gemeinschaft',
       'name' => 'Allgemeine Diskussion',
     ),
   ),
-  'errors' => 
+  'errors' =>
   array (
     'admin_password_required' => 'ADMIN_INITIAL_PASSWORD ist für das erste Seeding erforderlich.',
     'admin_role_missing' => 'Die anfängliche Administratorrolle fehlt.',
   ),
-  'permissions' => 
+  'permissions' =>
   array (
     'admin_access' => 'Administration aufrufen',
     'admin_builder' => 'Seitenerstellung verwalten',
@@ -85,49 +85,49 @@ return array (
     'thread_pin' => 'Themen anheften',
     'thread_view' => 'Themen anzeigen',
   ),
-  'roles' => 
+  'roles' =>
   array (
-    'administrator' => 
+    'administrator' =>
     array (
       'description' => 'Systemverwaltung und Moderation',
       'name' => 'Administrator',
     ),
-    'banned' => 
+    'banned' =>
     array (
       'description' => 'Konto ohne Veröffentlichungsrechte',
       'name' => 'Gesperrt',
     ),
-    'guest' => 
+    'guest' =>
     array (
       'description' => 'Nicht authentifizierter Besucher',
       'name' => 'Gast',
     ),
-    'member' => 
+    'member' =>
     array (
       'description' => 'Standardmäßige Forenmitgliedschaft',
       'name' => 'Mitglied',
     ),
-    'moderator' => 
+    'moderator' =>
     array (
       'description' => 'Moderation von Inhalten und Kategorien',
       'name' => 'Moderator',
     ),
-    'super_admin' => 
+    'super_admin' =>
     array (
       'description' => 'Uneingeschränkte Systemverwaltung',
       'name' => 'Superadministrator',
     ),
   ),
-  'shop' => 
+  'shop' =>
   array (
     'colored_username' => 'Farbiger Benutzername',
     'hide_ads' => 'Werbung ausblenden',
     'profile_frame' => 'Profilrahmen',
     'special_badge' => 'Besonderes Abzeichen',
   ),
-  'tags' => 
+  'tags' =>
   array (
-    'general' => 
+    'general' =>
     array (
       'name' => 'Allgemein',
     ),

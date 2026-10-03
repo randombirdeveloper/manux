@@ -104,10 +104,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 element.addEventListener('click', () => {
                     const id = element.dataset.msgId;
                     if (!id) return;
-                    const container = element.closest('#header-messages-container') || element.closest('#header-messages-dropdown');
-                    const template = container?.dataset?.viewMessageUrl || '/admin/ozel-mesajlar/view/0';
+                    const container = element.closest('#header-messages-container') || element.closest('#header-messages-dropdown') || document.querySelector('#header-messages-container');
                     const encodedId = encodeURIComponent(id);
-                    window.location.href = template.includes('/0') ? template.replace(/\/0$/, '/' + encodedId) : `${template}/${encodedId}`;
+                    const template = container?.dataset?.viewMessageUrl || container?.dataset?.messageUrlTemplate || (window.AdminSpaNavigation?.getAdminBasePath ? `${window.AdminSpaNavigation.getAdminBasePath()}/messages/:id` : '/admin/messages/:id');
+                    const targetUrl = template.includes('/0') ? template.replace(/\/0$/, '/' + encodedId) : (template.includes(':id') ? template.replace(':id', encodedId) : `${template}/${encodedId}`);
+                    if (window.AdminSpaNavigation && typeof window.AdminSpaNavigation.visit === 'function') {
+                        window.AdminSpaNavigation.visit(targetUrl);
+                    } else {
+                        window.location.href = targetUrl;
+                    }
                 });
             });
         });

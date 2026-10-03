@@ -67,6 +67,10 @@ class ThemeInputRenderer
         $theme = self::getActiveTheme();
         $baseClasses = self::getBaseInputClasses($theme);
         $customClass = (string)($attrs['class'] ?? '');
+        $icon = isset($attrs['icon']) && trim((string)$attrs['icon']) !== '' ? trim((string)$attrs['icon']) : null;
+        if ($icon !== null && !str_contains($customClass, 'input-with-icon')) {
+            $customClass = trim("{$customClass} input-with-icon");
+        }
         $class = trim("{$baseClasses} {$customClass}");
         $placeholder = isset($attrs['placeholder']) ? ' placeholder="' . sanitize((string)$attrs['placeholder']) . '"' : '';
         $id = isset($attrs['id']) ? ' id="' . sanitize((string)$attrs['id']) . '"' : '';
@@ -74,7 +78,15 @@ class ThemeInputRenderer
         $val = sanitize((string)$value);
         $safeName = sanitize($name);
 
-        return "<textarea name=\"{$safeName}\" rows=\"{$rows}\" class=\"{$class}\"{$id}{$placeholder}{$required}>{$val}</textarea>";
+        $textareaHtml = "<textarea name=\"{$safeName}\" rows=\"{$rows}\" class=\"{$class}\"{$id}{$placeholder}{$required}>{$val}</textarea>";
+
+        if ($icon !== null) {
+            $norm = function_exists('normalize_fa_icon') ? normalize_fa_icon($icon) : $icon;
+            $lead = "<span class=\"input-icon-lead\" aria-hidden=\"true\"><i class=\"" . sanitize($norm) . "\"></i></span>";
+            return "<div class=\"input-icon-wrapper has-textarea\">{$lead}{$textareaHtml}</div>";
+        }
+
+        return $textareaHtml;
     }
 
     public static function select(string $name, array $options = [], mixed $selected = null, array $attrs = []): string
@@ -82,6 +94,10 @@ class ThemeInputRenderer
         $theme = self::getActiveTheme();
         $baseClasses = self::getBaseInputClasses($theme);
         $customClass = (string)($attrs['class'] ?? '');
+        $icon = isset($attrs['icon']) && trim((string)$attrs['icon']) !== '' ? trim((string)$attrs['icon']) : null;
+        if ($icon !== null && !str_contains($customClass, 'input-with-icon')) {
+            $customClass = trim("{$customClass} input-with-icon");
+        }
         $class = trim("{$baseClasses} {$customClass}");
         $id = isset($attrs['id']) ? ' id="' . sanitize((string)$attrs['id']) . '"' : '';
         $required = !empty($attrs['required']) ? ' required' : '';
@@ -95,7 +111,15 @@ class ThemeInputRenderer
             $optionsHtml .= "<option value=\"" . sanitize($val) . "\"{$isSelected}>{$lbl}</option>";
         }
 
-        return "<select name=\"{$safeName}\" class=\"{$class}\"{$id}{$required}>{$optionsHtml}</select>";
+        $selectHtml = "<select name=\"{$safeName}\" class=\"{$class}\"{$id}{$required}>{$optionsHtml}</select>";
+
+        if ($icon !== null) {
+            $norm = function_exists('normalize_fa_icon') ? normalize_fa_icon($icon) : $icon;
+            $lead = "<span class=\"input-icon-lead\" aria-hidden=\"true\"><i class=\"" . sanitize($norm) . "\"></i></span>";
+            return "<div class=\"input-icon-wrapper\">{$lead}{$selectHtml}</div>";
+        }
+
+        return $selectHtml;
     }
 
     public static function checkbox(string $name, bool $checked = false, array $attrs = []): string
@@ -148,6 +172,10 @@ class ThemeInputRenderer
         $theme = self::getActiveTheme();
         $baseClasses = self::getBaseInputClasses($theme);
         $customClass = (string)($attrs['class'] ?? '');
+        $icon = isset($attrs['icon']) && trim((string)$attrs['icon']) !== '' ? trim((string)$attrs['icon']) : null;
+        if ($icon !== null && !str_contains($customClass, 'input-with-icon')) {
+            $customClass = trim("{$customClass} input-with-icon");
+        }
         $class = trim("{$baseClasses} {$customClass}");
         $placeholder = isset($attrs['placeholder']) ? ' placeholder="' . sanitize((string)$attrs['placeholder']) . '"' : '';
         $id = isset($attrs['id']) ? ' id="' . sanitize((string)$attrs['id']) . '"' : '';
@@ -158,7 +186,15 @@ class ThemeInputRenderer
         $safeType = sanitize($type);
         $safeName = sanitize($name);
 
-        return "<input type=\"{$safeType}\" name=\"{$safeName}\" value=\"{$val}\" class=\"{$class}\"{$id}{$placeholder}{$required}{$pattern}{$maxlength}>";
+        $inputHtml = "<input type=\"{$safeType}\" name=\"{$safeName}\" value=\"{$val}\" class=\"{$class}\"{$id}{$placeholder}{$required}{$pattern}{$maxlength}>";
+
+        if ($icon !== null) {
+            $norm = function_exists('normalize_fa_icon') ? normalize_fa_icon($icon) : $icon;
+            $lead = "<span class=\"input-icon-lead\" aria-hidden=\"true\"><i class=\"" . sanitize($norm) . "\"></i></span>";
+            return "<div class=\"input-icon-wrapper\">{$lead}{$inputHtml}</div>";
+        }
+
+        return $inputHtml;
     }
 
     private static function getBaseInputClasses(string $theme): string

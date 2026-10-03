@@ -116,38 +116,16 @@ final class ReplyEditorComponent extends AbstractComponent
             $csrfField = "<input type='hidden' name='_token' value='" . sanitize($token) . "' />";
         }
 
-        $previewBtnHtml = '';
-        if ($showPreview) {
-            $previewText = (string)__('editor.preview');
-            $previewBtnHtml = "<button type='button' class='btn btn--ghost btn--sm text-xs inline-flex items-center gap-1.5' data-action='toggle-reply-preview'>
-                <i class='fa-solid fa-eye text-[11px]'></i>
-                <span>{$previewText}</span>
-            </button>";
-        }
-
         $attachmentsHtml = '';
         if ($showAttachments) {
             $attachText = (string)__('admin.common.upload');
-            $attachmentsHtml = "<label for='reply-attachments-input' class='btn btn--ghost btn--sm text-xs cursor-pointer inline-flex items-center gap-1.5'>
-                <i class='fa-solid fa-paperclip text-[11px]'></i>
+            $attachmentsHtml = "<label for='reply-attachments-input' class='btn btn--outline btn--sm text-xs cursor-pointer inline-flex items-center gap-1.5' id='reply-attach-trigger'>
+                <i class='fa-solid fa-paperclip text-xs text-primary'></i>
                 <span>{$attachText}</span>
                 <input type='file' id='reply-attachments-input' name='attachments[]' multiple class='hidden' />
             </label>
             <span id='reply-attachments-names' class='text-xs text-muted truncate max-w-xs'></span>";
         }
-
-        $boldText = sanitize((string)__('threads.bold'));
-        $italicText = sanitize((string)__('threads.italic'));
-        $codeText = sanitize((string)__('threads.code'));
-        $linkText = sanitize((string)__('threads.link'));
-        $quoteText = sanitize((string)__('threads.quote'));
-        $boldPlaceholder = sanitize((string)__('threads.format_bold_placeholder'));
-        $italicPlaceholder = sanitize((string)__('threads.format_italic_placeholder'));
-        $codePlaceholder = sanitize((string)__('threads.format_code_placeholder'));
-        $linkPlaceholder = sanitize((string)__('threads.format_link_placeholder'));
-        $quotePlaceholder = sanitize((string)__('threads.format_quote_placeholder'));
-        $linkPromptTitle = sanitize((string)__('threads.link_prompt_title'));
-        $linkPromptPlaceholder = sanitize((string)__('threads.link_prompt_placeholder'));
 
         $submittingLabel = sanitize((string)__('threads.submitting'));
         $emptyReplyMsg = sanitize((string)__('threads.reply_empty_warning'));
@@ -159,9 +137,6 @@ final class ReplyEditorComponent extends AbstractComponent
         $replyErrorMsg = sanitize((string)__('threads.reply_error'));
         $connErrorMsg = sanitize((string)__('threads.connection_error'));
 
-        $previewEmptyText = sanitize((string)__('threads.preview_empty'));
-        $previewLoadingText = sanitize((string)__('threads.preview_loading'));
-
         $guestNicknameField = '';
         if ($status === 'guest_allowed') {
             $guestService = new \App\Auth\GuestIdentityService();
@@ -171,24 +146,43 @@ final class ReplyEditorComponent extends AbstractComponent
             $nickNotice = sanitize((string)__('threads.guest_posting_notice'));
             $guestNicknameField = "<div class='form-group w-full mb-3'>
                 <label for='guest_nickname' class='block text-xs font-medium text-muted mb-1'>{$nickLabel} <span class='text-danger'>*</span></label>
-                <input type='text' id='guest_nickname' name='guest_nickname' value='{$storedNickname}' placeholder='{$nickPlaceholder}' required minlength='3' maxlength='30' class='form-input w-full' />
+                <div class='input-icon-wrapper'>
+                    <i class='fa-solid fa-user-pen input-icon-lead'></i>
+                    <input type='text' id='guest_nickname' name='guest_nickname' value='{$storedNickname}' placeholder='{$nickPlaceholder}' required minlength='3' maxlength='30' class='form-input input-with-icon w-full' />
+                </div>
                 <p class='text-xs text-muted mt-1'>{$nickNotice}</p>
             </div>";
         }
 
+        $userAvatarHtml = '';
+        if ($currentUserId > 0 && function_exists('load_partial')) {
+            ob_start();
+            load_partial('avatar', [
+                'userId' => $currentUserId,
+                'size' => 28,
+                'loading' => 'eager',
+                'class' => 'rounded-lg',
+            ]);
+            $userAvatarHtml = (string)ob_get_clean();
+        }
+
+        $richEditorHtml = (new RichEditorComponent())->render([
+            'name' => 'content',
+            'id' => 'thread-reply-editor',
+            'textarea_id' => 'thread-reply-textarea',
+            'placeholder' => $placeholder,
+            'min_height' => '160px',
+            'show_preview' => $showPreview,
+        ]);
+
         return "<div class='thread-reply-card card p-6 mb-6 w-full' id='reply-editor'>
-            <div class='thread-reply-card__header flex items-center justify-between pb-4 mb-4 border-b flex-wrap gap-2'>
-                <div class='flex items-center gap-3'>
-                    <div class='category-card__icon category-card__icon--sm text-sm'>
-                        <i class='fa-solid fa-reply'></i>
-                    </div>
-                    <h3 class='page-title text-lg m-0'>{$replyLabel}</h3>
-                </div>
-                <div class='flex items-center gap-2'>
-                    {$previewBtnHtml}
+            <div class='thread-reply-card__header flex flex-row items-center justify-between pb-4 mb-5 border-b gap-3'>
+                <div class='thread-reply-card__title-wrap flex flex-row items-center gap-3'>
+                    " . ($userAvatarHtml !== '' ? $userAvatarHtml : "<div class='category-card__icon category-card__icon--sm text-sm flex-shrink-0'><i class='fa-solid fa-reply'></i></div>") . "
+                    <h3 class='thread-reply-card__title page-title text-base font-bold m-0 leading-none whitespace-nowrap'>{$replyLabel}</h3>
                 </div>
             </div>
-            <form action='{$replyAction}' method='POST' enctype='multipart/form-data' class='reply-card__form flex flex-col gap-4' data-validate='true' id='reply-form'
+            <form action='{$replyAction}' method='POST' enctype='multipart/form-data' class='reply-card__form flex flex-col gap-4' data-validate='true' id='reply-form' novalidate
                 data-submitting-label='{$submittingLabel}'
                 data-swal-empty-reply='{$emptyReplyMsg}'
                 data-swal-reply-failed='{$replyFailedMsg}'
@@ -201,22 +195,15 @@ final class ReplyEditorComponent extends AbstractComponent
                 {$csrfField}
                 <input type='hidden' name='thread_id' value='{$tId}' />
                 {$guestNicknameField}
-                <div class='reply-composer-container rounded-xl border border-white/10 bg-surface-elevated focus-within:border-primary transition-all overflow-hidden'>
-                    <div class='reply-toolbar flex items-center gap-1 p-2 border-b border-white/10 bg-white/[0.02] flex-wrap'>
-                        <button type='button' class='reply-toolbar__btn p-1.5 rounded hover:bg-white/10 text-muted hover:text-white transition-colors' data-format='bold' data-placeholder='{$boldPlaceholder}' title='{$boldText}' aria-label='{$boldText}'><i class='fa-solid fa-bold'></i></button>
-                        <button type='button' class='reply-toolbar__btn p-1.5 rounded hover:bg-white/10 text-muted hover:text-white transition-colors' data-format='italic' data-placeholder='{$italicPlaceholder}' title='{$italicText}' aria-label='{$italicText}'><i class='fa-solid fa-italic'></i></button>
-                        <button type='button' class='reply-toolbar__btn p-1.5 rounded hover:bg-white/10 text-muted hover:text-white transition-colors' data-format='code' data-placeholder='{$codePlaceholder}' title='{$codeText}' aria-label='{$codeText}'><i class='fa-solid fa-code'></i></button>
-                        <button type='button' class='reply-toolbar__btn p-1.5 rounded hover:bg-white/10 text-muted hover:text-white transition-colors' data-format='link' data-placeholder='{$linkPlaceholder}' data-link-prompt-title='{$linkPromptTitle}' data-link-prompt-placeholder='{$linkPromptPlaceholder}' title='{$linkText}' aria-label='{$linkText}'><i class='fa-solid fa-link'></i></button>
-                        <button type='button' class='reply-toolbar__btn p-1.5 rounded hover:bg-white/10 text-muted hover:text-white transition-colors' data-format='quote' data-placeholder='{$quotePlaceholder}' title='{$quoteText}' aria-label='{$quoteText}'><i class='fa-solid fa-quote-left'></i></button>
-                    </div>
-                    <textarea name='content' id='thread-reply-textarea' rows='5' class='form-textarea form-textarea--reply w-full p-4 border-0 bg-transparent focus:ring-0 focus:outline-none' placeholder='{$placeholder}' required></textarea>
+                <div id='reply-form-status-container' class='w-full'></div>
+                <div class='reply-composer-wrapper w-full'>
+                    {$richEditorHtml}
                 </div>
-                <div id='reply-preview-box' class='reply-preview-box hidden p-4 rounded-xl bg-surface-elevated border border-white/10 text-sm leading-relaxed' role='region' aria-label='Preview' data-empty-text='{$previewEmptyText}' data-loading-text='{$previewLoadingText}'></div>
-                <div class='flex items-center justify-between flex-wrap gap-4 pt-2'>
-                    <div class='flex items-center gap-3'>
+                <div class='reply-composer-actions flex items-center justify-between gap-4 mt-4 pt-1 flex-wrap'>
+                    <div class='reply-composer-actions__left flex items-center gap-2.5 flex-wrap'>
                         {$attachmentsHtml}
                     </div>
-                    <button type='submit' class='btn btn--primary inline-flex items-center gap-2' id='reply-submit-btn' data-submitting-label='{$submittingLabel}'>
+                    <button type='submit' class='btn btn--primary inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold' id='reply-submit-btn' data-submitting-label='{$submittingLabel}'>
                         <i class='fa-solid fa-paper-plane text-xs'></i>
                         <span>{$replyLabel}</span>
                     </button>

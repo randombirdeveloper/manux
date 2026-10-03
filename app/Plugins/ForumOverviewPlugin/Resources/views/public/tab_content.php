@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 $templateEngine = $templateEngine ?? (function_exists('app') && app()->has(\App\View\TemplateEngine::class) ? app(\App\View\TemplateEngine::class) : new \App\View\TemplateEngine());
 $blockKey = (string)($blockKey ?? 'recent_topics');
+$locale = $locale ?? (function_exists('current_locale') ? current_locale() : 'tr');
 $data = $snapshot->get($blockKey);
 $showBlockHeader = !empty($showBlockHeader);
 ?>
@@ -12,6 +13,7 @@ $showBlockHeader = !empty($showBlockHeader);
         <?= $templateEngine->render('plugin.forum_overview::partials/block_header', [
             'blockKey' => $blockKey,
             'settings' => $settings,
+            'locale' => $locale,
         ]) ?>
     <?php endif; ?>
 
@@ -20,6 +22,7 @@ $showBlockHeader = !empty($showBlockHeader);
             'totalsData' => $data,
             'settings' => $settings,
             'avatarProvider' => $avatarProvider,
+            'locale' => $locale,
         ]) ?>
     <?php elseif (in_array($blockKey, ['recent_topics', 'active_topics', 'most_replied_topics', 'most_viewed_topics', 'unanswered_topics'], true)): ?>
         <?php $rows = is_array($data) ? $data : []; ?>
@@ -27,7 +30,7 @@ $showBlockHeader = !empty($showBlockHeader);
             <?= $templateEngine->render('plugin.forum_overview::partials/empty_state', [
                 'blockKey' => $blockKey,
                 'settings' => $settings,
-                'locale' => $locale ?? null,
+                'locale' => $locale,
             ]) ?>
         <?php else: ?>
             <div class="overview-list">
@@ -37,6 +40,7 @@ $showBlockHeader = !empty($showBlockHeader);
                         'blockKey' => $blockKey,
                         'settings' => $settings,
                         'avatarProvider' => $avatarProvider,
+                        'locale' => $locale,
                     ]) ?>
                 <?php endforeach; ?>
             </div>
@@ -47,7 +51,7 @@ $showBlockHeader = !empty($showBlockHeader);
             <?= $templateEngine->render('plugin.forum_overview::partials/empty_state', [
                 'blockKey' => $blockKey,
                 'settings' => $settings,
-                'locale' => $locale ?? null,
+                'locale' => $locale,
             ]) ?>
         <?php else: ?>
             <div class="overview-list">
@@ -57,6 +61,7 @@ $showBlockHeader = !empty($showBlockHeader);
                         'blockKey' => $blockKey,
                         'settings' => $settings,
                         'avatarProvider' => $avatarProvider,
+                        'locale' => $locale,
                     ]) ?>
                 <?php endforeach; ?>
             </div>
@@ -67,7 +72,7 @@ $showBlockHeader = !empty($showBlockHeader);
             <?= $templateEngine->render('plugin.forum_overview::partials/empty_state', [
                 'blockKey' => $blockKey,
                 'settings' => $settings,
-                'locale' => $locale ?? null,
+                'locale' => $locale,
             ]) ?>
         <?php else: ?>
             <div class="overview-list">
@@ -77,6 +82,7 @@ $showBlockHeader = !empty($showBlockHeader);
                         'blockKey' => $blockKey,
                         'settings' => $settings,
                         'avatarProvider' => $avatarProvider,
+                        'locale' => $locale,
                     ]) ?>
                 <?php endforeach; ?>
             </div>

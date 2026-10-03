@@ -1,8 +1,9 @@
-import { initBlogHero } from './blog-hero.js';
+import { initBlogHero, unmountBlogHero } from './blog-hero.js';
 
 export function initBlogSlider(scope = document) {
     initBlogHero(scope);
-    const containers = scope.querySelectorAll('[data-blog-slider="true"]:not([data-bound="1"])');
+    const root = scope instanceof Element || scope instanceof Document ? scope : document;
+    const containers = root.querySelectorAll('[data-blog-slider="true"]:not([data-bound="1"])');
 
     containers.forEach((container) => {
         container.setAttribute('data-bound', '1');
@@ -122,8 +123,11 @@ export function initBlogSlider(scope = document) {
     });
 }
 
+export { unmountBlogHero };
+
 if (typeof window !== 'undefined') {
     window.initBlogSlider = initBlogSlider;
+    window.unmountBlogHero = unmountBlogHero;
 }
 
 if (typeof document !== 'undefined') {
@@ -132,6 +136,7 @@ if (typeof document !== 'undefined') {
     } else {
         initBlogSlider(document);
     }
-    document.addEventListener('htmx:afterSwap', (e) => initBlogSlider(e.detail.target || document));
-    document.addEventListener('htmx:afterSettle', (e) => initBlogSlider(e.detail.target || document));
+    document.addEventListener('htmx:afterSwap', (e) => initBlogSlider(e.detail?.target || document));
+    document.addEventListener('htmx:afterSettle', (e) => initBlogSlider(e.detail?.target || document));
+    document.addEventListener('htmx:historyRestore', () => initBlogSlider(document));
 }

@@ -6,6 +6,7 @@ namespace App\Plugins\BlogPlugin\Infrastructure\Persistence;
 
 use App\Database\Connection;
 use App\Database\MemoryPdo;
+use App\Database\Query\QueryBuilder;
 use App\Plugins\BlogPlugin\Domain\Entities\BlogPostRevision;
 use App\Plugins\BlogPlugin\Domain\Enums\BlogReviewStatus;
 use App\Plugins\BlogPlugin\Domain\Repositories\BlogPostRevisionRepositoryInterface;
@@ -13,26 +14,27 @@ use PDO;
 
 class PdoBlogPostRevisionRepository implements BlogPostRevisionRepositoryInterface
 {
-    private PDO|MemoryPdo $pdo;
+    private Connection|PDO|MemoryPdo $connection;
 
     public function __construct(?Connection $connection = null, PDO|MemoryPdo|null $pdo = null)
     {
         if ($pdo !== null) {
-            $this->pdo = $pdo;
+            $this->connection = $pdo;
         } elseif ($connection !== null) {
-            $this->pdo = $connection->getPdo();
+            $this->connection = $connection;
         } elseif (function_exists('app') && app()->has(Connection::class)) {
-            $this->pdo = app(Connection::class)->getPdo();
+            $this->connection = app(Connection::class);
         } else {
-            $this->pdo = (new Connection())->getPdo();
+            $this->connection = new Connection();
         }
     }
 
     public function findById(int $id): ?BlogPostRevision
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM blog_post_revisions WHERE id = :id LIMIT 1');
-        $stmt->execute(['id' => $id]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = (new QueryBuilder($this->connection))
+            ->table('blog_post_revisions')
+            ->where('id', $id)
+            ->first();
 
         if (!$row) {
             return null;
@@ -48,10 +50,10 @@ class PdoBlogPostRevisionRepository implements BlogPostRevisionRepositoryInterfa
             return [];
         }
 
-        $placeholders = implode(',', array_fill(0, count($cleanIds), '?'));
-        $stmt = $this->pdo->prepare("SELECT * FROM blog_post_revisions WHERE id IN ({$placeholders})");
-        $stmt->execute($cleanIds);
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $rows = (new QueryBuilder($this->connection))
+            ->table('blog_post_revisions')
+            ->whereIn('id', $cleanIds)
+            ->get();
 
         $results = [];
         foreach ($rows as $row) {
@@ -66,9 +68,11 @@ class PdoBlogPostRevisionRepository implements BlogPostRevisionRepositoryInterfa
 
     public function findLatestByPostId(int $postId): ?BlogPostRevision
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM blog_post_revisions WHERE post_id = :post_id ORDER BY revision_number DESC LIMIT 1');
-        $stmt->execute(['post_id' => $postId]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = (new QueryBuilder($this->connection))
+            ->table('blog_post_revisions')
+            ->where('post_id', $postId)
+            ->orderBy('revision_number', 'DESC')
+            ->first();
 
         if (!$row) {
             return null;
@@ -79,9 +83,11 @@ class PdoBlogPostRevisionRepository implements BlogPostRevisionRepositoryInterfa
 
     public function findByPostIdAndNumber(int $postId, int $revisionNumber): ?BlogPostRevision
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM blog_post_revisions WHERE post_id = :post_id AND revision_number = :rev_num LIMIT 1');
-        $stmt->execute(['post_id' => $postId, 'rev_num' => $revisionNumber]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = (new QueryBuilder($this->connection))
+            ->table('blog_post_revisions')
+            ->where('post_id', $postId)
+            ->where('revision_number', $revisionNumber)
+            ->first();
 
         if (!$row) {
             return null;
@@ -92,37 +98,29 @@ class PdoBlogPostRevisionRepository implements BlogPostRevisionRepositoryInterfa
 
     public function save(BlogPostRevision $revision): int
     {
-        $stmt = $this->pdo->prepare('INSERT INTO blog_post_revisions (
-            post_id, revision_number, author_id, reviewer_id, title, excerpt,
-            content, cover_image_path, status, version, is_ai_generated, feedback_note,
-            created_at, updated_at, reviewed_at
-        ) VALUES (
-            :post_id, :revision_number, :author_id, :reviewer_id, :title, :excerpt,
-            :content, :cover_image_path, :status, :version, :is_ai_generated, :feedback_note,
-            :created_at, :updated_at, :reviewed_at
-        )');
+        $id = (new QueryBuilder($this->connection))
+            ->table('blog_post_revisions')
+            ->insertGetId([
+                'post_id' => $revision->getPostId(),
+                'revision_number' => $revision->getRevisionNumber(),
+                'author_id' => $revision->getAuthorId(),
+                'reviewer_id' => $revision->getReviewerId(),
+                'title' => $revision->getTitle(),
+                'excerpt' => $revision->getExcerpt(),
+                'content' => $revision->getContent(),
+                'cover_image_path' => $revision->getCoverImagePath(),
+                'status' => $revision->getStatus()->value,
+                'version' => $revision->getVersion(),
+                'is_ai_generated' => $revision->isAiGenerated() ? 1 : 0,
+                'feedback_note' => $revision->getFeedbackNote(),
+                'created_at' => $revision->getCreatedAt(),
+                'updated_at' => $revision->getUpdatedAt(),
+                'reviewed_at' => $revision->getReviewedAt(),
+            ]);
 
-        $stmt->execute([
-            'post_id' => $revision->getPostId(),
-            'revision_number' => $revision->getRevisionNumber(),
-            'author_id' => $revision->getAuthorId(),
-            'reviewer_id' => $revision->getReviewerId(),
-            'title' => $revision->getTitle(),
-            'excerpt' => $revision->getExcerpt(),
-            'content' => $revision->getContent(),
-            'cover_image_path' => $revision->getCoverImagePath(),
-            'status' => $revision->getStatus()->value,
-            'version' => $revision->getVersion(),
-            'is_ai_generated' => $revision->isAiGenerated() ? 1 : 0,
-            'feedback_note' => $revision->getFeedbackNote(),
-            'created_at' => $revision->getCreatedAt(),
-            'updated_at' => $revision->getUpdatedAt(),
-            'reviewed_at' => $revision->getReviewedAt(),
-        ]);
-
-        $id = (int)$this->pdo->lastInsertId();
-        $revision->setId($id);
-        return $id;
+        $intId = (int)$id;
+        $revision->setId($intId);
+        return $intId;
     }
 
     public function update(BlogPostRevision $revision): bool
@@ -131,47 +129,36 @@ class PdoBlogPostRevisionRepository implements BlogPostRevisionRepositoryInterfa
             return false;
         }
 
-        $stmt = $this->pdo->prepare('UPDATE blog_post_revisions SET
-            post_id = :post_id,
-            revision_number = :revision_number,
-            author_id = :author_id,
-            reviewer_id = :reviewer_id,
-            title = :title,
-            excerpt = :excerpt,
-            content = :content,
-            cover_image_path = :cover_image_path,
-            status = :status,
-            version = :version,
-            is_ai_generated = :is_ai_generated,
-            feedback_note = :feedback_note,
-            updated_at = :updated_at,
-            reviewed_at = :reviewed_at
-            WHERE id = :id');
+        $affected = (new QueryBuilder($this->connection))
+            ->table('blog_post_revisions')
+            ->where('id', $revision->getId())
+            ->update([
+                'post_id' => $revision->getPostId(),
+                'revision_number' => $revision->getRevisionNumber(),
+                'author_id' => $revision->getAuthorId(),
+                'reviewer_id' => $revision->getReviewerId(),
+                'title' => $revision->getTitle(),
+                'excerpt' => $revision->getExcerpt(),
+                'content' => $revision->getContent(),
+                'cover_image_path' => $revision->getCoverImagePath(),
+                'status' => $revision->getStatus()->value,
+                'version' => $revision->getVersion(),
+                'is_ai_generated' => $revision->isAiGenerated() ? 1 : 0,
+                'feedback_note' => $revision->getFeedbackNote(),
+                'updated_at' => $revision->getUpdatedAt(),
+                'reviewed_at' => $revision->getReviewedAt(),
+            ]);
 
-        return $stmt->execute([
-            'id' => $revision->getId(),
-            'post_id' => $revision->getPostId(),
-            'revision_number' => $revision->getRevisionNumber(),
-            'author_id' => $revision->getAuthorId(),
-            'reviewer_id' => $revision->getReviewerId(),
-            'title' => $revision->getTitle(),
-            'excerpt' => $revision->getExcerpt(),
-            'content' => $revision->getContent(),
-            'cover_image_path' => $revision->getCoverImagePath(),
-            'status' => $revision->getStatus()->value,
-            'version' => $revision->getVersion(),
-            'is_ai_generated' => $revision->isAiGenerated() ? 1 : 0,
-            'feedback_note' => $revision->getFeedbackNote(),
-            'updated_at' => $revision->getUpdatedAt(),
-            'reviewed_at' => $revision->getReviewedAt(),
-        ]);
+        return $affected >= 0;
     }
 
     public function getRevisionsByPostId(int $postId): array
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM blog_post_revisions WHERE post_id = :post_id ORDER BY revision_number DESC');
-        $stmt->execute(['post_id' => $postId]);
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $rows = (new QueryBuilder($this->connection))
+            ->table('blog_post_revisions')
+            ->where('post_id', $postId)
+            ->orderBy('revision_number', 'DESC')
+            ->get();
 
         $results = [];
         foreach ($rows as $row) {
@@ -183,16 +170,15 @@ class PdoBlogPostRevisionRepository implements BlogPostRevisionRepositoryInterfa
 
     public function getPendingReviews(string $tenantId = 'default'): array
     {
-        $stmt = $this->pdo->prepare('SELECT r.*, p.slug as post_slug
-            FROM blog_post_revisions r
-            INNER JOIN blog_posts p ON p.id = r.post_id
-            WHERE p.tenant_id = :tenant_id AND r.status = :status AND p.deleted_at IS NULL
-            ORDER BY r.updated_at ASC');
-        $stmt->execute([
-            'tenant_id' => $tenantId,
-            'status' => BlogReviewStatus::REVIEW_PENDING->value,
-        ]);
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $rows = (new QueryBuilder($this->connection))
+            ->table('blog_post_revisions', 'r')
+            ->join('blog_posts', 'blog_posts.id', '=', 'r.post_id', 'p')
+            ->select('r.*', 'p.slug as post_slug')
+            ->where('p.tenant_id', $tenantId)
+            ->where('r.status', BlogReviewStatus::REVIEW_PENDING->value)
+            ->whereNull('p.deleted_at')
+            ->orderBy('r.updated_at', 'ASC')
+            ->get();
 
         $results = [];
         foreach ($rows as $row) {
@@ -204,68 +190,42 @@ class PdoBlogPostRevisionRepository implements BlogPostRevisionRepositoryInterfa
 
     public function syncCategories(int $revisionId, array $categoryIds): void
     {
-        $del = $this->pdo->prepare('DELETE FROM blog_revision_categories WHERE revision_id = :rev_id');
-        $del->execute(['rev_id' => $revisionId]);
-
-        if (empty($categoryIds)) {
-            return;
-        }
-
-        $ins = $this->pdo->prepare('INSERT INTO blog_revision_categories (revision_id, category_id) VALUES (:rev_id, :cat_id)');
-        foreach ($categoryIds as $catId) {
-            $ins->execute(['rev_id' => $revisionId, 'cat_id' => (int)$catId]);
-        }
+        $this->syncPivot('blog_revision_categories', 'category_id', $revisionId, $categoryIds);
     }
 
     public function syncTags(int $revisionId, array $tagIds): void
     {
-        $del = $this->pdo->prepare('DELETE FROM blog_revision_tags WHERE revision_id = :rev_id');
-        $del->execute(['rev_id' => $revisionId]);
-
-        if (empty($tagIds)) {
-            return;
-        }
-
-        $ins = $this->pdo->prepare('INSERT INTO blog_revision_tags (revision_id, tag_id) VALUES (:rev_id, :tag_id)');
-        foreach ($tagIds as $tagId) {
-            $ins->execute(['rev_id' => $revisionId, 'tag_id' => (int)$tagId]);
-        }
+        $this->syncPivot('blog_revision_tags', 'tag_id', $revisionId, $tagIds);
     }
 
     public function syncMedia(int $revisionId, array $mediaIds): void
     {
-        $del = $this->pdo->prepare('DELETE FROM blog_revision_media WHERE revision_id = :rev_id');
-        $del->execute(['rev_id' => $revisionId]);
+        $this->syncPivot('blog_revision_media', 'media_id', $revisionId, $mediaIds);
+    }
 
-        if (empty($mediaIds)) {
+    private function syncPivot(string $table, string $column, int $revisionId, array $ids): void
+    {
+        (new QueryBuilder($this->connection))->table($table)->where('revision_id', $revisionId)->delete();
+        if (empty($ids)) {
             return;
         }
-
-        $ins = $this->pdo->prepare('INSERT INTO blog_revision_media (revision_id, media_id) VALUES (:rev_id, :med_id)');
-        foreach ($mediaIds as $mediaId) {
-            $ins->execute(['rev_id' => $revisionId, 'med_id' => (int)$mediaId]);
-        }
+        $rows = array_map(static fn($id) => ['revision_id' => $revisionId, $column => (int)$id], $ids);
+        (new QueryBuilder($this->connection))->table($table)->batchInsert($rows);
     }
 
     public function getCategoryIds(int $revisionId): array
     {
-        $stmt = $this->pdo->prepare('SELECT category_id FROM blog_revision_categories WHERE revision_id = :rev_id');
-        $stmt->execute(['rev_id' => $revisionId]);
-        return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+        return array_map('intval', (new QueryBuilder($this->connection))->table('blog_revision_categories')->where('revision_id', $revisionId)->pluck('category_id'));
     }
 
     public function getTagIds(int $revisionId): array
     {
-        $stmt = $this->pdo->prepare('SELECT tag_id FROM blog_revision_tags WHERE revision_id = :rev_id');
-        $stmt->execute(['rev_id' => $revisionId]);
-        return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+        return array_map('intval', (new QueryBuilder($this->connection))->table('blog_revision_tags')->where('revision_id', $revisionId)->pluck('tag_id'));
     }
 
     public function getMediaIds(int $revisionId): array
     {
-        $stmt = $this->pdo->prepare('SELECT media_id FROM blog_revision_media WHERE revision_id = :rev_id');
-        $stmt->execute(['rev_id' => $revisionId]);
-        return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+        return array_map('intval', (new QueryBuilder($this->connection))->table('blog_revision_media')->where('revision_id', $revisionId)->pluck('media_id'));
     }
 
     private function hydrate(array $row): BlogPostRevision

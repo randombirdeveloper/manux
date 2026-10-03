@@ -33,7 +33,8 @@ final class QueryBuilder implements QueryBuilderInterface
     private ?int $limitValue = null;
     private ?int $offsetValue = null;
     private array $bindings = [];
-    private int $paramCounter = 0;
+    private static int $paramCounter = 0;
+    private ?string $lock = null;
 
     public function __construct(Connection|PDO|MemoryPdo|null $connection = null)
     {
@@ -52,10 +53,7 @@ final class QueryBuilder implements QueryBuilderInterface
         $this->executor = new QueryExecutor($this->connection);
     }
 
-    public function newQuery(): self
-    {
-        return new self($this->connection);
-    }
+    public function newQuery(): self { return new self($this->connection); }
 
     public function table(string $table, ?string $alias = null): self
     {
@@ -64,23 +62,36 @@ final class QueryBuilder implements QueryBuilderInterface
         return $this;
     }
 
-    public function from(string $table, ?string $alias = null): self
-    {
-        return $this->table($table, $alias);
-    }
+    public function from(string $table, ?string $alias = null): self { return $this->table($table, $alias); }
 
-    public function select(string ...$columns): self
+    public function select(string|Expression|array ...$columns): self
     {
-        $this->columns = !empty($columns) ? $columns : ['*'];
+        $flattened = [];
+        foreach ($columns as $col) {
+            if (is_array($col)) {
+                $flattened = array_merge($flattened, $col);
+            } else {
+                $flattened[] = $col;
+            }
+        }
+        $this->columns = !empty($flattened) ? $flattened : ['*'];
         return $this;
     }
 
-    public function addSelect(string ...$columns): self
+    public function addSelect(string|Expression|array ...$columns): self
     {
+        $flattened = [];
+        foreach ($columns as $col) {
+            if (is_array($col)) {
+                $flattened = array_merge($flattened, $col);
+            } else {
+                $flattened[] = $col;
+            }
+        }
         if ($this->columns === ['*']) {
-            $this->columns = $columns;
+            $this->columns = $flattened;
         } else {
-            $this->columns = array_merge($this->columns, $columns);
+            $this->columns = array_merge($this->columns, $flattened);
         }
         return $this;
     }
@@ -89,7 +100,7 @@ final class QueryBuilder implements QueryBuilderInterface
     {
         $this->columns[] = ['raw' => $expression];
         foreach ($bindings as $k => $v) {
-            $paramName = is_string($k) ? $k : 'sraw_' . $this->paramCounter++;
+            $paramName = is_string($k) ? $k : 'sraw_' . self::$paramCounter++;
             $this->bindings[$paramName] = $v;
         }
         return $this;
@@ -106,7 +117,7 @@ final class QueryBuilder implements QueryBuilderInterface
         if ($query instanceof self) {
             $sql = $query->toSql();
             foreach ($query->getBindings() as $k => $v) {
-                $paramName = 'sub_' . $this->paramCounter++;
+                $paramName = 'sub_' . self::$paramCounter++;
                 $sql = str_replace(":{$k}", ":{$paramName}", $sql);
                 $this->bindings[$paramName] = $v;
             }
@@ -118,12 +129,34 @@ final class QueryBuilder implements QueryBuilderInterface
         return $this;
     }
 
+    public function selectSubCoalesce(self|\Closure|string $query, string $fallbackColumn, string $as): self
+    {
+        if ($query instanceof \Closure) {
+            $sub = $this->newQuery();
+            $query($sub);
+            $query = $sub;
+        }
+
+        if ($query instanceof self) {
+            $sql = $query->toSql();
+            foreach ($query->getBindings() as $k => $v) {
+                $paramName = 'sub_' . self::$paramCounter++;
+                $sql = str_replace(":{$k}", ":{$paramName}", $sql);
+                $this->bindings[$paramName] = $v;
+            }
+            $this->columns[] = ['raw' => "COALESCE(({$sql}), {$fallbackColumn}) AS " . SqlCompiler::escapeIdentifier($as)];
+        } else {
+            $this->columns[] = ['raw' => "COALESCE(({$query}), {$fallbackColumn}) AS " . SqlCompiler::escapeIdentifier($as)];
+        }
+
+        return $this;
+    }
+
     public function distinct(): self
     {
         $this->isDistinct = true;
         return $this;
     }
-
 
     public function groupBy(string ...$columns): self
     {
@@ -133,7 +166,7 @@ final class QueryBuilder implements QueryBuilderInterface
 
     public function having(string $column, string $operator, mixed $value, string $boolean = 'AND'): self
     {
-        $pName = 'h_' . preg_replace('/[^a-zA-Z0-9_]/', '_', $column) . '_' . $this->paramCounter++;
+        $pName = 'h_' . preg_replace('/[^a-zA-Z0-9_]/', '_', $column) . '_' . self::$paramCounter++;
         $this->bindings[$pName] = $value;
         $this->havings[] = [
             'boolean' => $boolean,
@@ -172,107 +205,29 @@ final class QueryBuilder implements QueryBuilderInterface
         return $this;
     }
 
-    public function toSql(): string
-    {
-        return SqlCompiler::compileSelect($this, $this->bindings);
-    }
-
-    public function compileWheres(): string
-    {
-        return SqlCompiler::compileWheres($this->wheres, $this->bindings);
-    }
-
-    public function getBindings(): array
-    {
-        return $this->bindings;
-    }
-
-    public function getConnection(): Connection|PDO|MemoryPdo
-    {
-        return $this->connection;
-    }
-
-    public function getExecutor(): QueryExecutor
-    {
-        return $this->executor;
-    }
-
-    public function getTable(): string
-    {
-        return $this->table;
-    }
-
-    public function getTableAlias(): ?string
-    {
-        return $this->tableAlias;
-    }
-
-    public function getColumns(): array
-    {
-        return $this->columns;
-    }
-
-    public function isDistinct(): bool
-    {
-        return $this->isDistinct;
-    }
-
-    public function getJoins(): array
-    {
-        return $this->joins;
-    }
-
-    public function getWheres(): array
-    {
-        return $this->wheres;
-    }
-
-    public function getGroups(): array
-    {
-        return $this->groups;
-    }
-
-    public function getHavings(): array
-    {
-        return $this->havings;
-    }
-
-    public function getOrders(): array
-    {
-        return $this->orders;
-    }
-
-    public function getLimit(): ?int
-    {
-        return $this->limitValue;
-    }
-
-    public function getOffset(): ?int
-    {
-        return $this->offsetValue;
-    }
-
-    public function clearSelect(): self
-    {
-        $this->columns = [];
-        return $this;
-    }
-
-    public function clearLimit(): self
-    {
-        $this->limitValue = null;
-        $this->offsetValue = null;
-        return $this;
-    }
-
-    public function reorder(): self
-    {
-        $this->orders = [];
-        return $this;
-    }
-
-    public function nextParam(string $prefix = 'p'): string
-    {
-        return $prefix . '_' . $this->paramCounter++;
-    }
+    public function toSql(): string { return SqlCompiler::compileSelect($this, $this->bindings); }
+    public function compileWheres(): string { return SqlCompiler::compileWheres($this->wheres, $this->bindings); }
+    public function getBindings(): array { return $this->bindings; }
+    public function getConnection(): Connection|PDO|MemoryPdo { return $this->connection; }
+    public function getExecutor(): QueryExecutor { return $this->executor; }
+    public function getTable(): string { return $this->table; }
+    public function getTableAlias(): ?string { return $this->tableAlias; }
+    public function getColumns(): array { return $this->columns; }
+    public function isDistinct(): bool { return $this->isDistinct; }
+    public function getJoins(): array { return $this->joins; }
+    public function getWheres(): array { return $this->wheres; }
+    public function getGroups(): array { return $this->groups; }
+    public function getHavings(): array { return $this->havings; }
+    public function getOrders(): array { return $this->orders; }
+    public function getLimit(): ?int { return $this->limitValue; }
+    public function getOffset(): ?int { return $this->offsetValue; }
+    public function clearSelect(): self { $this->columns = []; return $this; }
+    public function clearLimit(): self { $this->limitValue = null; $this->offsetValue = null; return $this; }
+    public function reorder(): self { $this->orders = []; return $this; }
+    public function nextParam(string $prefix = 'p'): string { return $prefix . '_' . self::$paramCounter++; }
+    public function nextParamIndex(): int { return self::$paramCounter++; }
+    public function lockForUpdate(): self { $this->lock = 'update'; return $this; }
+    public function sharedLock(): self { $this->lock = 'shared'; return $this; }
+    public function getLock(): ?string { return $this->lock; }
+    public static function raw(string $value): Expression { return new Expression($value); }
 }

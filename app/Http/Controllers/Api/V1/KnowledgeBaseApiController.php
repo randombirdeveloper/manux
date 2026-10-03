@@ -181,4 +181,24 @@ final class KnowledgeBaseApiController extends ApiController
             'message' => $msg,
         ]);
     }
+
+    public function steps(Psr7Request $request, int $id): Psr7Response
+    {
+        $userId = $this->authenticatedUserId($request) ?? 0;
+        $steps = $this->service->getGuideSteps($id, $userId);
+
+        return $this->jsonResponse($steps);
+    }
+
+    public function completeStep(Psr7Request $request, int $id, int $stepId): Psr7Response
+    {
+        $userId = $this->authenticatedUserId($request) ?? 0;
+        if ($userId <= 0) {
+            return $this->jsonResponse(['error' => 'unauthorized'], 401);
+        }
+
+        $success = $this->service->completeGuideStep($userId, $id, $stepId);
+
+        return $this->jsonResponse(['success' => $success]);
+    }
 }

@@ -4,11 +4,137 @@ declare(strict_types=1);
 
 namespace App\Plugins\BlogPlugin\Infrastructure\Persistence;
 
+use App\Database\Connection;
+use App\Database\MemoryPdo;
+use App\Database\Query\JoinClause;
+use App\Database\Query\QueryBuilder;
 use App\Plugins\BlogPlugin\Domain\Enums\BlogPostStatus;
 use App\Plugins\BlogPlugin\Domain\Enums\BlogSearchScope;
+use PDO;
 
 final class BlogPostFilterQueryBuilder
 {
+    public function buildQuery(Connection|PDO|MemoryPdo $connection, string $tenantId, array $filters): QueryBuilder
+    {
+        $builder = (new QueryBuilder($connection))->table('blog_posts', 'p');
+        $builder->where('p.tenant_id', $tenantId);
+
+        if (empty($filters['include_deleted'])) {
+            $builder->whereNull('p.deleted_at');
+        }
+
+        $isPublishedOnly = ($filters['status'] ?? '') === BlogPostStatus::PUBLISHED->value;
+        if (!empty($filters['status'])) {
+            $builder->where('p.status', $filters['status']);
+        }
+
+        $revIdExpression = $isPublishedOnly
+            ? 'p.published_revision_id'
+            : 'COALESCE(p.published_revision_id, p.current_revision_id)';
+
+        if ($isPublishedOnly) {
+            $builder->whereNotNull('p.published_revision_id');
+        }
+
+        if (!empty($filters['author_id'])) {
+            $builder->where('p.author_id', (int)$filters['author_id']);
+        }
+
+        if (!empty($filters['date_from'])) {
+            $builder->where('COALESCE(p.published_at, p.created_at)', '>=', (string)$filters['date_from']);
+        }
+
+        if (!empty($filters['date_to'])) {
+            $builder->where('COALESCE(p.published_at, p.created_at)', '<=', (string)$filters['date_to']);
+        }
+
+        if (!empty($filters['category_id'])) {
+            $catId = (int)$filters['category_id'];
+            $builder->join('blog_post_revisions', function (JoinClause $j) use ($revIdExpression): void {
+                $j->on('rev_cat.id', '=', $revIdExpression);
+            }, 'rev_cat');
+            $builder->join('blog_revision_categories', function (JoinClause $j) use ($catId): void {
+                $j->on('rc.revision_id', '=', 'rev_cat.id')->where('rc.category_id', $catId);
+            }, 'rc');
+        }
+
+        if (!empty($filters['tag_id'])) {
+            $tagId = (int)$filters['tag_id'];
+            $builder->join('blog_post_revisions', function (JoinClause $j) use ($revIdExpression): void {
+                $j->on('rev_tag.id', '=', $revIdExpression);
+            }, 'rev_tag');
+            $builder->join('blog_revision_tags', function (JoinClause $j) use ($tagId): void {
+                $j->on('rt.revision_id', '=', 'rev_tag.id')->where('rt.tag_id', $tagId);
+            }, 'rt');
+        }
+
+        $hasRevSearch = false;
+        if (!empty($filters['search'])) {
+            $hasRevSearch = true;
+            $scope = BlogSearchScope::fromOrDefault($filters['scope'] ?? 'general');
+            $searchVal = '%' . $filters['search'] . '%';
+
+            $builder->leftJoin('blog_post_revisions', function (JoinClause $j) use ($revIdExpression): void {
+                $j->on('rev_search.id', '=', $revIdExpression);
+            }, 'rev_search');
+
+            switch ($scope) {
+                case BlogSearchScope::TITLE:
+                    $builder->whereLike('rev_search.title', $searchVal);
+                    break;
+                case BlogSearchScope::CONTENT:
+                    $builder->whereLike('rev_search.content', $searchVal);
+                    break;
+                case BlogSearchScope::AUTHOR:
+                    $builder->leftJoin('users', 'u_author.id', '=', 'p.author_id', 'u_author');
+                    $builder->whereLike('u_author.username', $searchVal);
+                    break;
+                case BlogSearchScope::TAG:
+                    $builder->leftJoin('blog_revision_tags', function (JoinClause $j) use ($revIdExpression): void {
+                        $j->on('rt_search.revision_id', '=', $revIdExpression);
+                    }, 'rt_search');
+                    $builder->leftJoin('blog_tags', 't_search.id', '=', 'rt_search.tag_id', 't_search');
+                    $builder->whereLike('t_search.name', $searchVal);
+                    break;
+                case BlogSearchScope::GENERAL:
+                default:
+                    $builder->leftJoin('users', 'u_author.id', '=', 'p.author_id', 'u_author');
+                    $builder->leftJoin('blog_revision_tags', function (JoinClause $j) use ($revIdExpression): void {
+                        $j->on('rt_search.revision_id', '=', $revIdExpression);
+                    }, 'rt_search');
+                    $builder->leftJoin('blog_tags', 't_search.id', '=', 'rt_search.tag_id', 't_search');
+                    $builder->where(function (QueryBuilder $w) use ($searchVal): void {
+                        $w->whereLike('rev_search.title', $searchVal)
+                            ->orWhereLike('rev_search.content', $searchVal)
+                            ->orWhereLike('p.slug', $searchVal)
+                            ->orWhereLike('u_author.username', $searchVal)
+                            ->orWhereLike('t_search.name', $searchVal);
+                    });
+                    break;
+            }
+        }
+
+        $orderBy = (string)($filters['order_by'] ?? 'newest');
+        if ($orderBy === 'views' || $orderBy === 'most_viewed') {
+            $builder->orderBy('p.view_count', 'DESC')->orderBy('p.published_at', 'DESC');
+        } elseif ($orderBy === 'created_asc' || $orderBy === 'oldest') {
+            $builder->orderBy('p.published_at', 'ASC')->orderBy('p.created_at', 'ASC');
+        } elseif ($orderBy === 'title_asc' || $orderBy === 'title') {
+            if (!$hasRevSearch) {
+                $builder->leftJoin('blog_post_revisions', function (JoinClause $j) use ($revIdExpression): void {
+                    $j->on('rev_sort.id', '=', $revIdExpression);
+                }, 'rev_sort');
+                $builder->orderBy('rev_sort.title', 'ASC')->orderBy('p.id', 'ASC');
+            } else {
+                $builder->orderBy('rev_search.title', 'ASC')->orderBy('p.id', 'ASC');
+            }
+        } else {
+            $builder->orderBy('p.published_at', 'DESC')->orderBy('p.created_at', 'DESC');
+        }
+
+        return $builder;
+    }
+
     public function build(string $tenantId, array $filters): array
     {
         $params = ['tenant_id' => $tenantId];

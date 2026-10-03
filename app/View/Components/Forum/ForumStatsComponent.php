@@ -71,6 +71,22 @@ final class ForumStatsComponent extends AbstractComponent
         $expandLabel = (string)__('theme.sections.expand');
         $storageKey = "collapse_stats_{$widgetId}";
 
+        if (!empty($p['compact'])) {
+            return "<section class='site-statistics-section site-statistics-section--compact w-full' aria-label='{$title}'>
+                <div class='statistics-shell-compact rounded-2xl border border-border bg-surface p-3.5 flex flex-wrap items-center justify-between gap-4 text-xs shadow-sm'>
+                    <div class='flex items-center gap-2.5 font-semibold text-text'>
+                        <i class='fa-solid fa-chart-pie text-primary text-sm' aria-hidden='true'></i>
+                        <span>{$title}</span>
+                    </div>
+                    <div class='flex items-center gap-5 flex-wrap text-muted'>
+                        <span class='inline-flex items-center gap-1.5'><i class='fa-solid fa-layer-group text-dim text-[11px]' aria-hidden='true'></i><strong class='text-text font-mono'>" . number_format($threadsCount) . "</strong> <span>{$topicsLabel}</span></span>
+                        <span class='inline-flex items-center gap-1.5'><i class='fa-solid fa-comments text-dim text-[11px]' aria-hidden='true'></i><strong class='text-text font-mono'>" . number_format($postsCount) . "</strong> <span>{$postsLabel}</span></span>
+                        <span class='inline-flex items-center gap-1.5'><i class='fa-solid fa-users text-dim text-[11px]' aria-hidden='true'></i><strong class='text-text font-mono'>" . number_format($membersCount) . "</strong> <span>{$membersLabel}</span></span>
+                    </div>
+                </div>
+            </section>";
+        }
+
         return "<section class='site-statistics-section w-full' aria-label='{$title}'>
             <div class='statistics-shell forum-card panel'>
                 <div class='panel__header statistics-header'>

@@ -291,4 +291,3 @@ class CreateMediaLibraryTablesMigration extends Migration
         $pdo->exec("DROP TABLE IF EXISTS media_items");
     }
 }
-

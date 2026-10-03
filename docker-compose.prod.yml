@@ -87,7 +87,7 @@ services:
       - app
 
   mariadb:
-    image: mariadb:11.4
+    image: mariadb:11.4.5-noble
     container_name: forum_prod_mariadb
     restart: always
     environment:
@@ -107,7 +107,7 @@ services:
       start_period: 15s
 
   redis:
-    image: redis:7.4-alpine
+    image: redis:7.4.2-alpine3.21
     container_name: forum_prod_redis
     restart: always
     command: ["redis-server", "--appendonly", "yes"]
@@ -122,7 +122,7 @@ services:
       retries: 5
 
   meilisearch:
-    image: getmeili/meilisearch:v1.6
+    image: getmeili/meilisearch:v1.6.2
     container_name: forum_prod_meilisearch
     restart: always
     environment:

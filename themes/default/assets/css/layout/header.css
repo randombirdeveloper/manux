@@ -281,13 +281,15 @@
     width: 28px;
     height: 28px;
     border-radius: var(--radius-full);
-    background-color: var(--color-primary-subtle);
-    color: var(--color-primary);
+    background: var(--color-primary-gradient, var(--color-primary));
+    color: var(--color-on-primary, #ffffff);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-bold);
     display: flex;
     align-items: center;
     justify-content: center;
+    user-select: none;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
 .user-chip-btn__name {
@@ -403,8 +405,6 @@
         display: flex;
     }
 }
-
-
 
 .site-header__mobile-toggle {
     display: inline-flex;
@@ -558,5 +558,3 @@
     flex-direction: column;
     gap: var(--space-1);
 }
-
-

@@ -1,3 +1,4 @@
+(() => {
 const initProfileSocial = (scope = document) => {
   if (typeof window !== 'undefined' && window.location.hash === '#tab-settings') {
     const manageLink = (scope.querySelector ? scope : document).querySelector('a[data-action="manage-profile"]');
@@ -450,11 +451,20 @@ const initProfileSocial = (scope = document) => {
           parentBtn.classList.add('has-loaded');
         }
       };
+      if (img.dataset.src && !img.getAttribute('src')) {
+        img.src = img.dataset.src;
+      }
+      if (img.dataset.originalSrc && !img.getAttribute('src')) {
+        img.src = img.dataset.originalSrc;
+      }
       if (img.complete && img.naturalWidth > 0) {
         handleLoad();
       } else {
         img.addEventListener('load', handleLoad, { once: true });
         img.addEventListener('error', handleLoad, { once: true });
+        if (typeof img.decode === 'function' && img.src) {
+          img.decode().then(handleLoad).catch(() => {});
+        }
       }
     });
   };
@@ -1030,6 +1040,135 @@ const initProfileSocial = (scope = document) => {
       if (modalPresetsGrid) {
         modalPresetsGrid.scrollTop = 0;
         setupPresetImageLoaders(modalPresetsGrid);
+
+        if (modalPresetsGrid.dataset.gridNavBound !== '1') {
+          modalPresetsGrid.dataset.gridNavBound = '1';
+
+          const getVisibleButtons = () => {
+            return Array.from(modalPresetsGrid.querySelectorAll('.avatar-preset-select-btn')).filter((btn) => {
+              const item = btn.closest('.avatar-preset-item') || btn;
+              return !item.classList.contains('hidden') && !item.classList.contains('preset-chunk-hidden') && btn.offsetParent !== null;
+            });
+          };
+
+          const getColumnCount = () => {
+            const btns = getVisibleButtons();
+            if (btns.length < 2) return 1;
+            const firstTop = btns[0].offsetTop;
+            let count = 0;
+            for (let i = 0; i < btns.length; i++) {
+              if (Math.abs(btns[i].offsetTop - firstTop) < 8) {
+                count++;
+              } else {
+                break;
+              }
+            }
+            return Math.max(1, count);
+          };
+
+          modalPresetsGrid.addEventListener('keydown', (e) => {
+            const navKeys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown', 'Enter', ' '];
+            if (!navKeys.includes(e.key)) return;
+
+            const visibleButtons = getVisibleButtons();
+            if (!visibleButtons.length) return;
+
+            const currentFocused = document.activeElement;
+            let currentIndex = visibleButtons.indexOf(currentFocused);
+            if (currentIndex === -1) {
+              const activeBtn = modalPresetsGrid.querySelector('.avatar-preset-select-btn.is-active');
+              currentIndex = activeBtn ? visibleButtons.indexOf(activeBtn) : 0;
+              if (currentIndex === -1) currentIndex = 0;
+            }
+
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              if (visibleButtons[currentIndex]) {
+                visibleButtons[currentIndex].click();
+              }
+              return;
+            }
+
+            const cols = getColumnCount();
+            const totalCount = matchingModalAvatars.length || visibleButtons.length;
+            let targetIndex = currentIndex;
+
+            if (e.key === 'ArrowRight') {
+              targetIndex = Math.min(currentIndex + 1, totalCount - 1);
+            } else if (e.key === 'ArrowLeft') {
+              targetIndex = Math.max(0, currentIndex - 1);
+            } else if (e.key === 'ArrowDown') {
+              targetIndex = Math.min(currentIndex + cols, totalCount - 1);
+            } else if (e.key === 'ArrowUp') {
+              targetIndex = Math.max(0, currentIndex - cols);
+            } else if (e.key === 'Home') {
+              targetIndex = 0;
+            } else if (e.key === 'End') {
+              targetIndex = totalCount - 1;
+            } else if (e.key === 'PageDown') {
+              targetIndex = Math.min(currentIndex + cols * 3, totalCount - 1);
+            } else if (e.key === 'PageUp') {
+              targetIndex = Math.max(0, currentIndex - cols * 3);
+            }
+
+            if (targetIndex === currentIndex && (e.key === 'ArrowRight' || e.key === 'ArrowDown')) {
+              return;
+            }
+
+            e.preventDefault();
+
+            if (targetIndex >= modalAvatarRenderedCount && modalAvatarRenderedCount < totalCount) {
+              modalAvatarRenderedCount = Math.min(Math.max(modalAvatarRenderedCount + AVATAR_CHUNK_SIZE, targetIndex + 1), totalCount);
+              renderVisibleModalAvatarChunks();
+              setupPresetImageLoaders(modalPresetsGrid);
+            }
+
+            const updatedButtons = getVisibleButtons();
+            const targetBtn = updatedButtons[targetIndex] || updatedButtons[updatedButtons.length - 1];
+            if (targetBtn) {
+              targetBtn.focus();
+              targetBtn.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+              const name = targetBtn.dataset.presetName;
+              const activeNameSpan = avatarModal.querySelector('#modal-avatar-active-name');
+              if (activeNameSpan && name) {
+                activeNameSpan.textContent = name;
+              }
+            }
+          });
+
+          let isMouseDown = false;
+          let startY = 0;
+          let startX = 0;
+          let scrollTop = 0;
+          let scrollLeft = 0;
+
+          modalPresetsGrid.addEventListener('mousedown', (e) => {
+            if (e.target.closest('button, input, a')) return;
+            isMouseDown = true;
+            startY = e.pageY - modalPresetsGrid.offsetTop;
+            startX = e.pageX - modalPresetsGrid.offsetLeft;
+            scrollTop = modalPresetsGrid.scrollTop;
+            scrollLeft = modalPresetsGrid.scrollLeft;
+          });
+
+          modalPresetsGrid.addEventListener('mouseleave', () => {
+            isMouseDown = false;
+          });
+
+          modalPresetsGrid.addEventListener('mouseup', () => {
+            isMouseDown = false;
+          });
+
+          modalPresetsGrid.addEventListener('mousemove', (e) => {
+            if (!isMouseDown) return;
+            e.preventDefault();
+            const y = e.pageY - modalPresetsGrid.offsetTop;
+            const x = e.pageX - modalPresetsGrid.offsetLeft;
+            modalPresetsGrid.scrollTop = scrollTop - (y - startY) * 1.2;
+            modalPresetsGrid.scrollLeft = scrollLeft - (x - startX) * 1.2;
+          });
+        }
+
         if (modalPresetsGrid.dataset.scrollBound !== '1') {
           modalPresetsGrid.dataset.scrollBound = '1';
           modalPresetsGrid.addEventListener('scroll', () => {
@@ -1401,3 +1540,4 @@ if (typeof document !== 'undefined') {
     }
   });
 }
+})();

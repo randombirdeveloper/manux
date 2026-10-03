@@ -17,11 +17,18 @@ use App\Plugins\EpisodeDiscussionPlugin\Infrastructure\Persistence\DatabaseEpiso
 use App\Plugins\EpisodeDiscussionPlugin\Repositories\EpisodeReleaseRepositoryInterface;
 use App\Plugins\EpisodeDiscussionPlugin\Services\EpisodeDiscussionAutomationService;
 use App\Settings\SettingsSchemaManager;
+use Framework\Contracts\Extension\MigrationContributorInterface;
 use Framework\Contracts\Extension\RegistrationContext;
 use Framework\Contracts\Extension\RuntimeContext;
 
-final class EpisodeDiscussionPluginServiceProvider implements FeatureProviderInterface
+final class EpisodeDiscussionPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface
 {
+    public function migrations(): array
+    {
+        return [
+            \App\Plugins\EpisodeDiscussionPlugin\Migrations\CreateEpisodeReleasesTable::class,
+        ];
+    }
     public static function manifest(): FeatureManifest
     {
         return new FeatureManifest('episode-discussion', FeatureType::PLUGIN, self::class, 100);

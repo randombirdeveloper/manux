@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'admin.builder' => 
+  'admin.builder' =>
   array (
     'name' => 'admin.builder',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\AdminBuilderWebController',
       1 => 'builder',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -19,22 +19,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/builder/{slug}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'theme.pagebuilder.use',
     'plugin' => NULL,
   ),
-  'admin.webhook_deliveries' => 
+  'admin.webhook_deliveries' =>
   array (
     'name' => 'admin.webhook_deliveries',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminWebhookDeliveryController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -42,22 +42,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/webhook-deliveries',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => NULL,
   ),
-  'admin.honeypot.clear' => 
+  'admin.honeypot.clear' =>
   array (
     'name' => 'admin.honeypot.clear',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminHoneypotController',
       1 => 'clear',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -65,22 +65,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/honeypot/clear',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.logs',
     'plugin' => NULL,
   ),
-  'admin.system' => 
+  'admin.system' =>
   array (
     'name' => 'admin.system',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminSystemController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -88,22 +88,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/system',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => NULL,
   ),
-  'admin.maintenance' => 
+  'admin.maintenance' =>
   array (
     'name' => 'admin.maintenance',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminMaintenanceController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -111,22 +111,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/maintenance',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => NULL,
   ),
-  'admin.maintenance.cache' => 
+  'admin.maintenance.cache' =>
   array (
     'name' => 'admin.maintenance.cache',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminMaintenanceController',
       1 => 'clearCache',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -134,22 +134,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/maintenance/cache',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => NULL,
   ),
-  'admin.maintenance.toggle' => 
+  'admin.maintenance.toggle' =>
   array (
     'name' => 'admin.maintenance.toggle',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminMaintenanceController',
       1 => 'toggleMaintenance',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -157,22 +157,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/maintenance/toggle',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => NULL,
   ),
-  'admin.maintenance.optimize' => 
+  'admin.maintenance.optimize' =>
   array (
     'name' => 'admin.maintenance.optimize',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminMaintenanceController',
       1 => 'optimizeDb',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -180,22 +180,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/maintenance/optimize',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => NULL,
   ),
-  'admin.maintenance.prune' => 
+  'admin.maintenance.prune' =>
   array (
     'name' => 'admin.maintenance.prune',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminMaintenanceController',
       1 => 'pruneData',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -203,22 +203,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/maintenance/prune',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => NULL,
   ),
-  'admin.maintenance.poster.upload' => 
+  'admin.maintenance.poster.upload' =>
   array (
     'name' => 'admin.maintenance.poster.upload',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminMaintenanceController',
       1 => 'uploadPoster',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -226,22 +226,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/maintenance/poster/upload',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => NULL,
   ),
-  'admin.maintenance.poster.delete' => 
+  'admin.maintenance.poster.delete' =>
   array (
     'name' => 'admin.maintenance.poster.delete',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminMaintenanceController',
       1 => 'deletePoster',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'DELETE',
     ),
@@ -249,22 +249,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/maintenance/poster/delete',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => NULL,
   ),
-  'admin.maintenance.poster.reset' => 
+  'admin.maintenance.poster.reset' =>
   array (
     'name' => 'admin.maintenance.poster.reset',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminMaintenanceController',
       1 => 'resetPosters',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -272,7 +272,7 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/maintenance/poster/reset',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),

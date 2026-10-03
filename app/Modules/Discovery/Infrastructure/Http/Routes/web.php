@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'admin.search.live' => 
+  'admin.search.live' =>
   array (
     'name' => 'admin.search.live',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminSearchController',
       1 => 'liveSearch',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -19,22 +19,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/search/live',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'member.view',
     'plugin' => NULL,
   ),
-  'admin.search' => 
+  'admin.search' =>
   array (
     'name' => 'admin.search',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminSearchController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -42,22 +42,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/search',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => NULL,
   ),
-  'admin.search.reindex' => 
+  'admin.search.reindex' =>
   array (
     'name' => 'admin.search.reindex',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminSearchController',
       1 => 'reindex',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -65,22 +65,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/search/reindex',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => NULL,
   ),
-  'search.results' => 
+  'search.results' =>
   array (
     'name' => 'search.results',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Modules\\Discovery\\Infrastructure\\Http\\Controllers\\SearchResultsController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -88,25 +88,25 @@ return array (
     'prefix_href' => '',
     'slug' => '/search',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
-    'navigation' => 
+    'navigation' =>
     array (
       'search' => true,
     ),
   ),
-  'discovery.index' => 
+  'discovery.index' =>
   array (
     'name' => 'discovery.index',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\DiscoveryWebController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -114,8 +114,9 @@ return array (
     'prefix_href' => '',
     'slug' => '/discover',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
+      0 => 'App\\Http\\Middlewares\\GuestIdentityMiddleware:feed.discover.view',
     ),
     'permission' => NULL,
     'plugin' => NULL,

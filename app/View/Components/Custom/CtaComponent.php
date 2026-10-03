@@ -29,7 +29,7 @@ class CtaComponent extends AbstractComponent
             'title' => function_exists('__') ? (string)__('custom_components.cta_title') : 'Join Our Thriving Community',
             'subtitle' => function_exists('__') ? (string)__('custom_components.cta_subtitle') : 'Sign up today and start participating in discussions.',
             'button_label' => function_exists('__') ? (string)__('custom_components.cta_button') : 'Get Started Free',
-            'button_url' => '/register',
+            'button_url' => function_exists('route') ? (string)route('register') : '',
         ];
     }
 

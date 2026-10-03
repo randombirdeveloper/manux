@@ -26,6 +26,7 @@ class Category
     public bool $is_active = true;
     public bool $is_qa_mode = false;
     public bool $is_popular = false;
+    public int $auto_close_after_days = 0;
     public ?int $threads_count = null;
     public ?int $posts_count = null;
     public string $created_at = '';
@@ -61,4 +62,3 @@ class Category
         return $trans !== '' ? $trans : $this->description;
     }
 }
-

@@ -3,16 +3,16 @@
 declare(strict_types=1);
 
 return array (
-  'api.v1.get.push.key' => 
+  'api.v1.get.push.key' =>
   array (
     'name' => 'api.v1.get.push.key',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/push/key',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\WebPushApiController',
       1 => 'key',
@@ -20,13 +20,13 @@ return array (
     'authenticated' => false,
     'permission' => NULL,
     'plugin' => 'web_push',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -34,16 +34,16 @@ return array (
       ),
     ),
   ),
-  'api.v1.post.push.subscribe' => 
+  'api.v1.post.push.subscribe' =>
   array (
     'name' => 'api.v1.post.push.subscribe',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/push/subscribe',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\WebPushApiController',
       1 => 'subscribe',
@@ -51,13 +51,13 @@ return array (
     'authenticated' => true,
     'permission' => NULL,
     'plugin' => 'web_push',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -66,16 +66,16 @@ return array (
       ),
     ),
   ),
-  'api.v1.post.push.unsubscribe' => 
+  'api.v1.post.push.unsubscribe' =>
   array (
     'name' => 'api.v1.post.push.unsubscribe',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/push/unsubscribe',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\WebPushApiController',
       1 => 'unsubscribe',
@@ -83,13 +83,13 @@ return array (
     'authenticated' => true,
     'permission' => NULL,
     'plugin' => 'web_push',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,

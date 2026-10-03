@@ -210,4 +210,3 @@ class MigrationRunner
         return $pending;
     }
 }
-

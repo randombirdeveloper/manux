@@ -26,7 +26,6 @@ class Schema
         $sql = $this->grammar->compileCreateTable($blueprint, $driver);
         $this->exec($sql);
 
-        
         foreach ($blueprint->getIndexes() as $name => $columns) {
             $this->createIndex($table, $name, $columns);
         }

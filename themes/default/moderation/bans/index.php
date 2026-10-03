@@ -11,26 +11,38 @@ $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken();
             <input type="hidden" name="_token" value="<?= sanitize($csrfToken) ?>">
             <div>
                 <label class="block text-xs font-medium text-slate-300 mb-1"><?= sanitize(__('moderation.target')) ?> (<?= sanitize(__('moderation.user_id')) ?>)</label>
-                <input type="number" name="target_user_id" placeholder="<?= sanitize(__('moderation.user_id')) ?>" required class="w-full bg-dark-card border border-dark-border rounded-lg px-3 py-2 text-white text-sm focus:border-indigo-500 focus:outline-none">
+                <div class="input-icon-wrapper">
+                    <span class="input-icon-lead" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
+                    <input type="number" name="target_user_id" placeholder="<?= sanitize(__('moderation.user_id')) ?>" required class="w-full bg-dark-card border border-dark-border rounded-lg px-3 py-2 text-white text-sm focus:border-indigo-500 focus:outline-none input-with-icon">
+                </div>
             </div>
             <div>
                 <label class="block text-xs font-medium text-slate-300 mb-1"><?= sanitize(__('moderation.status')) ?></label>
-                <select name="scope" id="ban-scope-select" class="w-full bg-dark-card border border-dark-border rounded-lg px-3 py-2 text-white text-sm focus:border-indigo-500 focus:outline-none">
-                    <option value="category"><?= sanitize(__('moderation.scope_category')) ?></option>
-                    <option value="site"><?= sanitize(__('moderation.scope_site')) ?></option>
-                </select>
+                <div class="input-icon-wrapper">
+                    <span class="input-icon-lead" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>
+                    <select name="scope" id="ban-scope-select" class="w-full bg-dark-card border border-dark-border rounded-lg px-3 py-2 text-white text-sm focus:border-indigo-500 focus:outline-none input-with-icon">
+                        <option value="category"><?= sanitize(__('moderation.scope_category')) ?></option>
+                        <option value="site"><?= sanitize(__('moderation.scope_site')) ?></option>
+                    </select>
+                </div>
             </div>
             <div id="ban-category-container">
                 <label class="block text-xs font-medium text-slate-300 mb-1"><?= sanitize(__('moderation.category')) ?></label>
-                <select name="category_id" class="w-full bg-dark-card border border-dark-border rounded-lg px-3 py-2 text-white text-sm focus:border-indigo-500 focus:outline-none">
-                    <?php foreach ($categories ?? [] as $cat): ?>
-                        <option value="<?= (int)$cat->id ?>"><?= sanitize(localized_value($cat->name)) ?></option>
-                    <?php endforeach; ?>
-                </select>
+                <div class="input-icon-wrapper">
+                    <span class="input-icon-lead" aria-hidden="true"><i class="fa-solid fa-folder"></i></span>
+                    <select name="category_id" class="w-full bg-dark-card border border-dark-border rounded-lg px-3 py-2 text-white text-sm focus:border-indigo-500 focus:outline-none input-with-icon">
+                        <?php foreach ($categories ?? [] as $cat): ?>
+                            <option value="<?= (int)$cat->id ?>"><?= sanitize(localized_value($cat->name)) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
             </div>
             <div>
                 <label class="block text-xs font-medium text-slate-300 mb-1"><?= sanitize(__('moderation.reason')) ?></label>
-                <input type="text" name="reason" placeholder="<?= sanitize(__('moderation.reason_placeholder')) ?>" required class="w-full bg-dark-card border border-dark-border rounded-lg px-3 py-2 text-white text-sm focus:border-indigo-500 focus:outline-none">
+                <div class="input-icon-wrapper">
+                    <span class="input-icon-lead" aria-hidden="true"><i class="fa-solid fa-comment-dots"></i></span>
+                    <input type="text" name="reason" placeholder="<?= sanitize(__('moderation.reason_placeholder')) ?>" required class="w-full bg-dark-card border border-dark-border rounded-lg px-3 py-2 text-white text-sm focus:border-indigo-500 focus:outline-none input-with-icon">
+                </div>
             </div>
             <div class="flex items-end">
                 <button type="submit" class="w-full px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-sm font-medium transition">

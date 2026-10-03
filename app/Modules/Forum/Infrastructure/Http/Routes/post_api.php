@@ -3,29 +3,29 @@
 declare(strict_types=1);
 
 return array (
-  'api.v1.get.threads.thread_id.posts' => 
+  'api.v1.get.threads.thread_id.posts' =>
   array (
     'name' => 'api.v1.get.threads.thread_id.posts',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/threads/{threadId}/posts',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\PostApiController',
       1 => 'index',
     ),
     'authenticated' => false,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -33,29 +33,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.get.posts.id' => 
+  'api.v1.get.posts.id' =>
   array (
     'name' => 'api.v1.get.posts.id',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/posts/{id}',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\PostApiController',
       1 => 'show',
     ),
     'authenticated' => false,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -63,29 +63,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.post.threads.thread_id.posts' => 
+  'api.v1.post.threads.thread_id.posts' =>
   array (
     'name' => 'api.v1.post.threads.thread_id.posts',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/threads/{threadId}/posts',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\PostApiController',
       1 => 'store',
     ),
     'authenticated' => true,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 201,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -94,29 +94,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.put.posts.id' => 
+  'api.v1.put.posts.id' =>
   array (
     'name' => 'api.v1.put.posts.id',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'PUT',
     ),
     'path' => '/api/v1/posts/{id}',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\PostApiController',
       1 => 'update',
     ),
     'authenticated' => true,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -125,29 +125,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.delete.posts.id' => 
+  'api.v1.delete.posts.id' =>
   array (
     'name' => 'api.v1.delete.posts.id',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'DELETE',
     ),
     'path' => '/api/v1/posts/{id}',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\PostApiController',
       1 => 'delete',
     ),
     'authenticated' => true,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -156,29 +156,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.get.posts.id.revisions' => 
+  'api.v1.get.posts.id.revisions' =>
   array (
     'name' => 'api.v1.get.posts.id.revisions',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/posts/{id}/revisions',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\PostApiController',
       1 => 'revisions',
     ),
     'authenticated' => true,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -187,29 +187,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.get.posts.id.revisions.rev_id' => 
+  'api.v1.get.posts.id.revisions.rev_id' =>
   array (
     'name' => 'api.v1.get.posts.id.revisions.rev_id',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/posts/{id}/revisions/{revId}',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\PostApiController',
       1 => 'revisionDetail',
     ),
     'authenticated' => true,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,

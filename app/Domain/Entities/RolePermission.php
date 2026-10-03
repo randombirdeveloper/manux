@@ -11,4 +11,3 @@ class RolePermission
 
     public string $permission = '';
 }
-

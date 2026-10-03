@@ -18,17 +18,16 @@ class AnnouncementPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        // Bind announcement service or settings
+
     }
 
     public function boot(Container $container): void
     {
-        // Register Action Hook
+
         Hook::addAction('header_banner', function () {
             echo '<div class="announcement-banner">' . __('messages.welcome', ['app_name' => 'Forum']) . '</div>';
         });
 
-        // Register Shortcode
         ShortcodeEngine::register('announcement', function ($params) {
             $msg = $params['message'] ?? 'Important Forum Update!';
             return "<div class='alert alert-info'>{$msg}</div>";

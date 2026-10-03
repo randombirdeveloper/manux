@@ -115,9 +115,9 @@ final class MobileBottomBarTest extends TestCase
         $html = ob_get_clean();
 
         self::assertIsString($html);
-        
+
         self::assertMatchesRegularExpression('/data-nav-target="home"[^>]*aria-current="page"/', $html);
-        
+
         self::assertStringContainsString('data-nav-target="reply"', $html);
         self::assertStringContainsString('data-action="scroll-to-reply"', $html);
         self::assertDoesNotMatchRegularExpression('/data-nav-target="reply"[^>]*aria-current/', $html);

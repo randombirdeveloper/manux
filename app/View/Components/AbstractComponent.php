@@ -23,4 +23,3 @@ abstract class AbstractComponent implements ComponentInterface
         return $this->render($props);
     }
 }
-

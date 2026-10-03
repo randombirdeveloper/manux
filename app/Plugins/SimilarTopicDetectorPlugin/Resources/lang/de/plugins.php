@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'similar_topics' => 
+  'similar_topics' =>
   array (
     'author' => 'Such- & KI-Team',
     'description' => 'Erkennt verwandte Diskussionen und doppelte Titel während der Eingabe.',

@@ -26,6 +26,8 @@ final class StyleScopeDefaults
     public const array ALL_SCOPE_DEFAULT_SCRIPTS = [
         'sweetalert2_js',
         'htmx',
+        'htmx_ext_head_support',
+        'admin_spa_navigation_js',
         'theme_app_js',
         'theme_header_js',
         'theme_mobile_bar_js',
@@ -48,12 +50,16 @@ final class StyleScopeDefaults
 
     public function sanitizeScope(string $scope, array &$enqueuedStyles, array &$enqueuedScripts): void
     {
+        if ($scope !== 'forum' && $scope !== 'admin') {
+            unset($enqueuedScripts['htmx_ext_head_support']);
+        }
         if ($scope !== 'admin') {
             unset(
                 $enqueuedStyles['admin_css'],
                 $enqueuedStyles['admin_search_css'],
                 $enqueuedStyles['admin_roles_css'],
                 $enqueuedStyles['admin_table_bulk_css'],
+                $enqueuedScripts['admin_spa_navigation_js'],
                 $enqueuedScripts['admin_theme_bootstrap_js'],
                 $enqueuedScripts['admin_utils_js'],
                 $enqueuedScripts['csp_style_registry_js'],
@@ -77,6 +83,8 @@ final class StyleScopeDefaults
             unset(
                 $enqueuedStyles['theme_core'],
                 $enqueuedScripts['htmx'],
+                $enqueuedScripts['htmx_ext_head_support'],
+                $enqueuedScripts['admin_spa_navigation_js'],
                 $enqueuedScripts['theme_app_js'],
                 $enqueuedScripts['theme_header_js'],
                 $enqueuedScripts['theme_mobile_bar_js'],
@@ -87,6 +95,8 @@ final class StyleScopeDefaults
             unset(
                 $enqueuedStyles['theme_core'],
                 $enqueuedScripts['htmx'],
+                $enqueuedScripts['htmx_ext_head_support'],
+                $enqueuedScripts['admin_spa_navigation_js'],
                 $enqueuedScripts['theme_app_js'],
                 $enqueuedScripts['theme_header_js'],
                 $enqueuedScripts['theme_mobile_bar_js'],
@@ -133,6 +143,8 @@ final class StyleScopeDefaults
             $defaultScripts = [
                 'sweetalert2_js',
                 'htmx',
+                'htmx_ext_head_support',
+                'admin_spa_navigation_js',
                 'admin_theme_bootstrap_js',
                 'admin_utils_js',
                 'csp_style_registry_js',
@@ -148,7 +160,7 @@ final class StyleScopeDefaults
             ];
         } else {
             $defaultStyles = ['theme_core', 'fontawesome', 'sweetalert2', 'outfit', 'theme_critical'];
-            $defaultScripts = ['sweetalert2_js', 'htmx', 'theme_app_js', 'theme_header_js', 'theme_mobile_bar_js', 'admin_custom_select_js', 'theme_customizer_js'];
+            $defaultScripts = ['sweetalert2_js', 'htmx', 'htmx_ext_head_support', 'theme_app_js', 'theme_header_js', 'theme_mobile_bar_js', 'admin_custom_select_js', 'theme_customizer_js'];
         }
 
         foreach ($defaultStyles as $handle) {

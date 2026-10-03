@@ -50,6 +50,26 @@ class DiscoveryApiController extends ApiController
         return $guest !== null ? (int)$guest->id : 5;
     }
 
+    private function feedOwnerId(ServerRequestInterface $request, int $userId): int
+    {
+        if ($userId > 0) {
+            return $userId;
+        }
+
+        $cookieName = session_name();
+        $cookies = $request->getCookieParams();
+        $sessionKey = (string)session_id();
+        if ($sessionKey === '' && $cookieName !== '' && isset($cookies[$cookieName])) {
+            $sessionKey = (string)$cookies[$cookieName];
+        }
+        if ($sessionKey === '') {
+            $server = $request->getServerParams();
+            $sessionKey = $request->getHeaderLine('User-Agent') . '|' . (string)($server['REMOTE_ADDR'] ?? 'guest');
+        }
+
+        return -1 - (int)hexdec(substr(hash('sha256', $sessionKey), 0, 7));
+    }
+
     public function discover(ServerRequestInterface $request): Psr7Response
     {
         $userId = $this->currentUserId($request);
@@ -60,15 +80,38 @@ class DiscoveryApiController extends ApiController
         $cursor = isset($queryParams['cursor']) ? (string)$queryParams['cursor'] : null;
         $limit = isset($queryParams['limit']) ? (int)$queryParams['limit'] : 20;
         $sessionId = isset($queryParams['session_id']) ? (string)$queryParams['session_id'] : null;
+        $source = isset($queryParams['source']) ? (string)$queryParams['source'] : 'all';
+        $sort = isset($queryParams['sort']) ? (string)$queryParams['sort'] : 'for_you';
+        if (!in_array($source, ['all', 'forum', 'blog'], true)) {
+            $source = 'all';
+        }
+        if (!in_array($sort, ['for_you', 'latest', 'popular'], true)) {
+            $sort = 'for_you';
+        }
 
         try {
-            $feed = $this->feedService->getFeed($tenantId, $userId, $userRoleId, $cursor, $limit, $sessionId);
-            return $this->jsonResponse($feed);
+            $feed = $this->feedService->getFeed(
+                $tenantId,
+                $userId,
+                $userRoleId,
+                $cursor,
+                $limit,
+                $sessionId,
+                $this->feedOwnerId($request, $userId),
+                $source,
+                $sort
+            );
+            return $this->jsonResponse($feed, 200, ['Cache-Control' => 'private, no-store']);
         } catch (ForbiddenException $e) {
             return $this->jsonResponse([
                 'error' => 'forbidden',
                 'message' => $e->getMessage(),
             ], 403);
+        } catch (HttpException $e) {
+            return $this->jsonResponse([
+                'error' => $e->getStatusCode() === 409 ? 'feed_session_expired' : 'invalid_cursor',
+                'message' => function_exists('__') ? (string)__($e->getMessage()) : $e->getMessage(),
+            ], $e->getStatusCode());
         }
     }
 
@@ -90,7 +133,7 @@ class DiscoveryApiController extends ApiController
         $updated = $this->preferenceService->updatePreferences($tenantId, $userId, $body);
 
         return $this->jsonResponse([
-            'message' => function_exists('__') ? (string)__('feeds.preferences_updated', [], 'Akış tercihleri güncellendi.') : 'Akış tercihleri güncellendi.',
+            'message' => function_exists('__') ? (string)__('feeds.preferences_updated') : '',
             'preferences' => $updated,
         ]);
     }
@@ -121,10 +164,12 @@ class DiscoveryApiController extends ApiController
             return $this->jsonResponse(['error' => 'invalid_parameters'], 422);
         }
 
-        $this->preferenceService->recordFeedback($tenantId, $userId, $action, $targetType, $targetId);
+        if (!$this->preferenceService->recordFeedback($tenantId, $userId, $action, $targetType, $targetId)) {
+            return $this->jsonResponse(['error' => 'invalid_parameters'], 422);
+        }
 
         return $this->jsonResponse([
-            'message' => function_exists('__') ? (string)__('feeds.feedback_recorded', [], 'Geri bildirim kaydedildi.') : 'Geri bildirim kaydedildi.',
+            'message' => function_exists('__') ? (string)__('feeds.feedback_recorded') : '',
         ]);
     }
 
@@ -136,7 +181,7 @@ class DiscoveryApiController extends ApiController
         $this->preferenceService->resetLearning($tenantId, $userId);
 
         return $this->jsonResponse([
-            'message' => function_exists('__') ? (string)__('feeds.learning_reset_success', [], 'Öğrenilmiş tercihleriniz ve davranış verileriniz sıfırlandı.') : 'Öğrenilmiş tercihleriniz ve davranış verileriniz sıfırlandı.',
+            'message' => function_exists('__') ? (string)__('feeds.learning_reset_success') : '',
         ]);
     }
 }

@@ -238,14 +238,15 @@
             } catch (err) {}
         };
 
+        const i18n = window.ForumDmI18n || {};
         if (window.Swal) {
             window.Swal.fire({
-                title: 'Delete Message?',
+                title: i18n.delete_title || '',
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#ef4444',
-                confirmButtonText: 'Delete',
-                cancelButtonText: 'Cancel',
+                confirmButtonText: i18n.delete_confirm || '',
+                cancelButtonText: i18n.cancel || '',
             }).then((result) => {
                 if (result.isConfirmed) {
                     doDelete();
@@ -316,7 +317,8 @@
             return;
         }
 
-        window.location.href = `/messages?to=${id}`;
+        const messagesUrl = window.ForumDmConfig?.messagesUrl || window.__appConfig?.messagesUrl || '';
+        window.location.href = `${messagesUrl}?to=${id}`;
     };
 
     const initDmChatBridge = (root) => {
@@ -428,9 +430,9 @@
                             scrollToBottom();
                         }
                     } else {
-                        const errMsg = json.message || json.error || 'Failed to send message';
+                        const errMsg = json.message || json.error || (window.ForumDmI18n?.send_failed || '');
                         if (window.Swal) {
-                            window.Swal.fire({ icon: 'error', title: 'Error', text: errMsg });
+                            window.Swal.fire({ icon: 'error', title: window.ForumDmI18n?.error_title || '', text: errMsg });
                         }
                     }
                 } catch (err) {}

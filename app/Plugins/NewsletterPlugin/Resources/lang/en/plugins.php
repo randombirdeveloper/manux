@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'newsletter' => 
+  'newsletter' =>
   array (
     'active_subscribers' => 'Active Subscribers',
     'admin_subtitle' => 'Compose announcements, target specific audiences, and review campaign delivery metrics.',

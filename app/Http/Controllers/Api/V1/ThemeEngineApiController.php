@@ -75,4 +75,3 @@ class ThemeEngineApiController extends ApiController
         ]);
     }
 }
-

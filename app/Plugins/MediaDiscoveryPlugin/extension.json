@@ -26,5 +26,9 @@
             "js": [],
             "css": []
         }
-    }
+    },
+    "capabilities": [
+        "filesystem"
+    ],
+    "minFrameworkVersion": "1.0.0"
 }

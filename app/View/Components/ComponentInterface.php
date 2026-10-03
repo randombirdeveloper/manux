@@ -14,4 +14,3 @@ interface ComponentInterface
     public function render(array $props = [], array $slots = []): string;
     public function renderEditor(array $props = []): string;
 }
-

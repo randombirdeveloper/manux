@@ -176,4 +176,5 @@ return array (
   'media_presets_store' => '/media/presets/store',
   'media_presets_delete' => '/media/presets/delete',
   'media_presets_toggle' => '/media/presets/toggle',
+  'og_thread' => '/og/thread/{id}',
 );

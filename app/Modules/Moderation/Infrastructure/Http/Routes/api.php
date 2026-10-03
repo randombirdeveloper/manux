@@ -3,29 +3,29 @@
 declare(strict_types=1);
 
 return array (
-  'api.v1.post.reports' => 
+  'api.v1.post.reports' =>
   array (
     'name' => 'api.v1.post.reports',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/reports',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\ReportApiController',
       1 => 'store',
     ),
     'authenticated' => true,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 201,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -34,29 +34,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.get.admin.audit_logs' => 
+  'api.v1.get.admin.audit_logs' =>
   array (
     'name' => 'api.v1.get.admin.audit_logs',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/admin/audit-logs',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\AuditApiController',
       1 => 'index',
     ),
     'authenticated' => true,
     'permission' => 'system.admin_access',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,

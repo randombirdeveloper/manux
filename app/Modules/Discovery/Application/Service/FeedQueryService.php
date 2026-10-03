@@ -8,11 +8,8 @@ use App\Modules\Discovery\Application\Port\FeedQueryPortInterface;
 
 class FeedQueryService
 {
-    private FeedQueryPortInterface $port;
-
-    public function __construct(?FeedQueryPortInterface $port = null)
+    public function __construct(private FeedQueryPortInterface $port)
     {
-        $this->port = $port ?? (function_exists('app') && app()->has(FeedQueryPortInterface::class) ? app(FeedQueryPortInterface::class) : null);
     }
 
     public function getRecentThreads(int $limit = 20): array

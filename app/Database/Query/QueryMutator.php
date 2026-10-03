@@ -88,9 +88,13 @@ class QueryMutator
         $setParts = [];
         $params = [];
         foreach ($values as $col => $val) {
-            $pName = $builder->nextParam('u_' . preg_replace('/[^a-zA-Z0-9_]/', '_', (string)$col));
-            $setParts[] = SqlCompiler::escapeColumn((string)$col) . " = :{$pName}";
-            $params[$pName] = is_bool($val) ? ($val ? 1 : 0) : $val;
+            if ($val instanceof Expression) {
+                $setParts[] = SqlCompiler::escapeColumn((string)$col) . ' = ' . (string)$val;
+            } else {
+                $pName = $builder->nextParam('u_' . preg_replace('/[^a-zA-Z0-9_]/', '_', (string)$col));
+                $setParts[] = SqlCompiler::escapeColumn((string)$col) . " = :{$pName}";
+                $params[$pName] = is_bool($val) ? ($val ? 1 : 0) : $val;
+            }
         }
 
         $bindings = $builder->getBindings();
@@ -108,6 +112,20 @@ class QueryMutator
         $allParams = array_merge($params, $bindings);
         $stmt->execute($allParams);
         return $stmt->rowCount();
+    }
+
+    public function increment(QueryBuilder $builder, string $column, int|float $amount = 1, array $extra = []): int
+    {
+        $escaped = SqlCompiler::escapeColumn($column);
+        $values = array_merge([$column => new Expression("{$escaped} + {$amount}")], $extra);
+        return $this->update($builder, $values);
+    }
+
+    public function decrement(QueryBuilder $builder, string $column, int|float $amount = 1, array $extra = []): int
+    {
+        $escaped = SqlCompiler::escapeColumn($column);
+        $values = array_merge([$column => new Expression("{$escaped} - {$amount}")], $extra);
+        return $this->update($builder, $values);
     }
 
     public function delete(QueryBuilder $builder): int

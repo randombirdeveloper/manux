@@ -15,12 +15,18 @@ describe('Blog Hero Component', () => {
               <h2>Post 2</h2>
             </div>
           </div>
-          <button type="button" class="blog-hero-btn--prev" aria-label="Previous"></button>
-          <button type="button" class="blog-hero-btn--next" aria-label="Next"></button>
-          <div class="blog-hero-pagination"></div>
-          <button type="button" class="blog-hero-autoplay-toggle" data-hero-autoplay-toggle="true" data-label-play="Play" data-label-pause="Pause" aria-label="Pause">
-            <i class="fa-solid fa-pause"></i>
-          </button>
+          <div class="blog-hero-controls">
+            <button type="button" class="blog-hero-btn blog-hero-btn--prev" data-slider-prev="true" aria-label="Previous">
+              <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+            </button>
+            <div class="blog-hero-pagination"></div>
+            <button type="button" class="blog-hero-btn blog-hero-btn--next" data-slider-next="true" aria-label="Next">
+              <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="blog-hero-btn blog-hero-btn--autoplay" data-hero-autoplay-toggle="true" data-label-play="Play" data-label-pause="Pause" aria-label="Pause">
+              <i class="fa-solid fa-pause"></i>
+            </button>
+          </div>
         </div>
       </div>
     `;
@@ -33,6 +39,20 @@ describe('Blog Hero Component', () => {
     expect(container.getAttribute('data-bound')).toBe('1');
     expect(container.__swiperInstance).toBeDefined();
     expect(typeof container.__swiperInstance.destroy).toBe('function');
+  });
+
+  it('ensures navigation buttons contain only one fontawesome icon and no injected svgs', () => {
+    initBlogHero(document);
+
+    const prevBtn = document.querySelector('.blog-hero-btn--prev');
+    const nextBtn = document.querySelector('.blog-hero-btn--next');
+
+    expect(prevBtn.querySelectorAll('svg').length).toBe(0);
+    expect(nextBtn.querySelectorAll('svg').length).toBe(0);
+    expect(prevBtn.querySelectorAll('i').length).toBe(1);
+    expect(nextBtn.querySelectorAll('i').length).toBe(1);
+    expect(prevBtn.querySelector('i').classList.contains('fa-chevron-left')).toBe(true);
+    expect(nextBtn.querySelector('i').classList.contains('fa-chevron-right')).toBe(true);
   });
 
   it('destroys existing instance when re-initialized to prevent duplicates', () => {
@@ -111,5 +131,19 @@ describe('Blog Hero Component', () => {
 
     expect(destroySpy).toHaveBeenCalled();
     expect(container.__swiperInstance).toBeDefined();
+  });
+
+  it('unmounts cleanly and removes data-bound attribute', () => {
+    initBlogHero(document);
+    const container = document.querySelector('[data-blog-hero="true"]');
+    expect(container.getAttribute('data-bound')).toBe('1');
+    const instance = container.__swiperInstance;
+    const destroySpy = vi.spyOn(instance, 'destroy');
+
+    window.unmountBlogHero(document);
+
+    expect(destroySpy).toHaveBeenCalled();
+    expect(container.__swiperInstance).toBeUndefined();
+    expect(container.getAttribute('data-bound')).toBeNull();
   });
 });

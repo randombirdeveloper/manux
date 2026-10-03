@@ -53,4 +53,18 @@ final class UserStatusEnumTest extends TestCase
         self::assertTrue($user->isBanned());
         self::assertSame(3, $user->status);
     }
+
+    public function testPendingStatusPreservationInConstructor(): void
+    {
+        $user = new User(['status' => 0]);
+        self::assertTrue($user->isPending());
+        self::assertFalse($user->isActive());
+        self::assertFalse($user->is_active);
+        self::assertSame(0, $user->status);
+        self::assertSame(UserStatus::PENDING, $user->getStatus());
+
+        $userEnum = new User(['status' => UserStatus::PENDING]);
+        self::assertTrue($userEnum->isPending());
+        self::assertSame(0, $userEnum->status);
+    }
 }

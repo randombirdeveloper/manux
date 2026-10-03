@@ -60,7 +60,6 @@ if (!function_exists('trans_choice')) {
     }
 }
 
-
 if (!function_exists('supported_languages')) {
     function supported_languages(?string $currentLocale = null, ?string $currentRouteName = null, array $routeParams = []): array
     {
@@ -104,7 +103,6 @@ if (!function_exists('language_switch_url')) {
         return \App\I18n\LanguageManager::getInstance()->getSwitchUrl($code, $currentQuery);
     }
 }
-
 
 if (!function_exists('date_formatter')) {
     function date_formatter(): \App\I18n\DateTimeFormatterInterface
@@ -227,5 +225,3 @@ if (!function_exists('localized_value')) {
         return is_string($first) ? trim($first) : '';
     }
 }
-
-

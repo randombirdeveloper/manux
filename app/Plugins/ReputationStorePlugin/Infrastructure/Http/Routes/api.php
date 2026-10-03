@@ -3,16 +3,16 @@
 declare(strict_types=1);
 
 return array (
-  'api.v1.get.reputation_store' => 
+  'api.v1.get.reputation_store' =>
   array (
     'name' => 'api.v1.get.reputation_store',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/reputation-store',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Plugins\\ReputationStorePlugin\\Controllers\\ReputationStoreController',
       1 => 'index',
@@ -20,13 +20,13 @@ return array (
     'authenticated' => true,
     'permission' => NULL,
     'plugin' => 'reputation_store',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -35,16 +35,16 @@ return array (
       ),
     ),
   ),
-  'api.v1.post.reputation_store.purchase' => 
+  'api.v1.post.reputation_store.purchase' =>
   array (
     'name' => 'api.v1.post.reputation_store.purchase',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/reputation-store/items/{id}/purchase',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Plugins\\ReputationStorePlugin\\Controllers\\ReputationStoreController',
       1 => 'purchase',
@@ -52,13 +52,13 @@ return array (
     'authenticated' => true,
     'permission' => NULL,
     'plugin' => 'reputation_store',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -67,16 +67,16 @@ return array (
       ),
     ),
   ),
-  'api.v1.post.reputation.purchase' => 
+  'api.v1.post.reputation.purchase' =>
   array (
     'name' => 'api.v1.post.reputation.purchase',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/reputation/purchase',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Plugins\\ReputationStorePlugin\\Controllers\\ReputationStoreController',
       1 => 'directPurchase',
@@ -84,13 +84,13 @@ return array (
     'authenticated' => true,
     'permission' => NULL,
     'plugin' => 'reputation_store',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -99,16 +99,16 @@ return array (
       ),
     ),
   ),
-  'api.v1.get.reputation.balance' => 
+  'api.v1.get.reputation.balance' =>
   array (
     'name' => 'api.v1.get.reputation.balance',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/reputation/balance',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Plugins\\ReputationStorePlugin\\Controllers\\ReputationStoreController',
       1 => 'balance',
@@ -116,13 +116,13 @@ return array (
     'authenticated' => true,
     'permission' => NULL,
     'plugin' => 'reputation_store',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 401,
       ),

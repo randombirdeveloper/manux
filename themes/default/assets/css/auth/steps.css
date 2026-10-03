@@ -47,7 +47,7 @@
 }
 
 .auth-step--active {
-    color: var(--brand-primary, #eb1536);
+    color: var(--color-primary, var(--brand-primary));
     font-weight: var(--font-weight-bold, 700);
 }
 
@@ -71,10 +71,10 @@
 }
 
 .auth-step--active .auth-step__badge {
-    background-color: var(--brand-primary, #eb1536);
+    background-color: var(--color-primary, var(--brand-primary));
     color: var(--color-on-primary, #ffffff);
-    border-color: var(--brand-primary, #eb1536);
-    box-shadow: 0 0 0 3px var(--brand-ring, rgba(235, 21, 54, 0.25));
+    border-color: var(--color-primary, var(--brand-primary));
+    box-shadow: 0 0 0 3px var(--brand-ring, color-mix(in srgb, var(--color-primary, #d91438) 25%, transparent));
 }
 
 .auth-step--completed .auth-step__badge {
@@ -133,7 +133,7 @@
 }
 
 .auth-summary__edit {
-    color: var(--brand-primary, #eb1536);
+    color: var(--color-primary, var(--brand-primary));
     text-decoration: none;
     font-size: var(--font-size-xs, 0.75rem);
     font-weight: var(--font-weight-medium, 500);
@@ -141,6 +141,7 @@
 
 .auth-summary__edit:hover {
     text-decoration: underline;
+    color: var(--color-primary-hover, var(--brand-hover));
 }
 
 .auth-actions {

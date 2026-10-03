@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'warning_system' => 
+  'warning_system' =>
   array (
     'author' => 'Moderations-Sicherheitslabor',
     'description' => 'Disziplinarisches Verwarnungssystem mit vordefinierten Regeln, Punkteakkumulation und automatischem Bann bei 100 Punkten.',

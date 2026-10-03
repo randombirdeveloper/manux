@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App\Modules\Discovery\Infrastructure\Persistence;
 
+use App\Database\Connection;
 use App\Database\MemoryPdo;
+use App\Database\Query\Expression;
+use App\Database\Query\JoinClause;
+use App\Database\Query\QueryBuilder;
 use PDO;
 use Throwable;
 
@@ -32,17 +36,54 @@ final class SearchSnippetHelper
         return $prefix . $snippet . $suffix;
     }
 
-    public function fetchMatchingPost(PDO|MemoryPdo $pdo, int $threadId, string $likeQuery, string $cleanQuery): ?array
+    public function fetchBatchMatchingPosts(Connection|PDO|MemoryPdo $pdo, array $threadIds, string $likeQuery, string $cleanQuery): array
+    {
+        if (empty($threadIds)) {
+            return [];
+        }
+
+        try {
+            $builder = new QueryBuilder($pdo);
+            $rows = $builder->table('posts')
+                ->select('id', 'thread_id', 'content')
+                ->whereIn('thread_id', $threadIds)
+                ->whereNull('deleted_at')
+                ->whereLike('content', $likeQuery)
+                ->orderBy('id', 'asc')
+                ->get();
+
+            $matches = [];
+            foreach ($rows as $row) {
+                $tId = (int)$row['thread_id'];
+                if (!isset($matches[$tId])) {
+                    $matches[$tId] = [
+                        'id' => (int)$row['id'],
+                        'snippet' => $this->buildSnippet((string)$row['content'], $cleanQuery),
+                    ];
+                }
+            }
+            return $matches;
+        } catch (Throwable) {
+            return [];
+        }
+    }
+
+    public function fetchMatchingPost(Connection|PDO|MemoryPdo $pdo, int $threadId, string $likeQuery, string $cleanQuery): ?array
     {
         try {
-            $stmt = $pdo->prepare("SELECT id, content FROM posts WHERE thread_id = :threadId AND deleted_at IS NULL AND content LIKE :q ORDER BY id ASC LIMIT 1");
-            $stmt->bindValue(':threadId', $threadId, PDO::PARAM_INT);
-            $stmt->bindValue(':q', $likeQuery, PDO::PARAM_STR);
-            $stmt->execute();
-            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            $builder = new QueryBuilder($pdo);
+            $row = $builder->table('posts')
+                ->select('id', 'content')
+                ->where('thread_id', $threadId)
+                ->whereNull('deleted_at')
+                ->whereLike('content', $likeQuery)
+                ->orderBy('id', 'asc')
+                ->first();
+
             if (!is_array($row) || empty($row['content'])) {
                 return null;
             }
+
             $snippet = $this->buildSnippet((string)$row['content'], $cleanQuery);
             return [
                 'id' => (int)$row['id'],
@@ -53,20 +94,23 @@ final class SearchSnippetHelper
         }
     }
 
-    public function calculatePostSequenceNumber(PDO|MemoryPdo $pdo, int $threadId, int $postId): int
+    public function calculatePostSequenceNumber(Connection|PDO|MemoryPdo $pdo, int $threadId, int $postId): int
     {
         try {
-            $seqStmt = $pdo->prepare("SELECT COUNT(*) FROM posts WHERE thread_id = :threadId AND id <= :postId AND deleted_at IS NULL");
-            $seqStmt->bindValue(':threadId', $threadId, PDO::PARAM_INT);
-            $seqStmt->bindValue(':postId', $postId, PDO::PARAM_INT);
-            $seqStmt->execute();
-            return max(1, (int)$seqStmt->fetchColumn());
+            $builder = new QueryBuilder($pdo);
+            $count = $builder->table('posts')
+                ->where('thread_id', $threadId)
+                ->where('id', '<=', $postId)
+                ->whereNull('deleted_at')
+                ->count();
+
+            return max(1, $count);
         } catch (Throwable) {
             return 1;
         }
     }
 
-    public function calculateBatchPostSequenceNumbers(PDO|MemoryPdo $pdo, int $threadId, array $postIds): array
+    public function calculateBatchPostSequenceNumbers(Connection|PDO|MemoryPdo $pdo, int $threadId, array $postIds): array
     {
         if (empty($postIds)) {
             return [];
@@ -77,17 +121,23 @@ final class SearchSnippetHelper
             if (empty($cleanIds)) {
                 return [];
             }
-            $inClause = implode(',', $cleanIds);
-            $sql = "SELECT p.id, COUNT(p2.id) AS seq_num
-                    FROM posts p
-                    LEFT JOIN posts p2 ON p2.thread_id = p.thread_id AND p2.id <= p.id AND p2.deleted_at IS NULL
-                    WHERE p.thread_id = :threadId AND p.id IN ({$inClause}) AND p.deleted_at IS NULL
-                    GROUP BY p.id";
-            $stmt = $pdo->prepare($sql);
-            $stmt->bindValue(':threadId', $threadId, PDO::PARAM_INT);
-            $stmt->execute();
+
+            $builder = new QueryBuilder($pdo);
+            $rows = $builder->table('posts', 'p')
+                ->select('p.id', new Expression('COUNT(p2.id) AS seq_num'))
+                ->leftJoin('posts', function (JoinClause $join) {
+                    $join->on('p2.thread_id', '=', 'p.thread_id')
+                        ->on('p2.id', '<=', 'p.id')
+                        ->whereNull('p2.deleted_at');
+                }, null, null, 'p2')
+                ->where('p.thread_id', $threadId)
+                ->whereIn('p.id', $cleanIds)
+                ->whereNull('p.deleted_at')
+                ->groupBy('p.id')
+                ->get();
+
             $results = [];
-            while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            foreach ($rows as $row) {
                 $results[(int)$row['id']] = max(1, (int)$row['seq_num']);
             }
             return $results;

@@ -34,9 +34,9 @@
     position: absolute;
     inset: 0;
     background:
-        radial-gradient(circle at 15% 15%, var(--brand-muted-bg, rgba(235, 21, 54, 0.12)) 0%, transparent 45%),
+        radial-gradient(circle at 15% 15%, var(--color-primary-subtle, var(--brand-muted-bg, rgba(217, 20, 56, 0.12))) 0%, transparent 45%),
         radial-gradient(circle at 85% 85%, rgba(99, 102, 241, 0.08) 0%, transparent 45%),
-        radial-gradient(circle at 50% 50%, var(--brand-ring, rgba(235, 21, 54, 0.05)) 0%, transparent 60%);
+        radial-gradient(circle at 50% 50%, var(--brand-ring, color-mix(in srgb, var(--color-primary, #d91438) 5%, transparent)) 0%, transparent 60%);
     filter: blur(60px);
     opacity: 0.85;
 }
@@ -136,7 +136,7 @@
 }
 
 .auth-lang-btn--active {
-    background-color: var(--brand-primary, #eb1536);
+    background-color: var(--color-primary, var(--brand-primary));
     color: var(--color-on-primary, #ffffff) !important;
 }
 
@@ -201,10 +201,10 @@
     width: 42px;
     height: 42px;
     border-radius: var(--radius-md, 12px);
-    background: var(--color-primary-gradient, linear-gradient(135deg, var(--brand-primary, #eb1536) 0%, var(--brand-hover, #be123c) 100%));
+    background: var(--color-primary-gradient, linear-gradient(135deg, var(--color-primary, #d91438) 0%, var(--color-primary-hover, #b80f2e) 100%));
     color: var(--color-on-primary, #ffffff);
     font-size: 1.125rem;
-    box-shadow: 0 8px 20px -4px var(--brand-shadow, rgba(235, 21, 54, 0.35));
+    box-shadow: 0 8px 20px -4px var(--color-primary-glow, var(--brand-shadow, rgba(217, 20, 56, 0.35)));
 }
 
 .auth-brand__text {
@@ -216,7 +216,7 @@
 }
 
 .auth-brand__dot {
-    color: var(--brand-primary, #eb1536);
+    color: var(--color-primary, var(--brand-primary));
 }
 
 .auth-card {
@@ -256,9 +256,9 @@ html.light .auth-card,
 }
 
 .auth-card__icon-badge--primary {
-    background: var(--brand-muted-bg, rgba(235, 21, 54, 0.12));
-    color: var(--brand-primary, #eb1536);
-    border-color: var(--brand-border, rgba(235, 21, 54, 0.25));
+    background: var(--color-primary-subtle, var(--brand-muted-bg, rgba(217, 20, 56, 0.12)));
+    color: var(--color-primary, var(--brand-primary));
+    border-color: var(--color-border-accent, var(--brand-border, rgba(217, 20, 56, 0.25)));
 }
 
 .auth-card__icon-badge--info {

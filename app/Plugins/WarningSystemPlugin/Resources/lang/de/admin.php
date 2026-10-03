@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'warnings' => 
+    'warnings' =>
     array (
       'add_reason' => 'Neuen Verstoßgrund hinzufügen',
       'confirm_delete_reason' => 'Möchten Sie diesen Verstoßgrund wirklich löschen?',

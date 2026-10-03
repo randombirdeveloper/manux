@@ -3,9 +3,20 @@
 declare(strict_types=1);
 
 $currentLocale = (string)($_GET['lang'] ?? ($_SESSION['locale'] ?? 'tr'));
-$siteTitle = (string)(defined('APP_NAME') ? APP_NAME : 'Manux Forum');
+$siteTitle = (string)(function_exists('config') ? config('app.name', 'Manux Forum') : (defined('APP_NAME') ? APP_NAME : 'Manux Forum'));
 $pageTitle = isset($title) && $title !== '' ? (string)$title : (string)__('auth.login_title');
-$themeMode = (string)($_COOKIE['theme_mode'] ?? ($_SESSION['theme_mode'] ?? 'dark'));
+
+$themeResService = function_exists('app') && app()->has(\App\Services\ThemeResolutionService::class)
+    ? app(\App\Services\ThemeResolutionService::class)
+    : new \App\Services\ThemeResolutionService();
+$tenantIdStr = (string)($_SESSION['tenant_id'] ?? 'default');
+$currentUserId = (int)($_SESSION['user_id'] ?? ($_SESSION['user']['id'] ?? ($_SESSION['auth_user_id'] ?? 0)));
+$resolvedThemeDefaults = $themeResService->resolveThemeDefaults($tenantIdStr, $currentUserId > 0 ? $currentUserId : null);
+$themeMode = (string)($_COOKIE['theme_mode'] ?? ($_SESSION['theme_mode'] ?? ($resolvedThemeDefaults['mode'] ?? 'dark')));
+$themeAccent = (string)($_COOKIE['theme_accent'] ?? ($_SESSION['theme_accent'] ?? ($resolvedThemeDefaults['accent'] ?? 'crimson')));
+$isCustomAccentHex = (bool)preg_match('/^#[0-9a-fA-F]{6}$/', $themeAccent);
+$accentClass = $isCustomAccentHex ? 'accent-custom' : 'accent-' . sanitize($themeAccent);
+
 $csrfToken = class_exists(\App\Http\Middlewares\CsrfMiddleware::class)
     ? \App\Http\Middlewares\CsrfMiddleware::getToken()
     : '';
@@ -19,13 +30,13 @@ $languagesList = function_exists('supported_languages')
     : [];
 ?>
 <!DOCTYPE html>
-<html lang="<?= sanitize($currentLocale) ?>" data-theme="<?= sanitize($themeMode) ?>" class="<?= $themeMode === 'light' ? 'light' : 'dark' ?>">
+<html lang="<?= sanitize($currentLocale) ?>" data-theme="<?= sanitize($themeMode) ?>" data-theme-accent="<?= sanitize($themeAccent) ?>" class="<?= sanitize($themeMode) ?> <?= $themeMode === 'light' ? 'light' : 'dark' ?> <?= $accentClass ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?= sanitize($csrfToken) ?>">
     <title><?= sanitize($pageTitle . ' - ' . $siteTitle) ?></title>
-    
+
     <?php \App\View\Theme\StyleLoader::getInstance()->loadDefaults('auth'); ?>
     <?= \App\View\Theme\StyleLoader::getInstance()->renderStyles() ?>
     <?= \App\View\Theme\StyleLoader::getInstance()->renderScripts(false) ?>

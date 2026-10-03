@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Application\Admin\Mail;
 
 use App\Core\Config;
+use App\Mail\Domain\Contracts\TemplatedMailSenderInterface;
 use App\Notifications\MailerInterface;
+use Throwable;
 
 final class MailTestService
 {
     public function __construct(
-        private readonly MailerInterface $mailer
+        private readonly MailerInterface $mailer,
+        private readonly ?TemplatedMailSenderInterface $templatedMailSender = null
     ) {}
 
     public function getMailConfig(): array
@@ -31,8 +34,20 @@ final class MailTestService
         }
 
         try {
+            $sender = $this->templatedMailSender ?? (function_exists('app') && app()->has(TemplatedMailSenderInterface::class) ? app(TemplatedMailSenderInterface::class) : null);
+
+            if ($sender !== null) {
+                return $sender->send('mail_test', $recipient, [
+                    'subject' => $subject,
+                    'message' => $messageBody,
+                    'test_time' => date('Y-m-d H:i:s'),
+                    'recipient' => $recipient,
+                    'app_name' => defined('APP_NAME') ? APP_NAME : 'Forum',
+                ], function_exists('current_locale') ? current_locale() : 'tr');
+            }
+
             return $this->mailer->send($recipient, $subject, $messageBody);
-        } catch (\Throwable) {
+        } catch (Throwable) {
             return false;
         }
     }

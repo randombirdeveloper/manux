@@ -170,10 +170,8 @@ final class LifecycleStatusEnumMigrationTest extends TestCase
         $pdo = $this->createSqlitePdoWithLegacyTables();
         $migration = $this->getMigrationInstance();
 
-        
         $pdo->exec("INSERT INTO reports (reporter_id, target_type, target_id, reason, status) VALUES (1, 'thread', 10, 'Valid spam report', 'pending')");
 
-        
         $pdo->exec("INSERT INTO attachments (user_id, file_name, status) VALUES (1, 'bad.jpg', 'corrupted_status_xyz')");
 
         $thrown = false;
@@ -188,7 +186,6 @@ final class LifecycleStatusEnumMigrationTest extends TestCase
 
         self::assertTrue($thrown, 'Migration should have thrown RuntimeException during pre-validation.');
 
-        
         $reportStatus = $pdo->query("SELECT status FROM reports WHERE id = 1")->fetchColumn();
         self::assertSame('pending', $reportStatus, 'Pre-validation must stop conversion before mutating other tables.');
     }
@@ -238,7 +235,6 @@ final class LifecycleStatusEnumMigrationTest extends TestCase
 
         self::assertNotSame($savedRow, $activeRow, "'saved' and 'active' draft statuses must NEVER be collapsed or merged!");
 
-        
         $migration->down($pdo);
 
         $savedDown = $pdo->query("SELECT status FROM thread_drafts WHERE id = 1")->fetchColumn();
@@ -253,7 +249,6 @@ final class LifecycleStatusEnumMigrationTest extends TestCase
         $pdo = $this->createSqlitePdoWithLegacyTables();
         $migration = $this->getMigrationInstance();
 
-        
         $testData = [
             'user_friendships' => ['pending' => FriendshipStatus::PENDING->value, 'accepted' => FriendshipStatus::ACCEPTED->value, 'rejected' => FriendshipStatus::REJECTED->value, 'blocked' => FriendshipStatus::BLOCKED->value],
             'tenants' => ['inactive' => TenantStatus::INACTIVE->value, 'active' => TenantStatus::ACTIVE->value, 'suspended' => TenantStatus::SUSPENDED->value, 'archived' => TenantStatus::ARCHIVED->value],
@@ -323,10 +318,8 @@ final class LifecycleStatusEnumMigrationTest extends TestCase
             }
         }
 
-        
         $migration->up($pdo);
 
-        
         foreach ($testData as $table => $statusMap) {
             $totalInTable = (int)$pdo->query("SELECT COUNT(*) FROM `{$table}`")->fetchColumn();
             self::assertSame($insertedCounts[$table], $totalInTable, "Row count in '{$table}' must be preserved after UP");
@@ -337,15 +330,12 @@ final class LifecycleStatusEnumMigrationTest extends TestCase
             }
         }
 
-        
         $migration->down($pdo);
 
-        
         foreach ($testData as $table => $statusMap) {
             $totalInTable = (int)$pdo->query("SELECT COUNT(*) FROM `{$table}`")->fetchColumn();
             self::assertSame($insertedCounts[$table], $totalInTable, "Row count in '{$table}' must be preserved after DOWN");
 
-            
             $remainingInts = (int)$pdo->query("SELECT COUNT(*) FROM `{$table}` WHERE `status` GLOB '[0-9]*'")->fetchColumn();
             self::assertSame(0, $remainingInts, "No integer values should remain in '{$table}' after DOWN rollback");
         }
@@ -362,6 +352,7 @@ final class LifecycleStatusEnumMigrationTest extends TestCase
         try {
             $pdo = new PDO("mysql:host={$dbHost};port={$dbPort};dbname={$testDb};charset=utf8mb4", $dbUser, $dbPass, [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_TIMEOUT => 1,
             ]);
         } catch (\Throwable $e) {
             self::markTestSkipped('MariaDB connection not available for migration test: ' . $e->getMessage());
@@ -369,24 +360,20 @@ final class LifecycleStatusEnumMigrationTest extends TestCase
 
         $migration = $this->getMigrationInstance();
 
-        
         $migration->up($pdo);
 
-        
         $stmt = $pdo->query("SELECT DATA_TYPE, COLUMN_DEFAULT FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = '{$testDb}' AND TABLE_NAME = 'reports' AND COLUMN_NAME = 'status'");
         $col = $stmt ? $stmt->fetch(PDO::FETCH_ASSOC) : null;
         self::assertNotNull($col);
         self::assertSame('int', strtolower((string)$col['DATA_TYPE']));
         self::assertSame('0', (string)$col['COLUMN_DEFAULT']);
 
-        
         $stmt = $pdo->query("SELECT DATA_TYPE, COLUMN_DEFAULT FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = '{$testDb}' AND TABLE_NAME = 'attachments' AND COLUMN_NAME = 'status'");
         $col = $stmt ? $stmt->fetch(PDO::FETCH_ASSOC) : null;
         self::assertNotNull($col);
         self::assertSame('int', strtolower((string)$col['DATA_TYPE']));
         self::assertSame('1', (string)$col['COLUMN_DEFAULT']);
 
-        
         $migration->down($pdo);
 
         $stmt = $pdo->query("SELECT DATA_TYPE, COLUMN_DEFAULT FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = '{$testDb}' AND TABLE_NAME = 'reports' AND COLUMN_NAME = 'status'");
@@ -395,7 +382,6 @@ final class LifecycleStatusEnumMigrationTest extends TestCase
         self::assertSame('varchar', strtolower((string)$col['DATA_TYPE']));
         self::assertSame('pending', trim((string)$col['COLUMN_DEFAULT'], "'"));
 
-        
         $migration->up($pdo);
 
         $stmt = $pdo->query("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = '{$testDb}' AND TABLE_NAME = 'reports' AND COLUMN_NAME = 'status'");

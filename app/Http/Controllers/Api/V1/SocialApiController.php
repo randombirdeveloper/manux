@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Entities\User;
+use App\Domain\Entities\UserFriendship;
 use App\Domain\Entities\UserPrivacySetting;
 use App\Domain\Repositories\ProfileVisitorRepositoryInterface;
 use App\Domain\Repositories\SettingsRepositoryInterface;
@@ -19,6 +20,8 @@ use Psr\Http\Message\ServerRequestInterface;
 
 class SocialApiController extends ApiController
 {
+    private UserFollowRepositoryInterface $follows;
+    private UserFriendshipRepositoryInterface $friendships;
     private UserPrivacySettingRepositoryInterface $privacySettings;
     private UserRepositoryInterface $users;
     private Translator $translator;
@@ -38,100 +41,88 @@ class SocialApiController extends ApiController
         ?Translator $translator = null
     ) {
         parent::__construct();
+        $this->follows = $follows ?? app(UserFollowRepositoryInterface::class);
+        $this->friendships = $friendships ?? app(UserFriendshipRepositoryInterface::class);
         $this->privacySettings = $privacySettings ?? app(UserPrivacySettingRepositoryInterface::class);
         $this->users = $users ?? app(UserRepositoryInterface::class);
         $this->translator = $translator ?? app(Translator::class);
 
-        $this->followApi = new FollowApiController($follows, $this->users, $this->translator);
-        $this->friendshipApi = new FriendshipApiController($friendships, $this->privacySettings, $this->users, $notifications, $this->translator);
-        $this->visitorApi = new ProfileVisitorApiController($visitors, $this->privacySettings, $friendships, $settings, $this->translator);
+        $this->followApi = new FollowApiController($this->follows, $this->users, $this->translator);
+        $this->friendshipApi = new FriendshipApiController($this->friendships, $this->privacySettings, $this->users, $notifications, $this->translator);
+        $this->visitorApi = new ProfileVisitorApiController($visitors, $this->privacySettings, $this->friendships, $settings, $this->translator);
         $this->mediaApi = new ProfileMediaApiController($this->users, $this->translator);
     }
 
-    public function follow(ServerRequestInterface $request, int|string $id): Psr7Response
+    public function relationship(ServerRequestInterface $request, int|string $id): Psr7Response
     {
-        return $this->followApi->follow($request, $id);
+        if (function_exists('plugin_active') && !plugin_active('social_relations')) {
+            return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
+        }
+
+        $currentUserId = $this->authenticatedUserId($request);
+        $targetId = (int)$id;
+
+        if ($targetId <= 0) {
+            return $this->jsonError($this->translator->trans('errors.not_found'), 400);
+        }
+
+        $targetUser = $this->users->find($targetId);
+        if (!$targetUser instanceof User) {
+            return $this->jsonError($this->translator->trans('messages.user_not_found'), 404);
+        }
+
+        if ($currentUserId === $targetId) {
+            return $this->jsonResponse([
+                'following' => false,
+                'friendship_state' => 'unavailable',
+                'request_id' => null,
+            ]);
+        }
+
+        $following = $this->follows->isFollowing($currentUserId, $targetId);
+        $friendshipState = 'none';
+        $requestId = null;
+
+        if ($this->friendships->areFriends($currentUserId, $targetId)) {
+            $friendshipState = 'friends';
+        } else {
+            $outgoing = $this->friendships->findRequest($currentUserId, $targetId);
+            if ($outgoing !== null && (int)$outgoing->status === UserFriendship::STATUS_PENDING) {
+                $friendshipState = 'outgoing_pending';
+                $requestId = (int)$outgoing->id;
+            } else {
+                $incoming = $this->friendships->findRequest($targetId, $currentUserId);
+                if ($incoming !== null && (int)$incoming->status === UserFriendship::STATUS_PENDING) {
+                    $friendshipState = 'incoming_pending';
+                    $requestId = (int)$incoming->id;
+                }
+            }
+        }
+
+        return $this->jsonResponse([
+            'following' => $following,
+            'friendship_state' => $friendshipState,
+            'request_id' => $requestId,
+        ]);
     }
 
-    public function unfollow(ServerRequestInterface $request, int|string $id): Psr7Response
-    {
-        return $this->followApi->unfollow($request, $id);
-    }
-
-    public function followers(ServerRequestInterface $request, int|string $id): Psr7Response
-    {
-        return $this->followApi->followers($request, $id);
-    }
-
-    public function following(ServerRequestInterface $request, int|string $id): Psr7Response
-    {
-        return $this->followApi->following($request, $id);
-    }
-
-    public function sendFriendRequest(ServerRequestInterface $request, int|string $id): Psr7Response
-    {
-        return $this->friendshipApi->sendFriendRequest($request, $id);
-    }
-
-    public function acceptFriendRequest(ServerRequestInterface $request, int|string $id): Psr7Response
-    {
-        return $this->friendshipApi->acceptFriendRequest($request, $id);
-    }
-
-    public function rejectFriendRequest(ServerRequestInterface $request, int|string $id): Psr7Response
-    {
-        return $this->friendshipApi->rejectFriendRequest($request, $id);
-    }
-
-    public function removeFriend(ServerRequestInterface $request, int|string $id): Psr7Response
-    {
-        return $this->friendshipApi->removeFriend($request, $id);
-    }
-
-    public function friends(ServerRequestInterface $request, int|string $id): Psr7Response
-    {
-        return $this->friendshipApi->friends($request, $id);
-    }
-
-    public function pendingRequests(ServerRequestInterface $request): Psr7Response
-    {
-        return $this->friendshipApi->pendingRequests($request);
-    }
-
-    public function visitors(ServerRequestInterface $request, int|string $id): Psr7Response
-    {
-        return $this->visitorApi->visitors($request, $id);
-    }
-
-    public function updateCover(ServerRequestInterface $request): Psr7Response
-    {
-        return $this->mediaApi->updateCover($request);
-    }
-
-    public function uploadAvatar(ServerRequestInterface $request): Psr7Response
-    {
-        return $this->mediaApi->uploadAvatar($request);
-    }
-
-    public function uploadCoverImage(ServerRequestInterface $request): Psr7Response
-    {
-        return $this->mediaApi->uploadCoverImage($request);
-    }
-
-    public function selectPresetAvatar(ServerRequestInterface $request): Psr7Response
-    {
-        return $this->mediaApi->selectPresetAvatar($request);
-    }
-
-    public function selectPresetCover(ServerRequestInterface $request): Psr7Response
-    {
-        return $this->mediaApi->selectPresetCover($request);
-    }
-
-    public function presets(ServerRequestInterface $request): Psr7Response
-    {
-        return $this->mediaApi->presets($request);
-    }
+    public function follow(ServerRequestInterface $request, int|string $id): Psr7Response { return $this->followApi->follow($request, $id); }
+    public function unfollow(ServerRequestInterface $request, int|string $id): Psr7Response { return $this->followApi->unfollow($request, $id); }
+    public function followers(ServerRequestInterface $request, int|string $id): Psr7Response { return $this->followApi->followers($request, $id); }
+    public function following(ServerRequestInterface $request, int|string $id): Psr7Response { return $this->followApi->following($request, $id); }
+    public function sendFriendRequest(ServerRequestInterface $request, int|string $id): Psr7Response { return $this->friendshipApi->sendFriendRequest($request, $id); }
+    public function acceptFriendRequest(ServerRequestInterface $request, int|string $id): Psr7Response { return $this->friendshipApi->acceptFriendRequest($request, $id); }
+    public function rejectFriendRequest(ServerRequestInterface $request, int|string $id): Psr7Response { return $this->friendshipApi->rejectFriendRequest($request, $id); }
+    public function removeFriend(ServerRequestInterface $request, int|string $id): Psr7Response { return $this->friendshipApi->removeFriend($request, $id); }
+    public function friends(ServerRequestInterface $request, int|string $id): Psr7Response { return $this->friendshipApi->friends($request, $id); }
+    public function pendingRequests(ServerRequestInterface $request): Psr7Response { return $this->friendshipApi->pendingRequests($request); }
+    public function visitors(ServerRequestInterface $request, int|string $id): Psr7Response { return $this->visitorApi->visitors($request, $id); }
+    public function updateCover(ServerRequestInterface $request): Psr7Response { return $this->mediaApi->updateCover($request); }
+    public function uploadAvatar(ServerRequestInterface $request): Psr7Response { return $this->mediaApi->uploadAvatar($request); }
+    public function uploadCoverImage(ServerRequestInterface $request): Psr7Response { return $this->mediaApi->uploadCoverImage($request); }
+    public function selectPresetAvatar(ServerRequestInterface $request): Psr7Response { return $this->mediaApi->selectPresetAvatar($request); }
+    public function selectPresetCover(ServerRequestInterface $request): Psr7Response { return $this->mediaApi->selectPresetCover($request); }
+    public function presets(ServerRequestInterface $request): Psr7Response { return $this->mediaApi->presets($request); }
 
     public function getPrivacy(ServerRequestInterface $request): Psr7Response
     {
@@ -151,28 +142,22 @@ class SocialApiController extends ApiController
     {
         $userId = $this->authenticatedUserId($request);
         $data = $this->parseInputData($request);
-
         $setting = $this->privacySettings->getByUserId($userId);
         $setting->user_id = $userId;
-
         $validPrivacy = [UserPrivacySetting::PRIVACY_EVERYONE, UserPrivacySetting::PRIVACY_FRIENDS, UserPrivacySetting::PRIVACY_NOBODY];
 
         if (isset($data['profile_visibility']) && in_array($data['profile_visibility'], $validPrivacy, true)) {
             $setting->profile_visibility = (string)$data['profile_visibility'];
         }
-
         if (isset($data['dm_privacy']) && in_array($data['dm_privacy'], $validPrivacy, true)) {
             $setting->dm_privacy = (string)$data['dm_privacy'];
         }
-
         if (isset($data['birthday_visibility']) && in_array($data['birthday_visibility'], $validPrivacy, true)) {
             $setting->birthday_visibility = (string)$data['birthday_visibility'];
         }
-
         if (isset($data['friends_visibility']) && in_array($data['friends_visibility'], $validPrivacy, true)) {
             $setting->friends_visibility = (string)$data['friends_visibility'];
         }
-
         if (isset($data['show_profile_visitors'])) {
             $setting->show_profile_visitors = !empty($data['show_profile_visitors']) ? 1 : 0;
         }
@@ -196,7 +181,6 @@ class SocialApiController extends ApiController
     {
         $userId = $this->authenticatedUserId($request);
         $data = $this->parseInputData($request);
-
         $birthday = !empty($data['birthday']) ? trim((string)$data['birthday']) : null;
         if ($birthday !== null && preg_match('/^\d{4}-\d{2}-\d{2}$/', $birthday) !== 1) {
             $birthday = null;

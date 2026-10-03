@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'themes' => 
+    'themes' =>
     array (
       'activate' => 'Activate',
       'active_badge' => 'Active Theme',
@@ -23,7 +23,7 @@ return array (
       'unnamed' => 'Unnamed Theme',
       'version' => 'Version',
     ),
-    'ui_showcase' => 
+    'ui_showcase' =>
     array (
       'accent_color' => 'Theme Accent Color',
       'accordion_demo_1' => 'Accordion item content showcasing dynamic collapsible panels styled with Tailwind.',

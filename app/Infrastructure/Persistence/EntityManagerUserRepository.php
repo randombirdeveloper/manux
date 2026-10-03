@@ -65,4 +65,3 @@ class EntityManagerUserRepository implements UserRepositoryInterface
         return $this->em !== null ? $this->em->count(User::class, $criteria) : 0;
     }
 }
-

@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'polls' => 
+    'polls' =>
     array (
       'add_option' => 'Seçenek Ekle',
       'closed' => 'Kapalı',

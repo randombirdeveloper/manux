@@ -64,7 +64,10 @@ $roleOptions = [
         <div class="admin-grid-2">
             <div class="admin-field-group">
                 <label class="admin-field-label" for="inputCatName"><?= sanitize(__('admin.modules.categories.name')) ?> *</label>
-                <input type="text" id="inputCatName" name="name" required value="<?= sanitize($isEdit ? localized_value($category->name) : '') ?>" placeholder="<?= sanitize(__('admin.modules.categories.name_placeholder')) ?>" class="admin-field">
+                <div class="admin-field-with-icon">
+                    <span class="admin-field-icon"><i class="fa-solid fa-heading"></i></span>
+                    <input type="text" id="inputCatName" name="name" required value="<?= sanitize($isEdit ? localized_value($category->name) : '') ?>" placeholder="<?= sanitize(__('admin.modules.categories.name_placeholder')) ?>" class="admin-field admin-field--with-icon">
+                </div>
             </div>
             <div class="admin-field-group">
                 <div class="admin-field-label-row">
@@ -138,7 +141,10 @@ $roleOptions = [
                         <div class="fb-upload-meta"><span class="fb-upload-fname"></span></div>
                     </div>
                 </div>
-                <input type="text" id="inputCatImage" name="image_url" value="<?= sanitize($currentImage) ?>" placeholder="<?= sanitize(__('admin.modules.categories.image_url')) ?>" class="admin-field">
+                <div class="admin-field-with-icon">
+                    <span class="admin-field-icon"><i class="fa-solid fa-image"></i></span>
+                    <input type="text" id="inputCatImage" name="image_url" value="<?= sanitize($currentImage) ?>" placeholder="<?= sanitize(__('admin.modules.categories.image_url')) ?>" class="admin-field admin-field--with-icon">
+                </div>
             </div>
         </div>
     </div>
@@ -158,23 +164,31 @@ $roleOptions = [
     <div class="admin-grid-2">
         <div class="admin-field-group">
             <label class="admin-field-label" for="selectParentId"><?= sanitize(__('admin.modules.categories.parent')) ?></label>
-            <select name="parent_id" id="selectParentId" class="admin-select">
-                <option value="0"><?= sanitize(__('admin.modules.categories.none_selected')) ?></option>
-                <?php foreach ($categories as $cat): ?>
-                    <?php if ($isEdit && (int)$cat->id === (int)$category->id) continue; ?>
-                    <option value="<?= (int)$cat->id ?>" <?= $currentParentId === (int)$cat->id ? 'selected' : '' ?>>
-                        <?= sanitize(localized_value($cat->name)) ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
+            <div class="admin-select-wrap admin-field-with-icon">
+                <span class="admin-field-icon"><i class="fa-solid fa-sitemap"></i></span>
+                <select name="parent_id" id="selectParentId" class="admin-select admin-select--with-icon">
+                    <option value="0"><?= sanitize(__('admin.modules.categories.none_selected')) ?></option>
+                    <?php foreach ($categories as $cat): ?>
+                        <?php if ($isEdit && (int)$cat->id === (int)$category->id) continue; ?>
+                        <option value="<?= (int)$cat->id ?>" <?= $currentParentId === (int)$cat->id ? 'selected' : '' ?>>
+                            <?= sanitize(localized_value($cat->name)) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+                <span class="admin-select-chevron"><i class="fa-solid fa-chevron-down"></i></span>
+            </div>
         </div>
 
         <div class="admin-field-group">
             <label class="admin-field-label" for="selectLayoutType"><?= sanitize(__('admin.modules.categories.layout_mode')) ?></label>
-            <select name="layout_type" id="selectLayoutType" class="admin-select">
-                <option value="large" <?= $currentLayoutType === 'large' ? 'selected' : '' ?>><?= sanitize(__('admin.modules.categories.large_card')) ?></option>
-                <option value="compact" <?= $currentLayoutType === 'compact' ? 'selected' : '' ?>><?= sanitize(__('admin.modules.categories.compact_card')) ?></option>
-            </select>
+            <div class="admin-select-wrap admin-field-with-icon">
+                <span class="admin-field-icon"><i class="fa-solid fa-table-cells-large"></i></span>
+                <select name="layout_type" id="selectLayoutType" class="admin-select admin-select--with-icon">
+                    <option value="large" <?= $currentLayoutType === 'large' ? 'selected' : '' ?>><?= sanitize(__('admin.modules.categories.large_card')) ?></option>
+                    <option value="compact" <?= $currentLayoutType === 'compact' ? 'selected' : '' ?>><?= sanitize(__('admin.modules.categories.compact_card')) ?></option>
+                </select>
+                <span class="admin-select-chevron"><i class="fa-solid fa-chevron-down"></i></span>
+            </div>
         </div>
     </div>
 </div>
@@ -194,13 +208,19 @@ $roleOptions = [
         <?php if ($multiLangTabsHtml === ''): ?>
         <div class="admin-field-group">
             <label class="admin-field-label" for="textareaCatDesc"><?= sanitize(__('admin.modules.categories.description')) ?></label>
-            <textarea id="textareaCatDesc" name="description" rows="3" placeholder="<?= sanitize(__('admin.modules.categories.description_placeholder')) ?>" class="admin-field admin-textarea"><?= sanitize($isEdit ? localized_value($category->description ?? '') : '') ?></textarea>
+            <div class="admin-field-with-icon has-textarea">
+                <span class="admin-field-icon"><i class="fa-solid fa-align-left"></i></span>
+                <textarea id="textareaCatDesc" name="description" rows="3" placeholder="<?= sanitize(__('admin.modules.categories.description_placeholder')) ?>" class="admin-field admin-textarea admin-field--with-icon"><?= sanitize($isEdit ? localized_value($category->description ?? '') : '') ?></textarea>
+            </div>
         </div>
         <?php endif; ?>
 
         <div class="admin-field-group">
             <label class="admin-field-label" for="inputCatOrder"><?= sanitize(__('admin.modules.categories.order')) ?></label>
-            <input type="number" id="inputCatOrder" name="order_position" value="<?= (int)($isEdit ? ($category->order_position ?? 0) : 0) ?>" min="0" class="admin-field">
+            <div class="admin-field-with-icon">
+                <span class="admin-field-icon"><i class="fa-solid fa-arrow-down-1-9"></i></span>
+                <input type="number" id="inputCatOrder" name="order_position" value="<?= (int)($isEdit ? ($category->order_position ?? 0) : 0) ?>" min="0" class="admin-field admin-field--with-icon">
+            </div>
         </div>
     </div>
 </div>
@@ -219,10 +239,14 @@ $roleOptions = [
     <div class="admin-field-group">
         <div class="admin-field-group">
             <label class="admin-field-label" for="selectCatAccess"><?= sanitize(__('admin.modules.categories.access_permission')) ?></label>
-            <select name="access_type" id="selectCatAccess" class="admin-select">
-                <option value="whitelist" <?= $currentAccessType === 'whitelist' ? 'selected' : '' ?>><?= sanitize(__('admin.modules.categories.allowed')) ?></option>
-                <option value="blacklist" <?= $currentAccessType === 'blacklist' ? 'selected' : '' ?>><?= sanitize(__('admin.modules.categories.blocked')) ?></option>
-            </select>
+            <div class="admin-select-wrap admin-field-with-icon">
+                <span class="admin-field-icon"><i class="fa-solid fa-shield-halved"></i></span>
+                <select name="access_type" id="selectCatAccess" class="admin-select admin-select--with-icon">
+                    <option value="whitelist" <?= $currentAccessType === 'whitelist' ? 'selected' : '' ?>><?= sanitize(__('admin.modules.categories.allowed')) ?></option>
+                    <option value="blacklist" <?= $currentAccessType === 'blacklist' ? 'selected' : '' ?>><?= sanitize(__('admin.modules.categories.blocked')) ?></option>
+                </select>
+                <span class="admin-select-chevron"><i class="fa-solid fa-chevron-down"></i></span>
+            </div>
         </div>
 
         <fieldset class="admin-field-group">

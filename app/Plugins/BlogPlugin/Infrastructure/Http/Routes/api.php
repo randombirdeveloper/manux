@@ -65,9 +65,9 @@ return [
         'methods' => ['POST'],
         'slug' => '/api/v1/blog/posts/{id}/comments',
         'path' => '/api/v1/blog/posts/{id}/comments',
-        'middlewares' => [ApiAuthMiddleware::class],
+        'middlewares' => [],
         'plugin' => 'blog',
-        'authenticated' => true,
+        'authenticated' => false,
         'responses' => [
             'success' => [200],
             'errors' => [400, 401, 403, 404, 422],

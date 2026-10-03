@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 return array (
   'title' => 'Reaksiyonlar',
-  'types' => 
+  'types' =>
   array (
     'like' => 'Beğeni',
     'love' => 'Sevgi',
@@ -13,12 +13,12 @@ return array (
     'celebrate' => 'Kutlama',
     'support' => 'Destek',
   ),
-  'messages' => 
+  'messages' =>
   array (
     'added' => 'Reaksiyon başarıyla eklendi.',
     'removed' => 'Reaksiyon başarıyla kaldırıldı.',
   ),
-  'errors' => 
+  'errors' =>
   array (
     'invalid_type' => 'Seçilen reaksiyon türü geçersizdir.',
     'disabled' => 'Gönderi reaksiyonları şu anda devre dışıdır.',

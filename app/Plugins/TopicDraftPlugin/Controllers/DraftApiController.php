@@ -83,7 +83,27 @@ class DraftApiController extends ApiController
             $nextRevision = 1;
         }
 
-        $draft = $this->repository->saveDraft($userId, $type, $categoryId, $title, $content, $tenantId, $nextRevision);
+        if ($this->repository === null) {
+            return $this->jsonResponse(['success' => false, 'error' => 'repository_unavailable'], 500);
+        }
+
+        try {
+            $draft = $this->repository->saveDraft(
+                $userId,
+                $type,
+                $categoryId,
+                $title,
+                $content,
+                $tenantId,
+                $nextRevision,
+                $clientRevision
+            );
+        } catch (\App\Exceptions\DraftConflictException) {
+            return $this->jsonResponse([
+                'success' => false,
+                'error' => 'draft_conflict',
+            ], 409);
+        }
 
         return $this->jsonResponse([
             'success' => true,

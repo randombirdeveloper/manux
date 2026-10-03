@@ -13,4 +13,3 @@ class UnauthorizedException extends HttpException
         parent::__construct(401, $message, $code, $previous, $headers, $context);
     }
 }
-

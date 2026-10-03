@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'site_seo' => 
+  'site_seo' =>
   array (
     'admin_subtitle' => 'Configure global OpenGraph, Twitter Cards, robots, and JSON-LD structured data.',
     'admin_title' => 'Site SEO & Meta Management',

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'reputation_store' => 
+  'reputation_store' =>
   array (
     'author' => 'Oyunlaştırma Laboratuvarı',
     'description' => 'Günlük görevler, itibar mağazası ve seri ödülleri.',

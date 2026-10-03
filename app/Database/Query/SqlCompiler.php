@@ -32,8 +32,8 @@ class SqlCompiler
     public static function escapeColumn(string $col): string
     {
         $col = trim($col);
-        if ($col === '*') {
-            return '*';
+        if ($col === '*' || str_contains($col, '(') || str_contains($col, ' ')) {
+            return $col;
         }
 
         if (str_contains($col, '.')) {
@@ -56,10 +56,12 @@ class SqlCompiler
         $select = $builder->isDistinct() ? 'SELECT DISTINCT ' : 'SELECT ';
         $cols = [];
         foreach ($builder->getColumns() as $col) {
-            if (is_array($col) && isset($col['raw'])) {
+            if ($col instanceof Expression) {
+                $cols[] = (string)$col;
+            } elseif (is_array($col) && isset($col['raw'])) {
                 $cols[] = $col['raw'];
             } else {
-                $cols[] = self::escapeColumn($col);
+                $cols[] = self::escapeColumn((string)$col);
             }
         }
         $select .= implode(', ', $cols);
@@ -71,7 +73,33 @@ class SqlCompiler
 
         $joins = '';
         foreach ($builder->getJoins() as $j) {
-            $joins .= ' ' . $j['type'] . ' JOIN ' . self::escapeTableWithAlias($j['table']) . ' ON ' . self::escapeColumn($j['first']) . ' ' . $j['operator'] . ' ' . self::escapeColumn($j['second']);
+            if ($j instanceof JoinClause) {
+                $tbl = self::escapeTableWithAlias($j->getTable());
+                if ($j->getAlias() !== null) {
+                    $tbl = self::escapeIdentifier($j->getTable()) . ' AS ' . self::escapeIdentifier($j->getAlias());
+                }
+                $onParts = [];
+                foreach ($j->getClauses() as $idx => $clause) {
+                    $prefix = $idx === 0 ? '' : $clause['boolean'] . ' ';
+                    if ($clause['type'] === 'on') {
+                        $onParts[] = $prefix . self::escapeColumn($clause['first']) . ' ' . $clause['operator'] . ' ' . self::escapeColumn($clause['second']);
+                    } elseif ($clause['type'] === 'where') {
+                        $onParts[] = $prefix . self::escapeColumn($clause['column']) . ' ' . $clause['operator'] . ' :' . $clause['param'];
+                    } elseif ($clause['type'] === 'null') {
+                        $not = $clause['not'] ? 'NOT NULL' : 'NULL';
+                        $onParts[] = $prefix . self::escapeColumn($clause['column']) . ' IS ' . $not;
+                    } elseif ($clause['type'] === 'raw') {
+                        $onParts[] = $prefix . '(' . $clause['sql'] . ')';
+                    }
+                }
+                $joins .= ' ' . $j->getType() . ' JOIN ' . $tbl . (!empty($onParts) ? ' ON ' . implode(' ', $onParts) : '');
+            } else {
+                $tbl = self::escapeTableWithAlias($j['table']);
+                if (!empty($j['alias'])) {
+                    $tbl = self::escapeIdentifier($j['table']) . ' AS ' . self::escapeIdentifier($j['alias']);
+                }
+                $joins .= ' ' . $j['type'] . ' JOIN ' . $tbl . ' ON ' . self::escapeColumn($j['first']) . ' ' . $j['operator'] . ' ' . self::escapeColumn($j['second']);
+            }
         }
 
         $wheres = self::compileWheres($builder->getWheres(), $bindings);
@@ -119,7 +147,12 @@ class SqlCompiler
             }
         }
 
-        return $select . $from . $joins . $whereSql . $groups . $havings . $orders . $limit;
+        $lock = '';
+        if ($builder->getLock() !== null && $builder->getExecutor()->getDriverName() !== 'sqlite') {
+            $lock = $builder->getLock() === 'shared' ? ' LOCK IN SHARE MODE' : ' FOR UPDATE';
+        }
+
+        return $select . $from . $joins . $whereSql . $groups . $havings . $orders . $limit . $lock;
     }
 
     public static function compileWheres(array $wheres, array &$bindings): string
@@ -134,6 +167,8 @@ class SqlCompiler
 
             if ($w['type'] === 'basic') {
                 $parts[] = $prefix . self::escapeColumn($w['column']) . ' ' . $w['operator'] . ' :' . $w['param'];
+            } elseif ($w['type'] === 'column') {
+                $parts[] = $prefix . self::escapeColumn($w['first']) . ' ' . $w['operator'] . ' ' . self::escapeColumn($w['second']);
             } elseif ($w['type'] === 'in') {
                 $op = $w['not'] ? 'NOT IN' : 'IN';
                 $parts[] = $prefix . self::escapeColumn($w['column']) . " {$op} (" . $w['placeholders'] . ')';
@@ -148,8 +183,7 @@ class SqlCompiler
             } elseif ($w['type'] === 'raw') {
                 $parts[] = $prefix . '(' . $w['sql'] . ')';
             } elseif ($w['type'] === 'nested') {
-                $nestedBindings = [];
-                $nestedSql = self::compileWheres($w['query']->getWheres(), $nestedBindings);
+                $nestedSql = self::compileWheres($w['query']->getWheres(), $bindings);
                 if (!empty($nestedSql)) {
                     $parts[] = $prefix . '(' . $nestedSql . ')';
                     foreach ($w['query']->getBindings() as $k => $v) {

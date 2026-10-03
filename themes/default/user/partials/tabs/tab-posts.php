@@ -25,16 +25,17 @@ $userPosts = is_array($posts ?? null) ? $posts : ($userPosts ?? []);
             $pContent = (string)($pObj ? ($p->content ?? '') : ($p['content'] ?? ''));
             $pDate = (string)($pObj ? ($p->created_at ?? '') : ($p['created_at'] ?? ''));
             $rawPAvatar = $pObj ? ($p->author_avatar ?? ($p->avatar ?? null)) : ($p['author_avatar'] ?? ($p['avatar'] ?? null));
-            $itemPAvatar = !empty($rawPAvatar) ? \App\Core\UploadPathConfig::getAvatarUrl((string)$rawPAvatar) : $uAvatar;
+            $itemPAvatar = !empty($rawPAvatar) ? \App\Core\UploadPathConfig::getAvatarUrl((string)$rawPAvatar) : ($uAvatar !== '' ? \App\Core\UploadPathConfig::getAvatarUrl($uAvatar) : '');
+            $pAuthorName = (string)($pObj ? ($p->username ?? ($p->author_username ?? $uName)) : ($p['username'] ?? ($p['author_username'] ?? $uName)));
+            $pAuthorInitials = mb_strtoupper(mb_substr($pAuthorName !== '' ? $pAuthorName : 'U', 0, 2, 'UTF-8'), 'UTF-8');
             $snippet = mb_substr(strip_tags($pContent), 0, 140, 'UTF-8');
             $pUrl = thread_url($pThreadId, [], 'post-' . $pId);
             ?>
             <a href="<?= sanitize($pUrl) ?>" class="profile-thread-item">
-                <div class="profile-thread-item__avatar">
+                <div class="profile-thread-item__avatar user-avatar-wrap relative overflow-hidden inline-flex items-center justify-center">
+                    <div class="avatar-fallback profile-item-avatar absolute inset-0 flex items-center justify-center font-bold" data-avatar-fallback aria-hidden="true"><?= sanitize($pAuthorInitials) ?></div>
                     <?php if ($itemPAvatar !== ''): ?>
-                        <img src="<?= sanitize($itemPAvatar) ?>" alt="<?= sanitize($uName) ?>" class="profile-item-avatar" />
-                    <?php else: ?>
-                        <div class="avatar-fallback avatar-fallback--sm profile-item-avatar"><?= sanitize($initials) ?></div>
+                        <img src="<?= sanitize($itemPAvatar) ?>" alt="<?= sanitize($pAuthorName) ?>" data-avatar-img class="user-avatar-img profile-item-avatar w-full h-full object-cover absolute inset-0 opacity-0 transition-opacity duration-200" loading="eager" decoding="async" />
                     <?php endif; ?>
                 </div>
                 <div class="profile-thread-item__main">

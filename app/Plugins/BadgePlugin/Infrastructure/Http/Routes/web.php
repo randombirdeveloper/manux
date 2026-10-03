@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'admin.badges' => 
+  'admin.badges' =>
   array (
     'name' => 'admin.badges',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminBadgeController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -19,7 +19,7 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/badges',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),

@@ -67,4 +67,13 @@ class CacheSystemTest extends TestCase
         $this->assertEquals('computed_val', $val2);
         $this->assertEquals(1, $callCount);
     }
+
+    public function testDefaultCacheUsesIsolatedTestDirectory(): void
+    {
+        $cache = new Cache();
+        $property = new \ReflectionProperty(Cache::class, 'storageDir');
+
+        $this->assertSame((string)$_ENV['TEST_CACHE_DIRECTORY'], $property->getValue($cache));
+        $this->assertNotSame(\App\Core\Path::storage('cache'), $property->getValue($cache));
+    }
 }

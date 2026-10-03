@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'categories' => 
+    'categories' =>
     array (
       'compact_card' => 'Sıkıştırılmış / Küçük Kategori',
       'access_permission' => 'Erişim İzni',
@@ -71,7 +71,7 @@ return array (
       'new_category_subtitle' => 'Yeni forum kategorisi ekleyin, hiyerarşiyi ve erişim izinlerini düzenleyin',
       'edit_category_subtitle' => 'Kategori bilgilerini, ikonunu ve hiyerarşi izinlerini güncelleyin',
     ),
-    'topics' => 
+    'topics' =>
     array (
       'add_sample_reply' => 'Örnek Cevap Ekle',
       'admin_saved_preview' => 'Yönetici düzenlemeleri kaydedildiğinde konu akışında görünüm bu şekilde olacaktır.',
@@ -128,7 +128,7 @@ return array (
       'wysiwyg_strikethrough' => 'Üstü Çizili',
       'wysiwyg_underline' => 'Altı Çizili',
     ),
-    'tags' => 
+    'tags' =>
     array (
       'color' => 'Etiket Rengi',
       'confirm_delete' => 'Bu etiketi silmek istediğinize emin misiniz?',
@@ -141,7 +141,7 @@ return array (
       'stat_total' => 'Toplam Etiket',
       'title' => 'Konu Etiketleri',
     ),
-    'prefixes' => 
+    'prefixes' =>
     array (
       'active_prefixes' => 'Aktif Ön-Ekler',
       'add_subtitle' => 'Yeni bir ön ek başlığı, rozet rengi ve izin verilen rolleri belirleyin.',
@@ -162,7 +162,7 @@ return array (
       'edit_prefix' => 'Konu Ön Ekini Düzenle',
       'edit_subtitle' => 'Ön eki düzenle: :title',
       'icon' => 'Ön-Ek İkonu',
-      'icons' => 
+      'icons' =>
       array (
         'bell' => 'Bildirim',
         'bolt' => 'Yıldırım / Flaş',
@@ -207,7 +207,7 @@ return array (
       'text_color' => 'Rozet Metin Rengi',
       'title' => 'Konu Ön Ekleri',
     ),
-    'post_revisions' => 
+    'post_revisions' =>
     array (
       'confirm_revert' => 'Bu sürüme geri dönmek istediğinize emin misiniz?',
       'editor' => 'Düzenleyen',

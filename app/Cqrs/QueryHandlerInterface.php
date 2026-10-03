@@ -8,4 +8,3 @@ interface QueryHandlerInterface
 {
     public function handle(object $query): mixed;
 }
-

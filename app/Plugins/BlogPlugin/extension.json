@@ -34,5 +34,9 @@
                 "Resources/assets/css/blog-hero.css"
             ]
         }
-    }
+    },
+    "capabilities": [
+        "database"
+    ],
+    "minFrameworkVersion": "1.0.0"
 }

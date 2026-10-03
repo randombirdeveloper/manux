@@ -41,4 +41,3 @@ class EventDispatcher implements EventDispatcherInterface
         return $event;
     }
 }
-

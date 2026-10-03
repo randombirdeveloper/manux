@@ -135,7 +135,7 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
 
     public function testTopicStoreWithCustomAuthorAndPrefix(): void
     {
-        
+
         $user = new User();
         $user->username = 'CustomAuthor_' . uniqid();
         $user->email = 'author_' . uniqid() . '@example.com';
@@ -171,13 +171,13 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
         $thread = reset($threads);
         $this->assertSame($userId, (int)$thread->user_id);
         $this->assertSame($prefixId, (int)$thread->prefix_id);
-        
+
         $this->assertTrue((bool)$thread->is_pinned);
     }
 
     public function testTopicBulkOwnershipTransfer(): void
     {
-        
+
         $t1 = new Thread();
         $t1->title = 'Bulk Transfer Thread 1';
         $t1->slug = 'bulk-1-' . uniqid();
@@ -198,7 +198,6 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
         $id1 = (int)$t1->id;
         $id2 = (int)$t2->id;
 
-        
         $controller = app(AdminTopicController::class);
         $data = [
             'bulk_action' => 'transfer_owner',
@@ -227,7 +226,6 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
         $this->assertSame(200, $response->getStatusCode());
         $html = (string)$response->getBody();
 
-        
         $this->assertTrue(
             str_contains(mb_strtoupper($html, 'UTF-8'), 'AUTHOR') || str_contains(mb_strtoupper($html, 'UTF-8'), 'YAZAR')
         );
@@ -272,7 +270,6 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
         $this->assertNotEmpty($threads);
         $thread = reset($threads);
 
-        
         $this->assertNotNull($thread->id);
     }
 
@@ -347,7 +344,6 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
 
         $controller = AdminCategoryControllerFactory::create($this->em);
 
-        
         $reqParent = (new Psr7Request('POST', route_path('admin.categories.bulk')))->withParsedBody([
             'bulk_action' => 'set_parent',
             'target_parent_id' => (string)$parentId,
@@ -358,7 +354,6 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
         $refreshedChild = $this->em->find(Category::class, $childId);
         $this->assertSame($parentId, (int)$refreshedChild->parent_id);
 
-        
         $reqRoles = (new Psr7Request('POST', route_path('admin.categories.bulk')))->withParsedBody([
             'bulk_action' => 'set_roles',
             'target_roles' => ['moderator', 'member'],
@@ -395,7 +390,7 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
 
     public function testCategoryCascadeAndDeleteReassignModes(): void
     {
-        
+
         $p1 = new Category();
         $p1->name = 'Parent 1';
         $p1->slug = 'p1-' . uniqid();

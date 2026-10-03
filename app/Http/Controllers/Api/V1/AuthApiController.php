@@ -14,6 +14,7 @@ use App\Domain\Entities\User;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
+use App\Mail\Domain\Contracts\TemplatedMailSenderInterface;
 use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\Notifications\MailerInterface;
 use App\Settings\SettingsSchemaManager;
@@ -26,6 +27,7 @@ class AuthApiController extends ApiController
     private PersonalAccessToken $personalAccessToken;
     private PasswordResetManager $passwordResetManager;
     private MailerInterface $mailer;
+    private ?TemplatedMailSenderInterface $templatedMailSender;
     private ?LoginSecurityInterface $loginSecurity;
     private ?SettingsSchemaManager $settings;
 
@@ -37,7 +39,8 @@ class AuthApiController extends ApiController
         ?PasswordResetManager $passwordResetManager = null,
         ?MailerInterface $mailer = null,
         ?LoginSecurityInterface $loginSecurity = null,
-        ?SettingsSchemaManager $settings = null
+        ?SettingsSchemaManager $settings = null,
+        ?TemplatedMailSenderInterface $templatedMailSender = null
     ) {
         $this->users = $users ?? app(UserRepositoryInterface::class);
         $this->translator = $translator ?? app(Translator::class);
@@ -45,6 +48,7 @@ class AuthApiController extends ApiController
         $this->personalAccessToken = $personalAccessToken ?? app(PersonalAccessToken::class);
         $this->passwordResetManager = $passwordResetManager ?? app(PasswordResetManager::class);
         $this->mailer = $mailer ?? app(MailerInterface::class);
+        $this->templatedMailSender = $templatedMailSender ?? (function_exists('app') && app()->has(TemplatedMailSenderInterface::class) ? app(TemplatedMailSenderInterface::class) : null);
         $this->loginSecurity = $loginSecurity ?? (app()->has(LoginSecurityInterface::class) ? app(LoginSecurityInterface::class) : null);
         $this->settings = $settings ?? (function_exists('app') && app()->has(SettingsSchemaManager::class) ? app(SettingsSchemaManager::class) : null);
     }
@@ -200,11 +204,20 @@ class AuthApiController extends ApiController
         $token = $this->passwordResetManager->createResetToken($email);
         if ($token !== null) {
             $resetUrl = route('password.reset') . '?token=' . rawurlencode($token);
-            $this->mailer->send(
-                $email,
-                $this->translator->trans('messages.password_reset_subject'),
-                $this->translator->trans('messages.password_reset_body', ['url' => $resetUrl])
-            );
+            if ($this->templatedMailSender !== null) {
+                $this->templatedMailSender->send('password_reset', $email, [
+                    'username' => $email,
+                    'app_name' => defined('APP_NAME') ? APP_NAME : 'Forum',
+                    'reset_url' => $resetUrl,
+                    'action_url' => $resetUrl,
+                ], function_exists('current_locale') ? current_locale() : 'tr');
+            } else {
+                $this->mailer->send(
+                    $email,
+                    $this->translator->trans('messages.password_reset_subject'),
+                    $this->translator->trans('messages.password_reset_body', ['url' => $resetUrl])
+                );
+            }
         }
 
         return $this->jsonResponse([

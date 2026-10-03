@@ -64,4 +64,3 @@ trait TranslatableTrait
         return [$defaultLocale => (string)$val];
     }
 }
-

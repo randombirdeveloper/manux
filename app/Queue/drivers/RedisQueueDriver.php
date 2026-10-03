@@ -9,6 +9,7 @@ use App\Queue\Job;
 use App\Queue\JobSerializerInterface;
 use App\Queue\QueueInterface;
 use Redis;
+use Throwable;
 
 class RedisQueueDriver implements QueueInterface, AckableQueueInterface
 {
@@ -27,7 +28,8 @@ class RedisQueueDriver implements QueueInterface, AckableQueueInterface
             try {
                 $this->redis = new Redis();
                 $this->redis->connect($host, $port, 1.5);
-            } catch (\Throwable) {
+            } catch (Throwable $e) {
+                error_log($e->getMessage());
                 $this->redis = null;
             }
         } else {
@@ -43,17 +45,22 @@ class RedisQueueDriver implements QueueInterface, AckableQueueInterface
     public function push(Job $job, string $queue = 'default'): bool
     {
         $serialized = $this->serializer->encode($job);
-        $payload = json_encode([
+        $jobId = bin2hex(random_bytes(16));
+        $payload = (string)json_encode([
+            'id' => $jobId,
             'job' => $serialized,
             'pushed_at' => time(),
-        ]);
+            'attempts' => $job->attempts,
+        ], JSON_UNESCAPED_UNICODE);
 
         if (!$this->isHealthy()) {
             return false;
         }
+
         if ($job->availableAt > time()) {
-            return (bool)$this->redis->zAdd("queues:{$queue}:delayed", $job->availableAt, (string)$payload);
+            return (bool)$this->redis->zAdd("queues:{$queue}:delayed", $job->availableAt, $payload);
         }
+
         return (bool)$this->redis->rPush("queues:{$queue}", $payload);
     }
 
@@ -62,16 +69,31 @@ class RedisQueueDriver implements QueueInterface, AckableQueueInterface
         if (!$this->isHealthy()) {
             return null;
         }
-        $this->promoteDelayed($queue);
-        $this->reclaimExpired($queue, $leaseSeconds);
 
-        $payloadStr = $this->redis->lPop("queues:{$queue}");
+        $now = time();
+        $lease = max(10, $leaseSeconds);
+
+        $keys = [
+            "queues:{$queue}",
+            "queues:{$queue}:delayed",
+            "queues:{$queue}:reserved",
+        ];
+
+        $args = [
+            (string)$now,
+            (string)$lease,
+        ];
+
+        try {
+            $payloadStr = $this->redis->eval(RedisQueueLuaScripts::POP, array_merge($keys, $args), 3);
+        } catch (Throwable $e) {
+            error_log($e->getMessage());
+            $payloadStr = $this->fallbackPop($queue, $lease);
+        }
+
         if (!is_string($payloadStr) || $payloadStr === '') {
             return null;
         }
-
-        $expiry = time() + max(10, $leaseSeconds);
-        $this->redis->zAdd("queues:{$queue}:reserved", $expiry, $payloadStr);
 
         $payload = json_decode($payloadStr, true);
         if (is_array($payload) && isset($payload['job'])) {
@@ -81,6 +103,7 @@ class RedisQueueDriver implements QueueInterface, AckableQueueInterface
                 return $job;
             }
         }
+
         return null;
     }
 
@@ -89,9 +112,20 @@ class RedisQueueDriver implements QueueInterface, AckableQueueInterface
         if (!$this->isHealthy() || $job->reservationPayload === null) {
             return false;
         }
-        $this->redis->zRem("queues:{$queue}:reserved", $job->reservationPayload);
-        $job->reservationPayload = null;
-        return true;
+
+        $keys = ["queues:{$queue}:reserved"];
+        $args = [$job->reservationPayload];
+
+        try {
+            $res = (int)$this->redis->eval(RedisQueueLuaScripts::ACK, array_merge($keys, $args), 1);
+            $job->reservationPayload = null;
+            return $res > 0;
+        } catch (Throwable $e) {
+            error_log($e->getMessage());
+            $this->redis->zRem("queues:{$queue}:reserved", $job->reservationPayload);
+            $job->reservationPayload = null;
+            return true;
+        }
     }
 
     public function nack(Job $job, string $queue = 'default', int $delaySeconds = 0): bool
@@ -99,16 +133,62 @@ class RedisQueueDriver implements QueueInterface, AckableQueueInterface
         if (!$this->isHealthy()) {
             return false;
         }
-        if ($job->reservationPayload !== null) {
+
+        if ($job->reservationPayload === null) {
+            return $this->push($job, $queue);
+        }
+
+        $keys = [
+            "queues:{$queue}",
+            "queues:{$queue}:delayed",
+            "queues:{$queue}:reserved",
+        ];
+
+        $args = [
+            $job->reservationPayload,
+            (string)max(0, $delaySeconds),
+            (string)time(),
+        ];
+
+        try {
+            $this->redis->eval(RedisQueueLuaScripts::NACK, array_merge($keys, $args), 3);
+            $job->reservationPayload = null;
+            return true;
+        } catch (Throwable $e) {
+            error_log($e->getMessage());
             $this->redis->zRem("queues:{$queue}:reserved", $job->reservationPayload);
             $job->reservationPayload = null;
+            if ($delaySeconds > 0) {
+                $job->releaseAfter($delaySeconds);
+            }
+            return $this->push($job, $queue);
+        }
+    }
+
+    public function deadLetter(Job $job, string $queue = 'default', string $deadLetterQueue = 'dead_letter'): bool
+    {
+        if (!$this->isHealthy() || $job->reservationPayload === null) {
+            return false;
         }
 
-        if ($delaySeconds > 0) {
-            $job->releaseAfter($delaySeconds);
-        }
+        $keys = [
+            "queues:{$queue}:reserved",
+            "queues:{$deadLetterQueue}",
+        ];
 
-        return $this->push($job, $queue);
+        $args = [$job->reservationPayload];
+
+        try {
+            $this->redis->eval(RedisQueueLuaScripts::DEAD_LETTER, array_merge($keys, $args), 2);
+            $job->reservationPayload = null;
+            return true;
+        } catch (Throwable $e) {
+            error_log($e->getMessage());
+            $this->redis->zRem("queues:{$queue}:reserved", $job->reservationPayload);
+            $this->redis->rPush("queues:{$deadLetterQueue}", $job->reservationPayload);
+            $job->reservationPayload = null;
+            return true;
+        }
     }
 
     public function reclaimExpired(string $queue = 'default', int $leaseSeconds = 60): int
@@ -116,6 +196,7 @@ class RedisQueueDriver implements QueueInterface, AckableQueueInterface
         if (!$this->isHealthy()) {
             return 0;
         }
+
         $key = "queues:{$queue}:reserved";
         $expiredPayloads = $this->redis->zRangeByScore($key, '-inf', (string)time());
         if (!is_array($expiredPayloads) || empty($expiredPayloads)) {
@@ -139,7 +220,10 @@ class RedisQueueDriver implements QueueInterface, AckableQueueInterface
         if (!$this->isHealthy()) {
             return 0;
         }
-        return (int)$this->redis->lLen("queues:{$queue}") + (int)$this->redis->zCard("queues:{$queue}:delayed") + (int)$this->redis->zCard("queues:{$queue}:reserved");
+
+        return (int)$this->redis->lLen("queues:{$queue}")
+            + (int)$this->redis->zCard("queues:{$queue}:delayed")
+            + (int)$this->redis->zCard("queues:{$queue}:reserved");
     }
 
     public function clear(string $queue = 'default'): bool
@@ -147,6 +231,7 @@ class RedisQueueDriver implements QueueInterface, AckableQueueInterface
         if (!$this->isHealthy()) {
             return false;
         }
+
         $this->redis->del("queues:{$queue}", "queues:{$queue}:delayed", "queues:{$queue}:reserved");
         return true;
     }
@@ -156,18 +241,30 @@ class RedisQueueDriver implements QueueInterface, AckableQueueInterface
         return $this->config;
     }
 
-    private function promoteDelayed(string $queue): void
+    public function getPopLuaScript(): string
     {
-        $key = "queues:{$queue}:delayed";
-        $payloads = $this->redis->zRangeByScore($key, '-inf', (string)time());
-        if (!is_array($payloads)) {
-            return;
+        return RedisQueueLuaScripts::POP;
+    }
+
+    public function getNackLuaScript(): string
+    {
+        return RedisQueueLuaScripts::NACK;
+    }
+
+    public function getAckLuaScript(): string
+    {
+        return RedisQueueLuaScripts::ACK;
+    }
+
+    private function fallbackPop(string $queue, int $leaseSeconds): ?string
+    {
+        $payloadStr = $this->redis->lPop("queues:{$queue}");
+        if (!is_string($payloadStr) || $payloadStr === '') {
+            return null;
         }
-        foreach ($payloads as $payload) {
-            if (!is_string($payload) || $this->redis->zRem($key, $payload) < 1) {
-                continue;
-            }
-            $this->redis->rPush("queues:{$queue}", $payload);
-        }
+
+        $expiry = time() + max(10, $leaseSeconds);
+        $this->redis->zAdd("queues:{$queue}:reserved", $expiry, $payloadStr);
+        return $payloadStr;
     }
 }

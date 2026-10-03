@@ -17,8 +17,8 @@ $confirmRevert = sanitize(__('admin.modules.post_revisions.confirm_revert'));
                     <span><?= sanitize(__('admin.modules.post_revisions.title')) ?> #<?= (int)$revision->id ?></span>
                 </h1>
                 <p class="admin-page-hero__subtitle">
-                    <?= sanitize(__('admin.modules.post_revisions.post_id')) ?>: #<?= (int)$revision->post_id ?> &bull; 
-                    <?= sanitize(__('admin.modules.post_revisions.editor')) ?>: <?= sanitize(__('messages.unknown_user', ['id' => (int)$revision->user_id])) ?> &bull; 
+                    <?= sanitize(__('admin.modules.post_revisions.post_id')) ?>: #<?= (int)$revision->post_id ?> &bull;
+                    <?= sanitize(__('admin.modules.post_revisions.editor')) ?>: <?= sanitize(__('messages.unknown_user', ['id' => (int)$revision->user_id])) ?> &bull;
                     <?= sanitize((string)$revision->created_at) ?>
                 </p>
             </div>

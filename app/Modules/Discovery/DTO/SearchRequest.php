@@ -4,30 +4,40 @@ declare(strict_types=1);
 
 namespace App\Modules\Discovery\DTO;
 
-final readonly class SearchRequest
+final class SearchRequest
 {
     public function __construct(
-        public string $query,
-        public string $scope,
-        public ?int $threadId = null,
-        public ?int $categoryId = null,
-        public string $sort = 'relevance',
-        public int $page = 1,
-        public int $perPage = 20,
-        public ?string $author = null,
-        public ?string $dateFrom = null,
-        public ?string $dateTo = null,
-        public ?bool $hasSolution = null,
-        public ?bool $unanswered = null,
-        public ?bool $hasAttachments = null,
-        public string $view = 'compact',
-        public ?string $validationError = null,
+        public readonly string $query = '',
+        public readonly string $scope = 'forum',
+        public readonly ?int $threadId = null,
+        public readonly ?int $categoryId = null,
+        public readonly string $sort = 'relevance',
+        public readonly int $page = 1,
+        public readonly int $perPage = 20,
+        public readonly ?string $author = null,
+        public readonly ?string $dateFrom = null,
+        public readonly ?string $dateTo = null,
+        public readonly ?bool $hasSolution = null,
+        public readonly ?bool $unanswered = null,
+        public readonly ?bool $hasAttachments = null,
+        public readonly string $view = 'compact',
+        public readonly ?string $validationError = null
     ) {
+    }
+
+    public function isValid(): bool
+    {
+        return $this->validationError === null;
     }
 
     public static function fromQueryParams(array $params): self
     {
-        $rawQuery = $params['q'] ?? '';
+        return self::fromArray($params);
+    }
+
+    public static function fromArray(array $params): self
+    {
+        $rawQuery = $params['q'] ?? ($params['query'] ?? '');
         if (is_array($rawQuery)) {
             return new self(
                 query: '',
@@ -56,7 +66,8 @@ final readonly class SearchRequest
             $scope = 'forum';
         }
 
-        if (!in_array($scope, ['forum', 'thread', 'blog'], true)) {
+        $allowedScopes = ['forum', 'thread', 'blog', 'all', 'omni', 'media', 'anime', 'lore', 'wiki', 'user', 'member', 'post'];
+        if (!in_array($scope, $allowedScopes, true)) {
             return new self(
                 query: $cleanQuery,
                 scope: 'forum',

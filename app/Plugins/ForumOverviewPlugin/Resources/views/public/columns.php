@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 $templateEngine = $templateEngine ?? (function_exists('app') && app()->has(\App\View\TemplateEngine::class) ? app(\App\View\TemplateEngine::class) : new \App\View\TemplateEngine());
+$locale = $locale ?? (function_exists('current_locale') ? current_locale() : 'tr');
 
 [$leftColClass, $rightColClass] = match ($settings->columnRatio->value) {
     '60_40' => ['overview-column--span-7', 'overview-column--span-5'],
@@ -51,6 +52,7 @@ if (empty($leftBlocks) && !empty($settings->leftBlocks) && empty($rightBlocks) &
                     'avatarProvider' => $avatarProvider,
                     'templateEngine' => $templateEngine,
                     'showBlockHeader' => true,
+                    'locale' => $locale,
                 ]) ?>
             </div>
         <?php endforeach; ?>
@@ -66,6 +68,7 @@ if (empty($leftBlocks) && !empty($settings->leftBlocks) && empty($rightBlocks) &
                     'avatarProvider' => $avatarProvider,
                     'templateEngine' => $templateEngine,
                     'showBlockHeader' => true,
+                    'locale' => $locale,
                 ]) ?>
             </div>
         <?php endforeach; ?>

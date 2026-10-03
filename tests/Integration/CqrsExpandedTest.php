@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
-
 use PHPUnit\Framework\TestCase;
 use App\Cqrs\CommandBus;
 use App\Cqrs\Commands\BanUserCommand;
@@ -93,27 +92,21 @@ class CqrsExpandedTest extends TestCase
     public function testCqrsCommandsAndQueries(): void
     {
 
-        
         $thread = $this->commandBus->dispatch(new CreateThreadCommand($this->cat->id, $this->user->id, 'CQRS Thread Title', 'CQRS Initial Content text'));
         self::assertNotNull($thread->id);
 
-        
         $post = $this->commandBus->dispatch(new CreatePostCommand($thread->id, $this->user->id, 'CQRS Post reply content'));
         self::assertNotNull($post->id);
 
-        
         $lockedThread = $this->commandBus->dispatch(new LockThreadCommand($thread->id, $this->user->id));
         self::assertTrue($lockedThread->is_locked);
 
-        
         $bannedUser = $this->commandBus->dispatch(new BanUserCommand($this->user->id, 'Spamming'));
         self::assertFalse($bannedUser->is_active);
 
-        
         $list = $this->queryBus->ask(new GetThreadListQuery($this->cat->id, 10));
         self::assertNotEmpty($list);
 
-        
         $detail = $this->queryBus->ask(new GetThreadDetailQuery($thread->id));
         self::assertArrayHasKey('thread', $detail);
         self::assertGreaterThanOrEqual(2, count($detail['posts']));

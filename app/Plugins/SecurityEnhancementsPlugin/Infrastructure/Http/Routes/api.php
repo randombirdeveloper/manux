@@ -3,16 +3,16 @@
 declare(strict_types=1);
 
 return array (
-  'api.v1.get.security.sessions' => 
+  'api.v1.get.security.sessions' =>
   array (
     'name' => 'api.v1.get.security.sessions',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/security/sessions',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Plugins\\SecurityEnhancementsPlugin\\Controllers\\SecuritySessionController',
       1 => 'index',
@@ -20,13 +20,13 @@ return array (
     'authenticated' => true,
     'permission' => NULL,
     'plugin' => 'security_enhancements',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -35,16 +35,16 @@ return array (
       ),
     ),
   ),
-  'api.v1.delete.security.sessions.hash' => 
+  'api.v1.delete.security.sessions.hash' =>
   array (
     'name' => 'api.v1.delete.security.sessions.hash',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'DELETE',
     ),
     'path' => '/api/v1/security/sessions/{hash}',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Plugins\\SecurityEnhancementsPlugin\\Controllers\\SecuritySessionController',
       1 => 'revoke',
@@ -52,13 +52,13 @@ return array (
     'authenticated' => true,
     'permission' => NULL,
     'plugin' => 'security_enhancements',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,

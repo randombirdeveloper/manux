@@ -8,7 +8,12 @@ if (!class_exists(\App\Plugins\DataSaverPlugin\DataSaverPlugin::class) || !\App\
 
 $controlId = $controlId ?? ('ds-ctrl-' . bin2hex(random_bytes(4)));
 ?>
-<div class="data-saver-control space-y-3" data-data-saver-container id="<?= sanitize($controlId) ?>">
+<div class="data-saver-control space-y-3"
+     data-data-saver-container
+     data-bulk-title="<?= sanitize((string)__('theme.data_saver.title')) ?>"
+     data-blocked-template="<?= sanitize((string)__('theme.data_saver.blocked_count')) ?>"
+     data-load-page-media="<?= sanitize((string)__('theme.data_saver.load_page_media')) ?>"
+     id="<?= sanitize($controlId) ?>">
     <div class="data-saver-header-card">
         <div class="data-saver-header-card__lead">
             <div class="data-saver-header-card__icon" aria-hidden="true">

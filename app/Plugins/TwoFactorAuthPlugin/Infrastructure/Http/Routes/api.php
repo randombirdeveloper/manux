@@ -3,16 +3,16 @@
 declare(strict_types=1);
 
 return array (
-  'api.v1.post.auth.2fa.verify' => 
+  'api.v1.post.auth.2fa.verify' =>
   array (
     'name' => 'api.v1.post.auth.2fa.verify',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/auth/2fa/verify',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\AuthApiController',
       1 => 'verify2Fa',
@@ -20,13 +20,13 @@ return array (
     'authenticated' => true,
     'permission' => NULL,
     'plugin' => 'two-factor-auth',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,

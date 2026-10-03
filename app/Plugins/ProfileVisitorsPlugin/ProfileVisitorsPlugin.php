@@ -68,4 +68,3 @@ final class ProfileVisitorsPlugin implements PluginInterface
     {
     }
 }
-

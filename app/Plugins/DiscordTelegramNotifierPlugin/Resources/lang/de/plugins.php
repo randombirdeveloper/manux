@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'bot_notifier' => 
+  'bot_notifier' =>
   array (
     'author' => 'Integrations-Team',
     'description' => 'Überträgt neue Themen, dringende Berichte und Systemwarnungen an Discord und Telegram.',

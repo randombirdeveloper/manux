@@ -17,4 +17,3 @@ final class ActiveThreadSpecification extends AbstractSpecification
         return !$candidate->getIsLocked() && $candidate->getDeletedAt() === null;
     }
 }
-

@@ -115,4 +115,3 @@ class Hook
         self::$sortedFilters = [];
     }
 }
-

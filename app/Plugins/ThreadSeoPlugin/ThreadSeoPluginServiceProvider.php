@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Plugins\ThreadSeoPlugin;
 
+use Framework\Contracts\Extension\MigrationContributorInterface;
 use Framework\Contracts\Extension\RegistrationContext;
 use Framework\Contracts\Extension\RuntimeContext;
 use App\Core\Features\FeatureManifest;
@@ -14,8 +15,15 @@ use App\Core\Routing\RouteDefinition;
 use App\Core\Routing\RouteScope;
 use App\Core\View\ViewSource;
 
-final class ThreadSeoPluginServiceProvider implements FeatureProviderInterface
+final class ThreadSeoPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface
 {
+    public function migrations(): array
+    {
+        return [
+            \App\Plugins\ThreadSeoPlugin\Migrations\CreateCategorySeoMetadataTable::class,
+            \App\Plugins\ThreadSeoPlugin\Migrations\CreateThreadSeoMetadataTable::class,
+        ];
+    }
     public static function manifest(): FeatureManifest
     {
         return new FeatureManifest('thread_seo', FeatureType::PLUGIN, self::class, 100);

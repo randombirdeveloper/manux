@@ -2,6 +2,8 @@ module.exports = {
     content: [
         './app/**/*.php',
         './themes/**/*.php',
+        './themes/default/assets/js/**/*.js',
+        './resources/assets/**/*.js',
         './public/assets/js/**/*.js'
     ],
     darkMode: 'class',

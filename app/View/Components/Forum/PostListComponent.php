@@ -48,24 +48,14 @@ final class PostListComponent extends AbstractComponent
         $p = $this->mergeProps($props);
         $orientation = $p['postbit_orientation'] !== 'inherit'
             ? (string)$p['postbit_orientation']
-            : (string)($slots['postbitOrientation'] ?? 'horizontal');
+            : (string)($slots['postbitOrientation'] ?? 'vertical');
 
-        $orientation = in_array($orientation, ['horizontal', 'vertical'], true) ? $orientation : 'horizontal';
+        $orientation = in_array($orientation, ['horizontal', 'vertical'], true) ? $orientation : 'vertical';
         $config = (array)($slots['postbitConfig'] ?? []);
         $allowOverride = !isset($config['user_override_allowed']) || in_array($config['user_override_allowed'], [true, 1, '1'], true);
+        $allowOverrideAttr = $allowOverride ? 'true' : 'false';
         $preferenceKey = sanitize((string)($slots['postbitPreferenceKey'] ?? ''));
-        $html = "<div class='thread-posts-flow' data-postbit-list data-orientation='{$orientation}' data-preference-key='{$preferenceKey}'>";
-        if ($allowOverride) {
-            $label = sanitize((string)__('theme.postbit_layout_label'));
-            $html .= "<div class='postbit-layout-toolbar'><span class='postbit-layout-toolbar__label'>{$label}</span><div class='postbit-layout-switch' role='group' aria-label='{$label}' hidden>";
-            foreach (['horizontal' => 'columns', 'vertical' => 'bars'] as $mode => $icon) {
-                $name = sanitize((string)($mode === 'horizontal' ? __('theme.orientation_horizontal') : __('theme.orientation_vertical')));
-                $description = sanitize((string)($mode === 'horizontal' ? __('theme.postbit_side_by_side') : __('theme.postbit_stacked')));
-                $pressed = $orientation === $mode ? 'true' : 'false';
-                $html .= "<button type='button' class='postbit-layout-switch__button' data-postbit-mode='{$mode}' aria-pressed='{$pressed}' title='{$description}'><i class='fa-solid fa-{$icon}' aria-hidden='true'></i><span>{$name}<small>{$description}</small></span></button>";
-            }
-            $html .= "</div></div>";
-        }
+        $html = "<div class='thread-posts-flow' id='thread-posts-flow' data-postbit-list data-orientation='{$orientation}' data-preference-key='{$preferenceKey}' data-user-override-allowed='{$allowOverrideAttr}'>";
 
         $alertComp = new \App\View\Components\AlertComponent();
 
@@ -133,12 +123,6 @@ final class PostListComponent extends AbstractComponent
             if (function_exists('load_partial')) {
                 load_partial('postbit', $postData);
             }
-            $html .= (string)ob_get_clean();
-        }
-
-        if (function_exists('load_partial')) {
-            ob_start();
-            load_partial('user-hover-card', $slots);
             $html .= (string)ob_get_clean();
         }
         $html .= "</div>";

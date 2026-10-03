@@ -31,23 +31,23 @@ $templates = $templates ?? [];
             __('media.errors.not_found')
         ) ?>
     <?php else: ?>
-        <div class="media-grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">
+        <div class="media-grid media-grid--tierlists">
             <?php foreach ($templates as $t): ?>
                 <div class="media-card">
-                    <div class="media-card__content" style="padding: 1.25rem;">
-                        <h3 class="media-card__title" style="font-size: 1.1rem; margin-bottom: 0.5rem;">
+                    <div class="media-card__content media-card__content--padded">
+                        <h3 class="media-card__title media-card__title--md media-card__title--mb">
                             <?= sanitize($t->getTitle()) ?>
                         </h3>
                         <?php if ($t->getDescription()): ?>
-                            <p style="font-size: 0.85rem; color: var(--theme-text-muted); margin: 0 0 1rem 0; line-height: 1.4;">
+                            <p class="media-card__desc">
                                 <?= sanitize($t->getDescription()) ?>
                             </p>
                         <?php endif; ?>
-                        <div class="media-card__progress" style="border: none; padding: 0;">
+                        <div class="media-card__progress media-card__progress--clean">
                             <span>
                                 <i class="fa-solid fa-fire"></i> <?= (int)$t->getUsageCount() ?>
                             </span>
-                            <a href="/tier-lists/new?template_id=<?= $t->getId() ?>" class="media-btn media-btn--primary media-btn--sm">
+                            <a href="<?= sanitize(route('media.tierlists.new', ['template_id' => $t->getId()])) ?>" class="media-btn media-btn--primary media-btn--sm">
                                 <?= sanitize(__('media.common.create')) ?> &rarr;
                             </a>
                         </div>

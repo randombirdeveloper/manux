@@ -124,23 +124,32 @@ final class SearchManager
             'users' => [User::class, ['username', 'email']],
             'categories' => [Category::class, ['name', 'description']],
         ];
-        [$entityClass, $fields] = $definitions[$indexName] ?? $definitions['threads'];
-        $results = [];
-        $candidates = $this->store->findBy($entityClass, [], ['id' => 'DESC'], max(100, min($limit * 5, 500)));
 
-        foreach ($candidates as $entity) {
+        if (!isset($definitions[$indexName])) {
+            return [];
+        }
+
+        [$entityClass, $fields] = $definitions[$indexName];
+        $entities = $this->store->findBy($entityClass, [], ['id' => 'DESC'], $limit);
+        $results = [];
+
+        foreach ($entities as $entity) {
             foreach ($fields as $field) {
                 $value = (string)($entity->{$field} ?? '');
                 if (mb_stripos($value, $query) === false) {
                     continue;
                 }
                 $result = get_object_vars($entity);
-                unset($result['password_hash'], $result['two_factor_secret']);
+                unset(
+                    $result['password_hash'],
+                    $result['two_factor_secret'],
+                    $result['two_factor_recovery_codes'],
+                    $result['remember_token'],
+                    $result['email_verification_token'],
+                    $result['password_reset_token']
+                );
                 $result['highlight'] = [$field => $this->createHighlight($value, $query)];
                 $results[] = $result;
-                break;
-            }
-            if (count($results) >= max(1, min($limit, 100))) {
                 break;
             }
         }
@@ -152,12 +161,10 @@ final class SearchManager
     {
         $position = mb_stripos($value, $query);
         if ($position === false) {
-            return '';
+            return $value;
         }
 
         $start = max(0, $position - 60);
-        $length = min(180, mb_strlen($value) - $start);
-
-        return mb_substr($value, $start, $length);
+        return mb_substr($value, $start, min(180, mb_strlen($value) - $start));
     }
 }

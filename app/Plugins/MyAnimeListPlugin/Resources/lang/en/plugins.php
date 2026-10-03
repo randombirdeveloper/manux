@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'mal' => 
+  'mal' =>
   array (
     'admin_subtitle' => 'Configure MAL API credentials, sync schedule, and visual slot attachments.',
     'admin_title' => 'MyAnimeList Integration Settings',

@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'warnings' => 
+    'warnings' =>
     array (
       'add_reason' => 'Add New Infraction Reason',
       'confirm_delete_reason' => 'Are you sure you want to delete this warning reason?',

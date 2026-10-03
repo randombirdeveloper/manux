@@ -28,7 +28,7 @@ class PollPlugin implements PluginInterface
 
     public function getVersion(): string
     {
-        return '1.0.0';
+        return '1.1.0';
     }
 
     public function getAuthor(): string
@@ -68,6 +68,11 @@ class PollPlugin implements PluginInterface
     public function boot(Container $container): void
     {
         self::$attached = true;
+
+        \App\View\SlotRegistry::register('thread.composer.after_content', \App\Plugins\PollPlugin\Components\ThreadPollComposerComponent::class, 10, [], 'poll');
+        \App\View\SlotRegistry::register('thread.detail.header_actions', \App\Plugins\PollPlugin\Components\ThreadPollHeaderActionComponent::class, 10, [], 'poll');
+        \App\View\SlotRegistry::register('thread.detail.before_posts', \App\Plugins\PollPlugin\Components\ThreadPollCardComponent::class, 10, [], 'poll');
+        \App\View\SlotRegistry::register('thread.detail.modals', \App\Plugins\PollPlugin\Components\ThreadPollModalComponent::class, 10, [], 'poll');
 
         ThemeHookEngine::getInstance()->addHook('thread_form_poll', function (): string {
             if (!self::$attached) {
@@ -111,11 +116,19 @@ class PollPlugin implements PluginInterface
         $router->post('/admin/polls/delete/{id}', [AdminPollController::class, 'destroy']);
         $router->post('/api/v1/polls/{id}/vote', [PollApiController::class, 'vote']);
         $router->get('/api/v1/polls/{id}/results', [PollApiController::class, 'results']);
+        $router->get('/api/v1/polls/{id}', [PollApiController::class, 'show']);
+        $router->get('/api/v1/threads/{threadId}/poll', [PollApiController::class, 'showForThread']);
+        $router->post('/api/v1/threads/{threadId}/poll', [PollApiController::class, 'createForThread']);
+        $router->patch('/api/v1/threads/{threadId}/poll', [PollApiController::class, 'updateForThread']);
+        $router->post('/api/v1/threads/{threadId}/poll/close', [PollApiController::class, 'closeForThread']);
+        $router->post('/api/v1/threads/{threadId}/poll/reopen', [PollApiController::class, 'reopenForThread']);
+        $router->delete('/api/v1/threads/{threadId}/poll', [PollApiController::class, 'deleteForThread']);
     }
 
     public function detach(): void
     {
         self::$attached = false;
+        \App\View\SlotRegistry::unregisterOwner('poll');
     }
 
     public static function isAttached(): bool

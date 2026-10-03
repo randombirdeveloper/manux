@@ -6,7 +6,11 @@ namespace App\Plugins\AiModeratorPlugin;
 
 use App\Application\Contracts\AiModeratorInterface;
 use App\Core\Container;
+use App\Http\Router;
 use App\Infrastructure\Services\DefaultAiModerator;
+use App\Moderation\Adapters\RuleBasedModeratorAdapter;
+use App\Moderation\Services\QuarantineService;
+use App\Plugins\AiModeratorPlugin\Controllers\AiModeratorApiController;
 use App\Plugins\PluginInterface;
 
 class AiModeratorPlugin implements PluginInterface
@@ -25,7 +29,7 @@ class AiModeratorPlugin implements PluginInterface
 
     public function getVersion(): string
     {
-        return '1.0.0';
+        return '2.0.0';
     }
 
     public function getAuthor(): string
@@ -40,12 +44,45 @@ class AiModeratorPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
+        $container->singleton(RuleBasedModeratorAdapter::class, function () {
+            return new RuleBasedModeratorAdapter();
+        });
+
+        $container->singleton(QuarantineService::class, function () {
+            return new QuarantineService();
+        });
+
         $container->singleton(AiModeratorInterface::class, DefaultAiModerator::class);
+
+        $container->singleton(AiModeratorApiController::class, function () use ($container) {
+            return new AiModeratorApiController(
+                $container->get(RuleBasedModeratorAdapter::class),
+                $container->get(QuarantineService::class),
+                $container->get(AiModeratorInterface::class)
+            );
+        });
     }
 
     public function boot(Container $container): void
     {
         self::$attached = true;
+
+        if ($container->has(Router::class)) {
+            $router = $container->get(Router::class);
+            $this->registerRoutes($router);
+        }
+    }
+
+    public function registerRoutes(Router $router): void
+    {
+        if (!self::$attached) {
+            return;
+        }
+
+        $router->post('/api/v1/moderation/ai/check', [AiModeratorApiController::class, 'check']);
+        $router->get('/api/v1/moderation/ai/quarantine', [AiModeratorApiController::class, 'quarantine']);
+        $router->post('/api/v1/moderation/ai/quarantine/resolve', [AiModeratorApiController::class, 'resolveQuarantine']);
+        $router->post('/api/v1/moderation/ai/feedback', [AiModeratorApiController::class, 'feedback']);
     }
 
     public function detach(): void

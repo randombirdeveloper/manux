@@ -82,8 +82,8 @@ img, picture, video, canvas, svg {
     left: 0;
     width: 0%;
     height: 3px;
-    background: var(--color-primary, #e11d48);
-    box-shadow: 0 0 10px rgba(var(--color-primary-rgb, 225, 29, 72), 0.8), 0 0 4px var(--color-primary, #e11d48);
+    background: var(--color-primary);
+    box-shadow: 0 0 10px var(--color-primary-glow, color-mix(in srgb, var(--color-primary) 70%, transparent)), 0 0 4px var(--color-primary);
     z-index: 99999;
     pointer-events: none;
     opacity: 0;
@@ -140,7 +140,7 @@ body.is-page-transitioning #main-content {
     color: #ffffff;
     font-size: 13px;
     font-weight: 600;
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 0 16px rgba(var(--color-primary-rgb, 225, 29, 72), 0.35);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 0 16px var(--color-primary-glow, color-mix(in srgb, var(--color-primary) 35%, transparent));
     z-index: 99998;
     pointer-events: none;
     opacity: 0;
@@ -155,7 +155,7 @@ body.is-page-transitioning #main-content {
 }
 
 .spa-center-loader i {
-    color: var(--color-primary, #e11d48);
+    color: var(--color-primary);
 }
 
 #spa-progress-bar.is-loading,

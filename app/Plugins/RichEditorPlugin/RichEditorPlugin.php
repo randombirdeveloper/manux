@@ -50,26 +50,20 @@ class RichEditorPlugin implements PluginInterface
     {
         self::$attached = true;
 
+        if (class_exists(\App\View\Theme\StyleLoader::class)) {
+            \App\View\Theme\StyleLoader::getInstance()
+                ->register('rich_editor_js', 'asset:js/rich-editor.js', 'js', ['defer' => 'defer'], true)
+                ->register('rich_editor_css', 'asset:css/rich-editor.css')
+                ->enqueue('rich_editor_css')
+                ->enqueue('rich_editor_js');
+        }
+
         ThemeHookEngine::getInstance()->addHook('rich_editor_toolbar', function (): string {
             if (!self::$attached) {
                 return '';
             }
 
-            $labels = [
-                'preview' => __('plugins.rich_editor.preview'),
-                'write' => __('plugins.rich_editor.write'),
-                'upload' => __('plugins.rich_editor.upload_image'),
-                'emoji' => __('plugins.rich_editor.emoji_picker'),
-                'bold' => __('plugins.rich_editor.bold'),
-                'italic' => __('plugins.rich_editor.italic'),
-                'link' => __('plugins.rich_editor.link'),
-                'code' => __('plugins.rich_editor.code'),
-                'quote' => __('plugins.rich_editor.quote'),
-            ];
-
-            return \App\Core\FileLoader::capture('plugin.rich_editor.views.toolbar', [
-                'labels' => $labels,
-            ]);
+            return '<span data-rich-editor-attached="true" class="hidden"></span>';
         });
 
         if ($container->has(Router::class)) {
@@ -86,7 +80,7 @@ class RichEditorPlugin implements PluginInterface
 
         $router->post('/api/v1/uploads', [RichEditorApiController::class, 'upload'], [\App\Http\Middlewares\ApiAuthMiddleware::class]);
         $router->get('/api/v1/users/mention-search', [RichEditorApiController::class, 'mentionSearch']);
-        $router->post('/api/v1/markdown/preview', [RichEditorApiController::class, 'preview'], [\App\Http\Middlewares\ApiAuthMiddleware::class]);
+        $router->post('/api/v1/markdown/preview', [RichEditorApiController::class, 'preview']);
         $router->get('/api/v1/emojis', [RichEditorApiController::class, 'emojis']);
     }
 

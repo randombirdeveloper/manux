@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'categories' => 
+    'categories' =>
     array (
       'compact_card' => 'Compact / Small Category',
       'access_permission' => 'Access Permission',
@@ -71,7 +71,7 @@ return array (
       'new_category_subtitle' => 'Add a new forum category, configure hierarchy and access permissions',
       'edit_category_subtitle' => 'Update category info, icon and hierarchy permissions',
     ),
-    'topics' => 
+    'topics' =>
     array (
       'add_sample_reply' => 'Add Sample Reply',
       'admin_saved_preview' => 'When admin edits are saved, the topic view in feed will look like this.',
@@ -128,7 +128,7 @@ return array (
       'wysiwyg_strikethrough' => 'Strikethrough',
       'wysiwyg_underline' => 'Underline',
     ),
-    'tags' => 
+    'tags' =>
     array (
       'color' => 'Tag Color',
       'confirm_delete' => 'Are you sure you want to delete this tag?',
@@ -141,7 +141,7 @@ return array (
       'stat_total' => 'Total Tags',
       'title' => 'Topic Tags',
     ),
-    'prefixes' => 
+    'prefixes' =>
     array (
       'active_prefixes' => 'Active Prefixes',
       'add_subtitle' => 'Define a new prefix title, color style, and permitted roles.',
@@ -162,7 +162,7 @@ return array (
       'edit_prefix' => 'Edit Topic Prefix',
       'edit_subtitle' => 'Modify prefix: :title',
       'icon' => 'Prefix Icon',
-      'icons' => 
+      'icons' =>
       array (
         'bell' => 'Bell / Notification',
         'bolt' => 'Bolt / Flash',
@@ -207,7 +207,7 @@ return array (
       'text_color' => 'Badge Text Color',
       'title' => 'Topic Prefixes',
     ),
-    'post_revisions' => 
+    'post_revisions' =>
     array (
       'confirm_revert' => 'Are you sure you want to revert to this revision?',
       'editor' => 'Edited By',

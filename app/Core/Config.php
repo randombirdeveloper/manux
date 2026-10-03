@@ -53,4 +53,3 @@ class Config
         $array[array_shift($parts)] = $value;
     }
 }
-

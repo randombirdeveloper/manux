@@ -13,6 +13,10 @@ class SeedMediaLibraryPermissionsMigration extends Migration
     {
         assert($pdo instanceof PDO || $pdo instanceof \App\Database\MemoryPdo || $pdo instanceof \App\Database\MigrationDatabase);
 
+        if (!$this->hasTable($pdo, 'roles') || !$this->hasTable($pdo, 'permissions') || !$this->hasTable($pdo, 'role_permissions')) {
+            return;
+        }
+
         $perms = [
             'media.view' => 'permissions.media.view',
             'media.search' => 'permissions.media.search',
@@ -113,6 +117,10 @@ class SeedMediaLibraryPermissionsMigration extends Migration
     public function down(object $pdo): void
     {
         assert($pdo instanceof PDO || $pdo instanceof \App\Database\MemoryPdo || $pdo instanceof \App\Database\MigrationDatabase);
+
+        if (!$this->hasTable($pdo, 'permissions') || !$this->hasTable($pdo, 'role_permissions')) {
+            return;
+        }
 
         $slugs = [
             'media.view', 'media.search', 'media.manage',

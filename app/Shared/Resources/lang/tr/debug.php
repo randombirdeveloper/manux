@@ -78,5 +78,3 @@ return [
         'memory_threshold_exceeded' => 'Bellek kullanımı eşik değerini aştı (:usage MB > :threshold MB)',
     ],
 ];
-
-

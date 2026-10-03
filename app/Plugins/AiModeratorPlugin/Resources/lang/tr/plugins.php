@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'ai_moderator' => 
+  'ai_moderator' =>
   array (
     'analysis_flagged' => 'İçerik moderatör incelemesi için işaretlendi.',
     'analysis_passed' => 'İçerik yapay zeka güvenlik denetiminden geçti.',

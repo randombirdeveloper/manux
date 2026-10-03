@@ -67,7 +67,9 @@ final class CanonicalUrlBuilder
 
     private function buildPathForLocale(SeoPageContext $context, string $locale): string
     {
-        $path = $this->stripLocalePrefix($context->requestPath);
+        $rawPath = parse_url($context->requestPath, PHP_URL_PATH);
+        $cleanPath = is_string($rawPath) && $rawPath !== '' ? $rawPath : $context->requestPath;
+        $path = $this->stripLocalePrefix($cleanPath);
 
         if ($locale !== $this->defaultLocale) {
             $path = '/' . $locale . $path;
@@ -106,10 +108,7 @@ final class CanonicalUrlBuilder
 
             if (in_array($key, self::PRESERVED_PARAMS, true)) {
                 $filtered[$key] = $value;
-                continue;
             }
-
-            $filtered[$key] = $value;
         }
 
         ksort($filtered);

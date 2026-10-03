@@ -19,4 +19,3 @@ class AlphaNumericRule implements RuleInterface
         return 'validation.alpha_numeric';
     }
 }
-

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'honeypot' => 
+  'honeypot' =>
   array (
     'author' => 'Manux Security Lab',
     'name' => 'Honeypot Authentication Monitor',

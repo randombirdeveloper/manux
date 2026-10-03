@@ -14,4 +14,3 @@ interface ContentAccessConstraintInterface
 
     public function markThreadAdult(int $threadId, bool $isAdult, ?int $markedBy = null): void;
 }
-

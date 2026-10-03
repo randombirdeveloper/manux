@@ -69,6 +69,35 @@ trait ExecutesQueries
         return $this->executor->paginate($this, $perPage, $page);
     }
 
+    public function cursorPaginate(string $cursorColumn, mixed $cursorValue = null, int $limit = 15, string $direction = 'asc'): array
+    {
+        $dir = strtolower($direction) === 'desc' ? 'desc' : 'asc';
+        $operator = $dir === 'asc' ? '>' : '<';
+        $clone = clone $this;
+        if ($cursorValue !== null) {
+            $clone->where($cursorColumn, $operator, $cursorValue);
+        }
+        $clone->orderBy($cursorColumn, $dir);
+        $clone->limit($limit + 1);
+        $items = $clone->get();
+        $hasMore = count($items) > $limit;
+        if ($hasMore) {
+            array_pop($items);
+        }
+        $nextCursor = null;
+        if (!empty($items) && $hasMore) {
+            $lastItem = end($items);
+            $cleanCol = ltrim(strrchr($cursorColumn, '.') ?: $cursorColumn, '.');
+            $nextCursor = $lastItem[$cleanCol] ?? null;
+        }
+        return [
+            'items' => $items,
+            'has_more' => $hasMore,
+            'next_cursor' => $nextCursor,
+            'count' => count($items),
+        ];
+    }
+
     public function insert(array $values): bool
     {
         return $this->executor->insert($this, $values);
@@ -87,6 +116,16 @@ trait ExecutesQueries
     public function update(array $values): int
     {
         return $this->executor->update($this, $values);
+    }
+
+    public function increment(string $column, int|float $amount = 1, array $extra = []): int
+    {
+        return $this->executor->increment($this, $column, $amount, $extra);
+    }
+
+    public function decrement(string $column, int|float $amount = 1, array $extra = []): int
+    {
+        return $this->executor->decrement($this, $column, $amount, $extra);
     }
 
     public function delete(): int

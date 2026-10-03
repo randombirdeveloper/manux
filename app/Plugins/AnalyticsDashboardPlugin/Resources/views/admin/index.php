@@ -25,4 +25,3 @@ declare(strict_types=1);
         <section class="card p-6"><h2 class="text-lg font-bold text-white"><?= htmlspecialchars(__('admin.analytics.categories'), ENT_QUOTES, 'UTF-8') ?></h2><div class="space-y-2" data-analytics-categories></div></section>
     </div>
 </div>
-

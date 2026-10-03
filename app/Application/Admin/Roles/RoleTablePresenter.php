@@ -36,7 +36,7 @@ final class RoleTablePresenter
 
                 $roleBadge = "<span class='px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border {$badgeCss}'>{$badgeText}</span>";
                 $sysTag = !empty($row['is_system']) ? "<span class='px-2 py-0.5 rounded text-[10px] bg-dark-bg text-dark-muted border border-dark-border font-mono'>{$systemBadgeLabel}</span>" : "";
-                
+
                 $rowId = (int)$row['id'];
                 $defMemberTag = ($rowId === $defaultMemberRoleId) ? "<span class='px-2 py-0.5 rounded text-[10px] bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold'>{$defaultMemberBadgeLabel}</span>" : "";
                 $defGuestTag = ($rowId === $defaultGuestRoleId) ? "<span class='px-2 py-0.5 rounded text-[10px] bg-blue-500/15 text-blue-400 border border-blue-500/30 font-bold'>{$defaultGuestBadgeLabel}</span>" : "";

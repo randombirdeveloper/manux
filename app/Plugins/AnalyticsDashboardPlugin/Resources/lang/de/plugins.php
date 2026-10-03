@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'analytics_dashboard' => 
+  'analytics_dashboard' =>
   array (
     'author' => 'Analyse-Labor',
     'description' => 'Erweiterte Analysen, Suchtrends und Exportfunktionen.',

@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'admin.plugins.site_seo' => 
+  'admin.plugins.site_seo' =>
   array (
     'name' => 'admin.plugins.site_seo',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Plugins\\SiteSeoPlugin\\Controllers\\AdminSiteSeoController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -19,22 +19,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/plugins/site-seo',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'plugin.manage',
     'plugin' => 'site_seo',
   ),
-  'admin.plugins.site_seo.update' => 
+  'admin.plugins.site_seo.update' =>
   array (
     'name' => 'admin.plugins.site_seo.update',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Plugins\\SiteSeoPlugin\\Controllers\\AdminSiteSeoController',
       1 => 'update',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -42,7 +42,7 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/plugins/site-seo',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),

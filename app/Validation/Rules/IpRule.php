@@ -19,4 +19,3 @@ class IpRule implements RuleInterface
         return 'validation.ip';
     }
 }
-

@@ -38,7 +38,6 @@ if (!function_exists('url')) {
     }
 }
 
-
 if (!function_exists('admin_prefix')) {
     function admin_prefix(): string
     {
@@ -130,5 +129,3 @@ if (!function_exists('redirect_route')) {
         return \App\Http\RedirectResponse::route($name, $params, $status, $locale);
     }
 }
-
-

@@ -146,4 +146,3 @@ class Pipeline implements RequestHandlerInterface
         return $middleware->process($request, $next);
     }
 }
-

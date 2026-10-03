@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Entities\Badge;
+use App\Domain\Entities\User;
+use App\Domain\Repositories\UserRepositoryInterface;
+use App\Gamification\BadgeEngine;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
@@ -13,12 +16,20 @@ use App\Modules\Engagement\Domain\Repository\BadgeRepositoryInterface;
 class BadgeApiController extends ApiController
 {
     private BadgeRepositoryInterface $badges;
+    private ?UserRepositoryInterface $users;
     private Translator $translator;
+    private BadgeEngine $badgeEngine;
 
-    public function __construct(?BadgeRepositoryInterface $badges = null, ?Translator $translator = null)
-    {
+    public function __construct(
+        ?BadgeRepositoryInterface $badges = null,
+        ?Translator $translator = null,
+        ?UserRepositoryInterface $users = null,
+        ?BadgeEngine $badgeEngine = null
+    ) {
         $this->badges = $badges ?? app(BadgeRepositoryInterface::class);
         $this->translator = $translator ?? app(Translator::class);
+        $this->users = $users ?? (function_exists('app') && app()->has(UserRepositoryInterface::class) ? app(UserRepositoryInterface::class) : null);
+        $this->badgeEngine = $badgeEngine ?? app(BadgeEngine::class);
     }
 
     public function getTranslator(): Translator
@@ -57,5 +68,26 @@ class BadgeApiController extends ApiController
         }
 
         return $this->jsonResponse(['data' => $result]);
+    }
+
+    public function userBadgeProgress(Psr7Request $request, int $userId): Psr7Response
+    {
+        $user = null;
+        if ($this->users !== null) {
+            $user = $this->users->find($userId);
+        }
+
+        if (!$user instanceof User) {
+            return $this->jsonError('messages.error.user_not_found', 404);
+        }
+
+        $reputation = (int)($user->reputation ?? 0);
+        $progress = $this->badgeEngine->progress($userId, $reputation);
+
+        return $this->jsonResponse([
+            'user_id' => $userId,
+            'reputation' => $reputation,
+            'badges' => $progress,
+        ]);
     }
 }

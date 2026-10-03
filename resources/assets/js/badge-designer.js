@@ -348,7 +348,7 @@ document.addEventListener('DOMContentLoaded', function() {
             position: 'relative',
             overflow: 'hidden'
         };
-        
+
         const wVal = widthInput ? parseInt(widthInput.value) : 1;
         if (wVal > 0) {
             let borderStyleName = (['solid', 'dashed', 'double'].includes(currentBorderStyle)) ? currentBorderStyle : 'solid';
@@ -515,7 +515,6 @@ document.addEventListener('DOMContentLoaded', function() {
             updatePreview();
         });
     });
-
 
     if (window.BadgeDesignerHelpers) {
         window.BadgeDesignerHelpers.initBadgeDragAndDrop({

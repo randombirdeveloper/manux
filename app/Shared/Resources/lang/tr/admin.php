@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'common' => 
+  'common' =>
   array (
     'actions' => 'İşlemler',
     'activate' => 'Aktif Et',
@@ -25,6 +25,7 @@ return array (
     'card_view' => 'Kart Görünümü',
     'cards' => 'Kartlar',
     'click_to_copy' => 'Çift tıklayarak kopyalayabilirsiniz',
+    'clear' => 'Temizle',
     'close' => 'Kapat',
     'column_double' => '2 Sütun (Çift)',
     'correlation_id' => 'Correlation ID',
@@ -99,6 +100,10 @@ return array (
     'table_view' => 'Tablo Görünümü',
     'toggle_group' => 'Grubu Seç/Kaldır',
     'transfer_ownership' => 'Konu Sahipliği Aktar',
+    'unsaved_changes_title' => 'Kaydedilmemiş Değişiklikler',
+    'unsaved_changes_text' => 'Bu sayfada kaydedilmemiş değişiklikleriniz var. Ayrılırsanız değişiklikler kaybolacak. Devam etmek istiyor musunuz?',
+    'unsaved_changes_leave' => 'Ayrıl',
+    'unsaved_changes_stay' => 'Kal ve Düzenle',
     'total_records' => 'Toplam Kayıt',
     'active_records' => 'Aktif Veriler',
     'visible_records' => 'Gösterilen Liste',
@@ -132,7 +137,7 @@ return array (
     'warning' => 'Uyarı',
     'yes' => 'Evet',
   ),
-  'bulk_dialogs' => 
+  'bulk_dialogs' =>
   array (
     'category_delete_cascade_help' => 'Kategori ile birlikte ona bağlı tüm alt kategoriler de kalıcı olarak silinir.',
     'category_delete_confirm' => 'Kategoriyi Sil',
@@ -167,7 +172,7 @@ return array (
     'blacklist' => 'Blacklist (Engelle)',
     'administrator_role' => 'Yöneticiler (Admin)',
   ),
-  'dashboard' => 
+  'dashboard' =>
   array (
     'active_threads' => 'Aktif Konular',
     'ago' => ':time önce',
@@ -211,7 +216,7 @@ return array (
     'view_all' => 'Tümünü Gör',
     'view_history' => 'Tümünü İncele',
   ),
-  'error_page' => 
+  'error_page' =>
   array (
     'appearance_mode' => 'Görünüm Modu',
     'back_to_home' => 'Ana Sayfaya Dön',
@@ -237,12 +242,12 @@ return array (
     'title' => 'Sistem Hatası',
     'title_label' => 'Başlık',
   ),
-  'footer' => 
+  'footer' =>
   array (
     'copyright' => 'Tüm Hakları Saklıdır.',
     'version' => 'Manux v2.5',
   ),
-  'header' => 
+  'header' =>
   array (
     'default_user_name' => 'Yönetici',
     'english_flag_alt' => 'Amerika Birleşik Devletleri bayrağı',
@@ -279,7 +284,7 @@ return array (
     'user_menu' => 'Kullanıcı Menüsü',
     'view_site' => 'Siteye Git',
   ),
-  'login' => 
+  'login' =>
   array (
     'already_logged_in_desc' => 'Yönetim paneline zaten giriş yapmış durumdasınız. Birkaç saniye içinde yönlendirileceksiniz.',
     'already_logged_in_title' => 'Oturum Zaten Açık',
@@ -313,7 +318,7 @@ return array (
     'username_placeholder' => 'Kullanıcı adı veya e-posta adresi',
     'validation_required' => 'Lütfen kullanıcı adı/e-posta ve şifre giriniz.',
   ),
-  'menu' => 
+  'menu' =>
   array (
     'announcements' => 'Duyurular',
     'mail_test' => 'E-Posta Tanı Aracı',
@@ -322,7 +327,7 @@ return array (
     'security' => 'Güvenlik Merkezi',
     'system' => 'Sistem & Telemetri',
   ),
-  'nav' => 
+  'nav' =>
   array (
     'announcements' => 'Duyurular',
     'appearance' => 'Görünüm & Eklentiler',
@@ -357,11 +362,12 @@ return array (
     'tags' => 'Etiketler',
     'themes' => 'Temalar',
     'login_appearance' => 'Yönetim Girişi',
+    'mail_templates' => 'E-posta Şablonları',
     'topics' => 'Konular',
     'ui_showcase' => 'UI Framework Gösterimi',
     'webhooks_group' => 'Webhook Yönetimi',
   ),
-  'login_appearance' => 
+  'login_appearance' =>
   array (
     'title' => 'Yönetim Girişi Görünümü',
     'subtitle' => 'Giriş sayfasının poster duvarını, kart genişliğini, karartma örtüsünü ve arka plan modunu özelleştirin.',
@@ -435,7 +441,7 @@ return array (
     'reset_local' => 'Site Varsayılanına Dön',
     'close' => 'Kapat',
   ),
-  'popover' => 
+  'popover' =>
   array (
     'mark_all_read' => 'Tümünü okundu işaretle',
     'no_messages' => 'Okunmamış mesaj bulunmuyor.',
@@ -449,7 +455,7 @@ return array (
     'view_all_messages' => 'Tüm Mesajları Görüntüle',
     'view_all_notifications' => 'Tüm Bildirimleri Görüntüle',
   ),
-  'analytics' => 
+  'analytics' =>
   array (
     'activity' => 'Topluluk etkinliği',
     'categories' => 'Kategori etkileşimi',
@@ -464,7 +470,7 @@ return array (
     'title' => 'Analitik Paneli',
     'users' => 'Kullanıcılar',
   ),
-  'routes' => 
+  'routes' =>
   array (
     'announcements' => 'announcements',
     'categories' => 'kategoriler',
@@ -486,7 +492,7 @@ return array (
     'topics' => 'konular',
     'ui_showcase' => 'ui-showcase',
   ),
-  'table' => 
+  'table' =>
   array (
     'apply_filter' => 'Uygula',
     'clear_filter' => 'Sıfırla',
@@ -495,7 +501,7 @@ return array (
     'filter_all' => 'Tümü',
     'filter_by' => ':column Filtrele',
   ),
-  'theme_widget' => 
+  'theme_widget' =>
   array (
     'accent_palette' => 'Vurgu Rengi Paleti',
     'amber_gold' => 'Kehribar Sarısı',
@@ -518,7 +524,7 @@ return array (
     'solid_red' => 'Düz Kırmızı (Varsayılan)',
     'title' => 'Tema Düzenleyicisi',
   ),
-  'theme_editor' => 
+  'theme_editor' =>
   array (
     'default_appearance_mode' => 'Varsayılan Görünüm Modu',
     'default_accent_color' => 'Varsayılan Vurgu Rengi',
@@ -566,7 +572,7 @@ return array (
     'accent_amber' => 'Kehribar',
     'accent_cyan' => 'Camgöbeği',
   ),
-  'localization' => 
+  'localization' =>
   array (
     'title' => 'Dil, Bağlantı ve Tarih Yönetimi',
     'subtitle' => 'Sayfa adreslerinin sözcük dilini, dil öneklerini ve tarih gösterim biçimlerini bu ekrandan yönetebilir, canlı önizleyebilirsiniz.',
@@ -632,7 +638,7 @@ return array (
     'audit_info' => 'Denetim ve Güvenlik Bilgisi',
     'audit_desc' => 'Kaydedilen politikalar revizyon kontrolüne tabidir; değişiklikler denetim kütüğüne işlenir ve eski sürümlere dönülebilir.',
     'restore_revision' => 'Revizyonu Geri Al',
-    'sample' => 
+    'sample' =>
     array (
       'home' => 'Ana Sayfa',
       'category' => 'Kategori',

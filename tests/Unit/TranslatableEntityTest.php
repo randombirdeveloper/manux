@@ -26,10 +26,8 @@ class TranslatableEntityTest extends TestCase
         $this->assertTrue($category->getTranslation('name', 'de') === 'Allgemeine Diskussion', 'DE translation should be Allgemeine Diskussion');
         $this->assertTrue($category->getTranslation('name', 'en') === 'General Discussion', 'EN translation should be General Discussion');
 
-        
         $this->assertTrue($category->getTranslation('name') === 'Genel Tartışma', 'Default active locale translation should be TR');
 
-        
         $this->assertTrue($category->getTranslation('name', 'fr') === 'General Discussion', 'FR locale should fallback to EN');
     }
 }

@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace App\Modules\Experience\Application\Service;
 
+use App\Database\Connection;
 use App\Database\MemoryPdo;
+use App\Database\Query\QueryBuilder;
 use PDO;
 
 class DesignLayoutPublisher
 {
     public function publishDocuments(
-        PDO|MemoryPdo $pdo,
+        Connection|PDO|MemoryPdo $pdo,
         string $tenantId,
         string $theme,
         int $userId,
@@ -18,6 +20,7 @@ class DesignLayoutPublisher
         array $documents,
         string $now
     ): array {
+        $conn = $pdo instanceof Connection ? $pdo : new Connection($pdo);
         $manifest = [];
 
         foreach ($documents as $docScope => $docData) {
@@ -26,33 +29,54 @@ class DesignLayoutPublisher
             $docName = ucfirst($docScope) . ' Layout (' . $scopeKey . ')';
             $jsonContent = json_encode($docData, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
 
-            $layoutStmt = $pdo->prepare('SELECT id FROM page_layouts WHERE tenant_id = ? AND slug = ? LIMIT 1');
-            $layoutStmt->execute([$tenantId, $slug]);
-            $layoutId = $layoutStmt->fetchColumn();
+            $layout = (new QueryBuilder($conn))
+                ->table('page_layouts')
+                ->select('id')
+                ->where('tenant_id', $tenantId)
+                ->where('slug', $slug)
+                ->first();
 
-            if ($layoutId) {
-                $layoutId = (int)$layoutId;
-                $updLayout = $pdo->prepare('
-                    UPDATE page_layouts 
-                    SET layout_data = ?, theme = ?, scope = ?, scope_key = ?, schema_version = 3, updated_at = ?
-                    WHERE id = ?
-                ');
-                $updLayout->execute([$jsonContent, $theme, $docScope, $scopeKey, $now, $layoutId]);
+            if ($layout && isset($layout['id'])) {
+                $layoutId = (int)$layout['id'];
+                (new QueryBuilder($conn))
+                    ->table('page_layouts')
+                    ->where('id', $layoutId)
+                    ->update([
+                        'layout_data' => $jsonContent,
+                        'theme' => $theme,
+                        'scope' => $docScope,
+                        'scope_key' => $scopeKey,
+                        'schema_version' => 3,
+                        'updated_at' => $now,
+                    ]);
             } else {
-                $insLayout = $pdo->prepare('
-                    INSERT INTO page_layouts (name, slug, route_pattern, layout_data, is_active, tenant_id, theme, scope, scope_key, schema_version, created_at, updated_at)
-                    VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?, 3, ?, ?)
-                ');
-                $insLayout->execute([$docName, $slug, '/' . $scopeKey, $jsonContent, $tenantId, $theme, $docScope, $scopeKey, $now, $now]);
-                $layoutId = (int)$pdo->lastInsertId();
+                $layoutId = (new QueryBuilder($conn))
+                    ->table('page_layouts')
+                    ->insertGetId([
+                        'name' => $docName,
+                        'slug' => $slug,
+                        'route_pattern' => '/' . $scopeKey,
+                        'layout_data' => $jsonContent,
+                        'is_active' => 1,
+                        'tenant_id' => $tenantId,
+                        'theme' => $theme,
+                        'scope' => $docScope,
+                        'scope_key' => $scopeKey,
+                        'schema_version' => 3,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ]);
             }
 
-            $insRev = $pdo->prepare('
-                INSERT INTO layout_revisions (layout_id, version, data_json, author_id, created_at)
-                VALUES (?, ?, ?, ?, ?)
-            ');
-            $insRev->execute([$layoutId, $nextReleaseVersion, $jsonContent, $userId, $now]);
-            $revId = (int)$pdo->lastInsertId();
+            $revId = (new QueryBuilder($conn))
+                ->table('layout_revisions')
+                ->insertGetId([
+                    'layout_id' => $layoutId,
+                    'version' => $nextReleaseVersion,
+                    'data_json' => $jsonContent,
+                    'author_id' => $userId,
+                    'created_at' => $now,
+                ]);
 
             $manifest[$docScope . ':' . $scopeKey] = [
                 'layout_id' => $layoutId,

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'topic_draft' => 
+  'topic_draft' =>
   array (
     'admin_subtitle' => 'Intervall für automatisches Speichern und Speicherort konfigurieren.',
     'admin_title' => 'Entwurfssystem-Einstellungen',

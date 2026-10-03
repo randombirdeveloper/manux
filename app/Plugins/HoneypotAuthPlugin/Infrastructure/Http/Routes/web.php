@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'admin.honeypot' => 
+  'admin.honeypot' =>
   array (
     'name' => 'admin.honeypot',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminHoneypotController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -19,7 +19,7 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/honeypot',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),

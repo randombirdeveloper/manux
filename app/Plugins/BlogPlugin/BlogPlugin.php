@@ -8,9 +8,14 @@ use App\Application\Admin\Roles\PermissionCatalogService;
 use App\Cache\HybridCacheManager;
 use App\Core\Container;
 use App\Http\Router;
+use App\Plugins\BlogPlugin\Components\BlogCategoriesComponent;
+use App\Plugins\BlogPlugin\Components\BlogPopularPostsComponent;
+use App\Plugins\BlogPlugin\Components\BlogSearchComponent;
 use App\Plugins\BlogPlugin\Components\BlogSliderComponent;
+use App\Plugins\BlogPlugin\Components\BlogTagsComponent;
 use App\Plugins\BlogPlugin\Components\BlogUserDropdownComponent;
 use App\Plugins\BlogPlugin\Migrations\AddAiGeneratedColumnToBlogRevisionsMigration;
+use App\Plugins\BlogPlugin\Migrations\AddIsAnonymousColumnToBlogCommentsMigration;
 use App\Plugins\BlogPlugin\Migrations\CreateBlogTablesMigration;
 use App\Plugins\ConfigurablePluginInterface;
 use App\Plugins\PluginInterface;
@@ -88,7 +93,27 @@ class BlogPlugin implements PluginInterface, ConfigurablePluginInterface
             ? $container->get(BlogSliderComponent::class)
             : new BlogSliderComponent();
 
+        $searchComponent = $container->has(BlogSearchComponent::class)
+            ? $container->get(BlogSearchComponent::class)
+            : new BlogSearchComponent();
+
+        $categoriesComponent = $container->has(BlogCategoriesComponent::class)
+            ? $container->get(BlogCategoriesComponent::class)
+            : new BlogCategoriesComponent();
+
+        $tagsComponent = $container->has(BlogTagsComponent::class)
+            ? $container->get(BlogTagsComponent::class)
+            : new BlogTagsComponent();
+
+        $popularComponent = $container->has(BlogPopularPostsComponent::class)
+            ? $container->get(BlogPopularPostsComponent::class)
+            : new BlogPopularPostsComponent();
+
         ComponentRegistry::getInstance()->register($sliderComponent, 'blog');
+        ComponentRegistry::getInstance()->register($searchComponent, 'blog');
+        ComponentRegistry::getInstance()->register($categoriesComponent, 'blog');
+        ComponentRegistry::getInstance()->register($tagsComponent, 'blog');
+        ComponentRegistry::getInstance()->register($popularComponent, 'blog');
 
         SlotRegistry::register(
             'layout.home.lead',
@@ -211,6 +236,7 @@ class BlogPlugin implements PluginInterface, ConfigurablePluginInterface
         return [
             CreateBlogTablesMigration::class,
             AddAiGeneratedColumnToBlogRevisionsMigration::class,
+            AddIsAnonymousColumnToBlogCommentsMigration::class,
         ];
     }
 }

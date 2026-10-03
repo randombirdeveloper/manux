@@ -49,4 +49,3 @@ class TotpService
         return $this->gateway->generateRecoveryCodes();
     }
 }
-

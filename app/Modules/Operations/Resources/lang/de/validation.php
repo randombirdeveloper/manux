@@ -13,6 +13,9 @@ return [
     'email' => ':field muss eine gültige E-Mail-Adresse sein.',
     'email_invalid' => 'Bitte geben Sie eine gültige E-Mail-Adresse ein.',
     'email_taken' => 'Diese E-Mail-Adresse wird bereits verwendet.',
+    'field_required' => 'Dieses Feld ist erforderlich.',
+    'field_email' => 'Bitte geben Sie eine gültige E-Mail-Adresse ein.',
+    'field_min_length' => 'Dieses Feld muss mindestens :min Zeichen lang sein.',
     'exists' => 'Das ausgewählte :field ist ungültig.',
     'fields' => [
         'content' => 'Inhalt',
@@ -45,4 +48,11 @@ return [
     'username_invalid_chars' => 'Der Benutzername enthält ungültige Zeichen.',
     'username_length' => 'Der Benutzername muss zwischen 3 und 100 Zeichen lang sein.',
     'username_taken' => 'Dieser Benutzername ist bereits vergeben.',
+    'invalid_rating' => 'Bewertung muss eine ganze Zahl zwischen 1 und 5 sein.',
+    'invalid_url' => 'Die angegebene URL ist ungültig.',
+    'only_https_allowed' => 'Nur sichere HTTPS-URLs sind zulässig.',
+    'too_many_redirects' => 'Die URL führte zu zu vielen Weiterleitungen.',
+    'invalid_host' => 'Der URL-Host ist ungültig.',
+    'dns_resolution_failed' => 'Der Domainname konnte nicht aufgelöst werden.',
+    'private_ip_forbidden' => 'Private und lokale Netzwerkadressen sind verboten.',
 ];

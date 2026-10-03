@@ -11,11 +11,15 @@ use App\Http\Psr7Response;
 
 final class GraphQLController
 {
+    private GraphQLQueryValidator $validator;
+
     public function __construct(
         private ?GraphQLExecutorInterface $executor = null,
-        private ?bool $enabled = null
+        private ?bool $enabled = null,
+        ?GraphQLQueryValidator $validator = null
     ) {
         $this->enabled ??= (bool)Config::get('features.graphql.enabled', Config::get('graphql.enabled', false));
+        $this->validator = $validator ?? new GraphQLQueryValidator();
     }
 
     public function handle(Psr7Request $request): Psr7Response
@@ -49,9 +53,14 @@ final class GraphQLController
         }
 
         $variables = is_array($body['variables'] ?? null) ? $body['variables'] : [];
-        $result = $this->executor->execute($query, $variables, $request);
 
-        return new Psr7Response(200, ['Content-Type' => 'application/json'], (string)json_encode(['data' => $result], JSON_THROW_ON_ERROR));
+        try {
+            $this->validator->validate($query);
+            $result = $this->executor->execute($query, $variables, $request);
+            return new Psr7Response(200, ['Content-Type' => 'application/json'], (string)json_encode(['data' => $result], JSON_THROW_ON_ERROR));
+        } catch (\Throwable $e) {
+            return $this->errorResponse(400, $e->getMessage());
+        }
     }
 
     private function errorResponse(int $status, string $message): Psr7Response

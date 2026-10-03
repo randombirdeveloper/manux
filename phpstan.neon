@@ -17,6 +17,7 @@ parameters:
         - identifier: nullsafe.neverNull
         - identifier: property.onlyWritten
         - identifier: property.unusedType
+        - identifier: return.unusedType
         - identifier: function.alreadyNarrowedType
         - identifier: function.impossibleType
         - identifier: nullCoalesce.offset

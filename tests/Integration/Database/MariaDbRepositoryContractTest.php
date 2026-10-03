@@ -211,12 +211,19 @@ final class MariaDbRepositoryContractTest extends TestCase
             self::markTestSkipped('tests.mariadb.dsn_missing');
         }
 
-        return new Connection(new PDO(
-            "mysql:host={$host};port={$port};dbname=manux_test_direct;charset=utf8mb4",
-            $user,
-            $pass,
-            [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
-        ));
+        try {
+            return new Connection(new PDO(
+                "mysql:host={$host};port={$port};dbname=manux_test_direct;charset=utf8mb4",
+                $user,
+                $pass,
+                [
+                    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                    PDO::ATTR_TIMEOUT => 1,
+                ]
+            ));
+        } catch (\Throwable $e) {
+            self::markTestSkipped('MariaDB connection unavailable: ' . $e->getMessage());
+        }
     }
 
     private function purge(PDO $pdo): void

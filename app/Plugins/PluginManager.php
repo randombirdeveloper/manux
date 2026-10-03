@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Plugins;
 
 use App\Core\Container;
+use App\Core\Features\FeatureAvailabilityInterface;
+use App\Core\View\ViewRegistry;
 use App\Database\Connection;
 use App\Database\Migration;
-use App\Core\Features\FeatureAvailabilityInterface;
 use App\Http\Router;
+use ReflectionClass;
 
 class PluginManager implements FeatureAvailabilityInterface
 {
@@ -17,8 +19,9 @@ class PluginManager implements FeatureAvailabilityInterface
     private Connection $connection;
     private PluginStateRegistry $stateRegistry;
     private PluginHookDispatcher $hookDispatcher;
-
     private array $loadedPlugins = [];
+    private array $manifests = [];
+    private CapabilityEnforcer $capabilityEnforcer;
 
     public static function getStaticInstance(): ?self
     {
@@ -36,7 +39,40 @@ class PluginManager implements FeatureAvailabilityInterface
         $this->connection = $connection ?? ($this->container->has(Connection::class) ? $this->container->get(Connection::class) : new Connection());
         $this->stateRegistry = new PluginStateRegistry($this->container);
         $this->hookDispatcher = new PluginHookDispatcher();
+        $this->capabilityEnforcer = new CapabilityEnforcer();
         self::$staticInstance = $this;
+    }
+
+    public function getCapabilityEnforcer(): CapabilityEnforcer
+    {
+        return $this->capabilityEnforcer;
+    }
+
+    public function registerManifest(PluginManifest $manifest): void
+    {
+        $this->manifests[$manifest->getId()] = $manifest;
+    }
+
+    public function getManifest(string $nameOrSlug): ?PluginManifest
+    {
+        if (isset($this->manifests[$nameOrSlug])) {
+            return $this->manifests[$nameOrSlug];
+        }
+
+        $plugin = $this->getPlugin($nameOrSlug);
+        if ($plugin !== null) {
+            $ref = new ReflectionClass($plugin);
+            $dir = dirname((string)$ref->getFileName());
+            $manifestPath = $dir . '/extension.json';
+            if (file_exists($manifestPath)) {
+                $manifest = PluginManifest::fromFile($manifestPath);
+                $this->manifests[$nameOrSlug] = $manifest;
+                $this->manifests[$manifest->getId()] = $manifest;
+                return $manifest;
+            }
+        }
+
+        return null;
     }
 
     public function loadDisabledPlugins(): array { return $this->stateRegistry->loadDisabledPlugins(); }
@@ -65,20 +101,17 @@ class PluginManager implements FeatureAvailabilityInterface
                         $plugin->detach();
                     }
                     if ($slug !== '') {
-                        \App\Core\View\ViewRegistry::getDefaultInstance()->unregisterPlugin($slug);
+                        ViewRegistry::getDefaultInstance()->unregisterPlugin($slug);
                     }
                 } else {
-                    $this->runPluginMigrations($plugin);
                     $plugin->boot($this->container);
                 }
             }
         }
     }
 
-    public function getPlugins(): array
-    {
-        return $this->loadedPlugins;
-    }
+    public function getPlugins(): array { return $this->loadedPlugins; }
+    public function getLoadedPlugins(): array { return $this->loadedPlugins; }
 
     public function getPlugin(string $nameOrSlug): ?PluginInterface
     {
@@ -100,30 +133,10 @@ class PluginManager implements FeatureAvailabilityInterface
         return null;
     }
 
-    public function getLoadedPlugins(): array
-    {
-        return $this->loadedPlugins;
-    }
-
-    public function attach(string $nameOrSlug): bool
-    {
-        return $this->enablePlugin($nameOrSlug);
-    }
-
-    public function attachPlugin(string $nameOrSlug): bool
-    {
-        return $this->attach($nameOrSlug);
-    }
-
-    public function detach(string $nameOrSlug): bool
-    {
-        return $this->disablePlugin($nameOrSlug);
-    }
-
-    public function detachPlugin(string $nameOrSlug): bool
-    {
-        return $this->detach($nameOrSlug);
-    }
+    public function attach(string $nameOrSlug): bool { return $this->enablePlugin($nameOrSlug); }
+    public function attachPlugin(string $nameOrSlug): bool { return $this->attach($nameOrSlug); }
+    public function detach(string $nameOrSlug): bool { return $this->disablePlugin($nameOrSlug); }
+    public function detachPlugin(string $nameOrSlug): bool { return $this->detach($nameOrSlug); }
 
     public function uninstall(string $nameOrSlug, bool $purgeData = false): bool
     {
@@ -175,10 +188,10 @@ class PluginManager implements FeatureAvailabilityInterface
         if ($this->isAttached($nameOrSlug)) {
             $this->disablePlugin($nameOrSlug);
             return false;
-        } else {
-            $this->enablePlugin($nameOrSlug);
-            return true;
         }
+
+        $this->enablePlugin($nameOrSlug);
+        return true;
     }
 
     public function init(): void
@@ -193,7 +206,7 @@ class PluginManager implements FeatureAvailabilityInterface
             $classes = PluginDiscoverer::getInstance()->discoverPluginClasses();
             foreach ($classes as $class) {
                 if (class_exists($class) && is_subclass_of($class, PluginInterface::class)) {
-                    $ref = new \ReflectionClass($class);
+                    $ref = new ReflectionClass($class);
                     if ($ref->isInstantiable()) {
                         $this->registerPlugin(new $class());
                     }
@@ -202,15 +215,8 @@ class PluginManager implements FeatureAvailabilityInterface
         }
     }
 
-    public function isFeatureActive(string $id): bool
-    {
-        return $this->isAttached($id);
-    }
-
-    public function isPluginActive(string $nameOrSlug): bool
-    {
-        return $this->isAttached($nameOrSlug);
-    }
+    public function isFeatureActive(string $id): bool { return $this->isAttached($id); }
+    public function isPluginActive(string $nameOrSlug): bool { return $this->isAttached($nameOrSlug); }
 
     public function isAttached(string $nameOrSlug): bool
     {
@@ -239,8 +245,7 @@ class PluginManager implements FeatureAvailabilityInterface
     public static function isPluginAttached(string $nameOrSlug): bool
     {
         if (function_exists('app') && app()->has(self::class)) {
-            $manager = app(self::class);
-            return $manager->isAttached($nameOrSlug);
+            return app(self::class)->isAttached($nameOrSlug);
         }
 
         if (self::$staticInstance !== null) {
@@ -250,23 +255,6 @@ class PluginManager implements FeatureAvailabilityInterface
         return false;
     }
 
-    private function runPluginMigrations(PluginInterface $plugin): void
-    {
-        $migrations = $plugin->getMigrations();
-        if (empty($migrations)) {
-            return;
-        }
-
-        $pdo = $this->connection->getPdo();
-        foreach ($migrations as $migrationClass) {
-            if (class_exists($migrationClass)) {
-                $migration = new $migrationClass();
-                if ($migration instanceof Migration) {
-                    $migration->up($pdo);
-                }
-            }
-        }
-    }
 
     public function addAction(string $tag, callable $callback, int $priority = 10): void
     {

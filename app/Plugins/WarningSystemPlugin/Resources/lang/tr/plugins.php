@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'warning_system' => 
+  'warning_system' =>
   array (
     'author' => 'Moderasyon Güvenlik Laboratuvarı',
     'description' => 'Önceden tanımlı kural ihlalleri, ceza puanı birikimi ve 100 puanda otomatik süreli/süresiz ban mekanizması.',

@@ -50,10 +50,7 @@ class Worker
         return $this;
     }
 
-    public function getMaxBackoffSeconds(): int
-    {
-        return $this->maxBackoffSeconds;
-    }
+    public function getMaxBackoffSeconds(): int { return $this->maxBackoffSeconds; }
 
     public function setDefaultTimeout(int $seconds): self
     {
@@ -61,10 +58,7 @@ class Worker
         return $this;
     }
 
-    public function getDefaultTimeout(): int
-    {
-        return $this->defaultTimeoutSeconds;
-    }
+    public function getDefaultTimeout(): int { return $this->defaultTimeoutSeconds; }
 
     public function setDeadLetterQueue(bool $enabled, string $queueName = 'dead_letter'): self
     {
@@ -73,15 +67,9 @@ class Worker
         return $this;
     }
 
-    public function isDeadLetterQueueEnabled(): bool
-    {
-        return $this->deadLetterQueueEnabled;
-    }
+    public function isDeadLetterQueueEnabled(): bool { return $this->deadLetterQueueEnabled; }
 
-    public function getDeadLetterQueue(): string
-    {
-        return $this->deadLetterQueue;
-    }
+    public function getDeadLetterQueue(): string { return $this->deadLetterQueue; }
 
     public function work(string|array $queue = 'default', int $sleep = 1, int $maxJobs = 0, int $maxSeconds = 0, int $maxMemoryMegabytes = 0): void
     {
@@ -138,9 +126,7 @@ class Worker
     public function processNextJob(string|array $queue = 'default'): bool
     {
         $queues = is_array($queue) ? $queue : array_filter(array_map('trim', explode(',', $queue)));
-        if (empty($queues)) {
-            $queues = ['default'];
-        }
+        $queues = empty($queues) ? ['default'] : $queues;
 
         $job = null;
         $targetQueue = 'default';
@@ -193,6 +179,7 @@ class Worker
             if ($hasPcntl) {
                 pcntl_alarm(0);
             }
+            $this->resetWorkerContext();
         }
     }
 
@@ -289,5 +276,15 @@ class Worker
             $this->logger->warning(__('queue.heartbeat_failed'), ['exception_type' => $exception::class]);
         }
     }
-}
 
+    private function resetWorkerContext(): void
+    {
+        if (function_exists('app') && app()->has(\App\Database\EntityManager::class)) {
+            app(\App\Database\EntityManager::class)->clear();
+        }
+        \App\Tenancy\TenantContext::reset();
+        if (class_exists(\App\Core\Container::class)) {
+            \App\Core\Container::getInstance()->forgetScoped();
+        }
+    }
+}

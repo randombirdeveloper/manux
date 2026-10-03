@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace App\Metrics;
 
 use App\Http\Psr7Response;
+use App\Monitoring\Telemetry\InMemoryTelemetryStore;
+use App\Monitoring\Telemetry\RedisTelemetryStore;
+use App\Monitoring\Telemetry\TelemetryStoreInterface;
 
 class MetricsCollector
 {
+    private static ?TelemetryStoreInterface $store = null;
     private static array $counters = [
         'http_requests_total' => 0,
         'http_requests_errors_total' => 0,
@@ -22,12 +26,31 @@ class MetricsCollector
     ];
 
     private static array $histograms = [];
-
     private static ?object $redis = null;
+
+    public static function getStore(): TelemetryStoreInterface
+    {
+        if (self::$store === null) {
+            if (self::$redis !== null) {
+                self::$store = new RedisTelemetryStore(self::$redis, 'metrics:');
+            } else {
+                self::$store = new InMemoryTelemetryStore();
+            }
+        }
+        return self::$store;
+    }
+
+    public static function setStore(?TelemetryStoreInterface $store): void
+    {
+        self::$store = $store;
+    }
 
     public static function setRedis(?object $redis): void
     {
         self::$redis = $redis;
+        if ($redis !== null) {
+            self::$store = new RedisTelemetryStore($redis, 'metrics:');
+        }
     }
 
     public static function getRedis(): ?object
@@ -38,41 +61,15 @@ class MetricsCollector
     public static function incrementCounter(string $name, int $amount = 1, array $labels = []): void
     {
         $key = self::formatMetricKey($name, $labels);
-        if (isset(self::$counters[$key])) {
-            self::$counters[$key] += $amount;
-        } else {
-            self::$counters[$key] = $amount;
-        }
-
-        if (self::$redis !== null) {
-            try {
-                if (method_exists(self::$redis, 'hIncrBy')) {
-                    self::$redis->hIncrBy('metrics:counters', $key, $amount);
-                } elseif (method_exists(self::$redis, 'incrBy')) {
-                    self::$redis->incrBy('metrics:counter:' . $key, $amount);
-                }
-            } catch (\Throwable $e) {
-                self::$counters[$key] = self::$counters[$key] ?? 0;
-            }
-        }
+        self::$counters[$key] = (self::$counters[$key] ?? 0) + $amount;
+        self::getStore()->increment($name, $amount, $labels);
     }
 
     public static function setGauge(string $name, float|int $value, array $labels = []): void
     {
         $key = self::formatMetricKey($name, $labels);
         self::$gauges[$key] = $value;
-
-        if (self::$redis !== null) {
-            try {
-                if (method_exists(self::$redis, 'hSet')) {
-                    self::$redis->hSet('metrics:gauges', $key, (string)$value);
-                } elseif (method_exists(self::$redis, 'set')) {
-                    self::$redis->set('metrics:gauge:' . $key, (string)$value);
-                }
-            } catch (\Throwable $e) {
-                self::$gauges[$key] = $value;
-            }
-        }
+        self::getStore()->gauge($name, $value, $labels);
     }
 
     public static function observe(string $name, float $value, array $labels = []): void
@@ -85,6 +82,7 @@ class MetricsCollector
             array_shift(self::$histograms[$key]);
         }
         self::$histograms[$key][] = $value;
+        self::getStore()->observe($name, $value, $labels);
     }
 
     public static function timer(string $name, callable $callback, array $labels = []): mixed
@@ -109,18 +107,30 @@ class MetricsCollector
     public static function getCounter(string $name, array $labels = []): int
     {
         $key = self::formatMetricKey($name, $labels);
+        $storeCounters = self::getStore()->getCounters();
+        if (isset($storeCounters[$key])) {
+            return (int)$storeCounters[$key];
+        }
         return self::$counters[$key] ?? 0;
     }
 
     public static function getGauge(string $name, array $labels = []): float|int
     {
         $key = self::formatMetricKey($name, $labels);
+        $storeGauges = self::getStore()->getGauges();
+        if (isset($storeGauges[$key])) {
+            return $storeGauges[$key];
+        }
         return self::$gauges[$key] ?? 0;
     }
 
     public static function getHistogram(string $name, array $labels = []): array
     {
         $key = self::formatMetricKey($name, $labels);
+        $storeHistograms = self::getStore()->getHistograms();
+        if (isset($storeHistograms[$key])) {
+            return $storeHistograms[$key];
+        }
         return self::$histograms[$key] ?? [];
     }
 
@@ -139,6 +149,7 @@ class MetricsCollector
         ];
         self::$histograms = [];
         self::$redis = null;
+        self::$store = null;
     }
 
     public function renderPrometheusText(): string
@@ -158,8 +169,9 @@ class MetricsCollector
         $output = '';
         $declared = [];
 
-        foreach (self::$counters as $key => $val) {
-            $baseName = (string)preg_replace('/\{.*\}$/', '', $key);
+        $allCounters = array_merge(self::$counters, self::getStore()->getCounters());
+        foreach ($allCounters as $key => $val) {
+            $baseName = (string)preg_replace('/\{.*\}$/', '', (string)$key);
             if (!isset($declared[$baseName])) {
                 $desc = $descriptions[$baseName] ?? "Total count of {$baseName}";
                 $output .= "# HELP {$baseName} {$desc}\n";
@@ -169,8 +181,9 @@ class MetricsCollector
             $output .= "{$key} {$val}\n";
         }
 
-        foreach (self::$gauges as $key => $val) {
-            $baseName = (string)preg_replace('/\{.*\}$/', '', $key);
+        $allGauges = array_merge(self::$gauges, self::getStore()->getGauges());
+        foreach ($allGauges as $key => $val) {
+            $baseName = (string)preg_replace('/\{.*\}$/', '', (string)$key);
             if (!isset($declared[$baseName])) {
                 $desc = $descriptions[$baseName] ?? "Current value of {$baseName}";
                 $output .= "# HELP {$baseName} {$desc}\n";
@@ -181,18 +194,20 @@ class MetricsCollector
         }
 
         $defaultBuckets = [5.0, 10.0, 25.0, 50.0, 100.0, 250.0, 500.0, 1000.0, 2500.0, 5000.0, 10000.0];
-        foreach (self::$histograms as $key => $values) {
-            if (empty($values)) {
+        $allHistograms = array_merge(self::$histograms, self::getStore()->getHistograms());
+        foreach ($allHistograms as $key => $values) {
+            if (empty($values) || !is_array($values)) {
                 continue;
             }
-            $count = count($values);
-            $sum = array_sum($values);
-            sort($values);
-            $p50 = $values[(int)floor(($count - 1) * 0.5)];
-            $p90 = $values[(int)floor(($count - 1) * 0.9)];
-            $p99 = $values[(int)floor(($count - 1) * 0.99)];
+            $numericValues = array_map(fn($v) => (float)$v, $values);
+            $count = count($numericValues);
+            $sum = array_sum($numericValues);
+            sort($numericValues);
+            $p50 = $numericValues[(int)floor(($count - 1) * 0.5)];
+            $p90 = $numericValues[(int)floor(($count - 1) * 0.9)];
+            $p99 = $numericValues[(int)floor(($count - 1) * 0.99)];
 
-            $cleanKey = (string)preg_replace('/\{.*\}$/', '', $key);
+            $cleanKey = (string)preg_replace('/\{.*\}$/', '', (string)$key);
             if (!isset($declared[$cleanKey])) {
                 $output .= "# HELP {$cleanKey} Histogram of {$cleanKey}\n";
                 $output .= "# TYPE {$cleanKey} histogram\n";
@@ -201,7 +216,7 @@ class MetricsCollector
 
             foreach ($defaultBuckets as $bucket) {
                 $bucketCount = 0;
-                foreach ($values as $v) {
+                foreach ($numericValues as $v) {
                     if ($v <= $bucket) {
                         $bucketCount++;
                     }

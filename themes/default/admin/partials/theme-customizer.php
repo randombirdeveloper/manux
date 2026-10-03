@@ -19,7 +19,6 @@ declare(strict_types=1);
         </button>
     </div>
 
-    
     <div class="admin-theme-panel__section">
         <label class="admin-theme-panel__label"><?= sanitize(__('admin.theme_widget.appearance_mode')) ?></label>
         <div class="admin-theme-panel__choice-grid">
@@ -35,7 +34,7 @@ declare(strict_types=1);
     </div>
 
     <?php if (!empty($showNavMode)): ?>
-    
+
     <div class="admin-theme-panel__section">
         <label class="admin-theme-panel__label"><?= sanitize(__('admin.theme_widget.navigation_mode')) ?></label>
         <div class="admin-theme-panel__choice-grid">
@@ -51,7 +50,6 @@ declare(strict_types=1);
     </div>
     <?php endif; ?>
 
-    
     <div class="admin-theme-panel__section">
         <label class="admin-theme-panel__label"><?= sanitize(__('admin.theme_widget.accent_palette')) ?></label>
         <div class="admin-theme-panel__accent-grid">
@@ -73,7 +71,6 @@ declare(strict_types=1);
         </div>
     </div>
 
-    
     <div class="admin-theme-panel__footer">
         <button type="button" data-theme-reset class="admin-btn admin-btn-ghost">
             <i class="fa-solid fa-rotate-left"></i>

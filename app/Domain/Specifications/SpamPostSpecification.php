@@ -27,4 +27,3 @@ final class SpamPostSpecification extends AbstractSpecification
         return $linkCount > $this->maxLinks;
     }
 }
-

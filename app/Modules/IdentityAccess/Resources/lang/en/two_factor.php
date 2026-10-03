@@ -8,7 +8,7 @@ return array (
   'invalid_code' => 'Invalid 2FA verification code.',
   'secret_generated' => 'New 2FA secret generated successfully.',
   'verification_required' => 'Two-factor verification required.',
-  'recovery' => 
+  'recovery' =>
   array (
     'title' => '2FA Recovery Codes',
     'description' => 'Store these backup recovery codes in a safe place. Each code can be used once.',

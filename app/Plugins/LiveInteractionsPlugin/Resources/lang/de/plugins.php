@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'live_interactions' => 
+  'live_interactions' =>
   array (
     'author' => 'Echtzeit-Plattformteam',
     'description' => 'Live-Schreibstatus, Anwesenheit, Benachrichtigungen und Abstimmungen über Mercure.',

@@ -18,7 +18,7 @@ return [
         'formats' => ['webp', 'avif'],
     ],
     'cdn' => [
-        'enabled' => (bool)($_ENV['CDN_ENABLED'] ?? false),
+        'enabled' => \App\Core\Env::bool('CDN_ENABLED', false),
         'url' => rtrim((string)($_ENV['CDN_URL'] ?? ''), '/'),
         'provider' => (string)($_ENV['CDN_PROVIDER'] ?? 'local'),
     ],

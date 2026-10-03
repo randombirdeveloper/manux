@@ -1,5 +1,64 @@
 # memory.md — Proje Hafızası
 
+## 2026-10-03 — Data Saver Blog Yazar Avatarları Dinamik Gizleme ve Fallback Düzeltmesi (F5 vs Dinamik Geçiş Senkronizasyonu)
+
+Kullanıcının "data saver plugini blog sayfasındaki yazar avatarlarını dinamik olarak v.b. maksimum modda bile kapatmıyor buna bir çözüm bu f5 atınca kapanmış oluyor" bildirimi doğrultusunda:
+
+- **Kök Neden Tespiti**:
+  - `data-saver.js` içindeki `adaptMediaElements` fonksiyonunda `img.classList.contains('is-loaded')` atlama koruması yer almaktaydı. Sayfa Off modda açıldığında avatarlar yüklenip `is-loaded` sınıfını aldığından, çalışma anında Maksimum moda geçildiğinde tüm avatarlar atlanıyordu.
+  - `avatar-fallback.js` içindeki `processAvatarImage` fonksiyonu, tarayıcı belleğindeki görsel için `img.complete && img.naturalWidth > 0` durumunu tespit ettiğinde `!isDeferred(img)` kontrolü yapmadan `handleSuccess()` çalıştırmakta ve harf fallback rozetini gizleyip avatar görselini zorla görünür kılmaktaydı. Ayrıca `isDeferred` kontrolü `data-data-saver-adapted` ve `[data-saver-avatar-deferred]` niteliklerini tanımıyordu.
+  - `data-saver.js` hedef seçicileri blog modülüne ait avatar sınıflarını (`.blog-card__author-avatar`, `.blog-hero-slide__author-avatar`, `.blog-article__author-avatar`, `.blog-comment__avatar`, `[data-avatar-img]`) kapsamıyordu.
+- **Uygulanan Değişiklikler**:
+  - `data-saver.js` (ve public asset kopyaları): `adaptMediaElements` korumasından `is-loaded` kaldırıldı; mod değişimlerinde `force = true` ile tüm avatarların taranması sağlandı; blog ve genel avatar seçicileri genişletildi; Maksimum modda avatar gizlenerek (`opacity-0 hidden`) baş harf fallback kutucuğu (`data-avatar-fallback`, `.blog-card__author-avatar--initial`) görünür kılındı; normale dönüldüğünde veya tıklandığında sorunsuz geri yükleme sağlandı; `data-saver:change` ve `data-saver-level-changed` olayları tetiklendi.
+  - `avatar-fallback.js`: `isDeferred` fonksiyonu Data Saver niteliklerini kapsayacak şekilde güçlendirildi; `handleSuccess`, `handleCoverSuccess`, `img.complete` ve `decode()` adımları `!isDeferred(img)` korumasına alındı; Data Saver olay dinleyicileri eklendi.
+  - `CustomSelectRenderer.php`, `selects.css`, `admin-custom-select.js` ve Shared dil dosyalarındaki (`admin.common.clear`, `z-[99999]`, DOM manipülasyonu) mimari uyumsuzluklar giderildi.
+- **Testler ve Doğrulama**:
+  - Vitest: `tests/Frontend/data-saver-blog-avatar-dynamic.test.js` altında 6 testlik kapsamlı test paketi eklendi; 99 test dosyasında 576 testin tamamı (%100) yeşil geçti.
+  - PHPUnit: `AdminDomXssProtectionTest`, `TranslationUsageExistsTest`, `AdminPanelComponentsTest`, `NoFirstPartyCommentsTest` dahil tüm testler %100 yeşil geçti.
+  - `npm run build` ile tüm CSS, Vite demetleri ve asset'ler derlendi.
+
+## 2026-09-27 — Blog Hero Slider Kaydırma Okları Düzeltmesi (Çift Ok ve İkon Enjeksiyonunun Önlenmesi)
+
+Kullanıcının "blog hero sliderında kaydırma okları yanlış" geri bildirimi doğrultusunda:
+
+- **Kök Neden Tespiti**:
+  - `BlogSliderComponent.php` içindeki gezinme butonlarında `swiper-button-prev` ve `swiper-button-next` sınıfları yer almaktaydı.
+  - Swiper v11 `Navigation` modülü, bu sınıflarla eşleşen butonların içinde `svg` bulunmadığında varsayılan olarak bir ok SVG'si (`arrowSvg`, `addIcons: true`) enjekte etmekteydi.
+  - Butonların içinde zaten FontAwesome chevron ikonları (`<i class="fa-solid fa-chevron-left"></i>` ve `<i class="fa-solid fa-chevron-right"></i>`) bulunduğu için, soldaki buton `<>` (FontAwesome sol + Swiper sağ SVG), sağdaki buton ise `>>` (FontAwesome sağ + Swiper sağ SVG) şeklinde çift ok göstermekteydi.
+- **Uygulanan Değişiklikler**:
+  - `BlogSliderComponent.php`: Butonlardan `swiper-button-prev` ve `swiper-button-next` sınıfları kaldırıldı; yerine `data-slider-prev="true"` ve `data-slider-next="true"` nitelikleri eklendi.
+  - `blog-hero.js` (tema ve eklenti kopyaları): Swiper gezinme ayarlarına `navigation: { prevEl, nextEl, addIcons: false }` eklenerek Swiper'ın butonlara SVG enjekte etmesi kesin olarak engellendi.
+  - `hero.css` & `blog-hero.css`: `.blog-hero-btn` için `position: relative;` uygulandı, `::before` ve `::after` sözde öğeleri `display: none !important; content: none !important;` ile sıfırlandı ve olası SVG sızıntılarını önlemek için `.blog-hero-btn svg { display: none !important; }` koruması eklendi.
+  - Asset'ler yeniden derlendi (`npm run build`).
+- **Testler ve Doğrulama**:
+  - Vitest: `tests/Frontend/blog-hero.test.js` altında butonların yalnızca tek bir FontAwesome ikonu barındırdığı ve hiçbir SVG enjekte edilmediği doğrulandı (8/8 test, tüm suite 86 dosya / 477 test yeşil).
+  - PHPUnit: `tests/Integration/Plugins/BlogPlugin/BlogHeroAndAiBadgeTest.php` güncellendi, `data-slider-*` ve tekil ikon doğrulamaları eklendi (7 test, 40 assertion yeşil).
+  - PHPUnit Yorum Kuralları: `tests/Architecture/NoFirstPartyCommentsTest.php` sıfır yorum satırı kuralını %100 doğruladı.
+  - Genel Test Runner: `php tests/runner.php` 2.884 testin tamamını 0 hata ile geçti.
+
+## 2026-09-27 — Public 403, 404 ve 500 Hata Sayfalarının Maintenance Görsel Sistemiyle Birleştirilmesi (Glass Card, Anime Poster Wall & Appearance Drawer)
+
+Kullanıcının talimatı ve onaylanan uygulama planı doğrultusunda:
+
+- **Public Hata Sayfaları (403, 404, 500) ile Maintenance Görsel Kabuğunun Birleştirilmesi**:
+  - Public 403 Forbidden, 404 Not Found ve 500 Internal Server Error sayfaları, bakım (maintenance) görsel sistemiyle tek tip şık dış kabuğa kavuşturuldu: 4 şeritli sonsuz kayan anime poster duvarı (`#anime-bg-wall`), overlay, ortam ışıması (`.ambient-glow`), sakura parçacık kanvası (`#sakura-canvas`, `z-index: 4`), dil seçici (`TR`, `EN`, `DE`) ve canlı görünüm menüsü (`#appearance-drawer`).
+  - Her üç durum kodu için merkezi ~780px buzlu cam hata kartı (`.error-card-container.glow-card`) standardize edildi; su damgası (`.error-hero-watermark` - 403, 404, 500) sağ üstte soluk ve tıklanamaz olarak konumlandırıldı.
+  - 403: Kalkan ikonu (`fa-shield-halved`), tehlike durum rozeti (`.error-status-badge--danger`), Ana Sayfa, Kategoriler ve Önceki Sayfa (`data-error-action="back"`) eylemleri.
+  - 404: Arama ikonu (`fa-magnifying-glass`), uyarı durum rozeti (`.error-status-badge--warning`), yerel GET parametreli hızlı arama formu (`input[name="q"]`), 3 kolonlu gezinme ızgarası (`.notfound-nav-grid` - Ana Sayfa, Kategoriler, Geri Dön).
+  - 500: Hata korelasyon kodu (`correlationId`), zaman damgası, panoya kopyalama butonları (`#btn-copy-error`), açılır/kapanır hata yığını (`#trace-container`) ve bilgi kartları korundu.
+  - Admin 404 Sayfası (`themes/default/admin/errors/404.php`): Yönetim paneli tasarımı, hızlı bağlantıları (Konular, Kategoriler, Ayarlar) ve panele dönüş butonu **hiçbir değişikliğe uğratılmadan tamamen orijinal yapısında korundu**.
+- **Dayanıklı Sunum Katmanı ve Temiz Mimari (`ErrorPagePresenter.php`, `ExceptionHandler.php`)**:
+  - `ErrorPagePresenter`: Şablonların ihtiyaç duyduğu tüm görsel bağlamı (`tracks`, `overlayOpacity`, `animSpeed`, `sakuraEnabled`, `mode`, `accent`, `homeUrl`, `categoriesUrl`, `searchUrl`, `csrfToken`) merkezi ve dayanıklı şekilde üreten servis. Veritabanı, önbellek veya `MaintenanceManagerInterface` çökse dahi güvenli dosya sistemi ve varsayılan değerlerle sayfayı hatasız renderlar.
+  - Tüm istisnalar `catch (Throwable $e) { error_log($e->getMessage()); }` ile loglanarak boş catch (`SilentCatchPolicyTest`) engeli aşıldı.
+  - `AdminDomXssProtectionTest` uyumu: `resources/assets/js/error-page.js` içinde `.style.` kullanımı güvenli `['style'].setProperty` / `['style'].display` gösterimine uyarlandı.
+  - Sıfır Yorum Satırı (`NoFirstPartyCommentsTest`): Kaynak dosyalarında (`error-page.js`, `error-page.css`, `403.php`, `404.php`, `500.php`, `ErrorPagePresenter.php`, `blog-hero.css`) hiçbir yorum satırı (`//`, `/* */`, `#`) bırakılmadı.
+  - Sıfır Hardcoded Metin: Tüm metinler `__('errors.*')`, `__('admin.error_page.*')`, `__('maintenance.*')` anahtarları üzerinden TR, EN ve DE dillerinde eksiksiz yerelleştirildi.
+- **Testler ve Doğrulama**:
+  - Playwright E2E: 15/15 test %100 yeşil (`tests/E2E/error-page-fixes.spec.js` — 500, 403, 404, Admin 404, responsive 1920x969, 1366x768, 390x844).
+  - Vitest: 14/14 test %100 yeşil (`tests/Frontend/error-page-system.test.js`, `tests/Frontend/maintenance-data-saver-priority.test.js`).
+  - PHPUnit Entegrasyon & Birim: 25/25 test %100 yeşil (`ErrorPageFixesTest`, `ErrorPreviewTest`, `NotFoundPagesTest`).
+  - PHPUnit Mimari: 152/152 test (8.002 assertion) sıfır hata ile geçti (`AdminDomXssProtectionTest`, `SilentCatchPolicyTest`, `NoFirstPartyCommentsTest`, `StrictTypesCoverageTest`, `FileSizeLimitTest`).
+
 ## 2026-09-21 — Yönetim Girişine Kayan Poster Duvarı ve Görünüm Düzenleyicisi (Admin Login Appearance Customizer)
 
 Kullanıcının "Yönetim girişine poster duvarı ve görünüm düzenleyicisi" talimatı ve onaylanan uygulama planı doğrultusunda:
@@ -824,6 +883,34 @@ Kullanıcının "F5 gerektirmeyen sayfa geçişleri ve tema uyumlu loader" spesi
 
 ---
 
+## 2026-09-29 — `/akis` 500 Hatasının Giderilmesi, Host Çözümleme ve Tenant İzolasyonu (Tamamlandı)
+
+Kullanıcının `/akis 500 hatasının giderilmesi` talebi ve `/goal` direktifi doğrultusunda tüm mimari bileşenler sıfır yorum satırı, temiz mimari ve tam çoklu ortam (SQLite & MariaDB) uyumu ile tamamlanmıştır:
+1. **Host Çözümleme (`TenantResolver`)**:
+   - `resolve()` ve `resolveHostTenant()` yolları tekilleştirildi.
+   - `localhost`, `127.0.0.1`, `[::1]` ve tüm IP adresleri (`filter_var(..., FILTER_VALIDATE_IP)`) alt alan adı ayrıştırmasından muaf tutularak doğrudan varsayılan tenant (`default`) olarak çözümlendi.
+   - `X-Tenant-ID` başlığı ve kimlik doğrulama talepleri (`auth_claims`) mevcut kurallarla korundu.
+2. **Tenant Filtreleme ve Kapsam Sınırlandırması (`DiscoveryFeedQueryService`)**:
+   - `resolveNumericTenantId(string $tenantId)` eklendi; metinsel tenant kimliği (`tenants.slug`) sayısal `tenants.id` kimliğine eşlendi.
+   - Konu, kategori ve post sorguları bu sayısal kimlikle sınırlandırıldı (`threads.tenant_id = :id` veya `default` için `OR threads.tenant_id IS NULL`).
+   - Tanınmayan tenant'lar için boş akış dönüldü ve aktif tenant önbellek kayıtları temizlendi.
+   - Aktif tenant için uygun konu kalmadığında `purgeTenantFeatures()` ile önbellek kayıtları silindi.
+3. **Atomik Upsert ve Korunan Alanlar (`DiscoveryFeedQueryService`)**:
+   - Ayrı “var mı?” kontrolü ve `INSERT/UPDATE` dallanmaları kaldırılarak veritabanı soyutlamasının atomik upsert yeteneği (`$this->em->query('feed_topic_features')->upsert($data, ['thread_id'], $updateColumns)`) kullanıldı.
+   - Çakışma anahtarı `thread_id` olarak korundu.
+   - `random_key`, `like_count` ve `content_version` güncellenebilir alanlardan hariç tutularak mevcut kayıtta korundu; `thread_id=441` çakışması ve yarış koşulları tamamen giderildi.
+4. **Okuma Güvenliği ve Eski Oturumların İzolasyonu (`FeedSessionItemGenerator`)**:
+   - Hem kart sorgusunda (`itemSql`) hem de oturum adayı sorgusunda (`candSql`) `feed_topic_features.tenant_id`'nin yanı sıra kaynak `threads.tenant_id` ve `categories.tenant_id` sahipliği doğrulandı. Eski/önceden oluşturulmuş oturumların da tenant izolasyonunu aşması engellendi.
+5. **Testler ve Doğrulama**:
+   - `TenantResolverHostResolutionTest.php`: 7 test, 26 assertion (%100 yeşil).
+   - `DiscoveryFeedAlgorithmTest.php`: 17 test, 117 assertion (%100 yeşil).
+   - `DiscoveryWebControllerFlowTest.php`: 5 test, 10 assertion (%100 yeşil).
+   - `DiscoveryFeedMariaDbTest.php`: 1 test, 9 assertion (%100 yeşil; MariaDB üzerinde `ON DUPLICATE KEY UPDATE` ve tenant izolasyonu).
+   - Toplu regresyon testi: **41 test, 184 assertion** (%100 yeşil).
+
+---
+
 ## 📅 Son Güncelleme
-- **Tarih**: 2026-09-20
-- **Not**: F5 gerektirmeyen sayfa geçişleri, profil fragment izolasyonu, leaderboard ayrımı, modül yaşam döngüsü registry'si ve tema uyumlu ilerleme çubuğu başarıyla tamamlandı.
+- **Tarih**: 2026-09-29
+- **Not**: `/akis` 500 hatası giderildi, TenantResolver IP/subdomain çözümlemesi tekilleştirildi, tenant-scoped keşif akışı, atomik upsert ve MariaDB/SQLite uyumu eksiksiz tamamlandı.
+

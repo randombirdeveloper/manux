@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'admin.plugins' => 
+  'admin.plugins' =>
   array (
     'name' => 'admin.plugins',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminPluginController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -19,22 +19,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/plugins',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'plugin.view',
     'plugin' => NULL,
   ),
-  'admin.plugins.add' => 
+  'admin.plugins.add' =>
   array (
     'name' => 'admin.plugins.add',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminPluginController',
       1 => 'add',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
       1 => 'POST',
@@ -43,22 +43,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/plugins/add',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'plugin.manage',
     'plugin' => NULL,
   ),
-  'admin.plugins.store' => 
+  'admin.plugins.store' =>
   array (
     'name' => 'admin.plugins.store',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminPluginController',
       1 => 'store',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -66,22 +66,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/plugins',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'plugin.manage',
     'plugin' => NULL,
   ),
-  'admin.plugins.edit' => 
+  'admin.plugins.edit' =>
   array (
     'name' => 'admin.plugins.edit',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminPluginController',
       1 => 'edit',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -89,22 +89,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/plugins/edit/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'plugin.manage',
     'plugin' => NULL,
   ),
-  'admin.plugins.update' => 
+  'admin.plugins.update' =>
   array (
     'name' => 'admin.plugins.update',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminPluginController',
       1 => 'update',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -112,22 +112,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/plugins/update/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'plugin.manage',
     'plugin' => NULL,
   ),
-  'admin.plugins.toggle' => 
+  'admin.plugins.toggle' =>
   array (
     'name' => 'admin.plugins.toggle',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminPluginController',
       1 => 'toggle',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -135,22 +135,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/plugins/toggle/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'plugin.manage',
     'plugin' => NULL,
   ),
-  'admin.plugins.uninstall' => 
+  'admin.plugins.uninstall' =>
   array (
     'name' => 'admin.plugins.uninstall',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminPluginController',
       1 => 'uninstall',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'DELETE',
     ),
@@ -158,22 +158,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/plugins/uninstall/{id}',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'plugin.manage',
     'plugin' => NULL,
   ),
-  'admin.plugins.bulk' => 
+  'admin.plugins.bulk' =>
   array (
     'name' => 'admin.plugins.bulk',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminPluginController',
       1 => 'bulkAction',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -181,7 +181,7 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/plugins/bulk',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),

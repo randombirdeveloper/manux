@@ -1,0 +1,40 @@
+{
+    "version": "2.0.0",
+    "transformations": {
+        "028_add_performance_indexes.php": {
+            "original_sha256": "28f95e4d0efcb203a8899eb70c6f072ab957485ea4b22134a3e9ce10042b14cb",
+            "transformed_sha256": "42646c0782158bb2ba18e6f41f7552b109095efec2acd97601fe10b9143f7a88",
+            "description": "Converted raw SQL index execution to Migration addIndex and dropIndex calls"
+        },
+        "046_create_thread_prefixes_table.php": {
+            "original_sha256": "0852720869f532443e57ecd25994589f41b1a8acb3f493d2828dbb8e0ef9a911",
+            "transformed_sha256": "f81d32edead1da522789b568b3a81dcbf121d72c9213712f2c2d04a3fb8541ef",
+            "description": "Converted raw ALTER TABLE ADD COLUMN to Migration addColumn and dropColumn calls"
+        },
+        "053_create_avatar_frames_table.php": {
+            "original_sha256": "0f0e153da752bc4411c4fccbe3a5085c689eaef5d4ac0dd67ca214b8753e7593",
+            "transformed_sha256": "57874d9054e7c3da412798299a5d482c46f30c81e6efb8b607638690c2b76842",
+            "description": "Converted raw ALTER TABLE ADD COLUMN to Migration addColumn and dropColumn calls"
+        },
+        "060_add_fulltext_indexes.php": {
+            "original_sha256": "11aeeadb30b06658d20b5de806c15638c2623eb140b8ccb98571d8cfa7657fe4",
+            "transformed_sha256": "7da2920405bc9302c5a034e94311741641f8a1744a29aeb65f2ddc0ef64c22a2",
+            "description": "Converted raw ALTER TABLE ADD FULLTEXT INDEX to Migration addFullTextIndex calls"
+        },
+        "039_make_conversation_legacy_columns_nullable.php": {
+            "original_sha256": "a3e5d6568ffa97225aa2f7ba4a1d2073a3b05b60abbcd8bb003dc5a2fdc6211a",
+            "transformed_sha256": "e6930b367cc9b1e8cb0f5c84cdcb0da59693848ff1c43a27fdecab7a4a7e704e",
+            "description": "Converted raw SQL table creation/drop to Migration createTable and dropTable calls"
+        },
+        "041_contract_personal_access_tokens_table.php": {
+            "original_sha256": "5d7be8bb977d0c14b2239a15dd1b56e011c88b3bd3c53bf033131dbdc44c3731",
+            "transformed_sha256": "ee84f0842258409f8e119ae383fa680262df3212c9a3ac2c03bae1dbeaed5bc9",
+            "description": "Converted raw SQL table creation/drop and index operations to Migration createTable, dropTable, addIndex, and addUniqueIndex calls"
+        },
+        "156_update_feed_session_items_unique_index.php": {
+            "original_sha256": "fd9f27c0d2a350a4656059c21efc0ff2acc71accfeaf2e27823edba25efb385c",
+            "transformed_sha256": "70713255b7491c2f0f4b104d561ad014621446bba0fdd691b9969af5406f3a0e",
+            "description": "Converted raw SQL table creation/drop and index operations to Migration createTable, dropTable, addIndex, and addUniqueIndex calls"
+        }
+    }
+}

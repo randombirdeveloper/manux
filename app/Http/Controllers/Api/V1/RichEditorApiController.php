@@ -4,17 +4,33 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Application\Contracts\RichContentRendererInterface;
 use App\Application\Contracts\RichEditorManagerInterface;
+use App\Application\DTOs\RichContentContext;
 use App\Http\Psr7Response;
 use Psr\Http\Message\ServerRequestInterface;
 
 final class RichEditorApiController extends ApiController
 {
     private RichEditorManagerInterface $manager;
+    private RichContentRendererInterface $renderer;
 
-    public function __construct(?RichEditorManagerInterface $manager = null)
-    {
-        $this->manager = $manager ?? app(RichEditorManagerInterface::class);
+    public function __construct(
+        ?RichEditorManagerInterface $manager = null,
+        ?RichContentRendererInterface $renderer = null
+    ) {
+        $this->manager = $manager ?? (function_exists('app') && app()->has(RichEditorManagerInterface::class) ? app(RichEditorManagerInterface::class) : new class implements RichEditorManagerInterface {
+            public function handleUpload(array $fileData, ?string $base64Data = null): array { return ['error' => 'errors.bad_request']; }
+            public function searchMentions(string $query, int $limit = 10): array { return []; }
+            public function renderPreview(string $markdown): string { return $markdown; }
+            public function getEmojiCatalog(): array { return []; }
+        });
+        $this->renderer = $renderer ?? (function_exists('app') && app()->has(RichContentRendererInterface::class) ? app(RichContentRendererInterface::class) : new class implements RichContentRendererInterface {
+            public function render(string $content, ?RichContentContext $context = null): string { return $content; }
+            public function renderPreview(string $content, ?RichContentContext $context = null): string { return $content; }
+            public function sanitize(string $html): string { return $html; }
+            public function stripFormatting(string $content): string { return $content; }
+        });
     }
 
     public function upload(ServerRequestInterface $request): Psr7Response
@@ -55,9 +71,17 @@ final class RichEditorApiController extends ApiController
     public function preview(ServerRequestInterface $request): Psr7Response
     {
         $body = $request->getParsedBody();
-        $content = is_array($body) ? (string)($body['content'] ?? '') : '';
+        if (!is_array($body)) {
+            $rawBody = (string)$request->getBody();
+            $decoded = json_decode($rawBody, true);
+            $body = is_array($decoded) ? $decoded : [];
+        }
 
-        $html = $this->manager->renderPreview($content);
+        $content = (string)($body['content'] ?? '');
+        $format = (string)($body['content_format'] ?? 'markdown_v1');
+
+        $context = new RichContentContext(contentFormat: $format);
+        $html = $this->renderer->renderPreview($content, $context);
 
         return $this->jsonResponse([
             'html' => $html,

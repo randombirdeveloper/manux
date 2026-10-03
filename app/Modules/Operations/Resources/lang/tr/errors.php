@@ -47,6 +47,8 @@ return [
     'optimistic_lock_conflict' => 'İyimser kilitlenme çakışması: Varlık başka bir işlem tarafından değiştirildi',
     'page_not_found' => 'Sayfa bulunamadı.',
     'query_complexity_exceeded' => 'Sorgu karmaşıklık sınırı aşıldı.',
+    'query_depth_exceeded' => 'Sorgu derinlik sınırı aşıldı.',
+    'graphql_introspection_disabled' => 'GraphQL iç gözlem devre dışı bırakılmıştır.',
     'realtime_configuration_missing' => 'Gerçek zamanlı entegrasyon yapılandırması eksik.',
     'realtime_endpoint_invalid' => 'Gerçek zamanlı entegrasyon uç noktası geçersiz.',
     'realtime_topic_invalid' => 'Gerçek zamanlı konu geçersiz.',
@@ -80,4 +82,7 @@ return [
     'nav_categories_desc' => 'Tüm tartışma panolarını ve kategorileri keşfedin.',
     'nav_back_title' => 'Önceki Sayfa',
     'nav_back_desc' => 'Geldiğiniz sayfaya hemen geri dönün.',
+    'scheduled_task_failed' => 'Zamanlanmış görev başarısız oldu: :task',
+    'invalid_command' => 'Sağlanan komut verisi geçersizdir.',
+    'indexnow_failed' => 'Anlık arama motoru indeksleme bildirimi başarısız oldu.',
 ];

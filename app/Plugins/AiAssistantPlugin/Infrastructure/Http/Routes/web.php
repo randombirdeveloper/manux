@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'threads.summarize' => 
+  'threads.summarize' =>
   array (
     'name' => 'threads.summarize',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Plugins\\AiAssistantPlugin\\Controllers\\AiAssistantController',
       1 => 'summarize',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -19,21 +19,21 @@ return array (
     'prefix_href' => '',
     'slug' => '/threads/{id}/summarize',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => 'ai_assistant',
   ),
-  'admin.ai_assistant' => 
+  'admin.ai_assistant' =>
   array (
     'name' => 'admin.ai_assistant',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Plugins\\AiAssistantPlugin\\Controllers\\AdminAiSettingsController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -41,22 +41,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/ai-assistant',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => 'ai_assistant',
   ),
-  'admin.ai_assistant.save' => 
+  'admin.ai_assistant.save' =>
   array (
     'name' => 'admin.ai_assistant.save',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Plugins\\AiAssistantPlugin\\Controllers\\AdminAiSettingsController',
       1 => 'save',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -64,7 +64,7 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/ai-assistant',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),

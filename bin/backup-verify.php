@@ -94,4 +94,3 @@ unset($connection, $queryBuilder);
 
 echo "Backup verification PASSED: all tables and content checksums verified." . PHP_EOL;
 exit(0);
-

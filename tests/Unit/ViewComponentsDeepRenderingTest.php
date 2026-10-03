@@ -131,7 +131,7 @@ class ViewComponentsDeepRenderingTest extends TestCase
         $this->assertStringContainsString('Caner', $html);
         $this->assertStringContainsString('Geliştirici', $html);
         $this->assertStringContainsString('thread-status-badge--locked', $html);
-        $this->assertStringContainsString("data-action='share'", $html);
+        $this->assertStringContainsString("data-action='toggle-share-menu'", $html);
         $this->assertStringContainsString('thread-toolbar__search', $html);
     }
 
@@ -166,9 +166,9 @@ class ViewComponentsDeepRenderingTest extends TestCase
             ],
             'threadId' => 10,
         ]);
-        $this->assertStringContainsString("id='reply-form'", $htmlAuthorized);
-        $this->assertStringContainsString("id='thread-reply-textarea'", $htmlAuthorized);
-        $this->assertStringContainsString("id='reply-attachments-input'", $htmlAuthorized);
+        $this->assertTrue(str_contains($htmlAuthorized, "id='reply-form'") || str_contains($htmlAuthorized, 'id="reply-form"'));
+        $this->assertTrue(str_contains($htmlAuthorized, "id='thread-reply-textarea'") || str_contains($htmlAuthorized, 'id="thread-reply-textarea"'));
+        $this->assertTrue(str_contains($htmlAuthorized, "id='reply-attachments-input'") || str_contains($htmlAuthorized, 'id="reply-attachments-input"'));
     }
 
     public function testCardComponentHeaderFooterBody(): void
@@ -218,6 +218,24 @@ class ViewComponentsDeepRenderingTest extends TestCase
 
         $this->assertStringContainsString('Welcome to Forum', $html);
         $this->assertStringContainsString('Enterprise PHP Framework', $html);
+    }
+
+    public function testHeroComponentMemberAvatarRendering(): void
+    {
+        $_SESSION['user_id'] = 99;
+        $_SESSION['username'] = 'johndoe';
+        $_SESSION['user'] = ['id' => 99, 'username' => 'johndoe', 'avatar_url' => 'https://example.com/avatar.png'];
+
+        $hero = new HeroComponent();
+        $html = $hero->render([]);
+
+        $this->assertStringContainsString('hero-card--member', $html);
+        $this->assertStringContainsString('hero-card__avatar', $html);
+        $this->assertStringContainsString('data-media-type=\'avatar\'', $html);
+        $this->assertStringContainsString('hero-card__avatar-fallback', $html);
+        $this->assertStringContainsString('JO', $html);
+
+        unset($_SESSION['user_id'], $_SESSION['username'], $_SESSION['user']);
     }
 
     public function testSeoMetaComponentRendering(): void

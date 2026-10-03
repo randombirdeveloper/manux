@@ -124,7 +124,6 @@ class LiveDesignApiController extends ApiController
 
         $draft = $this->draftService->getOrCreateDraft($tenantId, $theme, $userId);
 
-        
         if (isset($body['preset'])) {
             $doc = $preset === 'sidebar'
                 ? ForumShellPresets::getSidebarPreset($theme)->toArray()

@@ -13,7 +13,8 @@ class Cache implements CacheInterface, TtlAwareAdapterInterface
 
     public function __construct(?string $storageDir = null)
     {
-        $this->storageDir = $storageDir ?? \App\Core\Path::storage('cache');
+        $configuredStorageDir = (string)($_ENV['CACHE_PATH'] ?? getenv('CACHE_PATH') ?: '');
+        $this->storageDir = $storageDir ?? ($configuredStorageDir !== '' ? $configuredStorageDir : \App\Core\Path::storage('cache'));
         if (!is_dir($this->storageDir)) {
             @mkdir($this->storageDir, 0755, true);
         }

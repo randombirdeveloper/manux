@@ -42,7 +42,7 @@ final class DiscoveryFeedPlugin implements PluginInterface
     {
         \App\Events\Hook::addFilter('forum.navigation.explore', static function (array $items, array $context): array {
             $locale = (string)($context['locale'] ?? 'tr');
-            $url = route('feed.index', [], $locale);
+            $url = route('discovery.index', [], $locale);
             $items[] = [
                 'key' => 'discovery_feed',
                 'label' => (string)__('theme.sidebar_nav.feed', [], $locale),

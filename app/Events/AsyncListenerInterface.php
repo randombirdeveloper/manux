@@ -8,4 +8,3 @@ interface AsyncListenerInterface
 {
     public function queue(object $event): void;
 }
-

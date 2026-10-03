@@ -97,7 +97,7 @@ class MybbHeaderTabsRenderer
                     $childActiveClass = $isChildActive ? 'bg-brand-600 text-white font-semibold' : 'text-dark-muted hover:text-white hover:bg-dark-hover';
 
                     $childrenHtml .= <<<HTML
-                        <a href="{$childUrl}" class="mybb-dropdown-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium no-underline transition-colors {$childActiveClass}">
+                        <a href="{$childUrl}" data-admin-route="{$childKey}" data-admin-route-alias="{$childRouteName}" data-admin-parent="{$groupKey}" class="mybb-dropdown-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium no-underline transition-colors {$childActiveClass}">
                             <i class="fa-solid {$childIcon} text-xs w-4 text-center"></i>
                             <span>{$childLabel}</span>
                         </a>
@@ -108,7 +108,7 @@ HTML;
 
                 $html .= <<<HTML
                 <div class="relative mybb-tab-group py-1" data-mybb-tab-group="{$groupKey}">
-                    <button type="button" data-mybb-dropdown-toggle="{$dropdownId}" class="px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer border {$activeClass}">
+                    <button type="button" data-mybb-dropdown-toggle="{$dropdownId}" data-admin-route-parent="{$groupKey}" class="px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer border {$activeClass}">
                         <i class="fa-solid {$icon} text-xs"></i>
                         <span>{$label}</span>
                         <i class="fa-solid fa-chevron-down text-[9px] opacity-70 transition-transform mybb-chevron"></i>
@@ -131,7 +131,7 @@ HTML;
 
                 $html .= <<<HTML
                 <div class="py-1">
-                    <a href="{$url}" class="px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all no-underline border {$activeClass}">
+                    <a href="{$url}" data-admin-route="{$tabKey}" data-admin-route-alias="{$routeName}" class="px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all no-underline border {$activeClass}">
                         <i class="fa-solid {$icon} text-xs"></i>
                         <span>{$label}</span>
                     </a>

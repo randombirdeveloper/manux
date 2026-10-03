@@ -1,17 +1,22 @@
 openapi: 3.0.3
 info:
-  title: Forum API
-  version: 2.0.0
+  title: "Forum API"
+  version: "3.0.0"
+  description: "Enterprise Forum Platform API Specification"
 paths:
   /admin/media/providers/test:
     get:
       operationId: api.v1.admin.media.providers.test
+      summary: "Api v1 admin media providers test"
+      tags:
+        - "Media-library"
       security:
         - BearerAuth: []
       x-required-permission: system.admin_access
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -25,11 +30,14 @@ paths:
   /api/docs:
     get:
       operationId: docs.index
+      summary: "Docs index"
+      tags:
+        - "Docs"
       security:
         []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -39,11 +47,14 @@ paths:
   /api/docs/spec:
     get:
       operationId: docs.spec
+      summary: "Docs spec"
+      tags:
+        - "Docs"
       security:
         []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -53,22 +64,41 @@ paths:
   /api/health:
     get:
       operationId: api.v1.health
+      summary: "Api v1 health"
+      tags:
+        - "Api"
       security:
         []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '503':
+          $ref: "#/components/responses/Problem"
+  /api/v1/activities/feed:
+    get:
+      operationId: api.v1.get.activities.feed
+      summary: "Api v1 get activities feed"
+      tags:
+        - "Api"
+      security:
+        []
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
           $ref: "#/components/responses/Problem"
   /api/v1/admin/audit-logs:
     get:
       operationId: api.v1.get.admin.audit_logs
+      summary: "Api v1 get admin audit logs"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       x-required-permission: system.admin_access
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -82,11 +112,15 @@ paths:
   /api/v1/auth/2fa/verify:
     post:
       operationId: api.v1.post.auth.2fa.verify
+      summary: "Api v1 post auth 2fa verify"
+      tags:
+        - "Two-factor-auth"
       security:
         - BearerAuth: []
+      x-plugin: two-factor-auth
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -98,11 +132,14 @@ paths:
   /api/v1/auth/forgot-password:
     post:
       operationId: api.v1.post.auth.forgot.password
+      summary: "Api v1 post auth forgot password"
+      tags:
+        - "Api"
       security:
         []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -112,11 +149,14 @@ paths:
   /api/v1/auth/login:
     post:
       operationId: api.v1.post.auth.login
+      summary: "Api v1 post auth login"
+      tags:
+        - "Api"
       security:
         []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -126,11 +166,14 @@ paths:
   /api/v1/auth/logout:
     post:
       operationId: api.v1.post.auth.logout
+      summary: "Api v1 post auth logout"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -138,11 +181,14 @@ paths:
   /api/v1/auth/me:
     get:
       operationId: api.v1.get.auth.me
+      summary: "Api v1 get auth me"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -154,11 +200,14 @@ paths:
   /api/v1/auth/register:
     post:
       operationId: api.v1.post.auth.register
+      summary: "Api v1 post auth register"
+      tags:
+        - "Api"
       security:
         []
       responses:
         '201':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -168,11 +217,14 @@ paths:
   /api/v1/auth/reset-password:
     post:
       operationId: api.v1.post.auth.reset.password
+      summary: "Api v1 post auth reset password"
+      tags:
+        - "Api"
       security:
         []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -182,11 +234,14 @@ paths:
   /api/v1/auth/revoke-token:
     post:
       operationId: api.v1.post.auth.revoke.token
+      summary: "Api v1 post auth revoke token"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -198,11 +253,15 @@ paths:
   /api/v1/badges:
     get:
       operationId: api.v1.get.badges
+      summary: "Api v1 get badges"
+      tags:
+        - "Badge"
       security:
         []
+      x-plugin: badge
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -212,21 +271,29 @@ paths:
   /api/v1/blocks:
     get:
       operationId: api.v1.get.blocks
+      summary: "Api v1 get blocks"
+      tags:
+        - "User_block"
       security:
         []
+      x-plugin: user_block
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '401':
           $ref: "#/components/responses/Problem"
   /api/v1/blocks/block:
     post:
       operationId: api.v1.post.blocks.block
+      summary: "Api v1 post blocks block"
+      tags:
+        - "User_block"
       security:
         - BearerAuth: []
+      x-plugin: user_block
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '401':
           $ref: "#/components/responses/Problem"
         '403':
@@ -238,11 +305,21 @@ paths:
   /api/v1/blocks/unblock/{id}:
     post:
       operationId: api.v1.post.blocks.unblock.id
+      summary: "Api v1 post blocks unblock id"
+      tags:
+        - "User_block"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
+      x-plugin: user_block
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '401':
           $ref: "#/components/responses/Problem"
         '403':
@@ -252,11 +329,15 @@ paths:
   /api/v1/blog/autosave:
     post:
       operationId: api.v1.blog.autosave
+      summary: "Api v1 blog autosave"
+      tags:
+        - "Blog"
       security:
         - BearerAuth: []
+      x-plugin: blog
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -270,11 +351,15 @@ paths:
   /api/v1/blog/media/upload:
     post:
       operationId: api.v1.blog.media.upload
+      summary: "Api v1 blog media upload"
+      tags:
+        - "Blog"
       security:
         - BearerAuth: []
+      x-plugin: blog
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -288,11 +373,21 @@ paths:
   /api/v1/blog/posts/{id}/comments:
     post:
       operationId: api.v1.blog.comments.add
+      summary: "Api v1 blog comments add"
+      tags:
+        - "Blog"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
-        - BearerAuth: []
+        []
+      x-plugin: blog
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -306,11 +401,15 @@ paths:
   /api/v1/blog/preview:
     post:
       operationId: api.v1.blog.preview
+      summary: "Api v1 blog preview"
+      tags:
+        - "Blog"
       security:
         - BearerAuth: []
+      x-plugin: blog
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -324,12 +423,15 @@ paths:
   /api/v1/builder/components:
     get:
       operationId: api.v1.get.builder.components
+      summary: "Api v1 get builder components"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       x-required-permission: theme.pagebuilder.use
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -339,12 +441,15 @@ paths:
   /api/v1/builder/layouts:
     get:
       operationId: api.v1.get.builder.layouts
+      summary: "Api v1 get builder layouts"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       x-required-permission: theme.pagebuilder.use
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -353,12 +458,15 @@ paths:
           $ref: "#/components/responses/Problem"
     post:
       operationId: api.v1.post.builder.layouts
+      summary: "Api v1 post builder layouts"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       x-required-permission: theme.pagebuilder.publish
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -370,14 +478,46 @@ paths:
         '403':
           $ref: "#/components/responses/Problem"
   /api/v1/builder/layouts/{slug}:
+    get:
+      operationId: api.v1.get.builder.layouts.slug
+      summary: "Api v1 get builder layouts slug"
+      tags:
+        - "Api"
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        - BearerAuth: []
+      x-required-permission: theme.pagebuilder.use
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
     delete:
       operationId: api.v1.delete.builder.layouts.slug
+      summary: "Api v1 delete builder layouts slug"
+      tags:
+        - "Api"
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
       security:
         - BearerAuth: []
       x-required-permission: theme.pagebuilder.publish
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -388,29 +528,18 @@ paths:
           $ref: "#/components/responses/Problem"
         '403':
           $ref: "#/components/responses/Problem"
-    get:
-      operationId: api.v1.get.builder.layouts.slug
-      security:
-        - BearerAuth: []
-      x-required-permission: theme.pagebuilder.use
-      responses:
-        '200':
-          description: Successful response
-        '400':
-          $ref: "#/components/responses/Problem"
-        '404':
-          $ref: "#/components/responses/Problem"
-        '422':
-          $ref: "#/components/responses/Problem"
   /api/v1/builder/preview:
     post:
       operationId: api.v1.post.builder.preview
+      summary: "Api v1 post builder preview"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       x-required-permission: theme.pagebuilder.use
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -424,11 +553,14 @@ paths:
   /api/v1/categories:
     get:
       operationId: api.v1.get.categories
+      summary: "Api v1 get categories"
+      tags:
+        - "Api"
       security:
         []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -437,12 +569,15 @@ paths:
           $ref: "#/components/responses/Problem"
     post:
       operationId: api.v1.post.categories
+      summary: "Api v1 post categories"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       x-required-permission: category.create
       responses:
         '201':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -454,14 +589,45 @@ paths:
         '403':
           $ref: "#/components/responses/Problem"
   /api/v1/categories/{id}:
-    delete:
-      operationId: api.v1.delete.categories.id
+    get:
+      operationId: api.v1.get.categories.id
+      summary: "Api v1 get categories id"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
-        - BearerAuth: []
-      x-required-permission: category.delete
+        []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+    put:
+      operationId: api.v1.put.categories.id
+      summary: "Api v1 put categories id"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - BearerAuth: []
+      x-required-permission: category.edit
+      responses:
+        '200':
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -472,27 +638,23 @@ paths:
           $ref: "#/components/responses/Problem"
         '403':
           $ref: "#/components/responses/Problem"
-    get:
-      operationId: api.v1.get.categories.id
-      security:
-        []
-      responses:
-        '200':
-          description: Successful response
-        '400':
-          $ref: "#/components/responses/Problem"
-        '404':
-          $ref: "#/components/responses/Problem"
-        '422':
-          $ref: "#/components/responses/Problem"
-    put:
-      operationId: api.v1.put.categories.id
+    delete:
+      operationId: api.v1.delete.categories.id
+      summary: "Api v1 delete categories id"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
-      x-required-permission: category.edit
+      x-required-permission: category.delete
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -506,11 +668,15 @@ paths:
   /api/v1/collections:
     get:
       operationId: api.v1.collections.index
+      summary: "Api v1 collections index"
+      tags:
+        - "Media-library"
       security:
         []
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -519,11 +685,15 @@ paths:
           $ref: "#/components/responses/Problem"
     post:
       operationId: api.v1.collections.create
+      summary: "Api v1 collections create"
+      tags:
+        - "Media-library"
       security:
         - BearerAuth: []
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -537,11 +707,21 @@ paths:
   /api/v1/collections/users/{userId}:
     get:
       operationId: api.v1.collections.user
+      summary: "Api v1 collections user"
+      tags:
+        - "Media-library"
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         []
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -549,13 +729,46 @@ paths:
         '422':
           $ref: "#/components/responses/Problem"
   /api/v1/collections/{id}:
-    delete:
-      operationId: api.v1.collections.delete
+    get:
+      operationId: api.v1.collections.show
+      summary: "Api v1 collections show"
+      tags:
+        - "Media-library"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
-        - BearerAuth: []
+        []
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+    put:
+      operationId: api.v1.collections.update
+      summary: "Api v1 collections update"
+      tags:
+        - "Media-library"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - BearerAuth: []
+      x-plugin: media-library
+      responses:
+        '200':
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -566,26 +779,23 @@ paths:
           $ref: "#/components/responses/Problem"
         '422':
           $ref: "#/components/responses/Problem"
-    get:
-      operationId: api.v1.collections.show
-      security:
-        []
-      responses:
-        '200':
-          description: Successful response
-        '400':
-          $ref: "#/components/responses/Problem"
-        '404':
-          $ref: "#/components/responses/Problem"
-        '422':
-          $ref: "#/components/responses/Problem"
-    put:
-      operationId: api.v1.collections.update
+    delete:
+      operationId: api.v1.collections.delete
+      summary: "Api v1 collections delete"
+      tags:
+        - "Media-library"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -599,11 +809,21 @@ paths:
   /api/v1/collections/{id}/duplicate:
     post:
       operationId: api.v1.collections.duplicate
+      summary: "Api v1 collections duplicate"
+      tags:
+        - "Media-library"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -617,11 +837,21 @@ paths:
   /api/v1/collections/{id}/items:
     post:
       operationId: api.v1.collections.add_item
+      summary: "Api v1 collections add item"
+      tags:
+        - "Media-library"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -635,11 +865,21 @@ paths:
   /api/v1/collections/{id}/items/reorder:
     put:
       operationId: api.v1.collections.reorder
+      summary: "Api v1 collections reorder"
+      tags:
+        - "Media-library"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -653,11 +893,26 @@ paths:
   /api/v1/collections/{id}/items/{mediaItemId}:
     delete:
       operationId: api.v1.collections.remove_item
+      summary: "Api v1 collections remove item"
+      tags:
+        - "Media-library"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: mediaItemId
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -671,11 +926,14 @@ paths:
   /api/v1/conversations:
     get:
       operationId: api.v1.get.conversations
+      summary: "Api v1 get conversations"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -686,11 +944,14 @@ paths:
           $ref: "#/components/responses/Problem"
     post:
       operationId: api.v1.post.conversations
+      summary: "Api v1 post conversations"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '201':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -702,11 +963,14 @@ paths:
   /api/v1/conversations/mark-all-read:
     post:
       operationId: api.v1.post.conversations.mark_all_read
+      summary: "Api v1 post conversations mark all read"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -718,11 +982,14 @@ paths:
   /api/v1/conversations/unread-count:
     get:
       operationId: api.v1.get.conversations.unread_count
+      summary: "Api v1 get conversations unread count"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -734,11 +1001,20 @@ paths:
   /api/v1/conversations/{id}/messages:
     get:
       operationId: api.v1.get.conversations.id.messages
+      summary: "Api v1 get conversations id messages"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -749,11 +1025,20 @@ paths:
           $ref: "#/components/responses/Problem"
     post:
       operationId: api.v1.post.conversations.id.messages
+      summary: "Api v1 post conversations id messages"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
       responses:
         '201':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -765,11 +1050,15 @@ paths:
   /api/v1/decorations/banner:
     post:
       operationId: api.v1.decorations.banner
+      summary: "Api v1 decorations banner"
+      tags:
+        - "Profile_decoration"
       security:
         - BearerAuth: []
+      x-plugin: profile_decoration
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -781,11 +1070,15 @@ paths:
   /api/v1/decorations/equip-frame:
     post:
       operationId: api.v1.decorations.equip_frame
+      summary: "Api v1 decorations equip frame"
+      tags:
+        - "Profile_decoration"
       security:
         - BearerAuth: []
+      x-plugin: profile_decoration
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -797,21 +1090,29 @@ paths:
   /api/v1/decorations/frames:
     get:
       operationId: api.v1.decorations.frames
+      summary: "Api v1 decorations frames"
+      tags:
+        - "Profile_decoration"
       security:
         []
+      x-plugin: profile_decoration
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
   /api/v1/dm/conversations:
     get:
       operationId: api.v1.get.dm.conversations
+      summary: "Api v1 get dm conversations"
+      tags:
+        - "Direct_message"
       security:
         []
+      x-plugin: direct_message
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -821,11 +1122,21 @@ paths:
   /api/v1/dm/delete/{id}:
     post:
       operationId: api.v1.post.dm.delete.id
+      summary: "Api v1 post dm delete id"
+      tags:
+        - "Direct_message"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         []
+      x-plugin: direct_message
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -837,11 +1148,21 @@ paths:
   /api/v1/dm/messages/{id}:
     get:
       operationId: api.v1.get.dm.messages.id
+      summary: "Api v1 get dm messages id"
+      tags:
+        - "Direct_message"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         []
+      x-plugin: direct_message
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -851,11 +1172,21 @@ paths:
   /api/v1/dm/read/{id}:
     post:
       operationId: api.v1.post.dm.read.id
+      summary: "Api v1 post dm read id"
+      tags:
+        - "Direct_message"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         []
+      x-plugin: direct_message
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -865,11 +1196,21 @@ paths:
   /api/v1/dm/seen/{id}:
     post:
       operationId: api.v1.post.dm.seen.id
+      summary: "Api v1 post dm seen id"
+      tags:
+        - "Direct_message"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         []
+      x-plugin: direct_message
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -877,11 +1218,15 @@ paths:
   /api/v1/dm/send:
     post:
       operationId: api.v1.post.dm.send
+      summary: "Api v1 post dm send"
+      tags:
+        - "Direct_message"
       security:
         []
+      x-plugin: direct_message
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -891,11 +1236,21 @@ paths:
   /api/v1/dm/status/{id}:
     get:
       operationId: api.v1.get.dm.status.id
+      summary: "Api v1 get dm status id"
+      tags:
+        - "Direct_message"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         []
+      x-plugin: direct_message
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -903,11 +1258,21 @@ paths:
   /api/v1/dm/typing/{id}:
     post:
       operationId: api.v1.post.dm.typing.id
+      summary: "Api v1 post dm typing id"
+      tags:
+        - "Direct_message"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         []
+      x-plugin: direct_message
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -915,11 +1280,15 @@ paths:
   /api/v1/emojis:
     get:
       operationId: api.v1.get.emojis
+      summary: "Api v1 get emojis"
+      tags:
+        - "Rich_editor"
       security:
         []
+      x-plugin: rich_editor
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -929,11 +1298,14 @@ paths:
   /api/v1/feed/discover:
     get:
       operationId: api.v1.get.feed.discover
+      summary: "Api v1 get feed discover"
+      tags:
+        - "Api"
       security:
         []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '403':
@@ -941,21 +1313,27 @@ paths:
   /api/v1/feed/events:
     post:
       operationId: api.v1.post.feed.events
+      summary: "Api v1 post feed events"
+      tags:
+        - "Api"
       security:
         []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
   /api/v1/feed/feedback:
     post:
       operationId: api.v1.post.feed.feedback
+      summary: "Api v1 post feed feedback"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -965,12 +1343,15 @@ paths:
   /api/v1/forum-design/catalog:
     get:
       operationId: api.v1.get.forum-design.catalog
+      summary: "Api v1 get forum design catalog"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       x-required-permission: theme.customize
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -980,12 +1361,15 @@ paths:
   /api/v1/forum-design/drafts:
     get:
       operationId: api.v1.get.forum-design.drafts
+      summary: "Api v1 get forum design drafts"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       x-required-permission: theme.customize
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -994,12 +1378,15 @@ paths:
           $ref: "#/components/responses/Problem"
     post:
       operationId: api.v1.post.forum-design.drafts
+      summary: "Api v1 post forum design drafts"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       x-required-permission: theme.customize
       responses:
         '201':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -1009,12 +1396,21 @@ paths:
   /api/v1/forum-design/drafts/{id}:
     get:
       operationId: api.v1.get.forum-design.drafts.show
+      summary: "Api v1 get forum design drafts show"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
       x-required-permission: theme.customize
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -1025,12 +1421,21 @@ paths:
           $ref: "#/components/responses/Problem"
     put:
       operationId: api.v1.put.forum-design.drafts.update
+      summary: "Api v1 put forum design drafts update"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
       x-required-permission: theme.customize
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -1044,12 +1449,21 @@ paths:
   /api/v1/forum-design/drafts/{id}/preview:
     post:
       operationId: api.v1.post.forum-design.drafts.preview
+      summary: "Api v1 post forum design drafts preview"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
       x-required-permission: theme.customize
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -1061,12 +1475,21 @@ paths:
   /api/v1/forum-design/drafts/{id}/publish:
     post:
       operationId: api.v1.post.forum-design.drafts.publish
+      summary: "Api v1 post forum design drafts publish"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
       x-required-permission: theme.pagebuilder.publish
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -1080,12 +1503,15 @@ paths:
   /api/v1/forum-design/preview-fragment:
     post:
       operationId: api.v1.post.forum-design.preview-fragment
+      summary: "Api v1 post forum design preview fragment"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       x-required-permission: theme.customize
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -1095,12 +1521,15 @@ paths:
   /api/v1/forum-design/releases:
     get:
       operationId: api.v1.get.forum-design.releases
+      summary: "Api v1 get forum design releases"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       x-required-permission: theme.customize
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -1110,12 +1539,21 @@ paths:
   /api/v1/forum-design/releases/{id}/restore-draft:
     post:
       operationId: api.v1.post.forum-design.releases.restore-draft
+      summary: "Api v1 post forum design releases restore draft"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
       x-required-permission: theme.customize
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -1127,11 +1565,15 @@ paths:
   /api/v1/library:
     get:
       operationId: api.v1.library.index
+      summary: "Api v1 library index"
+      tags:
+        - "Media-library"
       security:
         - BearerAuth: []
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -1144,11 +1586,15 @@ paths:
           $ref: "#/components/responses/Problem"
     post:
       operationId: api.v1.library.add
+      summary: "Api v1 library add"
+      tags:
+        - "Media-library"
       security:
         - BearerAuth: []
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -1162,11 +1608,15 @@ paths:
   /api/v1/library/stats:
     get:
       operationId: api.v1.library.stats
+      summary: "Api v1 library stats"
+      tags:
+        - "Media-library"
       security:
         []
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1176,11 +1626,21 @@ paths:
   /api/v1/library/users/{userId}:
     get:
       operationId: api.v1.library.user
+      summary: "Api v1 library user"
+      tags:
+        - "Media-library"
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         []
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1188,30 +1648,23 @@ paths:
         '422':
           $ref: "#/components/responses/Problem"
   /api/v1/library/{id}:
-    delete:
-      operationId: api.v1.library.delete
-      security:
-        - BearerAuth: []
-      responses:
-        '200':
-          description: Successful response
-        '400':
-          $ref: "#/components/responses/Problem"
-        '401':
-          $ref: "#/components/responses/Problem"
-        '403':
-          $ref: "#/components/responses/Problem"
-        '404':
-          $ref: "#/components/responses/Problem"
-        '422':
-          $ref: "#/components/responses/Problem"
     put:
       operationId: api.v1.library.update
+      summary: "Api v1 library update"
+      tags:
+        - "Media-library"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -1224,11 +1677,48 @@ paths:
           $ref: "#/components/responses/Problem"
     post:
       operationId: api.v1.library.update
+      summary: "Api v1 library update"
+      tags:
+        - "Media-library"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+    delete:
+      operationId: api.v1.library.delete
+      summary: "Api v1 library delete"
+      tags:
+        - "Media-library"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - BearerAuth: []
+      x-plugin: media-library
+      responses:
+        '200':
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -1242,11 +1732,15 @@ paths:
   /api/v1/mal/link:
     post:
       operationId: api.v1.mal.link
+      summary: "Api v1 mal link"
+      tags:
+        - "My_anime_list"
       security:
         - BearerAuth: []
+      x-plugin: my_anime_list
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -1256,11 +1750,21 @@ paths:
   /api/v1/mal/profile/{id}:
     get:
       operationId: api.v1.mal.profile
+      summary: "Api v1 mal profile"
+      tags:
+        - "My_anime_list"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         []
+      x-plugin: my_anime_list
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1270,11 +1774,15 @@ paths:
   /api/v1/mal/sync:
     post:
       operationId: api.v1.mal.sync
+      summary: "Api v1 mal sync"
+      tags:
+        - "My_anime_list"
       security:
         - BearerAuth: []
+      x-plugin: my_anime_list
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -1286,11 +1794,15 @@ paths:
   /api/v1/markdown/preview:
     post:
       operationId: api.v1.post.markdown.preview
+      summary: "Api v1 post markdown preview"
+      tags:
+        - "Rich_editor"
       security:
         []
+      x-plugin: rich_editor
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1300,11 +1812,15 @@ paths:
   /api/v1/media/import:
     post:
       operationId: api.v1.media.import
+      summary: "Api v1 media import"
+      tags:
+        - "Media-library"
       security:
         - BearerAuth: []
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -1318,11 +1834,15 @@ paths:
   /api/v1/media/search:
     get:
       operationId: api.v1.media.search
+      summary: "Api v1 media search"
+      tags:
+        - "Media-library"
       security:
         []
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1332,25 +1852,164 @@ paths:
   /api/v1/media/{id}:
     get:
       operationId: api.v1.media.details
+      summary: "Api v1 media details"
+      tags:
+        - "Media-library"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         []
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
           $ref: "#/components/responses/Problem"
         '422':
           $ref: "#/components/responses/Problem"
+  /api/v1/moderation/ai/check:
+    post:
+      operationId: api.v1.moderation.ai.check
+      summary: "Api v1 moderation ai check"
+      tags:
+        - "Ai_moderator"
+      security:
+        []
+      x-plugin: ai_moderator
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/moderation/ai/feedback:
+    post:
+      operationId: api.v1.moderation.ai.feedback
+      summary: "Api v1 moderation ai feedback"
+      tags:
+        - "Ai_moderator"
+      security:
+        - BearerAuth: []
+      x-plugin: ai_moderator
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/moderation/ai/quarantine:
+    get:
+      operationId: api.v1.moderation.ai.quarantine
+      summary: "Api v1 moderation ai quarantine"
+      tags:
+        - "Ai_moderator"
+      security:
+        - BearerAuth: []
+      x-plugin: ai_moderator
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/moderation/ai/quarantine/resolve:
+    post:
+      operationId: api.v1.moderation.ai.quarantine.resolve
+      summary: "Api v1 moderation ai quarantine resolve"
+      tags:
+        - "Ai_moderator"
+      security:
+        - BearerAuth: []
+      x-plugin: ai_moderator
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/newsletter/subscribe:
+    post:
+      operationId: api.v1.newsletter.subscribe
+      summary: "Api v1 newsletter subscribe"
+      tags:
+        - "Newsletter"
+      security:
+        []
+      x-plugin: newsletter
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '500':
+          $ref: "#/components/responses/Problem"
+  /api/v1/newsletter/unsubscribe/{token}:
+    post:
+      operationId: api.v1.newsletter.unsubscribe
+      summary: "Api v1 newsletter unsubscribe"
+      tags:
+        - "Newsletter"
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        []
+      x-plugin: newsletter
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '500':
+          $ref: "#/components/responses/Problem"
   /api/v1/notifications:
     get:
       operationId: api.v1.get.notifications
+      summary: "Api v1 get notifications"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1362,11 +2021,14 @@ paths:
   /api/v1/notifications/mark-all-read:
     post:
       operationId: api.v1.post.notifications.mark_all_read
+      summary: "Api v1 post notifications mark all read"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1378,11 +2040,14 @@ paths:
   /api/v1/notifications/preferences:
     get:
       operationId: api.v1.get.notifications.preferences
+      summary: "Api v1 get notifications preferences"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1393,11 +2058,14 @@ paths:
           $ref: "#/components/responses/Problem"
     post:
       operationId: api.v1.post.notifications.preferences
+      summary: "Api v1 post notifications preferences"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1409,11 +2077,14 @@ paths:
   /api/v1/notifications/unread-count:
     get:
       operationId: api.v1.get.notifications.unread_count
+      summary: "Api v1 get notifications unread count"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1425,11 +2096,20 @@ paths:
   /api/v1/notifications/{id}/read:
     post:
       operationId: api.v1.post.notifications.id.read
+      summary: "Api v1 post notifications id read"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1441,11 +2121,21 @@ paths:
   /api/v1/polls/{id}:
     get:
       operationId: api.v1.get.polls.id
+      summary: "Api v1 get polls id"
+      tags:
+        - "Poll"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         []
+      x-plugin: poll
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1455,11 +2145,21 @@ paths:
   /api/v1/polls/{id}/results:
     get:
       operationId: api.v1.get.polls.id.results
+      summary: "Api v1 get polls id results"
+      tags:
+        - "Poll"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         []
+      x-plugin: poll
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1469,11 +2169,21 @@ paths:
   /api/v1/polls/{id}/vote:
     post:
       operationId: api.v1.post.polls.id.vote
+      summary: "Api v1 post polls id vote"
+      tags:
+        - "Poll"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
+      x-plugin: poll
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1483,28 +2193,22 @@ paths:
         '401':
           $ref: "#/components/responses/Problem"
   /api/v1/posts/{id}:
-    delete:
-      operationId: api.v1.delete.posts.id
-      security:
-        - BearerAuth: []
-      responses:
-        '200':
-          description: Successful response
-        '400':
-          $ref: "#/components/responses/Problem"
-        '404':
-          $ref: "#/components/responses/Problem"
-        '422':
-          $ref: "#/components/responses/Problem"
-        '401':
-          $ref: "#/components/responses/Problem"
     get:
       operationId: api.v1.get.posts.id
+      summary: "Api v1 get posts id"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1513,11 +2217,44 @@ paths:
           $ref: "#/components/responses/Problem"
     put:
       operationId: api.v1.put.posts.id
+      summary: "Api v1 put posts id"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+    delete:
+      operationId: api.v1.delete.posts.id
+      summary: "Api v1 delete posts id"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1529,11 +2266,20 @@ paths:
   /api/v1/posts/{id}/reactions:
     get:
       operationId: api.v1.get.posts.id.reactions
+      summary: "Api v1 get posts id reactions"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1541,14 +2287,28 @@ paths:
         '422':
           $ref: "#/components/responses/Problem"
   /api/v1/posts/{id}/reactions/{type}:
-    delete:
-      operationId: api.v1.delete.posts.id.reactions.type
+    put:
+      operationId: api.v1.put.posts.id.reactions.type
+      summary: "Api v1 put posts id reactions type"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: type
+          in: path
+          required: true
+          schema:
+            type: string
       security:
         - BearerAuth: []
       x-required-permission: post.react
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1559,14 +2319,28 @@ paths:
           $ref: "#/components/responses/Problem"
         '403':
           $ref: "#/components/responses/Problem"
-    put:
-      operationId: api.v1.put.posts.id.reactions.type
+    delete:
+      operationId: api.v1.delete.posts.id.reactions.type
+      summary: "Api v1 delete posts id reactions type"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: type
+          in: path
+          required: true
+          schema:
+            type: string
       security:
         - BearerAuth: []
       x-required-permission: post.react
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1580,11 +2354,20 @@ paths:
   /api/v1/posts/{id}/revisions:
     get:
       operationId: api.v1.get.posts.id.revisions
+      summary: "Api v1 get posts id revisions"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1596,11 +2379,25 @@ paths:
   /api/v1/posts/{id}/revisions/{revId}:
     get:
       operationId: api.v1.get.posts.id.revisions.rev_id
+      summary: "Api v1 get posts id revisions rev id"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: revId
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1612,11 +2409,20 @@ paths:
   /api/v1/posts/{postId}/vote:
     post:
       operationId: api.v1.post.posts.post_id.vote
+      summary: "Api v1 post posts post id vote"
+      tags:
+        - "Api"
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1628,11 +2434,15 @@ paths:
   /api/v1/push/key:
     get:
       operationId: api.v1.get.push.key
+      summary: "Api v1 get push key"
+      tags:
+        - "Web_push"
       security:
         []
+      x-plugin: web_push
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1642,11 +2452,15 @@ paths:
   /api/v1/push/subscribe:
     post:
       operationId: api.v1.post.push.subscribe
+      summary: "Api v1 post push subscribe"
+      tags:
+        - "Web_push"
       security:
         - BearerAuth: []
+      x-plugin: web_push
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1658,11 +2472,15 @@ paths:
   /api/v1/push/unsubscribe:
     post:
       operationId: api.v1.post.push.unsubscribe
+      summary: "Api v1 post push unsubscribe"
+      tags:
+        - "Web_push"
       security:
         - BearerAuth: []
+      x-plugin: web_push
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1671,14 +2489,78 @@ paths:
           $ref: "#/components/responses/Problem"
         '401':
           $ref: "#/components/responses/Problem"
+  /api/v1/pwa/cache-manifest:
+    get:
+      operationId: api.v1.pwa.cache_manifest
+      summary: "Api v1 pwa cache manifest"
+      tags:
+        - "Pwa"
+      security:
+        []
+      x-plugin: pwa
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/pwa/storage-stats:
+    get:
+      operationId: api.v1.pwa.storage_stats
+      summary: "Api v1 pwa storage stats"
+      tags:
+        - "Pwa"
+      security:
+        []
+      x-plugin: pwa
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/pwa/sync:
+    post:
+      operationId: api.v1.pwa.sync
+      summary: "Api v1 pwa sync"
+      tags:
+        - "Pwa"
+      security:
+        []
+      x-plugin: pwa
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
   /api/v1/realtime/events/{channel}:
     get:
       operationId: api.v1.get.realtime.events
+      summary: "Api v1 get realtime events"
+      tags:
+        - "Realtime_stream"
+      parameters:
+        - name: channel
+          in: path
+          required: true
+          schema:
+            type: string
       security:
         []
+      x-plugin: realtime_stream
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1688,11 +2570,21 @@ paths:
   /api/v1/realtime/stream/{channel}:
     get:
       operationId: api.v1.get.realtime.stream
+      summary: "Api v1 get realtime stream"
+      tags:
+        - "Realtime_stream"
+      parameters:
+        - name: channel
+          in: path
+          required: true
+          schema:
+            type: string
       security:
         []
+      x-plugin: realtime_stream
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1702,11 +2594,15 @@ paths:
   /api/v1/realtime/typing:
     post:
       operationId: api.v1.post.realtime.typing
+      summary: "Api v1 post realtime typing"
+      tags:
+        - "Realtime_stream"
       security:
         []
+      x-plugin: realtime_stream
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1716,11 +2612,14 @@ paths:
   /api/v1/reports:
     post:
       operationId: api.v1.post.reports
+      summary: "Api v1 post reports"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '201':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1732,11 +2631,15 @@ paths:
   /api/v1/reputation-store:
     get:
       operationId: api.v1.get.reputation_store
+      summary: "Api v1 get reputation store"
+      tags:
+        - "Reputation_store"
       security:
         - BearerAuth: []
+      x-plugin: reputation_store
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1748,11 +2651,21 @@ paths:
   /api/v1/reputation-store/items/{id}/purchase:
     post:
       operationId: api.v1.post.reputation_store.purchase
+      summary: "Api v1 post reputation store purchase"
+      tags:
+        - "Reputation_store"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
+      x-plugin: reputation_store
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1764,21 +2677,29 @@ paths:
   /api/v1/reputation/balance:
     get:
       operationId: api.v1.get.reputation.balance
+      summary: "Api v1 get reputation balance"
+      tags:
+        - "Reputation_store"
       security:
         - BearerAuth: []
+      x-plugin: reputation_store
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '401':
           $ref: "#/components/responses/Problem"
   /api/v1/reputation/purchase:
     post:
       operationId: api.v1.post.reputation.purchase
+      summary: "Api v1 post reputation purchase"
+      tags:
+        - "Reputation_store"
       security:
         - BearerAuth: []
+      x-plugin: reputation_store
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1790,12 +2711,112 @@ paths:
   /api/v1/search/instant:
     get:
       operationId: api.v1.get.search.instant
+      summary: "Api v1 get search instant"
+      tags:
+        - "Api"
       security:
         []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/season-hub/calendar.ics:
+    get:
+      operationId: api.v1.season_hub.calendar_ics
+      summary: "Api v1 season hub calendar ics"
+      tags:
+        - "Season_hub"
+      security:
+        []
+      x-plugin: season_hub
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/season-hub/current:
+    get:
+      operationId: api.v1.season_hub.current
+      summary: "Api v1 season hub current"
+      tags:
+        - "Season_hub"
+      security:
+        []
+      x-plugin: season_hub
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/season-hub/schedule:
+    get:
+      operationId: api.v1.season_hub.schedule
+      summary: "Api v1 season hub schedule"
+      tags:
+        - "Season_hub"
+      security:
+        []
+      x-plugin: season_hub
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/season-hub/watchlist:
+    post:
+      operationId: api.v1.season_hub.watchlist.update
+      summary: "Api v1 season hub watchlist update"
+      tags:
+        - "Season_hub"
+      security:
+        - BearerAuth: []
+      x-plugin: season_hub
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+    get:
+      operationId: api.v1.season_hub.watchlist.get
+      summary: "Api v1 season hub watchlist get"
+      tags:
+        - "Season_hub"
+      security:
+        - BearerAuth: []
+      x-plugin: season_hub
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
           $ref: "#/components/responses/Problem"
         '404':
           $ref: "#/components/responses/Problem"
@@ -1804,11 +2825,15 @@ paths:
   /api/v1/security/sessions:
     get:
       operationId: api.v1.get.security.sessions
+      summary: "Api v1 get security sessions"
+      tags:
+        - "Security_enhancements"
       security:
         - BearerAuth: []
+      x-plugin: security_enhancements
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1820,11 +2845,21 @@ paths:
   /api/v1/security/sessions/{hash}:
     delete:
       operationId: api.v1.delete.security.sessions.hash
+      summary: "Api v1 delete security sessions hash"
+      tags:
+        - "Security_enhancements"
+      parameters:
+        - name: hash
+          in: path
+          required: true
+          schema:
+            type: string
       security:
         - BearerAuth: []
+      x-plugin: security_enhancements
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -1836,11 +2871,14 @@ paths:
   /api/v1/social/avatar/preset:
     post:
       operationId: api.v1.post.social.avatar.preset
+      summary: "Api v1 post social avatar preset"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -1850,11 +2888,14 @@ paths:
   /api/v1/social/avatar/upload:
     post:
       operationId: api.v1.post.social.avatar.upload
+      summary: "Api v1 post social avatar upload"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -1864,11 +2905,14 @@ paths:
   /api/v1/social/birthday:
     post:
       operationId: api.v1.post.social.birthday
+      summary: "Api v1 post social birthday"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -1876,22 +2920,28 @@ paths:
   /api/v1/social/cover:
     put:
       operationId: api.v1.put.social.cover
+      summary: "Api v1 put social cover"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
           $ref: "#/components/responses/Problem"
     post:
       operationId: api.v1.put.social.cover
+      summary: "Api v1 put social cover"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -1899,11 +2949,14 @@ paths:
   /api/v1/social/cover/preset:
     post:
       operationId: api.v1.post.social.cover.preset
+      summary: "Api v1 post social cover preset"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -1913,11 +2966,14 @@ paths:
   /api/v1/social/cover/upload:
     post:
       operationId: api.v1.post.social.cover.upload
+      summary: "Api v1 post social cover upload"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -1927,11 +2983,20 @@ paths:
   /api/v1/social/follow/{id}:
     post:
       operationId: api.v1.post.social.follow
+      summary: "Api v1 post social follow"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -1941,31 +3006,58 @@ paths:
   /api/v1/social/followers/{id}:
     get:
       operationId: api.v1.get.social.followers
+      summary: "Api v1 get social followers"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
   /api/v1/social/following/{id}:
     get:
       operationId: api.v1.get.social.following
+      summary: "Api v1 get social following"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
   /api/v1/social/friend-accept/{id}:
     post:
       operationId: api.v1.post.social.friend_accept
+      summary: "Api v1 post social friend accept"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -1975,11 +3067,20 @@ paths:
   /api/v1/social/friend-reject/{id}:
     post:
       operationId: api.v1.post.social.friend_reject
+      summary: "Api v1 post social friend reject"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -1989,11 +3090,20 @@ paths:
   /api/v1/social/friend-remove/{id}:
     post:
       operationId: api.v1.post.social.friend_remove
+      summary: "Api v1 post social friend remove"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -2001,11 +3111,20 @@ paths:
   /api/v1/social/friend-request/{id}:
     post:
       operationId: api.v1.post.social.friend_request
+      summary: "Api v1 post social friend request"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -2015,21 +3134,33 @@ paths:
   /api/v1/social/friends/{id}:
     get:
       operationId: api.v1.get.social.friends
+      summary: "Api v1 get social friends"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
   /api/v1/social/media/presets:
     get:
       operationId: api.v1.get.social.media.presets
+      summary: "Api v1 get social media presets"
+      tags:
+        - "Api"
       security:
         []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -2037,11 +3168,14 @@ paths:
   /api/v1/social/pending-requests:
     get:
       operationId: api.v1.get.social.pending_requests
+      summary: "Api v1 get social pending requests"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -2049,34 +3183,72 @@ paths:
   /api/v1/social/privacy:
     get:
       operationId: api.v1.get.social.privacy
+      summary: "Api v1 get social privacy"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
           $ref: "#/components/responses/Problem"
     post:
       operationId: api.v1.post.social.privacy
+      summary: "Api v1 post social privacy"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
           $ref: "#/components/responses/Problem"
-  /api/v1/social/unfollow/{id}:
-    post:
-      operationId: api.v1.post.social.unfollow
+  /api/v1/social/relationship/{id}:
+    get:
+      operationId: api.v1.get.social.relationship
+      summary: "Api v1 get social relationship"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+  /api/v1/social/unfollow/{id}:
+    post:
+      operationId: api.v1.post.social.unfollow
+      summary: "Api v1 post social unfollow"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -2084,21 +3256,33 @@ paths:
   /api/v1/social/visitors/{id}:
     get:
       operationId: api.v1.get.social.visitors
+      summary: "Api v1 get social visitors"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
   /api/v1/tags:
     get:
       operationId: api.v1.get.tags
+      summary: "Api v1 get tags"
+      tags:
+        - "Api"
       security:
         []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -2107,12 +3291,15 @@ paths:
           $ref: "#/components/responses/Problem"
     post:
       operationId: api.v1.post.tags
+      summary: "Api v1 post tags"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       x-required-permission: category.create
       responses:
         '201':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -2126,11 +3313,14 @@ paths:
   /api/v1/theme/available:
     get:
       operationId: api.v1.get.theme.available
+      summary: "Api v1 get theme available"
+      tags:
+        - "Api"
       security:
         []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -2140,12 +3330,15 @@ paths:
   /api/v1/theme/compile:
     post:
       operationId: api.v1.post.theme.compile
+      summary: "Api v1 post theme compile"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       x-required-permission: theme.install
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -2159,12 +3352,15 @@ paths:
   /api/v1/theme/customize:
     get:
       operationId: api.v1.get.theme.customize
+      summary: "Api v1 get theme customize"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       x-required-permission: theme.customize
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -2177,12 +3373,15 @@ paths:
           $ref: "#/components/responses/Problem"
     post:
       operationId: api.v1.post.theme.customize
+      summary: "Api v1 post theme customize"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       x-required-permission: theme.customize
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -2196,12 +3395,15 @@ paths:
   /api/v1/theme/license/verify:
     post:
       operationId: api.v1.post.theme.license.verify
+      summary: "Api v1 post theme license verify"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       x-required-permission: theme.install
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -2215,12 +3417,15 @@ paths:
   /api/v1/theme/live-sync:
     get:
       operationId: api.v1.get.theme.live.sync
+      summary: "Api v1 get theme live sync"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       x-required-permission: theme.customize
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -2234,11 +3439,14 @@ paths:
   /api/v1/theme/marketplace:
     get:
       operationId: api.v1.get.theme.marketplace
+      summary: "Api v1 get theme marketplace"
+      tags:
+        - "Api"
       security:
         []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -2248,11 +3456,14 @@ paths:
   /api/v1/theme/presets:
     get:
       operationId: api.v1.get.theme.presets
+      summary: "Api v1 get theme presets"
+      tags:
+        - "Api"
       security:
         []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -2262,12 +3473,15 @@ paths:
   /api/v1/theme/presets/apply:
     post:
       operationId: api.v1.post.theme.presets.apply
+      summary: "Api v1 post theme presets apply"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       x-required-permission: theme.customize
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -2281,12 +3495,15 @@ paths:
   /api/v1/theme/reset:
     post:
       operationId: api.v1.post.theme.reset
+      summary: "Api v1 post theme reset"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       x-required-permission: theme.customize
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -2300,12 +3517,15 @@ paths:
   /api/v1/theme/switch:
     post:
       operationId: api.v1.post.theme.switch
+      summary: "Api v1 post theme switch"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       x-required-permission: theme.customize
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -2319,11 +3539,14 @@ paths:
   /api/v1/threads:
     get:
       operationId: api.v1.get.threads
+      summary: "Api v1 get threads"
+      tags:
+        - "Api"
       security:
         []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -2332,42 +3555,39 @@ paths:
           $ref: "#/components/responses/Problem"
     post:
       operationId: api.v1.post.threads
+      summary: "Api v1 post threads"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '201':
-          description: Successful response
+          description: "Successful response"
         '400':
+          $ref: "#/components/responses/Problem"
+        '401':
           $ref: "#/components/responses/Problem"
         '404':
           $ref: "#/components/responses/Problem"
         '422':
-          $ref: "#/components/responses/Problem"
-        '401':
           $ref: "#/components/responses/Problem"
   /api/v1/threads/{id}:
-    delete:
-      operationId: api.v1.delete.threads.id
-      security:
-        - BearerAuth: []
-      responses:
-        '200':
-          description: Successful response
-        '400':
-          $ref: "#/components/responses/Problem"
-        '404':
-          $ref: "#/components/responses/Problem"
-        '422':
-          $ref: "#/components/responses/Problem"
-        '401':
-          $ref: "#/components/responses/Problem"
     get:
       operationId: api.v1.get.threads.id
+      summary: "Api v1 get threads id"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -2376,27 +3596,70 @@ paths:
           $ref: "#/components/responses/Problem"
     put:
       operationId: api.v1.put.threads.id
+      summary: "Api v1 put threads id"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
+          $ref: "#/components/responses/Problem"
+        '401':
           $ref: "#/components/responses/Problem"
         '404':
           $ref: "#/components/responses/Problem"
         '422':
           $ref: "#/components/responses/Problem"
-        '401':
-          $ref: "#/components/responses/Problem"
-  /api/v1/threads/{id}/live-vote:
-    post:
-      operationId: api.v1.post.threads.id.live_vote
+    delete:
+      operationId: api.v1.delete.threads.id
+      summary: "Api v1 delete threads id"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/threads/{id}/live-vote:
+    post:
+      operationId: api.v1.post.threads.id.live_vote
+      summary: "Api v1 post threads id live vote"
+      tags:
+        - "Live_interactions"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - BearerAuth: []
+      x-plugin: live_interactions
+      responses:
+        '200':
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -2408,30 +3671,49 @@ paths:
   /api/v1/threads/{id}/lock:
     post:
       operationId: api.v1.post.threads.id.lock
+      summary: "Api v1 post threads id lock"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
       x-required-permission: thread.lock
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
-          $ref: "#/components/responses/Problem"
-        '404':
-          $ref: "#/components/responses/Problem"
-        '422':
           $ref: "#/components/responses/Problem"
         '401':
           $ref: "#/components/responses/Problem"
         '403':
           $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
   /api/v1/threads/{id}/offline:
     get:
       operationId: api.v1.get.threads.offline
+      summary: "Api v1 get threads offline"
+      tags:
+        - "Data_saver"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         []
+      x-plugin: data_saver
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '403':
@@ -2443,30 +3725,49 @@ paths:
   /api/v1/threads/{id}/pin:
     post:
       operationId: api.v1.post.threads.id.pin
+      summary: "Api v1 post threads id pin"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
       x-required-permission: thread.pin
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
-          $ref: "#/components/responses/Problem"
-        '404':
-          $ref: "#/components/responses/Problem"
-        '422':
           $ref: "#/components/responses/Problem"
         '401':
           $ref: "#/components/responses/Problem"
         '403':
           $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
   /api/v1/threads/{id}/presence:
-    delete:
-      operationId: api.v1.delete.threads.id.presence
+    post:
+      operationId: api.v1.post.threads.id.presence
+      summary: "Api v1 post threads id presence"
+      tags:
+        - "Live_interactions"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
+      x-plugin: live_interactions
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -2475,13 +3776,23 @@ paths:
           $ref: "#/components/responses/Problem"
         '401':
           $ref: "#/components/responses/Problem"
-    post:
-      operationId: api.v1.post.threads.id.presence
+    delete:
+      operationId: api.v1.delete.threads.id.presence
+      summary: "Api v1 delete threads id presence"
+      tags:
+        - "Live_interactions"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
+      x-plugin: live_interactions
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -2493,11 +3804,21 @@ paths:
   /api/v1/threads/{id}/typing:
     post:
       operationId: api.v1.post.threads.id.typing
+      summary: "Api v1 post threads id typing"
+      tags:
+        - "Live_interactions"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
+      x-plugin: live_interactions
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -2509,29 +3830,206 @@ paths:
   /api/v1/threads/{threadId}/bookmark:
     post:
       operationId: api.v1.post.threads.thread_id.bookmark
+      summary: "Api v1 post threads thread id bookmark"
+      tags:
+        - "Api"
+      parameters:
+        - name: threadId
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '201':
-          description: Successful response
+          description: "Successful response"
         '400':
+          $ref: "#/components/responses/Problem"
+        '401':
           $ref: "#/components/responses/Problem"
         '404':
           $ref: "#/components/responses/Problem"
         '422':
           $ref: "#/components/responses/Problem"
+  /api/v1/threads/{threadId}/poll:
+    get:
+      operationId: api.v1.get.threads.id.poll
+      summary: "Api v1 get threads id poll"
+      tags:
+        - "Poll"
+      parameters:
+        - name: threadId
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        []
+      x-plugin: poll
+      responses:
+        '200':
+          description: "Successful response"
+        '404':
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: api.v1.post.threads.id.poll
+      summary: "Api v1 post threads id poll"
+      tags:
+        - "Poll"
+      parameters:
+        - name: threadId
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - BearerAuth: []
+      x-plugin: poll
+      responses:
+        '201':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
         '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '409':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+    patch:
+      operationId: api.v1.patch.threads.id.poll
+      summary: "Api v1 patch threads id poll"
+      tags:
+        - "Poll"
+      parameters:
+        - name: threadId
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - BearerAuth: []
+      x-plugin: poll
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '409':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+    delete:
+      operationId: api.v1.delete.threads.id.poll
+      summary: "Api v1 delete threads id poll"
+      tags:
+        - "Poll"
+      parameters:
+        - name: threadId
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - BearerAuth: []
+      x-plugin: poll
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '409':
+          $ref: "#/components/responses/Problem"
+  /api/v1/threads/{threadId}/poll/close:
+    post:
+      operationId: api.v1.post.threads.id.poll.close
+      summary: "Api v1 post threads id poll close"
+      tags:
+        - "Poll"
+      parameters:
+        - name: threadId
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - BearerAuth: []
+      x-plugin: poll
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+  /api/v1/threads/{threadId}/poll/reopen:
+    post:
+      operationId: api.v1.post.threads.id.poll.reopen
+      summary: "Api v1 post threads id poll reopen"
+      tags:
+        - "Poll"
+      parameters:
+        - name: threadId
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - BearerAuth: []
+      x-plugin: poll
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
           $ref: "#/components/responses/Problem"
   /api/v1/threads/{threadId}/posts:
     get:
       operationId: api.v1.get.threads.thread_id.posts
+      summary: "Api v1 get threads thread id posts"
+      tags:
+        - "Api"
+      parameters:
+        - name: threadId
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -2540,11 +4038,20 @@ paths:
           $ref: "#/components/responses/Problem"
     post:
       operationId: api.v1.post.threads.thread_id.posts
+      summary: "Api v1 post threads thread id posts"
+      tags:
+        - "Api"
+      parameters:
+        - name: threadId
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
       responses:
         '201':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -2552,33 +4059,147 @@ paths:
         '422':
           $ref: "#/components/responses/Problem"
         '401':
+          $ref: "#/components/responses/Problem"
+  /api/v1/threads/{threadId}/ratings:
+    post:
+      operationId: api.v1.post.threads.thread_id.ratings
+      summary: "Api v1 post threads thread id ratings"
+      tags:
+        - "Api"
+      parameters:
+        - name: threadId
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: "Successful response"
+        '201':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+    get:
+      operationId: api.v1.get.threads.thread_id.ratings
+      summary: "Api v1 get threads thread id ratings"
+      tags:
+        - "Api"
+      parameters:
+        - name: threadId
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        []
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
           $ref: "#/components/responses/Problem"
   /api/v1/threads/{threadId}/subscribe:
     post:
       operationId: api.v1.post.threads.thread_id.subscribe
+      summary: "Api v1 post threads thread id subscribe"
+      tags:
+        - "Api"
+      parameters:
+        - name: threadId
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '201':
-          description: Successful response
+          description: "Successful response"
         '400':
+          $ref: "#/components/responses/Problem"
+        '401':
           $ref: "#/components/responses/Problem"
         '404':
           $ref: "#/components/responses/Problem"
         '422':
           $ref: "#/components/responses/Problem"
-        '401':
-          $ref: "#/components/responses/Problem"
-  /api/v1/threads/{threadId}/vote:
-    post:
-      operationId: api.v1.post.threads.thread_id.vote
+  /api/v1/threads/{threadId}/subscription:
+    get:
+      operationId: api.v1.get.threads.thread_id.subscription
+      summary: "Api v1 get threads thread id subscription"
+      tags:
+        - "Api"
+      parameters:
+        - name: threadId
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+    put:
+      operationId: api.v1.put.threads.thread_id.subscription
+      summary: "Api v1 put threads thread id subscription"
+      tags:
+        - "Api"
+      parameters:
+        - name: threadId
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/threads/{threadId}/vote:
+    post:
+      operationId: api.v1.post.threads.thread_id.vote
+      summary: "Api v1 post threads thread id vote"
+      tags:
+        - "Api"
+      parameters:
+        - name: threadId
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -2590,11 +4211,15 @@ paths:
   /api/v1/tier-lists:
     get:
       operationId: api.v1.tierlists.index
+      summary: "Api v1 tierlists index"
+      tags:
+        - "Media-library"
       security:
         []
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -2603,11 +4228,15 @@ paths:
           $ref: "#/components/responses/Problem"
     post:
       operationId: api.v1.tierlists.create
+      summary: "Api v1 tierlists create"
+      tags:
+        - "Media-library"
       security:
         - BearerAuth: []
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -2621,11 +4250,21 @@ paths:
   /api/v1/tier-lists/users/{userId}:
     get:
       operationId: api.v1.tierlists.user
+      summary: "Api v1 tierlists user"
+      tags:
+        - "Media-library"
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         []
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -2633,30 +4272,23 @@ paths:
         '422':
           $ref: "#/components/responses/Problem"
   /api/v1/tier-lists/{id}:
-    delete:
-      operationId: api.v1.tierlists.delete
-      security:
-        - BearerAuth: []
-      responses:
-        '200':
-          description: Successful response
-        '400':
-          $ref: "#/components/responses/Problem"
-        '401':
-          $ref: "#/components/responses/Problem"
-        '403':
-          $ref: "#/components/responses/Problem"
-        '404':
-          $ref: "#/components/responses/Problem"
-        '422':
-          $ref: "#/components/responses/Problem"
     get:
       operationId: api.v1.tierlists.show
+      summary: "Api v1 tierlists show"
+      tags:
+        - "Media-library"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         []
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -2665,11 +4297,21 @@ paths:
           $ref: "#/components/responses/Problem"
     put:
       operationId: api.v1.tierlists.update
+      summary: "Api v1 tierlists update"
+      tags:
+        - "Media-library"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -2682,11 +4324,48 @@ paths:
           $ref: "#/components/responses/Problem"
     post:
       operationId: api.v1.tierlists.update
+      summary: "Api v1 tierlists update"
+      tags:
+        - "Media-library"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+    delete:
+      operationId: api.v1.tierlists.delete
+      summary: "Api v1 tierlists delete"
+      tags:
+        - "Media-library"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - BearerAuth: []
+      x-plugin: media-library
+      responses:
+        '200':
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -2700,11 +4379,21 @@ paths:
   /api/v1/tier-lists/{id}/duplicate:
     post:
       operationId: api.v1.tierlists.duplicate
+      summary: "Api v1 tierlists duplicate"
+      tags:
+        - "Media-library"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -2718,11 +4407,15 @@ paths:
   /api/v1/tier-templates:
     get:
       operationId: api.v1.templates.index
+      summary: "Api v1 templates index"
+      tags:
+        - "Media-library"
       security:
         []
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -2731,11 +4424,15 @@ paths:
           $ref: "#/components/responses/Problem"
     post:
       operationId: api.v1.templates.create
+      summary: "Api v1 templates create"
+      tags:
+        - "Media-library"
       security:
         - BearerAuth: []
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -2747,13 +4444,46 @@ paths:
         '422':
           $ref: "#/components/responses/Problem"
   /api/v1/tier-templates/{id}:
-    delete:
-      operationId: api.v1.templates.delete
+    get:
+      operationId: api.v1.templates.show
+      summary: "Api v1 templates show"
+      tags:
+        - "Media-library"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
-        - BearerAuth: []
+        []
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+    put:
+      operationId: api.v1.templates.update
+      summary: "Api v1 templates update"
+      tags:
+        - "Media-library"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - BearerAuth: []
+      x-plugin: media-library
+      responses:
+        '200':
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -2764,26 +4494,23 @@ paths:
           $ref: "#/components/responses/Problem"
         '422':
           $ref: "#/components/responses/Problem"
-    get:
-      operationId: api.v1.templates.show
-      security:
-        []
-      responses:
-        '200':
-          description: Successful response
-        '400':
-          $ref: "#/components/responses/Problem"
-        '404':
-          $ref: "#/components/responses/Problem"
-        '422':
-          $ref: "#/components/responses/Problem"
-    put:
-      operationId: api.v1.templates.update
+    delete:
+      operationId: api.v1.templates.delete
+      summary: "Api v1 templates delete"
+      tags:
+        - "Media-library"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -2797,12 +4524,22 @@ paths:
   /api/v1/tier-templates/{id}/approve:
     post:
       operationId: api.v1.templates.approve
+      summary: "Api v1 templates approve"
+      tags:
+        - "Media-library"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
       x-required-permission: system.admin_access
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -2816,12 +4553,22 @@ paths:
   /api/v1/tier-templates/{id}/reject:
     post:
       operationId: api.v1.templates.reject
+      summary: "Api v1 templates reject"
+      tags:
+        - "Media-library"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
       x-required-permission: system.admin_access
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -2835,11 +4582,21 @@ paths:
   /api/v1/tier-templates/{id}/submit:
     post:
       operationId: api.v1.templates.submit
+      summary: "Api v1 templates submit"
+      tags:
+        - "Media-library"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
+      x-plugin: media-library
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -2853,11 +4610,15 @@ paths:
   /api/v1/topics/similar:
     get:
       operationId: api.v1.get.topics.similar
+      summary: "Api v1 get topics similar"
+      tags:
+        - "Similar_topics"
       security:
         []
+      x-plugin: similar_topics
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -2865,30 +4626,17 @@ paths:
         '422':
           $ref: "#/components/responses/Problem"
   /api/v1/translations/overrides:
-    delete:
-      operationId: api.v1.delete.translations.overrides
-      security:
-        - BearerAuth: []
-      x-required-permission: theme.customize
-      responses:
-        '200':
-          description: Successful response
-        '400':
-          $ref: "#/components/responses/Problem"
-        '401':
-          $ref: "#/components/responses/Problem"
-        '403':
-          $ref: "#/components/responses/Problem"
-        '422':
-          $ref: "#/components/responses/Problem"
     get:
       operationId: api.v1.get.translations.overrides
+      summary: "Api v1 get translations overrides"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       x-required-permission: theme.customize
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -2897,12 +4645,34 @@ paths:
           $ref: "#/components/responses/Problem"
     post:
       operationId: api.v1.post.translations.overrides
+      summary: "Api v1 post translations overrides"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       x-required-permission: theme.customize
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+    delete:
+      operationId: api.v1.delete.translations.overrides
+      summary: "Api v1 delete translations overrides"
+      tags:
+        - "Api"
+      security:
+        - BearerAuth: []
+      x-required-permission: theme.customize
+      responses:
+        '200':
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -2914,11 +4684,14 @@ paths:
   /api/v1/upload:
     post:
       operationId: api.v1.post.upload
+      summary: "Api v1 post upload"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '201':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -2930,11 +4703,15 @@ paths:
   /api/v1/uploads:
     post:
       operationId: api.v1.post.uploads
+      summary: "Api v1 post uploads"
+      tags:
+        - "Rich_editor"
       security:
         []
+      x-plugin: rich_editor
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -2944,20 +4721,28 @@ paths:
   /api/v1/user-blocks:
     get:
       operationId: api.v1.get.user_blocks
+      summary: "Api v1 get user blocks"
+      tags:
+        - "User_block"
       security:
         []
+      x-plugin: user_block
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '401':
           $ref: "#/components/responses/Problem"
     post:
       operationId: api.v1.post.user_blocks
+      summary: "Api v1 post user blocks"
+      tags:
+        - "User_block"
       security:
         - BearerAuth: []
+      x-plugin: user_block
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '401':
           $ref: "#/components/responses/Problem"
         '403':
@@ -2969,11 +4754,21 @@ paths:
   /api/v1/user-blocks/{id}:
     delete:
       operationId: api.v1.delete.user_blocks.id
+      summary: "Api v1 delete user blocks id"
+      tags:
+        - "User_block"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         - BearerAuth: []
+      x-plugin: user_block
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '401':
           $ref: "#/components/responses/Problem"
         '403':
@@ -2983,11 +4778,14 @@ paths:
   /api/v1/user/avatar:
     delete:
       operationId: api.v1.delete.user.avatar
+      summary: "Api v1 delete user avatar"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -2997,11 +4795,14 @@ paths:
   /api/v1/user/cover:
     delete:
       operationId: api.v1.delete.user.cover
+      summary: "Api v1 delete user cover"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -3011,11 +4812,14 @@ paths:
   /api/v1/user/email-change/cancel:
     post:
       operationId: api.v1.post.user.email_change.cancel
+      summary: "Api v1 post user email change cancel"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -3023,11 +4827,14 @@ paths:
   /api/v1/user/email-change/request:
     post:
       operationId: api.v1.post.user.email_change.request
+      summary: "Api v1 post user email change request"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -3039,11 +4846,14 @@ paths:
   /api/v1/user/email-change/resend:
     post:
       operationId: api.v1.post.user.email_change.resend
+      summary: "Api v1 post user email change resend"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -3055,20 +4865,26 @@ paths:
   /api/v1/user/feed-preferences:
     get:
       operationId: api.v1.get.user.feed-preferences
+      summary: "Api v1 get user feed preferences"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '401':
           $ref: "#/components/responses/Problem"
     put:
       operationId: api.v1.put.user.feed-preferences
+      summary: "Api v1 put user feed preferences"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -3078,21 +4894,27 @@ paths:
   /api/v1/user/feed-preferences/reset-learning:
     post:
       operationId: api.v1.post.user.feed-preferences.reset-learning
+      summary: "Api v1 post user feed preferences reset learning"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '401':
           $ref: "#/components/responses/Problem"
   /api/v1/user/password:
     put:
       operationId: api.v1.put.user.password
+      summary: "Api v1 put user password"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -3104,11 +4926,14 @@ paths:
   /api/v1/user/profile:
     patch:
       operationId: api.v1.patch.user.profile
+      summary: "Api v1 patch user profile"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -3122,11 +4947,14 @@ paths:
   /api/v1/user/theme-preferences:
     get:
       operationId: api.v1.get.user.theme.preferences
+      summary: "Api v1 get user theme preferences"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -3135,11 +4963,14 @@ paths:
           $ref: "#/components/responses/Problem"
     put:
       operationId: api.v1.put.user.theme.preferences
+      summary: "Api v1 put user theme preferences"
+      tags:
+        - "Api"
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '401':
@@ -3149,25 +4980,84 @@ paths:
   /api/v1/users/mention-search:
     get:
       operationId: api.v1.get.users.mention_search
+      summary: "Api v1 get users mention search"
+      tags:
+        - "Rich_editor"
       security:
         []
+      x-plugin: rich_editor
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
           $ref: "#/components/responses/Problem"
         '422':
           $ref: "#/components/responses/Problem"
-  /api/v1/users/{userId}/badges:
+  /api/v1/users/{userId}/activities:
     get:
-      operationId: api.v1.get.users.user_id.badges
+      operationId: api.v1.get.users.activities
+      summary: "Api v1 get users activities"
+      tags:
+        - "Api"
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
       security:
         []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+  /api/v1/users/{userId}/badges:
+    get:
+      operationId: api.v1.get.users.user_id.badges
+      summary: "Api v1 get users user id badges"
+      tags:
+        - "Badge"
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        []
+      x-plugin: badge
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/users/{userId}/badges/progress:
+    get:
+      operationId: api.v1.get.users.user_id.badges.progress
+      summary: "Api v1 get users user id badges progress"
+      tags:
+        - "Badge"
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        []
+      x-plugin: badge
+      responses:
+        '200':
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -3177,11 +5067,14 @@ paths:
   /api/v2/version:
     get:
       operationId: api.v2.get.version
+      summary: "Api v2 get version"
+      tags:
+        - "Api"
       security:
         []
       responses:
         '200':
-          description: Successful response
+          description: "Successful response"
         '400':
           $ref: "#/components/responses/Problem"
         '404':
@@ -3193,13 +5086,14 @@ components:
     BearerAuth:
       type: http
       scheme: bearer
+      bearerFormat: JWT
   schemas:
     ProblemDetails:
       type: object
       required: [type, title, status, detail, instance]
   responses:
     Problem:
-      description: Problem details response
+      description: "Problem details response"
       content:
         application/problem+json:
           schema:

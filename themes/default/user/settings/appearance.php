@@ -158,7 +158,7 @@ if (str_starts_with($avatar, 'preset:')) {
                 <span class="text-[11px] text-muted flex-shrink-0 hidden sm:inline"><?= sanitize(__('theme.profile.click_to_select')) ?></span>
             </div>
 
-            <div class="avatar-presets-grid" id="avatar-presets-container">
+            <div class="avatar-presets-grid" id="avatar-presets-container" tabindex="0" role="region" aria-label="<?= sanitize(__('theme.profile.avatar_gallery')) ?>">
                 <?php foreach ($maleAvatars as $slug => $item): ?>
                     <?php $isActive = ($avatar === 'preset:' . $slug); ?>
                     <div class="avatar-preset-item <?= $activePresetGender === 'male' ? '' : 'hidden' ?>"
@@ -174,7 +174,7 @@ if (str_starts_with($avatar, 'preset:')) {
                                 data-csrf="<?= sanitize($csrfToken) ?>"
                                 title="<?= sanitize($item['name']) ?>"
                                 aria-label="<?= sanitize($item['name']) ?>">
-                            <img src="<?= sanitize($item['url']) ?>" alt="<?= sanitize($item['name']) ?>" loading="lazy" decoding="async" />
+                            <img src="<?= sanitize($item['url']) ?>" alt="<?= sanitize($item['name']) ?>" loading="lazy" decoding="async" data-no-data-saver="1" class="avatar-preset-img" />
                             <?php if ($isActive): ?>
                                 <span class="avatar-preset-check-badge"><i class="fa-solid fa-check"></i></span>
                             <?php endif; ?>
@@ -198,7 +198,7 @@ if (str_starts_with($avatar, 'preset:')) {
                                 data-csrf="<?= sanitize($csrfToken) ?>"
                                 title="<?= sanitize($item['name']) ?>"
                                 aria-label="<?= sanitize($item['name']) ?>">
-                            <img src="<?= sanitize($item['url']) ?>" alt="<?= sanitize($item['name']) ?>" loading="lazy" decoding="async" />
+                            <img src="<?= sanitize($item['url']) ?>" alt="<?= sanitize($item['name']) ?>" loading="lazy" decoding="async" data-no-data-saver="1" class="avatar-preset-img" />
                             <?php if ($isActive): ?>
                                 <span class="avatar-preset-check-badge"><i class="fa-solid fa-check"></i></span>
                             <?php endif; ?>
@@ -222,7 +222,7 @@ if (str_starts_with($avatar, 'preset:')) {
                                 data-csrf="<?= sanitize($csrfToken) ?>"
                                 title="<?= sanitize($item['name']) ?>"
                                 aria-label="<?= sanitize($item['name']) ?>">
-                            <img src="<?= sanitize($item['url']) ?>" alt="<?= sanitize($item['name']) ?>" loading="lazy" decoding="async" />
+                            <img src="<?= sanitize($item['url']) ?>" alt="<?= sanitize($item['name']) ?>" loading="lazy" decoding="async" data-no-data-saver="1" class="avatar-preset-img" />
                             <?php if ($isActive): ?>
                                 <span class="avatar-preset-check-badge"><i class="fa-solid fa-check"></i></span>
                             <?php endif; ?>

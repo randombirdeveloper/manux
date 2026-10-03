@@ -19,4 +19,3 @@ class Tag
         $this->created_at = date('Y-m-d H:i:s');
     }
 }
-

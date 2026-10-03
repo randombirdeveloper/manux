@@ -131,6 +131,28 @@
     };
 
     const initThemeToggle = () => {
+        const root = document.documentElement;
+        try {
+            const savedAccent = localStorage.getItem('theme_accent');
+            if (savedAccent && (['crimson', 'emerald', 'indigo', 'amber', 'cyan'].includes(savedAccent) || /^#[0-9a-fA-F]{6}$/.test(savedAccent))) {
+                ['crimson', 'emerald', 'indigo', 'amber', 'cyan'].forEach(v => root.classList.remove(`accent-${v}`));
+                root.classList.remove('accent-custom');
+                if (/^#[0-9a-fA-F]{6}$/.test(savedAccent)) {
+                    root.classList.add('accent-custom');
+                } else {
+                    root.classList.add(`accent-${savedAccent}`);
+                }
+                root.dataset.themeAccent = savedAccent;
+            }
+
+            const savedMode = localStorage.getItem('theme_mode');
+            if (savedMode && ['dark', 'light', 'midnight', 'ocean'].includes(savedMode)) {
+                root.dataset.theme = savedMode;
+                root.classList.toggle('light', savedMode === 'light');
+                root.classList.toggle('dark', savedMode !== 'light');
+            }
+        } catch (_) {}
+
         document.querySelectorAll('[data-theme-toggle]').forEach(toggle => {
             if (toggle.dataset.toggleBound === 'true') {
                 return;
@@ -143,17 +165,15 @@
                     nextMode = state.mode === 'dark' ? 'light' : 'dark';
                     window.ThemeManager.apply({ mode: nextMode });
                 } else {
-                    const root = document.documentElement;
                     const currentMode = root.getAttribute('data-theme') || (root.classList.contains('dark') ? 'dark' : 'light');
                     nextMode = currentMode === 'dark' ? 'light' : 'dark';
                     root.setAttribute('data-theme', nextMode);
-                    root.classList.remove('light', 'dark');
-                    root.classList.add(nextMode);
+                    root.classList.toggle('light', nextMode === 'light');
+                    root.classList.toggle('dark', nextMode !== 'light');
                     try {
                         localStorage.setItem('theme_mode', nextMode);
                         document.cookie = 'theme_mode=' + nextMode + ';path=/;max-age=31536000;SameSite=Lax';
-                    } catch {
-                    }
+                    } catch (_) {}
                 }
                 const sun = toggle.querySelector('[data-icon-sun]');
                 const moon = toggle.querySelector('[data-icon-moon]');

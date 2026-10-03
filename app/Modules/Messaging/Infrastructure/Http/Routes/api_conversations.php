@@ -3,29 +3,29 @@
 declare(strict_types=1);
 
 return array (
-  'api.v1.get.conversations' => 
+  'api.v1.get.conversations' =>
   array (
     'name' => 'api.v1.get.conversations',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/conversations',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\ConversationApiController',
       1 => 'index',
     ),
     'authenticated' => true,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -34,29 +34,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.get.conversations.unread_count' => 
+  'api.v1.get.conversations.unread_count' =>
   array (
     'name' => 'api.v1.get.conversations.unread_count',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/conversations/unread-count',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\ConversationApiController',
       1 => 'unreadCount',
     ),
     'authenticated' => true,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -65,29 +65,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.post.conversations' => 
+  'api.v1.post.conversations' =>
   array (
     'name' => 'api.v1.post.conversations',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/conversations',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\ConversationApiController',
       1 => 'store',
     ),
     'authenticated' => true,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 201,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -96,29 +96,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.post.conversations.mark_all_read' => 
+  'api.v1.post.conversations.mark_all_read' =>
   array (
     'name' => 'api.v1.post.conversations.mark_all_read',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/conversations/mark-all-read',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\ConversationApiController',
       1 => 'markAllAsRead',
     ),
     'authenticated' => true,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -127,29 +127,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.get.conversations.id.messages' => 
+  'api.v1.get.conversations.id.messages' =>
   array (
     'name' => 'api.v1.get.conversations.id.messages',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/conversations/{id}/messages',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\ConversationApiController',
       1 => 'messages',
     ),
     'authenticated' => true,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -158,29 +158,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.post.conversations.id.messages' => 
+  'api.v1.post.conversations.id.messages' =>
   array (
     'name' => 'api.v1.post.conversations.id.messages',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/conversations/{id}/messages',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\ConversationApiController',
       1 => 'sendMessage',
     ),
     'authenticated' => true,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 201,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,

@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Integration;
+
+use App\Database\Connection;
+use App\Modules\Discovery\Application\Service\UnifiedSearchService;
+use PHPUnit\Framework\TestCase;
+
+final class UnifiedSearchIntegrationTest extends TestCase
+{
+    private Connection $connection;
+    private UnifiedSearchService $searchService;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->connection = new Connection();
+        $this->searchService = new UnifiedSearchService($this->connection);
+    }
+
+    public function testUnifiedSearchFindsThreadAndAnimeMatches(): void
+    {
+        $pdo = $this->connection->getPdo();
+        $now = date('Y-m-d H:i:s');
+
+        $pdo->exec("INSERT INTO categories (tenant_id, name, slug, description, is_active, created_at, updated_at) VALUES (1, 'Anime Discussion', 'anime-disc-omni', 'Anime discussion category', 1, '$now', '$now')");
+        $catId = (int)$pdo->lastInsertId();
+
+        $pdo->exec("INSERT INTO users (username, email, password_hash, role_id, status, is_active, created_at, updated_at) VALUES ('luffy_king', 'luffy_omni@example.com', 'hash', 1, 1, 1, '$now', '$now')");
+        $userId = (int)$pdo->lastInsertId();
+
+        $pdo->exec("INSERT INTO threads (tenant_id, category_id, user_id, title, slug, is_pinned, is_locked, views, created_at, updated_at) VALUES (1, $catId, $userId, 'One Piece Episode 1120 Discussion', 'one-piece-1120', 0, 0, 100, '$now', '$now')");
+
+        $result = $this->searchService->searchOmni('Piece', '1', $userId, 10);
+
+        self::assertSame('Piece', $result['query']);
+        self::assertGreaterThan(0, $result['total']);
+        self::assertNotEmpty($result['items']);
+        self::assertArrayHasKey('thread', $result['facets']['types']);
+    }
+}

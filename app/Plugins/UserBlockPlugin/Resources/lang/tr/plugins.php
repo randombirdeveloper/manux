@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'user_block' => 
+  'user_block' =>
   array (
     'author' => 'Gizlilik Laboratuvarı',
     'blocked_success' => 'Kullanıcı başarıyla engellendi.',

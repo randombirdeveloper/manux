@@ -14,11 +14,18 @@ use App\Plugins\MiniReviewPlugin\Infrastructure\Persistence\DatabaseMiniReviewRe
 use App\Plugins\MiniReviewPlugin\Repositories\MiniReviewRepositoryInterface;
 use App\Plugins\MiniReviewPlugin\Services\MiniReviewService;
 use App\Plugins\Ports\UserProgressPort;
+use Framework\Contracts\Extension\MigrationContributorInterface;
 use Framework\Contracts\Extension\RegistrationContext;
 use Framework\Contracts\Extension\RuntimeContext;
 
-final class MiniReviewPluginServiceProvider implements FeatureProviderInterface
+final class MiniReviewPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface
 {
+    public function migrations(): array
+    {
+        return [
+            \App\Plugins\MiniReviewPlugin\Migrations\CreateMiniReviewsTable::class,
+        ];
+    }
     public static function manifest(): FeatureManifest
     {
         return new FeatureManifest('minireview', FeatureType::PLUGIN, self::class, 100);

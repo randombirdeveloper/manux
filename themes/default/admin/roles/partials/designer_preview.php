@@ -21,7 +21,7 @@ declare(strict_types=1);
             <div id="preview-badge-canvas"
                  class="font-bold uppercase tracking-wider transition-all relative flex items-center gap-2 cursor-grab active:cursor-grabbing shadow-lg"
                  data-initial-style="<?= sanitize($badgeDesign->toCssInlineStyle()) ?>">
-                
+
                 <span id="preview-icon-el" class="inline-flex items-center justify-center transition-transform" data-pos-x="<?= (int)$badgeDesign->iconPosX ?>" data-pos-y="<?= (int)$badgeDesign->iconPosY ?>">
                     <i class="<?= sanitize($badgeDesign->getIconClass() ?: 'fa-solid fa-shield-halved') ?>"></i>
                 </span>
@@ -40,7 +40,7 @@ declare(strict_types=1);
 
         <div class="space-y-3">
             <span class="text-[11px] font-bold text-dark-muted uppercase tracking-wider"><?= sanitize(__('admin.modules.roles.designer_contexts')) ?></span>
-            
+
             <div class="p-3 bg-dark-surface border border-dark-border rounded-xl flex items-center gap-3">
                 <div class="w-8 h-8 rounded-full bg-brand-600/30 flex items-center justify-center text-brand-400 font-bold text-xs">
                     <i class="fa-solid fa-user"></i>

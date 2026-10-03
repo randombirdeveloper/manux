@@ -8,11 +8,19 @@ use App\Domain\Entities\Thread;
 use App\Domain\Repositories\UserRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
 use App\Services\PostPageResolver;
+use App\Services\PostbitAuthorStatsEnricher;
 use App\Settings\SettingsSchemaManager;
 use App\View\ViewModels\PostViewItem;
 
 final class ThreadPostViewAssembler
 {
+    private PostbitAuthorStatsEnricher $statsEnricher;
+
+    public function __construct(PostbitAuthorStatsEnricher $statsEnricher = new PostbitAuthorStatsEnricher())
+    {
+        $this->statsEnricher = $statsEnricher;
+    }
+
     public function buildAuthorsMap(?UserRepositoryInterface $users, array $posts, int $threadUserId): array
     {
         if ($users === null) {
@@ -35,6 +43,12 @@ final class ThreadPostViewAssembler
 
     public function buildPostViews(array $posts, array $authorsMap, int $threadId, string $anonFallback): array
     {
+        $authorIds = array_values(array_unique(array_filter(array_map(static fn(object $p): int => (int)($p->user_id ?? 0), $posts))));
+        $viewerUserId = (int)(current_user_id() ?? 0);
+        $roleId = (int)($_SESSION['role_id'] ?? 2);
+        $hasBypass = in_array($roleId, [1, 2], true);
+        $statsMap = $this->statsEnricher->enrichBatch($authorIds, $viewerUserId, $hasBypass);
+
         $postViews = [];
         foreach ($posts as $post) {
             $uid = (int)($post->user_id ?? 0);
@@ -48,6 +62,7 @@ final class ThreadPostViewAssembler
             $authorJoined = $u !== null ? (string)($u->created_at ?? '') : (string)($post->author_joined ?? '');
             $authorReputation = $u !== null ? (int)($u->reputation ?? 0) : (int)($post->author_reputation ?? 0);
             $isOnline = $u !== null ? !empty($u->is_online) : false;
+            $authorStats = $statsMap[$uid] ?? [];
 
             $postViews[] = new PostViewItem(
                 id: (int)$post->id,
@@ -64,7 +79,8 @@ final class ThreadPostViewAssembler
                 createdAt: (string)($post->created_at ?? ''),
                 isSolution: !empty($post->is_solution),
                 content: (string)($post->content ?? ''),
-                signature: (string)($post->signature ?? ($u->signature ?? ''))
+                signature: (string)($post->signature ?? ($u->signature ?? '')),
+                authorStats: $authorStats
             );
         }
 

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'thread_seo' => 
+  'thread_seo' =>
   array (
     'author' => 'SEO Ekibi',
     'description' => 'Forum konuları için arama motoru meta verilerini otomatik olarak optimize eder.',

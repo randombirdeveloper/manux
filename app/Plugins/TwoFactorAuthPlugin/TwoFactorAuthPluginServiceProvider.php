@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Plugins\TwoFactorAuthPlugin;
 
+use Framework\Contracts\Extension\MigrationContributorInterface;
 use Framework\Contracts\Extension\RegistrationContext;
 use Framework\Contracts\Extension\RuntimeContext;
 use App\Core\Features\FeatureManifest;
@@ -14,8 +15,14 @@ use App\Core\Routing\RouteDefinition;
 use App\Core\Routing\RouteScope;
 use App\Core\View\ViewSource;
 
-final class TwoFactorAuthPluginServiceProvider implements FeatureProviderInterface
+final class TwoFactorAuthPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface
 {
+    public function migrations(): array
+    {
+        return [
+            \App\Plugins\TwoFactorAuthPlugin\Migrations\CreateUserTwoFactorAuthTable::class,
+        ];
+    }
     public static function manifest(): FeatureManifest
     {
         return new FeatureManifest('two-factor-auth', FeatureType::PLUGIN, self::class, 100);

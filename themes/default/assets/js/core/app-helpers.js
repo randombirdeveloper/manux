@@ -290,4 +290,3 @@ export const applyStoredStates = (root = document) => {
     window.initLeaderboard();
   }
 };
-

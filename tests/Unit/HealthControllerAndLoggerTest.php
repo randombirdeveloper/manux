@@ -38,7 +38,6 @@ class HealthControllerAndLoggerTest extends TestCase
 
         $contextLogger = $logger->withContext(['user_id' => 99]);
 
-        
         $this->assertTrue($contextLogger !== $logger, 'withContext should return a cloned Logger instance');
     }
 }

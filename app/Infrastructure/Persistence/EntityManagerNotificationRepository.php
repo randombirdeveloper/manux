@@ -79,4 +79,3 @@ class EntityManagerNotificationRepository implements NotificationRepositoryInter
         ]);
     }
 }
-

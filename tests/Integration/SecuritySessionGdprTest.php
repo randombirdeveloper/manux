@@ -50,7 +50,6 @@ final class SecuritySessionGdprTest extends TestCase
         $anonymized = $gdpr->anonymizeUser($user->id);
         $this->assertTrue($anonymized === true);
 
-        
         $anonUser = $em->find(User::class, $user->id);
         $this->assertTrue(str_starts_with($anonUser->username, 'anonymized_user_'));
         $this->assertTrue(str_contains($anonUser->email, '@anonymized.local'));

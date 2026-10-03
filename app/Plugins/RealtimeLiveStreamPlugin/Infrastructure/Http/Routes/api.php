@@ -3,34 +3,34 @@
 declare(strict_types=1);
 
 return array (
-  'api.v1.post.realtime.typing' => 
+  'api.v1.post.realtime.typing' =>
   array (
     'name' => 'api.v1.post.realtime.typing',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/realtime/typing',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\RealtimeStreamApiController',
       1 => 'typing',
     ),
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ApiAuthMiddleware',
     ),
     'authenticated' => false,
     'permission' => NULL,
     'plugin' => 'realtime_stream',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -38,16 +38,16 @@ return array (
       ),
     ),
   ),
-  'api.v1.get.realtime.events' => 
+  'api.v1.get.realtime.events' =>
   array (
     'name' => 'api.v1.get.realtime.events',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/realtime/events/{channel}',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\RealtimeStreamApiController',
       1 => 'events',
@@ -55,13 +55,13 @@ return array (
     'authenticated' => false,
     'permission' => NULL,
     'plugin' => 'realtime_stream',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -69,16 +69,16 @@ return array (
       ),
     ),
   ),
-  'api.v1.get.realtime.stream' => 
+  'api.v1.get.realtime.stream' =>
   array (
     'name' => 'api.v1.get.realtime.stream',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/realtime/stream/{channel}',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\RealtimeStreamApiController',
       1 => 'stream',
@@ -86,13 +86,13 @@ return array (
     'authenticated' => false,
     'permission' => NULL,
     'plugin' => 'realtime_stream',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,

@@ -11,4 +11,6 @@ interface AttachmentServiceInterface
     public function storeUpload(int $userId, array $fileData, ?int $threadId = null, ?int $postId = null): mixed;
 
     public function getAttachmentsForThreadActive(int $threadId): array;
+
+    public function deleteAttachment(int $id): bool;
 }

@@ -6,8 +6,30 @@ import 'swiper/css/pagination';
 import 'swiper/css/autoplay';
 import 'swiper/css/a11y';
 
+export function unmountBlogHero(scope = document) {
+    const root = scope instanceof Element || scope instanceof Document ? scope : document;
+    const containers = Array.from(root.querySelectorAll('[data-blog-hero="true"], [data-blog-slider="true"]'));
+    if (root instanceof Element && root.matches('[data-blog-hero="true"], [data-blog-slider="true"]') && !containers.includes(root)) {
+        containers.unshift(root);
+    }
+
+    containers.forEach((container) => {
+        if (container.__swiperInstance) {
+            try {
+                container.__swiperInstance.destroy(true, true);
+            } catch (e) {}
+            delete container.__swiperInstance;
+        }
+        container.removeAttribute('data-bound');
+    });
+}
+
 export function initBlogHero(scope = document) {
-    const containers = scope.querySelectorAll('[data-blog-hero="true"], [data-blog-slider="true"]');
+    const root = scope instanceof Element || scope instanceof Document ? scope : document;
+    const containers = Array.from(root.querySelectorAll('[data-blog-hero="true"], [data-blog-slider="true"]'));
+    if (root instanceof Element && root.matches('[data-blog-hero="true"], [data-blog-slider="true"]') && !containers.includes(root)) {
+        containers.unshift(root);
+    }
 
     containers.forEach((container) => {
         if (container.__swiperInstance) {
@@ -37,9 +59,13 @@ export function initBlogHero(scope = document) {
             spaceBetween: 0,
             loop: slides.length > 1,
             speed: prefersReducedMotion ? 0 : 500,
+            observer: true,
+            observeParents: true,
+            observeSlideChildren: true,
             navigation: {
                 prevEl: prevEl,
                 nextEl: nextEl,
+                addIcons: false,
             },
             pagination: {
                 el: paginationEl,
@@ -63,6 +89,13 @@ export function initBlogHero(scope = document) {
             swiper = new Swiper(swiperEl, options);
             container.__swiperInstance = swiper;
             container.setAttribute('data-bound', '1');
+            if (typeof requestAnimationFrame !== 'undefined') {
+                requestAnimationFrame(() => {
+                    if (swiper && !swiper.destroyed && typeof swiper.update === 'function') {
+                        swiper.update();
+                    }
+                });
+            }
         } catch (err) {
             return;
         }
@@ -95,17 +128,25 @@ export function initBlogHero(scope = document) {
     });
 }
 
-if (typeof window !== 'undefined' && !window.__blogHeroEventsAttached) {
-    window.__blogHeroEventsAttached = true;
-    document.addEventListener('htmx:afterSwap', (e) => {
-        initBlogHero(e.detail?.target || document);
-    });
-    document.addEventListener('htmx:historyRestore', () => {
-        initBlogHero(document);
-    });
-    document.addEventListener('pagebuilder:rendered', (e) => {
-        initBlogHero(e.detail?.target || document);
-    });
+if (typeof window !== 'undefined') {
+    window.initBlogHero = initBlogHero;
+    window.unmountBlogHero = unmountBlogHero;
+    window.initBlogSlider = initBlogHero;
+    if (!window.__blogHeroEventsAttached) {
+        window.__blogHeroEventsAttached = true;
+        document.addEventListener('htmx:afterSwap', (e) => {
+            initBlogHero(e.detail?.target || document);
+        });
+        document.addEventListener('htmx:afterSettle', (e) => {
+            initBlogHero(e.detail?.target || document);
+        });
+        document.addEventListener('htmx:historyRestore', () => {
+            initBlogHero(document);
+        });
+        document.addEventListener('pagebuilder:rendered', (e) => {
+            initBlogHero(e.detail?.target || document);
+        });
+    }
 }
 
 if (typeof document !== 'undefined') {

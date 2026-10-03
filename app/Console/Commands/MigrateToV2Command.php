@@ -6,19 +6,22 @@ namespace App\Console\Commands;
 
 use App\Console\CommandInterface;
 use App\Database\Connection;
+use App\Database\Schema\Blueprint;
+use App\Database\Schema\Schema;
+use App\Database\TableGateway;
 use App\I18n\Translator;
-use App\View\ThemeManager;
-use PDO;
 
 final class MigrateToV2Command implements CommandInterface
 {
     private Connection $connection;
     private Translator $translator;
+    private TableGateway $gateway;
 
-    public function __construct(Connection $connection, Translator $translator)
+    public function __construct(Connection $connection, Translator $translator, ?TableGateway $gateway = null)
     {
         $this->connection = $connection;
         $this->translator = $translator;
+        $this->gateway = $gateway ?? new TableGateway($connection);
     }
 
     public function getName(): string
@@ -53,12 +56,12 @@ final class MigrateToV2Command implements CommandInterface
 
     private function migrateExtensionState(bool $isDryRun): int
     {
-        $pdo = $this->connection->getPdo();
         $disabledList = [];
-        if ($this->hasTable($pdo, 'settings')) {
-            $stmt = $pdo->prepare("SELECT value FROM settings WHERE key = :key LIMIT 1");
-            $stmt->execute([':key' => 'disabled_plugins']);
-            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($this->gateway->hasTable('settings')) {
+            $row = $this->gateway->query('settings')
+                ->select('value')
+                ->where('key', 'disabled_plugins')
+                ->first();
 
             if ($row && !empty($row['value'])) {
                 $decoded = json_decode((string)$row['value'], true);
@@ -68,37 +71,28 @@ final class MigrateToV2Command implements CommandInterface
             }
         }
 
-        if (!$this->hasTable($pdo, 'extension_state') && !$isDryRun) {
-            $driver = (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-            if ($driver === 'sqlite') {
-                $pdo->exec("CREATE TABLE IF NOT EXISTS extension_state (
-                    extension_id VARCHAR(191) PRIMARY KEY,
-                    is_active INTEGER NOT NULL DEFAULT 1,
-                    revision INTEGER NOT NULL DEFAULT 1,
-                    installed_at VARCHAR(191) NOT NULL,
-                    updated_at VARCHAR(191) NOT NULL
-                )");
-            } else {
-                $pdo->exec("CREATE TABLE IF NOT EXISTS extension_state (
-                    extension_id VARCHAR(191) PRIMARY KEY,
-                    is_active TINYINT(1) NOT NULL DEFAULT 1,
-                    revision INT NOT NULL DEFAULT 1,
-                    installed_at DATETIME NOT NULL,
-                    updated_at DATETIME NOT NULL
-                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-            }
+        if (!$this->gateway->hasTable('extension_state') && !$isDryRun) {
+            $schema = new Schema($this->connection->getPdo());
+            $schema->create('extension_state', function (Blueprint $table): void {
+                $table->string('extension_id', 191)->primary();
+                $table->boolean('is_active')->default(true);
+                $table->integer('revision')->default(1);
+                $table->string('installed_at', 191);
+                $table->string('updated_at', 191);
+            });
         }
 
         $count = count($disabledList);
-        if (!$isDryRun && $count > 0 && $this->hasTable($pdo, 'extension_state')) {
-            $driver = (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-            $sql = ($driver === 'sqlite')
-                ? "INSERT INTO extension_state (extension_id, is_active, revision, installed_at, updated_at) VALUES (:id, 0, 1, :now, :now) ON CONFLICT(extension_id) DO UPDATE SET is_active = 0, updated_at = :now"
-                : "INSERT INTO extension_state (extension_id, is_active, revision, installed_at, updated_at) VALUES (:id, 0, 1, :now, :now) ON DUPLICATE KEY UPDATE is_active = 0, updated_at = :now";
-            $insert = $pdo->prepare($sql);
+        if (!$isDryRun && $count > 0 && $this->gateway->hasTable('extension_state')) {
             $now = gmdate('Y-m-d H:i:s');
             foreach ($disabledList as $id) {
-                $insert->execute([':id' => $id, ':now' => $now]);
+                $this->gateway->query('extension_state')->upsert([
+                    'extension_id' => $id,
+                    'is_active' => 0,
+                    'revision' => 1,
+                    'installed_at' => $now,
+                    'updated_at' => $now,
+                ], ['extension_id'], ['is_active', 'updated_at']);
             }
         }
 
@@ -107,17 +101,11 @@ final class MigrateToV2Command implements CommandInterface
 
     private function migratePageBuilderLayouts(bool $isDryRun): int
     {
-        $pdo = $this->connection->getPdo();
-        if (!$this->hasTable($pdo, 'page_layouts')) {
+        if (!$this->gateway->hasTable('page_layouts')) {
             return 0;
         }
 
-        $stmt = $pdo->query("SELECT id, layout_data FROM page_layouts");
-        if ($stmt === false) {
-            return 0;
-        }
-
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $rows = $this->gateway->query('page_layouts')->select('id', 'layout_data')->get();
         $migrated = 0;
 
         foreach ($rows as $row) {
@@ -144,11 +132,9 @@ final class MigrateToV2Command implements CommandInterface
             if ($hasLegacyFormat) {
                 $migrated++;
                 if (!$isDryRun) {
-                    $update = $pdo->prepare("UPDATE page_layouts SET layout_data = :data WHERE id = :id");
-                    $update->execute([
-                        ':data' => json_encode($converted, JSON_UNESCAPED_UNICODE),
-                        ':id' => $row['id'],
-                    ]);
+                    $this->gateway->query('page_layouts')
+                        ->where('id', $row['id'])
+                        ->update(['layout_data' => json_encode($converted, JSON_UNESCAPED_UNICODE)]);
                 }
             }
         }
@@ -168,38 +154,23 @@ final class MigrateToV2Command implements CommandInterface
 
     private function validateThemePreferences(bool $isDryRun): void
     {
-        $pdo = $this->connection->getPdo();
-        if (!$this->hasTable($pdo, 'settings')) {
+        if (!$this->gateway->hasTable('settings')) {
             return;
         }
 
-        $stmt = $pdo->prepare("SELECT value FROM settings WHERE key = :key LIMIT 1");
-        $stmt->execute([':key' => 'active_theme']);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = $this->gateway->query('settings')
+            ->select('value')
+            ->where('key', 'active_theme')
+            ->first();
 
         if ($row && !empty($row['value'])) {
             $theme = (string)$row['value'];
             $themeDir = \App\Core\Path::themes($theme);
             if (!is_dir($themeDir) && !$isDryRun) {
-                $update = $pdo->prepare("UPDATE settings SET value = :val WHERE key = :key");
-                $update->execute([':val' => 'default', ':key' => 'active_theme']);
+                $this->gateway->query('settings')
+                    ->where('key', 'active_theme')
+                    ->update(['value' => 'default']);
             }
         }
-    }
-
-    private function hasTable(PDO|\App\Database\MemoryPdo $pdo, string $tableName): bool
-    {
-        if ($pdo instanceof \App\Database\MemoryPdo) {
-            return $pdo->hasTable($tableName);
-        }
-        $driver = (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-        if ($driver === 'sqlite') {
-            $stmt = $pdo->prepare("SELECT name FROM sqlite_master WHERE type='table' AND name = :name");
-            $stmt->execute([':name' => $tableName]);
-            return $stmt->fetchColumn() !== false;
-        }
-        $stmt = $pdo->prepare("SHOW TABLES LIKE :name");
-        $stmt->execute([':name' => $tableName]);
-        return $stmt->fetchColumn() !== false;
     }
 }

@@ -33,7 +33,18 @@ final class DataSaverMediaFilter
             return true;
         }
 
-        if (preg_match('/\bclass=[\'"][^\'"]*\b(?:logo|site-logo|app-logo|sidebar-user-avatar-img|admin-user-avatar|admin-avatar)\b[^\'"]*[\'"]/i', $tag)) {
+        if (
+            str_contains($tag, '/assets/media/avatars/')
+            || str_contains($tag, '/assets/media/banners/')
+            || str_contains($tag, 'presets/covers/')
+            || str_contains($tag, 'avatar-preset')
+            || str_contains($tag, 'banner-preset')
+            || str_contains($tag, 'profile-banner')
+        ) {
+            return true;
+        }
+
+        if (preg_match('/\bclass=[\'"][^\'"]*\b(?:logo|site-logo|app-logo|sidebar-user-avatar-img|admin-user-avatar|admin-avatar|avatar-preset-select-btn|profile-banner-preset-btn|banner-preset-select-btn)\b[^\'"]*[\'"]/i', $tag)) {
             return true;
         }
 

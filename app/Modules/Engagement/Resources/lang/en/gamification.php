@@ -3,19 +3,19 @@
 declare(strict_types=1);
 
 return array (
-  'streak' => 
+  'streak' =>
   array (
     'current' => 'Current Streak: :count days',
     'best' => 'Best Streak: :count days',
     'freeze_used' => 'Streak freeze used.',
   ),
-  'quests' => 
+  'quests' =>
   array (
     'daily_title' => 'Daily Quests',
     'claim_reward' => 'Claim Reward',
     'completed' => 'Completed',
   ),
-  'shop' => 
+  'shop' =>
   array (
     'title' => 'Reputation Shop',
     'buy' => 'Buy',
@@ -24,7 +24,7 @@ return array (
     'insufficient_points' => 'Insufficient reputation points.',
     'purchased_success' => 'Item purchased successfully.',
   ),
-  'leaderboard' => 
+  'leaderboard' =>
   array (
     'title' => 'Leaderboard',
     'all_time' => 'All Time',

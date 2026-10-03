@@ -65,13 +65,21 @@ input:checked + .custom-switch-track::after {
 
 .custom-select-container.custom-select-open {
     position: relative !important;
-    z-index: 99999 !important;
+    z-index: 9999 !important;
 }
 
 .custom-select-parent-open,
-div:has(> .custom-select-container.custom-select-open) {
+div:has(> .custom-select-container.custom-select-open),
+div:has(.custom-select-container.custom-select-open),
+form:has(.custom-select-container.custom-select-open),
+section:has(.custom-select-container.custom-select-open),
+aside:has(.custom-select-container.custom-select-open),
+main:has(.custom-select-container.custom-select-open),
+article:has(.custom-select-container.custom-select-open),
+header:has(.custom-select-container.custom-select-open),
+nav:has(.custom-select-container.custom-select-open) {
     position: relative !important;
-    z-index: 99999 !important;
+    z-index: 9999 !important;
 }
 
 .custom-select-trigger {
@@ -99,7 +107,7 @@ div:has(> .custom-select-container.custom-select-open) {
 
 .custom-select-dropdown {
     position: absolute !important;
-    z-index: 999999 !important;
+    z-index: 9999 !important;
     top: 100% !important;
     left: 0 !important;
     min-width: 100% !important;

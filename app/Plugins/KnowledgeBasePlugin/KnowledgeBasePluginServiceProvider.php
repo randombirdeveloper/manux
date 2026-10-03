@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Plugins\KnowledgeBasePlugin;
 
-
 use Framework\Contracts\Extension\RegistrationContext;
 use Framework\Contracts\Extension\RuntimeContext;
 use App\Core\Container;

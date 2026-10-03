@@ -233,7 +233,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const url = new URL(window.location.href);
             url.searchParams.set('per_page', newPerPage);
             url.searchParams.set('page', '1');
-            window.location.href = url.toString();
+            if (window.AdminSpaNavigation && typeof window.AdminSpaNavigation.visit === 'function') {
+                window.AdminSpaNavigation.visit(url.toString());
+            } else {
+                window.location.href = url.toString();
+            }
         }
     });
 
@@ -282,7 +286,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const url = new URL(window.location.href);
             url.searchParams.set('page', targetPage);
-            window.location.href = url.toString();
+            if (window.AdminSpaNavigation && typeof window.AdminSpaNavigation.visit === 'function') {
+                window.AdminSpaNavigation.visit(url.toString());
+            } else {
+                window.location.href = url.toString();
+            }
             return;
         }
 

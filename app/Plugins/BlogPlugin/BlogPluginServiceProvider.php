@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Plugins\BlogPlugin;
 
-
+use Framework\Contracts\Extension\MigrationContributorInterface;
 use Framework\Contracts\Extension\RegistrationContext;
 use Framework\Contracts\Extension\RuntimeContext;
 use App\Core\Container;
@@ -55,8 +55,16 @@ use App\Plugins\BlogPlugin\Infrastructure\Storage\BlogMediaStorage;
 use App\View\Editor\MarkdownEditorFormatter;
 use App\View\TemplateEngine;
 
-final class BlogPluginServiceProvider implements FeatureProviderInterface
+final class BlogPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface
 {
+    public function migrations(): array
+    {
+        return [
+            \App\Plugins\BlogPlugin\Migrations\CreateBlogTablesMigration::class,
+            \App\Plugins\BlogPlugin\Migrations\AddAiGeneratedColumnToBlogRevisionsMigration::class,
+            \App\Plugins\BlogPlugin\Migrations\AddIsAnonymousColumnToBlogCommentsMigration::class,
+        ];
+    }
     public static function manifest(): FeatureManifest
     {
         return new FeatureManifest('blog', FeatureType::PLUGIN, self::class, 100);
@@ -66,7 +74,6 @@ final class BlogPluginServiceProvider implements FeatureProviderInterface
     {
         BlogServiceBinder::bind($context);
     }
-
 
     public function routes(): array
     {
@@ -125,5 +132,11 @@ final class BlogPluginServiceProvider implements FeatureProviderInterface
 
     public function boot(RuntimeContext $context): void
     {
+        $container = function_exists('app') ? app() : Container::getInstance();
+        if ($container->has(\App\Modules\Discovery\Application\Service\FeedSourceRegistry::class)
+            && $container->has(\App\Plugins\BlogPlugin\Infrastructure\Persistence\BlogFeedSourceAdapter::class)) {
+            $registry = $container->get(\App\Modules\Discovery\Application\Service\FeedSourceRegistry::class);
+            $registry->register($container->get(\App\Plugins\BlogPlugin\Infrastructure\Persistence\BlogFeedSourceAdapter::class));
+        }
     }
 }

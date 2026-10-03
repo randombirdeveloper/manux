@@ -13,6 +13,9 @@ return [
     'email' => 'The :field must be a valid email address.',
     'email_invalid' => 'Please provide a valid email address.',
     'email_taken' => 'This email address is already in use.',
+    'field_required' => 'This field is required.',
+    'field_email' => 'Please enter a valid email address.',
+    'field_min_length' => 'This field must be at least :min characters.',
     'exists' => 'The selected :field is invalid.',
     'fields' => [
         'content' => 'content',
@@ -45,4 +48,11 @@ return [
     'username_invalid_chars' => 'Username contains invalid characters.',
     'username_length' => 'Username must be between 3 and 100 characters.',
     'username_taken' => 'This username is already taken.',
+    'invalid_rating' => 'Rating must be an integer between 1 and 5.',
+    'invalid_url' => 'The provided URL is invalid.',
+    'only_https_allowed' => 'Only secure HTTPS URLs are permitted.',
+    'too_many_redirects' => 'The URL resulted in too many redirects.',
+    'invalid_host' => 'The URL host is invalid.',
+    'dns_resolution_failed' => 'Could not resolve the domain name.',
+    'private_ip_forbidden' => 'Private and local network addresses are forbidden.',
 ];

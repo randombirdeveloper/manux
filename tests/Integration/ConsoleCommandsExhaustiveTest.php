@@ -26,13 +26,11 @@ class ConsoleCommandsExhaustiveTest extends TestCase
         $this->assertEquals('make:controller', $cmd->getName());
         $this->assertNotEmpty($cmd->getDescription());
 
-        
         ob_start();
         $result = $cmd->execute([]);
         ob_end_clean();
         $this->assertEquals(1, $result);
 
-        
         $dummyName = 'TestGeneratedDummyController';
         ob_start();
         $resultSuccess = $cmd->execute([$dummyName]);
@@ -42,13 +40,11 @@ class ConsoleCommandsExhaustiveTest extends TestCase
         $filePath = __DIR__ . '/../../app/Controllers/' . ucfirst($dummyName) . '.php';
         $this->assertFileExists($filePath);
 
-        
         ob_start();
         $resultDuplicate = $cmd->execute([$dummyName]);
         ob_end_clean();
         $this->assertEquals(1, $resultDuplicate);
 
-        
         if (file_exists($filePath)) {
             unlink($filePath);
         }

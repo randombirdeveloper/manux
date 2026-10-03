@@ -60,7 +60,7 @@ final class ExtensionMigrateCommand implements CommandInterface
 
             $pdo = $this->connection->getPdo();
             if (!$pdo instanceof \PDO) {
-                fwrite(STDERR, $this->translator->trans('cli.extension_migration_failed', ['error' => 'PDO instance required']) . PHP_EOL);
+                fwrite(STDERR, $this->translator->trans('cli.extension_migration_failed', ['error' => $this->translator->trans('cli.extension_migration_pdo_required')]) . PHP_EOL);
                 return 1;
             }
             $applied = $this->coordinator->migrate($pdo, $migrationsByExtension);

@@ -22,19 +22,19 @@ final class LetterAvatarGeneratorTest extends TestCase
         self::assertSame('İÇ', $this->generator->extractInitials('ismail çetin'));
         self::assertSame('ŞÖ', $this->generator->extractInitials('şükrü öztürk'));
         self::assertSame('ĞÜ', $this->generator->extractInitials('ğani ünal'));
-        self::assertSame('I', $this->generator->extractInitials('ışık'));
-        self::assertSame('İ', $this->generator->extractInitials('ilker'));
-        self::assertSame('Ç', $this->generator->extractInitials('çetin'));
-        self::assertSame('Ş', $this->generator->extractInitials('şule'));
+        self::assertSame('IŞ', $this->generator->extractInitials('ışık'));
+        self::assertSame('İL', $this->generator->extractInitials('ilker'));
+        self::assertSame('ÇE', $this->generator->extractInitials('çetin'));
+        self::assertSame('ŞU', $this->generator->extractInitials('şule'));
     }
 
     public function testExtractInitialsSingleAndMultiWord(): void
     {
-        self::assertSame('A', $this->generator->extractInitials('Alice'));
+        self::assertSame('AL', $this->generator->extractInitials('Alice'));
         self::assertSame('AB', $this->generator->extractInitials('Alice Bob'));
         self::assertSame('AC', $this->generator->extractInitials('Alice Bob Charlie'));
-        self::assertSame('?', $this->generator->extractInitials(''));
-        self::assertSame('?', $this->generator->extractInitials('   '));
+        self::assertSame('U', $this->generator->extractInitials(''));
+        self::assertSame('U', $this->generator->extractInitials('   '));
     }
 
     public function testGetColorForNameDeterministic(): void
@@ -69,6 +69,6 @@ final class LetterAvatarGeneratorTest extends TestCase
         self::assertStringContainsString('width:40px', $html);
         self::assertStringContainsString('height:40px', $html);
         self::assertStringContainsString('MÖ', $html);
-        self::assertStringContainsString('border-radius:9999px', $html);
+        self::assertStringContainsString('border-radius:10px', $html);
     }
 }

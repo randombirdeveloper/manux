@@ -26,15 +26,15 @@ $categories = $categories ?? [];
                         $renderCategoryTree = function (array $cats, int $level = 0) use (&$renderCategoryTree, $categories): void {
                             foreach ($cats as $cat):
                         ?>
-                                <li class="p-3 rounded-lg border border-white/10 bg-white/5 flex items-center justify-between" style="margin-left: <?= $level * 20 ?>px;">
+                                <li class="p-3 rounded-lg border border-white/10 bg-white/5 flex items-center justify-between tree-level-<?= min($level, 5) ?>">
                                     <div class="flex items-center gap-2">
-                                        <span class="w-3 h-3 rounded-full" style="background-color: <?= sanitize($cat->getColor()) ?>;"></span>
+                                        <span class="w-3 h-3 rounded-full blog-cat-dot" data-dynamic-bg="<?= sanitize($cat->getColor()) ?>" data-bg-color="<?= sanitize($cat->getColor()) ?>"></span>
                                         <strong><?= sanitize($cat->getName()) ?></strong>
                                         <span class="text-xs text-muted-foreground font-mono">/<?= sanitize($cat->getSlug()) ?></span>
                                         <span class="badge badge--neutral text-xs"><?= $cat->getPostCount() ?> <?= sanitize(__('blog.admin.posts')) ?></span>
                                     </div>
                                     <div class="flex items-center gap-2">
-                                        <form action="<?= sanitize(route('admin.blog.categories.delete')) ?>" method="POST" style="display:inline;">
+                                        <form action="<?= sanitize(route('admin.blog.categories.delete')) ?>" method="POST" class="inline">
                                             <input type="hidden" name="_method" value="DELETE" />
                                             <input type="hidden" name="id" value="<?= $cat->getId() ?>" />
                                             <button type="submit" class="btn btn--danger btn--xs" data-confirm="<?= sanitize(__('blog.admin.confirm_delete')) ?>">

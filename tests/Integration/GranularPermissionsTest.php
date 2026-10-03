@@ -16,8 +16,11 @@ class GranularPermissionsTest extends TestCase
     public function testRbacEngineGrantsSuperAdminAllPermissions(): void
     {
         $rbac = new RbacEngine();
-        $role = (new EntityManager())->findOneBy(Role::class, ['code' => 'super_admin']);
-        $roleId = (int)$role?->id;
+        $em = new EntityManager();
+        $role = $em->findOneBy(Role::class, ['code' => 'super_admin'])
+            ?? $em->findOneBy(Role::class, ['slug' => 'super_admin'])
+            ?? $em->find(Role::class, 1);
+        $roleId = (int)($role?->id ?? 1);
         $this->assertTrue($rbac->roleHasPermission($roleId, 'thread.delete_any'));
         $this->assertTrue($rbac->roleHasPermission($roleId, 'settings.edit'));
 

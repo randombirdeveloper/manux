@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'themes' => 
+    'themes' =>
     array (
       'activate' => 'Aktivieren',
       'active_badge' => 'Aktives Theme',
@@ -23,7 +23,7 @@ return array (
       'unnamed' => 'Unbenanntes Theme',
       'version' => 'Version',
     ),
-    'ui_showcase' => 
+    'ui_showcase' =>
     array (
       'accent_color' => 'Theme-Akzentfarbe',
       'accordion_demo_1' => 'Akkordeon-Inhalt mit dynamischen, aufklappbaren Panels im Tailwind-Stil.',

@@ -47,4 +47,21 @@ class ViewHelpersTest extends TestCase
         $emptyHtml = render_empty_state(['message' => 'No items found']);
         self::assertNotEmpty($emptyHtml);
     }
+
+    public function testFeedEmptyStateRendersStatusCardNotice(): void
+    {
+        $html = \App\Core\FileLoader::capture('theme.default.feed_empty_state');
+        self::assertStringContainsString('id="feed-empty-state"', $html);
+        self::assertStringContainsString('status-card', $html);
+        self::assertStringContainsString('status-card--info', $html);
+        self::assertStringContainsString((string)__('feeds.empty_desc'), $html);
+    }
+
+    public function testFeedWidgetEmptyRendersStatusCard(): void
+    {
+        $html = \App\Core\FileLoader::capture('theme.default.feed_widget', ['items' => []]);
+        self::assertStringContainsString('status-card', $html);
+        self::assertStringContainsString('status-card--info', $html);
+        self::assertStringContainsString((string)__('feeds.empty_desc'), $html);
+    }
 }

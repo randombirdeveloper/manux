@@ -16,7 +16,6 @@ if (!function_exists('confirmation_dataset')) {
     }
 }
 
-
 if (!function_exists('csrf_field')) {
     function csrf_field(): string
     {
@@ -31,7 +30,6 @@ if (!function_exists('csrf_token')) {
     }
 }
 
-
 if (!function_exists('sanitize')) {
     function sanitize(mixed $value, string $context = 'text'): string
     {
@@ -45,5 +43,3 @@ if (!function_exists('e')) {
         return sanitize($value, $context);
     }
 }
-
-

@@ -108,8 +108,6 @@ $isAdmin = !empty($_SESSION['is_admin'])
     <div class="site-header__utilities">
         <?php load_partial('theme-mode-toggle', get_defined_vars()); ?>
 
-
-
         <?php if ($currentUserId > 0): ?>
             <?php if (!empty($utilityConfig['notifications'])): ?>
                 <button type="button" class="btn btn--ghost btn--icon relative" data-action="open-notifications-drawer" title="<?= sanitize(__('notifications.center.title')) ?>" aria-label="<?= sanitize((string)__('theme.header.notifications')) ?>">

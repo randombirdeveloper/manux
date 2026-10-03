@@ -7,15 +7,15 @@ namespace App\Database\Schema;
 class Blueprint
 {
     private string $table;
-    
+
     private array $columns = [];
-    
+
     private array $primaryKeys = [];
-    
+
     private array $uniques = [];
-    
+
     private array $indexes = [];
-    
+
     private array $foreignKeys = [];
     private bool $ifNotExists = true;
     private string $engine = 'InnoDB';
@@ -139,7 +139,6 @@ class Blueprint
         return $column;
     }
 
-    
     public function addColumns(array $definitions): void
     {
         foreach ($definitions as $name => $config) {
@@ -210,7 +209,6 @@ class Blueprint
         return $fk;
     }
 
-    
     public function getColumns(): array
     {
         return $this->columns;
@@ -231,7 +229,6 @@ class Blueprint
         return $this->indexes;
     }
 
-    
     public function getForeignKeys(): array
     {
         return $this->foreignKeys;

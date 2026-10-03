@@ -62,8 +62,25 @@ final class ModerationPostController extends AbstractModerationController
         $posts = $this->posts->findBy($criteria, ['id' => 'DESC'], 100);
 
         if (!$this->permissions->hasGlobalScope($userId)) {
-            $posts = array_filter($posts, function (Post $p) use ($allowedCategoryIds): bool {
-                $thread = $this->threads?->find((int)$p->thread_id);
+            $threadIds = [];
+            foreach ($posts as $p) {
+                $thId = (int)$p->thread_id;
+                if ($thId > 0) {
+                    $threadIds[] = $thId;
+                }
+            }
+            $threadIds = array_values(array_unique($threadIds));
+            $threadsById = [];
+            if (!empty($threadIds) && $this->threads !== null) {
+                $foundThreads = $this->threads->findBy(['id' => $threadIds]);
+                foreach ($foundThreads as $th) {
+                    if ($th instanceof Thread) {
+                        $threadsById[(int)$th->id] = $th;
+                    }
+                }
+            }
+            $posts = array_filter($posts, static function (Post $p) use ($allowedCategoryIds, $threadsById): bool {
+                $thread = $threadsById[(int)$p->thread_id] ?? null;
                 return $thread instanceof Thread && in_array((int)$thread->category_id, $allowedCategoryIds, true);
             });
         }
@@ -134,6 +151,7 @@ final class ModerationPostController extends AbstractModerationController
 
         $oldContent = $post->content;
         $post->content = $content;
+        $post->content_format = 'markdown_v1';
         $post->updated_at = date('Y-m-d H:i:s');
         $this->posts->save($post);
 
@@ -142,6 +160,7 @@ final class ModerationPostController extends AbstractModerationController
         $revision->user_id = $userId;
         $revision->old_content = $oldContent;
         $revision->new_content = $content;
+        $revision->content_format = 'markdown_v1';
         $revision->edit_reason = $reason;
         $this->revisions?->save($revision);
 

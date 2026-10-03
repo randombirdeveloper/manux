@@ -42,8 +42,9 @@ final class PipelineFactory
         $pipeline = new Pipeline();
         $classes = $middlewareClasses ?? (array)Config::get('middleware.global', $this->defaultMiddlewareStack());
 
+        $hasExplicitSession = in_array(SecuritySessionMiddleware::class, $classes, true);
         foreach ($classes as $class) {
-            if ($class === SecurityHeadersMiddleware::class) {
+            if (!$hasExplicitSession && $class === SecurityHeadersMiddleware::class) {
                 if ($this->container->has(LoginSecurityInterface::class)) {
                     $pipeline->pipe(new SecuritySessionMiddleware($this->container->get(LoginSecurityInterface::class)));
                 }
@@ -82,6 +83,12 @@ final class PipelineFactory
             HttpCacheMiddleware::class => new HttpCacheMiddleware(),
             HtmxMiddleware::class => new HtmxMiddleware(),
             SecurityHeadersMiddleware::class => new SecurityHeadersMiddleware(),
+            SecuritySessionMiddleware::class => $this->container->has(LoginSecurityInterface::class)
+                ? new SecuritySessionMiddleware($this->container->get(LoginSecurityInterface::class))
+                : ($this->container->has(SecuritySessionMiddleware::class) ? $this->container->get(SecuritySessionMiddleware::class) : null),
+            RememberLoginMiddleware::class => $this->container->has(RememberLoginMiddleware::class)
+                ? $this->container->get(RememberLoginMiddleware::class)
+                : null,
             DemoModeMiddleware::class => new DemoModeMiddleware(),
             MaintenanceMiddleware::class => new MaintenanceMiddleware(),
             CsrfMiddleware::class => new CsrfMiddleware(),
@@ -117,6 +124,8 @@ final class PipelineFactory
             HttpCacheMiddleware::class,
             HtmxMiddleware::class,
             SecurityHeadersMiddleware::class,
+            SecuritySessionMiddleware::class,
+            RememberLoginMiddleware::class,
             DemoModeMiddleware::class,
             MaintenanceMiddleware::class,
             CsrfMiddleware::class,

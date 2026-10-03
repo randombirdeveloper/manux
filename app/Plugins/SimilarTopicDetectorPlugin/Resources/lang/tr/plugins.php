@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'similar_topics' => 
+  'similar_topics' =>
   array (
     'author' => 'Arama & AI Ekibi',
     'description' => 'Kullanıcı başlık yazarken benzer tartışmaları ve mükerrer konuları tespit eder.',

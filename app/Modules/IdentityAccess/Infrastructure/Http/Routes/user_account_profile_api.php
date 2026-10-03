@@ -3,59 +3,59 @@
 declare(strict_types=1);
 
 return array (
-  'api.v1.put.social.cover' => 
+  'api.v1.put.social.cover' =>
   array (
     'name' => 'api.v1.put.social.cover',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'PUT',
       1 => 'POST',
     ),
     'path' => '/api/v1/social/cover',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\SocialApiController',
       1 => 'updateCover',
     ),
     'authenticated' => true,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 401,
       ),
     ),
   ),
-  'api.v1.post.social.avatar.upload' => 
+  'api.v1.post.social.avatar.upload' =>
   array (
     'name' => 'api.v1.post.social.avatar.upload',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/social/avatar/upload',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\SocialApiController',
       1 => 'uploadAvatar',
     ),
     'authenticated' => true,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 401,
@@ -63,29 +63,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.post.social.cover.upload' => 
+  'api.v1.post.social.cover.upload' =>
   array (
     'name' => 'api.v1.post.social.cover.upload',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/social/cover/upload',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\SocialApiController',
       1 => 'uploadCoverImage',
     ),
     'authenticated' => true,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 401,
@@ -93,29 +93,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.patch.user.profile' => 
+  'api.v1.patch.user.profile' =>
   array (
     'name' => 'api.v1.patch.user.profile',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'PATCH',
     ),
     'path' => '/api/v1/user/profile',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\UserProfileApiController',
       1 => 'patchProfile',
     ),
     'authenticated' => true,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 401,
@@ -125,29 +125,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.put.user.password' => 
+  'api.v1.put.user.password' =>
   array (
     'name' => 'api.v1.put.user.password',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'PUT',
     ),
     'path' => '/api/v1/user/password',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\UserProfileApiController',
       1 => 'updatePassword',
     ),
     'authenticated' => true,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 401,
@@ -156,29 +156,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.post.social.avatar.preset' => 
+  'api.v1.post.social.avatar.preset' =>
   array (
     'name' => 'api.v1.post.social.avatar.preset',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/social/avatar/preset',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\SocialApiController',
       1 => 'selectPresetAvatar',
     ),
     'authenticated' => true,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 401,
@@ -186,29 +186,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.post.social.cover.preset' => 
+  'api.v1.post.social.cover.preset' =>
   array (
     'name' => 'api.v1.post.social.cover.preset',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/social/cover/preset',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\SocialApiController',
       1 => 'selectPresetCover',
     ),
     'authenticated' => true,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 401,
@@ -216,29 +216,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.get.social.media.presets' => 
+  'api.v1.get.social.media.presets' =>
   array (
     'name' => 'api.v1.get.social.media.presets',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/social/media/presets',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\SocialApiController',
       1 => 'presets',
     ),
     'authenticated' => false,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 401,

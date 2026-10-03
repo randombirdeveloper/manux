@@ -18,7 +18,6 @@ if (!function_exists('app')) {
     }
 }
 
-
 if (!function_exists('config')) {
     function config(?string $key = null, mixed $default = null): mixed
     {
@@ -28,7 +27,6 @@ if (!function_exists('config')) {
         return \App\Core\Config::get($key, $default);
     }
 }
-
 
 if (!function_exists('plugin_active')) {
     function plugin_active(string $nameOrSlug): bool
@@ -93,7 +91,6 @@ if (!function_exists('register_slot')) {
     }
 }
 
-
 if (!function_exists('current_user_id')) {
     function current_user_id(): ?int
     {
@@ -114,5 +111,3 @@ if (!function_exists('current_user_avatar')) {
         return \App\Http\Helpers\WebAuthHelper::getUserAvatar($userId);
     }
 }
-
-

@@ -21,8 +21,8 @@ $languagesList = function_exists('supported_languages') ? supported_languages($l
             $langName = (string)($lang['name'] ?? $langLabel);
             $langUrl = (string)($lang['url'] ?? '?lang=' . ($lang['code'] ?? 'tr'));
             ?>
-            <a href="<?= sanitize($langUrl) ?>" 
-               class="lang-btn language-selection-btn <?= $isActive ? 'lang-btn--active language-selection-btn--active' : '' ?>" 
+            <a href="<?= sanitize($langUrl) ?>"
+               class="lang-btn language-selection-btn <?= $isActive ? 'lang-btn--active language-selection-btn--active' : '' ?>"
                title="<?= sanitize($langName) ?>"
                <?= $isActive ? 'aria-current="true"' : '' ?>>
                 <?php if ($flagUrl !== ''): ?>

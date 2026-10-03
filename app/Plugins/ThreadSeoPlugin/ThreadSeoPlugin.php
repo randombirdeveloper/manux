@@ -69,7 +69,6 @@ class ThreadSeoPlugin implements PluginInterface
             ? $container->get(CategorySeoService::class)
             : new CategorySeoService();
 
-        
         ThemeHookEngine::getInstance()->addHook('thread_head_seo', function (mixed $thread = null) use ($threadService): string {
             if (!self::$attached || $thread === null) {
                 return '';
@@ -89,7 +88,6 @@ class ThreadSeoPlugin implements PluginInterface
             return $threadService->renderFormFields($id);
         });
 
-        
         ThemeHookEngine::getInstance()->addHook('category_head_seo', function (mixed $category = null) use ($catService): string {
             if (!self::$attached || $category === null) {
                 return '';

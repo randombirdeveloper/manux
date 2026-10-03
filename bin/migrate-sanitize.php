@@ -5,16 +5,6 @@ declare(strict_types=1);
 
 ini_set('memory_limit', '512M');
 
-/**
- * Migration & Audit Tool for replacing htmlspecialchars with custom sanitize() helper.
- *
- * Usage:
- *   php bin/migrate-sanitize.php --scan
- *   php bin/migrate-sanitize.php --dry-run
- *   php bin/migrate-sanitize.php --fix
- *   php bin/migrate-sanitize.php --fix --path=themes/default
- *   php bin/migrate-sanitize.php --rollback
- */
 final class SanitizeMigrator
 {
     private string $rootDir;
@@ -202,7 +192,7 @@ final class SanitizeMigrator
         }
 
         if ($this->options['fix']) {
-            // Verify syntax before writing
+
             $syntaxOk = $this->verifySyntax($currentCode, $relPath);
             if (!$syntaxOk) {
                 $this->errors[] = "Syntax hatası tespit edildi, dosya değiştirilmedi: $relPath";
@@ -223,9 +213,6 @@ final class SanitizeMigrator
         }
     }
 
-    /**
-     * @return array{0: string, 1: int}
-     */
     private function transformTokens(string $code, string $targetFunc, bool $keepXml): array
     {
         $tokens = token_get_all($code);
@@ -237,7 +224,7 @@ final class SanitizeMigrator
             $tok = $tokens[$i];
 
             if (is_array($tok) && $tok[0] === T_STRING && strcasecmp($tok[1], 'htmlspecialchars') === 0) {
-                // Ensure it is not a method call or function definition
+
                 $prev = $i - 1;
                 while ($prev >= 0 && is_array($tokens[$prev]) && in_array($tokens[$prev][0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true)) {
                     $prev--;
@@ -247,7 +234,6 @@ final class SanitizeMigrator
                     continue;
                 }
 
-                // Check next non-whitespace token is '('
                 $next = $i + 1;
                 while ($next < $count && is_array($tokens[$next]) && in_array($tokens[$next][0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true)) {
                     $next++;
@@ -258,7 +244,6 @@ final class SanitizeMigrator
                     continue;
                 }
 
-                // Collect arguments with balanced depth tracking
                 $j = $next + 1;
                 $parenDepth = 1;
                 $bracketDepth = 0;
@@ -308,14 +293,14 @@ final class SanitizeMigrator
                     $remainingArgs = trim(implode(',', array_slice($args, 1)));
                     if (str_contains($remainingArgs, 'ENT_XML1')) {
                         if ($keepXml) {
-                            // Keep original
+
                             for ($k = $i; $k < $j; $k++) {
                                 $modified .= is_array($tokens[$k]) ? $tokens[$k][1] : $tokens[$k];
                             }
                             $i = $j - 1;
                             continue;
                         }
-                        // Convert to sanitize($firstArg, 'xml')
+
                         $modified .= $targetFunc . '(' . $firstArg . ", 'xml')";
                         $replacements++;
                         $i = $j - 1;
@@ -424,7 +409,6 @@ final class SanitizeMigrator
     }
 }
 
-// CLI Execution Entry Point
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
     $opts = getopt('', [
         'scan',

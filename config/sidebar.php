@@ -248,6 +248,12 @@ return [
                 'icon' => 'fa-envelope-open-text',
                 'children' => [
                     [
+                        'key' => 'mail_templates',
+                        'route' => 'admin.mail_templates',
+                        'label' => 'admin.nav.mail_templates',
+                        'icon' => 'fa-envelope',
+                    ],
+                    [
                         'key' => 'notification_templates',
                         'route' => 'admin.notification_templates',
                         'label' => 'admin.modules.notification_templates.title',

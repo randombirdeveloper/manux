@@ -4,34 +4,44 @@ declare(strict_types=1);
 
 namespace App\Modules\Experience\Application\Service;
 
+use App\Database\Connection;
 use App\Database\MemoryPdo;
+use App\Database\Query\QueryBuilder;
 use App\Exceptions\ValidationException;
 use PDO;
 
 class DesignCategoryPublisher
 {
-    public function applyCategoryMutations(PDO|MemoryPdo $pdo, string $tenantId, int $userId, array $mutations): int
+    public function applyCategoryMutations(Connection|PDO|MemoryPdo $pdo, string $tenantId, int $userId, array $mutations): int
     {
-        $beforeStmt = $pdo->prepare('SELECT id, parent_id, order_position FROM categories ORDER BY order_position ASC');
-        $beforeStmt->execute();
-        $snapshotBefore = $beforeStmt->fetchAll(PDO::FETCH_ASSOC);
+        $conn = $pdo instanceof Connection ? $pdo : new Connection($pdo);
 
-        $forUpdate = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) !== 'sqlite' ? ' FOR UPDATE' : '';
-        $treeStateStmt = $pdo->prepare("SELECT tree_version FROM category_tree_state WHERE tenant_id = ?{$forUpdate}");
-        $treeStateStmt->execute([$tenantId]);
-        $currentTreeVer = $treeStateStmt->fetchColumn();
+        $snapshotBefore = (new QueryBuilder($conn))
+            ->table('categories')
+            ->select('id', 'parent_id', 'order_position')
+            ->orderBy('order_position', 'ASC')
+            ->get();
 
-        if ($currentTreeVer === false) {
-            $insTreeState = $pdo->prepare('INSERT INTO category_tree_state (tenant_id, tree_version, updated_at) VALUES (?, 1, ?)');
-            $insTreeState->execute([$tenantId, date('Y-m-d H:i:s')]);
+        $treeState = (new QueryBuilder($conn))
+            ->table('category_tree_state')
+            ->select('tree_version')
+            ->where('tenant_id', $tenantId)
+            ->lockForUpdate()
+            ->first();
+
+        if (!$treeState) {
+            (new QueryBuilder($conn))->table('category_tree_state')->insert([
+                'tenant_id' => $tenantId,
+                'tree_version' => 1,
+                'updated_at' => date('Y-m-d H:i:s'),
+            ]);
             $currentTreeVer = 1;
         } else {
-            $currentTreeVer = (int)$currentTreeVer;
+            $currentTreeVer = (int)$treeState['tree_version'];
         }
 
         $nextTreeVer = $currentTreeVer + 1;
 
-        $updCat = $pdo->prepare('UPDATE categories SET parent_id = ?, order_position = ? WHERE id = ?');
         foreach ($mutations as $mut) {
             $catId = (int)($mut['id'] ?? 0);
             $parentId = isset($mut['parent_id']) && $mut['parent_id'] !== '' && (int)$mut['parent_id'] > 0
@@ -48,29 +58,39 @@ class DesignCategoryPublisher
                 throw new ValidationException(['category' => [$selfParentMsg]]);
             }
 
-            $updCat->execute([$parentId, $orderPos, $catId]);
+            (new QueryBuilder($conn))
+                ->table('categories')
+                ->where('id', $catId)
+                ->update([
+                    'parent_id' => $parentId,
+                    'order_position' => $orderPos,
+                ]);
         }
 
-        $afterStmt = $pdo->prepare('SELECT id, parent_id, order_position FROM categories ORDER BY order_position ASC');
-        $afterStmt->execute();
-        $snapshotAfter = $afterStmt->fetchAll(PDO::FETCH_ASSOC);
+        $snapshotAfter = (new QueryBuilder($conn))
+            ->table('categories')
+            ->select('id', 'parent_id', 'order_position')
+            ->orderBy('order_position', 'ASC')
+            ->get();
 
-        $insCatRev = $pdo->prepare('
-            INSERT INTO category_tree_revisions (tenant_id, release_id, tree_version, author_id, snapshot_before_json, snapshot_after_json, created_at)
-            VALUES (?, NULL, ?, ?, ?, ?, ?)
-        ');
         $now = date('Y-m-d H:i:s');
-        $insCatRev->execute([
-            $tenantId,
-            $nextTreeVer,
-            $userId,
-            json_encode($snapshotBefore, JSON_UNESCAPED_UNICODE),
-            json_encode($snapshotAfter, JSON_UNESCAPED_UNICODE),
-            $now,
+        (new QueryBuilder($conn))->table('category_tree_revisions')->insert([
+            'tenant_id' => $tenantId,
+            'release_id' => null,
+            'tree_version' => $nextTreeVer,
+            'author_id' => $userId,
+            'snapshot_before_json' => json_encode($snapshotBefore, JSON_UNESCAPED_UNICODE),
+            'snapshot_after_json' => json_encode($snapshotAfter, JSON_UNESCAPED_UNICODE),
+            'created_at' => $now,
         ]);
 
-        $updTreeState = $pdo->prepare('UPDATE category_tree_state SET tree_version = ?, updated_at = ? WHERE tenant_id = ?');
-        $updTreeState->execute([$nextTreeVer, $now, $tenantId]);
+        (new QueryBuilder($conn))
+            ->table('category_tree_state')
+            ->where('tenant_id', $tenantId)
+            ->update([
+                'tree_version' => $nextTreeVer,
+                'updated_at' => $now,
+            ]);
 
         return $nextTreeVer;
     }

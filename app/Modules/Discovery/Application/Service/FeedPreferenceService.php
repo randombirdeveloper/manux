@@ -6,6 +6,8 @@ namespace App\Modules\Discovery\Application\Service;
 
 use App\Database\Connection;
 use App\Database\EntityManager;
+use App\Database\Query\QueryBuilder;
+use Throwable;
 
 class FeedPreferenceService
 {
@@ -22,39 +24,26 @@ class FeedPreferenceService
     {
         if ($userId <= 0) {
             return [
-                'discovery_ratio' => 0.30,
-                'learn_from_behavior' => 0,
-                'revision' => 1,
-                'followed_categories' => [],
-                'muted_categories' => [],
-                'muted_authors' => [],
-                'hidden_threads' => [],
+                'discovery_ratio' => 0.30, 'learn_from_behavior' => 0, 'revision' => 1,
+                'followed_categories' => [], 'muted_categories' => [], 'muted_authors' => [], 'hidden_threads' => [],
             ];
         }
 
-        $pdo = $this->em->getConnection()->getPdo();
-        $stmt = $pdo->prepare('SELECT * FROM feed_preferences WHERE tenant_id = ? AND user_id = ? LIMIT 1');
-        $stmt->execute([$tenantId, $userId]);
-        $pref = $stmt->fetch(\PDO::FETCH_ASSOC);
-
+        $pref = $this->em->query('feed_preferences')->where('tenant_id', $tenantId)->where('user_id', $userId)->first();
         if (!$pref) {
             $now = date('Y-m-d H:i:s');
-            $ins = $pdo->prepare('
-                INSERT INTO feed_preferences (tenant_id, user_id, discovery_ratio, learn_from_behavior, revision, updated_at)
-                VALUES (?, ?, 0.30, 1, 1, ?)
-            ');
-            $ins->execute([$tenantId, $userId, $now]);
-            $pref = [
-                'discovery_ratio' => '0.30',
-                'learn_from_behavior' => 1,
-                'revision' => 1,
-            ];
+            $this->em->query('feed_preferences')->insert([
+                'tenant_id' => $tenantId, 'user_id' => $userId, 'discovery_ratio' => 0.30,
+                'learn_from_behavior' => 1, 'revision' => 1, 'updated_at' => $now,
+            ]);
+            $pref = ['discovery_ratio' => '0.30', 'learn_from_behavior' => 1, 'revision' => 1];
         }
 
-        
-        $tgtStmt = $pdo->prepare('SELECT target_type, target_id, action FROM feed_preference_targets WHERE tenant_id = ? AND user_id = ?');
-        $tgtStmt->execute([$tenantId, $userId]);
-        $targets = $tgtStmt->fetchAll(\PDO::FETCH_ASSOC);
+        $targets = $this->em->query('feed_preference_targets')
+            ->select('target_type', 'target_id', 'action')
+            ->where('tenant_id', $tenantId)
+            ->where('user_id', $userId)
+            ->get();
 
         $followedCategories = [];
         $mutedCategories = [];
@@ -74,7 +63,7 @@ class FeedPreferenceService
                 }
             } elseif ($type === 'author' && $act === 'mute') {
                 $mutedAuthors[] = $id;
-            } elseif ($type === 'thread' && $act === 'hide') {
+            } elseif ($type === 'thread' && in_array($act, ['hide', 'not_interested'], true)) {
                 $hiddenThreads[] = $id;
             }
         }
@@ -96,64 +85,134 @@ class FeedPreferenceService
             return $this->getPreferences($tenantId, $userId);
         }
 
-        $pdo = $this->em->getConnection()->getPdo();
         $current = $this->getPreferences($tenantId, $userId);
-
         $ratio = isset($data['discovery_ratio']) ? max(0.10, min(0.50, (float)$data['discovery_ratio'])) : $current['discovery_ratio'];
         $learn = isset($data['learn_from_behavior']) ? ((bool)$data['learn_from_behavior'] ? 1 : 0) : ($current['learn_from_behavior'] ? 1 : 0);
         $nextRev = $current['revision'] + 1;
         $now = date('Y-m-d H:i:s');
 
-        $upd = $pdo->prepare('
-            UPDATE feed_preferences 
-            SET discovery_ratio = ?, learn_from_behavior = ?, revision = ?, updated_at = ?
-            WHERE tenant_id = ? AND user_id = ?
-        ');
-        $upd->execute([$ratio, $learn, $nextRev, $now, $tenantId, $userId]);
+        $this->em->getConnection()->transactional(function () use ($tenantId, $userId, $ratio, $learn, $nextRev, $now, $data): void {
+            $this->em->query('feed_preferences')->where('tenant_id', $tenantId)->where('user_id', $userId)->update([
+                'discovery_ratio' => $ratio, 'learn_from_behavior' => $learn, 'revision' => $nextRev, 'updated_at' => $now,
+            ]);
 
-        
-        if (isset($data['followed_categories']) && is_array($data['followed_categories'])) {
-            $del = $pdo->prepare('DELETE FROM feed_preference_targets WHERE tenant_id = ? AND user_id = ? AND target_type = "category" AND action = "follow"');
-            $del->execute([$tenantId, $userId]);
-            $ins = $pdo->prepare('INSERT INTO feed_preference_targets (tenant_id, user_id, target_type, target_id, action, created_at) VALUES (?, ?, "category", ?, "follow", ?)');
-            foreach ($data['followed_categories'] as $catId) {
-                if ((int)$catId > 0) {
-                    $ins->execute([$tenantId, $userId, (int)$catId, $now]);
+            if (isset($data['followed_categories']) && is_array($data['followed_categories'])) {
+                $this->em->query('feed_preference_targets')
+                    ->where('tenant_id', $tenantId)
+                    ->where('user_id', $userId)
+                    ->where('target_type', 'category')
+                    ->where('action', 'follow')
+                    ->delete();
+
+                $rows = [];
+                foreach (array_unique(array_map('intval', $data['followed_categories'])) as $catId) {
+                    if ($catId > 0) {
+                        $rows[] = [
+                            'tenant_id' => $tenantId, 'user_id' => $userId,
+                            'target_type' => 'category', 'target_id' => $catId,
+                            'action' => 'follow', 'created_at' => $now,
+                        ];
+                    }
+                }
+                if (!empty($rows)) {
+                    $this->em->query('feed_preference_targets')->batchInsert($rows);
                 }
             }
-        }
+        });
 
         return $this->getPreferences($tenantId, $userId);
     }
 
-    public function recordFeedback(string $tenantId, int $userId, string $action, string $targetType, int $targetId): void
+    public function recordFeedback(string $tenantId, int $userId, string $action, string $targetType, int $targetId): bool
     {
         if ($userId <= 0 || $targetId <= 0) {
-            return;
+            return false;
         }
 
-        $pdo = $this->em->getConnection()->getPdo();
         $now = date('Y-m-d H:i:s');
+        $allowed = [
+            'thread' => ['not_interested', 'hide'],
+            'category' => ['mute'],
+            'author' => ['mute'],
+        ];
+        if (!isset($allowed[$targetType]) || !in_array($action, $allowed[$targetType], true)) {
+            return false;
+        }
 
-        
-        $ins = $pdo->prepare('
-            INSERT INTO feed_preference_targets (tenant_id, user_id, target_type, target_id, action, created_at)
-            VALUES (?, ?, ?, ?, ?, ?)
-        ');
-        $ins->execute([$tenantId, $userId, $targetType, $targetId, $action, $now]);
+        $targetColumn = match ($targetType) {
+            'thread' => 'thread_id',
+            'category' => 'category_id',
+            'author' => 'author_id',
+        };
 
-        
-        if ($action === 'not_interested' && $targetType === 'thread') {
-            $pref = $this->getPreferences($tenantId, $userId);
-            if ($pref['learn_from_behavior']) {
-                $catStmt = $pdo->prepare('SELECT category_id FROM threads WHERE id = ? LIMIT 1');
-                $catStmt->execute([$targetId]);
-                $catId = (int)$catStmt->fetchColumn();
+        $exists = $this->em->query('feed_topic_features')
+            ->where('tenant_id', $tenantId)
+            ->where($targetColumn, $targetId)
+            ->count();
+
+        if ($exists === 0) {
+            return false;
+        }
+
+        $pref = $this->getPreferences($tenantId, $userId);
+        $conn = $this->em->getConnection();
+        $ownsTransaction = !$conn->inTransaction();
+        if ($ownsTransaction) {
+            $conn->beginTransaction();
+        }
+
+        try {
+            $alreadyExists = $this->em->query('feed_preference_targets')
+                ->where('tenant_id', $tenantId)
+                ->where('user_id', $userId)
+                ->where('target_type', $targetType)
+                ->where('target_id', $targetId)
+                ->where('action', $action)
+                ->count();
+
+            if ($alreadyExists > 0) {
+                if ($ownsTransaction) {
+                    $conn->commit();
+                }
+                return true;
+            }
+
+            $this->em->query('feed_preference_targets')->insert([
+                'tenant_id' => $tenantId,
+                'user_id' => $userId,
+                'target_type' => $targetType,
+                'target_id' => $targetId,
+                'action' => $action,
+                'created_at' => $now,
+            ]);
+
+            if ($action === 'not_interested' && $targetType === 'thread' && $pref['learn_from_behavior']) {
+                $thread = $this->em->query('threads')->select('category_id')->where('id', $targetId)->first();
+                $catId = (int)($thread['category_id'] ?? 0);
                 if ($catId > 0) {
                     $this->adjustAffinity($tenantId, $userId, 'category', $catId, -2.0);
                 }
             }
+
+            $this->em->query('feed_preferences')
+                ->where('tenant_id', $tenantId)
+                ->where('user_id', $userId)
+                ->update([
+                    'revision' => QueryBuilder::raw('revision + 1'),
+                    'updated_at' => $now,
+                ]);
+
+            if ($ownsTransaction) {
+                $conn->commit();
+            }
+        } catch (Throwable $e) {
+            if ($ownsTransaction && $conn->inTransaction()) {
+                $conn->rollBack();
+            }
+            throw $e;
         }
+
+        return true;
     }
 
     public function adjustAffinity(string $tenantId, int $userId, string $affinityType, int $targetId, float $delta): void
@@ -162,25 +221,34 @@ class FeedPreferenceService
             return;
         }
 
-        $pdo = $this->em->getConnection()->getPdo();
-        $stmt = $pdo->prepare('SELECT id, score, updated_at FROM feed_affinities WHERE tenant_id = ? AND user_id = ? AND affinity_type = ? AND target_id = ? LIMIT 1');
-        $stmt->execute([$tenantId, $userId, $affinityType, $targetId]);
-        $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+        $row = $this->em->query('feed_affinities')
+            ->select('id', 'score', 'updated_at')
+            ->where('tenant_id', $tenantId)
+            ->where('user_id', $userId)
+            ->where('affinity_type', $affinityType)
+            ->where('target_id', $targetId)
+            ->first();
 
         $now = date('Y-m-d H:i:s');
         if ($row) {
-            
             $lastTime = strtotime((string)$row['updated_at']);
             $ageSeconds = max(0, time() - $lastTime);
             $decayFactor = exp(-$ageSeconds / (14 * 86400));
             $newScore = max(0.0, min(100.0, ((float)$row['score'] * $decayFactor) + $delta));
 
-            $upd = $pdo->prepare('UPDATE feed_affinities SET score = ?, updated_at = ? WHERE id = ?');
-            $upd->execute([$newScore, $now, (int)$row['id']]);
+            $this->em->query('feed_affinities')
+                ->where('id', (int)$row['id'])
+                ->update(['score' => $newScore, 'updated_at' => $now]);
         } else {
             $newScore = max(0.0, min(100.0, $delta));
-            $ins = $pdo->prepare('INSERT INTO feed_affinities (tenant_id, user_id, affinity_type, target_id, score, updated_at) VALUES (?, ?, ?, ?, ?, ?)');
-            $ins->execute([$tenantId, $userId, $affinityType, $targetId, $newScore, $now]);
+            $this->em->query('feed_affinities')->insert([
+                'tenant_id' => $tenantId,
+                'user_id' => $userId,
+                'affinity_type' => $affinityType,
+                'target_id' => $targetId,
+                'score' => $newScore,
+                'updated_at' => $now,
+            ]);
         }
     }
 
@@ -190,15 +258,22 @@ class FeedPreferenceService
             return;
         }
 
-        $pdo = $this->em->getConnection()->getPdo();
-        $del = $pdo->prepare('DELETE FROM feed_affinities WHERE tenant_id = ? AND user_id = ?');
-        $del->execute([$tenantId, $userId]);
+        $this->em->query('feed_affinities')
+            ->where('tenant_id', $tenantId)
+            ->where('user_id', $userId)
+            ->delete();
 
-        $delEvents = $pdo->prepare('DELETE FROM feed_events WHERE tenant_id = ? AND user_id = ?');
-        $delEvents->execute([$tenantId, $userId]);
+        $this->em->query('feed_events')
+            ->where('tenant_id', $tenantId)
+            ->where('user_id', $userId)
+            ->delete();
 
-        
-        $upd = $pdo->prepare('UPDATE feed_preferences SET revision = revision + 1, updated_at = ? WHERE tenant_id = ? AND user_id = ?');
-        $upd->execute([date('Y-m-d H:i:s'), $tenantId, $userId]);
+        $this->em->query('feed_preferences')
+            ->where('tenant_id', $tenantId)
+            ->where('user_id', $userId)
+            ->update([
+                'revision' => QueryBuilder::raw('revision + 1'),
+                'updated_at' => date('Y-m-d H:i:s'),
+            ]);
     }
 }

@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'admin.blocks.settings' => 
+  'admin.blocks.settings' =>
   array (
     'name' => 'admin.blocks.settings',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Plugins\\UserBlockPlugin\\Controllers\\AdminBlockSettingsController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -19,22 +19,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/blocks/settings',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.settings',
     'plugin' => 'user_block',
   ),
-  'admin.blocks.settings.update' => 
+  'admin.blocks.settings.update' =>
   array (
     'name' => 'admin.blocks.settings.update',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Plugins\\UserBlockPlugin\\Controllers\\AdminBlockSettingsController',
       1 => 'update',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -42,7 +42,7 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/blocks/settings',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),

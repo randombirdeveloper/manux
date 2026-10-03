@@ -28,4 +28,3 @@ class DeliverWebhookJob extends Job
         }
     }
 }
-

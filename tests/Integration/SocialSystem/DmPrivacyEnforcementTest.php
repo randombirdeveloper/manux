@@ -60,7 +60,7 @@ final class DmPrivacyEnforcementTest extends TestCase
     private function seedUsers(): void
     {
         $pdo = $this->connection->getPdo();
-        $pdo->exec("INSERT INTO users (id, username, email, password_hash, role_id, created_at, updated_at) VALUES 
+        $pdo->exec("INSERT INTO users (id, username, email, password_hash, role_id, created_at, updated_at) VALUES
             (10, 'sender', 'sender@example.com', 'h1', 1, datetime('now'), datetime('now')),
             (20, 'recipient', 'recipient@example.com', 'h2', 1, datetime('now'), datetime('now'))");
     }

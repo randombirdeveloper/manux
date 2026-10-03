@@ -11,6 +11,7 @@ use App\Auth\PasswordResetManager;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
+use App\Mail\Domain\Contracts\TemplatedMailSenderInterface;
 use App\Notifications\MailerInterface;
 use App\View\TemplateEngine;
 
@@ -23,7 +24,8 @@ class PasswordResetWebController
         private readonly PasswordPolicyService $passwordPolicyService,
         private readonly RememberLoginService $rememberLoginService,
         private readonly ?PasswordResetManager $passwordResetManager = null,
-        private readonly ?MailerInterface $mailer = null
+        private readonly ?MailerInterface $mailer = null,
+        private readonly ?TemplatedMailSenderInterface $templatedMailSender = null
     ) {
     }
 
@@ -54,14 +56,24 @@ class PasswordResetWebController
 
         $token = $this->passwordResetManager?->createResetToken($email);
 
-        if ($token !== null && $this->mailer !== null) {
+        if ($token !== null) {
             $resetUrl = route('password.reset') . '?token=' . rawurlencode($token);
+            $sender = $this->templatedMailSender ?? (function_exists('app') && app()->has(TemplatedMailSenderInterface::class) ? app(TemplatedMailSenderInterface::class) : null);
 
-            $this->mailer->send(
-                $email,
-                $this->trans('messages.password_reset_subject'),
-                $this->trans('messages.password_reset_body', ['url' => $resetUrl])
-            );
+            if ($sender !== null) {
+                $sender->send('password_reset', $email, [
+                    'username' => $email,
+                    'app_name' => defined('APP_NAME') ? APP_NAME : 'Forum',
+                    'reset_url' => $resetUrl,
+                    'action_url' => $resetUrl,
+                ], function_exists('current_locale') ? current_locale() : 'tr');
+            } elseif ($this->mailer !== null) {
+                $this->mailer->send(
+                    $email,
+                    $this->trans('messages.password_reset_subject'),
+                    $this->trans('messages.password_reset_body', ['url' => $resetUrl])
+                );
+            }
         }
 
         $html = $this->view->render('auth/forgot-password', [

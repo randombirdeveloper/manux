@@ -84,6 +84,18 @@ final class ModularPluginAttachDetachTest extends TestCase
         self::assertContains('discovery_feed', $exploreKeysActive);
         self::assertContains('blog', $contentKeysActive);
 
+        $discoveryLink = null;
+        foreach ($menuActive['explore_links'] as $link) {
+            if (($link['key'] ?? null) === 'discovery_feed') {
+                $discoveryLink = $link;
+                break;
+            }
+        }
+
+        self::assertIsArray($discoveryLink);
+        self::assertSame(route('discovery.index', [], 'tr'), $discoveryLink['url']);
+        self::assertNotSame(route('feed.index', [], 'tr'), $discoveryLink['url']);
+
         $this->pluginManager->detachPlugin('discovery_feed');
         $this->pluginManager->detachPlugin('blog');
 

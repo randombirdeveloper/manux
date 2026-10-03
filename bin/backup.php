@@ -11,7 +11,6 @@ use App\Database\Query\QueryBuilder;
 
 $container = CliBootstrap::init();
 
-/** @var Connection $connection */
 $connection = $container->get(Connection::class);
 $queryBuilder = new QueryBuilder($connection);
 

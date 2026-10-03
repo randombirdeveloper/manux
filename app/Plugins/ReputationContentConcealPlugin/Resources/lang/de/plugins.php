@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'reputation_conceal' => 
+  'reputation_conceal' =>
   array (
     'admin_subtitle' => 'Standard-Punktegrenzen und Verbergungsregeln konfigurieren.',
     'admin_title' => 'Inhaltsverbergungs-Einstellungen',

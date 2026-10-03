@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'reputation_store' => 
+  'reputation_store' =>
   array (
     'author' => 'Gamification-Labor',
     'description' => 'Tägliche Aufgaben, Reputationsshop und Serienbelohnungen.',

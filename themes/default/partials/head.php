@@ -22,7 +22,7 @@ $accentClass = $isCustomAccentHex ? 'accent-custom' : 'accent-' . sanitize($them
 ?>
 <!DOCTYPE html>
 <html lang="<?= sanitize($currentLocale) ?>" data-theme="<?= sanitize($themeMode) ?>" data-theme-accent="<?= sanitize($themeAccent) ?>" class="<?= sanitize($themeMode) ?> <?= $themeMode === 'light' ? 'light' : 'dark' ?> <?= $accentClass ?>">
-<head>
+<head hx-head="merge">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?= sanitize($csrfToken, 'attr') ?>">
@@ -117,45 +117,16 @@ $accentClass = $isCustomAccentHex ? 'accent-custom' : 'accent-' . sanitize($them
           data-label-expand-sig="<?= sanitize((string)__('threads.expand_signature')) ?>"
           data-label-collapse-sig="<?= sanitize((string)__('threads.collapse_signature')) ?>">
     <?php
-    $seoContext = $__seoContext ?? null;
-    if (!$seoContext instanceof \App\Seo\SeoPageContext && function_exists('app') && app()->has(\App\Seo\Contracts\SeoMetadataResolverInterface::class)) {
-        $pageNumber = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
-        $contentType = isset($thread) ? 'thread' : (isset($category) ? 'category' : (isset($user) ? 'profile' : 'home'));
-        $entity = $thread ?? ($category ?? ($user ?? null));
-        $seoContext = new \App\Seo\SeoPageContext(
-            tenantId: (int)($_SESSION['tenant_id'] ?? 1),
-            routeName: (string)($currentRouteName ?? 'web.page'),
-            locale: $currentLocale,
-            page: $pageNumber,
-            queryParams: $_GET ?? [],
-            visibility: 'public',
-            contentType: $contentType,
-            entity: $entity,
-            revision: null,
-            baseUrl: function_exists('site_url') ? rtrim(site_url(''), '/') : rtrim((string)(function_exists('config') ? config('app.url', '') : ''), '/'),
-            requestPath: (string)($_SERVER['REQUEST_URI'] ?? '/')
-        );
-    }
-    if ($seoContext instanceof \App\Seo\SeoPageContext && function_exists('app') && app()->has(\App\Seo\Contracts\SeoMetadataResolverInterface::class)) {
+    $seoMetadata = $__seoMetadata ?? null;
+    if ($seoMetadata instanceof \App\Seo\SeoMetadata) {
+        echo (new \App\Seo\SeoMetadataRenderer())->render($seoMetadata);
+    } elseif (isset($__seoContext) && $__seoContext instanceof \App\Seo\SeoPageContext && function_exists('app') && app()->has(\App\Seo\Contracts\SeoMetadataResolverInterface::class)) {
         $seoResolver = app(\App\Seo\Contracts\SeoMetadataResolverInterface::class);
-        $seoMeta = $seoResolver->resolve($seoContext);
-
-        $resolvedTitle = '';
-        if ($pageTitle !== '') {
-            $resolvedTitle = $pageTitle;
-        } elseif ($seoMeta->hasTitle() && $seoMeta->title !== $siteTitle) {
-            $resolvedTitle = $seoMeta->title;
+        $resolvedMeta = $seoResolver->resolve($__seoContext);
+        if ($pageTitle !== '' && !$resolvedMeta->hasTitle()) {
+            $resolvedMeta->title = $pageTitle . ' - ' . $siteTitle;
         }
-
-        if ($resolvedTitle !== '') {
-            $seoMeta->title = str_ends_with($resolvedTitle, ' - ' . $siteTitle)
-                ? $resolvedTitle
-                : $resolvedTitle . ' - ' . $siteTitle;
-        } else {
-            $seoMeta->title = $siteTitle;
-        }
-
-        echo (new \App\Seo\SeoMetadataRenderer())->render($seoMeta);
+        echo (new \App\Seo\SeoMetadataRenderer())->render($resolvedMeta);
     } else {
         $fullTitle = ($pageTitle !== '') ? ($pageTitle . ' - ' . $siteTitle) : $siteTitle;
         echo '<title>' . sanitize($fullTitle) . '</title>' . "\n";
@@ -165,11 +136,13 @@ $accentClass = $isCustomAccentHex ? 'accent-custom' : 'accent-' . sanitize($them
     <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('thread_head_seo', isset($thread) ? [$thread] : []) ?>
     <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('category_head_seo', isset($category) ? [$category] : []) ?>
     <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('data_saver_head') ?>
-    
+    <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('anime_emotes_head') ?>
+    <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('content_shield_head') ?>
+
     <?php \App\View\Theme\StyleLoader::getInstance()->loadDefaults('forum')->enqueue('theme_fonts'); ?>
     <?= \App\View\Theme\StyleLoader::getInstance()->renderStyles() ?>
-    
+
     <?= \App\View\Theme\StyleLoader::getInstance()->renderScripts(false) ?>
 </head>
-<body class="site-shell" hx-boost="true">
+<body class="site-shell" hx-boost="true" hx-ext="head-support">
     <div id="spa-progress-bar" class="spa-progress-bar" aria-hidden="true" hx-preserve="true"></div>

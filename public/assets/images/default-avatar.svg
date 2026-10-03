@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Avatar">
   <defs>
     <linearGradient id="avatar-bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#4f46e5"/>
-      <stop offset="100%" stop-color="#7c3aed"/>
+      <stop offset="0%" stop-color="#e11d48"/>
+      <stop offset="100%" stop-color="#be123c"/>
     </linearGradient>
   </defs>
   <rect width="128" height="128" rx="64" fill="url(#avatar-bg)"/>
-  <circle cx="64" cy="50" r="22" fill="#ffffff" opacity="0.9"/>
-  <path d="M64 78c-23.196 0-42 16.118-42 36a8 8 0 0 0 8 8h68a8 8 0 0 0 8-8c0-19.882-18.804-36-42-36z" fill="#ffffff" opacity="0.9"/>
+  <circle cx="64" cy="46" r="19" fill="#ffffff" fill-opacity="0.95"/>
+  <path d="M64 72 C50 72 38 80 34 95 C32 102 37 108 44 108 H84 C91 108 96 102 94 95 C90 80 78 72 64 72 Z" fill="#ffffff" fill-opacity="0.95"/>
 </svg>

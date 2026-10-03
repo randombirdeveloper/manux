@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'blocks' => 
+    'blocks' =>
     array (
       'hide_profile' => 'Profil vor blockiertem Benutzer verbergen',
       'hide_profile_help' => 'Wenn aktiviert, können blockierte Benutzer das Profil des Blockierenden nicht sehen.',

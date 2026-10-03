@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'blocks' => 
+    'blocks' =>
     array (
       'hide_profile' => 'Hide Profile from Blocked User',
       'hide_profile_help' => 'When enabled, blocked users cannot view the blocker\'s profile.',

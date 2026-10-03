@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'healthz' => 
+  'healthz' =>
   array (
     'name' => 'healthz',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\HealthController',
       1 => 'healthz',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -19,21 +19,21 @@ return array (
     'prefix_href' => '',
     'slug' => '/healthz',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'readyz' => 
+  'readyz' =>
   array (
     'name' => 'readyz',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\HealthController',
       1 => 'readyz',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -41,21 +41,21 @@ return array (
     'prefix_href' => '',
     'slug' => '/readyz',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'metrics' => 
+  'metrics' =>
   array (
     'name' => 'metrics',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\MetricsController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -63,7 +63,7 @@ return array (
     'prefix_href' => '',
     'slug' => '/metrics',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,

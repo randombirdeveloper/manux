@@ -134,4 +134,3 @@ class ThemeManager
         return $themes;
     }
 }
-

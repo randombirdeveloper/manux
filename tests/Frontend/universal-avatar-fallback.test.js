@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { initAvatarFallbacks } from '../../themes/default/assets/js/common/avatar-fallback.js';
 
 describe('universal avatar and image fallback', () => {
@@ -23,13 +23,19 @@ describe('universal avatar and image fallback', () => {
           <div class="user-avatar-fallback" data-avatar-fallback>DS</div>
           <img data-src="https://example.com/lazy.png" data-saver-deferred="true" class="user-avatar-img opacity-0" data-avatar-img />
         </div>
+
+        <div class="user-avatar-wrap" id="avatar-cached">
+          <div class="user-avatar-fallback" data-avatar-fallback>CC</div>
+          <img src="https://example.com/cached.png" class="user-avatar-img opacity-0" data-avatar-img />
+        </div>
       </div>
     `;
   });
 
-  it('reveals image on successful load', () => {
+  it('reveals image on successful load and hides fallback', () => {
     initAvatarFallbacks(document.getElementById('test-container'));
     const img = document.querySelector('#avatar-valid img');
+    const fallback = document.querySelector('#avatar-valid [data-avatar-fallback]');
 
     expect(img.classList.contains('is-loaded')).toBe(false);
 
@@ -38,6 +44,7 @@ describe('universal avatar and image fallback', () => {
     expect(img.classList.contains('opacity-100')).toBe(true);
     expect(img.classList.contains('is-loaded')).toBe(true);
     expect(img.classList.contains('opacity-0')).toBe(false);
+    expect(fallback.classList.contains('hidden')).toBe(true);
   });
 
   it('hides broken image and keeps fallback on error', () => {
@@ -50,6 +57,7 @@ describe('universal avatar and image fallback', () => {
     expect(img.classList.contains('hidden')).toBe(true);
     expect(img.classList.contains('is-error')).toBe(true);
     expect(fallback.textContent).toBe('AB');
+    expect(fallback.classList.contains('hidden')).toBe(false);
   });
 
   it('keeps fallback visible when no image element is present', () => {
@@ -67,5 +75,29 @@ describe('universal avatar and image fallback', () => {
     img.dispatchEvent(new Event('error'));
 
     expect(img.classList.contains('is-error')).toBe(false);
+  });
+
+  it('immediately reveals images that are already complete with naturalWidth', () => {
+    const cachedImg = document.querySelector('#avatar-cached img');
+    Object.defineProperty(cachedImg, 'complete', { value: true, configurable: true });
+    Object.defineProperty(cachedImg, 'naturalWidth', { value: 120, configurable: true });
+
+    initAvatarFallbacks(document.getElementById('test-container'));
+
+    expect(cachedImg.classList.contains('opacity-100')).toBe(true);
+    expect(cachedImg.classList.contains('is-loaded')).toBe(true);
+    expect(cachedImg.classList.contains('opacity-0')).toBe(false);
+  });
+
+  it('resolves image revelation through image decode API when available', async () => {
+    const validImg = document.querySelector('#avatar-valid img');
+    validImg.decode = vi.fn().mockResolvedValue(undefined);
+
+    initAvatarFallbacks(document.getElementById('test-container'));
+
+    await Promise.resolve();
+
+    expect(validImg.classList.contains('opacity-100')).toBe(true);
+    expect(validImg.classList.contains('is-loaded')).toBe(true);
   });
 });

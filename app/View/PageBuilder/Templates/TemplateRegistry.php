@@ -55,4 +55,3 @@ class TemplateRegistry
         return $catalog;
     }
 }
-

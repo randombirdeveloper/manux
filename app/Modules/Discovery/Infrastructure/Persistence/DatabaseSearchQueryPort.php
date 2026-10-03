@@ -6,6 +6,7 @@ namespace App\Modules\Discovery\Infrastructure\Persistence;
 
 use App\Database\Connection;
 use App\Database\MemoryPdo;
+use App\Database\Query\QueryBuilder;
 use App\Database\Search\DatabaseSearchService;
 use App\Modules\Discovery\Application\Port\SearchQueryPortInterface;
 use App\Services\PostPageResolver;
@@ -14,7 +15,7 @@ use Throwable;
 
 final class DatabaseSearchQueryPort implements SearchQueryPortInterface
 {
-    private PDO|MemoryPdo $pdo;
+    private Connection|PDO|MemoryPdo $connection;
     private ?DatabaseSearchService $searchService;
     private SearchSnippetHelper $snippetHelper;
     private ForumSearchQueryExecutor $forumExecutor;
@@ -26,14 +27,14 @@ final class DatabaseSearchQueryPort implements SearchQueryPortInterface
         ?SearchSnippetHelper $snippetHelper = null,
         ?ForumSearchQueryExecutor $forumExecutor = null
     ) {
-        if ($pdo !== null) {
-            $this->pdo = $pdo;
-        } elseif ($connection !== null) {
-            $this->pdo = $connection->getPdo();
+        if ($connection !== null) {
+            $this->connection = $connection;
+        } elseif ($pdo !== null) {
+            $this->connection = $pdo;
         } elseif (function_exists('app') && app()->has(Connection::class)) {
-            $this->pdo = app(Connection::class)->getPdo();
+            $this->connection = app(Connection::class);
         } else {
-            $this->pdo = (new Connection())->getPdo();
+            $this->connection = new Connection();
         }
 
         $this->searchService = $searchService;
@@ -58,7 +59,7 @@ final class DatabaseSearchQueryPort implements SearchQueryPortInterface
         string $sort = 'relevance'
     ): array {
         return $this->forumExecutor->search(
-            $this->pdo,
+            $this->connection,
             $this->snippetHelper,
             $query,
             $tenantId,
@@ -135,12 +136,12 @@ final class DatabaseSearchQueryPort implements SearchQueryPortInterface
 
     public function calculateBatchPostSequenceNumbers(int $threadId, array $postIds): array
     {
-        return $this->snippetHelper->calculateBatchPostSequenceNumbers($this->pdo, $threadId, $postIds);
+        return $this->snippetHelper->calculateBatchPostSequenceNumbers($this->connection, $threadId, $postIds);
     }
 
     public function calculatePostSequenceNumber(int $threadId, int $postId): int
     {
-        return $this->snippetHelper->calculatePostSequenceNumber($this->pdo, $threadId, $postId);
+        return $this->snippetHelper->calculatePostSequenceNumber($this->connection, $threadId, $postId);
     }
 
     public function buildSnippet(string $content, string $query, int $length = 180): string
@@ -161,25 +162,20 @@ final class DatabaseSearchQueryPort implements SearchQueryPortInterface
 
     private function fetchAccessibleThread(int $threadId, int $tenantId, int $currentUserId): ?array
     {
-        $threadSql = "SELECT t.id, t.title, t.slug, t.user_id, t.is_private,
-                             c.name AS category_name
-                      FROM threads t
-                      JOIN categories c ON c.id = t.category_id
-                      WHERE t.id = :threadId
-                        AND t.deleted_at IS NULL
-                        AND c.deleted_at IS NULL
-                        AND c.is_active = 1
-                        AND (t.tenant_id = :tenantId OR t.tenant_id IS NULL)
-                        AND (COALESCE(t.is_private, 0) = 0 OR t.user_id = :userId)
-                      LIMIT 1";
-
-        $threadStmt = $this->pdo->prepare($threadSql);
-        $threadStmt->bindValue(':threadId', $threadId, PDO::PARAM_INT);
-        $threadStmt->bindValue(':tenantId', $tenantId, PDO::PARAM_INT);
-        $threadStmt->bindValue(':userId', $currentUserId, PDO::PARAM_INT);
-        $threadStmt->execute();
-        $row = $threadStmt->fetch(PDO::FETCH_ASSOC);
-        return is_array($row) ? $row : null;
+        $builder = new QueryBuilder($this->connection);
+        return $builder->table('threads', 't')
+            ->select('t.id', 't.title', 't.slug', 't.user_id', 't.is_private', 'c.name AS category_name')
+            ->join('categories', 'c.id', '=', 't.category_id', 'c')
+            ->where('t.id', $threadId)
+            ->whereNull('t.deleted_at')
+            ->where('c.is_active', 1)
+            ->where(function (QueryBuilder $q) use ($tenantId) {
+                $q->where('t.tenant_id', $tenantId)->orWhereNull('t.tenant_id');
+            })
+            ->where(function (QueryBuilder $q) use ($currentUserId) {
+                $q->where('t.is_private', 0)->orWhereNull('t.is_private')->orWhere('t.user_id', $currentUserId);
+            })
+            ->first();
     }
 
     private function executeThreadSearch(
@@ -192,32 +188,29 @@ final class DatabaseSearchQueryPort implements SearchQueryPortInterface
         int $offset,
         int $threadPostsPerPage
     ): array {
-        $countSql = "SELECT COUNT(*) FROM posts p WHERE p.thread_id = :threadId AND p.deleted_at IS NULL AND p.content LIKE :q";
-        $countStmt = $this->pdo->prepare($countSql);
-        $countStmt->bindValue(':threadId', $threadId, PDO::PARAM_INT);
-        $countStmt->bindValue(':q', $likeQuery, PDO::PARAM_STR);
-        $countStmt->execute();
-        $total = (int)$countStmt->fetchColumn();
+        $builder = new QueryBuilder($this->connection);
+        $total = $builder->table('posts', 'p')
+            ->where('p.thread_id', $threadId)
+            ->whereNull('p.deleted_at')
+            ->whereLike('p.content', $likeQuery)
+            ->count();
 
         if ($total === 0) {
             return $this->emptyThreadResult($page, $perPage);
         }
 
         $totalPages = max(1, (int)ceil($total / $perPage));
-        $sql = "SELECT p.id, p.thread_id, p.content, p.created_at, p.user_id, u.username AS author_name
-                FROM posts p
-                LEFT JOIN users u ON u.id = p.user_id
-                WHERE p.thread_id = :threadId AND p.deleted_at IS NULL AND p.content LIKE :q
-                ORDER BY p.id ASC
-                LIMIT :limit OFFSET :offset";
-
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->bindValue(':threadId', $threadId, PDO::PARAM_INT);
-        $stmt->bindValue(':q', $likeQuery, PDO::PARAM_STR);
-        $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
-        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
-        $stmt->execute();
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $query = new QueryBuilder($this->connection);
+        $rows = $query->table('posts', 'p')
+            ->select('p.id', 'p.thread_id', 'p.content', 'p.created_at', 'p.user_id', 'u.username AS author_name')
+            ->leftJoin('users', 'u.id', '=', 'p.user_id', 'u')
+            ->where('p.thread_id', $threadId)
+            ->whereNull('p.deleted_at')
+            ->whereLike('p.content', $likeQuery)
+            ->orderBy('p.id', 'asc')
+            ->offset($offset)
+            ->limit($perPage)
+            ->get();
 
         $results = $this->mapThreadPostsToResults($threadId, (string)$threadRow['title'], (string)$threadRow['category_name'], $rows, $cleanQuery, $threadPostsPerPage);
 
@@ -240,13 +233,13 @@ final class DatabaseSearchQueryPort implements SearchQueryPortInterface
     ): array {
         $anonFallback = (string)__('threads.anonymous_author');
         $postIds = array_map(static fn(array $r): int => (int)$r['id'], $rows);
-        $seqNumbers = $this->snippetHelper->calculateBatchPostSequenceNumbers($this->pdo, $threadId, $postIds);
+        $seqNumbers = $this->snippetHelper->calculateBatchPostSequenceNumbers($this->connection, $threadId, $postIds);
         $results = [];
 
         foreach ($rows as $row) {
             $pId = (int)$row['id'];
             $snippet = $this->snippetHelper->buildSnippet((string)$row['content'], $cleanQuery);
-            $postNumber = $seqNumbers[$pId] ?? $this->snippetHelper->calculatePostSequenceNumber($this->pdo, $threadId, $pId);
+            $postNumber = $seqNumbers[$pId] ?? $this->snippetHelper->calculatePostSequenceNumber($this->connection, $threadId, $pId);
             $postPage = PostPageResolver::calculatePageFromSequence($postNumber, $threadPostsPerPage);
 
             $baseUrl = function_exists('route') ? route('threads.show', ['id' => $threadId]) : "/threads/{$threadId}";

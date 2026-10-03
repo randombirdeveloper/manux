@@ -6,6 +6,7 @@ namespace App\Plugins\MediaLibraryPlugin\Infrastructure\Persistence;
 
 use App\Database\Connection;
 use App\Database\MemoryPdo;
+use App\Database\Query\QueryBuilder;
 use App\Plugins\MediaLibraryPlugin\Domain\Entities\MediaTierTemplate;
 use App\Plugins\MediaLibraryPlugin\Domain\Enums\TierTemplateStatus;
 use App\Plugins\MediaLibraryPlugin\Domain\Repositories\MediaTierTemplateRepositoryInterface;
@@ -30,9 +31,10 @@ class PdoMediaTierTemplateRepository implements MediaTierTemplateRepositoryInter
 
     public function findById(int $id): ?MediaTierTemplate
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM media_tier_templates WHERE id = :id LIMIT 1');
-        $stmt->execute(['id' => $id]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = (new QueryBuilder($this->pdo))
+            ->table('media_tier_templates')
+            ->where('id', '=', $id)
+            ->first();
 
         return $row ? $this->hydrate($row) : null;
     }
@@ -40,50 +42,57 @@ class PdoMediaTierTemplateRepository implements MediaTierTemplateRepositoryInter
     public function findBySlug(string $slug, ?string $tenantId = 'default'): ?MediaTierTemplate
     {
         if ($tenantId === null || $tenantId === 'default') {
-            $stmt = $this->pdo->prepare('SELECT * FROM media_tier_templates WHERE slug = :slug AND (tenant_id IS NULL OR tenant_id = "default") LIMIT 1');
-            $stmt->execute(['slug' => $slug]);
+            $row = (new QueryBuilder($this->pdo))
+                ->table('media_tier_templates')
+                ->where('slug', '=', $slug)
+                ->where(function (QueryBuilder $q) {
+                    $q->whereNull('tenant_id')
+                      ->orWhere('tenant_id', '=', 'default');
+                })
+                ->first();
         } else {
-            $stmt = $this->pdo->prepare('SELECT * FROM media_tier_templates WHERE slug = :slug AND (tenant_id = :tenant_id OR tenant_id IS NULL OR tenant_id = "default") ORDER BY CASE WHEN tenant_id = :tenant_order THEN 0 ELSE 1 END LIMIT 1');
-            $stmt->execute([
-                'slug' => $slug,
-                'tenant_id' => $tenantId,
-                'tenant_order' => $tenantId,
-            ]);
+            $row = (new QueryBuilder($this->pdo))
+                ->table('media_tier_templates')
+                ->where('slug', '=', $slug)
+                ->where('tenant_id', '=', $tenantId)
+                ->first();
+
+            if ($row === null) {
+                $row = (new QueryBuilder($this->pdo))
+                    ->table('media_tier_templates')
+                    ->where('slug', '=', $slug)
+                    ->where(function (QueryBuilder $q) {
+                        $q->whereNull('tenant_id')
+                          ->orWhere('tenant_id', '=', 'default');
+                    })
+                    ->first();
+            }
         }
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
         return $row ? $this->hydrate($row) : null;
     }
 
     public function save(MediaTierTemplate $template): int
     {
-        $stmt = $this->pdo->prepare('INSERT INTO media_tier_templates (
-            tenant_id, created_by, title, slug, description, category,
-            default_tiers_json, entry_pool_json, status, approved_by,
-            approved_at, rejection_reason, usage_count, created_at, updated_at
-        ) VALUES (
-            :tenant_id, :created_by, :title, :slug, :description, :category,
-            :default_tiers_json, :entry_pool_json, :status, :approved_by,
-            :approved_at, :rejection_reason, :usage_count, :created_at, :updated_at
-        )');
-
-        $stmt->execute([
-            'tenant_id' => $template->getTenantId(),
-            'created_by' => $template->getCreatedBy(),
-            'title' => $template->getTitle(),
-            'slug' => $template->getSlug(),
-            'description' => $template->getDescription(),
-            'category' => $template->getCategory(),
-            'default_tiers_json' => json_encode($template->getDefaultTiers()),
-            'entry_pool_json' => json_encode($template->getEntryPool()),
-            'status' => $template->getStatus()->value,
-            'approved_by' => $template->getApprovedBy(),
-            'approved_at' => $template->getApprovedAt(),
-            'rejection_reason' => $template->getRejectionReason(),
-            'usage_count' => $template->getUsageCount(),
-            'created_at' => $template->getCreatedAt(),
-            'updated_at' => $template->getUpdatedAt(),
-        ]);
+        (new QueryBuilder($this->pdo))
+            ->table('media_tier_templates')
+            ->insert([
+                'tenant_id' => $template->getTenantId(),
+                'created_by' => $template->getCreatedBy(),
+                'title' => $template->getTitle(),
+                'slug' => $template->getSlug(),
+                'description' => $template->getDescription(),
+                'category' => $template->getCategory(),
+                'default_tiers_json' => json_encode($template->getDefaultTiers()),
+                'entry_pool_json' => json_encode($template->getEntryPool()),
+                'status' => $template->getStatus()->value,
+                'approved_by' => $template->getApprovedBy(),
+                'approved_at' => $template->getApprovedAt(),
+                'rejection_reason' => $template->getRejectionReason(),
+                'usage_count' => $template->getUsageCount(),
+                'created_at' => $template->getCreatedAt(),
+                'updated_at' => $template->getUpdatedAt(),
+            ]);
 
         $id = (int)$this->pdo->lastInsertId();
         $template->setId($id);
@@ -97,129 +106,126 @@ class PdoMediaTierTemplateRepository implements MediaTierTemplateRepositoryInter
             return false;
         }
 
-        $stmt = $this->pdo->prepare('UPDATE media_tier_templates SET
-            tenant_id = :tenant_id,
-            created_by = :created_by,
-            title = :title,
-            slug = :slug,
-            description = :description,
-            category = :category,
-            default_tiers_json = :default_tiers_json,
-            entry_pool_json = :entry_pool_json,
-            status = :status,
-            approved_by = :approved_by,
-            approved_at = :approved_at,
-            rejection_reason = :rejection_reason,
-            usage_count = :usage_count,
-            updated_at = :updated_at
-            WHERE id = :id');
+        (new QueryBuilder($this->pdo))
+            ->table('media_tier_templates')
+            ->where('id', '=', $template->getId())
+            ->update([
+                'tenant_id' => $template->getTenantId(),
+                'created_by' => $template->getCreatedBy(),
+                'title' => $template->getTitle(),
+                'slug' => $template->getSlug(),
+                'description' => $template->getDescription(),
+                'category' => $template->getCategory(),
+                'default_tiers_json' => json_encode($template->getDefaultTiers()),
+                'entry_pool_json' => json_encode($template->getEntryPool()),
+                'status' => $template->getStatus()->value,
+                'approved_by' => $template->getApprovedBy(),
+                'approved_at' => $template->getApprovedAt(),
+                'rejection_reason' => $template->getRejectionReason(),
+                'usage_count' => $template->getUsageCount(),
+                'updated_at' => $template->getUpdatedAt(),
+            ]);
 
-        return $stmt->execute([
-            'id' => $template->getId(),
-            'tenant_id' => $template->getTenantId(),
-            'created_by' => $template->getCreatedBy(),
-            'title' => $template->getTitle(),
-            'slug' => $template->getSlug(),
-            'description' => $template->getDescription(),
-            'category' => $template->getCategory(),
-            'default_tiers_json' => json_encode($template->getDefaultTiers()),
-            'entry_pool_json' => json_encode($template->getEntryPool()),
-            'status' => $template->getStatus()->value,
-            'approved_by' => $template->getApprovedBy(),
-            'approved_at' => $template->getApprovedAt(),
-            'rejection_reason' => $template->getRejectionReason(),
-            'usage_count' => $template->getUsageCount(),
-            'updated_at' => $template->getUpdatedAt(),
-        ]);
+        return true;
     }
 
     public function delete(int $id): bool
     {
-        $stmt = $this->pdo->prepare('DELETE FROM media_tier_templates WHERE id = :id');
-        return $stmt->execute(['id' => $id]);
+        (new QueryBuilder($this->pdo))
+            ->table('media_tier_templates')
+            ->where('id', '=', $id)
+            ->delete();
+
+        return true;
     }
 
     public function getCatalog(?string $tenantId = 'default', int $page = 1, int $perPage = 20, array $filters = []): array
     {
         $offset = max(0, ($page - 1) * $perPage);
-        [$whereSql, $params, $orderSql] = $this->buildCatalogConditions($tenantId, $filters);
+        $builder = (new QueryBuilder($this->pdo))
+            ->table('media_tier_templates');
 
-        $sql = "SELECT * FROM media_tier_templates WHERE {$whereSql} {$orderSql} LIMIT {$perPage} OFFSET {$offset}";
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->execute($params);
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $this->applyCatalogFilters($builder, $tenantId, $filters);
 
-        return array_map(fn(array $row): MediaTierTemplate => $this->hydrate($row), $rows);
+        $rows = $builder->offset($offset)->limit($perPage)->get();
+
+        return array_map(fn(array $row): MediaTierTemplate => $this->hydrate($row), is_array($rows) ? $rows : []);
     }
 
     public function countCatalog(?string $tenantId = 'default', array $filters = []): int
     {
-        [$whereSql, $params] = $this->buildCatalogConditions($tenantId, $filters);
+        $builder = (new QueryBuilder($this->pdo))
+            ->table('media_tier_templates');
 
-        $sql = "SELECT COUNT(*) FROM media_tier_templates WHERE {$whereSql}";
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->execute($params);
+        $this->applyCatalogFilterConditions($builder, $tenantId, $filters);
 
-        return (int)$stmt->fetchColumn();
+        return $builder->count();
     }
 
     public function getPendingApproval(int $page = 1, int $perPage = 20): array
     {
         $offset = max(0, ($page - 1) * $perPage);
-        $stmt = $this->pdo->prepare('SELECT * FROM media_tier_templates WHERE status = :status ORDER BY created_at ASC LIMIT :limit OFFSET :offset');
-        $stmt->bindValue(':status', TierTemplateStatus::PENDING_APPROVAL->value, PDO::PARAM_STR);
-        $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
-        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
-        $stmt->execute();
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $rows = (new QueryBuilder($this->pdo))
+            ->table('media_tier_templates')
+            ->where('status', '=', TierTemplateStatus::PENDING_APPROVAL->value)
+            ->orderBy('created_at', 'asc')
+            ->offset($offset)
+            ->limit($perPage)
+            ->get();
 
-        return array_map(fn(array $row): MediaTierTemplate => $this->hydrate($row), $rows);
+        return array_map(fn(array $row): MediaTierTemplate => $this->hydrate($row), is_array($rows) ? $rows : []);
     }
 
     public function countPendingApproval(): int
     {
-        $stmt = $this->pdo->prepare('SELECT COUNT(*) FROM media_tier_templates WHERE status = :status');
-        $stmt->execute(['status' => TierTemplateStatus::PENDING_APPROVAL->value]);
-
-        return (int)$stmt->fetchColumn();
+        return (new QueryBuilder($this->pdo))
+            ->table('media_tier_templates')
+            ->where('status', '=', TierTemplateStatus::PENDING_APPROVAL->value)
+            ->count();
     }
 
-    private function buildCatalogConditions(?string $tenantId, array $filters): array
+    private function applyCatalogFilterConditions(QueryBuilder $builder, ?string $tenantId, array $filters): void
     {
-        $where = ['status = :status'];
-        $params = ['status' => TierTemplateStatus::APPROVED->value];
+        $builder->where('status', '=', TierTemplateStatus::APPROVED->value);
 
         if ($tenantId !== null && $tenantId !== 'default') {
-            $where[] = '(tenant_id IS NULL OR tenant_id = "default" OR tenant_id = :tenant_id)';
-            $params['tenant_id'] = $tenantId;
+            $builder->where(function (QueryBuilder $q) use ($tenantId) {
+                $q->whereNull('tenant_id')
+                  ->orWhere('tenant_id', '=', 'default')
+                  ->orWhere('tenant_id', '=', $tenantId);
+            });
         } else {
-            $where[] = '(tenant_id IS NULL OR tenant_id = "default")';
+            $builder->where(function (QueryBuilder $q) {
+                $q->whereNull('tenant_id')
+                  ->orWhere('tenant_id', '=', 'default');
+            });
         }
 
         if (!empty($filters['category'])) {
-            $where[] = 'category = :category';
-            $params['category'] = $filters['category'];
+            $builder->where('category', '=', $filters['category']);
         }
 
         if (!empty($filters['search'])) {
-            $where[] = '(title LIKE :search_title OR description LIKE :search_desc)';
             $searchVal = '%' . $filters['search'] . '%';
-            $params['search_title'] = $searchVal;
-            $params['search_desc'] = $searchVal;
+            $builder->where(function (QueryBuilder $q) use ($searchVal) {
+                $q->where('title', 'LIKE', $searchVal)
+                  ->orWhere('description', 'LIKE', $searchVal);
+            });
         }
+    }
 
-        $orderSql = 'ORDER BY usage_count DESC, id DESC';
-        if (!empty($filters['order_by'])) {
-            if ($filters['order_by'] === 'newest') {
-                $orderSql = 'ORDER BY created_at DESC, id DESC';
-            } elseif ($filters['order_by'] === 'title') {
-                $orderSql = 'ORDER BY title ASC';
-            } elseif ($filters['order_by'] === 'popular') {
-                $orderSql = 'ORDER BY usage_count DESC, id DESC';
-            }
+    private function applyCatalogFilters(QueryBuilder $builder, ?string $tenantId, array $filters): void
+    {
+        $this->applyCatalogFilterConditions($builder, $tenantId, $filters);
+
+        $orderBy = $filters['order_by'] ?? null;
+        if ($orderBy === 'newest') {
+            $builder->orderBy('created_at', 'desc')->orderBy('id', 'desc');
+        } elseif ($orderBy === 'title') {
+            $builder->orderBy('title', 'asc');
+        } else {
+            $builder->orderBy('usage_count', 'desc')->orderBy('id', 'desc');
         }
-
-        return [implode(' AND ', $where), $params, $orderSql];
     }
 
     private function hydrate(array $row): MediaTierTemplate

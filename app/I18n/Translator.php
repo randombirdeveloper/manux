@@ -201,7 +201,7 @@ class Translator
 
     private function resolveDbOverride(string $locale, string $key): ?string
     {
-        if (!function_exists('app')) {
+        if (PHP_SAPI === 'cli' || !function_exists('app')) {
             return null;
         }
 

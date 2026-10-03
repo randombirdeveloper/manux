@@ -148,4 +148,3 @@ final class HtmxMiddlewareTest extends TestCase
         self::assertSame('3', $response->getHeaderLine('X-Layout-Version'));
     }
 }
-

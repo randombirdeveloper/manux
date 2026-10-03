@@ -85,4 +85,3 @@ class EntityManagerThreadRepository implements ThreadRepositoryInterface, Legacy
         return $this->em !== null ? $this->em->count(Thread::class, $criteria) : 0;
     }
 }
-

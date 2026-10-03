@@ -34,4 +34,3 @@ class VoteReceivedEvent implements DomainEventInterface
         return $this->stopped;
     }
 }
-

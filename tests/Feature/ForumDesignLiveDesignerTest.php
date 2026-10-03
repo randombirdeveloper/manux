@@ -51,16 +51,13 @@ class ForumDesignLiveDesignerTest extends TestCase
         $doc = LayoutDocumentV3::fromArray($array);
         self::assertSame(3, $doc->schemaVersion);
 
-        
         $header = $doc->findNode('shell-header');
         self::assertNotNull($header);
         self::assertSame('container', $header['type']);
 
-        
         $moved = $doc->moveNode('hdr-search', 'shell-topbar', 0);
         self::assertTrue($moved);
 
-        
         $removed = $doc->removeNode('hdr-user');
         self::assertTrue($removed);
         self::assertNull($doc->findNode('hdr-user'));
@@ -74,13 +71,11 @@ class ForumDesignLiveDesignerTest extends TestCase
 
         $doc = ForumShellPresets::getClassicPreset('default')->toArray();
 
-        
         $updated = $this->draftService->saveDraft((int)$draft['id'], 1, [
             'documents' => ['shell' => $doc],
         ], 1);
         self::assertSame(2, $updated['draft_version']);
 
-        
         $this->expectException(RuntimeException::class);
         $this->expectExceptionCode(409);
         $this->draftService->saveDraft((int)$draft['id'], 1, [
@@ -100,7 +95,6 @@ class ForumDesignLiveDesignerTest extends TestCase
         self::assertSame(2, $result['release_version']);
         self::assertArrayHasKey('manifest', $result);
 
-        
         $dup = $this->publishService->publish($draftId, 1, 'test_key_1', 'Duplicate call');
         self::assertTrue($dup['is_duplicate']);
         self::assertSame($result['release_id'], $dup['release_id']);
@@ -111,10 +105,8 @@ class ForumDesignLiveDesignerTest extends TestCase
         $draft = $this->draftService->getOrCreateDraft('default', 'default', 1);
         $draftId = (int)$draft['id'];
 
-        
         $this->publishService->publish($draftId, 1, null, 'First release');
 
-        
         $pdo = $this->em->getConnection()->getPdo();
         $upd = $pdo->prepare('UPDATE forum_design_drafts SET base_release_version = 1 WHERE id = ?');
         $upd->execute([$draftId]);

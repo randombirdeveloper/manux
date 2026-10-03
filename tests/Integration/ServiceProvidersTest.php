@@ -70,7 +70,7 @@ final class ServiceProvidersTest extends TestCase
 
     public function testAuthServiceProviderRegistersRbacEngineAndGate(): void
     {
-        
+
         $this->container->singleton(EntityManager::class, function () {
             $conn = new Connection(['driver' => 'memory']);
             return new EntityManager($conn);

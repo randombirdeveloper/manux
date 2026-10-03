@@ -41,4 +41,3 @@ class ThemeCompiler
         return $filePath;
     }
 }
-

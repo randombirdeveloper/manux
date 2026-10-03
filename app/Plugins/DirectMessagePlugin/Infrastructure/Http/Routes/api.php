@@ -3,16 +3,16 @@
 declare(strict_types=1);
 
 return array (
-  'api.v1.get.dm.conversations' => 
+  'api.v1.get.dm.conversations' =>
   array (
     'name' => 'api.v1.get.dm.conversations',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/dm/conversations',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\DmChatApiController',
       1 => 'conversations',
@@ -20,13 +20,13 @@ return array (
     'authenticated' => false,
     'permission' => NULL,
     'plugin' => 'direct_message',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -34,16 +34,16 @@ return array (
       ),
     ),
   ),
-  'api.v1.get.dm.messages.id' => 
+  'api.v1.get.dm.messages.id' =>
   array (
     'name' => 'api.v1.get.dm.messages.id',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/dm/messages/{id}',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\DmChatApiController',
       1 => 'messages',
@@ -51,13 +51,13 @@ return array (
     'authenticated' => false,
     'permission' => NULL,
     'plugin' => 'direct_message',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -65,34 +65,34 @@ return array (
       ),
     ),
   ),
-  'api.v1.post.dm.send' => 
+  'api.v1.post.dm.send' =>
   array (
     'name' => 'api.v1.post.dm.send',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/dm/send',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\DmChatApiController',
       1 => 'send',
     ),
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ApiAuthMiddleware',
     ),
     'authenticated' => false,
     'permission' => NULL,
     'plugin' => 'direct_message',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -100,34 +100,34 @@ return array (
       ),
     ),
   ),
-  'api.v1.post.dm.read.id' => 
+  'api.v1.post.dm.read.id' =>
   array (
     'name' => 'api.v1.post.dm.read.id',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/dm/read/{id}',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\DmChatApiController',
       1 => 'read',
     ),
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ApiAuthMiddleware',
     ),
     'authenticated' => false,
     'permission' => NULL,
     'plugin' => 'direct_message',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -135,34 +135,34 @@ return array (
       ),
     ),
   ),
-  'api.v1.post.dm.delete.id' => 
+  'api.v1.post.dm.delete.id' =>
   array (
     'name' => 'api.v1.post.dm.delete.id',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/dm/delete/{id}',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\DmChatApiController',
       1 => 'delete',
     ),
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ApiAuthMiddleware',
     ),
     'authenticated' => false,
     'permission' => NULL,
     'plugin' => 'direct_message',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 401,
@@ -171,102 +171,102 @@ return array (
       ),
     ),
   ),
-  'api.v1.post.dm.typing.id' => 
+  'api.v1.post.dm.typing.id' =>
   array (
     'name' => 'api.v1.post.dm.typing.id',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/dm/typing/{id}',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\DmChatApiController',
       1 => 'typing',
     ),
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ApiAuthMiddleware',
     ),
     'authenticated' => false,
     'permission' => NULL,
     'plugin' => 'direct_message',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 401,
       ),
     ),
   ),
-  'api.v1.post.dm.seen.id' => 
+  'api.v1.post.dm.seen.id' =>
   array (
     'name' => 'api.v1.post.dm.seen.id',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/dm/seen/{id}',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\DmChatApiController',
       1 => 'seen',
     ),
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ApiAuthMiddleware',
     ),
     'authenticated' => false,
     'permission' => NULL,
     'plugin' => 'direct_message',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 401,
       ),
     ),
   ),
-  'api.v1.get.dm.status.id' => 
+  'api.v1.get.dm.status.id' =>
   array (
     'name' => 'api.v1.get.dm.status.id',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/dm/status/{id}',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\DmChatApiController',
       1 => 'status',
     ),
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ApiAuthMiddleware',
     ),
     'authenticated' => false,
     'permission' => NULL,
     'plugin' => 'direct_message',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 401,

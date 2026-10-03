@@ -13,11 +13,18 @@ use App\Database\Connection;
 use App\Plugins\VersusPlugin\Infrastructure\Persistence\DatabaseVersusMatchRepository;
 use App\Plugins\VersusPlugin\Repositories\VersusMatchRepositoryInterface;
 use App\Plugins\VersusPlugin\Services\VersusMatchService;
+use Framework\Contracts\Extension\MigrationContributorInterface;
 use Framework\Contracts\Extension\RegistrationContext;
 use Framework\Contracts\Extension\RuntimeContext;
 
-final class VersusPluginServiceProvider implements FeatureProviderInterface
+final class VersusPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface
 {
+    public function migrations(): array
+    {
+        return [
+            \App\Plugins\VersusPlugin\Migrations\CreateVersusMatchesTable::class,
+        ];
+    }
     public static function manifest(): FeatureManifest
     {
         return new FeatureManifest('versus', FeatureType::PLUGIN, self::class, 100);

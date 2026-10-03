@@ -186,6 +186,16 @@ final class BlogServiceBinder
         $container->singleton(MarkdownEditorFormatter::class, function () {
             return new MarkdownEditorFormatter();
         });
+
+        $container->singleton(\App\Plugins\BlogPlugin\Infrastructure\Persistence\BlogFeedSourceAdapter::class, function () use ($container) {
+            $em = $container->has(\App\Database\EntityManager::class) ? $container->get(\App\Database\EntityManager::class) : null;
+            return new \App\Plugins\BlogPlugin\Infrastructure\Persistence\BlogFeedSourceAdapter($em);
+        });
+
+        if ($container->has(\App\Modules\Discovery\Application\Service\FeedSourceRegistry::class)) {
+            $registry = $container->get(\App\Modules\Discovery\Application\Service\FeedSourceRegistry::class);
+            $registry->register($container->get(\App\Plugins\BlogPlugin\Infrastructure\Persistence\BlogFeedSourceAdapter::class));
+        }
     }
 
     private static function bindControllers(RegistrationContext $container): void

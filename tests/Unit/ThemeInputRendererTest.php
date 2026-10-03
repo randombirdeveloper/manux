@@ -75,4 +75,37 @@ final class ThemeInputRendererTest extends TestCase
         $this->assertStringContainsString('fa-solid fa-magnifying-glass', $card);
         $this->assertStringContainsString($group, $card);
     }
+
+    public function testRenderWithIcons(): void
+    {
+        $input = ThemeInputRenderer::text('username', 'user1', ['icon' => 'fa-solid fa-user']);
+        $this->assertStringContainsString('class="input-icon-wrapper"', $input);
+        $this->assertStringContainsString('class="input-icon-lead"', $input);
+        $this->assertStringContainsString('fa-solid fa-user', $input);
+        $this->assertStringContainsString('input-with-icon', $input);
+
+        $textarea = ThemeInputRenderer::textarea('bio', 'Hello', 3, ['icon' => 'fa-solid fa-comment']);
+        $this->assertStringContainsString('class="input-icon-wrapper has-textarea"', $textarea);
+        $this->assertStringContainsString('fa-solid fa-comment', $textarea);
+
+        $select = ThemeInputRenderer::select('privacy', ['1' => 'Public'], '1', ['icon' => 'fa-solid fa-lock']);
+        $this->assertStringContainsString('class="input-icon-wrapper"', $select);
+        $this->assertStringContainsString('fa-solid fa-lock', $select);
+
+        if (function_exists('render_form_select')) {
+            $renderedSelect = render_form_select([
+                'name' => 'category_id',
+                'label' => 'Category',
+                'options' => ['1' => 'News', '2' => 'General'],
+                'selected' => '1',
+                'icon' => 'fa-solid fa-folder',
+                'required' => true,
+            ]);
+            $this->assertStringContainsString('class="input-icon-wrapper"', $renderedSelect);
+            $this->assertStringContainsString('fa-solid fa-folder', $renderedSelect);
+            $this->assertStringContainsString('<select', $renderedSelect);
+            $this->assertStringContainsString('value="1" selected', $renderedSelect);
+            $this->assertStringContainsString('Category', $renderedSelect);
+        }
+    }
 }

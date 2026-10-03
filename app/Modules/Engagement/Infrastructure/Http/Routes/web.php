@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'shop.index' => 
+  'shop.index' =>
   array (
     'name' => 'shop.index',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\ShopController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -19,21 +19,21 @@ return array (
     'prefix_href' => '',
     'slug' => '/shop',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'shop.purchase' => 
+  'shop.purchase' =>
   array (
     'name' => 'shop.purchase',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\ShopController',
       1 => 'purchase',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -41,21 +41,21 @@ return array (
     'prefix_href' => '',
     'slug' => '/shop/purchase/{id}',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'leaderboard.index' => 
+  'leaderboard.index' =>
   array (
     'name' => 'leaderboard.index',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\LeaderboardController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -63,7 +63,7 @@ return array (
     'prefix_href' => '',
     'slug' => '/leaderboard',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,

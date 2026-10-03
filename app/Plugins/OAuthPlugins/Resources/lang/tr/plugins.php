@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'oauth' => 
+  'oauth' =>
   array (
     'admin_title' => ':provider OAuth Yapılandırması',
     'api_credentials' => 'OAuth 2.0 İstemci Kimlik Bilgileri',

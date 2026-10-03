@@ -165,4 +165,3 @@ final class HeaderAvatarResolutionTest extends TestCase
         $this->assertStringNotContainsString('user-chip-btn__avatar-fallback', $html);
     }
 }
-

@@ -82,4 +82,3 @@ $icons = ThreadPrefixIcon::options();
         <?php \App\Core\FileLoader::include('theme.default.admin_designer_preview', get_defined_vars()); ?>
     </div>
 </div>
-

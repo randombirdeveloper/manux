@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'topic_draft' => 
+  'topic_draft' =>
   array (
     'admin_subtitle' => 'Configure auto-save frequency and storage backend.',
     'admin_title' => 'Topic Draft System Settings',

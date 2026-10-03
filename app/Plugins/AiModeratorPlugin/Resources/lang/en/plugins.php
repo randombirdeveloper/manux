@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'ai_moderator' => 
+  'ai_moderator' =>
   array (
     'analysis_flagged' => 'Content flagged for manual moderator review.',
     'analysis_passed' => 'Content passed AI safety evaluation.',

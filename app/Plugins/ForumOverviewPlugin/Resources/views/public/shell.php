@@ -44,7 +44,7 @@ $collapseStorageKey = 'overview:' . $tenantKey . ':' . $safeInstanceKey . ':coll
 $autoRefreshAttrs = '';
 if ($settings->autoRefreshEnabled && $settings->autoRefreshIntervalSeconds >= 30) {
     $interval = $settings->autoRefreshIntervalSeconds;
-    $fragmentUrl = route('plugins_forum_overview_fragment');
+    $fragmentUrl = route('forum_overview.fragment', [], $locale);
     $autoRefreshAttrs = ' hx-get="' . htmlspecialchars($fragmentUrl . '?tab=' . rawurlencode($activeTab)) . '" hx-trigger="every ' . $interval . 's" hx-target="#' . htmlspecialchars($activePaneId) . '" hx-swap="innerHTML"';
 }
 ?>
@@ -60,10 +60,10 @@ if ($settings->autoRefreshEnabled && $settings->autoRefreshIntervalSeconds >= 30
             </h2>
             <div class="overview-header__actions">
                 <?php
-                $createTopicUrl = route('threads.create');
+                $createTopicUrl = route('threads.create', [], $locale);
                 $newTopicUrl = $isMember
                     ? $createTopicUrl
-                    : route('login') . '?return=' . urlencode($createTopicUrl);
+                    : route('login', [], $locale) . '?return_to=' . urlencode($createTopicUrl);
                 ?>
                 <a href="<?= htmlspecialchars($newTopicUrl) ?>" class="btn btn--primary btn--sm overview-new-topic-btn">
                     <i class="fa-solid fa-plus"></i>
@@ -83,7 +83,7 @@ if ($settings->autoRefreshEnabled && $settings->autoRefreshIntervalSeconds >= 30
                 'snapshot' => $snapshot,
                 'avatarProvider' => $avatarProvider,
                 'tenantKey' => $tenantKey,
-                'locale' => $locale ?? 'en',
+                'locale' => $locale,
                 'templateEngine' => $templateEngine,
                 'overviewId' => $overviewId,
                 'visibleTabs' => $visibleTabs,
@@ -95,7 +95,7 @@ if ($settings->autoRefreshEnabled && $settings->autoRefreshIntervalSeconds >= 30
                 'snapshot' => $snapshot,
                 'avatarProvider' => $avatarProvider,
                 'tenantKey' => $tenantKey,
-                'locale' => $locale ?? 'en',
+                'locale' => $locale,
                 'templateEngine' => $templateEngine,
                 'overviewId' => $overviewId,
                 'visibleTabs' => $visibleTabs,

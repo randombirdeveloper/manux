@@ -69,6 +69,9 @@ class ApiMutationAuthenticationTest extends TestCase
             '/api/v1/telemetry/web-vitals',
             '/api/v1/maintenance/bypass',
             route_path('api.v1.post.feed.events'),
+            '/api/v1/auth/passkey/login/options',
+            '/api/v1/auth/passkey/login/verify',
+            '/api/v1/webhooks/inbound-reply',
         ];
 
         foreach ($this->router->registeredRoutes() as $route) {

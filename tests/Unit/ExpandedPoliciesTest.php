@@ -45,7 +45,7 @@ class ExpandedPoliciesTest extends TestCase
     {
         $owner = new User();
         $owner->id = 10;
-        $owner->role_id = 3; 
+        $owner->role_id = 3;
 
         $stranger = new User();
         $stranger->id = 11;
@@ -53,7 +53,7 @@ class ExpandedPoliciesTest extends TestCase
 
         $mod = new User();
         $mod->id = 2;
-        $mod->role_id = 2; 
+        $mod->role_id = 2;
 
         $post = new Post();
         $post->user_id = 10;

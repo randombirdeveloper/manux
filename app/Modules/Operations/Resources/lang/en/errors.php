@@ -47,6 +47,8 @@ return [
     'optimistic_lock_conflict' => 'Optimistic locking conflict: Entity was modified by another transaction',
     'page_not_found' => 'Page not found.',
     'query_complexity_exceeded' => 'Query complexity limit exceeded.',
+    'query_depth_exceeded' => 'Query depth limit exceeded.',
+    'graphql_introspection_disabled' => 'GraphQL introspection is disabled.',
     'realtime_configuration_missing' => 'The realtime integration configuration is incomplete.',
     'realtime_endpoint_invalid' => 'The realtime integration endpoint is invalid.',
     'realtime_topic_invalid' => 'The realtime topic is invalid.',
@@ -80,4 +82,7 @@ return [
     'nav_categories_desc' => 'Explore all discussion boards and categories.',
     'nav_back_title' => 'Go Back',
     'nav_back_desc' => 'Return to the previous page you were viewing.',
+    'scheduled_task_failed' => 'Scheduled task failed: :task',
+    'invalid_command' => 'The provided command payload is invalid.',
+    'indexnow_failed' => 'Instant search indexing request failed.',
 ];

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
-
 use PHPUnit\Framework\TestCase;
 use App\Database\Connection;
 use App\Database\EntityManager;
@@ -43,13 +42,11 @@ class RestApiAdminTest extends TestCase
             new PrincipalAuthorizationFake([1 => 1], [1 => ['thread.create']])
         );
 
-        
         $request = new Psr7Request('GET', route_path('api.v1.post.threads'));
         $response = $controller->index($request);
 
         self::assertSame(200, $response->getStatusCode());
 
-        
         $postBody = json_encode([
             'category_id' => 1,
             'user_id' => 1,

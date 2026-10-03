@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'reputation_conceal' => 
+  'reputation_conceal' =>
   array (
     'admin_subtitle' => 'Varsayılan puan eşiklerini ve gizleme kurallarını yapılandırın.',
     'admin_title' => 'İçerik Gizleme Ayarları',

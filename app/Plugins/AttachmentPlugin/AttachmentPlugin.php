@@ -79,10 +79,13 @@ class AttachmentPlugin implements PluginInterface
         $router->get('/admin/attachments/settings', [AdminAttachmentSettingsController::class, 'index']);
         $router->post('/admin/attachments/settings', [AdminAttachmentSettingsController::class, 'update']);
 
+        $router->post('/api/v1/attachments', [AttachmentApiController::class, 'store']);
         $router->post('/api/v1/attachments/upload', [AttachmentApiController::class, 'upload']);
+        $router->post('/api/v1/attachments/import', [AttachmentApiController::class, 'import']);
         $router->get('/attachments/{id}/download', [AttachmentApiController::class, 'download']);
         $router->get('/attachments/private/{id}/download', [AttachmentApiController::class, 'download'], [SignedUrlMiddleware::class]);
         $router->get('/attachments/{id}/image/{variant}', [AttachmentApiController::class, 'image']);
+        $router->delete('/api/v1/attachments/{id}', [AttachmentApiController::class, 'destroy']);
         $router->post('/api/v1/attachments/delete/{id}', [AttachmentApiController::class, 'delete']);
     }
 

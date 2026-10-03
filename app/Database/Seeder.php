@@ -8,4 +8,3 @@ abstract class Seeder
 {
     abstract public function run(EntityManager $em): void;
 }
-

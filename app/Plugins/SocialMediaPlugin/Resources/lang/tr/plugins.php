@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'social_media' => 
+  'social_media' =>
   array (
     'author' => 'Forum Çekirdek Ekibi',
     'description' => 'Güvenli platform enum yapısı ve tema kancaları ile dinamik sosyal medya entegrasyonu.',

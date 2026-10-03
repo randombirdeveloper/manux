@@ -1,3 +1,4 @@
+@import url('./avatar-identity.css');
 @import url('./components/forms.css');
 @import url('./components/custom-select.css');
 @import url('./components/navigation.css');
@@ -332,7 +333,6 @@
     border-color: rgba(239, 68, 68, 0.30);
     color: var(--badge-danger-text);
 }
-
 
 .status-card {
     display: flex;

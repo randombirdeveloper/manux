@@ -42,7 +42,7 @@ class DiscussionIndexRenderer
         }
         $createUrl = $currentUserId > 0
             ? $createRoute
-            : (route('login') . '?return=' . urlencode($createRoute));
+            : (route('login') . '?return_to=' . urlencode($createRoute));
         $newTopicText = (string)__('theme.discussions.new_topic');
 
         $searchUrl = route('search.results');

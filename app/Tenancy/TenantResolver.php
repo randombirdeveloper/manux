@@ -27,26 +27,7 @@ class TenantResolver
             return $normalizedHeader;
         }
 
-        $host = $request->getHeaderLine('Host');
-        if (empty($host)) {
-            $parsedHost = parse_url((string)$request->getUri(), PHP_URL_HOST);
-            if ($parsedHost) {
-                $host = $parsedHost;
-            }
-        }
-
-        if ($host) {
-            $parsedUrlHost = parse_url("http://{$host}", PHP_URL_HOST);
-            $parts = explode('.', is_string($parsedUrlHost) ? $parsedUrlHost : '');
-            if (count($parts) > 2) {
-                $subdomain = strtolower($parts[0]);
-                if ($subdomain !== 'www' && $subdomain !== 'api') {
-                    return $this->normalize($subdomain);
-                }
-            }
-        }
-
-        return $this->defaultTenant;
+        return $this->resolveHostTenant($request);
     }
 
     public function resolveHostTenant(Psr7Request $request): string
@@ -61,7 +42,14 @@ class TenantResolver
 
         if ($host) {
             $parsedUrlHost = parse_url("http://{$host}", PHP_URL_HOST);
-            $parts = explode('.', is_string($parsedUrlHost) ? $parsedUrlHost : '');
+            $hostName = is_string($parsedUrlHost) && $parsedUrlHost !== '' ? $parsedUrlHost : $host;
+            $cleanHost = trim($hostName, '[]');
+
+            if ($cleanHost === 'localhost' || filter_var($cleanHost, FILTER_VALIDATE_IP) !== false) {
+                return $this->defaultTenant;
+            }
+
+            $parts = explode('.', $hostName);
             if (count($parts) > 2) {
                 $subdomain = strtolower($parts[0]);
                 if ($subdomain !== 'www' && $subdomain !== 'api') {

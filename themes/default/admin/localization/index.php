@@ -219,10 +219,10 @@ $rev = (int)($policy->revision ?? 1);
                     </div>
                     <div class="flex-1 flex items-center justify-between">
                         <h2 class="admin-panel__title"><?= sanitize((string)__('admin.localization.live_preview')) ?></h2>
-                        <span id="preview-status-badge" 
-                              data-text-updating="<?= sanitize((string)__('admin.localization.preview_updating')) ?>" 
-                              data-text-current="<?= sanitize((string)__('admin.localization.preview_current')) ?>" 
-                              data-text-error="<?= sanitize((string)__('admin.localization.preview_error')) ?>" 
+                        <span id="preview-status-badge"
+                              data-text-updating="<?= sanitize((string)__('admin.localization.preview_updating')) ?>"
+                              data-text-current="<?= sanitize((string)__('admin.localization.preview_current')) ?>"
+                              data-text-error="<?= sanitize((string)__('admin.localization.preview_error')) ?>"
                               class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                             <?= sanitize((string)__('admin.localization.preview_current')) ?>
                         </span>

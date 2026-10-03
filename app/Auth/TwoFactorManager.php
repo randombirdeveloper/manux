@@ -89,4 +89,3 @@ class TwoFactorManager implements TwoFactorAuthInterface
         return $binary;
     }
 }
-

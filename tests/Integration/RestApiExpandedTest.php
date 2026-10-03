@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
-
 use PHPUnit\Framework\TestCase;
 use App\Database\Connection;
 use App\Database\EntityManager;
@@ -84,19 +83,16 @@ class RestApiExpandedTest extends TestCase
         );
         $controller = new CategoryApiController(new \App\Infrastructure\Persistence\EntityManagerCategoryRepository($this->em), $this->translator, $authorization);
 
-        
         $req = (new Psr7Request('POST', route_path('api.v1.post.categories'), [], json_encode(['name' => 'PHP Development ' . uniqid(), 'description' => 'PHP framework talks'])))
             ->withAttribute('auth_user_id', (int)$this->user->id)
             ->withAttribute('granted_permission', 'category.create');
         $res = $controller->store($req);
         self::assertSame(201, $res->getStatusCode());
 
-        
         $reqIndex = new Psr7Request('GET', route_path('api.v1.post.categories'));
         $resIndex = $controller->index($reqIndex);
         self::assertSame(200, $resIndex->getStatusCode());
 
-        
         $reqShow = new Psr7Request('GET', route_path('api.v1.get.categories.id', ['id' => $this->cat->id]));
         $resShow = $controller->show($reqShow, $this->cat->id);
         self::assertSame(200, $resShow->getStatusCode());
@@ -111,7 +107,6 @@ class RestApiExpandedTest extends TestCase
         $threadCtrl = new ThreadApiController(new \App\Infrastructure\Persistence\EntityManagerThreadRepository($this->em), null, null, $authorization);
         $postCtrl = new PostApiController(new \App\Infrastructure\Persistence\EntityManagerPostRepository($this->em), $this->translator, $authorization);
 
-        
         $reqThread = (new Psr7Request('POST', route_path('api.v1.post.threads'), [], json_encode([
             'category_id' => $this->cat->id,
             'user_id' => $this->user->id,
@@ -124,7 +119,6 @@ class RestApiExpandedTest extends TestCase
         $threadData = json_decode((string)$resThread->getBody(), true);
         $threadId = (int)($threadData['data']['data']['id'] ?? $threadData['data']['id'] ?? 1);
 
-        
         $reqPost = (new Psr7Request('POST', route_path('api.v1.get.threads.thread_id.posts', ['threadId' => $threadId]), [], json_encode([
             'user_id' => $this->user->id,
             'content' => 'First reply to thread',
@@ -132,7 +126,6 @@ class RestApiExpandedTest extends TestCase
         $resPost = $postCtrl->store($reqPost, $threadId);
         self::assertSame(201, $resPost->getStatusCode());
 
-        
         $resLock = $threadCtrl->lock((new Psr7Request('POST', route_path('api.v1.post.threads.id.lock', ['id' => $threadId])))->withAttribute('auth_user_id', (int)$this->user->id), $threadId);
         self::assertSame(200, $resLock->getStatusCode());
     }
@@ -142,11 +135,9 @@ class RestApiExpandedTest extends TestCase
         $authCtrl = new AuthApiController(new \App\Infrastructure\Persistence\EntityManagerUserRepository($this->em), $this->translator);
         $notifCtrl = new NotificationApiController(new \App\Infrastructure\Persistence\EntityManagerNotificationRepository($this->em), $this->translator);
 
-        
         $resMe = $authCtrl->me((new Psr7Request('GET', route_path('api.v1.get.auth.me')))->withAttribute('auth_user_id', (int)$this->user->id));
         self::assertSame(200, $resMe->getStatusCode());
 
-        
         $resNotif = $notifCtrl->index((new Psr7Request('GET', route_path('api.v1.get.notifications')))->withAttribute('auth_user_id', (int)$this->user->id));
         self::assertSame(200, $resNotif->getStatusCode());
     }

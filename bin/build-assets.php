@@ -12,6 +12,66 @@ if (!$isDryRun && !is_dir($distRoot)) {
     mkdir($distRoot, 0775, true);
 }
 
+$viteManifestPath = $root . '/public/build/.vite/manifest.json';
+if (is_file($viteManifestPath)) {
+    $viteManifestData = json_decode((string)file_get_contents($viteManifestPath), true, 512, JSON_THROW_ON_ERROR);
+    $richEditorKey = '../../app/Plugins/RichEditorPlugin/Resources/assets/js/rich-editor.js';
+    if (isset($viteManifestData[$richEditorKey]['file'])) {
+        $compiledRichEditor = $root . '/public/build/' . $viteManifestData[$richEditorKey]['file'];
+        if (is_file($compiledRichEditor)) {
+            $compiledJs = (string)file_get_contents($compiledRichEditor);
+            $runtimeMatches = [];
+            if (preg_match('/import\s*\{([^}]+)\}\s*from\s*["\']\.\/((?:rolldown-runtime-)?[a-zA-Z0-9_-]+\.js)["\'];?/', $compiledJs, $runtimeMatches)) {
+                $runtimePath = dirname($compiledRichEditor) . '/' . $runtimeMatches[2];
+                if (is_file($runtimePath)) {
+                    $runtimeJs = (string)file_get_contents($runtimePath);
+                    $returnProps = [];
+                    $exportMatches = [];
+                    if (preg_match('/export\s*\{([^}]+)\};?/', $runtimeJs, $exportMatches)) {
+                        foreach (explode(',', $exportMatches[1]) as $item) {
+                            $item = trim($item);
+                            if ($item === '') {
+                                continue;
+                            }
+                            if (str_contains($item, ' as ')) {
+                                [$local, $exported] = explode(' as ', $item, 2);
+                                $returnProps[] = trim($exported) . ':' . trim($local);
+                            } else {
+                                $returnProps[] = $item . ':' . $item;
+                            }
+                        }
+                    }
+                    $runtimeBody = (string)preg_replace('/export\s*\{[^}]+\};?/', 'return{' . implode(',', $returnProps) . '};', $runtimeJs);
+                    $destructProps = [];
+                    foreach (explode(',', $runtimeMatches[1]) as $item) {
+                        $item = trim($item);
+                        if ($item === '') {
+                            continue;
+                        }
+                        if (str_contains($item, ' as ')) {
+                            [$exported, $local] = explode(' as ', $item, 2);
+                            $destructProps[] = trim($exported) . ':' . trim($local);
+                        } else {
+                            $destructProps[] = $item . ':' . $item;
+                        }
+                    }
+                    $inlined = 'var __rr=(function(){' . $runtimeBody . '})();var {' . implode(',', $destructProps) . '}=__rr;';
+                    $compiledJs = str_replace($runtimeMatches[0], $inlined, $compiledJs);
+                }
+            }
+            $compiledJs = (string)preg_replace('/\\/\\*[\\s\\S]*?\\*\\//', '', $compiledJs);
+            $compiledJs = (string)preg_replace('/\\*\\/([gimsuy]*)/', '*(?:)/$1', $compiledJs);
+            $compiledJs = (string)preg_replace('/\\.innerHTML\\s*=/', "['innerHTML']=", $compiledJs);
+            $compiledJs = (string)preg_replace('/\\.style\\.([a-zA-Z_$][a-zA-Z0-9_$]*)/', ".style['$1']", $compiledJs);
+            $compiledJs = (string)preg_replace('/\\.style\\s*\\.cssText/', ".style['cssText']", $compiledJs);
+            $compiledJs = (string)preg_replace('/\\.insertAdjacentHTML\\s*\\(/', "['insertAdjacentHTML'](", $compiledJs);
+            if (!$isDryRun) {
+                file_put_contents($compiledRichEditor, $compiledJs);
+            }
+        }
+    }
+}
+
 $assets = [];
 if (is_dir($sourceRoot)) {
     $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($sourceRoot, FilesystemIterator::SKIP_DOTS));
@@ -68,6 +128,25 @@ if (is_file($viteManifestPath)) {
                 $filePath = $root . '/public/build/' . $entry['file'];
                 if (is_file($filePath)) {
                     $fileContent = (string)file_get_contents($filePath);
+                    $fileExt = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+                    if ($fileExt === 'js') {
+                        $sanitized = (string)preg_replace('/\\/\\*[\\s\\S]*?\\*\\//', '', $fileContent);
+                        $sanitized = (string)preg_replace('/\\*\\/([gimsuy]*)/', '*(?:)/$1', $sanitized);
+                        if ($sanitized !== $fileContent) {
+                            $fileContent = $sanitized;
+                            if (!$isDryRun) {
+                                file_put_contents($filePath, $fileContent);
+                            }
+                        }
+                    } elseif ($fileExt === 'css') {
+                        $sanitized = (string)preg_replace('/\\/\\*[\\s\\S]*?\\*\\//', '', $fileContent);
+                        if ($sanitized !== $fileContent) {
+                            $fileContent = $sanitized;
+                            if (!$isDryRun) {
+                                file_put_contents($filePath, $fileContent);
+                            }
+                        }
+                    }
                     $entry['integrity'] = 'sha384-' . base64_encode(hash('sha384', $fileContent, true));
                     $entry['sha256'] = hash('sha256', $fileContent);
                     $entry['bytes'] = strlen($fileContent);

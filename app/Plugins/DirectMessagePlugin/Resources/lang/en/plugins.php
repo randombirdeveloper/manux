@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'direct_message' => 
+  'direct_message' =>
   array (
     'author' => 'Realtime Team',
     'cannot_message_self' => 'You cannot send a message to yourself.',

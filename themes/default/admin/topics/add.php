@@ -88,9 +88,9 @@ $storeUrl = route('admin.topics.store');
                         <div class="admin-select-wrap">
                             <span class="admin-field-icon" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
                             <select id="adminSelectUser" name="user_id" data-searchable="true" class="admin-select admin-select--with-icon">
-                                <?php 
+                                <?php
                                 $currentUserId = (int)($_SESSION['user_id'] ?? 1);
-                                foreach ($users ?? [] as $u): 
+                                foreach ($users ?? [] as $u):
                                     $isCurrent = ($u->id === $currentUserId);
                                 ?>
                                     <option value="<?= $u->id ?>" <?= $isCurrent ? 'selected' : '' ?>>

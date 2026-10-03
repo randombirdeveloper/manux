@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'mail_test' => 
+    'mail_test' =>
     array (
       'driver' => 'Treiber',
       'encryption' => 'Verschlüsselung',

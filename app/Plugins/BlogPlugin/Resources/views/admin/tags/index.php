@@ -26,11 +26,11 @@ $tags = $tags ?? [];
                     <div class="flex flex-wrap gap-2">
                         <?php foreach ($tags as $tag): ?>
                             <div class="inline-flex items-center gap-2 p-2 rounded-lg border border-white/10 bg-white/5">
-                                <span class="blog-tag blog-tag--<?= sanitize($tag->getStyle()->value) ?>" style="--tag-color: <?= sanitize($tag->getColor()) ?>;">
+                                <span class="blog-tag blog-tag--<?= sanitize($tag->getStyle()->value) ?>" data-tag-color="<?= sanitize($tag->getColor()) ?>">
                                     #<?= sanitize($tag->getName()) ?>
                                 </span>
                                 <span class="text-xs text-muted-foreground font-mono">(<?= $tag->getPostCount() ?>)</span>
-                                <form action="<?= sanitize(route('admin.blog.tags.delete')) ?>" method="POST" style="display:inline;">
+                                <form action="<?= sanitize(route('admin.blog.tags.delete')) ?>" method="POST" class="inline">
                                     <input type="hidden" name="_method" value="DELETE" />
                                     <input type="hidden" name="id" value="<?= $tag->getId() ?>" />
                                     <button type="submit" class="text-xs text-red-400 hover:text-red-300 p-1" data-confirm="<?= sanitize(__('blog.admin.confirm_delete')) ?>">
@@ -73,11 +73,11 @@ $tags = $tags ?? [];
                     <div class="flex items-center gap-4">
                         <div class="p-3 bg-white text-black rounded-lg">
                             <span class="text-xs text-gray-500 block mb-1"><?= sanitize(__('blog.admin.light_theme')) ?>:</span>
-                            <span class="blog-tag blog-tag--light" id="tag-preview-light" style="--tag-color: #64748b;"><?= '#' . sanitize(__('blog.admin.sample_tag')) ?></span>
+                            <span class="blog-tag blog-tag--light" id="tag-preview-light" data-tag-color="#64748b"><?= '#' . sanitize(__('blog.admin.sample_tag')) ?></span>
                         </div>
                         <div class="p-3 bg-gray-900 text-white rounded-lg">
                             <span class="text-xs text-gray-400 block mb-1"><?= sanitize(__('blog.admin.dark_theme')) ?>:</span>
-                            <span class="blog-tag blog-tag--light" id="tag-preview-dark" style="--tag-color: #64748b;"><?= '#' . sanitize(__('blog.admin.sample_tag')) ?></span>
+                            <span class="blog-tag blog-tag--light" id="tag-preview-dark" data-tag-color="#64748b"><?= '#' . sanitize(__('blog.admin.sample_tag')) ?></span>
                         </div>
                     </div>
                 </div>

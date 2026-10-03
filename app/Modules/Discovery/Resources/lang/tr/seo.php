@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 return array (
-  'og' => 
+  'og' =>
   array (
     'site_name' => 'Forum Framework',
   ),
-  'jsonld' => 
+  'jsonld' =>
   array (
     'accepted_answer' => 'Kabul Edilen Çözüm',
   ),

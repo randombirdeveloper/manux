@@ -7,6 +7,7 @@ namespace App\Console\Commands;
 use App\Console\CommandInterface;
 use App\Core\Path;
 use App\Database\Connection;
+use App\Database\Query\QueryBuilder;
 use App\I18n\Translator;
 use App\Services\ThreadSlugService;
 use PDO;
@@ -65,14 +66,14 @@ class BackfillThreadSlugsCommand implements CommandInterface
         $totalSkipped = 0;
         $rollbackEntries = [];
 
-        $selectStmt = $pdo->prepare('SELECT id, title, slug FROM threads WHERE id > :last_id ORDER BY id ASC LIMIT :limit');
-        $updateStmt = $dryRun ? null : $pdo->prepare('UPDATE threads SET slug = :slug WHERE id = :id');
-
         while (true) {
-            $selectStmt->bindValue(':last_id', $lastId, PDO::PARAM_INT);
-            $selectStmt->bindValue(':limit', $chunkSize, PDO::PARAM_INT);
-            $selectStmt->execute();
-            $rows = $selectStmt->fetchAll(PDO::FETCH_ASSOC);
+            $rows = (new QueryBuilder($this->connection))
+                ->table('threads')
+                ->select('id', 'title', 'slug')
+                ->where('id', '>', $lastId)
+                ->orderBy('id', 'ASC')
+                ->limit($chunkSize)
+                ->get();
 
             if (empty($rows)) {
                 break;
@@ -109,11 +110,11 @@ class BackfillThreadSlugsCommand implements CommandInterface
                         'new_slug' => $newSlug,
                     ];
 
-                    if (!$dryRun && $updateStmt !== null) {
-                        $updateStmt->execute([
-                            ':slug' => $newSlug,
-                            ':id' => $id,
-                        ]);
+                    if (!$dryRun) {
+                        (new QueryBuilder($this->connection))
+                            ->table('threads')
+                            ->where('id', '=', $id)
+                            ->update(['slug' => $newSlug]);
                     }
 
                     $totalUpdated++;
@@ -192,11 +193,8 @@ class BackfillThreadSlugsCommand implements CommandInterface
         $entries = $data['entries'];
         echo ($dryRun ? "[DRY RUN] " : "") . "Rolling back " . count($entries) . " thread slugs from {$resolvedPath}...\n";
 
-        $pdo = $this->connection->getPdo();
-        $updateStmt = $dryRun ? null : $pdo->prepare('UPDATE threads SET slug = :slug WHERE id = :id');
-
         if (!$dryRun) {
-            $pdo->beginTransaction();
+            $this->connection->beginTransaction();
         }
 
         try {
@@ -208,24 +206,24 @@ class BackfillThreadSlugsCommand implements CommandInterface
                     continue;
                 }
 
-                if (!$dryRun && $updateStmt !== null) {
-                    $updateStmt->execute([
-                        ':slug' => $oldSlug,
-                        ':id' => $id,
-                    ]);
+                if (!$dryRun) {
+                    (new QueryBuilder($this->connection))
+                        ->table('threads')
+                        ->where('id', '=', $id)
+                        ->update(['slug' => $oldSlug]);
                 }
                 $restoredCount++;
             }
 
             if (!$dryRun) {
-                $pdo->commit();
+                $this->connection->commit();
             }
 
             echo "Successfully restored {$restoredCount} thread slugs.\n";
             return 0;
         } catch (Throwable $e) {
-            if (!$dryRun && $pdo->inTransaction()) {
-                $pdo->rollBack();
+            if (!$dryRun && $this->connection->inTransaction()) {
+                $this->connection->rollBack();
             }
             $errPrefix = "Rollback failed: ";
             echo "{$errPrefix}" . $e->getMessage() . "\n";

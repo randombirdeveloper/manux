@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'two_factor' => 
+  'two_factor' =>
   array (
     'author' => 'Güvenlik Laboratuvarı',
     'confirm_and_activate' => 'Onayla ve Etkinleştir',

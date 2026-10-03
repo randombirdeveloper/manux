@@ -5,18 +5,29 @@ declare(strict_types=1);
 namespace App\Plugins\MediaLibraryPlugin\Infrastructure\Persistence;
 
 use App\Database\MemoryPdo;
+use App\Database\Query\Expression;
+use App\Database\Query\QueryBuilder;
 use PDO;
 
 final class MediaEntryStatsCalculator
 {
     public static function calculate(PDO|MemoryPdo $pdo, int $userId, string $tenantId = 'default'): array
     {
-        $stmt = $pdo->prepare('SELECT mi.type, me.status, COUNT(*) as count, AVG(me.score) as avg_score, SUM(me.progress_episodes) as sum_episodes, SUM(me.progress_chapters) as sum_chapters FROM media_entries me LEFT JOIN media_items mi ON me.media_item_id = mi.id WHERE me.tenant_id = :tenant_id AND me.user_id = :user_id GROUP BY mi.type, me.status');
-        $stmt->execute([
-            'tenant_id' => $tenantId,
-            'user_id' => $userId,
-        ]);
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $rows = (new QueryBuilder($pdo))
+            ->table('media_entries', 'me')
+            ->leftJoin('media_items', 'me.media_item_id', '=', 'mi.id', 'mi')
+            ->select(
+                'mi.type',
+                'me.status',
+                new Expression('COUNT(*) as count'),
+                new Expression('AVG(me.score) as avg_score'),
+                new Expression('SUM(me.progress_episodes) as sum_episodes'),
+                new Expression('SUM(me.progress_chapters) as sum_chapters')
+            )
+            ->where('me.tenant_id', '=', $tenantId)
+            ->where('me.user_id', '=', $userId)
+            ->groupBy('mi.type', 'me.status')
+            ->get();
 
         $stats = [
             'anime' => [

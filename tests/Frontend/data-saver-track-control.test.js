@@ -139,6 +139,10 @@ describe('DataSaver Track Control and Bulk Status Card', () => {
 
     it('renders bulk bar as a status-card inside site-container and aligns it properly', () => {
         createEnvironment(`
+            <div data-data-saver-container
+                 data-bulk-title="Veri Tasarrufu"
+                 data-blocked-template=":count medya engellendi"
+                 data-load-page-media="Bu alandaki resimleri yükle"></div>
             <main id="main-content" class="site-main">
                 <div class="site-container py-6">
                     <div class="site-breadcrumbs">Home > Category</div>
@@ -154,20 +158,21 @@ describe('DataSaver Track Control and Bulk Status Card', () => {
         window.DataSaver.setLevel('high');
         document.dispatchEvent(new window.Event('DOMContentLoaded'));
 
-        const bulkBar = document.querySelector('#data-saver-bulk-bar');
+        const bulkBar = document.querySelector('.data-saver-region-bar');
         expect(bulkBar).not.toBeNull();
 
         const siteContainer = document.querySelector('.site-container');
         expect(siteContainer.contains(bulkBar)).toBe(true);
-        expect(document.querySelector('main > #data-saver-bulk-bar')).toBeNull();
+        expect(document.querySelector('main > .data-saver-region-bar')).toBeNull();
 
         expect(bulkBar.classList.contains('status-card')).toBe(true);
         expect(bulkBar.classList.contains('status-card--warning')).toBe(true);
         expect(bulkBar.querySelector('.status-card__icon-wrap')).not.toBeNull();
         expect(bulkBar.querySelector('.status-card__content')).not.toBeNull();
         expect(bulkBar.querySelector('.status-card__actions')).not.toBeNull();
-        expect(bulkBar.querySelector('#btn-load-all-images')).not.toBeNull();
-        expect(bulkBar.querySelector('[data-bulk-count]').textContent).toBe('2');
+        expect(bulkBar.querySelector('[data-load-region-media]')).not.toBeNull();
+        expect(bulkBar.querySelector('[data-bulk-message]').textContent).toBe('2 medya engellendi');
+        expect(bulkBar.querySelector('[data-bulk-action]').textContent).toBe('Bu alandaki resimleri yükle');
     });
 
     it('toggles auto mode and dims the manual slider track', () => {

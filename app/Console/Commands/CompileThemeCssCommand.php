@@ -39,4 +39,3 @@ class CompileThemeCssCommand implements CommandInterface
         return 0;
     }
 }
-

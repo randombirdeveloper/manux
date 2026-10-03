@@ -10,7 +10,7 @@ class ComponentContract implements JsonSerializable
 {
     public function __construct(
         public readonly string $name,
-        public readonly string $type = 'component', 
+        public readonly string $type = 'component',
         public readonly string $category = 'general',
         public readonly string $icon = 'fa-cube',
         public readonly array $allowedContainers = ['*'],

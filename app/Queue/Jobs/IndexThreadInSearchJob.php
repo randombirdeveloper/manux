@@ -25,4 +25,3 @@ class IndexThreadInSearchJob extends Job
         ]]);
     }
 }
-

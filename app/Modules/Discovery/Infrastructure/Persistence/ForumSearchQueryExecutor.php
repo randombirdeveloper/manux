@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Discovery\Infrastructure\Persistence;
 
+use App\Database\Connection;
 use App\Database\MemoryPdo;
+use App\Database\Query\QueryBuilder;
 use App\Services\PostPageResolver;
 use PDO;
 use Throwable;
@@ -12,7 +14,7 @@ use Throwable;
 final class ForumSearchQueryExecutor
 {
     public function search(
-        PDO|MemoryPdo $pdo,
+        Connection|PDO|MemoryPdo $connection,
         SearchSnippetHelper $snippetHelper,
         string $query,
         int $tenantId,
@@ -39,19 +41,18 @@ final class ForumSearchQueryExecutor
         $offset = ($page - 1) * $perPage;
         $likeQuery = '%' . $cleanQuery . '%';
         $currentUserId = $userId ?? 0;
-        $extraFilters = $this->buildExtraFilters($categoryId, $author, $dateFrom, $dateTo, $hasSolution, $unanswered, $hasAttachments);
 
         try {
-            $total = $this->executeCount($pdo, $tenantId, $currentUserId, $likeQuery, $extraFilters, $categoryId, $author, $dateFrom, $dateTo);
+            $total = $this->executeCount($connection, $tenantId, $currentUserId, $likeQuery, $categoryId, $author, $dateFrom, $dateTo, $hasSolution, $unanswered, $hasAttachments);
             if ($total === 0) {
                 return $this->emptyResult($page, $perPage);
             }
 
             $totalPages = max(1, (int)ceil($total / $perPage));
-            $rows = $this->executeFetch($pdo, $tenantId, $currentUserId, $likeQuery, $extraFilters, $sort, $perPage, $offset, $categoryId, $author, $dateFrom, $dateTo);
+            $rows = $this->executeFetch($connection, $tenantId, $currentUserId, $likeQuery, $sort, $perPage, $offset, $categoryId, $author, $dateFrom, $dateTo, $hasSolution, $unanswered, $hasAttachments);
 
             return [
-                'results' => $this->mapRowsToResults($pdo, $snippetHelper, $rows, $cleanQuery, $likeQuery, $threadPostsPerPage),
+                'results' => $this->mapRowsToResults($connection, $snippetHelper, $rows, $cleanQuery, $likeQuery, $threadPostsPerPage),
                 'total' => $total,
                 'page' => $page,
                 'per_page' => $perPage,
@@ -72,7 +73,11 @@ final class ForumSearchQueryExecutor
         return $res;
     }
 
-    private function buildExtraFilters(
+    private function buildBaseQuery(
+        Connection|PDO|MemoryPdo $connection,
+        int $tenantId,
+        int $currentUserId,
+        string $likeQuery,
         ?int $categoryId,
         ?string $author,
         ?string $dateFrom,
@@ -80,136 +85,156 @@ final class ForumSearchQueryExecutor
         ?bool $hasSolution,
         ?bool $unanswered,
         ?bool $hasAttachments
-    ): string {
-        $extra = '';
+    ): QueryBuilder {
+        $builder = new QueryBuilder($connection);
+        $builder->table('threads', 't')
+            ->join('categories', 'c.id', '=', 't.category_id', 'c')
+            ->leftJoin('users', 'u.id', '=', 't.user_id', 'u')
+            ->whereNull('t.deleted_at')
+            ->where('c.is_active', 1)
+            ->where(function (QueryBuilder $q) use ($tenantId) {
+                $q->where('t.tenant_id', $tenantId)->orWhereNull('t.tenant_id');
+            })
+            ->where(function (QueryBuilder $q) use ($currentUserId) {
+                $q->where('t.is_private', 0)->orWhereNull('t.is_private')->orWhere('t.user_id', $currentUserId);
+            });
+
         if ($categoryId !== null && $categoryId > 0) {
-            $extra .= ' AND t.category_id = :categoryId';
+            $builder->where('t.category_id', $categoryId);
         }
         if ($author !== null && $author !== '') {
-            $extra .= ' AND u.username LIKE :author';
+            $builder->whereLike('u.username', '%' . $author . '%');
         }
         if ($dateFrom !== null && $dateFrom !== '') {
-            $extra .= ' AND t.created_at >= :dateFrom';
+            $builder->where('t.created_at', '>=', $dateFrom . ' 00:00:00');
         }
         if ($dateTo !== null && $dateTo !== '') {
-            $extra .= ' AND t.created_at <= :dateTo';
+            $builder->where('t.created_at', '<=', $dateTo . ' 23:59:59');
         }
         if ($hasSolution === true) {
-            $extra .= ' AND EXISTS (SELECT 1 FROM posts p_sol WHERE p_sol.thread_id = t.id AND p_sol.is_solution = 1 AND p_sol.deleted_at IS NULL)';
+            $builder->whereExists(function (QueryBuilder $sub) {
+                $sub->table('posts', 'p_sol')
+                    ->whereColumn('p_sol.thread_id', '=', 't.id')
+                    ->where('p_sol.is_solution', 1)
+                    ->whereNull('p_sol.deleted_at');
+            });
         }
         if ($unanswered === true) {
-            $extra .= ' AND NOT EXISTS (SELECT 1 FROM posts p_ans WHERE p_ans.thread_id = t.id AND p_ans.deleted_at IS NULL)';
+            $builder->whereNotExists(function (QueryBuilder $sub) {
+                $sub->table('posts', 'p_ans')
+                    ->whereColumn('p_ans.thread_id', '=', 't.id')
+                    ->whereNull('p_ans.deleted_at');
+            });
         }
         if ($hasAttachments === true) {
-            $extra .= ' AND EXISTS (SELECT 1 FROM attachments att WHERE att.thread_id = t.id)';
+            $builder->whereExists(function (QueryBuilder $sub) {
+                $sub->table('attachments', 'att')
+                    ->whereColumn('att.thread_id', '=', 't.id');
+            });
         }
-        return $extra;
+
+        $builder->where(function (QueryBuilder $q) use ($likeQuery) {
+            $q->whereLike('t.title', $likeQuery)
+                ->orWhereLike('t.content', $likeQuery)
+                ->orWhere(function (QueryBuilder $subQ) use ($likeQuery) {
+                    $subQ->whereExists(function (QueryBuilder $pSub) use ($likeQuery) {
+                        $pSub->table('posts', 'p')
+                            ->whereColumn('p.thread_id', '=', 't.id')
+                            ->whereNull('p.deleted_at')
+                            ->whereLike('p.content', $likeQuery);
+                    });
+                });
+        });
+
+        return $builder;
     }
 
     private function executeCount(
-        PDO|MemoryPdo $pdo,
+        Connection|PDO|MemoryPdo $connection,
         int $tenantId,
         int $currentUserId,
         string $likeQuery,
-        string $extraFilters,
         ?int $categoryId,
         ?string $author,
         ?string $dateFrom,
-        ?string $dateTo
+        ?string $dateTo,
+        ?bool $hasSolution,
+        ?bool $unanswered,
+        ?bool $hasAttachments
     ): int {
-        $countSql = "SELECT COUNT(DISTINCT t.id)
-                     FROM threads t
-                     JOIN categories c ON c.id = t.category_id
-                     LEFT JOIN users u ON u.id = t.user_id
-                     WHERE t.deleted_at IS NULL AND c.deleted_at IS NULL AND c.is_active = 1
-                       AND (t.tenant_id = :tenantId OR t.tenant_id IS NULL)
-                       AND (COALESCE(t.is_private, 0) = 0 OR t.user_id = :userId)
-                       {$extraFilters}
-                       AND (t.title LIKE :q1 OR t.content LIKE :q2 OR EXISTS (
-                         SELECT 1 FROM posts p WHERE p.thread_id = t.id AND p.deleted_at IS NULL AND p.content LIKE :q3
-                       ))";
+        $builder = $this->buildBaseQuery(
+            $connection,
+            $tenantId,
+            $currentUserId,
+            $likeQuery,
+            $categoryId,
+            $author,
+            $dateFrom,
+            $dateTo,
+            $hasSolution,
+            $unanswered,
+            $hasAttachments
+        );
 
-        $stmt = $pdo->prepare($countSql);
-        $this->bindCommonParams($stmt, $tenantId, $currentUserId, $likeQuery, $categoryId, $author, $dateFrom, $dateTo);
-        $stmt->execute();
-        return (int)$stmt->fetchColumn();
+        return $builder->countDistinct('t.id');
     }
 
     private function executeFetch(
-        PDO|MemoryPdo $pdo,
+        Connection|PDO|MemoryPdo $connection,
         int $tenantId,
         int $currentUserId,
         string $likeQuery,
-        string $extraFilters,
         string $sort,
         int $perPage,
         int $offset,
         ?int $categoryId,
         ?string $author,
         ?string $dateFrom,
-        ?string $dateTo
+        ?string $dateTo,
+        ?bool $hasSolution,
+        ?bool $unanswered,
+        ?bool $hasAttachments
     ): array {
-        $orderClause = match ($sort) {
-            'newest' => 'ORDER BY t.created_at DESC, t.id DESC',
-            'oldest' => 'ORDER BY t.created_at ASC, t.id ASC',
-            default => 'ORDER BY t.created_at DESC, t.id DESC',
-        };
+        $builder = $this->buildBaseQuery(
+            $connection,
+            $tenantId,
+            $currentUserId,
+            $likeQuery,
+            $categoryId,
+            $author,
+            $dateFrom,
+            $dateTo,
+            $hasSolution,
+            $unanswered,
+            $hasAttachments
+        );
 
-        $sql = "SELECT t.id, t.title, t.slug, t.content, t.created_at, t.user_id,
-                       u.username AS author_name,
-                       c.id AS category_id, c.name AS category_name, c.slug AS category_slug
-                FROM threads t
-                JOIN categories c ON c.id = t.category_id
-                LEFT JOIN users u ON u.id = t.user_id
-                WHERE t.deleted_at IS NULL AND c.deleted_at IS NULL AND c.is_active = 1
-                  AND (t.tenant_id = :tenantId OR t.tenant_id IS NULL)
-                  AND (COALESCE(t.is_private, 0) = 0 OR t.user_id = :userId)
-                  {$extraFilters}
-                  AND (t.title LIKE :q1 OR t.content LIKE :q2 OR EXISTS (
-                    SELECT 1 FROM posts p WHERE p.thread_id = t.id AND p.deleted_at IS NULL AND p.content LIKE :q3
-                  ))
-                {$orderClause}
-                LIMIT :limit OFFSET :offset";
+        $builder->select(
+            't.id',
+            't.title',
+            't.slug',
+            't.content',
+            't.created_at',
+            't.user_id',
+            'u.username AS author_name',
+            'c.id AS category_id',
+            'c.name AS category_name',
+            'c.slug AS category_slug'
+        );
 
-        $stmt = $pdo->prepare($sql);
-        $this->bindCommonParams($stmt, $tenantId, $currentUserId, $likeQuery, $categoryId, $author, $dateFrom, $dateTo);
-        $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
-        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
-        $stmt->execute();
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
+        if ($sort === 'oldest') {
+            $builder->orderBy('t.created_at', 'asc')->orderBy('t.id', 'asc');
+        } else {
+            $builder->orderBy('t.created_at', 'desc')->orderBy('t.id', 'desc');
+        }
 
-    private function bindCommonParams(
-        $stmt,
-        int $tenantId,
-        int $currentUserId,
-        string $likeQuery,
-        ?int $categoryId,
-        ?string $author,
-        ?string $dateFrom,
-        ?string $dateTo
-    ): void {
-        $stmt->bindValue(':tenantId', $tenantId, PDO::PARAM_INT);
-        $stmt->bindValue(':userId', $currentUserId, PDO::PARAM_INT);
-        $stmt->bindValue(':q1', $likeQuery, PDO::PARAM_STR);
-        $stmt->bindValue(':q2', $likeQuery, PDO::PARAM_STR);
-        $stmt->bindValue(':q3', $likeQuery, PDO::PARAM_STR);
-        if ($categoryId !== null && $categoryId > 0) {
-            $stmt->bindValue(':categoryId', $categoryId, PDO::PARAM_INT);
-        }
-        if ($author !== null && $author !== '') {
-            $stmt->bindValue(':author', '%' . $author . '%', PDO::PARAM_STR);
-        }
-        if ($dateFrom !== null && $dateFrom !== '') {
-            $stmt->bindValue(':dateFrom', $dateFrom . ' 00:00:00', PDO::PARAM_STR);
-        }
-        if ($dateTo !== null && $dateTo !== '') {
-            $stmt->bindValue(':dateTo', $dateTo . ' 23:59:59', PDO::PARAM_STR);
-        }
+        $builder->offset($offset)->limit($perPage);
+
+        return $builder->get();
     }
 
     private function mapRowsToResults(
-        PDO|MemoryPdo $pdo,
+        Connection|PDO|MemoryPdo $connection,
         SearchSnippetHelper $snippetHelper,
         array $rows,
         string $cleanQuery,
@@ -218,6 +243,18 @@ final class ForumSearchQueryExecutor
     ): array {
         $anonFallback = (string)__('threads.anonymous_author');
         $results = [];
+
+        $threadsNeedingPostMatch = [];
+        foreach ($rows as $row) {
+            $threadContent = (string)($row['content'] ?? '');
+            if (mb_stripos($threadContent, $cleanQuery, 0, 'UTF-8') === false) {
+                $threadsNeedingPostMatch[] = (int)$row['id'];
+            }
+        }
+
+        $batchPostMatches = !empty($threadsNeedingPostMatch)
+            ? $snippetHelper->fetchBatchMatchingPosts($connection, $threadsNeedingPostMatch, $likeQuery, $cleanQuery)
+            : [];
 
         foreach ($rows as $row) {
             $tId = (int)$row['id'];
@@ -230,11 +267,11 @@ final class ForumSearchQueryExecutor
             if ($threadContentMatched) {
                 $snippet = $snippetHelper->buildSnippet($threadContent, $cleanQuery);
             } else {
-                $postMatch = $snippetHelper->fetchMatchingPost($pdo, $tId, $likeQuery, $cleanQuery);
+                $postMatch = $batchPostMatches[$tId] ?? $snippetHelper->fetchMatchingPost($connection, $tId, $likeQuery, $cleanQuery);
                 if ($postMatch !== null) {
                     $snippet = $postMatch['snippet'];
                     $matchingPostId = $postMatch['id'];
-                    $targetPostNumber = $snippetHelper->calculatePostSequenceNumber($pdo, $tId, $matchingPostId);
+                    $targetPostNumber = $snippetHelper->calculatePostSequenceNumber($connection, $tId, $matchingPostId);
                     $targetPage = PostPageResolver::calculatePageFromSequence($targetPostNumber, $threadPostsPerPage);
                     $baseUrl = function_exists('route') ? route('threads.show', ['id' => $tId]) : "/threads/{$tId}";
                     $targetUrl = "{$baseUrl}?page={$targetPage}#post-{$matchingPostId}";

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'mail_tester' => 
+  'mail_tester' =>
   array (
     'author' => 'Diagnose-Labor',
     'description' => 'SMTP-Konnektivität, TLS-Handshake und E-Mail-Zustellung überprüfen.',

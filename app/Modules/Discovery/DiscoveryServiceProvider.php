@@ -22,10 +22,22 @@ final class DiscoveryServiceProvider implements FeatureProviderInterface
 
     public function register(RegistrationContext $context): void
     {
+        \App\Modules\Discovery\Infrastructure\Persistence\DiscoveryRepositoryRegistrar::register($context);
     }
 
     public function boot(RuntimeContext $context): void
     {
+        $container = function_exists('app') ? app() : \App\Core\Container::getInstance();
+        if ($container->has(\App\Modules\Discovery\Application\Service\FeedSourceRegistry::class)
+            && $container->has(\App\Modules\Discovery\Infrastructure\Persistence\ForumFeedSource::class)) {
+            $registry = $container->get(\App\Modules\Discovery\Application\Service\FeedSourceRegistry::class);
+            $registry->register($container->get(\App\Modules\Discovery\Infrastructure\Persistence\ForumFeedSource::class));
+        }
+        if ($container->has(\App\Events\EventDispatcher::class)) {
+            $dispatcher = $container->get(\App\Events\EventDispatcher::class);
+            $subscriber = new \App\Modules\Discovery\Application\Subscriber\FeedIndexingEventSubscriber();
+            $subscriber->subscribe($dispatcher);
+        }
     }
 
     public function routes(): array

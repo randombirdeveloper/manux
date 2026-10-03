@@ -13,7 +13,9 @@ final class DigestTracker
 
     public function __construct(?OutboxRepositoryInterface $outbox = null)
     {
-        $this->outbox = $outbox ?? app(OutboxRepositoryInterface::class);
+        $this->outbox = $outbox ?? (function_exists('app') && app()->has(OutboxRepositoryInterface::class)
+            ? app(OutboxRepositoryInterface::class)
+            : new \App\Modules\Operations\Infrastructure\Persistence\DatabaseOutboxRepository());
     }
 
     public function hasRunForPeriod(int $userId, string $frequency, string $periodKey): bool

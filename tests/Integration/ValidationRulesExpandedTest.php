@@ -76,12 +76,11 @@ class ValidationRulesExpandedTest extends TestCase
         $errors = $this->validator->validate($data, $rules);
         $this->assertTrue(empty($errors), 'Validation should pass for valid inputs, got: ' . json_encode($errors));
 
-        
         $invalidData = [
             'website' => 'not-a-url',
             'is_admin' => 'invalid-bool',
-            'email' => 'existing@local.com', 
-            'age' => 15, 
+            'email' => 'existing@local.com',
+            'age' => 15,
             'ip' => '999.999.999.999',
         ];
 

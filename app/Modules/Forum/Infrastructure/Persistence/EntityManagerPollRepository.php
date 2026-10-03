@@ -34,6 +34,26 @@ class EntityManagerPollRepository implements PollRepositoryInterface
         return $poll instanceof Poll ? $poll : null;
     }
 
+    public function findByThreadIdAndTenant(int $threadId, ?int $tenantId): ?Poll
+    {
+        $criteria = ['thread_id' => $threadId];
+        if ($tenantId !== null) {
+            $criteria['tenant_id'] = $tenantId;
+        }
+        $poll = $this->em?->findOneBy(Poll::class, $criteria);
+        return $poll instanceof Poll ? $poll : null;
+    }
+
+    public function findWithTenant(int $id, ?int $tenantId): ?Poll
+    {
+        $criteria = ['id' => $id];
+        if ($tenantId !== null) {
+            $criteria['tenant_id'] = $tenantId;
+        }
+        $poll = $this->em?->findOneBy(Poll::class, $criteria);
+        return $poll instanceof Poll ? $poll : null;
+    }
+
     public function save(Poll $poll): void
     {
         $this->em?->save($poll);

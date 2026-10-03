@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Experience\Infrastructure\Persistence\Resource;
 
+use App\Database\Connection;
 use App\Database\MemoryPdo;
+use App\Database\Query\QueryBuilder;
 use App\Exceptions\ValidationException;
 use App\Modules\Experience\Application\Resource\ResourceAdapterInterface;
 use App\Modules\Forum\Domain\Repository\CategorySlugAliasRepositoryInterface;
@@ -16,16 +18,22 @@ class CategoryResourceAdapter implements ResourceAdapterInterface
 {
     private ?CategorySlugAliasRepositoryInterface $aliasRepo;
     private ?CategorySlugService $slugService;
-    private PDO|MemoryPdo|null $pdo;
+    private ?Connection $connection;
 
     public function __construct(
         ?CategorySlugAliasRepositoryInterface $aliasRepo = null,
         ?CategorySlugService $slugService = null,
-        PDO|MemoryPdo|null $pdo = null
+        Connection|PDO|MemoryPdo|null $connectionOrPdo = null
     ) {
         $this->aliasRepo = $aliasRepo;
         $this->slugService = $slugService;
-        $this->pdo = $pdo;
+        if ($connectionOrPdo instanceof Connection) {
+            $this->connection = $connectionOrPdo;
+        } elseif ($connectionOrPdo instanceof PDO || $connectionOrPdo instanceof MemoryPdo) {
+            $this->connection = new Connection($connectionOrPdo);
+        } else {
+            $this->connection = null;
+        }
     }
 
     public function getResourceType(): string
@@ -40,14 +48,7 @@ class CategoryResourceAdapter implements ResourceAdapterInterface
 
     public function read(string $tenantId, string $theme): array
     {
-        $pdo = $this->getPdo();
-        $stmt = $pdo->prepare('SELECT id, name, slug, parent_id, order_position, is_active FROM categories ORDER BY order_position ASC, id ASC');
-        $stmt->execute();
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-
-        return [
-            'categories' => $rows,
-        ];
+        return $this->readWithConnection($this->resolveConnection());
     }
 
     public function validate(array $mutations, string $tenantId, string $theme): array
@@ -115,9 +116,10 @@ class CategoryResourceAdapter implements ResourceAdapterInterface
             throw new ValidationException(['category' => $errors]);
         }
 
-        $before = $this->readWithPdo($pdo);
+        $conn = new Connection($pdo);
+        $before = $this->readWithConnection($conn);
         $items = array_key_exists('categories', $mutations) ? (array)$mutations['categories'] : $mutations;
-        $aliasRepo = $this->getAliasRepo($pdo);
+        $aliasRepo = $this->getAliasRepo($conn);
         $slugService = $this->getSlugService($aliasRepo);
 
         $now = date('Y-m-d H:i:s');
@@ -130,10 +132,13 @@ class CategoryResourceAdapter implements ResourceAdapterInterface
                 continue;
             }
 
-            $curStmt = $pdo->prepare('SELECT id, name, slug, parent_id, order_position, is_active FROM categories WHERE id = ? LIMIT 1');
-            $curStmt->execute([$catId]);
-            $current = $curStmt->fetch(PDO::FETCH_ASSOC);
-            if (!$current) {
+            $current = (new QueryBuilder($conn))
+                ->table('categories')
+                ->select('id', 'name', 'slug', 'parent_id', 'order_position', 'is_active')
+                ->where('id', '=', $catId)
+                ->first();
+
+            if (!is_array($current)) {
                 continue;
             }
 
@@ -173,12 +178,21 @@ class CategoryResourceAdapter implements ResourceAdapterInterface
                 $newActive = !empty($mut['is_active']) ? 1 : 0;
             }
 
-            $upd = $pdo->prepare('UPDATE categories SET name = ?, slug = ?, parent_id = ?, order_position = ?, is_active = ?, updated_at = ? WHERE id = ?');
-            $upd->execute([$newName, $newSlug, $newParentId, $newOrder, $newActive, $now, $catId]);
+            (new QueryBuilder($conn))
+                ->table('categories')
+                ->where('id', '=', $catId)
+                ->update([
+                    'name' => $newName,
+                    'slug' => $newSlug,
+                    'parent_id' => $newParentId,
+                    'order_position' => $newOrder,
+                    'is_active' => $newActive,
+                    'updated_at' => $now,
+                ]);
         }
 
-        $after = $this->readWithPdo($pdo);
-        $this->recordTreeRevision($pdo, $tenantId, $userId, $before['categories'], $after['categories'], $now);
+        $after = $this->readWithConnection($conn);
+        $this->recordTreeRevision($conn, $tenantId, $userId, $before['categories'], $after['categories'], $now);
 
         return [
             'before' => $before,
@@ -193,87 +207,81 @@ class CategoryResourceAdapter implements ResourceAdapterInterface
             return;
         }
 
+        $conn = new Connection($pdo);
         $now = date('Y-m-d H:i:s');
-        $upd = $pdo->prepare('UPDATE categories SET name = ?, slug = ?, parent_id = ?, order_position = ?, is_active = ?, updated_at = ? WHERE id = ?');
         foreach ($categories as $cat) {
             $catId = (int)($cat['id'] ?? 0);
             if ($catId <= 0) {
                 continue;
             }
-            $upd->execute([
-                $cat['name'],
-                $cat['slug'],
-                $cat['parent_id'],
-                (int)($cat['order_position'] ?? 0),
-                !empty($cat['is_active']) ? 1 : 0,
-                $now,
-                $catId,
-            ]);
+
+            (new QueryBuilder($conn))
+                ->table('categories')
+                ->where('id', '=', $catId)
+                ->update([
+                    'name' => $cat['name'],
+                    'slug' => $cat['slug'],
+                    'parent_id' => $cat['parent_id'],
+                    'order_position' => (int)($cat['order_position'] ?? 0),
+                    'is_active' => !empty($cat['is_active']) ? 1 : 0,
+                    'updated_at' => $now,
+                ]);
         }
     }
 
-    private function recordTreeRevision(PDO|MemoryPdo $pdo, string $tenantId, int $userId, array $before, array $after, string $now): void
+    private function recordTreeRevision(Connection $conn, string $tenantId, int $userId, array $before, array $after, string $now): void
     {
-        $stateStmt = $pdo->prepare('SELECT tree_version FROM category_tree_state WHERE tenant_id = ? LIMIT 1');
-        $stateStmt->execute([$tenantId]);
-        $curVer = $stateStmt->fetchColumn();
+        $state = (new QueryBuilder($conn))
+            ->table('category_tree_state')
+            ->select('tree_version')
+            ->where('tenant_id', '=', $tenantId)
+            ->first();
 
-        if ($curVer === false) {
-            $ins = $pdo->prepare('INSERT INTO category_tree_state (tenant_id, tree_version, updated_at) VALUES (?, 1, ?)');
-            $ins->execute([$tenantId, $now]);
-            $curVer = 1;
+        if (!is_array($state) || !isset($state['tree_version'])) {
+            $nextVer = 2;
+            (new QueryBuilder($conn))->table('category_tree_state')->insert([
+                'tenant_id' => $tenantId, 'tree_version' => $nextVer, 'updated_at' => $now,
+            ]);
         } else {
-            $curVer = (int)$curVer;
+            $nextVer = ((int)$state['tree_version']) + 1;
+            (new QueryBuilder($conn))->table('category_tree_state')
+                ->where('tenant_id', '=', $tenantId)
+                ->update(['tree_version' => $nextVer, 'updated_at' => $now]);
         }
 
-        $nextVer = $curVer + 1;
-        $updState = $pdo->prepare('UPDATE category_tree_state SET tree_version = ?, updated_at = ? WHERE tenant_id = ?');
-        $updState->execute([$nextVer, $now, $tenantId]);
-
-        $insRev = $pdo->prepare('INSERT INTO category_tree_revisions (tenant_id, release_id, tree_version, author_id, snapshot_before_json, snapshot_after_json, created_at) VALUES (?, NULL, ?, ?, ?, ?, ?)');
-        $insRev->execute([
-            $tenantId,
-            $nextVer,
-            $userId,
-            json_encode($before, JSON_UNESCAPED_UNICODE),
-            json_encode($after, JSON_UNESCAPED_UNICODE),
-            $now,
+        (new QueryBuilder($conn))->table('category_tree_revisions')->insert([
+            'tenant_id' => $tenantId,
+            'release_id' => null,
+            'tree_version' => $nextVer,
+            'author_id' => $userId,
+            'snapshot_before_json' => json_encode($before, JSON_UNESCAPED_UNICODE),
+            'snapshot_after_json' => json_encode($after, JSON_UNESCAPED_UNICODE),
+            'created_at' => $now,
         ]);
     }
 
-    private function readWithPdo(PDO|MemoryPdo $pdo): array
+    private function readWithConnection(Connection $conn): array
     {
-        $stmt = $pdo->prepare('SELECT id, name, slug, parent_id, order_position, is_active FROM categories ORDER BY order_position ASC, id ASC');
-        $stmt->execute();
-        return [
-            'categories' => $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [],
-        ];
+        $rows = (new QueryBuilder($conn))->table('categories')
+            ->select('id', 'name', 'slug', 'parent_id', 'order_position', 'is_active')
+            ->orderBy('order_position', 'asc')->orderBy('id', 'asc')->get();
+        return ['categories' => is_array($rows) ? $rows : []];
     }
 
-    private function getAliasRepo(PDO|MemoryPdo $pdo): CategorySlugAliasRepositoryInterface
+    private function getAliasRepo(Connection $conn): CategorySlugAliasRepositoryInterface
     {
-        if ($this->aliasRepo !== null) {
-            return $this->aliasRepo;
-        }
-        return new DatabaseCategorySlugAliasRepository($pdo);
+        return $this->aliasRepo ?? new DatabaseCategorySlugAliasRepository($conn);
     }
 
     private function getSlugService(CategorySlugAliasRepositoryInterface $aliasRepo): CategorySlugService
     {
-        if ($this->slugService !== null) {
-            return $this->slugService;
-        }
-        return new CategorySlugService($aliasRepo);
+        return $this->slugService ?? new CategorySlugService($aliasRepo);
     }
 
-    private function getPdo(): PDO|MemoryPdo
+    private function resolveConnection(): Connection
     {
-        if ($this->pdo !== null) {
-            return $this->pdo;
-        }
-        if (function_exists('app') && app()->has(\App\Database\Connection::class)) {
-            return app(\App\Database\Connection::class)->getPdo();
-        }
-        return \App\Database\Connection::getSharedInstance()?->getPdo() ?? (new \App\Database\Connection())->getPdo();
+        if ($this->connection !== null) { return $this->connection; }
+        if (function_exists('app') && app()->has(Connection::class)) { return app(Connection::class); }
+        return Connection::getSharedInstance() ?? new Connection();
     }
 }

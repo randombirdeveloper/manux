@@ -1,0 +1,111 @@
+schema {
+  query: Query
+  mutation: Mutation
+}
+
+type Query {
+  thread(id: ID!): Thread
+  threads(page: Int = 1, limit: Int = 20, categoryId: ID): [Thread!]!
+  post(id: ID!): Post
+  category(id: ID!): Category
+  categories: [Category!]!
+  user(id: ID!): User
+  search(query: String!, type: String = "threads", limit: Int = 20): [SearchResult!]!
+  activityFeed(limit: Int = 20, cursor: String): ActivityFeedConnection!
+  communities(limit: Int = 20): [SubCommunity!]!
+}
+
+type Mutation {
+  createThread(categoryId: ID!, title: String!, content: String!, publishAt: String): Thread!
+  createPost(threadId: ID!, content: String!): Post!
+  updateThreadSubscription(threadId: ID!, level: String!): ThreadSubscription!
+  rateThread(threadId: ID!, rating: Int!): ThreadRatingResult!
+}
+
+type Thread {
+  id: ID!
+  categoryId: ID!
+  userId: ID!
+  title: String!
+  slug: String!
+  publicationStatus: String!
+  isLocked: Boolean!
+  isPinned: Boolean!
+  ratingAverage: Float!
+  ratingCount: Int!
+  createdAt: String!
+  updatedAt: String!
+  posts(limit: Int = 20): [Post!]!
+}
+
+type Post {
+  id: ID!
+  threadId: ID!
+  userId: ID!
+  content: String!
+  isWiki: Boolean!
+  version: Int!
+  createdAt: String!
+  updatedAt: String!
+}
+
+type Category {
+  id: ID!
+  name: String!
+  slug: String!
+  description: String
+  autoCloseAfterDays: Int
+}
+
+type User {
+  id: ID!
+  username: String!
+  displayName: String
+  avatar: String
+  createdAt: String!
+}
+
+type SearchResult {
+  id: ID!
+  title: String
+  content: String
+  highlight: String
+}
+
+type ActivityFeedConnection {
+  items: [ActivityItem!]!
+  nextCursor: String
+  hasMore: Boolean!
+}
+
+type ActivityItem {
+  id: ID!
+  actorId: ID!
+  verb: String!
+  objectType: String!
+  objectId: String!
+  createdAt: String!
+}
+
+type SubCommunity {
+  id: ID!
+  name: String!
+  slug: String!
+  description: String
+  visibility: String!
+  joinPolicy: String!
+  memberCount: Int!
+}
+
+type ThreadSubscription {
+  threadId: ID!
+  userId: ID!
+  level: String!
+}
+
+type ThreadRatingResult {
+  threadId: ID!
+  ratingSum: Int!
+  ratingCount: Int!
+  bayesianAverage: Float!
+}

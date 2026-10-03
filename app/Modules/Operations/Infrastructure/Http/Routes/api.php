@@ -3,29 +3,29 @@
 declare(strict_types=1);
 
 return array (
-  'api.v1.post.upload' => 
+  'api.v1.post.upload' =>
   array (
     'name' => 'api.v1.post.upload',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/upload',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\UploadApiController',
       1 => 'upload',
     ),
     'authenticated' => true,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 201,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -34,29 +34,29 @@ return array (
       ),
     ),
   ),
-  'api.v2.get.version' => 
+  'api.v2.get.version' =>
   array (
     'name' => 'api.v2.get.version',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v2/version',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V2\\VersionApiController',
       1 => 'show',
     ),
     'authenticated' => false,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -64,29 +64,29 @@ return array (
       ),
     ),
   ),
-  'docs.index' => 
+  'docs.index' =>
   array (
     'name' => 'docs.index',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/docs',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\SwaggerUiController',
       1 => 'index',
     ),
     'authenticated' => false,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -94,29 +94,29 @@ return array (
       ),
     ),
   ),
-  'docs.spec' => 
+  'docs.spec' =>
   array (
     'name' => 'docs.spec',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/docs/spec',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\SwaggerUiController',
       1 => 'spec',
     ),
     'authenticated' => false,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -124,29 +124,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.health' => 
+  'api.v1.health' =>
   array (
     'name' => 'api.v1.health',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/health',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\HealthController',
       1 => 'health',
     ),
     'authenticated' => false,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 503,
       ),

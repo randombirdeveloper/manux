@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+$locale = $locale ?? (function_exists('current_locale') ? current_locale() : 'tr');
 $blockEnum = \App\Plugins\ForumOverviewPlugin\Enums\OverviewBlock::tryFrom($blockKey);
 $iconClass = $blockEnum !== null ? $blockEnum->icon() : 'fa-list';
 $labelKey = $blockEnum !== null ? $blockEnum->labelKey() : 'plugins.forum_overview.blocks.' . $blockKey;
@@ -14,7 +15,7 @@ $labelKey = $blockEnum !== null ? $blockEnum->labelKey() : 'plugins.forum_overvi
             </span>
         <?php endif; ?>
         <h3>
-            <?= htmlspecialchars(__($labelKey)) ?>
+            <?= htmlspecialchars((string)__($labelKey, [], $locale)) ?>
         </h3>
     </div>
 </div>

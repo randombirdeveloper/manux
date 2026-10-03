@@ -22,4 +22,3 @@ class AppException extends Exception
         return $this->context;
     }
 }
-

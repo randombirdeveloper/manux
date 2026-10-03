@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'antispam' => 
+    'antispam' =>
     array (
       'abuse_detection_help' => 'Şüpheli tarayıcı başlıklarını, seri mesaj modellerini ve spam anahtar kelimelerini analiz eder.',
       'abuse_threshold' => 'Kötüye Kullanım Eşik Puanı (0-100)',

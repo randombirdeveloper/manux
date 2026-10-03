@@ -190,12 +190,24 @@ final class BlogSliderComponent extends AbstractComponent
 
             $html .= '<div class="blog-hero-slide__meta">';
             $html .= '<div class="blog-hero-slide__author">';
-            if (!empty($author['avatar'])) {
-                $html .= '<img src="' . htmlspecialchars($author['avatar']) . '" alt="' . htmlspecialchars($author['username'] ?? '') . '" class="blog-hero-slide__author-avatar" />';
+            $authorAvatarHtml = '';
+            if (function_exists('load_partial')) {
+                ob_start();
+                load_partial('avatar', [
+                    'username' => $author['username'] ?? '',
+                    'avatarUrl' => $author['avatar'] ?? '',
+                    'size' => 32,
+                    'loading' => 'lazy',
+                    'class' => 'rounded-full inline-flex',
+                ]);
+                $authorAvatarHtml = (string)ob_get_clean();
+            } elseif (!empty($author['avatar'])) {
+                $authorAvatarHtml = '<img src="' . htmlspecialchars($author['avatar']) . '" alt="' . htmlspecialchars($author['username'] ?? '') . '" class="blog-hero-slide__author-avatar" />';
             } else {
                 $initial = strtoupper(substr($author['username'] ?? 'U', 0, 1));
-                $html .= '<div class="blog-hero-slide__author-avatar--initial">' . htmlspecialchars($initial) . '</div>';
+                $authorAvatarHtml = '<div class="blog-hero-slide__author-avatar--initial">' . htmlspecialchars($initial) . '</div>';
             }
+            $html .= $authorAvatarHtml;
             $authorUrl = function_exists('route') ? route('blog.author', ['id' => $post->getAuthorId()]) : '/blog/yazar/' . $post->getAuthorId();
             $html .= '<a href="' . htmlspecialchars($authorUrl) . '" class="blog-hero-slide__author-name">' . htmlspecialchars($author['username'] ?? __('blog.common.anonymous_author')) . '</a>';
             $html .= '</div>';
@@ -215,11 +227,11 @@ final class BlogSliderComponent extends AbstractComponent
 
         $html .= '</div>';
 
-        if ($totalSlides > 0) {
+        if ($totalSlides > 1) {
             $html .= '<div class="blog-hero-controls">';
-            $html .= '<button type="button" class="blog-hero-btn blog-hero-btn--prev swiper-button-prev" aria-label="' . htmlspecialchars(__('blog.slider.previous')) . '"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>';
+            $html .= '<button type="button" class="blog-hero-btn blog-hero-btn--prev" data-slider-prev="true" aria-label="' . htmlspecialchars(__('blog.slider.previous')) . '"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>';
             $html .= '<div class="swiper-pagination blog-hero-pagination" role="tablist"></div>';
-            $html .= '<button type="button" class="blog-hero-btn blog-hero-btn--next swiper-button-next" aria-label="' . htmlspecialchars(__('blog.slider.next')) . '"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>';
+            $html .= '<button type="button" class="blog-hero-btn blog-hero-btn--next" data-slider-next="true" aria-label="' . htmlspecialchars(__('blog.slider.next')) . '"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>';
 
             if ($autoplay) {
                 $html .= '<button type="button" class="blog-hero-btn blog-hero-btn--autoplay" data-hero-autoplay-toggle="true" aria-label="' . htmlspecialchars(__('blog.slider.pause')) . '" data-label-play="' . htmlspecialchars(__('blog.slider.play')) . '" data-label-pause="' . htmlspecialchars(__('blog.slider.pause')) . '"><i class="fa-solid fa-pause" aria-hidden="true"></i></button>';

@@ -8,6 +8,7 @@ use App\Auth\RbacEngine;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Database\MemoryPdo;
+use App\Database\Query\QueryBuilder;
 use App\Exceptions\ForbiddenException;
 use App\Exceptions\HttpException;
 use App\Exceptions\NotFoundException;
@@ -45,32 +46,32 @@ class DesignPublishService
 
     public function publish(int $draftId, int $userId, ?string $idempotencyKey = null, ?string $note = null): array
     {
-        $pdo = $this->em->getConnection()->getPdo();
+        $conn = $this->em->getConnection();
         $draft = $this->draftService->getDraftById($draftId, $userId);
         if (!$draft) {
             throw new NotFoundException(function_exists('__') ? (string)__('builder.draft_not_found', [], 'Yayınlanacak taslak bulunamadı.') : 'Yayınlanacak taslak bulunamadı.');
         }
 
-        $this->validatePermissions($draft, $userId, $pdo);
+        $this->validatePermissions($draft, $userId, $conn);
         $this->validateDocuments($draft['documents'] ?? []);
 
-        $pdo->beginTransaction();
+        $conn->beginTransaction();
         try {
-            $duplicate = $this->checkIdempotency($pdo, (string)$draft['tenant_id'], (string)$draft['theme'], $idempotencyKey);
+            $duplicate = $this->checkIdempotency($conn, (string)$draft['tenant_id'], (string)$draft['theme'], $idempotencyKey);
             if ($duplicate !== null) {
-                $pdo->rollBack();
+                $conn->rollBack();
                 return $duplicate;
             }
 
-            $result = $this->executePublish($pdo, $draft, $draftId, $userId, $idempotencyKey, $note);
-            $pdo->commit();
+            $result = $this->executePublish($conn, $draft, $draftId, $userId, $idempotencyKey, $note);
+            $conn->commit();
             $this->dispatchOutbox($draft, $result['release_id'], $result['release_version'], $userId, $result['published_at']);
             $this->invalidateCaches((string)$draft['theme']);
 
             return $result;
         } catch (Throwable $e) {
-            if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+            if ($conn->inTransaction()) {
+                $conn->rollBack();
             }
             throw $e;
         }
@@ -88,7 +89,7 @@ class DesignPublishService
         HeaderConfig::reset();
     }
 
-    private function validatePermissions(array $draft, int $userId, PDO|MemoryPdo $pdo): void
+    private function validatePermissions(array $draft, int $userId, Connection|PDO|MemoryPdo $conn): void
     {
         if ($userId === 1) {
             return;
@@ -97,7 +98,7 @@ class DesignPublishService
         if (!empty($session['is_admin']) || !empty($session['user']['is_admin']) || (($session['role'] ?? ($session['user']['role'] ?? '')) === 'admin')) {
             return;
         }
-        $userRoleId = $this->getUserRoleId($userId, $pdo);
+        $userRoleId = $this->getUserRoleId($userId, $conn);
         if ($userRoleId === 1 || $this->rbac === null) {
             return;
         }
@@ -129,15 +130,20 @@ class DesignPublishService
         }
     }
 
-    private function checkIdempotency(PDO|MemoryPdo $pdo, string $tenantId, string $theme, ?string $idempotencyKey): ?array
+    private function checkIdempotency(Connection $conn, string $tenantId, string $theme, ?string $idempotencyKey): ?array
     {
         if (empty($idempotencyKey)) {
             return null;
         }
 
-        $stmt = $pdo->prepare('SELECT id, release_version FROM forum_design_releases WHERE tenant_id = ? AND theme = ? AND idempotency_key = ? LIMIT 1');
-        $stmt->execute([$tenantId, $theme, $idempotencyKey]);
-        $existing = $stmt->fetch(PDO::FETCH_ASSOC);
+        $existing = (new QueryBuilder($conn))
+            ->table('forum_design_releases')
+            ->select('id', 'release_version')
+            ->where('tenant_id', $tenantId)
+            ->where('theme', $theme)
+            ->where('idempotency_key', $idempotencyKey)
+            ->first();
+
         return $existing ? [
             'release_id' => (int)$existing['id'],
             'release_version' => (int)$existing['release_version'],
@@ -147,7 +153,7 @@ class DesignPublishService
     }
 
     private function executePublish(
-        PDO|MemoryPdo $pdo, array $draft, int $draftId, int $userId,
+        Connection $conn, array $draft, int $draftId, int $userId,
         ?string $idempotencyKey, ?string $note
     ): array {
         $tenantId = (string)$draft['tenant_id'];
@@ -161,52 +167,49 @@ class DesignPublishService
             $resourceMutations['category'] = ['categories' => $categoryMutations];
         }
 
-        $nextReleaseVersion = $this->resolveNextVersion($pdo, $tenantId, $theme, $baseVersion);
+        $nextReleaseVersion = $this->resolveNextVersion($conn, $tenantId, $theme, $baseVersion);
         $now = date('Y-m-d H:i:s');
-        $manifest = $this->layoutPublisher->publishDocuments($pdo, $tenantId, $theme, $userId, $nextReleaseVersion, $documents, $now);
+        $manifest = $this->layoutPublisher->publishDocuments($conn, $tenantId, $theme, $userId, $nextReleaseVersion, $documents, $now);
 
-        $resResult = $this->resourcePublisher->apply($pdo, $tenantId, $theme, $userId, $resourceMutations);
+        $resResult = $this->resourcePublisher->apply($conn->getPdo(), $tenantId, $theme, $userId, $resourceMutations);
         $snapshots = $resResult['snapshots'] ?? [];
 
-        $catTreeVersion = $this->getCurrentCategoryTreeVersion($pdo, $tenantId);
+        $catTreeVersion = $this->getCurrentCategoryTreeVersion($conn, $tenantId);
 
         $releaseId = $this->recordRelease(
-            $pdo, $tenantId, $theme, $nextReleaseVersion, $userId,
+            $conn, $tenantId, $theme, $nextReleaseVersion, $userId,
             $manifest, $catTreeVersion, $idempotencyKey, $note,
             $resourceMutations, $snapshots, $now
         );
 
-        $updState = $pdo->prepare('UPDATE forum_design_state SET active_release_version = ?, active_release_id = ?, updated_at = ? WHERE tenant_id = ? AND theme = ?');
-        $updState->execute([$nextReleaseVersion, $releaseId, $now, $tenantId, $theme]);
+        (new QueryBuilder($conn))->table('forum_design_state')->where('tenant_id', $tenantId)->where('theme', $theme)->update([
+            'active_release_version' => $nextReleaseVersion, 'active_release_id' => $releaseId, 'updated_at' => $now,
+        ]);
 
-        $updDraft = $pdo->prepare('UPDATE forum_design_drafts SET base_release_version = ?, category_mutations_json = NULL, resource_mutations_json = NULL, updated_at = ? WHERE id = ?');
-        $updDraft->execute([$nextReleaseVersion, $now, $draftId]);
+        (new QueryBuilder($conn))->table('forum_design_drafts')->where('id', $draftId)->update([
+            'base_release_version' => $nextReleaseVersion, 'category_mutations_json' => null, 'resource_mutations_json' => null, 'updated_at' => $now,
+        ]);
 
         return [
-            'release_id' => $releaseId,
-            'release_version' => $nextReleaseVersion,
-            'category_tree_version' => $catTreeVersion,
-            'published_at' => $now,
-            'manifest' => $manifest,
-            'resource_mutations' => $resourceMutations,
+            'release_id' => $releaseId, 'release_version' => $nextReleaseVersion, 'category_tree_version' => $catTreeVersion,
+            'published_at' => $now, 'manifest' => $manifest, 'resource_mutations' => $resourceMutations,
             'message' => function_exists('__') ? (string)__('builder.publish_success_title', [], 'Tasarım başarıyla yayınlandı.') : 'Tasarım başarıyla yayınlandı.',
         ];
     }
 
-    private function resolveNextVersion(PDO|MemoryPdo $pdo, string $tenantId, string $theme, int $baseVersion): int
+    private function resolveNextVersion(Connection $conn, string $tenantId, string $theme, int $baseVersion): int
     {
-        $forUpdate = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) !== 'sqlite' ? ' FOR UPDATE' : '';
-        $stateStmt = $pdo->prepare("SELECT active_release_version FROM forum_design_state WHERE tenant_id = ? AND theme = ?{$forUpdate}");
-        $stateStmt->execute([$tenantId, $theme]);
-        $currentActiveVer = $stateStmt->fetchColumn();
+        $state = (new QueryBuilder($conn))->table('forum_design_state')
+            ->select('active_release_version')->where('tenant_id', $tenantId)->where('theme', $theme)->lockForUpdate()->first();
 
-        if ($currentActiveVer === false) {
-            $initIns = $pdo->prepare('INSERT INTO forum_design_state (tenant_id, theme, active_release_version, active_release_id, updated_at) VALUES (?, ?, 1, 0, ?)');
+        if (!$state) {
             $now = date('Y-m-d H:i:s');
-            $initIns->execute([$tenantId, $theme, $now]);
+            (new QueryBuilder($conn))->table('forum_design_state')->insert([
+                'tenant_id' => $tenantId, 'theme' => $theme, 'active_release_version' => 1, 'active_release_id' => 0, 'updated_at' => $now,
+            ]);
             $currentActiveVer = 1;
         } else {
-            $currentActiveVer = (int)$currentActiveVer;
+            $currentActiveVer = (int)$state['active_release_version'];
         }
 
         if ($baseVersion < $currentActiveVer) {
@@ -219,32 +222,25 @@ class DesignPublishService
         return $currentActiveVer + 1;
     }
 
-    private function getCurrentCategoryTreeVersion(PDO|MemoryPdo $pdo, string $tenantId): int
+    private function getCurrentCategoryTreeVersion(Connection $conn, string $tenantId): int
     {
-        $treeStateStmt = $pdo->prepare('SELECT tree_version FROM category_tree_state WHERE tenant_id = ? LIMIT 1');
-        $treeStateStmt->execute([$tenantId]);
-        return (int)($treeStateStmt->fetchColumn() ?: 1);
+        $state = (new QueryBuilder($conn))->table('category_tree_state')->select('tree_version')->where('tenant_id', $tenantId)->first();
+        return (int)($state['tree_version'] ?? 1);
     }
 
     private function recordRelease(
-        PDO|MemoryPdo $pdo, string $tenantId, string $theme, int $nextReleaseVersion, int $userId,
+        Connection $conn, string $tenantId, string $theme, int $nextReleaseVersion, int $userId,
         array $manifest, int $catTreeVersion, ?string $idempotencyKey, ?string $note,
         array $resourceMutations, array $snapshots, string $now
     ): int {
-        $insRelease = $pdo->prepare('
-            INSERT INTO forum_design_releases (tenant_id, theme, release_version, publisher_id, manifest_json, category_tree_version, idempotency_key, note, resource_mutations_json, rollback_snapshot_json, published_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ');
-        $insRelease->execute([
-            $tenantId, $theme, $nextReleaseVersion, $userId,
-            json_encode($manifest, JSON_UNESCAPED_UNICODE),
-            $catTreeVersion, $idempotencyKey, $note,
-            !empty($resourceMutations) ? json_encode($resourceMutations, JSON_UNESCAPED_UNICODE) : null,
-            !empty($snapshots) ? json_encode($snapshots, JSON_UNESCAPED_UNICODE) : null,
-            $now,
+        return (int)(new QueryBuilder($conn))->table('forum_design_releases')->insertGetId([
+            'tenant_id' => $tenantId, 'theme' => $theme, 'release_version' => $nextReleaseVersion, 'publisher_id' => $userId,
+            'manifest_json' => json_encode($manifest, JSON_UNESCAPED_UNICODE), 'category_tree_version' => $catTreeVersion,
+            'idempotency_key' => $idempotencyKey, 'note' => $note,
+            'resource_mutations_json' => !empty($resourceMutations) ? json_encode($resourceMutations, JSON_UNESCAPED_UNICODE) : null,
+            'rollback_snapshot_json' => !empty($snapshots) ? json_encode($snapshots, JSON_UNESCAPED_UNICODE) : null,
+            'published_at' => $now,
         ]);
-
-        return (int)$pdo->lastInsertId();
     }
 
     private function dispatchOutbox(array $draft, int $releaseId, int $nextReleaseVersion, int $userId, string $now): void
@@ -267,10 +263,14 @@ class DesignPublishService
         }
     }
 
-    private function getUserRoleId(int $userId, PDO|MemoryPdo $pdo): int
+    private function getUserRoleId(int $userId, Connection|PDO|MemoryPdo $conn): int
     {
-        $stmt = $pdo->prepare('SELECT role_id FROM users WHERE id = ? LIMIT 1');
-        $stmt->execute([$userId]);
-        return (int)($stmt->fetchColumn() ?: 0);
+        $c = $conn instanceof Connection ? $conn : new Connection($conn);
+        $user = (new QueryBuilder($c))
+            ->table('users')
+            ->select('role_id')
+            ->where('id', $userId)
+            ->first();
+        return (int)($user['role_id'] ?? 0);
     }
 }

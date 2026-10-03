@@ -1,0 +1,33 @@
+{
+    "id": "content_shield",
+    "name": "Content Shield & Moderation Guard",
+    "type": "plugin",
+    "version": "1.0.0",
+    "contractVersion": "1.0",
+    "provider": "App\\Plugins\\ContentShieldPlugin\\ContentShieldPluginServiceProvider",
+    "dependencies": {
+        "required": [],
+        "optional": []
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\Plugins\\ContentShieldPlugin\\": ""
+        }
+    },
+    "resources": {
+        "translations": [
+            "Resources/lang"
+        ],
+        "views": [
+            "Resources/views"
+        ],
+        "assets": [
+            "Resources/assets"
+        ]
+    },
+    "capabilities": [
+        "database",
+        "admin_routes"
+    ],
+    "minFrameworkVersion": "1.0.0"
+}

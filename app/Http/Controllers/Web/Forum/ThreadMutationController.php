@@ -94,6 +94,12 @@ class ThreadMutationController
         $prefixId = isset($body['prefix_id']) && $body['prefix_id'] !== '' ? (int)$body['prefix_id'] : null;
 
         if ($title === '' || $content === '') {
+            if (str_contains($request->getHeaderLine('Accept'), 'application/json')) {
+                return new Psr7Response(422, ['Content-Type' => 'application/json; charset=utf-8'], (string)json_encode([
+                    'success' => false,
+                    'error' => $this->translator->trans('errors.validation_failed'),
+                ], JSON_UNESCAPED_UNICODE));
+            }
             return $this->renderStoreValidationFailure($request, $title, $content, $categoryId, $prefixId);
         }
 
@@ -137,6 +143,13 @@ class ThreadMutationController
             : route('threads.show', ['id' => $threadId]);
         if ($idempotencyKey !== '' && $userId > 0) {
             $idempotencyService->record($tenantId, $userId, $idempotencyKey, 'thread', $threadId, $redirectUrl, 302);
+        }
+        if (str_contains($request->getHeaderLine('Accept'), 'application/json')) {
+            return new Psr7Response(201, ['Content-Type' => 'application/json; charset=utf-8'], (string)json_encode([
+                'success' => true,
+                'thread_id' => $threadId,
+                'redirect_url' => $redirectUrl,
+            ], JSON_UNESCAPED_UNICODE));
         }
         return new Psr7Response(302, ['Location' => $redirectUrl], '');
     }

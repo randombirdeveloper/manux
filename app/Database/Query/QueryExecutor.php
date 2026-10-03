@@ -196,6 +196,16 @@ class QueryExecutor
         return $this->mutator->update($builder, $values);
     }
 
+    public function increment(QueryBuilder $builder, string $column, int|float $amount = 1, array $extra = []): int
+    {
+        return $this->mutator->increment($builder, $column, $amount, $extra);
+    }
+
+    public function decrement(QueryBuilder $builder, string $column, int|float $amount = 1, array $extra = []): int
+    {
+        return $this->mutator->decrement($builder, $column, $amount, $extra);
+    }
+
     public function delete(QueryBuilder $builder): int
     {
         return $this->mutator->delete($builder);

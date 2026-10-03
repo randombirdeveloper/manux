@@ -22,18 +22,26 @@ use App\Console\Commands\MakeMiddlewareCommand;
 use App\Console\Commands\DoctorCommand;
 use App\Console\Commands\DevWatchCommand;
 use App\Console\Commands\MakePluginCommand;
+use App\Console\Commands\MonitorCheckCommand;
 use App\Console\Commands\PluginCommand;
+use App\Console\Commands\OutboxWorkCommand;
 use App\Console\Commands\QueueRetryCommand;
 use App\Console\Commands\QueueWorkCommand;
 use App\Console\Commands\RouteCacheCommand;
 use App\Console\Commands\RouteClearCommand;
+use App\Console\Commands\DatabaseTransferCommand;
+use App\Console\Commands\RoutesExportCommand;
+use App\Console\Commands\RoutesVerifyCommand;
 use App\Console\Commands\ConfigCacheCommand;
 use App\Console\Commands\ConfigClearCommand;
 use App\Console\Commands\ContainerCacheCommand;
 use App\Console\Commands\ContainerClearCommand;
 use App\Console\Commands\ScheduleRunCommand;
+use App\Console\Commands\ScheduleWorkCommand;
 use App\Console\Commands\SearchReindexCommand;
 use App\Console\Commands\BackfillThreadSlugsCommand;
+use App\Console\Commands\AutoCloseThreadsCommand;
+use App\Console\Commands\PublishScheduledContentCommand;
 use App\Core\Config;
 use App\Cache\Cache;
 use App\Core\Container;
@@ -78,26 +86,37 @@ class Kernel
         $this->commands['db:schema-inspect'] = new DbSchemaInspectCommand($schemaInspector);
         $this->commands['backup:run'] = new BackupCommand();
         $this->commands['schedule:run'] = new ScheduleRunCommand();
+        $this->commands['schedule:work'] = new ScheduleWorkCommand(null, null, $this->translator);
         $this->commands['layout:export'] = new ExportLayoutCommand();
         $this->commands['layout:import'] = new ImportLayoutCommand();
         $this->commands['theme:compile'] = new CompileThemeCssCommand();
         $this->commands['generate:apidocs'] = new GenerateApiDocsCommand();
+        $this->commands['outbox:work'] = new OutboxWorkCommand(null, $this->translator);
 
         $databaseConnection = $this->container->has(Connection::class)
             ? $this->container->get(Connection::class)
             : new Connection();
         $this->commands['db:migrate'] = new DbMigrateCommand(new MigrationRunner($databaseConnection), $this->translator);
         $this->commands['db:rollback'] = new DbRollbackCommand(new MigrationRunner($databaseConnection), $this->translator);
+        $this->commands['monitor:check'] = new MonitorCheckCommand(null, $this->translator, $databaseConnection);
         $this->commands['db:import-sqlite'] = new \App\Console\Commands\DbImportSqliteCommand($databaseConnection, $this->translator);
+        $this->commands['db:transfer'] = new DatabaseTransferCommand($this->translator);
         $this->commands['migrate:dry-run'] = new \App\Console\Commands\MigrateDryRunCommand(new MigrationRunner($databaseConnection), $this->translator);
         $this->commands['extension:migrate'] = new \App\Console\Commands\ExtensionMigrateCommand($databaseConnection, $this->translator);
         $this->commands['extension:audit'] = new \App\Console\Commands\ManifestAuditCommand($this->translator);
         $this->commands['extension:build-catalog'] = new \App\Console\Commands\ExtensionCatalogBuildCommand($this->translator);
         $this->commands['migrate:v2'] = new \App\Console\Commands\MigrateToV2Command($databaseConnection, $this->translator);
         $this->commands['threads:backfill-slugs'] = new BackfillThreadSlugsCommand($databaseConnection);
+        $this->commands['threads:auto-close'] = new AutoCloseThreadsCommand(null, $this->translator);
+        $this->commands['content:publish-scheduled'] = new PublishScheduledContentCommand(null, $this->translator);
         $this->commands['cache:clear'] = new CacheClearCommand(new Cache(), $this->translator);
         $this->commands['route:cache'] = new RouteCacheCommand($this->translator);
         $this->commands['route:clear'] = new RouteClearCommand($this->translator);
+        $this->commands['routes:export'] = new RoutesExportCommand($this->translator);
+        $this->commands['routes:verify'] = new RoutesVerifyCommand($this->translator);
+        $this->commands['backup:verify'] = new \App\Console\Commands\BackupVerifyCommand($this->translator);
+        $this->commands['privacy:export'] = new \App\Console\Commands\PrivacyExportCommand($this->translator);
+        $this->commands['privacy:purge'] = new \App\Console\Commands\PrivacyPurgeCommand($this->translator);
         $this->commands['config:cache'] = new ConfigCacheCommand($this->translator);
         $this->commands['config:clear'] = new ConfigClearCommand($this->translator);
         $this->commands['container:cache'] = new ContainerCacheCommand($this->container, $this->translator);
@@ -146,6 +165,9 @@ class Kernel
             $em = $this->container->get(EntityManager::class);
             $this->commands['search:reindex'] = new SearchReindexCommand($search, $em);
         }
+
+        $feedEm = $this->container->has(EntityManager::class) ? $this->container->get(EntityManager::class) : null;
+        $this->commands['feed:reindex'] = new \App\Console\Commands\FeedReindexCommand($feedEm, $this->translator);
     }
 
     public function handle(array $argv): int

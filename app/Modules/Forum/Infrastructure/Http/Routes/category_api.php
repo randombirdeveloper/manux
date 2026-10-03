@@ -3,29 +3,29 @@
 declare(strict_types=1);
 
 return array (
-  'api.v1.get.categories' => 
+  'api.v1.get.categories' =>
   array (
     'name' => 'api.v1.get.categories',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/categories',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\CategoryApiController',
       1 => 'index',
     ),
     'authenticated' => false,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -33,29 +33,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.get.categories.id' => 
+  'api.v1.get.categories.id' =>
   array (
     'name' => 'api.v1.get.categories.id',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/categories/{id}',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\CategoryApiController',
       1 => 'show',
     ),
     'authenticated' => false,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -63,29 +63,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.get.tags' => 
+  'api.v1.get.tags' =>
   array (
     'name' => 'api.v1.get.tags',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
     'path' => '/api/v1/tags',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\TagApiController',
       1 => 'index',
     ),
     'authenticated' => false,
     'permission' => NULL,
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -93,29 +93,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.post.categories' => 
+  'api.v1.post.categories' =>
   array (
     'name' => 'api.v1.post.categories',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/categories',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\CategoryApiController',
       1 => 'store',
     ),
     'authenticated' => true,
     'permission' => 'category.create',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 201,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -125,29 +125,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.put.categories.id' => 
+  'api.v1.put.categories.id' =>
   array (
     'name' => 'api.v1.put.categories.id',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'PUT',
     ),
     'path' => '/api/v1/categories/{id}',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\CategoryApiController',
       1 => 'update',
     ),
     'authenticated' => true,
     'permission' => 'category.edit',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -157,29 +157,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.delete.categories.id' => 
+  'api.v1.delete.categories.id' =>
   array (
     'name' => 'api.v1.delete.categories.id',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'DELETE',
     ),
     'path' => '/api/v1/categories/{id}',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\CategoryApiController',
       1 => 'delete',
     ),
     'authenticated' => true,
     'permission' => 'category.delete',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 200,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,
@@ -189,29 +189,29 @@ return array (
       ),
     ),
   ),
-  'api.v1.post.tags' => 
+  'api.v1.post.tags' =>
   array (
     'name' => 'api.v1.post.tags',
     'scope' => 'api',
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
     'path' => '/api/v1/tags',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Api\\V1\\TagApiController',
       1 => 'store',
     ),
     'authenticated' => true,
     'permission' => 'category.create',
-    'responses' => 
+    'responses' =>
     array (
-      'success' => 
+      'success' =>
       array (
         0 => 201,
       ),
-      'errors' => 
+      'errors' =>
       array (
         0 => 400,
         1 => 404,

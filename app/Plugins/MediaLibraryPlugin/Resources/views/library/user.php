@@ -53,7 +53,7 @@ $username = $targetUser ? $targetUser->username : '';
         </div>
         <div class="media-stat-card">
             <span class="media-stat-card__label"><?= sanitize(__('media.common.score')) ?></span>
-            <span class="media-stat-card__value" style="color: #ecc94b;">
+            <span class="media-stat-card__value media-stat-gold">
                 <i class="fa-solid fa-star"></i>
                 <?= $currentType === 'anime' ? number_format((float)($stats['anime']['mean_score'] ?? 0), 2) : number_format((float)($stats['manga']['mean_score'] ?? 0), 2) ?>
             </span>
@@ -81,7 +81,7 @@ $username = $targetUser ? $targetUser->username : '';
                         </h3>
                         <div class="media-card__subtitle">
                             <?php if ($entry->getScore() !== null): ?>
-                                <span style="color: #ecc94b; font-weight: 700;">
+                                <span class="media-score-highlight">
                                     <i class="fa-solid fa-star"></i> <?= number_format($entry->getScore(), 1) ?>
                                 </span> &bull;
                             <?php endif; ?>

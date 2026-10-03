@@ -115,8 +115,8 @@ export class LiveDesignerApp {
     const dockBtn = this.panel.querySelector('#btn-designer-dock, [data-live-designer-dock]');
     if (dockBtn) {
       const tooltip = isRight
-        ? (window.ForumDesignerI18n?.dock_left_tooltip || 'Paneli Sola Sabitle')
-        : (window.ForumDesignerI18n?.dock_right_tooltip || 'Paneli Sağa Sabitle');
+        ? (window.ForumDesignerI18n?.dock_left_tooltip || '')
+        : (window.ForumDesignerI18n?.dock_right_tooltip || '');
       dockBtn.title = tooltip;
       dockBtn.setAttribute('aria-label', tooltip);
     }
@@ -434,28 +434,28 @@ export class LiveDesignerApp {
     const isHidden = node.props?.visible === false || node.props?.is_hidden === true || node.is_hidden === true;
 
     const friendlyMap = {
-      topbar: window.ForumDesignerI18n?.node_topbar || 'Üst Çubuk',
-      'shell-topbar': window.ForumDesignerI18n?.node_topbar || 'Üst Çubuk',
-      body_wrapper: window.ForumDesignerI18n?.node_body_wrapper || 'Sayfa Gövdesi',
-      'shell-body-wrapper': window.ForumDesignerI18n?.node_body_wrapper || 'Sayfa Gövdesi',
-      'body-wrapper': window.ForumDesignerI18n?.node_body_wrapper || 'Sayfa Gövdesi',
-      'header-nav': window.ForumDesignerI18n?.node_header_nav || 'Header Menüsü',
-      'hdr-nav': window.ForumDesignerI18n?.node_header_nav || 'Header Menüsü',
-      'sidebar-menu': window.ForumDesignerI18n?.node_sidebar_menu || 'Sidebar Menüsü',
-      sidebar_menu: window.ForumDesignerI18n?.node_sidebar_menu || 'Sidebar Menüsü',
-      'footer-columns': window.ForumDesignerI18n?.node_footer_columns || 'Footer Kolonları',
-      'shell-footer': window.ForumDesignerI18n?.node_shell_footer || 'Alt Bilgi (Footer)',
-      'shell-header': window.ForumDesignerI18n?.node_shell_header || 'Üst Başlık (Header)',
-      header: window.ForumDesignerI18n?.node_shell_header || 'Üst Başlık (Header)',
-      footer: window.ForumDesignerI18n?.node_shell_footer || 'Alt Bilgi (Footer)',
-      main_content: window.ForumDesignerI18n?.node_main_content || 'Ana İçerik',
-      'main-content': window.ForumDesignerI18n?.node_main_content || 'Ana İçerik',
-      'header-brand': window.ForumDesignerI18n?.node_header_brand || 'Site Logosu/Adı',
-      'hdr-brand': window.ForumDesignerI18n?.node_header_brand || 'Site Logosu/Adı',
-      'quick-search': window.ForumDesignerI18n?.node_quick_search || 'Hızlı Arama',
-      'hdr-search': window.ForumDesignerI18n?.node_quick_search || 'Hızlı Arama',
-      'header-user-menu': window.ForumDesignerI18n?.node_header_user_menu || 'Kullanıcı Menüsü',
-      'hdr-user-menu': window.ForumDesignerI18n?.node_header_user_menu || 'Kullanıcı Menüsü',
+      topbar: window.ForumDesignerI18n?.node_topbar || '',
+      'shell-topbar': window.ForumDesignerI18n?.node_topbar || '',
+      body_wrapper: window.ForumDesignerI18n?.node_body_wrapper || '',
+      'shell-body-wrapper': window.ForumDesignerI18n?.node_body_wrapper || '',
+      'body-wrapper': window.ForumDesignerI18n?.node_body_wrapper || '',
+      'header-nav': window.ForumDesignerI18n?.node_header_nav || '',
+      'hdr-nav': window.ForumDesignerI18n?.node_header_nav || '',
+      'sidebar-menu': window.ForumDesignerI18n?.node_sidebar_menu || '',
+      sidebar_menu: window.ForumDesignerI18n?.node_sidebar_menu || '',
+      'footer-columns': window.ForumDesignerI18n?.node_footer_columns || '',
+      'shell-footer': window.ForumDesignerI18n?.node_shell_footer || '',
+      'shell-header': window.ForumDesignerI18n?.node_shell_header || '',
+      header: window.ForumDesignerI18n?.node_shell_header || '',
+      footer: window.ForumDesignerI18n?.node_shell_footer || '',
+      main_content: window.ForumDesignerI18n?.node_main_content || '',
+      'main-content': window.ForumDesignerI18n?.node_main_content || '',
+      'header-brand': window.ForumDesignerI18n?.node_header_brand || '',
+      'hdr-brand': window.ForumDesignerI18n?.node_header_brand || '',
+      'quick-search': window.ForumDesignerI18n?.node_quick_search || '',
+      'hdr-search': window.ForumDesignerI18n?.node_quick_search || '',
+      'header-user-menu': window.ForumDesignerI18n?.node_header_user_menu || '',
+      'hdr-user-menu': window.ForumDesignerI18n?.node_header_user_menu || '',
     };
 
     const iconMap = {
@@ -540,7 +540,7 @@ export class LiveDesignerApp {
           <div class="designer-tree-node${isSelected}${hiddenClass} flex items-center justify-between" data-node-id="${node.id}">
             <div class="flex items-center gap-1.5 min-w-0 flex-1">
               ${hasChildren ? `
-                <button type="button" class="designer-tree-chevron p-0.5 text-muted hover:text-text-main" data-toggle-tree="${node.id}" title="${window.ForumDesignerI18n?.tree_expand || 'Aç/Kapat'}">
+                <button type="button" class="designer-tree-chevron p-0.5 text-muted hover:text-text-main" data-toggle-tree="${node.id}" title="${window.ForumDesignerI18n?.tree_expand || ''}">
                   <i class="fa-solid fa-chevron-down text-[10px]"></i>
                 </button>
               ` : '<span class="w-3"></span>'}
@@ -550,7 +550,7 @@ export class LiveDesignerApp {
             </div>
             <div class="flex items-center gap-1 ml-auto flex-shrink-0">
               ${childCount > 0 ? `<span class="designer-tree-badge text-[10px] px-1.5 py-0.5 rounded-full bg-surface-2 text-muted">${childCount}</span>` : ''}
-              <button type="button" class="designer-tree-vis-btn p-1 text-muted hover:text-primary ${isHidden ? 'opacity-100 text-amber-500' : 'opacity-40 hover:opacity-100'}" data-toggle-visibility="${node.id}" title="${isHidden ? (window.ForumDesignerI18n?.tree_show_item || 'Göster') : (window.ForumDesignerI18n?.tree_hide_item || 'Gizle')}">
+              <button type="button" class="designer-tree-vis-btn p-1 text-muted hover:text-primary ${isHidden ? 'opacity-100 text-amber-500' : 'opacity-40 hover:opacity-100'}" data-toggle-visibility="${node.id}" title="${isHidden ? (window.ForumDesignerI18n?.tree_show_item || '') : (window.ForumDesignerI18n?.tree_hide_item || '')}">
                 <i class="fa-solid ${isHidden ? 'fa-eye-slash' : 'fa-eye'} text-[10px]"></i>
               </button>
             </div>
@@ -568,7 +568,7 @@ export class LiveDesignerApp {
     if (!list) return;
 
     if (!Array.isArray(this.catalog) || this.catalog.length === 0) {
-      list.innerHTML = `<p class="text-xs text-muted col-span-2">${window.ForumDesignerI18n?.empty_catalog || 'Katalog boş.'}</p>`;
+      list.innerHTML = `<p class="text-xs text-muted col-span-2">${window.ForumDesignerI18n?.empty_catalog || ''}</p>`;
       return;
     }
 
@@ -582,7 +582,7 @@ export class LiveDesignerApp {
             <i class="fa-solid ${icon} text-primary text-base"></i>
             <span class="font-semibold text-xs truncate max-w-full">${label}</span>
           </div>
-          <button type="button" class="designer-catalog-add-btn" data-add-component="${c.name}" title="${window.ForumDesignerI18n?.add_widget || 'Ekle'}">
+          <button type="button" class="designer-catalog-add-btn" data-add-component="${c.name}" title="${window.ForumDesignerI18n?.add_widget || ''}">
             <i class="fa-solid fa-plus text-[10px]"></i>
           </button>
         </div>
@@ -687,11 +687,11 @@ export class LiveDesignerApp {
       }
 
       if (categories.length === 0) {
-        container.innerHTML = `<p class="text-xs text-muted">${window.ForumDesignerI18n?.categories_load_error || 'Kategori bulunamadı.'}</p>`;
+        container.innerHTML = `<p class="text-xs text-muted">${window.ForumDesignerI18n?.categories_load_error || ''}</p>`;
         return;
       }
 
-      const dragLabel = window.ForumDesignerI18n?.drag_category || 'Kategoriyi Taşı';
+      const dragLabel = window.ForumDesignerI18n?.drag_category || '';
       const renderedCategoryIds = new Set();
 
       const renderTreeBranch = (parentId = null) => {
@@ -760,7 +760,7 @@ export class LiveDesignerApp {
         });
       }
     } catch (e) {
-      container.innerHTML = `<p class="text-xs text-muted">${window.ForumDesignerI18n?.categories_load_error || 'Kategoriler yüklenemedi.'}</p>`;
+      container.innerHTML = `<p class="text-xs text-muted">${window.ForumDesignerI18n?.categories_load_error || ''}</p>`;
     }
   }
 
@@ -794,7 +794,7 @@ export class LiveDesignerApp {
               toast: true,
               position: 'top-end',
               icon: 'success',
-              title: window.ForumDesignerI18n?.category_rename_success || 'Kategori adı güncellendi',
+              title: window.ForumDesignerI18n?.category_rename_success || '',
               showConfirmButton: false,
               timer: 1500,
             });
@@ -825,7 +825,7 @@ export class LiveDesignerApp {
       if (window.Swal) {
         window.Swal.fire({
           icon: 'warning',
-          title: window.ForumDesignerI18n?.category_self_parent_error || 'Kategori kendisinin alt kategorisi olamaz.',
+          title: window.ForumDesignerI18n?.category_self_parent_error || '',
         });
       }
       this.renderCategories();
@@ -847,7 +847,7 @@ export class LiveDesignerApp {
           toast: true,
           position: 'top-end',
           icon: 'success',
-          title: window.ForumDesignerI18n?.category_move_success || 'Kategori taşındı',
+          title: window.ForumDesignerI18n?.category_move_success || '',
           showConfirmButton: false,
           timer: 1500,
         });
@@ -1129,7 +1129,7 @@ export class LiveDesignerApp {
       if (!col.querySelector(':scope > .footer-col-drag-handle')) {
         const colBadge = document.createElement('span');
         colBadge.className = 'footer-col-drag-handle';
-        colBadge.title = window.ForumDesignerI18n?.drag_footer_col || 'Sütunu Taşı';
+        colBadge.title = window.ForumDesignerI18n?.drag_footer_col || '';
         colBadge.innerHTML = '<i class="fa-solid fa-arrows-left-right"></i>';
         col.insertAdjacentElement('afterbegin', colBadge);
       }
@@ -1139,7 +1139,7 @@ export class LiveDesignerApp {
       if (!title.querySelector(':scope > .sidebar-section-drag-handle')) {
         const secBadge = document.createElement('span');
         secBadge.className = 'sidebar-section-drag-handle';
-        secBadge.title = window.ForumDesignerI18n?.drag_sidebar_section || 'Bölümü Taşı';
+        secBadge.title = window.ForumDesignerI18n?.drag_sidebar_section || '';
         secBadge.innerHTML = '<i class="fa-solid fa-grip-vertical"></i>';
         title.appendChild(secBadge);
       }
@@ -1165,7 +1165,7 @@ export class LiveDesignerApp {
         else if (secKey.includes('main')) labelKey = 'section_main';
         else if (secKey.includes('stat')) labelKey = 'section_stats';
         else if (secKey.includes('footer')) labelKey = 'section_footer';
-        const secLabel = window.ForumDesignerI18n?.[labelKey] || window.ForumDesignerI18n?.drag_section || 'Bölüm';
+        const secLabel = window.ForumDesignerI18n?.[labelKey] || window.ForumDesignerI18n?.drag_section || '';
         const badge = document.createElement('span');
         badge.className = 'section-drag-handle';
         badge.innerHTML = `<i class="fa-solid fa-arrows-up-down-left-right"></i> <span>${secLabel}</span>`;
@@ -1177,7 +1177,7 @@ export class LiveDesignerApp {
       if (!card.querySelector(':scope > .builder-drag-handle')) {
         const handle = document.createElement('span');
         handle.className = 'builder-drag-handle';
-        handle.title = window.ForumDesignerI18n?.drag_stat_card || 'İstatistik Kartını Taşı';
+        handle.title = window.ForumDesignerI18n?.drag_stat_card || '';
         handle.innerHTML = '<i class="fa-solid fa-grip-vertical"></i>';
         card.insertAdjacentElement('afterbegin', handle);
       }
@@ -1187,7 +1187,7 @@ export class LiveDesignerApp {
       if (!card.querySelector(':scope > .category-card__drag-handle')) {
         const handle = document.createElement('span');
         handle.className = 'category-card__drag-handle builder-drag-handle';
-        handle.title = window.ForumDesignerI18n?.drag_category || 'Kategoriyi Taşı';
+        handle.title = window.ForumDesignerI18n?.drag_category || '';
         handle.innerHTML = '<i class="fa-solid fa-grip-vertical"></i>';
         card.insertAdjacentElement('afterbegin', handle);
       }
@@ -1204,7 +1204,7 @@ export class LiveDesignerApp {
       const isVisible = node?.props?.visible !== false;
       el.classList.toggle('builder-node--hidden', !isVisible);
       if (!isVisible) {
-        el.dataset.hiddenHint = window.ForumDesignerI18n?.element_hidden_hint || 'Gizli bileşen';
+        el.dataset.hiddenHint = window.ForumDesignerI18n?.element_hidden_hint || '';
       }
     });
 
@@ -1259,7 +1259,7 @@ export class LiveDesignerApp {
           toast: true,
           position: 'top-end',
           icon: 'success',
-          title: window.ForumDesignerI18n?.category_reordered || window.ForumDesignerI18n?.category_move_success || 'Kategori sırası güncellendi.',
+          title: window.ForumDesignerI18n?.category_reordered || '',
           showConfirmButton: false,
           timer: 1500,
         });
@@ -1283,7 +1283,7 @@ export class LiveDesignerApp {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'builder-add-component-btn';
-      btn.innerHTML = `<i class="fa-solid fa-circle-plus"></i> <span>${window.ForumDesignerI18n?.add_component_zone || '+ Yeni Bileşen Ekle'}</span>`;
+      btn.innerHTML = `<i class="fa-solid fa-circle-plus"></i> <span>${window.ForumDesignerI18n?.add_component_zone || ''}</span>`;
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -1310,7 +1310,7 @@ export class LiveDesignerApp {
             <div class="quick-picker-icon"><i class="fa-solid ${icon}"></i></div>
             <div class="min-w-0 flex-1">
               <div class="font-bold text-xs truncate text-white">${label}</div>
-              <div class="text-[10px] text-muted truncate">${window.ForumDesignerI18n?.add_to_canvas || 'Sayfaya Ekle'}</div>
+              <div class="text-[10px] text-muted truncate">${window.ForumDesignerI18n?.add_to_canvas || ''}</div>
             </div>
             <i class="fa-solid fa-plus text-primary text-xs ml-auto"></i>
           </div>
@@ -1318,11 +1318,11 @@ export class LiveDesignerApp {
       }).join('');
 
       window.Swal.fire({
-        title: window.ForumDesignerI18n?.quick_picker_title || 'Bileşen Seçin',
-        html: `<p class="text-xs text-muted mb-3">${window.ForumDesignerI18n?.quick_picker_desc || 'Eklemek istediğiniz bileşeni seçin:'}</p><div class="quick-picker-grid">${itemsHtml}</div>`,
+        title: window.ForumDesignerI18n?.quick_picker_title || '',
+        html: `<p class="text-xs text-muted mb-3">${window.ForumDesignerI18n?.quick_picker_desc || ''}</p><div class="quick-picker-grid">${itemsHtml}</div>`,
         showConfirmButton: false,
         showCancelButton: true,
-        cancelButtonText: window.ForumDesignerI18n?.cancel_btn || 'İptal',
+        cancelButtonText: window.ForumDesignerI18n?.cancel_btn || '',
         customClass: {
           popup: 'bg-slate-900 border border-slate-700 text-white rounded-xl shadow-2xl max-w-lg',
         },
@@ -1338,7 +1338,7 @@ export class LiveDesignerApp {
                     toast: true,
                     position: 'top-end',
                     icon: 'success',
-                    title: window.ForumDesignerI18n?.component_added || 'Bileşen başarıyla eklendi.',
+                    title: window.ForumDesignerI18n?.component_added || '',
                     showConfirmButton: false,
                     timer: 1500,
                   });
@@ -1872,7 +1872,7 @@ export class LiveDesignerApp {
       const isVisible = node.props?.visible !== false;
       el.classList.toggle('builder-node--hidden', !isVisible);
       if (!isVisible) {
-        el.dataset.hiddenHint = window.ForumDesignerI18n?.element_hidden_hint || 'Gizli bileşen';
+        el.dataset.hiddenHint = window.ForumDesignerI18n?.element_hidden_hint || '';
       } else {
         delete el.dataset.hiddenHint;
       }
@@ -2006,9 +2006,9 @@ export class LiveDesignerApp {
       if (allWidgets.length > 0) {
         selectHtml = `
           <div class="mt-4 p-3 rounded-xl border border-border bg-surface/60 space-y-2">
-            <label class="text-xs font-semibold text-text-main block">${window.ForumDesignerI18n?.quick_picker_title || 'Bileşen Seçin'}</label>
+            <label class="text-xs font-semibold text-text-main block">${window.ForumDesignerI18n?.quick_picker_title || ''}</label>
             <select class="designer-input designer-prop-select w-full text-xs" id="designer-quick-node-select">
-              <option value="">-- ${window.ForumDesignerI18n?.quick_picker_desc || 'Bileşen seçin'} --</option>
+              <option value="">-- ${window.ForumDesignerI18n?.quick_picker_desc || ''} --</option>
               ${allWidgets.map((w) => {
                 const info = this.getNodeDisplayInfo(w);
                 return `<option value="${w.id}">${info.label} (${w.id})</option>`;
@@ -2020,7 +2020,7 @@ export class LiveDesignerApp {
       container.innerHTML = `
         <div class="status-card status-card--neutral status-card--compact">
           <div class="status-card__icon"><i class="fa-solid fa-arrow-pointer"></i></div>
-          <div class="status-card__content"><p class="status-card__message">${window.ForumDesignerI18n?.no_component_selected || 'Bileşen seçiniz.'}</p></div>
+          <div class="status-card__content"><p class="status-card__message">${window.ForumDesignerI18n?.no_component_selected || ''}</p></div>
         </div>
         ${selectHtml}
       `;
@@ -2039,7 +2039,7 @@ export class LiveDesignerApp {
     const catalogItem = this.catalog.find((c) => c.name === node.name) || {};
     const editableProps = catalogItem.editable_props || this.getFallbackEditableProps(node.name);
     const { icon, label } = this.getNodeDisplayInfo(node);
-    const editingTitle = (window.ForumDesignerI18n?.editing_props_for || ':name Özellikleri').replace(':name', label);
+    const editingTitle = (window.ForumDesignerI18n?.editing_props_for || '').replace(':name', label);
     const breadcrumbHtml = this.buildBreadcrumbHtml(node, this.selectedScope || 'shell');
 
     const isOverride = this.currentViewport !== 'desktop';
@@ -2047,7 +2047,7 @@ export class LiveDesignerApp {
       ? `<div class="flex items-center justify-between p-2 mb-2 rounded bg-amber-500/10 border border-amber-500/20 text-xs text-amber-500">
            <span>${this.currentViewport.toUpperCase()} Override</span>
            <button type="button" class="btn btn--ghost btn--xs text-amber-500 hover:underline" data-action="reset-responsive-override">
-             <i class="fa-solid fa-rotate-left mr-1"></i><span>${window.ForumDesignerI18n?.reset_override || 'Ortak düzene dön'}</span>
+             <i class="fa-solid fa-rotate-left mr-1"></i><span>${window.ForumDesignerI18n?.reset_override || ''}</span>
            </button>
          </div>`
       : '';
@@ -2059,7 +2059,7 @@ export class LiveDesignerApp {
       fieldsHtml = `
         <div class="designer-empty-props-hint">
           <i class="fa-solid fa-sliders"></i>
-          <p class="font-medium">${window.ForumDesignerI18n?.no_editable_props_hint || 'Bu bileşenin düzenlenebilir özelliği bulunmuyor.'}</p>
+          <p class="font-medium">${window.ForumDesignerI18n?.no_editable_props_hint || ''}</p>
         </div>
       `;
     } else {
@@ -2136,7 +2136,7 @@ export class LiveDesignerApp {
           });
           fieldsHtml += `
             <button type="button" class="btn btn--outline btn--xs mt-1 w-full btn-add-item" data-prop="${propKey}">
-              <i class="fa-solid fa-plus mr-1"></i><span>${window.ForumDesignerI18n?.add_item || 'Ekle'}</span>
+              <i class="fa-solid fa-plus mr-1"></i><span>${window.ForumDesignerI18n?.add_item || ''}</span>
             </button>
           </div>`;
         }
@@ -2161,7 +2161,7 @@ export class LiveDesignerApp {
         <div class="designer-props-card__footer">
           <button type="button" class="btn btn--danger btn--sm w-full" data-action="delete-node">
             <i class="fa-solid fa-trash mr-1.5"></i>
-            <span>${window.ForumDesignerI18n?.delete_confirm || 'Sil'}</span>
+            <span>${window.ForumDesignerI18n?.delete_confirm || ''}</span>
           </button>
         </div>
       </div>
@@ -2310,12 +2310,12 @@ export class LiveDesignerApp {
     const title = this.escapeHtml(info.label || node?.name || node?.id || '');
     return `
       <div class="builder-element-toolbar" data-toolbar-node-id="${node?.id || ''}">
-        <span class="builder-drag-handle" title="${i18n.drag_handle_label || 'Taşı'}"><i class="fa-solid fa-grip-vertical"></i></span>
+        <span class="builder-drag-handle" title="${i18n.drag_handle_label || ''}"><i class="fa-solid fa-grip-vertical"></i></span>
         <span class="builder-toolbar-title">${title}</span>
-        <button type="button" class="builder-toolbar-btn builder-toolbar-btn--toggle-visibility" data-action="toggle-visibility" title="${i18n.toggle_visibility || 'Görünürlük'}">
+        <button type="button" class="builder-toolbar-btn builder-toolbar-btn--toggle-visibility" data-action="toggle-visibility" title="${i18n.toggle_visibility || ''}">
           <i class="fa-solid ${eyeIcon}"></i>
         </button>
-        <button type="button" class="builder-toolbar-btn builder-toolbar-btn--delete" data-action="delete-node" title="${i18n.delete_btn || 'Sil'}">
+        <button type="button" class="builder-toolbar-btn builder-toolbar-btn--delete" data-action="delete-node" title="${i18n.delete_btn || ''}">
           <i class="fa-solid fa-trash"></i>
         </button>
       </div>
@@ -2354,7 +2354,7 @@ export class LiveDesignerApp {
     const isVisible = node.props?.visible !== false;
     wrapper.classList.toggle('builder-node--hidden', !isVisible);
     if (!isVisible) {
-      wrapper.dataset.hiddenHint = window.ForumDesignerI18n?.element_hidden_hint || 'Gizli bileşen';
+      wrapper.dataset.hiddenHint = window.ForumDesignerI18n?.element_hidden_hint || '';
     } else {
       delete wrapper.dataset.hiddenHint;
     }
@@ -2390,7 +2390,7 @@ export class LiveDesignerApp {
     if (canvasEl) {
       canvasEl.classList.toggle('builder-node--hidden', !isVisible);
       if (!isVisible) {
-        canvasEl.dataset.hiddenHint = window.ForumDesignerI18n?.element_hidden_hint || 'Gizli bileşen';
+        canvasEl.dataset.hiddenHint = window.ForumDesignerI18n?.element_hidden_hint || '';
       } else {
         delete canvasEl.dataset.hiddenHint;
       }
@@ -2415,20 +2415,20 @@ export class LiveDesignerApp {
     const childCount = Array.isArray(node.children) ? node.children.length : 0;
 
     const confirmText = childCount > 0
-      ? (i18n.delete_with_children_text || ':name adlı bileşeni ve içindeki :count alt öğeyi silmek istediğinizden emin misiniz?')
+      ? (i18n.delete_with_children_text || '')
           .replace(':name', title)
           .replace(':count', String(childCount))
-      : (i18n.delete_element_text || ':name adlı bileşeni silmek istediğinizden emin misiniz?')
+      : (i18n.delete_element_text || '')
           .replace(':name', title);
 
     if (window.Swal) {
       const res = await window.Swal.fire({
         icon: 'warning',
-        title: i18n.delete_element_title || 'Bileşeni Sil',
+        title: i18n.delete_element_title || '',
         text: confirmText,
         showCancelButton: true,
-        confirmButtonText: i18n.delete_btn || 'Sil',
-        cancelButtonText: i18n.cancel_btn || 'İptal',
+        confirmButtonText: i18n.delete_btn || '',
+        cancelButtonText: i18n.cancel_btn || '',
         confirmButtonColor: '#ef4444',
       });
       if (!res.isConfirmed) return;
@@ -2529,7 +2529,7 @@ export class LiveDesignerApp {
     const esc = (t) => this.escapeHtml(String(t || ''));
 
     if (name === 'custom-card') {
-      const title = esc(p.title || 'Custom Card');
+      const title = esc(p.title || '');
       const content = esc(p.content || '');
       const badge = p.badge ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20 mb-2">${esc(p.badge)}</span>` : '';
       const img = p.image_url ? `<div class="w-full h-36 overflow-hidden rounded-t-xl mb-3"><img src="${esc(p.image_url)}" class="w-full h-full object-cover" /></div>` : '';
@@ -2538,7 +2538,7 @@ export class LiveDesignerApp {
     }
 
     if (name === 'custom-accordion') {
-      const title = esc(p.title || 'Accordion Title');
+      const title = esc(p.title || '');
       const content = esc(p.content || '');
       const openAttr = p.expanded && p.expanded !== 'false' ? ' open' : '';
       return `<details class="border border-border rounded-xl bg-surface p-3.5 mb-2.5 shadow-sm group"${openAttr}><summary class="flex items-center justify-between cursor-pointer list-none font-semibold text-xs select-none"><span>${title}</span><i class="fa-solid fa-chevron-down text-[10px] text-text-muted transition-transform group-open:rotate-180"></i></summary><div class="mt-2 text-xs text-text-muted leading-relaxed pt-2 border-t border-border/50">${content}</div></details>`;
@@ -2552,7 +2552,7 @@ export class LiveDesignerApp {
 
     if (name === 'custom-image') {
       const src = p.src || '';
-      const alt = esc(p.alt || 'Image');
+      const alt = esc(p.alt || '');
       const caption = p.caption ? `<figcaption class="text-[11px] text-text-muted text-center mt-1.5">${esc(p.caption)}</figcaption>` : '';
       if (!src) {
         return `<div class="border-2 border-dashed border-border rounded-xl p-6 text-center text-text-muted mb-3 bg-surface/50"><i class="fa-regular fa-image text-2xl mb-1 block text-primary/60"></i><span class="text-xs">${alt}</span></div>`;
@@ -2561,21 +2561,21 @@ export class LiveDesignerApp {
     }
 
     if (name === 'custom-button') {
-      const label = esc(p.label || 'Action Button');
+      const label = esc(p.label || '');
       const icon = p.icon ? `<i class="fa-solid ${esc(p.icon)} mr-1.5 text-xs"></i>` : '';
       const variantClass = p.variant === 'secondary' ? 'btn btn--secondary' : (p.variant === 'outline' ? 'btn btn--outline' : (p.variant === 'ghost' ? 'btn btn--ghost' : 'btn btn--primary'));
       return `<div class="my-2"><button type="button" class="${variantClass} btn--sm">${icon}<span>${label}</span></button></div>`;
     }
 
     if (name === 'custom-link') {
-      const label = esc(p.label || 'Link Title');
-      const icon = esc(p.icon || 'fa-arrow-up-right-from-square');
+      const label = esc(p.label || '');
+      const icon = esc(p.icon || '');
       const desc = p.description ? `<span class="text-[11px] text-text-muted block mt-0.5">${esc(p.description)}</span>` : '';
       return `<div class="flex items-center justify-between p-3 mb-2 rounded-xl bg-surface border border-border text-xs"><div class="flex items-center gap-2.5 min-w-0"><div class="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center flex-shrink-0"><i class="fa-solid ${icon} text-xs"></i></div><div class="min-w-0"><span class="font-semibold block truncate">${label}</span>${desc}</div></div><i class="fa-solid fa-chevron-right text-[10px] text-text-muted ml-2"></i></div>`;
     }
 
     if (name === 'custom-alert') {
-      const title = esc(p.title || 'Notice');
+      const title = esc(p.title || '');
       const msg = esc(p.message || '');
       const variant = p.variant || 'info';
       const colorMap = {
@@ -2609,57 +2609,57 @@ export class LiveDesignerApp {
     }
 
     if (name === 'custom-countdown' || name === 'countdown') {
-      const title = esc(p.title || 'Special Event Countdown');
+      const title = esc(p.title || '');
       const desc = p.description ? `<p class="text-[11px] text-text-muted mt-1 mb-0">${esc(p.description)}</p>` : '';
       return `<div class="p-4 mb-3 rounded-xl border border-border bg-surface text-center shadow-sm"><div class="text-xs font-bold mb-2 uppercase tracking-wide text-primary">${title}</div><div class="flex items-center justify-center gap-2"><div class="p-2 rounded-lg bg-base-200 min-w-10"><span class="text-base font-extrabold text-text-main">00</span><span class="block text-[9px] text-text-muted">d</span></div><div class="p-2 rounded-lg bg-base-200 min-w-10"><span class="text-base font-extrabold text-text-main">00</span><span class="block text-[9px] text-text-muted">h</span></div><div class="p-2 rounded-lg bg-base-200 min-w-10"><span class="text-base font-extrabold text-text-main">00</span><span class="block text-[9px] text-text-muted">m</span></div><div class="p-2 rounded-lg bg-base-200 min-w-10"><span class="text-base font-extrabold text-text-main">00</span><span class="block text-[9px] text-text-muted">s</span></div></div>${desc}</div>`;
     }
 
     if (name === 'custom-progress' || name === 'progress') {
-      const label = esc(p.label || 'Progress');
+      const label = esc(p.label || '');
       const percent = Math.min(100, Math.max(0, parseInt(p.percent, 10) || 50));
       return `<div class="p-3 mb-3 rounded-xl border border-border bg-surface shadow-sm"><div class="flex justify-between items-center text-xs mb-1.5 font-semibold"><span>${label}</span><span class="text-primary font-bold">${percent}%</span></div><div class="w-full bg-base-200 rounded-full h-2.5 overflow-hidden"><div class="bg-primary h-2.5 rounded-full transition-all" style="width: ${percent}%"></div></div></div>`;
     }
 
     if (name === 'custom-tabs' || name === 'tabs') {
-      const tab1 = esc(p.tab1_title || 'Tab 1');
-      const tab2 = esc(p.tab2_title || 'Tab 2');
-      const c1 = esc(p.tab1_content || 'Tab 1 content');
+      const tab1 = esc(p.tab1_title || '');
+      const tab2 = esc(p.tab2_title || '');
+      const c1 = esc(p.tab1_content || '');
       return `<div class="mb-3 border border-border rounded-xl bg-surface p-3 shadow-sm"><div class="flex border-b border-border/60 pb-2 mb-2 gap-2"><span class="px-2.5 py-1 rounded-lg bg-primary/10 text-primary text-xs font-semibold">${tab1}</span><span class="px-2.5 py-1 rounded-lg text-text-muted text-xs">${tab2}</span></div><div class="text-xs text-text-muted leading-relaxed">${c1}</div></div>`;
     }
 
     if (name === 'custom-quote' || name === 'quote') {
-      const quote = esc(p.quote || 'Inspiring quote here.');
-      const author = esc(p.author || 'Author Name');
+      const quote = esc(p.quote || '');
+      const author = esc(p.author || '');
       const role = p.role ? `<span class="text-[11px] text-text-muted block">${esc(p.role)}</span>` : '';
       return `<blockquote class="p-4 mb-3 rounded-xl border-l-4 border-primary bg-surface/70 border border-border shadow-sm"><p class="text-xs italic text-text-main mb-2">"${quote}"</p><footer class="text-xs font-bold text-primary">— ${author}${role}</footer></blockquote>`;
     }
 
     if (name === 'custom-embed' || name === 'embed') {
-      const title = esc(p.title || 'Embedded Content');
-      const url = esc(p.url || 'https://example.com');
+      const title = esc(p.title || '');
+      const url = esc(p.url || '');
       return `<div class="p-4 mb-3 rounded-xl border-2 border-dashed border-border bg-surface/50 text-center"><i class="fa-solid fa-code text-xl text-primary/70 mb-1.5 block"></i><span class="text-xs font-bold block">${title}</span><span class="text-[10px] text-text-muted truncate block">${url}</span></div>`;
     }
 
     if (name === 'custom-stats-grid' || name === 'stats-grid') {
-      const s1 = esc(p.stat1_label || 'Members');
-      const v1 = esc(p.stat1_value || '1,240');
-      const s2 = esc(p.stat2_label || 'Topics');
-      const v2 = esc(p.stat2_value || '450');
-      const s3 = esc(p.stat3_label || 'Posts');
-      const v3 = esc(p.stat3_value || '8,900');
+      const s1 = esc(p.stat1_label || '');
+      const v1 = esc(p.stat1_value || '');
+      const s2 = esc(p.stat2_label || '');
+      const v2 = esc(p.stat2_value || '');
+      const s3 = esc(p.stat3_label || '');
+      const v3 = esc(p.stat3_value || '');
       return `<div class="grid grid-cols-3 gap-2 mb-3 p-3 rounded-xl border border-border bg-surface shadow-sm text-center"><div class="p-2 rounded-lg bg-base-200/50"><span class="text-base font-extrabold text-primary block">${v1}</span><span class="text-[10px] text-text-muted">${s1}</span></div><div class="p-2 rounded-lg bg-base-200/50"><span class="text-base font-extrabold text-primary block">${v2}</span><span class="text-[10px] text-text-muted">${s2}</span></div><div class="p-2 rounded-lg bg-base-200/50"><span class="text-base font-extrabold text-primary block">${v3}</span><span class="text-[10px] text-text-muted">${s3}</span></div></div>`;
     }
 
     if (name === 'custom-cta' || name === 'cta') {
-      const title = esc(p.title || 'Join Our Community');
-      const sub = esc(p.subtitle || 'Connect with thousands of fellow enthusiasts today.');
-      const btn = esc(p.button_text || 'Get Started');
+      const title = esc(p.title || '');
+      const sub = esc(p.subtitle || '');
+      const btn = esc(p.button_text || '');
       return `<div class="p-5 mb-3 rounded-xl border border-primary/30 bg-primary/5 text-center shadow-sm space-y-2"><h4 class="font-bold text-base text-text-main mb-1">${title}</h4><p class="text-xs text-text-muted max-w-md mx-auto mb-3">${sub}</p><button type="button" class="btn btn--primary btn--sm"><span>${btn}</span></button></div>`;
     }
 
     if (name === 'custom-testimonial' || name === 'testimonial') {
-      const comment = esc(p.comment || 'Amazing community platform!');
-      const author = esc(p.author || 'User Name');
+      const comment = esc(p.comment || '');
+      const author = esc(p.author || '');
       const role = p.role ? `<span class="text-[10px] text-text-muted block">${esc(p.role)}</span>` : '';
       return `<div class="p-4 mb-3 rounded-xl border border-border bg-surface shadow-sm space-y-2.5"><p class="text-xs italic text-text-muted leading-relaxed">"${comment}"</p><div class="flex items-center gap-2 pt-2 border-t border-border/50"><div class="w-6 h-6 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center">${author.charAt(0)}</div><div><span class="font-bold text-xs block text-text-main">${author}</span>${role}</div></div></div>`;
     }
@@ -2835,11 +2835,11 @@ export class LiveDesignerApp {
         if (window.Swal) {
           const result = await window.Swal.fire({
             icon: 'warning',
-            title: window.ForumDesignerI18n?.conflict_title || 'Sürüm Çakışması',
+            title: window.ForumDesignerI18n?.conflict_title || '',
             text: window.ForumDesignerI18n?.conflict_text || '',
             showCancelButton: true,
-            confirmButtonText: window.ForumDesignerI18n?.conflict_resolve_btn || 'Çakışmayı Çöz ve Kaydet',
-            cancelButtonText: window.ForumDesignerI18n?.cancel_btn || 'İptal',
+            confirmButtonText: window.ForumDesignerI18n?.conflict_resolve_btn || '',
+            cancelButtonText: window.ForumDesignerI18n?.cancel_btn || '',
           });
           if (result.isConfirmed) {
             await this.resolveConflict();
@@ -2854,10 +2854,12 @@ export class LiveDesignerApp {
         this.draft.draft_version = parseInt(payload.draft_version, 10);
         this.draft.expected_version = this.draft.draft_version;
       }
+      const designerI18n = typeof window !== 'undefined' ? (window.ForumDesignerI18n || {}) : {};
       this.hasChanges = false;
-      this.setSaveStatus('saved', window.ForumDesignerI18n?.status_saved || '');
+      this.setSaveStatus('saved', designerI18n?.status_saved || '');
     } catch (e) {
-      this.setSaveStatus('error', window.ForumDesignerI18n?.status_save_error || '');
+      const designerI18n = typeof window !== 'undefined' ? (window.ForumDesignerI18n || {}) : {};
+      this.setSaveStatus('error', designerI18n?.status_save_error || '');
     } finally {
       this.isSaving = false;
       if (this.pendingSave) {
@@ -2957,7 +2959,7 @@ export class LiveDesignerApp {
   initI18nOverlays() {
     this.removeI18nOverlays();
     const translatableEls = document.querySelectorAll('[data-i18n-key]');
-    const editLabel = window.ForumDesignerI18n?.edit_translation || 'Çeviriyi Düzenle';
+    const editLabel = window.ForumDesignerI18n?.edit_translation || '';
 
     translatableEls.forEach((el) => {
       const badge = document.createElement('button');
@@ -3002,7 +3004,7 @@ export class LiveDesignerApp {
     }
 
     const { value: formValues, isConfirmed, isDenied } = await window.Swal.fire({
-      title: window.ForumDesignerI18n?.edit_translation_title || 'Metin Çevirisini Düzenle',
+      title: window.ForumDesignerI18n?.edit_translation_title || '',
       html: `
         <div class="text-left mb-2">
           <label class="text-xs text-text-muted font-mono block mb-1">${key}</label>
@@ -3011,10 +3013,10 @@ export class LiveDesignerApp {
       `,
       focusConfirm: false,
       showCancelButton: true,
-      confirmButtonText: window.ForumDesignerI18n?.apply_props || 'Kaydet',
-      cancelButtonText: window.ForumDesignerI18n?.cancel_btn || 'İptal',
+      confirmButtonText: window.ForumDesignerI18n?.apply_props || '',
+      cancelButtonText: window.ForumDesignerI18n?.cancel_btn || '',
       showDenyButton: true,
-      denyButtonText: window.ForumDesignerI18n?.reset_translation || 'Varsayılana Sıfırla',
+      denyButtonText: window.ForumDesignerI18n?.reset_translation || '',
       preConfirm: () => {
         return document.getElementById('swal-trans-input')?.value;
       },
@@ -3066,7 +3068,7 @@ export class LiveDesignerApp {
           toast: true,
           position: 'top-end',
           icon: 'success',
-          title: window.ForumDesignerI18n?.edit_translation_success || 'Çeviri başarıyla kaydedildi',
+          title: window.ForumDesignerI18n?.edit_translation_success || '',
           showConfirmButton: false,
           timer: 2000,
         });
@@ -3075,7 +3077,7 @@ export class LiveDesignerApp {
       if (window.Swal) {
         window.Swal.fire({
           icon: 'error',
-          title: window.ForumDesignerI18n?.status_save_error || 'Hata',
+          title: window.ForumDesignerI18n?.status_save_error || '',
           text: err.message || '',
         });
       }
@@ -3098,8 +3100,8 @@ export class LiveDesignerApp {
       if (window.Swal) {
         window.Swal.fire({
           icon: 'info',
-          title: window.ForumDesignerI18n?.reset_translation || 'Sıfırlandı',
-          text: window.ForumDesignerI18n?.publish_success_text || 'Sayfa yenileniyor...',
+          title: window.ForumDesignerI18n?.reset_translation || '',
+          text: window.ForumDesignerI18n?.publish_success_text || '',
           timer: 1500,
           showConfirmButton: false,
         });

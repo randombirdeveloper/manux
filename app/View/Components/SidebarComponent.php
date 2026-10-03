@@ -45,4 +45,3 @@ class SidebarComponent extends AbstractComponent
         </aside>";
     }
 }
-

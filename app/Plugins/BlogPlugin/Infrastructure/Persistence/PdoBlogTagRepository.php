@@ -6,6 +6,9 @@ namespace App\Plugins\BlogPlugin\Infrastructure\Persistence;
 
 use App\Database\Connection;
 use App\Database\MemoryPdo;
+use App\Database\Query\Expression;
+use App\Database\Query\JoinClause;
+use App\Database\Query\QueryBuilder;
 use App\Plugins\BlogPlugin\Domain\Entities\BlogTag;
 use App\Plugins\BlogPlugin\Domain\Enums\BlogTagStyle;
 use App\Plugins\BlogPlugin\Domain\Repositories\BlogTagRepositoryInterface;
@@ -13,26 +16,27 @@ use PDO;
 
 class PdoBlogTagRepository implements BlogTagRepositoryInterface
 {
-    private PDO|MemoryPdo $pdo;
+    private Connection|PDO|MemoryPdo $connection;
 
     public function __construct(?Connection $connection = null, PDO|MemoryPdo|null $pdo = null)
     {
         if ($pdo !== null) {
-            $this->pdo = $pdo;
+            $this->connection = $pdo;
         } elseif ($connection !== null) {
-            $this->pdo = $connection->getPdo();
+            $this->connection = $connection;
         } elseif (function_exists('app') && app()->has(Connection::class)) {
-            $this->pdo = app(Connection::class)->getPdo();
+            $this->connection = app(Connection::class);
         } else {
-            $this->pdo = (new Connection())->getPdo();
+            $this->connection = new Connection();
         }
     }
 
     public function findById(int $id): ?BlogTag
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM blog_tags WHERE id = :id LIMIT 1');
-        $stmt->execute(['id' => $id]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = (new QueryBuilder($this->connection))
+            ->table('blog_tags')
+            ->where('id', $id)
+            ->first();
 
         if (!$row) {
             return null;
@@ -48,10 +52,10 @@ class PdoBlogTagRepository implements BlogTagRepositoryInterface
             return [];
         }
 
-        $placeholders = implode(',', array_fill(0, count($cleanIds), '?'));
-        $stmt = $this->pdo->prepare("SELECT * FROM blog_tags WHERE id IN ({$placeholders})");
-        $stmt->execute($cleanIds);
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $rows = (new QueryBuilder($this->connection))
+            ->table('blog_tags')
+            ->whereIn('id', $cleanIds)
+            ->get();
 
         $results = [];
         foreach ($rows as $row) {
@@ -64,9 +68,11 @@ class PdoBlogTagRepository implements BlogTagRepositoryInterface
 
     public function findBySlug(string $slug, string $tenantId = 'default'): ?BlogTag
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM blog_tags WHERE slug = :slug AND tenant_id = :tenant_id LIMIT 1');
-        $stmt->execute(['slug' => $slug, 'tenant_id' => $tenantId]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = (new QueryBuilder($this->connection))
+            ->table('blog_tags')
+            ->where('slug', $slug)
+            ->where('tenant_id', $tenantId)
+            ->first();
 
         if (!$row) {
             return null;
@@ -77,9 +83,12 @@ class PdoBlogTagRepository implements BlogTagRepositoryInterface
 
     public function findByName(string $name, string $tenantId = 'default'): ?BlogTag
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM blog_tags WHERE LOWER(name) = LOWER(:name) AND tenant_id = :tenant_id LIMIT 1');
-        $stmt->execute(['name' => trim($name), 'tenant_id' => $tenantId]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $cleanName = mb_strtolower(trim($name));
+        $row = (new QueryBuilder($this->connection))
+            ->table('blog_tags')
+            ->where('LOWER(name)', $cleanName)
+            ->where('tenant_id', $tenantId)
+            ->first();
 
         if (!$row) {
             return null;
@@ -90,16 +99,25 @@ class PdoBlogTagRepository implements BlogTagRepositoryInterface
 
     public function all(string $tenantId = 'default'): array
     {
-        $stmt = $this->pdo->prepare('SELECT t.*,
-            (SELECT COUNT(DISTINCT p.id) FROM blog_posts p
-             INNER JOIN blog_post_revisions r ON r.id = COALESCE(p.published_revision_id, p.current_revision_id)
-             INNER JOIN blog_revision_tags rt ON rt.revision_id = r.id
-             WHERE rt.tag_id = t.id AND p.status = "published" AND p.deleted_at IS NULL) as post_count
-            FROM blog_tags t
-            WHERE t.tenant_id = :tenant_id
-            ORDER BY t.name ASC');
-        $stmt->execute(['tenant_id' => $tenantId]);
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $rows = (new QueryBuilder($this->connection))
+            ->table('blog_tags', 't')
+            ->select('t.*')
+            ->selectSub(function (QueryBuilder $sub): void {
+                $sub->table('blog_posts', 'p')
+                    ->join('blog_post_revisions', function (JoinClause $j): void {
+                        $j->on('r.id', '=', 'COALESCE(p.published_revision_id, p.current_revision_id)');
+                    }, 'r')
+                    ->join('blog_revision_tags', function (JoinClause $j): void {
+                        $j->on('rt.revision_id', '=', 'r.id')
+                            ->whereColumn('rt.tag_id', '=', 't.id');
+                    }, 'rt')
+                    ->select(new Expression('COUNT(DISTINCT p.id)'))
+                    ->where('p.status', 'published')
+                    ->whereNull('p.deleted_at');
+            }, 'post_count')
+            ->where('t.tenant_id', $tenantId)
+            ->orderBy('t.name', 'ASC')
+            ->get();
 
         $results = [];
         foreach ($rows as $row) {
@@ -113,25 +131,21 @@ class PdoBlogTagRepository implements BlogTagRepositoryInterface
 
     public function save(BlogTag $tag): int
     {
-        $stmt = $this->pdo->prepare('INSERT INTO blog_tags (
-            tenant_id, name, slug, color, style, created_at, updated_at
-        ) VALUES (
-            :tenant_id, :name, :slug, :color, :style, :created_at, :updated_at
-        )');
+        $id = (new QueryBuilder($this->connection))
+            ->table('blog_tags')
+            ->insertGetId([
+                'tenant_id' => $tag->getTenantId(),
+                'name' => $tag->getName(),
+                'slug' => $tag->getSlug(),
+                'color' => $tag->getColor(),
+                'style' => $tag->getStyle()->value,
+                'created_at' => $tag->getCreatedAt(),
+                'updated_at' => $tag->getUpdatedAt(),
+            ]);
 
-        $stmt->execute([
-            'tenant_id' => $tag->getTenantId(),
-            'name' => $tag->getName(),
-            'slug' => $tag->getSlug(),
-            'color' => $tag->getColor(),
-            'style' => $tag->getStyle()->value,
-            'created_at' => $tag->getCreatedAt(),
-            'updated_at' => $tag->getUpdatedAt(),
-        ]);
-
-        $id = (int)$this->pdo->lastInsertId();
-        $tag->setId($id);
-        return $id;
+        $intId = (int)$id;
+        $tag->setId($intId);
+        return $intId;
     }
 
     public function update(BlogTag $tag): bool
@@ -140,30 +154,29 @@ class PdoBlogTagRepository implements BlogTagRepositoryInterface
             return false;
         }
 
-        $stmt = $this->pdo->prepare('UPDATE blog_tags SET
-            tenant_id = :tenant_id,
-            name = :name,
-            slug = :slug,
-            color = :color,
-            style = :style,
-            updated_at = :updated_at
-            WHERE id = :id');
+        $affected = (new QueryBuilder($this->connection))
+            ->table('blog_tags')
+            ->where('id', $tag->getId())
+            ->update([
+                'tenant_id' => $tag->getTenantId(),
+                'name' => $tag->getName(),
+                'slug' => $tag->getSlug(),
+                'color' => $tag->getColor(),
+                'style' => $tag->getStyle()->value,
+                'updated_at' => $tag->getUpdatedAt(),
+            ]);
 
-        return $stmt->execute([
-            'id' => $tag->getId(),
-            'tenant_id' => $tag->getTenantId(),
-            'name' => $tag->getName(),
-            'slug' => $tag->getSlug(),
-            'color' => $tag->getColor(),
-            'style' => $tag->getStyle()->value,
-            'updated_at' => $tag->getUpdatedAt(),
-        ]);
+        return $affected >= 0;
     }
 
     public function delete(int $id): bool
     {
-        $stmt = $this->pdo->prepare('DELETE FROM blog_tags WHERE id = :id');
-        return $stmt->execute(['id' => $id]);
+        $affected = (new QueryBuilder($this->connection))
+            ->table('blog_tags')
+            ->where('id', $id)
+            ->delete();
+
+        return $affected >= 0;
     }
 
     public function findOrCreateMultiple(array $tagNames, string $tenantId = 'default'): array

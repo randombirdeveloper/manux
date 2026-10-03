@@ -78,5 +78,3 @@ return [
         'memory_threshold_exceeded' => 'Speichernutzung hat den Schwellenwert überschritten (:usage MB > :threshold MB)',
     ],
 ];
-
-

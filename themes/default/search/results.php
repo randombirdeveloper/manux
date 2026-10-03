@@ -178,9 +178,10 @@ $highlightMatch = static function (string $text, string $searchQuery): string {
                     <?php else: ?>
                         <input type="hidden" name="scope" value="forum" />
                         <?php if (!empty($categories)): ?>
-                            <div class="search-filter-group">
+                            <div class="search-filter-group input-icon-wrapper">
+                                <span class="input-icon-lead" aria-hidden="true"><i class="fa-solid fa-folder"></i></span>
                                 <label for="search-filter-category" class="sr-only"><?= sanitize((string)__('search_engine.categories_filter')) ?></label>
-                                <select name="category_id" id="search-filter-category" class="search-filter-select">
+                                <select name="category_id" id="search-filter-category" class="search-filter-select input-with-icon">
                                     <option value=""><?= sanitize((string)__('search_engine.all_categories')) ?></option>
                                     <?php foreach ($categories as $cat): ?>
                                         <?php $catId = (int)($cat['id'] ?? 0); ?>
@@ -192,9 +193,10 @@ $highlightMatch = static function (string $text, string $searchQuery): string {
                             </div>
                         <?php endif; ?>
 
-                        <div class="search-filter-group">
+                        <div class="search-filter-group input-icon-wrapper">
+                            <span class="input-icon-lead" aria-hidden="true"><i class="fa-solid fa-arrow-down-short-wide"></i></span>
                             <label for="search-filter-sort" class="sr-only"><?= sanitize((string)__('search_engine.sort_label')) ?></label>
-                            <select name="sort" id="search-filter-sort" class="search-filter-select">
+                            <select name="sort" id="search-filter-sort" class="search-filter-select input-with-icon">
                                 <option value="relevance" <?= $sort === 'relevance' ? 'selected' : '' ?>><?= sanitize((string)__('search_engine.sort_relevance')) ?></option>
                                 <option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>><?= sanitize((string)__('search_engine.sort_newest')) ?></option>
                                 <option value="oldest" <?= $sort === 'oldest' ? 'selected' : '' ?>><?= sanitize((string)__('search_engine.sort_oldest')) ?></option>
@@ -212,15 +214,24 @@ $highlightMatch = static function (string $text, string $searchQuery): string {
                     <div class="search-advanced-filters__grid">
                         <div class="search-field-group">
                             <label for="search-filter-author" class="search-field-label"><?= sanitize((string)__('search_engine.filter_author')) ?></label>
-                            <input type="text" name="author" id="search-filter-author" value="<?= sanitize($author) ?>" class="search-filter-input" />
+                            <div class="input-icon-wrapper">
+                                <span class="input-icon-lead" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
+                                <input type="text" name="author" id="search-filter-author" value="<?= sanitize($author) ?>" class="search-filter-input input-with-icon" />
+                            </div>
                         </div>
                         <div class="search-field-group">
                             <label for="search-filter-date-from" class="search-field-label"><?= sanitize((string)__('search_engine.filter_date_from')) ?></label>
-                            <input type="date" name="date_from" id="search-filter-date-from" value="<?= sanitize($dateFrom) ?>" class="search-filter-input" />
+                            <div class="input-icon-wrapper">
+                                <span class="input-icon-lead" aria-hidden="true"><i class="fa-solid fa-calendar-days"></i></span>
+                                <input type="date" name="date_from" id="search-filter-date-from" value="<?= sanitize($dateFrom) ?>" class="search-filter-input input-with-icon" />
+                            </div>
                         </div>
                         <div class="search-field-group">
                             <label for="search-filter-date-to" class="search-field-label"><?= sanitize((string)__('search_engine.filter_date_to')) ?></label>
-                            <input type="date" name="date_to" id="search-filter-date-to" value="<?= sanitize($dateTo) ?>" class="search-filter-input" />
+                            <div class="input-icon-wrapper">
+                                <span class="input-icon-lead" aria-hidden="true"><i class="fa-solid fa-calendar-days"></i></span>
+                                <input type="date" name="date_to" id="search-filter-date-to" value="<?= sanitize($dateTo) ?>" class="search-filter-input input-with-icon" />
+                            </div>
                         </div>
                     </div>
                     <div class="search-advanced-filters__checkboxes">

@@ -127,7 +127,7 @@ class PageBuilderRenderer
                 ];
             }
         } elseif ($isV3 && isset($layoutData['sections'])) {
-            
+
             $renderedSingletons = [];
             foreach ($layoutData['sections'] as &$section) {
                 foreach ($section['rows'] as &$row) {

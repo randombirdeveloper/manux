@@ -127,4 +127,3 @@ final class BlogPublicFlowTest extends TestCase
         self::assertStringContainsString('Architecture', $body);
     }
 }
-

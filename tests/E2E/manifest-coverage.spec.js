@@ -11,7 +11,10 @@ test.describe('Routes Manifest Spec Parity', () => {
         expect(Array.isArray(manifest.routes)).toBe(true);
         expect(manifest.routes.length).toBeGreaterThan(0);
 
-        for (const routeItem of manifest.routes) {
+        const routesWithSpecs = manifest.routes.filter(r => Boolean(r.spec));
+        expect(routesWithSpecs.length).toBeGreaterThan(0);
+
+        for (const routeItem of routesWithSpecs) {
             const specFilePath = path.resolve(process.cwd(), routeItem.spec);
             expect(fs.existsSync(specFilePath)).toBe(true);
 
@@ -24,7 +27,8 @@ test.describe('Routes Manifest Spec Parity', () => {
         const manifestPath = path.resolve(process.cwd(), 'routes.manifest.json');
         const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 
-        for (const routeItem of manifest.routes) {
+        const routesWithSpecs = manifest.routes.filter(r => Boolean(r.spec) && Array.isArray(r.methods) && r.methods.includes('GET'));
+        for (const routeItem of routesWithSpecs) {
             const testPath = routeItem.path.replace('{id}', '1').replace('{slug}', 'default-page');
             const response = await request.get(testPath);
             expect(response.status()).toBeLessThan(500);

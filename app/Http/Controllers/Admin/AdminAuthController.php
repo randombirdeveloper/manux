@@ -11,6 +11,7 @@ use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\Http\Responders\AdminResponder;
 use App\I18n\Translator;
+use App\Mail\Domain\Contracts\TemplatedMailSenderInterface;
 use App\Notifications\MailerInterface;
 
 class AdminAuthController extends AbstractAdminController
@@ -201,11 +202,20 @@ class AdminAuthController extends AbstractAdminController
 
         if ($token !== null) {
             $resetUrl = route('password.reset') . '?token=' . rawurlencode($token);
-            $this->mailer->send(
-                $email,
-                $this->trans('messages.password_reset_subject'),
-                $this->trans('messages.password_reset_body', ['url' => $resetUrl])
-            );
+            if ($this->mailer instanceof TemplatedMailSenderInterface) {
+                $this->mailer->send('password_reset', $email, [
+                    'username' => $email,
+                    'app_name' => defined('APP_NAME') ? APP_NAME : 'Forum',
+                    'reset_url' => $resetUrl,
+                    'action_url' => $resetUrl,
+                ], function_exists('current_locale') ? current_locale() : 'tr');
+            } else {
+                $this->mailer->send(
+                    $email,
+                    $this->trans('messages.password_reset_subject'),
+                    $this->trans('messages.password_reset_body', ['url' => $resetUrl])
+                );
+            }
         }
 
         return $this->responder->html('admin/login/forgot_password', [

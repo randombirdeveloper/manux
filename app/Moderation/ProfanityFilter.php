@@ -62,4 +62,3 @@ class ProfanityFilter
         return false;
     }
 }
-

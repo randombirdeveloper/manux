@@ -107,6 +107,7 @@ final class UpdateThreadHandler implements CommandHandlerInterface
         if ($existingPosts !== [] && isset($existingPosts[0]) && $existingPosts[0] instanceof Post) {
             $firstPost = $existingPosts[0];
             $firstPost->content = trim($content);
+            $firstPost->content_format = 'markdown_v1';
             $firstPost->updated_at = date('Y-m-d H:i:s');
             $this->posts->save($firstPost);
         }
@@ -116,6 +117,7 @@ final class UpdateThreadHandler implements CommandHandlerInterface
     {
         $thread->title = trim($command->title);
         $thread->content = trim($command->content);
+        $thread->content_format = 'markdown_v1';
         $thread->slug = \App\Services\ThreadSlugService::generate($thread->title, (int)$thread->id);
         $thread->category_id = $command->category_id;
         $thread->prefix_id = $command->prefix_id;

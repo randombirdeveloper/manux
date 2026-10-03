@@ -55,6 +55,14 @@ class EntityManagerVoteRepository implements VoteRepositoryInterface
         ]);
     }
 
+    public function findByTarget(string $votableType, int $votableId): array
+    {
+        return $this->findBy([
+            'votable_type' => $votableType,
+            'votable_id' => $votableId,
+        ]);
+    }
+
     public function sumByTarget(string $votableType, int $votableId): int
     {
         return (int)$this->em->sum(Vote::class, 'value', [

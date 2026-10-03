@@ -74,7 +74,6 @@ class ForumShell
             }
         }
 
-        
         $revData = $this->repository->findActiveReleaseShellRevisionDataJson($tenantId, $theme);
         if ($revData !== null) {
             $arr = json_decode($revData, true);
@@ -83,7 +82,6 @@ class ForumShell
             }
         }
 
-        
         $layoutData = $this->repository->findPageLayoutData($tenantId, $theme, 'shell');
         if ($layoutData !== null) {
             $arr = json_decode($layoutData, true);
@@ -92,7 +90,6 @@ class ForumShell
             }
         }
 
-        
         $isSidebar = $this->themeResolver->resolveLayout($tenantId)->isSidebar();
         return ForumShellPresets::getPreset($isSidebar ? ForumShellPresets::PRESET_SIDEBAR : ForumShellPresets::PRESET_CLASSIC, $theme);
     }

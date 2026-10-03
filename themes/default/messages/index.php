@@ -51,7 +51,8 @@ $profileUrl = $recipientId > 0 && function_exists('route')
          data-i18n-new-messages="<?= sanitize((string)__('messages.dm_new_messages')) ?>"
          data-i18n-search-no-results="<?= sanitize((string)__('messages.dm_search_no_results')) ?>"
          data-i18n-send-failed="<?= sanitize((string)__('messages.dm_send_failed')) ?>"
-         data-i18n-sending="<?= sanitize((string)__('messages.dm_sending')) ?>">
+         data-i18n-sending="<?= sanitize((string)__('messages.dm_sending')) ?>"
+         data-i18n-error-title="<?= sanitize((string)__('messages.error.title')) ?>">
 
         <aside class="dm-sidebar" aria-label="<?= sanitize((string)__('messages.dm_conversations')) ?>">
             <div class="dm-sidebar-header">

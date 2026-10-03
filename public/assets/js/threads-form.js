@@ -3,7 +3,6 @@
 
     if (!document) return;
 
-    const isSafeEditorUrl = (value, allowDataImage) => window.AdminUtils?.isSafeEditorUrl(value, allowDataImage) ?? false;
     const sanitizeEditorMarkup = (markup) => window.AdminUtils?.sanitizeEditorMarkup(markup) ?? String(markup || '');
 
     function initThreadsForm(root) {
@@ -21,8 +20,15 @@
         const selectPrefix = form.querySelector('#selectPrefix');
         const togglePinned = form.querySelector('#togglePinned');
         const toggleLocked = form.querySelector('#toggleLocked');
-        const editorVisual = form.querySelector('#editorVisual');
-        const inputContent = form.querySelector('#inputContent');
+        const toggleAdult = form.querySelector('#toggleAdult');
+        const inputContent = form.querySelector('#inputContent') || form.querySelector('textarea[name="content"]');
+        const hasRichEditor = !!form.querySelector('[data-rich-editor="true"]');
+        const editableSurface = !hasRichEditor ? form.querySelector('[contenteditable="true"]') : null;
+        let editableDebounceTimer = null;
+
+        if (editableSurface && inputContent && !inputContent.value.trim()) {
+            inputContent.value = sanitizeEditorMarkup(editableSurface.innerHTML);
+        }
 
         const composerRoot = form.closest('.thread-composer') || document;
         const previewPanel = composerRoot.querySelector('#threadPreviewPanel');
@@ -34,9 +40,9 @@
         const previewPrefixText = composerRoot.querySelector('#previewPrefixText');
         const previewPinnedBadge = composerRoot.querySelector('#previewPinnedBadge');
         const previewLockedBadge = composerRoot.querySelector('#previewLockedBadge');
+        const previewAdultBadge = composerRoot.querySelector('#previewAdultBadge');
         const previewContent = composerRoot.querySelector('#previewContent');
 
-        let isCodeMode = false;
         let isPreviewOpen = previewPanel ? !previewPanel.classList.contains('hidden') : false;
 
         function isPreviewActive() {
@@ -71,21 +77,46 @@
             }
         }
 
+        function updateOptionCards() {
+            if (togglePinned) {
+                const label = togglePinned.closest('.thread-composer__checkbox-label');
+                if (label) label.classList.toggle('is-pinned-checked', togglePinned.checked);
+            }
+            if (toggleLocked) {
+                const label = toggleLocked.closest('.thread-composer__checkbox-label');
+                if (label) label.classList.toggle('is-locked-checked', toggleLocked.checked);
+            }
+            if (toggleAdult) {
+                const label = toggleAdult.closest('.thread-composer__checkbox-label');
+                if (label) label.classList.toggle('is-adult-checked', toggleAdult.checked);
+            }
+        }
+
         function updateBadges() {
             if (togglePinned && previewPinnedBadge) {
-                if (togglePinned.checked) {
-                    previewPinnedBadge.classList.remove('hidden');
-                } else {
-                    previewPinnedBadge.classList.add('hidden');
-                }
+                previewPinnedBadge.classList.toggle('hidden', !togglePinned.checked);
             }
             if (toggleLocked && previewLockedBadge) {
-                if (toggleLocked.checked) {
-                    previewLockedBadge.classList.remove('hidden');
-                } else {
-                    previewLockedBadge.classList.add('hidden');
-                }
+                previewLockedBadge.classList.toggle('hidden', !toggleLocked.checked);
             }
+            if (toggleAdult && previewAdultBadge) {
+                previewAdultBadge.classList.toggle('hidden', !toggleAdult.checked);
+            }
+        }
+
+        function transformSpoilersForPreview(html) {
+            if (!html || html.indexOf('[spoiler') === -1) return html;
+            return html.replace(/\[spoiler(?:\s+([^\]]+))?\]([\s\S]*?)\[\/spoiler\]/gi, function(match, attrs, inner) {
+                if (attrs && attrs.toLowerCase().indexOf('blur') !== -1) {
+                    return '<span class="spoiler-widget spoiler-widget--blur" data-spoiler="blur"><span class="spoiler-widget__blur-content">' + inner + '</span><span class="spoiler-widget__blur-badge"><i class="fa-solid fa-eye mr-1"></i>Spoiler</span></span>';
+                }
+                var title = 'Spoiler';
+                if (attrs) {
+                    var titleMatch = attrs.match(/title="([^"]+)"/i);
+                    if (titleMatch) title = titleMatch[1];
+                }
+                return '<details class="spoiler-widget spoiler-widget--collapse" data-spoiler="collapse"><summary class="spoiler-widget__summary"><span class="spoiler-widget__icon-wrap"><i class="fa-solid fa-eye-slash spoiler-widget__icon"></i></span><span class="spoiler-widget__title">' + title + '</span><i class="fa-solid fa-chevron-down spoiler-widget__arrow"></i></summary><div class="spoiler-widget__body">' + inner + '</div></details>';
+            });
         }
 
         function renderEditorPreview(markup) {
@@ -94,20 +125,35 @@
                 previewContent.textContent = '...';
                 return;
             }
-            const previewDocument = new DOMParser().parseFromString(markup, 'text/html');
+            const sanitized = sanitizeEditorMarkup(markup);
+            const processedMarkup = transformSpoilersForPreview(sanitized);
+            const previewDocument = new DOMParser().parseFromString(processedMarkup, 'text/html');
             previewContent.replaceChildren(...Array.from(previewDocument.body.childNodes).map(node => document.importNode(node, true)));
+            if (window.SpoilerPlugin && typeof window.SpoilerPlugin.initViewer === 'function') {
+                window.SpoilerPlugin.initViewer(previewContent);
+            }
         }
 
-        function syncContentToTextarea() {
-            if (!editorVisual || !inputContent) return '';
-            let contentValue = '';
-            if (!isCodeMode) {
-                contentValue = sanitizeEditorMarkup(editorVisual.innerHTML);
-            } else {
-                contentValue = editorVisual.textContent || '';
+        function syncPreviewContent() {
+            if (!previewContent) return;
+            const richContainer = form.querySelector('[data-rich-editor="true"]');
+            const instance = richContainer?._richEditorInstance;
+            if (instance && typeof instance.getPreviewHtml === 'function') {
+                const html = instance.getPreviewHtml();
+                if (html && !html.includes('rich-editor-preview-placeholder')) {
+                    renderEditorPreview(html);
+                    return;
+                }
             }
-            inputContent.value = contentValue;
-            return contentValue;
+
+            if (editableSurface) {
+                const val = sanitizeEditorMarkup(editableSurface.innerHTML);
+                renderEditorPreview(val !== '' ? val : '...');
+                return;
+            }
+
+            const val = inputContent ? inputContent.value.trim() : '';
+            renderEditorPreview(val !== '' ? val : '...');
         }
 
         function refreshPreview() {
@@ -116,14 +162,7 @@
             updateCategory();
             updatePrefix();
             updateBadges();
-            const currentMarkup = syncContentToTextarea();
-            if (!isCodeMode) {
-                renderEditorPreview(currentMarkup);
-            } else {
-                if (previewContent) {
-                    previewContent.textContent = currentMarkup.trim() !== '' ? currentMarkup : '...';
-                }
-            }
+            syncPreviewContent();
         }
 
         if (btnTogglePreview && previewPanel) {
@@ -163,128 +202,64 @@
 
         if (togglePinned) {
             togglePinned.addEventListener('change', function() {
+                updateOptionCards();
                 if (isPreviewActive()) updateBadges();
             });
         }
 
         if (toggleLocked) {
             toggleLocked.addEventListener('change', function() {
+                updateOptionCards();
                 if (isPreviewActive()) updateBadges();
             });
         }
 
-        let inputDebounceTimer = null;
-        if (editorVisual) {
-            editorVisual.addEventListener('input', function() {
-                clearTimeout(inputDebounceTimer);
-                inputDebounceTimer = setTimeout(function() {
-                    const markup = syncContentToTextarea();
+        if (toggleAdult) {
+            toggleAdult.addEventListener('change', function() {
+                updateOptionCards();
+                if (isPreviewActive()) updateBadges();
+            });
+        }
+
+        if (inputContent) {
+            inputContent.addEventListener('input', function() {
+                if (isPreviewActive()) syncPreviewContent();
+            });
+        }
+
+        if (editableSurface && inputContent) {
+            editableSurface.addEventListener('input', function() {
+                clearTimeout(editableDebounceTimer);
+                editableDebounceTimer = setTimeout(function() {
+                    inputContent.value = sanitizeEditorMarkup(editableSurface.innerHTML);
                     if (isPreviewActive()) {
-                        if (!isCodeMode) {
-                            renderEditorPreview(markup);
-                        } else if (previewContent) {
-                            previewContent.textContent = markup.trim() !== '' ? markup : '...';
-                        }
+                        syncPreviewContent();
                     }
                 }, 150);
             });
+
+            form.addEventListener('submit', function() {
+                inputContent.value = sanitizeEditorMarkup(editableSurface.innerHTML);
+            });
         }
 
-        form.querySelectorAll('.wysiwyg-btn[data-cmd]').forEach(btn => {
-            btn.addEventListener('click', function(e) {
-                e.preventDefault();
-                const cmd = this.getAttribute('data-cmd');
-                const val = this.getAttribute('data-val') || null;
-                document.execCommand(cmd, false, val);
-                const markup = syncContentToTextarea();
-                if (isPreviewActive()) {
-                    renderEditorPreview(markup);
-                }
-            });
+        form.addEventListener('rich-editor:change', function(e) {
+            if (isPreviewActive()) {
+                syncPreviewContent();
+            }
         });
 
-        const btnInsertLink = form.querySelector('#btnInsertLink');
-        if (btnInsertLink) {
-            btnInsertLink.addEventListener('click', function() {
-                const linkTitle = btnInsertLink.getAttribute('title') || btnInsertLink.getAttribute('aria-label') || '';
-                const swal = window.AppNotify?.getSwal(false) || (typeof Swal !== 'undefined' ? Swal : null);
-                if (swal) {
-                    swal.fire({
-                        title: linkTitle,
-                        input: 'url',
-                        inputPlaceholder: 'https://',
-                        showCancelButton: true
-                    }).then(result => {
-                        if (result.isConfirmed && result.value) {
-                            document.execCommand('createLink', false, result.value);
-                            const markup = syncContentToTextarea();
-                            if (isPreviewActive()) renderEditorPreview(markup);
-                        }
-                    });
-                }
-            });
-        }
-
-        const btnInsertImage = form.querySelector('#btnInsertImage');
-        if (btnInsertImage) {
-            btnInsertImage.addEventListener('click', function() {
-                const imgTitle = btnInsertImage.getAttribute('title') || btnInsertImage.getAttribute('aria-label') || '';
-                const swal = window.AppNotify?.getSwal(false) || (typeof Swal !== 'undefined' ? Swal : null);
-                if (swal) {
-                    swal.fire({
-                        title: imgTitle,
-                        input: 'url',
-                        inputPlaceholder: 'https://',
-                        showCancelButton: true
-                    }).then(result => {
-                        if (result.isConfirmed && result.value) {
-                            document.execCommand('insertImage', false, result.value);
-                            const markup = syncContentToTextarea();
-                            if (isPreviewActive()) renderEditorPreview(markup);
-                        }
-                    });
-                }
-            });
-        }
-
-        const btnInsertEmoji = form.querySelector('#btnInsertEmoji');
-        if (btnInsertEmoji) {
-            btnInsertEmoji.addEventListener('click', function() {
-                const emojis = ['😊', '🚀', '💡', '🔥', '👍', '🎉', '💻', '⚡'];
-                const chosen = emojis[Math.floor(Math.random() * emojis.length)];
-                document.execCommand('insertText', false, chosen);
-                const markup = syncContentToTextarea();
-                if (isPreviewActive()) renderEditorPreview(markup);
-            });
-        }
-
-        const btnToggleCode = form.querySelector('#btnToggleCode');
-        if (btnToggleCode && editorVisual) {
-            btnToggleCode.addEventListener('click', function() {
-                if (!isCodeMode) {
-                    editorVisual.textContent = editorVisual.innerHTML;
-                    isCodeMode = true;
-                    this.classList.add('bg-brand-600', 'text-white');
-                } else {
-                    const markup = sanitizeEditorMarkup(editorVisual.textContent);
-                    const editorDocument = new DOMParser().parseFromString(markup, 'text/html');
-                    editorVisual.replaceChildren(...Array.from(editorDocument.body.childNodes).map(node => document.importNode(node, true)));
-                    isCodeMode = false;
-                    this.classList.remove('bg-brand-600', 'text-white');
-                }
-                const currentContent = syncContentToTextarea();
-                if (isPreviewActive()) {
-                    if (!isCodeMode) renderEditorPreview(currentContent);
-                    else if (previewContent) previewContent.textContent = currentContent;
-                }
-            });
-        }
-
-        form.addEventListener('submit', function() {
-            syncContentToTextarea();
+        form.addEventListener('rich-editor:ready', function(e) {
+            if (isPreviewActive()) {
+                syncPreviewContent();
+            }
         });
 
-        syncContentToTextarea();
+        updateOptionCards();
+
+        if (isPreviewActive()) {
+            refreshPreview();
+        }
     }
 
     window.initThreadsForm = initThreadsForm;

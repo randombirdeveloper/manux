@@ -12,8 +12,16 @@ use App\Application\Contracts\FirewallManagerInterface;
 use App\Application\Contracts\HttpClientInterface;
 use App\Application\Contracts\MaintenanceManagerInterface;
 use App\Application\Contracts\MediaManagerInterface;
+use App\Application\Contracts\EditorMediaServiceInterface;
+use App\Application\Contracts\EmbedProviderRegistryInterface;
 use App\Application\Contracts\RealtimeStreamProviderInterface;
+use App\Application\Contracts\RemoteImageImporterInterface;
+use App\Application\Contracts\RichContentRendererInterface;
 use App\Application\Contracts\RichEditorManagerInterface;
+use App\Infrastructure\Services\Embed\EmbedProviderRegistry;
+use App\Infrastructure\Services\Markdown\RichContentRenderer;
+use App\Infrastructure\Services\Media\EditorMediaService;
+use App\Infrastructure\Services\Media\RemoteImageImporter;
 use App\Application\Contracts\SimilarTopicFinderInterface;
 use App\Application\Contracts\SpotlightSearchProviderInterface;
 use App\Application\Contracts\SystemMetricsProviderInterface;
@@ -50,6 +58,7 @@ final class IntegrationServiceProvider extends ServiceProvider
     {
         $this->container->singleton(\App\View\Components\ComponentRegistry::class,
             static fn() => \App\View\Components\ComponentRegistry::getInstance());
+        $this->container->singleton(\App\Application\Contracts\GraphQLExecutorInterface::class, \App\GraphQL\SchemaGraphQLExecutor::class);
         $this->container->singleton(HttpClientInterface::class, CurlHttpClient::class);
         $this->container->singleton(FilesystemInterface::class, function () {
             $config = (array) \App\Core\Config::get('filesystems', []);
@@ -79,6 +88,10 @@ final class IntegrationServiceProvider extends ServiceProvider
         $this->container->singleton(ChatbotNotifierInterface::class, DefaultChatbotNotifier::class);
         $this->container->singleton(WebPushManagerInterface::class, DefaultWebPushManager::class);
         $this->container->singleton(RealtimeStreamProviderInterface::class, DefaultRealtimeStreamProvider::class);
+        $this->container->singleton(EmbedProviderRegistryInterface::class, EmbedProviderRegistry::class);
+        $this->container->singleton(RichContentRendererInterface::class, RichContentRenderer::class);
+        $this->container->singleton(EditorMediaServiceInterface::class, EditorMediaService::class);
+        $this->container->singleton(RemoteImageImporterInterface::class, RemoteImageImporter::class);
         $this->container->singleton(RichEditorManagerInterface::class, DefaultRichEditorManager::class);
         $this->container->singleton(DirectMessageManagerInterface::class, DefaultDirectMessageManager::class);
         $this->container->singleton(\App\Application\Contracts\DiffRendererInterface::class, \App\Infrastructure\Services\DiffRenderer::class);

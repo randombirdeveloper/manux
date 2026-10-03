@@ -27,7 +27,6 @@ async function verify() {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await page.goto('http://localhost:8080/threads/create', { waitUntil: 'networkidle' });
 
-    // Evaluate horizontal overflow
     const overflow = await page.evaluate(() => {
       const doc = document.documentElement;
       const body = document.body;
@@ -43,7 +42,6 @@ async function verify() {
       };
     });
 
-    // Evaluate editor height
     const editorHeight = await page.evaluate(() => {
       const editor = document.querySelector('#editorVisual');
       return editor ? editor.getBoundingClientRect().height : 0;
@@ -52,7 +50,6 @@ async function verify() {
     results.overflows[vp.name] = overflow;
     results.editorMinHeight[vp.name] = editorHeight;
 
-    // Test preview toggle at 1440px
     if (vp.width === 1440) {
       const previewBefore = await page.evaluate(() => {
         const p = document.querySelector('#threadPreviewPanel');
@@ -85,7 +82,6 @@ async function verify() {
     }
   }
 
-  // Also test edit view with existing thread ID 441
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('http://localhost:8080/threads/441/edit', { waitUntil: 'networkidle' });
   const editPage = await page.evaluate(() => {
@@ -103,7 +99,6 @@ async function verify() {
   results.editPage = editPage;
   await page.screenshot({ path: path.join(ARTIFACT_DIR, 'thread_composer_edit_1440.png'), fullPage: false });
 
-  // Test German language (?lang=de)
   await page.goto('http://localhost:8080/threads/create?lang=de', { waitUntil: 'networkidle' });
   const germanTexts = await page.evaluate(() => {
     const title = document.querySelector('.thread-composer__title')?.innerText.trim();

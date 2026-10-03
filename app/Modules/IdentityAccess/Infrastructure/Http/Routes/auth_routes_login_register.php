@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'login' => 
+  'login' =>
   array (
     'name' => 'login',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\AuthWebController',
       1 => 'showLogin',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -19,25 +19,25 @@ return array (
     'prefix_href' => '',
     'slug' => '/login',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
-    'navigation' => 
+    'navigation' =>
     array (
       'profile' => true,
     ),
   ),
-  'login.post' => 
+  'login.post' =>
   array (
     'name' => 'login.post',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\AuthWebController',
       1 => 'login',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -45,21 +45,21 @@ return array (
     'prefix_href' => '',
     'slug' => '/login',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'register' => 
+  'register' =>
   array (
     'name' => 'register',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\AuthWebController',
       1 => 'showRegister',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -67,25 +67,25 @@ return array (
     'prefix_href' => '',
     'slug' => '/register',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
-    'navigation' => 
+    'navigation' =>
     array (
       'profile' => true,
     ),
   ),
-  'register.post' => 
+  'register.post' =>
   array (
     'name' => 'register.post',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\AuthWebController',
       1 => 'register',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -93,21 +93,21 @@ return array (
     'prefix_href' => '',
     'slug' => '/register',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'logout' => 
+  'logout' =>
   array (
     'name' => 'logout',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\AuthWebController',
       1 => 'logout',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
       1 => 'POST',
@@ -116,21 +116,21 @@ return array (
     'prefix_href' => '',
     'slug' => '/logout',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'register.account' => 
+  'register.account' =>
   array (
     'name' => 'register.account',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\AuthWebController',
       1 => 'showRegisterAccount',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
       1 => 'POST',
@@ -139,25 +139,25 @@ return array (
     'prefix_href' => '',
     'slug' => '/register/account',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
-    'navigation' => 
+    'navigation' =>
     array (
       'profile' => true,
     ),
   ),
-  'register.security' => 
+  'register.security' =>
   array (
     'name' => 'register.security',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\AuthWebController',
       1 => 'showRegisterSecurity',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
       1 => 'POST',
@@ -166,12 +166,12 @@ return array (
     'prefix_href' => '',
     'slug' => '/register/security',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
-    'navigation' => 
+    'navigation' =>
     array (
       'profile' => true,
     ),

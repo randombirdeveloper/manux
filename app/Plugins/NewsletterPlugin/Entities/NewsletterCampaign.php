@@ -15,6 +15,8 @@ class NewsletterCampaign
     public ?int $target_role_id = null;
     public int $total_recipients = 0;
     public int $sent_count = 0;
+    public ?int $template_version_id = null;
+    public ?string $branding_snapshot_json = null;
     public int|string|NewsletterCampaignStatus $status = 3;
     public string $created_at = '';
 

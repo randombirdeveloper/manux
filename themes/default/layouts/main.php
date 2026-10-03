@@ -103,6 +103,7 @@ if ($isSidebarLayout) {
         <?php load_partial('spotlight-modal', get_defined_vars()); ?>
         <?php load_partial('notification-drawer', get_defined_vars()); ?>
         <?php load_partial('guest-nickname-modal', get_defined_vars()); ?>
+        <?php load_partial('user-hover-card', get_defined_vars()); ?>
         <?php load_partial('footer', get_defined_vars()); ?>
     </div>
 </div>
@@ -142,5 +143,6 @@ if ($isSidebarLayout) {
     load_partial('spotlight-modal', get_defined_vars());
     load_partial('notification-drawer', get_defined_vars());
     load_partial('guest-nickname-modal', get_defined_vars());
+    load_partial('user-hover-card', get_defined_vars());
     load_partial('footer', get_defined_vars());
 }

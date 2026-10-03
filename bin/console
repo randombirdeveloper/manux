@@ -29,16 +29,28 @@ if (file_exists($envPath)) {
 }
 
 use App\Console\Kernel;
+use App\Core\Config;
 use App\Core\Container;
+use App\Core\Path;
 
-$container = new Container();
-$providers = (array) \App\Core\ConfigLoader::loadFile(\App\Core\Path::providersConfig());
+Config::load(Path::config());
+
+$container = Container::getInstance();
+$providers = (array) \App\Core\ConfigLoader::loadFile(Path::providersConfig());
+$instantiatedProviders = [];
 foreach ($providers as $providerClass) {
     if (class_exists($providerClass)) {
         $provider = new $providerClass($container);
         $provider->register();
-        $provider->boot();
+        $instantiatedProviders[] = $provider;
     }
+}
+
+$bootCoordinator = new \App\Adapters\AppBootCoordinator();
+$bootCoordinator->boot($container);
+
+foreach ($instantiatedProviders as $provider) {
+    $provider->boot();
 }
 
 exit((new Kernel($container))->handle($argv));

@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Exceptions;
 
+use App\Application\Contracts\MaintenanceManagerInterface;
 use App\Core\Config;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
+use App\Services\ThemeResolutionService;
 use App\Settings\SettingsSchemaManager;
+use App\View\Presenters\ErrorPagePresenter;
 use App\View\TemplateEngine;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
@@ -19,7 +22,10 @@ final class ExceptionHandler
     public function __construct(
         private readonly Translator $translator = new Translator(),
         private readonly TemplateEngine $templates = new TemplateEngine(),
-        private readonly LoggerInterface $logger = new NullLogger()
+        private readonly LoggerInterface $logger = new NullLogger(),
+        private readonly ?MaintenanceManagerInterface $maintenanceManager = null,
+        private readonly ?ThemeResolutionService $themeResolution = null,
+        private readonly ?SettingsSchemaManager $settings = null
     ) {
     }
 
@@ -114,11 +120,14 @@ final class ExceptionHandler
         $locale = $this->resolveLocale();
         $this->translator->setLocale($locale);
 
-        if ($statusCode === 404 && !$isDebug) {
-            $requestPath = $request?->getUri()->getPath() ?? (string)($_SERVER['REQUEST_URI'] ?? '');
-            $adminPath = '/' . (function_exists('admin_prefix') ? admin_prefix() : 'admin');
-            $template = str_starts_with($requestPath, $adminPath) ? 'admin/errors/404' : 'errors/404';
-            $html = $this->templates->render($template, ['pageTitle' => $this->getLocalizedTitle(404)], null);
+        $requestPath = $request?->getUri()->getPath() ?? (string)($_SERVER['REQUEST_URI'] ?? '');
+        $adminPath = '/' . (function_exists('admin_prefix') ? admin_prefix() : 'admin');
+        $isAdmin = str_starts_with($requestPath, $adminPath);
+
+        if ($statusCode === 404 && $isAdmin) {
+            $html = $this->templates->render('admin/errors/404', [
+                'pageTitle' => $this->getLocalizedTitle(404),
+            ], null);
             return new Psr7Response(404, array_merge(['Content-Type' => 'text/html; charset=UTF-8'], $extraHeaders), $html);
         }
 
@@ -127,8 +136,20 @@ final class ExceptionHandler
         $message = $this->publicMessage($exception, $statusCode, $isDebug);
         $timestamp = date('Y-m-d H:i:s T');
         $correlationId = 'ERR-' . strtoupper(substr(hash('sha256', $exception::class . $exception->getFile() . $exception->getLine() . hrtime(true)), 0, 12));
-        $settings = new SettingsSchemaManager();
-        $siteName = (string)$settings->getSetting('site_name', $this->translator->trans('admin.common.default_site_name'));
+
+        $settingsManager = $this->settings;
+        if ($settingsManager === null) {
+            try {
+                $settingsManager = function_exists('app') && app()->has(SettingsSchemaManager::class)
+                    ? app(SettingsSchemaManager::class)
+                    : new SettingsSchemaManager();
+            } catch (Throwable $e) {
+                error_log($e->getMessage());
+                $settingsManager = null;
+            }
+        }
+
+        $siteName = (string)($settingsManager?->getSetting('site_name', $this->translator->trans('admin.common.default_site_name')) ?? $this->translator->trans('admin.common.default_site_name'));
         $homeUrl = function_exists('route') ? route('admin.dashboard') : '/' . (function_exists('admin_prefix') ? admin_prefix() : 'admin');
         $rawPayload = implode(PHP_EOL, [
             $this->translator->trans('admin.error_page.status_code') . ': ' . $statusCode,
@@ -145,12 +166,29 @@ final class ExceptionHandler
             'raw' => $exception::class . PHP_EOL . $exception->getFile() . ':' . $exception->getLine() . PHP_EOL . $exception->getTraceAsString(),
         ] : null;
 
-        $html = $this->templates->render('errors/500', [
-            'locale' => $locale,
-            'localeUrls' => $this->localeUrls($requestUri),
-            'title' => $title,
-            'message' => $message,
+        $template = match ($statusCode) {
+            403 => 'errors/403',
+            404 => 'errors/404',
+            default => 'errors/500',
+        };
+
+        $customTitle = null;
+        $customContent = null;
+        if ($statusCode === 404 && $settingsManager !== null) {
+            try {
+                $customTitle = (string)$settingsManager->getSetting('custom_404_title', '');
+                $customContent = (string)$settingsManager->getSetting('custom_404_content', '');
+            } catch (Throwable $e) {
+                error_log($e->getMessage());
+            }
+        }
+
+        $context = ErrorPagePresenter::buildContext([
             'statusCode' => $statusCode,
+            'title' => $customTitle !== null && $customTitle !== '' ? $customTitle : $title,
+            'pageTitle' => $customTitle !== null && $customTitle !== '' ? $customTitle : $title,
+            'message' => $customContent !== null && $customContent !== '' ? $customContent : $message,
+            'pageContent' => $customContent !== null && $customContent !== '' ? $customContent : $message,
             'timestamp' => $timestamp,
             'requestUri' => $requestUri,
             'correlationId' => $correlationId,
@@ -158,7 +196,12 @@ final class ExceptionHandler
             'homeUrl' => $homeUrl,
             'rawPayload' => $rawPayload,
             'debugDetails' => $debugDetails,
-        ], null);
+            'maintenanceManager' => $this->maintenanceManager,
+            'themeResolution' => $this->themeResolution,
+            'settings' => $this->settings,
+        ], $request);
+
+        $html = $this->templates->render($template, $context, null);
 
         return new Psr7Response(
             $statusCode,
@@ -179,22 +222,6 @@ final class ExceptionHandler
         $locale = strtolower((string)($_GET['lang'] ?? $_SESSION['locale'] ?? $_COOKIE['locale'] ?? Config::get('app.locale', 'en')));
         $supported = supported_locales();
         return in_array($locale, $supported, true) ? $locale : (string)Config::get('app.locale', 'en');
-    }
-
-    private function localeUrls(string $requestUri): array
-    {
-        $path = (string)(parse_url($requestUri, PHP_URL_PATH) ?: '/');
-        $query = [];
-        parse_str((string)(parse_url($requestUri, PHP_URL_QUERY) ?: ''), $query);
-        $urls = [];
-
-        $supported = supported_locales();
-        foreach ($supported as $locale) {
-            $query['lang'] = $locale;
-            $urls[$locale] = $path . '?' . http_build_query($query);
-        }
-
-        return $urls;
     }
 
     private function getLocalizedTitle(int $statusCode): string

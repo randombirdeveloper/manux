@@ -55,4 +55,3 @@ $providersStatus = $providersStatus ?? [];
         </div>
     </div>
 </div>
-

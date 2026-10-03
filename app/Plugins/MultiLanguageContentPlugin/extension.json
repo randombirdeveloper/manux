@@ -20,5 +20,9 @@
         "views": [
             "Resources/views"
         ]
-    }
+    },
+    "capabilities": [
+        "database"
+    ],
+    "minFrameworkVersion": "1.0.0"
 }

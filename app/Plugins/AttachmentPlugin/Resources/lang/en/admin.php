@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'media' => 
+    'media' =>
     array (
       'clean_orphans' => 'Clean Orphan Files',
       'clean_success' => ':count orphan files deleted.',

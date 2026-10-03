@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'admin.login' => 
+  'admin.login' =>
   array (
     'name' => 'admin.login',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminAuthController',
       1 => 'showLogin',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -19,22 +19,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/login',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'admin.login.post' => 
+  'admin.login.post' =>
   array (
     'name' => 'admin.login.post',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminAuthController',
       1 => 'login',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -42,22 +42,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/login',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'admin.logout' => 
+  'admin.logout' =>
   array (
     'name' => 'admin.logout',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminAuthController',
       1 => 'logout',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
       1 => 'POST',
@@ -66,22 +66,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/logout',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'admin.password.request' => 
+  'admin.password.request' =>
   array (
     'name' => 'admin.password.request',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminAuthController',
       1 => 'showForgotPassword',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -89,22 +89,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/forgot-password',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'admin.password.email' => 
+  'admin.password.email' =>
   array (
     'name' => 'admin.password.email',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Admin\\AdminAuthController',
       1 => 'forgotPassword',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -112,7 +112,7 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/forgot-password',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),

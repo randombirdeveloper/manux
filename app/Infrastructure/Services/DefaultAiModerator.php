@@ -6,24 +6,36 @@ namespace App\Infrastructure\Services;
 
 use App\Application\Contracts\AiModeratorInterface;
 use App\Application\Contracts\EntityStoreInterface;
+use App\Database\Connection;
 use App\Domain\Entities\Report;
+use App\Infrastructure\Persistence\DatabaseModerationRepository;
+use App\Moderation\Adapters\RuleBasedModeratorAdapter;
+use App\Moderation\DTO\ModerationVerdict;
+use App\Moderation\Services\DataMasker;
 use Throwable;
 
 class DefaultAiModerator implements AiModeratorInterface
 {
     private ?EntityStoreInterface $entityStore;
+    private RuleBasedModeratorAdapter $ruleAdapter;
+    private DatabaseModerationRepository $moderationRepo;
 
-    public function __construct(EntityStoreInterface|\App\Database\Connection|null $entityStoreOrConnection = null)
-    {
+    public function __construct(
+        EntityStoreInterface|Connection|null $entityStoreOrConnection = null,
+        ?DatabaseModerationRepository $moderationRepo = null
+    ) {
         if ($entityStoreOrConnection instanceof EntityStoreInterface) {
             $this->entityStore = $entityStoreOrConnection;
-        } elseif ($entityStoreOrConnection instanceof \App\Database\Connection) {
+        } elseif ($entityStoreOrConnection instanceof Connection) {
             $this->entityStore = new \App\Database\EntityManager($entityStoreOrConnection);
-        } elseif (app()->has(EntityStoreInterface::class)) {
+        } elseif (function_exists('app') && app()->has(EntityStoreInterface::class)) {
             $this->entityStore = app(EntityStoreInterface::class);
         } else {
             $this->entityStore = null;
         }
+
+        $this->moderationRepo = $moderationRepo ?? (function_exists('app') && app()->has(DatabaseModerationRepository::class) ? app(DatabaseModerationRepository::class) : new DatabaseModerationRepository($entityStoreOrConnection instanceof Connection ? $entityStoreOrConnection : null));
+        $this->ruleAdapter = new RuleBasedModeratorAdapter();
     }
 
     public function evaluateContent(string $content): array
@@ -41,55 +53,37 @@ class DefaultAiModerator implements AiModeratorInterface
             ];
         }
 
+        $locale = \App\Domain\LocaleContext::get();
+        $verdict = $this->ruleAdapter->moderate($clean, $locale);
+
         $reasons = [];
-        $spamScore = 0.0;
-        $toxicityScore = 0.0;
-
-        $linkCount = preg_match_all('/https?:\/\//i', $clean);
-        if ($linkCount > 3) {
-            $spamScore += min(50.0, (float)($linkCount * 15));
-            $reasons[] = 'excessive_links';
+        foreach ($verdict->getMatchedRules() as $rule) {
+            $reasons[] = $rule['rule_id'];
         }
 
-        if (preg_match('/(casino|viagra|free crypto|guaranteed profit|buy now cheap|telegram link)/i', $clean)) {
-            $spamScore += 45.0;
-            $reasons[] = 'spam_keywords';
-        }
-
-        $uppercaseCount = preg_match_all('/[A-Z]/', $clean);
-        $totalChars = max(1, strlen($clean));
-        if (($uppercaseCount / $totalChars) > 0.6 && strlen($clean) > 20) {
-            $spamScore += 25.0;
-            $toxicityScore += 20.0;
-            $reasons[] = 'excessive_caps';
-        }
-
-        if (preg_match('/(fuck|shit|bitch|bastard|asshole|idiot|moron|scam)/i', $clean)) {
-            $toxicityScore += 65.0;
-            $reasons[] = 'profanity_detected';
-        }
-
-        $spamScore = min(100.0, max(0.0, $spamScore));
-        $toxicityScore = min(100.0, max(0.0, $toxicityScore));
         $negativeSignals = preg_match_all('/\b(hate|awful|terrible|worst|angry|stupid|useless|fraud)\b/i', $clean);
         $positiveSignals = preg_match_all('/\b(thanks|helpful|great|excellent|love|solved|useful)\b/i', $clean);
-        $sentimentScore = max(-100.0, min(100.0, (($positiveSignals - $negativeSignals) / max(1, $positiveSignals + $negativeSignals)) * 100.0));
-        if ($sentimentScore <= -60.0) {
-            $toxicityScore = min(100.0, $toxicityScore + 20.0);
+        $totalSignals = $positiveSignals + $negativeSignals;
+        $sentimentScore = $totalSignals > 0 ? (($positiveSignals - $negativeSignals) / $totalSignals) * 100.0 : 0.0;
+        $sentimentScore = max(-100.0, min(100.0, $sentimentScore));
+
+        if ($sentimentScore <= -60.0 && !in_array('negative_sentiment', $reasons, true)) {
             $reasons[] = 'negative_sentiment';
         }
-        $isFlagged = ($spamScore >= 70.0) || ($toxicityScore >= 60.0);
+
+        $isFlagged = ($verdict->getSpamScore() >= 70.0) || ($verdict->getToxicityScore() >= 60.0);
         $confidence = min(99.0, 55.0 + count($reasons) * 12.0);
-        $moderationAction = $isFlagged && $confidence >= 79.0 ? 'auto_flag' : (($spamScore >= 40.0 || $toxicityScore >= 35.0) ? 'review' : 'allow');
+        $moderationAction = $isFlagged && $confidence >= 79.0 ? 'auto_flag' : (($verdict->getSpamScore() >= 40.0 || $verdict->getToxicityScore() >= 35.0) ? 'review' : 'allow');
 
         return [
-            'spam_score' => round($spamScore, 2),
-            'toxicity_score' => round($toxicityScore, 2),
+            'spam_score' => round($verdict->getSpamScore(), 2),
+            'toxicity_score' => round($verdict->getToxicityScore(), 2),
             'is_flagged' => $isFlagged,
             'sentiment_score' => round($sentimentScore, 2),
             'confidence' => round($confidence, 2),
             'moderation_action' => $moderationAction,
             'reasons' => $reasons,
+            'verdict' => $verdict->toArray(),
         ];
     }
 
@@ -127,5 +121,22 @@ class DefaultAiModerator implements AiModeratorInterface
         } catch (Throwable $e) {
             return false;
         }
+    }
+
+    public function recordVerdict(string $contentType, int $contentId, int $userId, ModerationVerdict $verdict, string $tenantId = 'default'): int
+    {
+        $matchedJson = json_encode($verdict->getMatchedRules(), JSON_UNESCAPED_UNICODE);
+        $matchedString = is_string($matchedJson) ? $matchedJson : '[]';
+
+        return $this->moderationRepo->recordVerdict(
+            $tenantId,
+            $contentType,
+            $contentId,
+            $userId,
+            $verdict->getVerdict(),
+            $verdict->getConfidenceScore(),
+            $matchedString,
+            $verdict->getSuggestedAction()
+        );
     }
 }

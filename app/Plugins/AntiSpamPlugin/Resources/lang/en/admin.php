@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'antispam' => 
+    'antispam' =>
     array (
       'abuse_detection_help' => 'Analyzes suspicious user agents, rapid posting patterns, and spam keywords.',
       'abuse_threshold' => 'Abuse Score Threshold (0-100)',

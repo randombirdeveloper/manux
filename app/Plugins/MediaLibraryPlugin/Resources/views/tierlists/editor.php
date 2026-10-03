@@ -79,7 +79,7 @@ $coverImagePath = $tierList ? $tierList->getCoverImagePath() : null;
     <div class="tier-rows-container" data-tier-rows>
         <?php foreach ($populatedTiers['rows'] as $row): ?>
             <div class="tier-row" data-row-id="<?= sanitize((string)($row['id'] ?? '')) ?>">
-                <div class="tier-row__header" style="background-color: <?= sanitize((string)($row['color'] ?? '#ff7f7f')) ?>;">
+                <div class="tier-row__header" data-tier-color="<?= sanitize((string)($row['color'] ?? '#ff7f7f')) ?>">
                     <input type="text" class="tier-row__label" value="<?= sanitize(str_starts_with((string)($row['label'] ?? ''), 'media.tier.') ? __((string)$row['label']) : (string)($row['label'] ?? '')) ?>" />
                 </div>
                 <div class="tier-row__items" data-tier-items>

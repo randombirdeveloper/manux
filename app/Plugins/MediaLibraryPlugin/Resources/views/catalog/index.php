@@ -30,7 +30,7 @@ $filters = $filters ?? [];
 
     <div class="media-filters-bar">
         <form method="GET" action="<?= sanitize(route('media.catalog')) ?>" class="media-filters-bar__form">
-            <input type="text" name="search" value="<?= sanitize((string)($filters['search'] ?? '')) ?>" class="media-filter-input" placeholder="<?= sanitize(__('media.common.search')) ?>..." style="min-width: 200px;" />
+            <input type="text" name="search" value="<?= sanitize((string)($filters['search'] ?? '')) ?>" class="media-filter-input media-filter-input--wide" placeholder="<?= sanitize(__('media.common.search')) ?>..." />
             <select name="type" class="media-filter-select">
                 <option value=""><?= sanitize(__('media.common.all')) ?> (<?= sanitize(__('media.common.type')) ?>)</option>
                 <option value="anime" <?= ($filters['type'] ?? '') === 'anime' ? 'selected' : '' ?>><?= sanitize(__('media.enums.type.anime')) ?></option>
@@ -82,7 +82,7 @@ $filters = $filters ?? [];
                                 <?php endif; ?>
                             </span>
                             <?php if ($item->getAverageScore() !== null): ?>
-                                <span style="color: #ecc94b; font-weight: 700;">
+                                <span class="media-score-highlight">
                                     <i class="fa-solid fa-star"></i> <?= number_format($item->getAverageScore(), 1) ?>
                                 </span>
                             <?php endif; ?>
@@ -93,7 +93,7 @@ $filters = $filters ?? [];
         </div>
 
         <?php if ($totalPages > 1): ?>
-            <div style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 2rem;">
+            <div class="media-flex-center">
                 <?php if ($page > 1): ?>
                     <a href="?page=<?= $page - 1 ?>&<?= http_build_query(array_diff_key($filters, ['page' => 1])) ?>" class="media-btn media-btn--secondary">&laquo;</a>
                 <?php endif; ?>

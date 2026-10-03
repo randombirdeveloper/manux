@@ -181,7 +181,6 @@ html:not(.dark) .perm-tab-btn:not(.active) .perm-tab-count.count-empty {
     font-weight: 800;
 }
 
-
 .role-designer-grid {
     display: flex;
     flex-direction: column;
@@ -207,7 +206,6 @@ html:not(.dark) .perm-tab-btn:not(.active) .perm-tab-count.count-empty {
         height: fit-content;
     }
 }
-
 
 .designer-btn-grid-5 {
     display: flex;
@@ -262,7 +260,6 @@ html:not(.dark) .perm-tab-btn:not(.active) .perm-tab-count.count-empty {
     }
 }
 
-
 .designer-range-input {
     -webkit-appearance: none;
     appearance: none;
@@ -313,7 +310,6 @@ html:not(.dark) .perm-tab-btn:not(.active) .perm-tab-count.count-empty {
     transform: scale(1.25);
     box-shadow: 0 0 14px rgba(99, 102, 241, 0.9);
 }
-
 
 .designer-color-well {
     position: relative;

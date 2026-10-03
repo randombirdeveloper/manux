@@ -59,4 +59,3 @@ class PathSanitizer
         return ltrim($clean, '.');
     }
 }
-

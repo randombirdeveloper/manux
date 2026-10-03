@@ -26,55 +26,45 @@ $showVisitors = (bool)($privacy->show_profile_visitors ?? true);
             <input type="hidden" name="csrf_token" value="<?= sanitize($csrfToken) ?>" />
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="form-group space-y-1.5">
-                    <label for="dm_privacy" class="block text-sm font-semibold text-color">
-                        <?= sanitize(__('theme.profile.dm_privacy')) ?>
-                    </label>
-                    <select id="dm_privacy" name="dm_privacy" class="form-control w-full">
-                        <option value="everyone" <?= $dmPrivacy === UserPrivacySetting::PRIVACY_EVERYONE ? 'selected' : '' ?>>
-                            <?= sanitize(__('theme.profile.privacy_everyone')) ?>
-                        </option>
-                        <option value="friends" <?= $dmPrivacy === UserPrivacySetting::PRIVACY_FRIENDS ? 'selected' : '' ?>>
-                            <?= sanitize(__('theme.profile.privacy_friends')) ?>
-                        </option>
-                        <option value="nobody" <?= $dmPrivacy === UserPrivacySetting::PRIVACY_NOBODY ? 'selected' : '' ?>>
-                            <?= sanitize(__('theme.profile.privacy_nobody')) ?>
-                        </option>
-                    </select>
-                </div>
+                <?= render_form_select([
+                    'id' => 'dm_privacy',
+                    'name' => 'dm_privacy',
+                    'label' => (string)__('theme.profile.dm_privacy'),
+                    'value' => $dmPrivacy,
+                    'icon' => 'fa-solid fa-comments',
+                    'options' => [
+                        UserPrivacySetting::PRIVACY_EVERYONE => (string)__('theme.profile.privacy_everyone'),
+                        UserPrivacySetting::PRIVACY_FRIENDS => (string)__('theme.profile.privacy_friends'),
+                        UserPrivacySetting::PRIVACY_NOBODY => (string)__('theme.profile.privacy_nobody'),
+                    ],
+                ]) ?>
 
-                <div class="form-group space-y-1.5">
-                    <label for="birthday_visibility" class="block text-sm font-semibold text-color">
-                        <?= sanitize(__('theme.profile.birthday_visibility')) ?>
-                    </label>
-                    <select id="birthday_visibility" name="birthday_visibility" class="form-control w-full">
-                        <option value="everyone" <?= $birthdayVisibility === UserPrivacySetting::PRIVACY_EVERYONE ? 'selected' : '' ?>>
-                            <?= sanitize(__('theme.profile.privacy_everyone')) ?>
-                        </option>
-                        <option value="friends" <?= $birthdayVisibility === UserPrivacySetting::PRIVACY_FRIENDS ? 'selected' : '' ?>>
-                            <?= sanitize(__('theme.profile.privacy_friends')) ?>
-                        </option>
-                        <option value="nobody" <?= $birthdayVisibility === UserPrivacySetting::PRIVACY_NOBODY ? 'selected' : '' ?>>
-                            <?= sanitize(__('theme.profile.privacy_nobody')) ?>
-                        </option>
-                    </select>
-                </div>
+                <?= render_form_select([
+                    'id' => 'birthday_visibility',
+                    'name' => 'birthday_visibility',
+                    'label' => (string)__('theme.profile.birthday_visibility'),
+                    'value' => $birthdayVisibility,
+                    'icon' => 'fa-solid fa-cake-candles',
+                    'options' => [
+                        UserPrivacySetting::PRIVACY_EVERYONE => (string)__('theme.profile.privacy_everyone'),
+                        UserPrivacySetting::PRIVACY_FRIENDS => (string)__('theme.profile.privacy_friends'),
+                        UserPrivacySetting::PRIVACY_NOBODY => (string)__('theme.profile.privacy_nobody'),
+                    ],
+                ]) ?>
 
-                <div class="form-group space-y-1.5 md:col-span-2">
-                    <label for="friends_visibility" class="block text-sm font-semibold text-color">
-                        <?= sanitize(__('theme.profile.friends_visibility')) ?>
-                    </label>
-                    <select id="friends_visibility" name="friends_visibility" class="form-control w-full">
-                        <option value="everyone" <?= $friendsVisibility === UserPrivacySetting::PRIVACY_EVERYONE ? 'selected' : '' ?>>
-                            <?= sanitize(__('theme.profile.privacy_everyone')) ?>
-                        </option>
-                        <option value="friends" <?= $friendsVisibility === UserPrivacySetting::PRIVACY_FRIENDS ? 'selected' : '' ?>>
-                            <?= sanitize(__('theme.profile.privacy_friends')) ?>
-                        </option>
-                        <option value="nobody" <?= $friendsVisibility === UserPrivacySetting::PRIVACY_NOBODY ? 'selected' : '' ?>>
-                            <?= sanitize(__('theme.profile.privacy_nobody')) ?>
-                        </option>
-                    </select>
+                <div class="md:col-span-2">
+                    <?= render_form_select([
+                        'id' => 'friends_visibility',
+                        'name' => 'friends_visibility',
+                        'label' => (string)__('theme.profile.friends_visibility'),
+                        'value' => $friendsVisibility,
+                        'icon' => 'fa-solid fa-user-group',
+                        'options' => [
+                            UserPrivacySetting::PRIVACY_EVERYONE => (string)__('theme.profile.privacy_everyone'),
+                            UserPrivacySetting::PRIVACY_FRIENDS => (string)__('theme.profile.privacy_friends'),
+                            UserPrivacySetting::PRIVACY_NOBODY => (string)__('theme.profile.privacy_nobody'),
+                        ],
+                    ]) ?>
                 </div>
 
                 <div class="md:col-span-2 pt-2">

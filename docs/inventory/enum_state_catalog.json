@@ -1,0 +1,507 @@
+{
+    "AttachmentStatus": {
+        "class": "App\\Domain\\Enums\\AttachmentStatus",
+        "backed": true,
+        "backing_type": "int",
+        "cases": {
+            "PENDING": 0,
+            "ACTIVE": 1,
+            "REJECTED": 2,
+            "DELETED": 3
+        }
+    },
+    "AvatarPreset": {
+        "class": "App\\Domain\\Enums\\AvatarPreset",
+        "backed": true,
+        "backing_type": "string",
+        "cases": {
+            "NARUTO": "naruto",
+            "ICHIGO": "ichigo",
+            "NATSU": "natsu",
+            "ASTA": "asta",
+            "YUNO": "yuno",
+            "LUFFY": "luffy",
+            "GOKU": "goku",
+            "LEVI": "levi",
+            "GOJO": "gojo",
+            "ITADORI": "itadori",
+            "TANJIRO": "tanjiro",
+            "MIDORIYA": "midoriya",
+            "KILLUA": "killua",
+            "GON": "gon",
+            "EDWARD": "edward",
+            "LIGHT": "light",
+            "DENJI": "denji",
+            "JINWOO": "jinwoo",
+            "BAAM": "baam",
+            "ZORO": "zoro",
+            "SASUKE": "sasuke",
+            "KAKASHI": "kakashi",
+            "EREN": "eren",
+            "LOID": "loid",
+            "ARTHUR_LEYWIN": "arthur_leywin",
+            "MIKASA": "mikasa",
+            "NEZUKO": "nezuko",
+            "HINATA": "hinata",
+            "SAKURA": "sakura",
+            "NAMI": "nami",
+            "ROBIN": "robin",
+            "YOR": "yor",
+            "ANYA": "anya",
+            "NOBARA": "nobara",
+            "MAKI": "maki",
+            "POWER": "power",
+            "MAKIMA": "makima",
+            "ERZA": "erza",
+            "ASUNA": "asuna",
+            "ZERO_TWO": "zero_two",
+            "REM": "rem",
+            "EMILIA": "emilia",
+            "FRIEREN": "frieren",
+            "FERN": "fern",
+            "URAKARA": "urakara",
+            "AI_HOSHINO": "ai_hoshino",
+            "CHA_HAEIN": "cha_haein",
+            "RIMURU": "rimuru",
+            "KURAPIKA": "kurapika",
+            "HANGE": "hange",
+            "ENVY": "envy",
+            "CHOPPER": "chopper",
+            "HAPPY": "happy",
+            "POCHITA": "pochita",
+            "KOROSENSEI": "korosensei",
+            "RYUK": "ryuk",
+            "L": "l",
+            "AINZ": "ainz",
+            "SUKUNA": "sukuna",
+            "MERUEM": "meruem",
+            "BOND": "bond",
+            "KING": "king",
+            "HAKU": "haku",
+            "CRONA": "crona",
+            "KANEKI": "kaneki"
+        }
+    },
+    "BannerSplashPreset": {
+        "class": "App\\Domain\\Enums\\BannerSplashPreset",
+        "backed": true,
+        "backing_type": "string",
+        "cases": {
+            "NARUTO": "naruto",
+            "ONE_PIECE": "one_piece",
+            "ATTACK_ON_TITAN": "attack_on_titan",
+            "BLEACH": "bleach",
+            "DRAGON_BALL": "dragon_ball",
+            "DEMON_SLAYER": "demon_slayer",
+            "JUJUTSU_KAISEN": "jujutsu_kaisen",
+            "HUNTER_X_HUNTER": "hunter_x_hunter",
+            "FULLMETAL_ALCHEMIST": "fullmetal_alchemist",
+            "DEATH_NOTE": "death_note",
+            "CHAINSAW_MAN": "chainsaw_man",
+            "SPY_X_FAMILY": "spy_x_family",
+            "TOKYO_GHOUL": "tokyo_ghoul",
+            "SWORD_ART_ONLINE": "sword_art_online",
+            "BLACK_CLOVER": "black_clover",
+            "ONE_PUNCH_MAN": "one_punch_man",
+            "VINLAND_SAGA": "vinland_saga",
+            "MOB_PSYCHO_100": "mob_psycho_100",
+            "FAIRY_TAIL": "fairy_tail",
+            "BLUE_LOCK": "blue_lock",
+            "TOKYO_REVENGERS": "tokyo_revengers",
+            "DR_STONE": "dr_stone",
+            "FIRE_FORCE": "fire_force",
+            "HAIKYUU": "haikyuu",
+            "CODE_GEASS": "code_geass",
+            "EVANGELION": "evangelion",
+            "COWBOY_BEBOP": "cowboy_bebop",
+            "STEINS_GATE": "steins_gate",
+            "RE_ZERO": "re_zero",
+            "OVERLORD": "overlord",
+            "MUSHOKU_TENSEI": "mushoku_tensei",
+            "BERSERK": "berserk",
+            "VAGABOND": "vagabond",
+            "KINGDOM": "kingdom",
+            "FRIEREN": "frieren",
+            "DANDADAN": "dandadan",
+            "KAIJU_NO_8": "kaiju_no_8",
+            "OSHI_NO_KO": "oshi_no_ko",
+            "BOCCHI_THE_ROCK": "bocchi_the_rock",
+            "CYBERPUNK_EDGERUNNERS": "cyberpunk_edgerunners",
+            "HELLS_PARADISE": "hells_paradise",
+            "UNDEAD_UNLUCK": "undead_unluck",
+            "MASHLE": "mashle",
+            "MY_HERO_ACADEMIA": "my_hero_academia",
+            "JOJOS_BIZARRE_ADVENTURE": "jojos_bizarre_adventure",
+            "FATE_STAY_NIGHT": "fate_stay_night",
+            "CLASSROOM_OF_THE_ELITE": "classroom_of_the_elite",
+            "NORAGAMI": "noragami",
+            "ASSASSINATION_CLASSROOM": "assassination_classroom",
+            "SOLO_LEVELING": "solo_leveling",
+            "TOWER_OF_GOD": "tower_of_god",
+            "BEGINNING_AFTER_THE_END": "beginning_after_the_end",
+            "OMNISCIENT_READER": "omniscient_reader",
+            "NOBLESSE": "noblesse",
+            "GOD_OF_HIGH_SCHOOL": "god_of_high_school",
+            "ELECEED": "eleceed",
+            "LOOKISM": "lookism",
+            "WIND_BREAKER": "wind_breaker",
+            "NANO_MACHINE": "nano_machine",
+            "MOUNT_HUA_SECT": "mount_hua_sect",
+            "LINK_CLICK": "link_click",
+            "THE_KINGS_AVATAR": "the_kings_avatar",
+            "SCISSOR_SEVEN": "scissor_seven",
+            "HEAVEN_OFFICIALS_BLESSING": "heaven_officials_blessing",
+            "YOUR_NAME": "your_name"
+        }
+    },
+    "ClubStatus": {
+        "class": "App\\Domain\\Enums\\ClubStatus",
+        "backed": true,
+        "backing_type": "int",
+        "cases": {
+            "DRAFT": 0,
+            "PENDING": 1,
+            "ACTIVE": 2,
+            "REJECTED": 3,
+            "ARCHIVED": 4
+        }
+    },
+    "EmailChangeStatus": {
+        "class": "App\\Domain\\Enums\\EmailChangeStatus",
+        "backed": true,
+        "backing_type": "int",
+        "cases": {
+            "PENDING": 0,
+            "VERIFIED": 1,
+            "EXPIRED": 2,
+            "CANCELLED": 3
+        }
+    },
+    "FriendshipStatus": {
+        "class": "App\\Domain\\Enums\\FriendshipStatus",
+        "backed": true,
+        "backing_type": "int",
+        "cases": {
+            "PENDING": 0,
+            "ACCEPTED": 1,
+            "REJECTED": 2,
+            "BLOCKED": 3
+        }
+    },
+    "KnowledgeGuideRevisionStatus": {
+        "class": "App\\Domain\\Enums\\KnowledgeGuideRevisionStatus",
+        "backed": true,
+        "backing_type": "int",
+        "cases": {
+            "DRAFT": 0,
+            "REVIEW": 1,
+            "PUBLISHED": 2,
+            "REJECTED": 3,
+            "ARCHIVED": 4
+        }
+    },
+    "KnowledgeGuideStatus": {
+        "class": "App\\Domain\\Enums\\KnowledgeGuideStatus",
+        "backed": true,
+        "backing_type": "int",
+        "cases": {
+            "DRAFT": 0,
+            "REVIEW": 1,
+            "PUBLISHED": 2,
+            "REJECTED": 3,
+            "ARCHIVED": 4
+        }
+    },
+    "NewsletterCampaignStatus": {
+        "class": "App\\Domain\\Enums\\NewsletterCampaignStatus",
+        "backed": true,
+        "backing_type": "int",
+        "cases": {
+            "DRAFT": 0,
+            "QUEUED": 1,
+            "SENDING": 2,
+            "COMPLETED": 3,
+            "FAILED": 4
+        }
+    },
+    "NotificationDeliveryStatus": {
+        "class": "App\\Domain\\Enums\\NotificationDeliveryStatus",
+        "backed": true,
+        "backing_type": "int",
+        "cases": {
+            "PENDING": 0,
+            "SENT": 1,
+            "FAILED": 2,
+            "SKIPPED": 3
+        }
+    },
+    "OutboxStatus": {
+        "class": "App\\Domain\\Enums\\OutboxStatus",
+        "backed": true,
+        "backing_type": "int",
+        "cases": {
+            "PENDING": 0,
+            "PROCESSED": 1,
+            "FAILED": 2
+        }
+    },
+    "PluginLifecycleStatus": {
+        "class": "App\\Domain\\Enums\\PluginLifecycleStatus",
+        "backed": true,
+        "backing_type": "string",
+        "cases": {
+            "INSTALLED": "installed",
+            "ACTIVE": "active",
+            "DISABLED": "disabled",
+            "ERROR": "error"
+        }
+    },
+    "PublicationScheduleStatus": {
+        "class": "App\\Domain\\Enums\\PublicationScheduleStatus",
+        "backed": true,
+        "backing_type": "int",
+        "cases": {
+            "PENDING": 0,
+            "PUBLISHED": 1,
+            "FAILED": 2,
+            "CANCELLED": 3
+        }
+    },
+    "ReactionType": {
+        "class": "App\\Domain\\Enums\\ReactionType",
+        "backed": true,
+        "backing_type": "string",
+        "cases": {
+            "LIKE": "like",
+            "LOVE": "love",
+            "INSIGHTFUL": "insightful",
+            "FUNNY": "funny",
+            "CELEBRATE": "celebrate",
+            "SUPPORT": "support"
+        }
+    },
+    "ReportStatus": {
+        "class": "App\\Domain\\Enums\\ReportStatus",
+        "backed": true,
+        "backing_type": "int",
+        "cases": {
+            "PENDING": 0,
+            "INVESTIGATING": 1,
+            "RESOLVED": 2,
+            "DISMISSED": 3
+        }
+    },
+    "ReportTargetType": {
+        "class": "App\\Domain\\Enums\\ReportTargetType",
+        "backed": true,
+        "backing_type": "string",
+        "cases": {
+            "POST": "post",
+            "THREAD": "thread",
+            "USER": "user"
+        }
+    },
+    "RoleBadgePreset": {
+        "class": "App\\Domain\\Enums\\RoleBadgePreset",
+        "backed": true,
+        "backing_type": "string",
+        "cases": {
+            "BRAND_INDIGO": "brand_indigo",
+            "EMERALD_VIP": "emerald_vip",
+            "GOLDEN_CHAMPION": "golden_champion",
+            "CYBERPUNK_NEON": "cyberpunk_neon",
+            "CRIMSON_ROYAL": "crimson_royal",
+            "DARK_STEEL": "dark_steel",
+            "SUNSET_ORANGE": "sunset_orange"
+        }
+    },
+    "SavedSearchStatus": {
+        "class": "App\\Domain\\Enums\\SavedSearchStatus",
+        "backed": true,
+        "backing_type": "int",
+        "cases": {
+            "DISABLED": 0,
+            "ACTIVE": 1,
+            "PAUSED": 2
+        }
+    },
+    "SocialPlatform": {
+        "class": "App\\Domain\\Enums\\SocialPlatform",
+        "backed": true,
+        "backing_type": "string",
+        "cases": {
+            "Instagram": "instagram",
+            "Facebook": "facebook",
+            "X": "x",
+            "Twitter": "twitter",
+            "Threads": "threads",
+            "Discord": "discord",
+            "Youtube": "youtube",
+            "Tiktok": "tiktok",
+            "Github": "github",
+            "Linkedin": "linkedin",
+            "Twitch": "twitch",
+            "Telegram": "telegram",
+            "Reddit": "reddit",
+            "Pinterest": "pinterest",
+            "Snapchat": "snapchat",
+            "Whatsapp": "whatsapp",
+            "Steam": "steam",
+            "Spotify": "spotify",
+            "Medium": "medium",
+            "Patreon": "patreon",
+            "Dribbble": "dribbble",
+            "Behance": "behance",
+            "Kick": "kick",
+            "Mastodon": "mastodon",
+            "Bluesky": "bluesky",
+            "Gitlab": "gitlab",
+            "Bitbucket": "bitbucket",
+            "Stackoverflow": "stackoverflow",
+            "Vimeo": "vimeo",
+            "Soundcloud": "soundcloud",
+            "Website": "website"
+        }
+    },
+    "StatusCardVariant": {
+        "class": "App\\Domain\\Enums\\StatusCardVariant",
+        "backed": true,
+        "backing_type": "string",
+        "cases": {
+            "INFO": "info",
+            "SUCCESS": "success",
+            "WARNING": "warning",
+            "DANGER": "danger",
+            "NEUTRAL": "neutral",
+            "PURPLE": "purple"
+        }
+    },
+    "SubscriptionLevel": {
+        "class": "App\\Domain\\Enums\\SubscriptionLevel",
+        "backed": true,
+        "backing_type": "string",
+        "cases": {
+            "WATCHING": "watching",
+            "TRACKING": "tracking",
+            "NORMAL": "normal",
+            "MUTED": "muted"
+        }
+    },
+    "TenantMembershipStatus": {
+        "class": "App\\Domain\\Enums\\TenantMembershipStatus",
+        "backed": true,
+        "backing_type": "int",
+        "cases": {
+            "PENDING": 0,
+            "ACTIVE": 1,
+            "SUSPENDED": 2,
+            "REVOKED": 3
+        }
+    },
+    "TenantStatus": {
+        "class": "App\\Domain\\Enums\\TenantStatus",
+        "backed": true,
+        "backing_type": "int",
+        "cases": {
+            "INACTIVE": 0,
+            "ACTIVE": 1,
+            "SUSPENDED": 2,
+            "ARCHIVED": 3
+        }
+    },
+    "ThreadPrefixIcon": {
+        "class": "App\\Domain\\Enums\\ThreadPrefixIcon",
+        "backed": true,
+        "backing_type": "string",
+        "cases": {
+            "NONE": "",
+            "TAG": "fa-tag",
+            "STAR": "fa-star",
+            "FIRE": "fa-fire",
+            "BOLT": "fa-bolt",
+            "CHECK": "fa-check",
+            "EXCLAMATION": "fa-circle-exclamation",
+            "QUESTION": "fa-circle-question",
+            "INFO": "fa-circle-info",
+            "BUG": "fa-bug",
+            "SHIELD": "fa-shield-halved",
+            "LOCK": "fa-lock",
+            "PIN": "fa-thumbtack",
+            "HEART": "fa-heart",
+            "THUMBS_UP": "fa-thumbs-up",
+            "BELL": "fa-bell",
+            "BOOKMARK": "fa-bookmark",
+            "CROWN": "fa-crown",
+            "GEM": "fa-gem",
+            "TROPHY": "fa-trophy",
+            "ROCKET": "fa-rocket",
+            "LIGHTBULB": "fa-lightbulb",
+            "EYE": "fa-eye",
+            "FLAG": "fa-flag",
+            "CODE": "fa-code",
+            "TERMINAL": "fa-terminal",
+            "GEAR": "fa-gear",
+            "WRENCH": "fa-wrench",
+            "HEADPHONES": "fa-headphones",
+            "CAMERA": "fa-camera",
+            "LINK": "fa-link",
+            "SPARKLES": "fa-wand-magic-sparkles"
+        }
+    },
+    "TopicDraftStatus": {
+        "class": "App\\Domain\\Enums\\TopicDraftStatus",
+        "backed": true,
+        "backing_type": "int",
+        "cases": {
+            "SAVED": 0,
+            "ACTIVE": 1,
+            "PUBLISHED": 2,
+            "DISCARDED": 3
+        }
+    },
+    "UserRole": {
+        "class": "App\\Domain\\Enums\\UserRole",
+        "backed": true,
+        "backing_type": "int",
+        "cases": {
+            "SUPER_ADMIN": 1,
+            "ADMIN": 2,
+            "MODERATOR": 3,
+            "VIP": 4,
+            "MEMBER": 5,
+            "BANNED": 6,
+            "GUEST": 7
+        }
+    },
+    "UserStatus": {
+        "class": "App\\Domain\\Enums\\UserStatus",
+        "backed": true,
+        "backing_type": "int",
+        "cases": {
+            "PENDING": 0,
+            "ACTIVE": 1,
+            "SUSPENDED": 2,
+            "BANNED": 3
+        }
+    },
+    "WarningStatus": {
+        "class": "App\\Domain\\Enums\\WarningStatus",
+        "backed": true,
+        "backing_type": "int",
+        "cases": {
+            "PENDING": 0,
+            "ACTIVE": 1,
+            "EXPIRED": 2,
+            "REVOKED": 3
+        }
+    },
+    "WebhookStatus": {
+        "class": "App\\Domain\\Enums\\WebhookStatus",
+        "backed": true,
+        "backing_type": "int",
+        "cases": {
+            "INACTIVE": 0,
+            "ACTIVE": 1
+        }
+    }
+}

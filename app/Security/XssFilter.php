@@ -37,7 +37,7 @@ class XssFilter
 
     private static function stripDangerousTagsAndAttributes(string $input): string
     {
-        
+
         $dangerousTags = [
             'script', 'iframe', 'object', 'embed', 'style', 'applet', 'base', 'link',
             'meta', 'head', 'html', 'body', 'form', 'input', 'button', 'textarea',

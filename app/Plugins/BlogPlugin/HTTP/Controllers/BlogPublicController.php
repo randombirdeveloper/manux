@@ -242,6 +242,12 @@ class BlogPublicController
             $orderBy = 'newest';
         }
 
+        $dateFrom = !empty($params['date_from']) ? trim((string)$params['date_from']) : null;
+        $dateTo = !empty($params['date_to']) ? trim((string)$params['date_to']) : null;
+        if ($dateFrom !== null && $dateTo !== null && $dateFrom > $dateTo) {
+            $dateTo = null;
+        }
+
         return [
             'page' => max(1, (int)($params['page'] ?? 1)),
             'search' => $search,
@@ -250,8 +256,8 @@ class BlogPublicController
             'category_id' => isset($params['category']) && (int)$params['category'] > 0 ? (int)$params['category'] : null,
             'tag_id' => isset($params['tag']) && (int)$params['tag'] > 0 ? (int)$params['tag'] : null,
             'author_id' => isset($params['author']) && (int)$params['author'] > 0 ? (int)$params['author'] : null,
-            'date_from' => !empty($params['date_from']) ? trim((string)$params['date_from']) : null,
-            'date_to' => !empty($params['date_to']) ? trim((string)$params['date_to']) : null,
+            'date_from' => $dateFrom,
+            'date_to' => $dateTo,
         ];
     }
 

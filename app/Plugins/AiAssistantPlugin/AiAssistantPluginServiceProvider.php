@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Plugins\AiAssistantPlugin;
 
+use Framework\Contracts\Extension\MigrationContributorInterface;
 use Framework\Contracts\Extension\RegistrationContext;
 use Framework\Contracts\Extension\RuntimeContext;
 use App\Core\Features\FeatureManifest;
@@ -14,8 +15,14 @@ use App\Core\Routing\RouteDefinition;
 use App\Core\Routing\RouteScope;
 use App\Core\View\ViewSource;
 
-final class AiAssistantPluginServiceProvider implements FeatureProviderInterface
+final class AiAssistantPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface
 {
+    public function migrations(): array
+    {
+        return [
+            \App\Plugins\AiAssistantPlugin\Migrations\CreateAiSummariesTable::class,
+        ];
+    }
     public static function manifest(): FeatureManifest
     {
         return new FeatureManifest('ai_assistant', FeatureType::PLUGIN, self::class, 100);

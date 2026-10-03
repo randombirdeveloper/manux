@@ -13,4 +13,3 @@ class BanUserCommand implements CommandInterface
         public string $reason
     ) {}
 }
-

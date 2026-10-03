@@ -20,13 +20,10 @@ class HoneypotCaptchaAndAuditTest extends TestCase
 
         $this->assertTrue(str_contains($fieldsHtml, 'name="my_name_field"'), 'Form fields should contain honeypot input name');
 
-        
         $this->assertTrue($hp->isSpam(['my_name_field' => 'I am bot']) === true, 'Filled honeypot input should be flagged as spam');
 
-        
         $this->assertTrue($hp->isSpam(['my_name_field' => '', '_form_time' => time()]) === true, 'Submission faster than minimum seconds should be flagged as spam');
 
-        
         $this->assertTrue($hp->isSpam(['my_name_field' => '', '_form_time' => time() - 3]) === false, 'Valid submission should pass');
     }
 

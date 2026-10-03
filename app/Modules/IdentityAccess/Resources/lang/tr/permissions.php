@@ -3,22 +3,22 @@
 declare(strict_types=1);
 
 return array (
-  'category' => 
+  'category' =>
   array (
     'create' => 'Yeni Kategori Ekleme',
     'delete' => 'Kategori Silme',
     'edit' => 'Kategori Düzenleme',
     'view' => 'Kategorileri Görüntüleme',
   ),
-  'feed' => 
+  'feed' =>
   array (
-    'discover' => 
+    'discover' =>
     array (
       'view' => 'Keşif Akışını Görüntüleme',
     ),
     'discover_view' => 'Keşif Akışını Görüntüleme',
   ),
-  'groups' => 
+  'groups' =>
   array (
     'categories' => 'Kategori Yönetimi',
     'languages' => 'Dil ve Çeviri Yönetimi',
@@ -30,13 +30,22 @@ return array (
     'themes' => 'Tema ve Eklenti Yönetimi',
     'threads' => 'Konu ve Tartışma Yönetimi',
     'profile' => 'Profil ve Medya İzinleri',
+    'communities' => 'Topluluk ve Grup Yönetimi',
   ),
-  'language' => 
+  'communities' =>
+  array (
+    'reputation' =>
+    array (
+      'manage' => 'Topluluk İtibarını Yönetme',
+    ),
+    'reputation_manage' => 'Topluluk İtibarını Yönetme',
+  ),
+  'language' =>
   array (
     'edit' => 'Çevirileri Düzenleme',
     'view' => 'Dilleri İnceleme',
   ),
-  'member' => 
+  'member' =>
   array (
     'create' => 'Yeni Üye Ekleme',
     'delete' => 'Üye Hesabı Silme / Yasaklama',
@@ -44,19 +53,19 @@ return array (
     'edit_role' => 'Üye Rolü Değiştirme',
     'view' => 'Üye Listesini İnceleme',
   ),
-  'moderation' => 
+  'moderation' =>
   array (
     'act' => 'Raporları Çözümleme / İşleme Alama',
     'panel_access' => 'Moderasyon Paneline Erişim',
     'pm_audit' => 'Özel Mesajları Denetleme',
     'view' => 'Moderasyon Kuyruğunu İnceleme',
   ),
-  'plugin' => 
+  'plugin' =>
   array (
     'manage' => 'Eklenti Yönetimi',
     'view' => 'Eklentileri İnceleme',
   ),
-  'post' => 
+  'post' =>
   array (
     'create' => 'Cevap Yazma',
     'delete' => 'Kendi Cevabını Silme',
@@ -66,21 +75,21 @@ return array (
     'react' => 'Gönderiye Reaksiyon Verme',
     'view' => 'Gönderileri Görüntüleme',
   ),
-  'profile' => 
+  'profile' =>
   array (
     'avatar_upload_denied' => 'Özel avatar yükleme izniniz bulunmuyor. Lütfen galeriden hazır bir avatar seçin.',
     'cover_upload_denied' => 'Özel kapak fotoğrafı yükleme izniniz bulunmuyor. Lütfen galeriden hazır bir görsel seçin.',
     'upload_avatar' => 'Özel Avatar Yükleme',
     'upload_cover' => 'Özel Kapak Fotoğrafı Yükleme',
   ),
-  'role' => 
+  'role' =>
   array (
     'create' => 'Yeni Rol Oluşturma',
     'delete' => 'Rol Silme',
     'edit' => 'Rol Yetkilerini Düzenleme',
     'view' => 'Rol Matrisini Görüntüleme',
   ),
-  'system' => 
+  'system' =>
   array (
     'admin_access' => 'Yönetim Paneline Erişim',
     'backups' => 'Sistem Yedeklerini Yönetme',
@@ -88,18 +97,18 @@ return array (
     'settings_edit' => 'Sistem Ayarlarını Düzenleme',
     'settings_view' => 'Sistem Ayarlarını Görüntüleme',
   ),
-  'theme' => 
+  'theme' =>
   array (
     'customize' => 'Tema Özelleştirme',
     'install' => 'Tema Yükleme/Silme',
-    'pagebuilder' => 
+    'pagebuilder' =>
     array (
       'publish' => 'Tasarım ve Yerleşim Yayınlama',
     ),
     'pagebuilder_publish' => 'Tasarım ve Yerleşim Yayınlama',
     'view' => 'Temaları Listeleme',
   ),
-  'thread' => 
+  'thread' =>
   array (
     'create' => 'Yeni Konu Oluşturma',
     'delete' => 'Kendi Konusunu Silme',

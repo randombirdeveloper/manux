@@ -19,14 +19,21 @@ $scriptsPartial = $themeManager->resolveTemplate('admin/partials/scripts');
 $settingsManager = new \App\Settings\SettingsSchemaManager();
 $defaultMode = (string)($settingsManager->getSetting('theme_mode', 'dark'));
 $defaultAccent = (string)($settingsManager->getSetting('theme_accent', 'crimson'));
+$spaAdminEnabled = (bool)($settingsManager->getSetting('spa_navigation_admin_enabled', true));
 $safeAccentClass = in_array($defaultAccent, ['crimson', 'emerald', 'indigo', 'amber', 'cyan'], true) ? 'accent-' . $defaultAccent : '';
+$headMergeAttr = $spaAdminEnabled ? 'hx-head="merge"' : '';
+$bodySpaAttrs = $spaAdminEnabled ? 'hx-ext="head-support" data-admin-spa="on" data-admin-spa-enabled="true"' : '';
+$activeRouteName = (string)($activeRoute ?? '');
 ?>
 <!DOCTYPE html>
 <html lang="<?= sanitize($_SESSION['locale'] ?? $locale ?? 'tr') ?>" class="<?= $defaultMode === 'light' ? 'light' : 'dark' ?> <?= $safeAccentClass ?> admin-ui" data-theme="<?= sanitize($defaultMode) ?>" data-theme-accent="<?= sanitize($defaultAccent) ?>" data-default-mode="<?= sanitize($defaultMode) ?>" data-default-accent="<?= sanitize($defaultAccent) ?>">
-<head>
+<head <?= $headMergeAttr ?>>
     <?php \App\Core\FileLoader::include($headPartial, get_defined_vars()); ?>
 </head>
-<body class="admin-app">
+<body class="admin-app" <?= $bodySpaAttrs ?>>
+    <?php if ($spaAdminEnabled): ?>
+        <div id="admin-spa-progress-bar" class="admin-spa-progress-bar" aria-hidden="true"></div>
+    <?php endif; ?>
     <a href="#main-content" class="skip-link sr-only focus:not-sr-only"><?= sanitize(__('admin.header.skip_to_content')) ?></a>
     <div id="sidebar-overlay" class="hidden"></div>
     <div id="mybb-nav-wrapper" class="hidden">
@@ -40,14 +47,14 @@ $safeAccentClass = in_array($defaultAccent, ['crimson', 'emerald', 'indigo', 'am
             <div id="sidebar-header-wrapper">
                 <?php \App\Core\FileLoader::include($headerPartial, get_defined_vars()); ?>
             </div>
-            <main class="admin-main-content" id="main-content">
+            <main class="admin-main-content" id="main-content" tabindex="-1" data-admin-route="<?= sanitize($activeRouteName) ?>" data-admin-spa-content="true">
                 <?php if (!empty($swalSuccess)): ?>
                     <div data-swal-type="success" data-swal-toast="true" data-swal-title="<?= sanitize(__('admin.common.success')) ?>" data-swal-text="<?= sanitize($swalSuccess) ?>" class="hidden"></div>
                 <?php endif; ?>
                 <?php if (!empty($swalError)): ?>
                     <div data-swal-type="error" data-swal-title="<?= sanitize(__('admin.common.error')) ?>" data-swal-text="<?= sanitize($swalError) ?>" class="hidden"></div>
                 <?php endif; ?>
-                <?= \App\Navigation\Breadcrumb::render($activeRoute ?? '') ?>
+                <?= \App\Navigation\Breadcrumb::render($activeRouteName) ?>
                 <?php load_content(); ?>
             </main>
             <?php \App\Core\FileLoader::include($footerPartial, get_defined_vars()); ?>

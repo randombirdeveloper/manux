@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'antispam' => 
+    'antispam' =>
     array (
       'abuse_detection_help' => 'Analysiert auffällige Browser-Header, Seriennachrichten und Spam-Schlüsselwörter.',
       'abuse_threshold' => 'Schwellenwert für Missbrauchswert (0-100)',

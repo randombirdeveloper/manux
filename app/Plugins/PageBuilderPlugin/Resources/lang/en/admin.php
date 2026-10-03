@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'custom_pages' => 
+    'custom_pages' =>
     array (
       'add_page' => 'Add New Page',
       'edit_page' => 'Edit Page',

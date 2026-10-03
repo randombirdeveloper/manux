@@ -53,19 +53,16 @@ class Grammar
             $columns[] = $def;
         }
 
-        
         foreach ($blueprint->getPrimaryKeys() as $cols) {
             $escaped = array_map(fn($c) => "`{$c}`", $cols);
             $columns[] = "PRIMARY KEY (" . implode(', ', $escaped) . ")";
         }
 
-        
         foreach ($blueprint->getUniques() as $cols) {
             $escaped = array_map(fn($c) => "`{$c}`", $cols);
             $columns[] = "UNIQUE (" . implode(', ', $escaped) . ")";
         }
 
-        
         foreach ($blueprint->getForeignKeys() as $fk) {
             $columns[] = "FOREIGN KEY (`{$fk->column}`) REFERENCES `{$fk->onTable}`(`{$fk->refColumn}`) ON DELETE {$fk->onDelete}";
         }
@@ -104,7 +101,6 @@ class Grammar
             $columns[] = $def;
         }
 
-        
         foreach ($blueprint->getPrimaryKeys() as $cols) {
             $primaryCols = array_merge($primaryCols, $cols);
         }
@@ -114,19 +110,16 @@ class Grammar
             $columns[] = "PRIMARY KEY (" . implode(', ', $escaped) . ")";
         }
 
-        
         foreach ($blueprint->getUniques() as $name => $cols) {
             $escaped = array_map(fn($c) => "`{$c}`", $cols);
             $columns[] = "UNIQUE KEY `{$name}` (" . implode(', ', $escaped) . ")";
         }
 
-        
         foreach ($blueprint->getIndexes() as $name => $cols) {
             $escaped = array_map(fn($c) => "`{$c}`", $cols);
             $columns[] = "INDEX `{$name}` (" . implode(', ', $escaped) . ")";
         }
 
-        
         foreach ($blueprint->getForeignKeys() as $fk) {
             $fkName = "fk_{$blueprint->getTable()}_{$fk->column}";
             $columns[] = "CONSTRAINT `{$fkName}` FOREIGN KEY (`{$fk->column}`) REFERENCES `{$fk->onTable}` (`{$fk->refColumn}`) ON DELETE {$fk->onDelete}";
@@ -168,7 +161,6 @@ class Grammar
             $columns[] = $def;
         }
 
-        
         foreach ($blueprint->getPrimaryKeys() as $cols) {
             $primaryCols = array_merge($primaryCols, $cols);
         }
@@ -178,13 +170,11 @@ class Grammar
             $columns[] = "PRIMARY KEY (" . implode(', ', $escaped) . ")";
         }
 
-        
         foreach ($blueprint->getUniques() as $name => $cols) {
             $escaped = array_map(fn($c) => "\"{$c}\"", $cols);
             $columns[] = "CONSTRAINT \"{$name}\" UNIQUE (" . implode(', ', $escaped) . ")";
         }
 
-        
         foreach ($blueprint->getForeignKeys() as $fk) {
             $fkName = "fk_{$blueprint->getTable()}_{$fk->column}";
             $columns[] = "CONSTRAINT \"{$fkName}\" FOREIGN KEY (\"{$fk->column}\") REFERENCES \"{$fk->onTable}\" (\"{$fk->refColumn}\") ON DELETE {$fk->onDelete}";

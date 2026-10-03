@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Plugins\MediaLibraryPlugin;
 
-
+use Framework\Contracts\Extension\MigrationContributorInterface;
 use Framework\Contracts\Extension\RegistrationContext;
 use Framework\Contracts\Extension\RuntimeContext;
 use App\Auth\Gate;
@@ -59,8 +59,15 @@ use App\Plugins\MediaLibraryPlugin\Infrastructure\Providers\MangaUpdatesProvider
 use App\Settings\SettingsSchemaManager;
 use App\View\TemplateEngine;
 
-final class MediaLibraryPluginServiceProvider implements FeatureProviderInterface
+final class MediaLibraryPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface
 {
+    public function migrations(): array
+    {
+        return [
+            \App\Plugins\MediaLibraryPlugin\Migrations\CreateMediaLibraryTablesMigration::class,
+            \App\Plugins\MediaLibraryPlugin\Migrations\SeedMediaLibraryPermissionsMigration::class,
+        ];
+    }
     public static function manifest(): FeatureManifest
     {
         return new FeatureManifest('media-library', FeatureType::PLUGIN, self::class, 100);

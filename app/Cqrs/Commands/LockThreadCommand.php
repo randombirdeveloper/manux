@@ -13,4 +13,3 @@ class LockThreadCommand implements CommandInterface
         public int $user_id
     ) {}
 }
-

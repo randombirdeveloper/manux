@@ -4,24 +4,38 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Services;
 
+use App\Application\Contracts\RichContentRendererInterface;
 use App\Application\Contracts\RichEditorManagerInterface;
+use App\Application\DTOs\RichContentContext;
 use App\Domain\Repositories\UserRepositoryInterface;
 use App\Infrastructure\Persistence\EntityManagerUserRepository;
+use App\Infrastructure\Services\Markdown\RichContentRenderer;
 use App\Security\XssFilter;
 use Throwable;
 
 class DefaultRichEditorManager implements RichEditorManagerInterface
 {
     private UserRepositoryInterface $users;
+    private RichContentRendererInterface $renderer;
 
-    public function __construct(?UserRepositoryInterface $users = null)
-    {
+    public function __construct(
+        ?UserRepositoryInterface $users = null,
+        ?RichContentRendererInterface $renderer = null
+    ) {
         if ($users !== null) {
             $this->users = $users;
         } elseif (function_exists('app') && app()->has(UserRepositoryInterface::class)) {
             $this->users = app(UserRepositoryInterface::class);
         } else {
             $this->users = new EntityManagerUserRepository();
+        }
+
+        if ($renderer !== null) {
+            $this->renderer = $renderer;
+        } elseif (function_exists('app') && app()->has(RichContentRendererInterface::class)) {
+            $this->renderer = app(RichContentRendererInterface::class);
+        } else {
+            $this->renderer = new RichContentRenderer();
         }
     }
 
@@ -119,20 +133,7 @@ class DefaultRichEditorManager implements RichEditorManagerInterface
 
     public function renderPreview(string $markdown): string
     {
-        $text = (string)preg_replace('/```(\w*)\n([\s\S]*?)```/u', '<pre><code class="language-$1">$2</code></pre>', $markdown);
-        $text = (string)preg_replace('/`([^`]+)`/u', '<code>$1</code>', $text);
-        $text = (string)preg_replace('/!\[([^\]]*)\]\((https?:\/\/[^\)]+|\/assets\/[^\)]+)\)/u', '<img src="$2" alt="$1" class="img-fluid rounded max-w-full my-2">', $text);
-        $text = (string)preg_replace('/\[([^\]]+)\]\((https?:\/\/[^\)]+|\/[^\)]+)\)/u', '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-brand-600 underline">$1</a>', $text);
-        $text = (string)preg_replace('/\*\*([^\*]+)\*\*/u', '<strong>$1</strong>', $text);
-        $text = (string)preg_replace('/\*([^\*]+)\*/u', '<em>$1</em>', $text);
-        $text = (string)preg_replace('/~~([^~]+)~~/u', '<del>$1</del>', $text);
-        $text = (string)preg_replace('/(^|\s)@([a-zA-Z0-9_-]+)/u', '$1<span class="mention-tag font-semibold text-brand-600 bg-brand-50 px-1.5 py-0.5 rounded">@$2</span>', $text);
-        $text = (string)preg_replace('/^### (.*$)/m', '<h3 class="text-lg font-bold my-2">$1</h3>', $text);
-        $text = (string)preg_replace('/^## (.*$)/m', '<h2 class="text-xl font-bold my-2">$1</h2>', $text);
-        $text = (string)preg_replace('/^# (.*$)/m', '<h1 class="text-2xl font-black my-3">$1</h1>', $text);
-        $text = (string)preg_replace('/^> (.*$)/m', '<blockquote class="border-l-4 border-brand-600 pl-3 py-1 my-2 text-slate-600 bg-slate-50 italic">$1</blockquote>', $text);
-
-        return XssFilter::cleanHtml(nl2br($text));
+        return $this->renderer->renderPreview($markdown, new RichContentContext(contentFormat: 'markdown_v1'));
     }
 
     public function getEmojiCatalog(): array

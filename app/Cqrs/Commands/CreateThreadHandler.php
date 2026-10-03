@@ -62,8 +62,16 @@ class CreateThreadHandler implements CommandHandlerInterface
         $thread->user_id = $command->user_id;
         $thread->title = trim($command->title);
         $thread->content = trim($command->content);
+        $thread->content_format = 'markdown_v1';
         $thread->is_private = (bool)$command->is_private;
         $thread->participants = $command->participants;
+        if ($command->publish_at !== null && strtotime($command->publish_at) > time()) {
+            $thread->publication_status = 'scheduled';
+            $thread->publish_at = $command->publish_at;
+        } else {
+            $thread->publication_status = 'published';
+            $thread->published_at = date('Y-m-d H:i:s');
+        }
         if ($command->guest_nickname !== null && $command->guest_nickname !== '') {
             $thread->author_name = $command->guest_nickname;
         }
@@ -92,6 +100,7 @@ class CreateThreadHandler implements CommandHandlerInterface
         $post->thread_id = $threadId;
         $post->user_id = $command->user_id;
         $post->content = $thread->content;
+        $post->content_format = 'markdown_v1';
         if ($command->guest_nickname !== null && $command->guest_nickname !== '') {
             $post->author_name = $command->guest_nickname;
         }

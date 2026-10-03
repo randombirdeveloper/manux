@@ -24,14 +24,18 @@ test.describe('Live Designer and Discovery Feed E2E Flow', () => {
 
     test('navigates to discovery feed and verifies feed layout and structure', async ({ page }) => {
         const response = await page.goto(routePath('discovery.index'), { waitUntil: 'domcontentloaded' });
-        if (response && response.status() === 200) {
-            await expect(page.locator('.discovery-page')).toBeVisible();
-            await expect(page.locator('#discovery-feed-container')).toBeVisible();
-            await expect(page.locator('#feed-scroll-sentinel')).toBeVisible();
-        } else if (response && response.status() === 403) {
-            await expect(page.locator('.error-page, .site-main, body')).toBeVisible();
-        } else {
-            await expect(page.locator('body')).toBeVisible();
+        expect(response).not.toBeNull();
+
+        if (new URL(page.url()).pathname === routePath('login')) {
+            const target = new URL(page.url()).searchParams.get('return');
+            expect(target).toBe(routePath('discovery.index'));
+            await expect(page.locator('form')).toBeVisible();
+            return;
         }
+
+        expect(response.status()).toBe(200);
+        await expect(page.locator('.discovery-page')).toBeVisible();
+        await expect(page.locator('#discovery-feed-container')).toBeVisible();
+        await expect(page.locator('#feed-scroll-sentinel')).toBeVisible();
     });
 });

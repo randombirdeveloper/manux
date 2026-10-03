@@ -6,6 +6,7 @@ namespace App\Plugins\BlogPlugin\Infrastructure\Persistence;
 
 use App\Database\Connection;
 use App\Database\MemoryPdo;
+use App\Database\Query\QueryBuilder;
 use App\Plugins\BlogPlugin\Domain\Entities\BlogMedia;
 use App\Plugins\BlogPlugin\Domain\Enums\BlogMediaRole;
 use App\Plugins\BlogPlugin\Domain\Repositories\BlogMediaRepositoryInterface;
@@ -13,26 +14,27 @@ use PDO;
 
 class PdoBlogMediaRepository implements BlogMediaRepositoryInterface
 {
-    private PDO|MemoryPdo $pdo;
+    private Connection|PDO|MemoryPdo $connection;
 
     public function __construct(?Connection $connection = null, PDO|MemoryPdo|null $pdo = null)
     {
         if ($pdo !== null) {
-            $this->pdo = $pdo;
+            $this->connection = $pdo;
         } elseif ($connection !== null) {
-            $this->pdo = $connection->getPdo();
+            $this->connection = $connection;
         } elseif (function_exists('app') && app()->has(Connection::class)) {
-            $this->pdo = app(Connection::class)->getPdo();
+            $this->connection = app(Connection::class);
         } else {
-            $this->pdo = (new Connection())->getPdo();
+            $this->connection = new Connection();
         }
     }
 
     public function findById(int $id): ?BlogMedia
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM blog_media WHERE id = :id LIMIT 1');
-        $stmt->execute(['id' => $id]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = (new QueryBuilder($this->connection))
+            ->table('blog_media')
+            ->where('id', $id)
+            ->first();
 
         if (!$row) {
             return null;
@@ -43,9 +45,11 @@ class PdoBlogMediaRepository implements BlogMediaRepositoryInterface
 
     public function findByChecksum(string $checksum, string $tenantId = 'default'): ?BlogMedia
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM blog_media WHERE checksum = :checksum AND tenant_id = :tenant_id LIMIT 1');
-        $stmt->execute(['checksum' => $checksum, 'tenant_id' => $tenantId]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = (new QueryBuilder($this->connection))
+            ->table('blog_media')
+            ->where('checksum', $checksum)
+            ->where('tenant_id', $tenantId)
+            ->first();
 
         if (!$row) {
             return null;
@@ -56,43 +60,43 @@ class PdoBlogMediaRepository implements BlogMediaRepositoryInterface
 
     public function save(BlogMedia $media): int
     {
-        $stmt = $this->pdo->prepare('INSERT INTO blog_media (
-            tenant_id, author_id, filename, filepath, file_size, mime_type, role, checksum, created_at
-        ) VALUES (
-            :tenant_id, :author_id, :filename, :filepath, :file_size, :mime_type, :role, :checksum, :created_at
-        )');
+        $id = (new QueryBuilder($this->connection))
+            ->table('blog_media')
+            ->insertGetId([
+                'tenant_id' => $media->getTenantId(),
+                'author_id' => $media->getAuthorId(),
+                'filename' => $media->getFilename(),
+                'filepath' => $media->getFilepath(),
+                'file_size' => $media->getFileSize(),
+                'mime_type' => $media->getMimeType(),
+                'role' => $media->getRole()->value,
+                'checksum' => $media->getChecksum(),
+                'created_at' => $media->getCreatedAt(),
+            ]);
 
-        $stmt->execute([
-            'tenant_id' => $media->getTenantId(),
-            'author_id' => $media->getAuthorId(),
-            'filename' => $media->getFilename(),
-            'filepath' => $media->getFilepath(),
-            'file_size' => $media->getFileSize(),
-            'mime_type' => $media->getMimeType(),
-            'role' => $media->getRole()->value,
-            'checksum' => $media->getChecksum(),
-            'created_at' => $media->getCreatedAt(),
-        ]);
-
-        $id = (int)$this->pdo->lastInsertId();
-        $media->setId($id);
-        return $id;
+        $intId = (int)$id;
+        $media->setId($intId);
+        return $intId;
     }
 
     public function delete(int $id): bool
     {
-        $stmt = $this->pdo->prepare('DELETE FROM blog_media WHERE id = :id');
-        return $stmt->execute(['id' => $id]);
+        $affected = (new QueryBuilder($this->connection))
+            ->table('blog_media')
+            ->where('id', $id)
+            ->delete();
+
+        return $affected >= 0;
     }
 
     public function findByAuthor(int $authorId, string $tenantId = 'default'): array
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM blog_media WHERE author_id = :author_id AND tenant_id = :tenant_id ORDER BY created_at DESC');
-        $stmt->execute([
-            'author_id' => $authorId,
-            'tenant_id' => $tenantId,
-        ]);
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $rows = (new QueryBuilder($this->connection))
+            ->table('blog_media')
+            ->where('author_id', $authorId)
+            ->where('tenant_id', $tenantId)
+            ->orderBy('created_at', 'DESC')
+            ->get();
 
         $results = [];
         foreach ($rows as $row) {

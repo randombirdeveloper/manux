@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'admin.analytics' => 
+  'admin.analytics' =>
   array (
     'name' => 'admin.analytics',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Plugins\\AnalyticsDashboardPlugin\\Controllers\\AdminAnalyticsController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -19,22 +19,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/analytics',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.logs',
     'plugin' => 'analytics_dashboard',
   ),
-  'admin.analytics.data' => 
+  'admin.analytics.data' =>
   array (
     'name' => 'admin.analytics.data',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Plugins\\AnalyticsDashboardPlugin\\Controllers\\AdminAnalyticsController',
       1 => 'data',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -42,22 +42,22 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/analytics/data',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
     'permission' => 'system.logs',
     'plugin' => 'analytics_dashboard',
   ),
-  'admin.analytics.csv' => 
+  'admin.analytics.csv' =>
   array (
     'name' => 'admin.analytics.csv',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Plugins\\AnalyticsDashboardPlugin\\Controllers\\AdminAnalyticsController',
       1 => 'csv',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -65,7 +65,7 @@ return array (
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/analytics/export.csv',
     'prefix_slug' => '/admin',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),

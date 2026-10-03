@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'notification_templates' => 
+    'notification_templates' =>
     array (
       'body_template' => 'Gövde Şablonu',
       'channel' => 'Kanal (E-posta/Veritabanı)',
@@ -22,7 +22,7 @@ return array (
       'subject' => 'Konu Başlığı',
       'title' => 'Bildirim Şablonları',
     ),
-    'private_messages' => 
+    'private_messages' =>
     array (
       'content' => 'Mesaj Özeti',
       'receiver' => 'Alıcı',

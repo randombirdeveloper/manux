@@ -6,6 +6,7 @@ namespace App\Plugins\MediaLibraryPlugin\Infrastructure\Persistence;
 
 use App\Database\Connection;
 use App\Database\MemoryPdo;
+use App\Database\Query\QueryBuilder;
 use App\Plugins\MediaLibraryPlugin\Domain\Entities\MediaItem;
 use App\Plugins\MediaLibraryPlugin\Domain\Enums\MediaFormat;
 use App\Plugins\MediaLibraryPlugin\Domain\Enums\MediaSeason;
@@ -33,64 +34,62 @@ class PdoMediaItemRepository implements MediaItemRepositoryInterface
 
     public function findById(int $id): ?MediaItem
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM media_items WHERE id = :id LIMIT 1');
-        $stmt->execute(['id' => $id]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = (new QueryBuilder($this->pdo))
+            ->table('media_items')
+            ->where('id', '=', $id)
+            ->first();
 
         return $row ? $this->hydrate($row) : null;
     }
 
     public function findByMalId(int $malId, string $type): ?MediaItem
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM media_items WHERE mal_id = :mal_id AND type = :type LIMIT 1');
-        $stmt->execute(['mal_id' => $malId, 'type' => $type]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = (new QueryBuilder($this->pdo))
+            ->table('media_items')
+            ->where('mal_id', '=', $malId)
+            ->where('type', '=', $type)
+            ->first();
 
         return $row ? $this->hydrate($row) : null;
     }
 
     public function findByKitsuId(string $kitsuId, string $type): ?MediaItem
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM media_items WHERE kitsu_id = :kitsu_id AND type = :type LIMIT 1');
-        $stmt->execute(['kitsu_id' => $kitsuId, 'type' => $type]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = (new QueryBuilder($this->pdo))
+            ->table('media_items')
+            ->where('kitsu_id', '=', $kitsuId)
+            ->where('type', '=', $type)
+            ->first();
 
         return $row ? $this->hydrate($row) : null;
     }
 
     public function findByMangadexId(string $mangadexId): ?MediaItem
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM media_items WHERE mangadex_id = :mangadex_id LIMIT 1');
-        $stmt->execute(['mangadex_id' => $mangadexId]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = (new QueryBuilder($this->pdo))
+            ->table('media_items')
+            ->where('mangadex_id', '=', $mangadexId)
+            ->first();
 
         return $row ? $this->hydrate($row) : null;
     }
 
     public function findByMangaupdatesId(string $mangaupdatesId): ?MediaItem
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM media_items WHERE mangaupdates_id = :mangaupdates_id LIMIT 1');
-        $stmt->execute(['mangaupdates_id' => $mangaupdatesId]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = (new QueryBuilder($this->pdo))
+            ->table('media_items')
+            ->where('mangaupdates_id', '=', $mangaupdatesId)
+            ->first();
 
         return $row ? $this->hydrate($row) : null;
     }
 
     public function save(MediaItem $item): int
     {
-        $stmt = $this->pdo->prepare('INSERT INTO media_items (
-            tenant_id, type, format, status, season, season_year,
-            title_romaji, title_english, title_native, synopsis, cover_image, banner_image,
-            episodes, chapters, volumes, duration, average_score, popularity, is_adult,
-            mal_id, kitsu_id, mangadex_id, mangaupdates_id, anilist_id, extra_meta, created_at, updated_at
-        ) VALUES (
-            :tenant_id, :type, :format, :status, :season, :season_year,
-            :title_romaji, :title_english, :title_native, :synopsis, :cover_image, :banner_image,
-            :episodes, :chapters, :volumes, :duration, :average_score, :popularity, :is_adult,
-            :mal_id, :kitsu_id, :mangadex_id, :mangaupdates_id, :anilist_id, :extra_meta, :created_at, :updated_at
-        )');
+        (new QueryBuilder($this->pdo))
+            ->table('media_items')
+            ->insert(MediaItemHydrator::toParams($item));
 
-        $stmt->execute(MediaItemHydrator::toParams($item));
         $id = (int)$this->pdo->lastInsertId();
         $item->setId($id);
 
@@ -103,127 +102,98 @@ class PdoMediaItemRepository implements MediaItemRepositoryInterface
             return false;
         }
 
-        $stmt = $this->pdo->prepare('UPDATE media_items SET
-            tenant_id = :tenant_id,
-            type = :type,
-            format = :format,
-            status = :status,
-            season = :season,
-            season_year = :season_year,
-            title_romaji = :title_romaji,
-            title_english = :title_english,
-            title_native = :title_native,
-            synopsis = :synopsis,
-            cover_image = :cover_image,
-            banner_image = :banner_image,
-            episodes = :episodes,
-            chapters = :chapters,
-            volumes = :volumes,
-            duration = :duration,
-            average_score = :average_score,
-            popularity = :popularity,
-            is_adult = :is_adult,
-            mal_id = :mal_id,
-            kitsu_id = :kitsu_id,
-            mangadex_id = :mangadex_id,
-            mangaupdates_id = :mangaupdates_id,
-            anilist_id = :anilist_id,
-            extra_meta = :extra_meta,
-            updated_at = :updated_at
-            WHERE id = :id');
-
         $params = MediaItemHydrator::toParams($item);
         unset($params['created_at']);
-        $params['id'] = $item->getId();
+        unset($params['id']);
 
-        return $stmt->execute($params);
+        (new QueryBuilder($this->pdo))
+            ->table('media_items')
+            ->where('id', '=', $item->getId())
+            ->update($params);
+
+        return true;
     }
 
     public function delete(int $id): bool
     {
-        $stmt = $this->pdo->prepare('DELETE FROM media_items WHERE id = :id');
-        return $stmt->execute(['id' => $id]);
+        (new QueryBuilder($this->pdo))
+            ->table('media_items')
+            ->where('id', '=', $id)
+            ->delete();
+
+        return true;
     }
 
     public function paginate(string $tenantId = 'default', int $page = 1, int $perPage = 20, array $filters = []): array
     {
         $offset = max(0, ($page - 1) * $perPage);
-        [$whereSql, $params, $orderSql] = $this->buildFilterConditions($tenantId, $filters);
+        $builder = (new QueryBuilder($this->pdo))
+            ->table('media_items')
+            ->where('tenant_id', '=', $tenantId);
 
-        $sql = "SELECT * FROM media_items WHERE {$whereSql} {$orderSql} LIMIT {$perPage} OFFSET {$offset}";
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->execute($params);
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $this->applyItemFilters($builder, $filters);
 
-        return array_map(fn(array $row): MediaItem => $this->hydrate($row), $rows);
+        $rows = $builder->offset($offset)->limit($perPage)->get();
+
+        return array_map(fn(array $row): MediaItem => $this->hydrate($row), is_array($rows) ? $rows : []);
     }
 
     public function count(string $tenantId = 'default', array $filters = []): int
     {
-        [$whereSql, $params] = $this->buildFilterConditions($tenantId, $filters);
+        $builder = (new QueryBuilder($this->pdo))
+            ->table('media_items')
+            ->where('tenant_id', '=', $tenantId);
 
-        $sql = "SELECT COUNT(*) FROM media_items WHERE {$whereSql}";
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->execute($params);
+        $this->applyItemFilters($builder, $filters);
 
-        return (int)$stmt->fetchColumn();
+        return $builder->count();
     }
 
-    private function buildFilterConditions(string $tenantId, array $filters): array
+    private function applyItemFilters(QueryBuilder $builder, array $filters): void
     {
-        $where = ['tenant_id = :tenant_id'];
-        $params = ['tenant_id' => $tenantId];
-
         if (!empty($filters['type'])) {
-            $where[] = 'type = :type';
-            $params['type'] = $filters['type'];
+            $builder->where('type', '=', $filters['type']);
         }
 
         if (!empty($filters['format'])) {
-            $where[] = 'format = :format';
-            $params['format'] = $filters['format'];
+            $builder->where('format', '=', $filters['format']);
         }
 
         if (!empty($filters['status'])) {
-            $where[] = 'status = :status';
-            $params['status'] = $filters['status'];
+            $builder->where('status', '=', $filters['status']);
         }
 
         if (!empty($filters['season'])) {
-            $where[] = 'season = :season';
-            $params['season'] = $filters['season'];
+            $builder->where('season', '=', $filters['season']);
         }
 
         if (!empty($filters['season_year'])) {
-            $where[] = 'season_year = :season_year';
-            $params['season_year'] = (int)$filters['season_year'];
+            $builder->where('season_year', '=', (int)$filters['season_year']);
         }
 
         if (isset($filters['is_adult'])) {
-            $where[] = 'is_adult = :is_adult';
-            $params['is_adult'] = $filters['is_adult'] ? 1 : 0;
+            $builder->where('is_adult', '=', $filters['is_adult'] ? 1 : 0);
         }
 
         if (!empty($filters['search'])) {
-            $where[] = '(title_romaji LIKE :search_romaji OR title_english LIKE :search_english OR title_native LIKE :search_native)';
             $searchVal = '%' . $filters['search'] . '%';
-            $params['search_romaji'] = $searchVal;
-            $params['search_english'] = $searchVal;
-            $params['search_native'] = $searchVal;
+            $builder->where(function (QueryBuilder $q) use ($searchVal) {
+                $q->where('title_romaji', 'LIKE', $searchVal)
+                  ->orWhere('title_english', 'LIKE', $searchVal)
+                  ->orWhere('title_native', 'LIKE', $searchVal);
+            });
         }
 
-        $orderSql = 'ORDER BY popularity DESC, average_score DESC, id DESC';
-        if (!empty($filters['order_by'])) {
-            if ($filters['order_by'] === 'score') {
-                $orderSql = 'ORDER BY average_score DESC, popularity DESC';
-            } elseif ($filters['order_by'] === 'title') {
-                $orderSql = 'ORDER BY title_romaji ASC';
-            } elseif ($filters['order_by'] === 'newest') {
-                $orderSql = 'ORDER BY created_at DESC, id DESC';
-            }
+        $orderBy = $filters['order_by'] ?? null;
+        if ($orderBy === 'score') {
+            $builder->orderBy('average_score', 'desc')->orderBy('popularity', 'desc');
+        } elseif ($orderBy === 'title') {
+            $builder->orderBy('title_romaji', 'asc');
+        } elseif ($orderBy === 'newest') {
+            $builder->orderBy('created_at', 'desc')->orderBy('id', 'desc');
+        } else {
+            $builder->orderBy('popularity', 'desc')->orderBy('average_score', 'desc')->orderBy('id', 'desc');
         }
-
-        return [implode(' AND ', $where), $params, $orderSql];
     }
 
     private function hydrate(array $row): MediaItem

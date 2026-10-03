@@ -54,7 +54,7 @@ final class FollowerNotificationTest extends TestCase
     private function seedData(): void
     {
         $pdo = $this->connection->getPdo();
-        $pdo->exec("INSERT INTO users (id, username, email, password_hash, role_id, created_at, updated_at) VALUES 
+        $pdo->exec("INSERT INTO users (id, username, email, password_hash, role_id, created_at, updated_at) VALUES
             (1, 'influencer', 'inf@example.com', 'h1', 1, datetime('now'), datetime('now')),
             (2, 'follower_one', 'f1@example.com', 'h2', 1, datetime('now'), datetime('now')),
             (3, 'follower_two', 'f2@example.com', 'h3', 1, datetime('now'), datetime('now')),

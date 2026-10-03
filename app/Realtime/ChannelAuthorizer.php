@@ -31,4 +31,3 @@ class ChannelAuthorizer
         return false;
     }
 }
-

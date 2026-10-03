@@ -6,6 +6,7 @@ namespace App\Application\Auth;
 
 use App\Domain\Entities\User;
 use App\I18n\Translator;
+use App\Mail\Domain\Contracts\TemplatedMailSenderInterface;
 use App\Modules\IdentityAccess\Domain\Repository\EmailVerificationTokenRepositoryInterface;
 use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\Notifications\MailerInterface;
@@ -19,7 +20,8 @@ final class EmailVerificationService
         private readonly ?EmailVerificationTokenRepositoryInterface $tokenRepository = null,
         private readonly ?UserRepositoryInterface $userRepository = null,
         private readonly ?MailerInterface $mailer = null,
-        private readonly ?Translator $translator = null
+        private readonly ?Translator $translator = null,
+        private readonly ?TemplatedMailSenderInterface $templatedMailSender = null
     ) {
     }
 
@@ -39,10 +41,6 @@ final class EmailVerificationService
     {
         $token = $this->generateToken($user);
 
-        if ($this->mailer === null) {
-            return false;
-        }
-
         $appName = defined('APP_NAME') ? APP_NAME : 'Forum';
         $baseUrl = rtrim((string)($_ENV['APP_URL'] ?? ''), '/');
         if ($baseUrl === '' && function_exists('url')) {
@@ -57,12 +55,25 @@ final class EmailVerificationService
             $verificationUrl = $baseUrl . (str_starts_with($verificationUrl, '/') ? '' : '/') . $verificationUrl;
         }
 
+        $sender = $this->templatedMailSender ?? (function_exists('app') && app()->has(TemplatedMailSenderInterface::class) ? app(TemplatedMailSenderInterface::class) : null);
+
+        if ($sender !== null) {
+            return $sender->send('email_verification', $user->email, [
+                'username' => $user->username,
+                'app_name' => $appName,
+                'verification_url' => $verificationUrl,
+                'action_url' => $verificationUrl,
+            ], $locale);
+        }
+
+        if ($this->mailer === null) {
+            return false;
+        }
+
         $subject = $this->trans('mail.verification_subject', ['app_name' => $appName], $locale);
         $body = $this->trans('mail.verification_body', ['app_name' => $appName], $locale) . "\n\n" . $verificationUrl;
 
-        $this->mailer->send($user->email, $subject, $body);
-
-        return true;
+        return $this->mailer->send($user->email, $subject, $body);
     }
 
     public function canResend(int $userId): bool

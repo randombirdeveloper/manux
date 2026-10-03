@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'enabled' => (bool)($_ENV['TENANCY_ENABLED'] ?? true),
+    'enabled' => \App\Core\Env::bool('TENANCY_ENABLED', true),
     'header' => 'X-Tenant-ID',
     'default_tenant' => 'default',
     'domain_mapping' => [

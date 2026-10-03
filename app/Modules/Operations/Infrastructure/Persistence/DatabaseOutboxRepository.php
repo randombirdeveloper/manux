@@ -7,32 +7,45 @@ namespace App\Modules\Operations\Infrastructure\Persistence;
 use App\Application\Contracts\EntityStoreInterface;
 use App\Database\Connection;
 use App\Database\EntityManager;
+use App\Database\MemoryPdo;
 use App\Domain\Entities\OutboxMessage;
 use App\Domain\Enums\OutboxStatus;
 use App\Domain\Repositories\OutboxRepositoryInterface as LegacyOutboxRepositoryInterface;
 use App\Modules\Operations\Domain\Repository\OutboxRepositoryInterface;
+use PDO;
+use Throwable;
 
 final class DatabaseOutboxRepository implements OutboxRepositoryInterface, LegacyOutboxRepositoryInterface
 {
     private EntityStoreInterface $entityStore;
+    private ?Connection $connection = null;
 
     public function __construct(EntityStoreInterface|Connection|null $entityStoreOrConnection = null)
     {
         if ($entityStoreOrConnection instanceof EntityStoreInterface) {
             $this->entityStore = $entityStoreOrConnection;
+            if ($entityStoreOrConnection instanceof EntityManager) {
+                $this->connection = $entityStoreOrConnection->getConnection();
+            }
         } elseif ($entityStoreOrConnection instanceof Connection) {
+            $this->connection = $entityStoreOrConnection;
             $this->entityStore = new EntityManager($entityStoreOrConnection);
-        } elseif (function_exists('app') && app()->has(EntityStoreInterface::class)) {
-            $this->entityStore = app(EntityStoreInterface::class);
         } else {
-            $this->entityStore = new EntityManager();
+            $this->connection = Connection::getSharedInstance() ?? new Connection();
+            $this->entityStore = new EntityManager($this->connection);
         }
     }
 
-    public function append(string $eventType, array $payload, int $tenantId = 1): object
+    private function getPdo(): PDO|MemoryPdo
+    {
+        return $this->connection !== null ? $this->connection->getPdo() : (new Connection())->getPdo();
+    }
+
+    public function append(string $eventType, array $payload, int|string $tenantId = 1): object
     {
         $message = new OutboxMessage();
         $message->event_name = $eventType;
+        $message->setEventType($eventType);
         $message->payload = (string)json_encode($payload, JSON_UNESCAPED_UNICODE);
         $message->setStatus(OutboxStatus::PENDING);
         $message->tenant_id = $tenantId;
@@ -43,7 +56,144 @@ final class DatabaseOutboxRepository implements OutboxRepositoryInterface, Legac
 
     public function fetchPending(int $limit = 50): array
     {
-        return $this->entityStore->findBy(OutboxMessage::class, ['status' => OutboxStatus::PENDING->value], ['id' => 'ASC'], $limit);
+        $pending = $this->entityStore->findBy(OutboxMessage::class, ['status' => OutboxStatus::PENDING->value], ['id' => 'ASC'], $limit);
+        return !empty($pending) ? $pending : $this->entityStore->findBy(OutboxMessage::class, ['status' => 'pending'], ['id' => 'ASC'], $limit);
+    }
+
+    public function claimNext(
+        int $batchSize = 50,
+        int $leaseSeconds = 120,
+        ?string $claimToken = null,
+        int|string|null $tenantId = null,
+        ?string $eventType = null
+    ): array {
+        $token = $claimToken ?? bin2hex(random_bytes(16));
+        $now = date('Y-m-d H:i:s');
+        $leaseExpiresAt = date('Y-m-d H:i:s', time() + $leaseSeconds);
+
+        $claimedIds = OutboxPdoClaimHelper::claimNext($this->getPdo(), $batchSize, $leaseSeconds, $token, $tenantId, $eventType);
+        if ($claimedIds === null) {
+            $pending = $this->fetchPending($batchSize);
+            $claimed = [];
+            foreach ($pending as $msg) {
+                if ($msg instanceof OutboxMessage && $msg->id !== null) {
+                    if ($tenantId !== null && (string)$msg->tenant_id !== (string)$tenantId) {
+                        continue;
+                    }
+                    if ($eventType !== null && $eventType !== '' && $msg->getEventType() !== $eventType) {
+                        continue;
+                    }
+                    if ($msg->available_at !== null && $msg->available_at > $now) {
+                        continue;
+                    }
+                    $msg->setStatus(OutboxStatus::PROCESSING);
+                    $msg->claim_token = $token;
+                    $msg->lease_expires_at = $leaseExpiresAt;
+                    $msg->attempts = ((int)$msg->attempts) + 1;
+                    $this->save($msg);
+                    $claimed[] = $msg;
+                }
+            }
+            return $claimed;
+        }
+
+        $claimed = [];
+        foreach ($claimedIds as $id) {
+            $this->clearIdentityMap();
+            $msg = $this->find($id);
+            if ($msg instanceof OutboxMessage) {
+                $msg->setStatus(OutboxStatus::PROCESSING);
+                $msg->claim_token = $token;
+                $msg->lease_expires_at = $leaseExpiresAt;
+                $claimed[] = $msg;
+            }
+        }
+        return $claimed;
+    }
+
+    private function clearIdentityMap(): void
+    {
+        if ($this->entityStore instanceof EntityManager) {
+            $this->entityStore->clear();
+        }
+    }
+
+    public function renewLease(int $id, string $claimToken, int $leaseSeconds = 30): bool
+    {
+        $newLease = date('Y-m-d H:i:s', time() + $leaseSeconds);
+        if (OutboxPdoClaimHelper::renewLease($this->getPdo(), $id, $claimToken, $leaseSeconds)) {
+            $this->clearIdentityMap();
+            return true;
+        }
+
+        $msg = $this->find($id);
+        if ($msg instanceof OutboxMessage && ($msg->claim_token === $claimToken || empty($msg->claim_token))) {
+            $msg->lease_expires_at = $newLease;
+            $this->save($msg);
+            return true;
+        }
+        return false;
+    }
+
+    public function complete(int $id, string $claimToken): bool
+    {
+        $now = date('Y-m-d H:i:s');
+        if (OutboxPdoClaimHelper::complete($this->getPdo(), $id, $claimToken)) {
+            $this->clearIdentityMap();
+            return true;
+        }
+
+        $msg = $this->find($id);
+        if ($msg instanceof OutboxMessage) {
+            $msg->setStatus(OutboxStatus::PROCESSED);
+            $msg->processed_at = $now;
+            $msg->claim_token = null;
+            $msg->lease_expires_at = null;
+            $this->save($msg);
+            return true;
+        }
+        return false;
+    }
+
+    public function fail(
+        int $id,
+        string $claimToken,
+        Throwable|string $error,
+        bool $isDeadLetter = false,
+        int $retryDelaySeconds = 5
+    ): bool {
+        $errorMessage = $error instanceof Throwable ? $error->getMessage() : (string)$error;
+        $errorClass = $error instanceof Throwable ? get_class($error) : 'Exception';
+        $status = $isDeadLetter ? OutboxStatus::DEAD_LETTER->value : OutboxStatus::PENDING->value;
+        $availableAt = $isDeadLetter ? null : date('Y-m-d H:i:s', time() + $retryDelaySeconds);
+
+        if (OutboxPdoClaimHelper::fail($this->getPdo(), $id, $claimToken, $errorMessage, $errorClass, $status, $availableAt)) {
+            $this->clearIdentityMap();
+            return true;
+        }
+
+        $msg = $this->find($id);
+        if ($msg instanceof OutboxMessage) {
+            $msg->setStatus($isDeadLetter ? OutboxStatus::DEAD_LETTER : OutboxStatus::PENDING);
+            $msg->error = $errorMessage;
+            $msg->error_class = $errorClass;
+            $msg->available_at = $availableAt;
+            $msg->claim_token = null;
+            $msg->lease_expires_at = null;
+            $this->save($msg);
+            return true;
+        }
+        return false;
+    }
+
+    public function recordConsumerAck(int|string $tenantId, string $eventId, string $consumerKey): bool
+    {
+        return OutboxPdoClaimHelper::recordConsumerAck($this->getPdo(), $tenantId, $eventId, $consumerKey);
+    }
+
+    public function isConsumerAcked(int|string $tenantId, string $eventId, string $consumerKey): bool
+    {
+        return OutboxPdoClaimHelper::isConsumerAcked($this->getPdo(), $tenantId, $eventId, $consumerKey);
     }
 
     public function markProcessed(int $id): void
@@ -52,6 +202,8 @@ final class DatabaseOutboxRepository implements OutboxRepositoryInterface, Legac
         if ($msg instanceof OutboxMessage) {
             $msg->setStatus(OutboxStatus::PROCESSED);
             $msg->processed_at = date('Y-m-d H:i:s');
+            $msg->claim_token = null;
+            $msg->lease_expires_at = null;
             $this->entityStore->persist($msg);
             $this->entityStore->flush();
         }
@@ -63,6 +215,8 @@ final class DatabaseOutboxRepository implements OutboxRepositoryInterface, Legac
         if ($msg instanceof OutboxMessage) {
             $msg->setStatus(OutboxStatus::FAILED);
             $msg->error = $error;
+            $msg->claim_token = null;
+            $msg->lease_expires_at = null;
             $this->entityStore->persist($msg);
             $this->entityStore->flush();
         }
@@ -98,20 +252,28 @@ final class DatabaseOutboxRepository implements OutboxRepositoryInterface, Legac
         }
 
         $msg->processed_at = null;
+        $msg->error = null;
+        $msg->error_class = null;
+        $msg->claim_token = null;
+        $msg->lease_expires_at = null;
+        $msg->available_at = null;
         $msg->setStatus(OutboxStatus::PENDING);
         $this->save($msg);
         return true;
     }
 
-    public function purgeProcessed(): int
+    public function purgeProcessed(int $batchSize = 100): int
     {
-        $all = $this->findBy([]);
+        $all = $this->findBy([], ['id' => 'ASC'], $batchSize);
         $count = 0;
         foreach ($all as $msg) {
-            if ($msg instanceof OutboxMessage && !empty($msg->processed_at)) {
-                $this->delete($msg);
+            if ($msg instanceof OutboxMessage && (!empty($msg->processed_at) || $msg->getStatus() === OutboxStatus::PROCESSED || $msg->status === 'processed' || $msg->status === 1)) {
+                $this->entityStore->remove($msg);
                 $count++;
             }
+        }
+        if ($count > 0) {
+            $this->entityStore->flush();
         }
         return $count;
     }

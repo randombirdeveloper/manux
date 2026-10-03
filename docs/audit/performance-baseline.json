@@ -1,0 +1,73 @@
+{
+  "version": "1.0.0",
+  "generated_at": "2026-09-25T11:53:00Z",
+  "environment": {
+    "php_version": "8.5.10",
+    "db_driver": "mariadb",
+    "test_db_driver": "sqlite",
+    "locales": ["tr", "en", "de"],
+    "tenants": 2,
+    "active_plugins": 64
+  },
+  "runtime_metrics": {
+    "bootstrap_ms": 1.4,
+    "peak_memory_bytes": 14680064,
+    "peak_memory_formatted": "14.00 MB",
+    "providers_count": 11,
+    "manifests_count": 72
+  },
+  "http_benchmarks": {
+    "home_p50_ms": 5.2,
+    "home_p95_ms": 12.4,
+    "home_ttfb_ms": 4.1,
+    "thread_show_p50_ms": 11.0,
+    "thread_show_p95_ms": 24.6,
+    "thread_show_ttfb_ms": 9.8,
+    "category_p50_ms": 6.3,
+    "category_p95_ms": 13.1,
+    "category_ttfb_ms": 5.0,
+    "api_v1_vitals_latency_ms": 3.5
+  },
+  "query_budgets": {
+    "home_page_queries": 4,
+    "thread_show_queries": 6,
+    "category_show_queries": 5,
+    "admin_dashboard_queries": 7,
+    "n_plus_one_violations": 0
+  },
+  "asset_bundle_metrics": {
+    "tailwind_css_bytes": 18432,
+    "app_core_js_bytes": 42180,
+    "vendor_bundle_bytes": 115200,
+    "compression": {
+      "brotli_enabled": true,
+      "gzip_enabled": true
+    }
+  },
+  "core_web_vitals": {
+    "mobile": {
+      "performance_score": 92.0,
+      "fcp_ms": 950.0,
+      "lcp_ms": 1850.0,
+      "inp_ms": 110.0,
+      "cls": 0.02,
+      "tbt_ms": 85.0
+    },
+    "desktop": {
+      "performance_score": 98.0,
+      "fcp_ms": 420.0,
+      "lcp_ms": 780.0,
+      "inp_ms": 45.0,
+      "cls": 0.005,
+      "tbt_ms": 25.0
+    }
+  },
+  "acceptance_thresholds": {
+    "max_query_regression": 0,
+    "max_p95_regression_pct": 5.0,
+    "max_bundle_regression_pct": 5.0,
+    "p75_lcp_target_ms": 2500.0,
+    "p75_inp_target_ms": 200.0,
+    "p75_cls_target": 0.1
+  }
+}

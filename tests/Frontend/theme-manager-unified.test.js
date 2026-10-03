@@ -115,7 +115,7 @@ describe('Unified ThemeManager & Transition Optimization', () => {
         expect(root.dataset.theme).toBe('light');
         expect(root.dataset.themeMode).toBe('light');
         expect(root.classList.contains('accent-indigo')).toBe(true);
-        // Legacy theme key migrated to theme_mode
+
         expect(window.localStorage.getItem('theme_mode')).toBe('light');
         expect(window.localStorage.getItem('theme')).toBeNull();
     });
@@ -126,7 +126,6 @@ describe('Unified ThemeManager & Transition Optimization', () => {
 
         expect(root.classList.contains('theme-switching')).toBe(false);
 
-        // Switch to light mode
         window.ThemeManager.apply({ mode: 'light' });
 
         expect(root.classList.contains('theme-switching')).toBe(true);
@@ -134,12 +133,10 @@ describe('Unified ThemeManager & Transition Optimization', () => {
         expect(root.dataset.theme).toBe('light');
         expect(window.requestAnimationFrame).toHaveBeenCalled();
 
-        // 1st animation frame: still switching
         const firstFrame = animationFrames.shift();
         firstFrame();
         expect(root.classList.contains('theme-switching')).toBe(true);
 
-        // 2nd animation frame: switching released
         const secondFrame = animationFrames.shift();
         secondFrame();
         expect(root.classList.contains('theme-switching')).toBe(false);
@@ -177,7 +174,6 @@ describe('Unified ThemeManager & Transition Optimization', () => {
         const modeChangedListener = vi.fn();
         window.addEventListener('theme-mode-changed', modeChangedListener);
 
-        // Select current mode ('dark') again
         const result = window.ThemeManager.apply({ mode: 'dark' });
 
         expect(result).toBe(false);
@@ -196,8 +192,8 @@ describe('Unified ThemeManager & Transition Optimization', () => {
         });
 
         window.ThemeManager.apply({ mode: 'light' });
-        window.ThemeManager.apply({ mode: 'light' }); // No-op
-        window.ThemeManager.apply({ accent: 'indigo' }); // Mode did not change
+        window.ThemeManager.apply({ mode: 'light' });
+        window.ThemeManager.apply({ accent: 'indigo' });
 
         expect(events).toHaveLength(1);
         expect(events[0]).toEqual({ mode: 'light', rawMode: 'light' });
@@ -207,18 +203,15 @@ describe('Unified ThemeManager & Transition Optimization', () => {
         createEnvironment();
         window.eval(scriptSource);
 
-        // Header toggle: toggles dark -> light
         document.getElementById('theme-toggle').click();
         expect(window.ThemeManager.getState().mode).toBe('light');
         expect(root.dataset.theme).toBe('light');
 
-        // Customizer accent button: changes to indigo
         document.querySelector('button[data-theme-accent="indigo"]').click();
         expect(window.ThemeManager.getState().accent).toBe('indigo');
         expect(root.classList.contains('accent-indigo')).toBe(true);
         expect(document.querySelector('button[data-theme-accent="indigo"]').getAttribute('aria-pressed')).toBe('true');
 
-        // Reset button: resets to dark, crimson
         document.querySelector('[data-theme-reset]').click();
         expect(window.ThemeManager.getState().mode).toBe('dark');
         expect(window.ThemeManager.getState().accent).toBe('crimson');
@@ -228,13 +221,12 @@ describe('Unified ThemeManager & Transition Optimization', () => {
 
     it('optimistically applies UI immediately without waiting for server response', () => {
         createEnvironment({ userId: '1' });
-        // Slow backend
+
         window.fetch = vi.fn().mockImplementation(() => new Promise((resolve) => setTimeout(resolve, 5000)));
         window.eval(scriptSource);
 
         window.ThemeManager.apply({ mode: 'light' });
 
-        // DOM and state changed immediately
         expect(window.ThemeManager.getState().mode).toBe('light');
         expect(root.dataset.theme).toBe('light');
     });
@@ -258,25 +250,20 @@ describe('Unified ThemeManager & Transition Optimization', () => {
 
         window.eval(scriptSource);
 
-        // Member rapid selections
         window.ThemeManager.apply({ mode: 'light' });
         vi.advanceTimersByTime(100);
         window.ThemeManager.apply({ accent: 'indigo' });
         vi.advanceTimersByTime(100);
         window.ThemeManager.apply({ accent: 'emerald' });
 
-        // Total time 200ms < 300ms debounce: no fetch yet
         expect(fetchCalls).toHaveLength(0);
 
-        // Advance 300ms: debounce fires, first fetch starts
         vi.advanceTimersByTime(300);
         expect(window.fetch).toHaveBeenCalledTimes(1);
 
-        // While first fetch is in flight, user selects cyan
         window.ThemeManager.apply({ accent: 'cyan' });
         vi.advanceTimersByTime(300);
 
-        // Advance enough for both requests to complete
         await vi.advanceTimersByTimeAsync(300);
 
         expect(maxConcurrentFetches).toBe(1);
@@ -287,7 +274,7 @@ describe('Unified ThemeManager & Transition Optimization', () => {
 
     it('stores preferences locally for guests without sending API save requests', () => {
         vi.useFakeTimers();
-        createEnvironment({ userId: '0' }); // Guest!
+        createEnvironment({ userId: '0' });
         window.eval(scriptSource);
 
         window.ThemeManager.apply({ mode: 'light', accent: 'cyan' });
@@ -315,11 +302,10 @@ describe('Unified ThemeManager & Transition Optimization', () => {
             title: 'Ayarlar kaydedilemedi',
             icon: 'error',
         }));
-        // UI stays light
+
         expect(root.dataset.theme).toBe('light');
         expect(window.ThemeManager.getState().mode).toBe('light');
 
-        // Another failure should not spam toasts
         window.ThemeManager.apply({ accent: 'indigo' });
         await vi.advanceTimersByTimeAsync(500);
         expect(window.Swal.fire).toHaveBeenCalledTimes(1);
@@ -331,7 +317,6 @@ describe('Unified ThemeManager & Transition Optimization', () => {
 
         window.ThemeManager.apply({ mode: 'light', accent: 'indigo' });
 
-        // Simulate HTMX swapping a new panel into DOM
         const newPanelContainer = document.createElement('div');
         newPanelContainer.innerHTML = `
             <div data-theme-customizer-panel>
@@ -445,5 +430,3 @@ describe('Unified ThemeManager & Transition Optimization', () => {
         );
     });
 });
-
-

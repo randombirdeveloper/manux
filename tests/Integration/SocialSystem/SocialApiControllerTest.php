@@ -69,7 +69,7 @@ final class SocialApiControllerTest extends TestCase
     private function seedUsers(): void
     {
         $pdo = $this->connection->getPdo();
-        $pdo->exec("INSERT INTO users (id, username, email, password_hash, role_id, created_at, updated_at) VALUES 
+        $pdo->exec("INSERT INTO users (id, username, email, password_hash, role_id, created_at, updated_at) VALUES
             (1, 'alice', 'alice@example.com', 'h1', 1, datetime('now'), datetime('now')),
             (2, 'bob', 'bob@example.com', 'h2', 1, datetime('now'), datetime('now')),
             (3, 'charlie', 'charlie@example.com', 'h3', 1, datetime('now'), datetime('now'))");
@@ -324,5 +324,76 @@ final class SocialApiControllerTest extends TestCase
         $this->assertSame('image', $user->cover_type);
         $this->assertSame($data['filename'], $user->cover_image);
         $this->assertStringNotContainsString('uploads', $user->cover_image);
+    }
+
+    public function testRelationshipEndpoint(): void
+    {
+        $reqSelf = (new Psr7Request('GET', '/api/v1/social/relationship/1'))->withAttribute('auth_user_id', 1);
+        $resSelf = $this->controller->relationship($reqSelf, 1);
+        $this->assertSame(200, $resSelf->getStatusCode());
+        $bodySelf = json_decode((string)$resSelf->getBody(), true);
+        $dataSelf = $bodySelf['data'] ?? $bodySelf;
+        $this->assertFalse($dataSelf['following']);
+        $this->assertSame('unavailable', $dataSelf['friendship_state']);
+        $this->assertNull($dataSelf['request_id']);
+
+        $reqInitial = (new Psr7Request('GET', '/api/v1/social/relationship/2'))->withAttribute('auth_user_id', 1);
+        $resInitial = $this->controller->relationship($reqInitial, 2);
+        $this->assertSame(200, $resInitial->getStatusCode());
+        $bodyInitial = json_decode((string)$resInitial->getBody(), true);
+        $dataInitial = $bodyInitial['data'] ?? $bodyInitial;
+        $this->assertFalse($dataInitial['following']);
+        $this->assertSame('none', $dataInitial['friendship_state']);
+        $this->assertNull($dataInitial['request_id']);
+
+        $reqFollow = (new Psr7Request('POST', route_path('api.v1.post.social.follow', ['id' => 2])))->withAttribute('auth_user_id', 1);
+        $this->controller->follow($reqFollow, 2);
+
+        $resFollowed = $this->controller->relationship($reqInitial, 2);
+        $bodyFollowed = json_decode((string)$resFollowed->getBody(), true);
+        $dataFollowed = $bodyFollowed['data'] ?? $bodyFollowed;
+        $this->assertTrue($dataFollowed['following']);
+        $this->assertSame('none', $dataFollowed['friendship_state']);
+
+        $reqSendFriend = (new Psr7Request('POST', route_path('api.v1.post.social.friend_request', ['id' => 2])))->withAttribute('auth_user_id', 1);
+        $this->controller->sendFriendRequest($reqSendFriend, 2);
+
+        $resOutgoing = $this->controller->relationship($reqInitial, 2);
+        $bodyOutgoing = json_decode((string)$resOutgoing->getBody(), true);
+        $dataOutgoing = $bodyOutgoing['data'] ?? $bodyOutgoing;
+        $this->assertTrue($dataOutgoing['following']);
+        $this->assertSame('outgoing_pending', $dataOutgoing['friendship_state']);
+        $this->assertNotNull($dataOutgoing['request_id']);
+        $createdRequestId = (int)$dataOutgoing['request_id'];
+
+        $reqIncoming = (new Psr7Request('GET', '/api/v1/social/relationship/1'))->withAttribute('auth_user_id', 2);
+        $resIncoming = $this->controller->relationship($reqIncoming, 1);
+        $bodyIncoming = json_decode((string)$resIncoming->getBody(), true);
+        $dataIncoming = $bodyIncoming['data'] ?? $bodyIncoming;
+        $this->assertFalse($dataIncoming['following']);
+        $this->assertSame('incoming_pending', $dataIncoming['friendship_state']);
+        $this->assertSame($createdRequestId, $dataIncoming['request_id']);
+
+        $reqAccept = (new Psr7Request('POST', route_path('api.v1.post.social.friend_accept', ['id' => $createdRequestId])))->withAttribute('auth_user_id', 2);
+        $this->controller->acceptFriendRequest($reqAccept, $createdRequestId);
+
+        $resFriendsAlice = $this->controller->relationship($reqInitial, 2);
+        $bodyFriendsAlice = json_decode((string)$resFriendsAlice->getBody(), true);
+        $dataFriendsAlice = $bodyFriendsAlice['data'] ?? $bodyFriendsAlice;
+        $this->assertSame('friends', $dataFriendsAlice['friendship_state']);
+        $this->assertNull($dataFriendsAlice['request_id']);
+
+        $resFriendsBob = $this->controller->relationship($reqIncoming, 1);
+        $bodyFriendsBob = json_decode((string)$resFriendsBob->getBody(), true);
+        $dataFriendsBob = $bodyFriendsBob['data'] ?? $bodyFriendsBob;
+        $this->assertSame('friends', $dataFriendsBob['friendship_state']);
+
+        $reqNotFound = (new Psr7Request('GET', '/api/v1/social/relationship/9999'))->withAttribute('auth_user_id', 1);
+        $resNotFound = $this->controller->relationship($reqNotFound, 9999);
+        $this->assertSame(404, $resNotFound->getStatusCode());
+
+        $reqInvalid = (new Psr7Request('GET', '/api/v1/social/relationship/0'))->withAttribute('auth_user_id', 1);
+        $resInvalid = $this->controller->relationship($reqInvalid, 0);
+        $this->assertSame(400, $resInvalid->getStatusCode());
     }
 }

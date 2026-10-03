@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'spotlight' => 
+  'spotlight' =>
   array (
     'author' => 'Çekirdek Ekip',
     'description' => 'Tüm yönetim araçlarına klavyeyle anında erişim sağlayan komut paleti.',

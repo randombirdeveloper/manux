@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 return array (
   'title' => 'Reactions',
-  'types' => 
+  'types' =>
   array (
     'like' => 'Like',
     'love' => 'Love',
@@ -13,12 +13,12 @@ return array (
     'celebrate' => 'Celebrate',
     'support' => 'Support',
   ),
-  'messages' => 
+  'messages' =>
   array (
     'added' => 'Reaction added successfully.',
     'removed' => 'Reaction removed successfully.',
   ),
-  'errors' => 
+  'errors' =>
   array (
     'invalid_type' => 'The selected reaction type is invalid.',
     'disabled' => 'Post reactions are currently disabled.',

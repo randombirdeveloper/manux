@@ -10,4 +10,3 @@ interface CommandInterface
     public function getDescription(): string;
     public function execute(array $args): int;
 }
-

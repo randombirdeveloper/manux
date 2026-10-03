@@ -43,7 +43,9 @@ class User
     public function __construct(array $attributes = [])
     {
         foreach ($attributes as $key => $val) {
-            if (property_exists($this, $key)) {
+            if ($key === 'status') {
+                $this->status = UserStatus::fromValue($val)->value;
+            } elseif (property_exists($this, $key)) {
                 $this->{$key} = $val;
             }
         }
@@ -53,9 +55,10 @@ class User
         if (empty($this->updated_at)) {
             $this->updated_at = date('Y-m-d H:i:s');
         }
-        if (empty($this->status)) {
+        if (!array_key_exists('status', $attributes)) {
             $this->status = UserStatus::ACTIVE->value;
         }
+        $this->is_active = $this->getStatus()->canLogin();
     }
 
     public function isEmailVerified(): bool

@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'categories' => 
+    'categories' =>
     array (
       'compact_card' => 'Kompakte Karte',
       'access_permission' => 'Zugriffsberechtigung',
@@ -71,7 +71,7 @@ return array (
       'new_category_subtitle' => 'Fügen Sie eine neue Forumkategorie hinzu, konfigurieren Sie Hierarchie und Zugriffsrechte',
       'edit_category_subtitle' => 'Aktualisieren Sie Kategorieinformationen, Icon und Hierarchie-Zugriffsrechte',
     ),
-    'topics' => 
+    'topics' =>
     array (
       'add_sample_reply' => 'Beispiel-Antwort hinzufügen',
       'admin_saved_preview' => 'Wenn Admin-Bearbeitungen gespeichert werden, sieht die Themenansicht so aus.',
@@ -128,7 +128,7 @@ return array (
       'wysiwyg_strikethrough' => 'Durchgestrichen',
       'wysiwyg_underline' => 'Unterstrichen',
     ),
-    'tags' => 
+    'tags' =>
     array (
       'color' => 'Farbe',
       'confirm_delete' => 'Möchten Sie dieses Tag wirklich löschen?',
@@ -141,7 +141,7 @@ return array (
       'stat_total' => 'Gesamte Tags',
       'title' => 'Themen-Tags',
     ),
-    'prefixes' => 
+    'prefixes' =>
     array (
       'active_prefixes' => 'Aktive Präfixe',
       'add_subtitle' => 'Neuen Präfixtitel, Farbstil und erlaubte Rollen definieren.',
@@ -162,7 +162,7 @@ return array (
       'edit_prefix' => 'Themenpräfix bearbeiten',
       'edit_subtitle' => 'Präfix bearbeiten: :title',
       'icon' => 'FontAwesome Icon-Klasse',
-      'icons' => 
+      'icons' =>
       array (
         'bell' => 'Bildirim',
         'bolt' => 'Yıldırım / Flaş',
@@ -207,7 +207,7 @@ return array (
       'text_color' => 'Badge-Textfarbe',
       'title' => 'Themen-Präfixe',
     ),
-    'post_revisions' => 
+    'post_revisions' =>
     array (
       'confirm_revert' => 'Möchten Sie wirklich auf diese Revision zurücksetzen?',
       'editor' => 'Bearbeitet von',

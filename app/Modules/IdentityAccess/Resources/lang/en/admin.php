@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'members' => 
+    'members' =>
     array (
       'ban' => 'Ban User',
       'banned' => 'Banned',
@@ -24,7 +24,7 @@ return array (
       'unban' => 'Unban',
       'username' => 'Username',
     ),
-    'roles' => 
+    'roles' =>
     array (
       'admin' => 'Administrator',
       'all_groups' => 'All Groups',
@@ -128,7 +128,7 @@ return array (
       'permission_groups' => 'Permission Groups & Capabilities',
       'permission_help_toggle' => 'Click tabs once to view group; double click to toggle all permissions in group.',
       'permissions_for' => 'Permissions for :role',
-      'presets' => 
+      'presets' =>
       array (
         'brand_indigo' => 'Brand Indigo',
         'crimson_royal' => 'Crimson Royal',
@@ -159,7 +159,7 @@ return array (
       'validation_name_required' => 'Please provide a valid role name.',
       'vip_member' => 'VIP Member',
     ),
-    'tokens' => 
+    'tokens' =>
     array (
       'abilities' => 'Token Abilities / Scopes',
       'confirm_revoke' => 'Are you sure you want to revoke this access token immediately?',

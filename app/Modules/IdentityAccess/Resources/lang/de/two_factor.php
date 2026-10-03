@@ -8,7 +8,7 @@ return array (
   'invalid_code' => 'Ungültiger 2FA-Bestätigungscode.',
   'secret_generated' => 'Neuer 2FA-Schlüssel erfolgreich generiert.',
   'verification_required' => 'Zwei-Faktor-Verifizierung erforderlich.',
-  'recovery' => 
+  'recovery' =>
   array (
     'title' => '2FA-Wiederherstellungscodes',
     'description' => 'Bewahren Sie diese Wiederherstellungscodes an einem sicheren Ort auf. Jeder Code kann nur einmal verwendet werden.',

@@ -6,7 +6,10 @@ declare(strict_types=1);
 <div class="space-y-6">
     <div class="bg-dark-surface p-4 rounded-xl border border-dark-border flex items-center justify-between gap-4">
         <form method="GET" class="flex items-center gap-3">
-            <input type="text" name="action" value="<?= sanitize($actionFilter ?? '') ?>" placeholder="<?= sanitize(__('moderation.audit')) ?>..." class="bg-dark-card border border-dark-border text-sm text-slate-200 rounded-lg px-3 py-2">
+            <div class="input-icon-wrapper">
+                <span class="input-icon-lead" aria-hidden="true"><i class="fa-solid fa-filter"></i></span>
+                <input type="text" name="action" value="<?= sanitize($actionFilter ?? '') ?>" placeholder="<?= sanitize(__('moderation.audit')) ?>..." class="bg-dark-card border border-dark-border text-sm text-slate-200 rounded-lg px-3 py-2 input-with-icon">
+            </div>
             <button type="submit" class="px-4 py-2 bg-dark-card border border-dark-border hover:bg-dark-hover text-white text-sm font-medium rounded-lg transition">
                 <i class="fa-solid fa-filter mr-1.5"></i> <?= sanitize(__('moderation.filter')) ?>
             </button>

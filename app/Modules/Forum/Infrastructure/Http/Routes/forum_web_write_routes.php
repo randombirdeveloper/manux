@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'threads.store' => 
+  'threads.store' =>
   array (
     'name' => 'threads.store',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\ThreadWebController',
       1 => 'store',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -19,22 +19,22 @@ return array (
     'prefix_href' => '',
     'slug' => '/threads/create',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\GuestIdentityMiddleware:thread.create',
     ),
     'permission' => 'thread.create',
     'plugin' => NULL,
   ),
-  'threads.edit' => 
+  'threads.edit' =>
   array (
     'name' => 'threads.edit',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\ThreadWebController',
       1 => 'edit',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -42,22 +42,22 @@ return array (
     'prefix_href' => '',
     'slug' => '/threads/{id}/edit',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\WebAuthMiddleware',
     ),
     'permission' => 'thread.edit',
     'plugin' => NULL,
   ),
-  'threads.update' => 
+  'threads.update' =>
   array (
     'name' => 'threads.update',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\ThreadWebController',
       1 => 'update',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -65,22 +65,22 @@ return array (
     'prefix_href' => '',
     'slug' => '/threads/{id}/edit',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\WebAuthMiddleware',
     ),
     'permission' => 'thread.edit',
     'plugin' => NULL,
   ),
-  'posts.store' => 
+  'posts.store' =>
   array (
     'name' => 'posts.store',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\ThreadWebController',
       1 => 'storeReply',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -88,22 +88,22 @@ return array (
     'prefix_href' => '',
     'slug' => '/threads/{threadId}/reply',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\GuestIdentityMiddleware:post.create',
     ),
     'permission' => 'post.create',
     'plugin' => NULL,
   ),
-  'posts.accept_solution' => 
+  'posts.accept_solution' =>
   array (
     'name' => 'posts.accept_solution',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\ThreadWebController',
       1 => 'acceptSolution',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -111,22 +111,22 @@ return array (
     'prefix_href' => '',
     'slug' => '/threads/{threadId}/solution/{postId}',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\WebAuthMiddleware',
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'categories.show' => 
+  'categories.show' =>
   array (
     'name' => 'categories.show',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\CategoryWebController',
       1 => 'show',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -134,25 +134,25 @@ return array (
     'prefix_href' => '',
     'slug' => '/categories/{id}',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
-    'navigation' => 
+    'navigation' =>
     array (
       'home' => true,
     ),
   ),
-  'bookmarks.index' => 
+  'bookmarks.index' =>
   array (
     'name' => 'bookmarks.index',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\BookmarksController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -160,21 +160,21 @@ return array (
     'prefix_href' => '',
     'slug' => '/bookmarks',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'subscriptions.index' => 
+  'subscriptions.index' =>
   array (
     'name' => 'subscriptions.index',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Web\\SubscriptionsController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -182,7 +182,7 @@ return array (
     'prefix_href' => '',
     'slug' => '/subscriptions',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
     ),
     'permission' => NULL,

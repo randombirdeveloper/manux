@@ -3,22 +3,22 @@
 declare(strict_types=1);
 
 return array (
-  'category' => 
+  'category' =>
   array (
     'create' => 'Kategorie erstellen',
     'delete' => 'Kategorie löschen',
     'edit' => 'Kategorie bearbeiten',
     'view' => 'Kategorien anzeigen',
   ),
-  'feed' => 
+  'feed' =>
   array (
-    'discover' => 
+    'discover' =>
     array (
       'view' => 'Entdecken-Feed anzeigen',
     ),
     'discover_view' => 'Entdecken-Feed anzeigen',
   ),
-  'groups' => 
+  'groups' =>
   array (
     'categories' => 'Kategorieverwaltung',
     'languages' => 'Sprachen- & Übersetzungsverwaltung',
@@ -30,13 +30,22 @@ return array (
     'themes' => 'Theme- & Erweiterungsverwaltung',
     'threads' => 'Themen- & Diskussionsverwaltung',
     'profile' => 'Profil- & Medienberechtigungen',
+    'communities' => 'Community- & Fraktionsverwaltung',
   ),
-  'language' => 
+  'communities' =>
+  array (
+    'reputation' =>
+    array (
+      'manage' => 'Community-Ruf verwalten',
+    ),
+    'reputation_manage' => 'Community-Ruf verwalten',
+  ),
+  'language' =>
   array (
     'edit' => 'Übersetzungen bearbeiten',
     'view' => 'Sprachen anzeigen',
   ),
-  'member' => 
+  'member' =>
   array (
     'create' => 'Neues Mitglied hinzufügen',
     'delete' => 'Mitglied löschen / sperren',
@@ -44,19 +53,19 @@ return array (
     'edit_role' => 'Rolle ändern',
     'view' => 'Mitglieder anzeigen',
   ),
-  'moderation' => 
+  'moderation' =>
   array (
     'act' => 'Berichte bearbeiten',
     'panel_access' => 'Zugriff auf Moderations-Panel',
     'pm_audit' => 'Private Nachrichten prüfen',
     'view' => 'Moderations-Warteschlange anzeigen',
   ),
-  'plugin' => 
+  'plugin' =>
   array (
     'manage' => 'Plugins verwalten',
     'view' => 'Plugins anzeigen',
   ),
-  'post' => 
+  'post' =>
   array (
     'create' => 'Antworten verfassen',
     'delete' => 'Eigenen Beitrag löschen',
@@ -66,21 +75,21 @@ return array (
     'react' => 'Auf Beitrag reagieren',
     'view' => 'Beiträge anzeigen',
   ),
-  'profile' => 
+  'profile' =>
   array (
     'avatar_upload_denied' => 'Sie haben keine Berechtigung zum Hochladen eines benutzerdefinierten Avatars. Bitte wählen Sie einen Avatar aus der Galerie.',
     'cover_upload_denied' => 'Sie haben keine Berechtigung zum Hochladen eines benutzerdefinierten Titelbilds. Bitte wählen Sie ein Bild aus der Galerie.',
     'upload_avatar' => 'Benutzerdefinierten Avatar hochladen',
     'upload_cover' => 'Benutzerdefiniertes Titelbild hochladen',
   ),
-  'role' => 
+  'role' =>
   array (
     'create' => 'Rolle erstellen',
     'delete' => 'Rolle löschen',
     'edit' => 'Rechte bearbeiten',
     'view' => 'Rollen anzeigen',
   ),
-  'system' => 
+  'system' =>
   array (
     'admin_access' => 'Zugriff auf Admin-Panel',
     'backups' => 'Backups verwalten',
@@ -88,18 +97,18 @@ return array (
     'settings_edit' => 'Einstellungen bearbeiten',
     'settings_view' => 'Einstellungen anzeigen',
   ),
-  'theme' => 
+  'theme' =>
   array (
     'customize' => 'Theme anpassen',
     'install' => 'Theme installieren/entfernen',
-    'pagebuilder' => 
+    'pagebuilder' =>
     array (
       'publish' => 'Design und Layout veröffentlichen',
     ),
     'pagebuilder_publish' => 'Design und Layout veröffentlichen',
     'view' => 'Themes anzeigen',
   ),
-  'thread' => 
+  'thread' =>
   array (
     'create' => 'Neues Thema erstellen',
     'delete' => 'Eigenes Thema löschen',

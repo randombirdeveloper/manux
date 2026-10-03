@@ -3,28 +3,28 @@
 declare(strict_types=1);
 
 return array (
-  'badges' => 
+  'badges' =>
   array (
-    'pioneer' => 
+    'pioneer' =>
     array (
       'description' => 'İlk katkı sağlayan rozeti',
       'name' => 'Öncü',
     ),
   ),
-  'categories' => 
+  'categories' =>
   array (
-    'general' => 
+    'general' =>
     array (
       'description' => 'Topluluk tartışmaları',
       'name' => 'Genel Tartışma',
     ),
   ),
-  'errors' => 
+  'errors' =>
   array (
     'admin_password_required' => 'İlk seed işlemi için ADMIN_INITIAL_PASSWORD gereklidir.',
     'admin_role_missing' => 'İlk yönetici rolü bulunamadı.',
   ),
-  'permissions' => 
+  'permissions' =>
   array (
     'admin_access' => 'Yönetim paneline erişme',
     'admin_builder' => 'Sayfa oluşturucuyu yönetme',
@@ -85,49 +85,49 @@ return array (
     'thread_pin' => 'Konuları sabitleme',
     'thread_view' => 'Konuları görüntüleme',
   ),
-  'roles' => 
+  'roles' =>
   array (
-    'administrator' => 
+    'administrator' =>
     array (
       'description' => 'Sistem yönetimi ve moderasyon',
       'name' => 'Yönetici',
     ),
-    'banned' => 
+    'banned' =>
     array (
       'description' => 'Yayınlama yetkisi kısıtlanmış hesap',
       'name' => 'Yasaklı',
     ),
-    'guest' => 
+    'guest' =>
     array (
       'description' => 'Kimliği doğrulanmamış ziyaretçi',
       'name' => 'Misafir',
     ),
-    'member' => 
+    'member' =>
     array (
       'description' => 'Standart forum üyeliği',
       'name' => 'Üye',
     ),
-    'moderator' => 
+    'moderator' =>
     array (
       'description' => 'İçerik ve kategori moderasyonu',
       'name' => 'Moderatör',
     ),
-    'super_admin' => 
+    'super_admin' =>
     array (
       'description' => 'Sınırsız sistem yönetimi',
       'name' => 'Süper Yönetici',
     ),
   ),
-  'shop' => 
+  'shop' =>
   array (
     'colored_username' => 'Renkli Kullanıcı Adı',
     'hide_ads' => 'Reklamları Gizle',
     'profile_frame' => 'Profil Çerçevesi',
     'special_badge' => 'Özel Rozet',
   ),
-  'tags' => 
+  'tags' =>
   array (
-    'general' => 
+    'general' =>
     array (
       'name' => 'Genel',
     ),

@@ -1,0 +1,2144 @@
+{
+    "version": "1.0.0",
+    "generated_at": "2026-10-02T22:01:40Z",
+    "total_permissions": 54,
+    "total_secured_routes": 435,
+    "permissions": [
+        {
+            "permission": "blog.edit_any",
+            "domain": "blog",
+            "routes": [
+                "admin.blog.posts"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": [
+                "blog"
+            ]
+        },
+        {
+            "permission": "blog.manage_categories",
+            "domain": "blog",
+            "routes": [
+                "admin.blog.categories",
+                "admin.blog.categories.save",
+                "admin.blog.categories.delete"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": [
+                "blog"
+            ]
+        },
+        {
+            "permission": "blog.manage_settings",
+            "domain": "blog",
+            "routes": [
+                "admin.blog.overview",
+                "admin.blog.settings",
+                "admin.blog.settings.save"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": [
+                "blog"
+            ]
+        },
+        {
+            "permission": "blog.manage_tags",
+            "domain": "blog",
+            "routes": [
+                "admin.blog.tags",
+                "admin.blog.tags.save",
+                "admin.blog.tags.delete"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": [
+                "blog"
+            ]
+        },
+        {
+            "permission": "blog.moderate_comments",
+            "domain": "blog",
+            "routes": [
+                "admin.blog.comments",
+                "admin.blog.comments.moderate"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": [
+                "blog"
+            ]
+        },
+        {
+            "permission": "blog.publish",
+            "domain": "blog",
+            "routes": [
+                "admin.blog.review",
+                "admin.blog.review.approve",
+                "admin.blog.review.reject"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": [
+                "blog"
+            ]
+        },
+        {
+            "permission": "category.create",
+            "domain": "category",
+            "routes": [
+                "admin.categories.add",
+                "admin.categories.store",
+                "admin.tags.add",
+                "admin.tags.store",
+                "api.v1.post.categories",
+                "api.v1.post.tags"
+            ],
+            "scopes": [
+                "web",
+                "api"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "category.delete",
+            "domain": "category",
+            "routes": [
+                "admin.categories.delete",
+                "admin.tags.delete",
+                "admin.tags.bulk",
+                "api.v1.delete.categories.id"
+            ],
+            "scopes": [
+                "web",
+                "api"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "category.edit",
+            "domain": "category",
+            "routes": [
+                "admin.categories.edit",
+                "admin.categories.update",
+                "admin.categories.bulk",
+                "admin.categories.reorder_ajax",
+                "admin.categories.move_up",
+                "admin.categories.move_down",
+                "admin.tags.edit",
+                "admin.tags.update",
+                "api.v1.put.categories.id"
+            ],
+            "scopes": [
+                "web",
+                "api"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "category.view",
+            "domain": "category",
+            "routes": [
+                "admin.categories",
+                "admin.tags"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "language.edit",
+            "domain": "language",
+            "routes": [
+                "admin.languages.add",
+                "admin.languages.store",
+                "admin.languages.edit",
+                "admin.languages.update",
+                "admin.languages.default",
+                "admin.languages.bulk"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "language.view",
+            "domain": "language",
+            "routes": [
+                "admin.languages"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "media.manage",
+            "domain": "media",
+            "routes": [
+                "admin.media.providers",
+                "admin.media.templates",
+                "admin.media.templates.review"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": [
+                "media-library"
+            ]
+        },
+        {
+            "permission": "member.create",
+            "domain": "member",
+            "routes": [
+                "admin.members.add",
+                "admin.members.store"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "member.delete",
+            "domain": "member",
+            "routes": [
+                "admin.members.delete"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "member.edit",
+            "domain": "member",
+            "routes": [
+                "admin.members.edit",
+                "admin.members.update",
+                "admin.members.ban",
+                "admin.members.unban",
+                "admin.members.bulk",
+                "admin.badges.add",
+                "admin.badges.store",
+                "admin.badges.edit",
+                "admin.badges.update",
+                "admin.badges.delete",
+                "admin.badges.bulk"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "member.view",
+            "domain": "member",
+            "routes": [
+                "admin.members",
+                "admin.search.live"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "moderation.act",
+            "domain": "moderation",
+            "routes": [
+                "admin.moderation.edit",
+                "admin.moderation.resolve",
+                "admin.moderation.dismiss",
+                "admin.post_revisions.revert"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "moderation.delete_post",
+            "domain": "moderation",
+            "routes": [
+                "moderation.posts.delete",
+                "moderation.posts.restore"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "moderation.delete_thread",
+            "domain": "moderation",
+            "routes": [
+                "moderation.threads.delete",
+                "moderation.threads.restore"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "moderation.edit_post",
+            "domain": "moderation",
+            "routes": [
+                "moderation.posts.edit",
+                "moderation.posts.update"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "moderation.edit_thread",
+            "domain": "moderation",
+            "routes": [
+                "moderation.threads.edit",
+                "moderation.threads.update"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "moderation.move_thread",
+            "domain": "moderation",
+            "routes": [
+                "moderation.threads.move"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "moderation.panel_access",
+            "domain": "moderation",
+            "routes": [
+                "moderation.dashboard",
+                "moderation.threads",
+                "moderation.threads.batch",
+                "moderation.posts",
+                "moderation.posts.batch",
+                "moderation.reports",
+                "moderation.reports.show",
+                "moderation.reports.update",
+                "moderation.bans",
+                "moderation.bans.store",
+                "moderation.bans.revoke"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "moderation.view",
+            "domain": "moderation",
+            "routes": [
+                "admin.moderation",
+                "admin.post_revisions",
+                "admin.post_revisions.view"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "moderation.view_audit",
+            "domain": "moderation",
+            "routes": [
+                "moderation.audit"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "moderation.warn_user",
+            "domain": "moderation",
+            "routes": [
+                "moderation.warnings",
+                "moderation.warnings.store",
+                "moderation.warnings.revoke"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "plugin.manage",
+            "domain": "plugin",
+            "routes": [
+                "admin.plugins.add",
+                "admin.plugins.store",
+                "admin.plugins.edit",
+                "admin.plugins.update",
+                "admin.plugins.toggle",
+                "admin.plugins.uninstall",
+                "admin.plugins.bulk",
+                "admin.plugins.forum_overview",
+                "admin.plugins.forum_overview.save",
+                "admin.plugins.forum_overview.reset",
+                "admin.plugins.site_seo",
+                "admin.plugins.site_seo.update"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": [
+                "forum_overview",
+                "site_seo"
+            ]
+        },
+        {
+            "permission": "plugin.view",
+            "domain": "plugin",
+            "routes": [
+                "admin.plugins"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "pm.view_all",
+            "domain": "pm",
+            "routes": [
+                "admin.private_messages",
+                "admin.private_messages.view"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "post.create",
+            "domain": "post",
+            "routes": [
+                "posts.store"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "post.react",
+            "domain": "post",
+            "routes": [
+                "api.v1.put.posts.id.reactions.type",
+                "api.v1.delete.posts.id.reactions.type"
+            ],
+            "scopes": [
+                "api"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "role.create",
+            "domain": "role",
+            "routes": [
+                "admin.roles.create"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "role.delete",
+            "domain": "role",
+            "routes": [
+                "admin.roles.delete"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "role.edit",
+            "domain": "role",
+            "routes": [
+                "admin.roles.edit",
+                "admin.roles.store",
+                "admin.roles.update"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "role.view",
+            "domain": "role",
+            "routes": [
+                "admin.roles"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "settings.edit",
+            "domain": "settings",
+            "routes": [
+                "admin.localization.update",
+                "admin.localization.restore",
+                "admin.contact.store",
+                "admin.settings.store",
+                "admin.social.add",
+                "admin.social.store",
+                "admin.social.edit",
+                "admin.social.update",
+                "admin.social.delete",
+                "admin.social.reorder",
+                "admin.social.reorder_ajax",
+                "admin.social.bulk"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": [
+                "social_media"
+            ]
+        },
+        {
+            "permission": "settings.view",
+            "domain": "settings",
+            "routes": [
+                "admin.localization.index",
+                "admin.localization.preview",
+                "admin.contact",
+                "admin.settings"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "system.admin_access",
+            "domain": "system",
+            "routes": [
+                "api.v1.get.admin.audit_logs",
+                "admin.dashboard",
+                "api.v1.templates.approve",
+                "api.v1.templates.reject",
+                "api.v1.admin.media.providers.test"
+            ],
+            "scopes": [
+                "api",
+                "web"
+            ],
+            "plugins": [
+                "media-library"
+            ]
+        },
+        {
+            "permission": "system.backups",
+            "domain": "system",
+            "routes": [
+                "admin.backups",
+                "admin.backups.add",
+                "admin.backups.store",
+                "admin.backups.download",
+                "admin.backups.delete",
+                "admin.backups.schedule"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "system.logs",
+            "domain": "system",
+            "routes": [
+                "admin.audit",
+                "admin.logs",
+                "admin.audit.view",
+                "admin.logs.download",
+                "admin.honeypot.clear",
+                "admin.outbox",
+                "admin.outbox.retry",
+                "admin.outbox.purge",
+                "admin.analytics",
+                "admin.analytics.data",
+                "admin.analytics.csv"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": [
+                "analytics_dashboard"
+            ]
+        },
+        {
+            "permission": "system.settings",
+            "domain": "system",
+            "routes": [
+                "admin.tokens",
+                "admin.tokens.revoke",
+                "admin.media",
+                "admin.media.delete",
+                "admin.media.clean",
+                "admin.media.presets",
+                "admin.media.presets.store",
+                "admin.media.presets.delete",
+                "admin.media.presets.toggle",
+                "admin.search",
+                "admin.search.reindex",
+                "admin.webhook_deliveries",
+                "admin.system",
+                "admin.maintenance",
+                "admin.maintenance.cache",
+                "admin.maintenance.toggle",
+                "admin.maintenance.optimize",
+                "admin.maintenance.prune",
+                "admin.maintenance.poster.upload",
+                "admin.maintenance.poster.delete",
+                "admin.maintenance.poster.reset",
+                "admin.mail_templates",
+                "admin.mail_templates.create",
+                "admin.mail_templates.edit",
+                "admin.mail_templates.draft",
+                "admin.mail_templates.publish",
+                "admin.mail_templates.duplicate",
+                "admin.mail_templates.delete",
+                "admin.mail_templates.assign",
+                "admin.mail_templates.preview",
+                "admin.mail_templates.send_test",
+                "admin.notification_templates",
+                "admin.notification_templates.add",
+                "admin.notification_templates.store",
+                "admin.notification_templates.edit",
+                "admin.notification_templates.update",
+                "admin.notification_templates.delete",
+                "admin.queue",
+                "admin.queue.retry",
+                "admin.queue.view",
+                "admin.queue.bulk",
+                "admin.queue.delete",
+                "admin.queue.purge",
+                "admin.security",
+                "admin.security.ban",
+                "admin.security.unban",
+                "admin.ai_assistant",
+                "admin.ai_assistant.save",
+                "admin.announcements",
+                "admin.announcements.create",
+                "admin.announcements.delete",
+                "admin.announcements.bulk",
+                "admin.badges",
+                "admin.bot_notifications",
+                "admin.bot_notifications.save",
+                "admin.bot_notifications.test",
+                "admin.honeypot",
+                "admin.mail_test",
+                "admin.mail_test.send",
+                "admin.mal",
+                "admin.mal.update",
+                "admin.newsletter",
+                "admin.newsletter.dispatch",
+                "admin.custom_pages",
+                "admin.custom_pages.add",
+                "admin.custom_pages.store",
+                "admin.custom_pages.edit",
+                "admin.custom_pages.update",
+                "admin.custom_pages.delete",
+                "admin.custom_pages.bulk",
+                "admin.polls",
+                "admin.avatar_frames",
+                "admin.avatar_frames.store",
+                "admin.avatar_frames.edit",
+                "admin.avatar_frames.update",
+                "admin.avatar_frames.delete",
+                "admin.reputation_store",
+                "admin.reputation_store.quests.create",
+                "admin.reputation_store.items.create",
+                "admin.reputation_store.toggle",
+                "admin.social",
+                "admin.blocks.settings",
+                "admin.blocks.settings.update",
+                "admin.webhooks",
+                "admin.webhooks.add",
+                "admin.webhooks.store",
+                "admin.webhooks.edit",
+                "admin.webhooks.update",
+                "admin.webhooks.delete",
+                "admin.webhooks.bulk",
+                "admin.webhooks.test"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": [
+                "ai_assistant",
+                "announcement",
+                "badge",
+                "bot_notifier",
+                "honeypot",
+                "mail-tester",
+                "my_anime_list",
+                "newsletter",
+                "page_builder",
+                "poll",
+                "profile_decoration",
+                "reputation_store",
+                "social_media",
+                "user_block",
+                "webhook"
+            ]
+        },
+        {
+            "permission": "theme.customize",
+            "domain": "theme",
+            "routes": [
+                "admin.themes.customize",
+                "admin.themes.edit",
+                "admin.themes.update",
+                "admin.themes.activate",
+                "admin.themes.bulk",
+                "admin.themes.layout",
+                "admin.themes.layout.preview",
+                "admin.themes.layout.update",
+                "admin.login_appearance.index",
+                "admin.login_appearance.update",
+                "admin.login_appearance.reset",
+                "admin.login_appearance.upload_poster",
+                "admin.login_appearance.delete_poster",
+                "admin.login_appearance.preview",
+                "api.v1.get.forum-design.catalog",
+                "api.v1.get.forum-design.drafts",
+                "api.v1.post.forum-design.drafts",
+                "api.v1.get.forum-design.drafts.show",
+                "api.v1.put.forum-design.drafts.update",
+                "api.v1.post.forum-design.drafts.preview",
+                "api.v1.get.forum-design.releases",
+                "api.v1.post.forum-design.releases.restore-draft",
+                "api.v1.post.forum-design.preview-fragment",
+                "api.v1.get.theme.customize",
+                "api.v1.post.theme.customize",
+                "api.v1.post.theme.reset",
+                "api.v1.post.theme.presets.apply",
+                "api.v1.post.theme.switch",
+                "api.v1.get.theme.live.sync",
+                "api.v1.get.translations.overrides",
+                "api.v1.post.translations.overrides",
+                "api.v1.delete.translations.overrides"
+            ],
+            "scopes": [
+                "web",
+                "api"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "theme.install",
+            "domain": "theme",
+            "routes": [
+                "admin.themes.add",
+                "admin.themes.store",
+                "api.v1.post.theme.license.verify",
+                "api.v1.post.theme.compile"
+            ],
+            "scopes": [
+                "web",
+                "api"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "theme.pagebuilder.publish",
+            "domain": "theme",
+            "routes": [
+                "api.v1.post.forum-design.drafts.publish",
+                "api.v1.post.builder.layouts",
+                "api.v1.delete.builder.layouts.slug"
+            ],
+            "scopes": [
+                "api"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "theme.pagebuilder.use",
+            "domain": "theme",
+            "routes": [
+                "api.v1.get.builder.components",
+                "api.v1.get.builder.layouts",
+                "api.v1.get.builder.layouts.slug",
+                "api.v1.post.builder.preview",
+                "admin.builder"
+            ],
+            "scopes": [
+                "api",
+                "web"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "theme.view",
+            "domain": "theme",
+            "routes": [
+                "admin.ui_showcase",
+                "admin.themes"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "thread.create",
+            "domain": "thread",
+            "routes": [
+                "admin.prefixes",
+                "admin.prefixes.add",
+                "admin.prefixes.store",
+                "admin.prefixes.edit",
+                "admin.prefixes.update",
+                "admin.prefixes.delete",
+                "admin.prefixes.bulk",
+                "admin.topics.add",
+                "admin.topics.store",
+                "threads.create",
+                "threads.store",
+                "admin.polls.add",
+                "admin.polls.store"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": [
+                "poll"
+            ]
+        },
+        {
+            "permission": "thread.delete_any",
+            "domain": "thread",
+            "routes": [
+                "admin.topics.delete",
+                "admin.polls.delete"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": [
+                "poll"
+            ]
+        },
+        {
+            "permission": "thread.edit",
+            "domain": "thread",
+            "routes": [
+                "threads.edit",
+                "threads.update"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "thread.edit_any",
+            "domain": "thread",
+            "routes": [
+                "admin.topics.edit",
+                "admin.topics.update",
+                "admin.topics.bulk",
+                "admin.polls.edit",
+                "admin.polls.update"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": [
+                "poll"
+            ]
+        },
+        {
+            "permission": "thread.lock",
+            "domain": "thread",
+            "routes": [
+                "admin.topics.lock",
+                "admin.topics.unlock",
+                "api.v1.post.threads.id.lock"
+            ],
+            "scopes": [
+                "web",
+                "api"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "thread.pin",
+            "domain": "thread",
+            "routes": [
+                "api.v1.post.threads.id.pin"
+            ],
+            "scopes": [
+                "api"
+            ],
+            "plugins": []
+        },
+        {
+            "permission": "thread.view",
+            "domain": "thread",
+            "routes": [
+                "admin.topics"
+            ],
+            "scopes": [
+                "web"
+            ],
+            "plugins": []
+        }
+    ],
+    "unprotected_routes": [
+        {
+            "name": "forum.index",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "threads.index",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "categories.index",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "threads.show",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "og.thread",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "posts.accept_solution",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "categories.show",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "bookmarks.index",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "subscriptions.index",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.categories",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.categories.id",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.tags",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.threads.thread_id.posts",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.posts.id",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.threads",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.threads.id",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.threads.thread_id.ratings",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "admin.login",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "admin.login.post",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "admin.logout",
+            "scope": "web",
+            "methods": [
+                "GET",
+                "POST"
+            ]
+        },
+        {
+            "name": "admin.password.request",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "admin.password.email",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "login",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "login.post",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "register",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "register.post",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "logout",
+            "scope": "web",
+            "methods": [
+                "GET",
+                "POST"
+            ]
+        },
+        {
+            "name": "register.account",
+            "scope": "web",
+            "methods": [
+                "GET",
+                "POST"
+            ]
+        },
+        {
+            "name": "register.security",
+            "scope": "web",
+            "methods": [
+                "GET",
+                "POST"
+            ]
+        },
+        {
+            "name": "password.request",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "password.email",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "password.reset",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "password.update",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "verification.notice",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "verification.resend",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "verification.show",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "verification.confirm",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "auth.oauth.redirect",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "auth.oauth.callback",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "user.profile",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "user.sessions.index",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "user.sessions.destroy",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "user.sessions.destroy_others",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "user.settings.index",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "user.settings.general",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "user.settings.appearance",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "user.settings.security",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "user.settings.privacy",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "user.settings.preferences",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "user.settings.friends",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "user.email_change.confirm",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "user.email_change.confirm.post",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.post.auth.register",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.post.auth.login",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.post.auth.forgot.password",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.post.auth.reset.password",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.get.social.followers",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.social.following",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.social.friends",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.social.visitors",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.social.media.presets",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "shop.index",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "shop.purchase",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "leaderboard.index",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.posts.id.reactions",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "notifications.index",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "notifications.mark_all_read",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "notifications.mark_read",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "messages.index",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.theme.available",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.theme.presets",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.theme.marketplace",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "search.results",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "discovery.index",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.search.instant",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.feed.discover",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.post.feed.events",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.get.activities.feed",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.users.activities",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "healthz",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "readyz",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "metrics",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "graphql",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "feed.index",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "feed.category",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "feed.thread",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "seo.sitemap",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "seo.robots",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "static.themes",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "static.assets",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v2.get.version",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "docs.index",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "docs.spec",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.health",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "threads.summarize",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.moderation.ai.check",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.get.badges",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.users.user_id.badges",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.users.user_id.badges.progress",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "blog.index",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "blog.show",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "blog.category",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "blog.tag",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "blog.author",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "blog.media",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "blog.author.my_posts",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "blog.author.create",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "blog.author.edit",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "blog.author.save",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "blog.author.submit",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.blog.comments.add",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.get.threads.offline",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.dm.conversations",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.dm.messages.id",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.post.dm.send",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.post.dm.read.id",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.post.dm.delete.id",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.post.dm.typing.id",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.post.dm.seen.id",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.get.dm.status.id",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "forum_overview.fragment",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "media.catalog",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "media.library",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "media.library.user",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "media.collections",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "media.collections.show",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "media.tierlists",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "media.tierlists.new",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "media.tierlists.show",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "media.tierlists.edit",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "media.templates",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "media.templates.new",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "media.templates.edit",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.media.search",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.media.details",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.library.user",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.library.stats",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.collections.index",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.collections.user",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.collections.show",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.tierlists.index",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.tierlists.user",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.tierlists.show",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.templates.index",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.templates.show",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.mal.profile",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.newsletter.subscribe",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.newsletter.unsubscribe",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "custom_pages.show",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.polls.id",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.polls.id.results",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.threads.id.poll",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.decorations.frames",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.pwa.cache_manifest",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.pwa.sync",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.pwa.storage_stats",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.post.realtime.typing",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.get.realtime.events",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.realtime.stream",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.post.uploads",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.get.users.mention_search",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.post.markdown.preview",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.get.emojis",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.season_hub.current",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.season_hub.schedule",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.season_hub.calendar_ics",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.topics.similar",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.admin.spotlight",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "2fa.setup",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "2fa.verify",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "2fa.disable",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.get.user_blocks",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.blocks",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.push.key",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        }
+    ]
+}

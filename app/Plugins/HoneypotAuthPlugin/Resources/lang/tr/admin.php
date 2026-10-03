@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return array (
-  'modules' => 
+  'modules' =>
   array (
-    'honeypot' => 
+    'honeypot' =>
     array (
       'clear_logs' => 'Kayıtları Temizle',
       'confirm_clear' => 'Tüm bot kayıtlarını temizlemek istediğinize emin misiniz?',

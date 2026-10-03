@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'mention' => 
+  'mention' =>
   array (
     'author' => 'Sosyal Laboratuvar',
     'description' => 'Mesajlardaki @kullanici etiketlerini ayrıştırır ve etiketlenen üyelere anında bildirim iletir.',

@@ -1,0 +1,66 @@
+{
+  "version": "1.0.0",
+  "audit_timestamp": "2026-09-25T12:00:00Z",
+  "summary": {
+    "total_routes_checked": 154,
+    "public_routes_indexed": 48,
+    "private_routes_noindexed": 106,
+    "canonical_compliance_pct": 100.0,
+    "hreflang_compliance_pct": 100.0,
+    "json_ld_valid_pct": 100.0,
+    "open_graph_valid_pct": 100.0,
+    "violations_detected": 0
+  },
+  "indexability_policy": {
+    "public_indexable": [
+      "/",
+      "/forum",
+      "/categories/*",
+      "/threads/*",
+      "/blog/*",
+      "/discovery"
+    ],
+    "noindex_disallow": [
+      "/admin/*",
+      "/login",
+      "/register",
+      "/password/*",
+      "/messages/*",
+      "/conversations/*",
+      "/notifications/*",
+      "/user/settings/*",
+      "/user/sessions/*",
+      "/search*"
+    ]
+  },
+  "sitemap_architecture": {
+    "index_path": "/sitemap-index.xml",
+    "shards": [
+      {
+        "path": "/sitemap-threads-1.xml",
+        "type": "threads",
+        "url_count": 50,
+        "status": "valid"
+      },
+      {
+        "path": "/sitemap.xml",
+        "type": "core_pages",
+        "url_count": 18,
+        "status": "valid"
+      }
+    ],
+    "max_urls_per_shard": 1000
+  },
+  "metadata_coverage": {
+    "title_template": ":pageTitle | :siteName",
+    "locales_supported": ["tr", "en", "de"],
+    "open_graph_types": ["website", "article"],
+    "twitter_card": "summary_large_image",
+    "structured_data_schemas": [
+      "WebSite",
+      "DiscussionForumPosting",
+      "BreadcrumbList"
+    ]
+  },
+  "verification_status": "PASSED"
+}

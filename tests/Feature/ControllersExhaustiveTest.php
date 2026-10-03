@@ -47,7 +47,6 @@ class ControllersExhaustiveTest extends TestCase
     {
         $controller = new AssetController();
 
-        
         $res404 = $controller->servePublicAsset('non_existent_file.css');
         $this->assertEquals(404, $res404->getStatusCode());
 
@@ -66,7 +65,6 @@ class ControllersExhaustiveTest extends TestCase
         $this->assertArrayHasKey('data', $body);
         $this->assertIsArray($body['data']);
 
-        
         $mark404 = $controller->markAsRead($request, 999999);
         $this->assertEquals(404, $mark404->getStatusCode());
     }

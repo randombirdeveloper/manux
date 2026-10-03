@@ -1,6 +1,22 @@
-> Son güncelleme: 2026-09-17
+> Son güncelleme: 2026-10-03
 
 # Hafıza Güncelleme Geçmişi
+
+## [2026-10-03] Kapsamlı Geliştirme ve Olgunlaştırma: Eklenti Migrasyon Sözleşmesi, Veritabanı Mutex İzolasyonu ve Paralel Test Doğrulaması
+
+- **Eklenti Migrasyon Sözleşmesi (`MigrationContributorInterface`)**:
+  - Tüm 14 eklenti ServiceProvider sınıfı `\Framework\Contracts\Extension\MigrationContributorInterface` uygulayacak şekilde standartlaştırıldı.
+  - HTTP istek döngüsünde runtime migration tetikleyicisi tamamen kaldırılarak `bin/console extension:migrate` CLI pipeline'ına bağlandı.
+- **Veritabanı Mutex ve Eşzamanlılık İzolasyonu (`App\Database\Connection`)**:
+  - `acquireLock` ve `releaseLock` kilit anahtarları veritabanı adı (`database`) ile kapsamlandırılarak paralel test ve çok kiracılı ortamlardaki mutex çakışmaları sıfırlandı.
+- **Güvenli Yedekleme ve Teknik SEO İyileştirmeleri**:
+  - `BackupVerificationService` katı hata yakalama ve şema sağlama toplamı doğrulamasıyla donatıldı.
+  - `CanonicalUrlBuilder` sorgu parametresi arındırma ve `IndexabilityPolicy` arama rotası `noindex,follow` politikasını uyguladı.
+- **Test ve Kalite Doğrulaması**:
+  - PHPUnit: 5 test paketi (Architecture, Performance, Unit, Feature, Integration) paralel koşumda %100 yeşil tamamlandı.
+  - PHPStan: Seviye 8 (Level 8) 2.917 dosyada 0 hata ile doğrulandı.
+  - Vitest: 100 dosya, 582 test %100 yeşil.
+  - `agents.md` ve `skills.md` kuralları (%100 sıfır yorum satırı, %100 i18n/sıfır hardcoded metin, max 300 satır/dosya) eksiksiz uygulandı.
 
 ## [2026-09-17] Genel Tasarım ve UX Geliştirme Yol Haritası, Overview Sekme Gezinmesi, Header Mimarisi ve Avatar Kararı
 

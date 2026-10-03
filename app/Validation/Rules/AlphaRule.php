@@ -19,4 +19,3 @@ class AlphaRule implements RuleInterface
         return 'validation.alpha';
     }
 }
-

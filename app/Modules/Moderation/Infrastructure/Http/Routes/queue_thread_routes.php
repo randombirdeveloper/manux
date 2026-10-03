@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return array (
-  'moderation.dashboard' => 
+  'moderation.dashboard' =>
   array (
     'name' => 'moderation.dashboard',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Moderation\\ModerationDashboardController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -19,22 +19,22 @@ return array (
     'prefix_href' => NULL,
     'slug' => '/moderation',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ModerationAuthMiddleware',
     ),
     'permission' => 'moderation.panel_access',
     'plugin' => NULL,
   ),
-  'moderation.threads' => 
+  'moderation.threads' =>
   array (
     'name' => 'moderation.threads',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Moderation\\ModerationThreadController',
       1 => 'index',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -42,22 +42,22 @@ return array (
     'prefix_href' => NULL,
     'slug' => '/moderation/threads',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ModerationAuthMiddleware',
     ),
     'permission' => 'moderation.panel_access',
     'plugin' => NULL,
   ),
-  'moderation.threads.edit' => 
+  'moderation.threads.edit' =>
   array (
     'name' => 'moderation.threads.edit',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Moderation\\ModerationThreadController',
       1 => 'edit',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'GET',
     ),
@@ -65,22 +65,22 @@ return array (
     'prefix_href' => NULL,
     'slug' => '/moderation/threads/{id}/edit',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ModerationAuthMiddleware',
     ),
     'permission' => 'moderation.edit_thread',
     'plugin' => NULL,
   ),
-  'moderation.threads.update' => 
+  'moderation.threads.update' =>
   array (
     'name' => 'moderation.threads.update',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Moderation\\ModerationThreadController',
       1 => 'update',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -88,22 +88,22 @@ return array (
     'prefix_href' => NULL,
     'slug' => '/moderation/threads/{id}/edit',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ModerationAuthMiddleware',
     ),
     'permission' => 'moderation.edit_thread',
     'plugin' => NULL,
   ),
-  'moderation.threads.move' => 
+  'moderation.threads.move' =>
   array (
     'name' => 'moderation.threads.move',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Moderation\\ModerationThreadController',
       1 => 'move',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -111,22 +111,22 @@ return array (
     'prefix_href' => NULL,
     'slug' => '/moderation/threads/{id}/move',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ModerationAuthMiddleware',
     ),
     'permission' => 'moderation.move_thread',
     'plugin' => NULL,
   ),
-  'moderation.threads.delete' => 
+  'moderation.threads.delete' =>
   array (
     'name' => 'moderation.threads.delete',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Moderation\\ModerationThreadController',
       1 => 'delete',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -134,22 +134,22 @@ return array (
     'prefix_href' => NULL,
     'slug' => '/moderation/threads/{id}/delete',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ModerationAuthMiddleware',
     ),
     'permission' => 'moderation.delete_thread',
     'plugin' => NULL,
   ),
-  'moderation.threads.restore' => 
+  'moderation.threads.restore' =>
   array (
     'name' => 'moderation.threads.restore',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Moderation\\ModerationThreadController',
       1 => 'restore',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -157,22 +157,22 @@ return array (
     'prefix_href' => NULL,
     'slug' => '/moderation/threads/{id}/restore',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ModerationAuthMiddleware',
     ),
     'permission' => 'moderation.delete_thread',
     'plugin' => NULL,
   ),
-  'moderation.threads.batch' => 
+  'moderation.threads.batch' =>
   array (
     'name' => 'moderation.threads.batch',
-    'callback' => 
+    'callback' =>
     array (
       0 => 'App\\Http\\Controllers\\Moderation\\ModerationThreadController',
       1 => 'batch',
     ),
-    'methods' => 
+    'methods' =>
     array (
       0 => 'POST',
     ),
@@ -180,7 +180,7 @@ return array (
     'prefix_href' => NULL,
     'slug' => '/moderation/threads/batch',
     'prefix_slug' => '',
-    'middlewares' => 
+    'middlewares' =>
     array (
       0 => 'App\\Http\\Middlewares\\ModerationAuthMiddleware',
     ),

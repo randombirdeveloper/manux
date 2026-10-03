@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'mention' => 
+  'mention' =>
   array (
     'author' => 'Soziales Labor',
     'description' => 'Erkennt @benutzername-Erwähnungen in Beiträgen und sendet sofortige Benachrichtigungen.',

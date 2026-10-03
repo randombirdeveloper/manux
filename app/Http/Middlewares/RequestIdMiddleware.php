@@ -24,4 +24,3 @@ class RequestIdMiddleware implements MiddlewareInterface
         return $response->withHeader('X-Request-ID', $requestId);
     }
 }
-

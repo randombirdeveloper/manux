@@ -79,4 +79,3 @@ class BadgeEngine
         return $progress;
     }
 }
-
