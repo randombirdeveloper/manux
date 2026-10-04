@@ -28,8 +28,8 @@ class RedisSerializer
     {
         if ($this->useIgbinary) {
             $val = @igbinary_unserialize($value);
-            return $val !== false ? $val : @unserialize($value, ['allowed_classes' => false]);
+            return $val !== false ? $val : @unserialize($value, ['allowed_classes' => CacheClassWhitelist::classes()]);
         }
-        return @unserialize($value, ['allowed_classes' => false]);
+        return @unserialize($value, ['allowed_classes' => CacheClassWhitelist::classes()]);
     }
 }

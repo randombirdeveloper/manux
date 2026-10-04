@@ -47,7 +47,7 @@ class MemcachedCacheDriver implements CacheInterface
             return $default;
         }
 
-        $data = @unserialize($val, ['allowed_classes' => false]);
+        $data = @unserialize($val, ['allowed_classes' => CacheClassWhitelist::classes()]);
         return $data !== false ? $data : $default;
     }
 

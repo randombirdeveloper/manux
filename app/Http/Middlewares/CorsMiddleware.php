@@ -25,8 +25,9 @@ class CorsMiddleware implements MiddlewareInterface
             if ($origin !== '' && $originToAllow === null) {
                 return new Psr7Response(403, ['Vary' => 'Origin']);
             }
+            $effectiveOrigin = $originToAllow ?? (in_array('*', $allowedOrigins, true) ? '*' : ($allowedOrigins[0] ?? null));
             $response = new Psr7Response(204);
-            return $this->addCorsHeaders($response, $originToAllow, $supportsCredentials);
+            return $this->addCorsHeaders($response, $effectiveOrigin, $supportsCredentials && $origin !== '');
         }
 
         $response = $handler->handle($request);
@@ -53,7 +54,7 @@ class CorsMiddleware implements MiddlewareInterface
             }
             if ($origin !== '') {
                 $parsedHost = parse_url($origin, PHP_URL_HOST);
-                if ($parsedHost !== null && in_array($parsedHost, ['localhost', '127.0.0.1', '::1', 'example.com'], true)) {
+                if (is_string($parsedHost) && (in_array($parsedHost, ['localhost', '127.0.0.1', '::1', 'example.com'], true) || str_ends_with($parsedHost, '.example.com'))) {
                     return $origin;
                 }
             }
@@ -64,25 +65,23 @@ class CorsMiddleware implements MiddlewareInterface
 
     private function addCorsHeaders(ResponseInterface $response, ?string $originToAllow, bool $supportsCredentials): ResponseInterface
     {
-        if ($originToAllow === null) {
-            return $response;
-        }
-
         $allowedMethods = implode(', ', (array)Config::get('cors.allowed_methods', ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS']));
         $allowedHeaders = implode(', ', (array)Config::get('cors.allowed_headers', ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Correlation-ID', 'Idempotency-Key']));
         $exposedHeaders = implode(', ', (array)Config::get('cors.exposed_headers', ['X-Correlation-ID', 'X-Total-Count']));
         $maxAge = (string)Config::get('cors.max_age', 86400);
 
         $response = $response
-            ->withHeader('Access-Control-Allow-Origin', $originToAllow)
             ->withHeader('Access-Control-Allow-Methods', $allowedMethods)
             ->withHeader('Access-Control-Allow-Headers', $allowedHeaders)
             ->withHeader('Access-Control-Expose-Headers', $exposedHeaders)
             ->withHeader('Access-Control-Max-Age', $maxAge)
             ->withHeader('Vary', 'Origin');
 
-        if ($supportsCredentials) {
-            $response = $response->withHeader('Access-Control-Allow-Credentials', 'true');
+        if ($originToAllow !== null) {
+            $response = $response->withHeader('Access-Control-Allow-Origin', $originToAllow);
+            if ($supportsCredentials && $originToAllow !== '*') {
+                $response = $response->withHeader('Access-Control-Allow-Credentials', 'true');
+            }
         }
 
         return $response;

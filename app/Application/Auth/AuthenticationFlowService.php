@@ -126,6 +126,7 @@ final class AuthenticationFlowService
 
         $this->ensureSessionStarted();
         session_regenerate_id(true);
+        \App\Security\SessionManager::bindFingerprint($ipAddress, $userAgent);
 
         $this->session->authenticate($user);
 

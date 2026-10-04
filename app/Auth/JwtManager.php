@@ -28,10 +28,13 @@ class JwtManager
         $this->ttl = $ttl;
     }
 
+    private static array $localBlacklist = [];
+
     public function generateToken(int|string $userId, array $claims = []): string
     {
         $header = json_encode(['alg' => 'HS256', 'typ' => 'JWT']);
         $payload = json_encode(array_merge([
+            'jti' => bin2hex(random_bytes(16)),
             'sub' => (string)$userId,
             'iat' => time(),
             'exp' => time() + $this->ttl,
@@ -67,7 +70,45 @@ class JwtManager
             return null;
         }
 
+        if (isset($payload['jti']) && is_string($payload['jti']) && $this->isJtiRevoked($payload['jti'])) {
+            return null;
+        }
+
         return $payload;
+    }
+
+    public function revokeJti(string $jti, ?int $ttl = null): void
+    {
+        $effectiveTtl = $ttl ?? $this->ttl;
+        self::$localBlacklist[$jti] = time() + $effectiveTtl;
+
+        if (function_exists('app') && app()->has(\Psr\SimpleCache\CacheInterface::class)) {
+            try {
+                $cache = app(\Psr\SimpleCache\CacheInterface::class);
+                $cache->set('jwt_revoked_' . $jti, 1, max(1, $effectiveTtl));
+            } catch (\Throwable) {
+            }
+        }
+    }
+
+    public function isJtiRevoked(string $jti): bool
+    {
+        if (isset(self::$localBlacklist[$jti])) {
+            if (self::$localBlacklist[$jti] > time()) {
+                return true;
+            }
+            unset(self::$localBlacklist[$jti]);
+        }
+
+        if (function_exists('app') && app()->has(\Psr\SimpleCache\CacheInterface::class)) {
+            try {
+                $cache = app(\Psr\SimpleCache\CacheInterface::class);
+                return (bool)$cache->get('jwt_revoked_' . $jti);
+            } catch (\Throwable) {
+            }
+        }
+
+        return false;
     }
 
     private function base64UrlEncode(string $data): string

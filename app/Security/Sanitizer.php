@@ -38,8 +38,14 @@ final class Sanitizer
             'attr', 'attribute' => $this->sanitizeAttribute($str),
             'url' => $this->sanitizeUrl($str),
             'xml' => $this->sanitizeXml($str),
+            'svg' => $this->sanitizeSvg($str),
             default => $this->sanitizeText($str),
         };
+    }
+
+    public function sanitizeSvg(string $svg): string
+    {
+        return SvgSanitizer::clean($svg);
     }
 
     public function sanitizeText(string $text): string

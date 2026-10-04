@@ -39,7 +39,7 @@ class Cache implements CacheInterface, TtlAwareAdapterInterface
             return $default;
         }
 
-        $data = @unserialize($content, ['allowed_classes' => false]);
+        $data = @unserialize($content, ['allowed_classes' => CacheClassWhitelist::classes()]);
         if (!is_array($data) || !isset($data['expires_at'])) {
             return $default;
         }
@@ -64,7 +64,7 @@ class Cache implements CacheInterface, TtlAwareAdapterInterface
             return null;
         }
 
-        $data = @unserialize($content, ['allowed_classes' => false]);
+        $data = @unserialize($content, ['allowed_classes' => CacheClassWhitelist::classes()]);
         if (!is_array($data) || !isset($data['expires_at'])) {
             return null;
         }

@@ -22,6 +22,7 @@ class FileUploadSanitizer
             'gif' => ['image/gif'],
             'webp' => ['image/webp'],
             'avif' => ['image/avif', 'image/heif'],
+            'svg' => ['image/svg+xml', 'image/svg', 'text/xml', 'text/plain'],
             'pdf' => ['application/pdf'],
         ];
         if (!isset($mimeTypes[$ext])) {
@@ -34,8 +35,18 @@ class FileUploadSanitizer
             throw new InvalidArgumentException(__('errors.invalid_upload_content'));
         }
 
-        if ($ext !== 'pdf' && getimagesizefromstring($content) === false) {
+        if ($ext !== 'pdf' && $ext !== 'svg' && getimagesizefromstring($content) === false) {
             throw new InvalidArgumentException(__('errors.invalid_upload_content'));
+        }
+
+        if ($ext === 'svg') {
+            if (preg_match('/<\s*script\b|on[a-z]+\s*=|javascript\s*:/i', $content) === 1) {
+                throw new InvalidArgumentException(__('errors.invalid_upload_content'));
+            }
+            $cleaned = SvgSanitizer::clean($content);
+            if ($cleaned === '') {
+                throw new InvalidArgumentException(__('errors.invalid_upload_content'));
+            }
         }
 
         if ($ext === 'pdf' && (!str_starts_with($content, '%PDF-') || !str_contains(substr($content, -2048), '%%EOF'))) {

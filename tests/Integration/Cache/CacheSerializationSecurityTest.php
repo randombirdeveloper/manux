@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Cache;
+namespace Tests\Integration\Cache;
 
 use App\Cache\Cache;
 use App\Cache\RedisSerializer;
