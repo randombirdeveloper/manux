@@ -80,22 +80,112 @@
             "bytes": 9745
         },
         "css/admin.css": {
-            "file": "dist/css/admin.0d799bee050d.css",
-            "integrity": "sha384-AeRDoWGfAKlJioW3o9ZSXFyY28W4hlpZD4cQd+2f7zmiqp+RbYGtejBfLXjWD9id",
-            "sha256": "0d799bee050dee08535f37145dc5080ea8b350ce5e5fede9176dcbea9f7ef98c",
-            "bytes": 14832
+            "file": "dist/css/admin.0adcc5e14755.css",
+            "integrity": "sha384-LHssL/yn4xBi8tnSgkLC8IEsKIBcC0/66SLuw0tUtaEmQUTH3ttiym82jPX7z7HM",
+            "sha256": "0adcc5e147553b2674031be5b61b5f1f3a83b241df1e5eb7b75c603643f57760",
+            "bytes": 257
+        },
+        "css/admin/tables-and-cards.css": {
+            "file": "dist/css/admin/tables-and-cards.06ee5286f5cc.css",
+            "integrity": "sha384-aMvCtQKBerObXWcgyVikDveZkDkIsfG2dZ0Sg4oA0qRFEVW3VAOKcsg2f6kl9Mop",
+            "sha256": "06ee5286f5ccc364a9d016c640cd3428b4d57a4492923863ffbe50ef6fd366b2",
+            "bytes": 3067
+        },
+        "css/admin/theme-tokens-and-modes.css": {
+            "file": "dist/css/admin/theme-tokens-and-modes.0fa35e53f8b1.css",
+            "integrity": "sha384-vUuNlGAbVTRMovXe+mu5nOuO1/NZnKEzsq54BlaLAzBoR6RqhddDgE9qkgdYJ86A",
+            "sha256": "0fa35e53f8b1a47f667630d1faaa3091d9411d7b575f6913e8bfc356bba31759",
+            "bytes": 5622
+        },
+        "css/admin/utilities-and-badges.css": {
+            "file": "dist/css/admin/utilities-and-badges.55c09672377f.css",
+            "integrity": "sha384-gv6tQJ7JGiaJN3QgOCrAUxIPKIRV7rKaxlszAZc75TAtEMJylz/EpOl+pHtjCRMW",
+            "sha256": "55c09672377fc834ed5b8bedad616b95775cd8e18ea40ac6cf6f5ed31e41ddf2",
+            "bytes": 4769
+        },
+        "css/editor/container.css": {
+            "file": "dist/css/editor/container.67f93bbf1c7e.css",
+            "integrity": "sha384-QsVP5gpmR91Efdgo5KoXcCPiG0y87dECAVzMzq9M9lfVh9VKXcmvbNdztr5DZ9Y6",
+            "sha256": "67f93bbf1c7ea4c36b5089e5e9acdae6a4c74a0ff2966f8cb6b485d4a5085e44",
+            "bytes": 4408
+        },
+        "css/editor/preview.css": {
+            "file": "dist/css/editor/preview.89c7c7a67c91.css",
+            "integrity": "sha384-PnqAGIO9vw8LCZd0CSJMDMubuCr499OrmXA7HMMFKmAubajaYkx7zrUl+UP8tmsm",
+            "sha256": "89c7c7a67c91b9a736926ebd39edef371e8d8a7c63edf71ce44907c677af4ed5",
+            "bytes": 12900
+        },
+        "css/editor/source.css": {
+            "file": "dist/css/editor/source.ec203f7270b0.css",
+            "integrity": "sha384-cCecFLk4N7dcsbjcb1pOi8qAho2qEWSvrwnqH0jZ4INUw+hl7a2we9qHSWXzKtIA",
+            "sha256": "ec203f7270b08498e3d55d95c9e0ebd9868555aeb27d82ae5b133cccda0d3e7c",
+            "bytes": 1639
+        },
+        "css/editor/toolbar.css": {
+            "file": "dist/css/editor/toolbar.f4215912cba2.css",
+            "integrity": "sha384-NbLCPN814c3Nq6l6uwT4P4wt29av8tIxBguPXBBrG1mdVfjr2P0gpK0FvPTi5VPS",
+            "sha256": "f4215912cba21a4b833c5ceef370360a1e0a99a16a74b1c2dc6a6957861e86c7",
+            "bytes": 6071
+        },
+        "css/editor/typography.css": {
+            "file": "dist/css/editor/typography.31a55d12c33b.css",
+            "integrity": "sha384-FAhnWAarN4zNIJBZhKCZdvp6rN/9JN/o4Y9RpvayAFfrWQk70DV93dKzUGcKE42d",
+            "sha256": "31a55d12c33bcaee2053453185420e09c8a46c20dcdb03af01c6557a756c1e68",
+            "bytes": 10603
         },
         "css/error-page.css": {
-            "file": "dist/css/error-page.baa7a83dbc2a.css",
-            "integrity": "sha384-02ZksLcp6I+VNrcQJMB5JbRiIVsaeJu2sMDOmtP54LDavXqjJjjSPU2sbFNgnwE8",
-            "sha256": "baa7a83dbc2ab1738f7b0fda6829a2ad1202a4ee127533e0adb611cd5b65c50e",
-            "bytes": 46622
+            "file": "dist/css/error-page.55ba19757159.css",
+            "integrity": "sha384-VSRGxeyRPTMU1zff2IvKYxJtxYW7CyrK13RezExU0ACOb4EX3oNlcqVcuoCy13Qd",
+            "sha256": "55ba197571594c6d2e47a528244d044f1bbed1fc8a79fb1342fcc757f1e1a68b",
+            "bytes": 2321
+        },
+        "css/error/buttons-actions.css": {
+            "file": "dist/css/error/buttons-actions.cc91d1c139fb.css",
+            "integrity": "sha384-3ewSsL03RFJIk/3wDop2eL32LpOSIFRD22Gyjcn+ufkgC7nfjc532VpeTRNXtFYm",
+            "sha256": "cc91d1c139fbea5b632852ff528b5787d0ee3fa9497dbfbfe7bb8a70043cb964",
+            "bytes": 3819
+        },
+        "css/error/cards-trace.css": {
+            "file": "dist/css/error/cards-trace.dcf38bfba896.css",
+            "integrity": "sha384-MEXORnvb1dH5iOqTYxXmSLg4OBnyW92Uvp77rjlTQP0N2676OOgG5yuFsidaWBFE",
+            "sha256": "dcf38bfba89688aa027af17f69d4ad0f9a96256de86cc3e89a09b1cc78035335",
+            "bytes": 11431
+        },
+        "css/error/customizer.css": {
+            "file": "dist/css/error/customizer.55200a6dd399.css",
+            "integrity": "sha384-AHef4p6bPjUfFdUra34u6odZzPtvEUe5hFg2elXOw2qAapmVHtiu7e6fTdJHCr43",
+            "sha256": "55200a6dd399cad7c15a875214aa0e6de4854532d6db794ee2bd898b7c0845e0",
+            "bytes": 8424
+        },
+        "css/error/layout-header.css": {
+            "file": "dist/css/error/layout-header.5986fc7a0096.css",
+            "integrity": "sha384-NvqOJW6+rd7PyI1e2nAKYu4VIuMBc8UKVDFwUQ94pT0caKNyLadm9bK7leuOkeeJ",
+            "sha256": "5986fc7a00966dbcf8f5833b37051a65c45fa32c4e761e4674d6588865bf124d",
+            "bytes": 3257
+        },
+        "css/error/notfound-search.css": {
+            "file": "dist/css/error/notfound-search.6d7b0a0657a3.css",
+            "integrity": "sha384-8mdDAqgTlZAISqazJKdOPRgtzR4zbH5phtZVf+5GtzJ/hXD1pUwPO7I0xGhuSFKy",
+            "sha256": "6d7b0a0657a3165ad40e2d3480da3b5a9464070ab636f36beb1ee969154b5001",
+            "bytes": 11074
+        },
+        "css/error/variables.css": {
+            "file": "dist/css/error/variables.5fe5ac8200c9.css",
+            "integrity": "sha384-ct2lBNa4J3b8QD7jA37bDUWJrOgpGZvlFpjrhnM7vmGBlgASxPZVSOe8QuUXnm7O",
+            "sha256": "5fe5ac8200c9cd0f8b10f96f32bad378361d720a22680a69cfe43bdd7479fa95",
+            "bytes": 4641
+        },
+        "css/error/wall-canvas.css": {
+            "file": "dist/css/error/wall-canvas.a78293190a17.css",
+            "integrity": "sha384-K0l0DajU1prJLkfmVGUVHCZEMIrSDn6TCsy9sPQmVAV0WwXLxa9qTE5uFq7WRLxF",
+            "sha256": "a78293190a17f90267e0e28d58bd414bbb5f0279bf4b08e791665625db803ae0",
+            "bytes": 3602
         },
         "css/rich-editor.css": {
-            "file": "dist/css/rich-editor.d2b731a00496.css",
-            "integrity": "sha384-GsO3iCDV/TdMP+MoV80d7++QZZkfryM/onzvW1ujs5ikO1DAZNI5ei9FkGruBA96",
-            "sha256": "d2b731a004963f3abb12910dfde0a737723e4923064b6e59c393505f5e848646",
-            "bytes": 36620
+            "file": "dist/css/rich-editor.4099dd280d29.css",
+            "integrity": "sha384-sCV3Tv83nol6Cnvak2VrMlXErrwUba25Ky6p2v9SzamtzuzcDS9wKfI20z3BBvYo",
+            "sha256": "4099dd280d2908f273df50c9b42af072bf896e8bd9492917f64b965a475cc8b9",
+            "bytes": 164
         },
         "css/table-bulk.css": {
             "file": "dist/css/table-bulk.3b46bdbda97a.css",
@@ -110,10 +200,34 @@
             "bytes": 127
         },
         "css/ui-framework.css": {
-            "file": "dist/css/ui-framework.341af5add621.css",
-            "integrity": "sha384-xJfw93HNbQgH4hunMgEYC8rCRaIwxOojbkPpIBIu905YOPy/l7a4Iienm2exA/DQ",
-            "sha256": "341af5add621f48105dee147afc87c6c6a69b0089ee48a6b57041216d5cce7c7",
-            "bytes": 14128
+            "file": "dist/css/ui-framework.175d23db8975.css",
+            "integrity": "sha384-dnP+E6oPEPj+Jxtjn5zwQu9Jxq0vJLAczcvLOsec3W8Dv2w41As4uJNCgIOhIheg",
+            "sha256": "175d23db89754d3cbceef2ce3e90fea14e34ca60fe4da56cbc9cc14a404740a4",
+            "bytes": 200
+        },
+        "css/ui-framework/base-and-grid.css": {
+            "file": "dist/css/ui-framework/base-and-grid.4c93b0fbe469.css",
+            "integrity": "sha384-MR6lMKLZazTLo4+ahscErSObgBiI/e8+HygZOKITy+7haWBM7h2zCbhzRPr/c4ab",
+            "sha256": "4c93b0fbe4699e87ec2f109b0e6c4df19767730528c44140a73632f2f0e0da26",
+            "bytes": 5133
+        },
+        "css/ui-framework/buttons-and-cards.css": {
+            "file": "dist/css/ui-framework/buttons-and-cards.3bf09070cede.css",
+            "integrity": "sha384-aflBEQ/EYa4/T2E17Z2FxNnRG1EkFjXQpI8kDLai+CWj4g9Q5g3Yim9wUvUt7zlV",
+            "sha256": "3bf09070cedec951ef93debbc7b741c9bc3158d1825f8e77380a8b15bae94069",
+            "bytes": 2094
+        },
+        "css/ui-framework/forms-and-components.css": {
+            "file": "dist/css/ui-framework/forms-and-components.2b52f3bc514a.css",
+            "integrity": "sha384-KGeFbpMQacmMf4F5BoyY6LHEKm3oRlZwHDWkgQuhELJWT8lzNl8ttcIJ48Wo5/Fn",
+            "sha256": "2b52f3bc514ac3c08de56cde48d068c891342b9b927d84a4bfdc74cde6b1b3b3",
+            "bytes": 5385
+        },
+        "css/ui-framework/tokens.css": {
+            "file": "dist/css/ui-framework/tokens.e1cf9b4074f2.css",
+            "integrity": "sha384-tEbc6gKIvI+Xq37v5k+sUmhESo1i/41s7tKeDzUk2YeKdvXWJp5umxa4yTW5/7xR",
+            "sha256": "e1cf9b4074f298a6dee7eaff8264cbc5d6dfdc8f96a9e280ae627b4422278b64",
+            "bytes": 1513
         },
         "js/admin-categories.js": {
             "file": "dist/js/admin-categories.69bc691def49.js",
@@ -152,10 +266,34 @@
             "bytes": 13156
         },
         "js/admin-login.js": {
-            "file": "dist/js/admin-login.c2168f5c6f57.js",
-            "integrity": "sha384-nTIwBc4QEaZsUFWFieZVjS/XV9fxBJmdL5LzRrZEzYbG3YbTK1ziRS5N+4UpCcoY",
-            "sha256": "c2168f5c6f576fddab9064d84b531bd328b304f460a79c3279735de5d55b7c35",
-            "bytes": 32257
+            "file": "dist/js/admin-login.3a43f671397f.js",
+            "integrity": "sha384-5VJymK7Jo1psoLxD5SeBmuMudwJPkVrBcqaLCLATPjph4pZk86cC474eTRw3/DHb",
+            "sha256": "3a43f671397fd30d07915943d4c2351e8e82aa60f195530891d20326df5143c9",
+            "bytes": 1144
+        },
+        "js/admin-login/AdminLoginAppearance.js": {
+            "file": "dist/js/admin-login/AdminLoginAppearance.947ecf71192c.js",
+            "integrity": "sha384-hfUkgNk2s9apde7y29KAf8YTGUBdILVczqw/DEtkxB/2C1X5wHzfBGwkTtKG/S14",
+            "sha256": "947ecf71192c6757f5f3d32eba86f214d760a0c7e574a1321270268b2f359262",
+            "bytes": 13243
+        },
+        "js/admin-login/AdminLoginCanvases.js": {
+            "file": "dist/js/admin-login/AdminLoginCanvases.dddcc213ebd4.js",
+            "integrity": "sha384-m7TmOXqx14AzDAL4bLCZBITx0cET6cXvMcNacnl40DQsckjBxDusbdMvl8D5XnEV",
+            "sha256": "dddcc213ebd4bb650130870fadd2f9678ebb8a5bda7b3ed6111ed24b02c8d4c0",
+            "bytes": 7701
+        },
+        "js/admin-login/AdminLoginDataSaver.js": {
+            "file": "dist/js/admin-login/AdminLoginDataSaver.829a1b80ab0d.js",
+            "integrity": "sha384-FXVXTjL1wFT3XvA4H674ETBanmwOBM8wPP/dN37RJ4japSKKDQarOLxihFsSYpR4",
+            "sha256": "829a1b80ab0d899aa5bdd84aed301d0770f4c9767de88ce95aa563ef03bae6c3",
+            "bytes": 4195
+        },
+        "js/admin-login/AdminLoginForm.js": {
+            "file": "dist/js/admin-login/AdminLoginForm.8231e2760f50.js",
+            "integrity": "sha384-+5s45sYWA+Wk8hvWEoZzhHsjFm1pF497d9sbZExjCUPng6N/UxF7RcG4QTLSV18+",
+            "sha256": "8231e2760f50576e83e0fc7ec0cd425ed72fa11a6f32ca4a4f5ec46b83ab5948",
+            "bytes": 12803
         },
         "js/admin-roles.js": {
             "file": "dist/js/admin-roles.c389c2bed7d5.js",

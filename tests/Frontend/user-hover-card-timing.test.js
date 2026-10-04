@@ -1,18 +1,9 @@
 import { beforeEach, afterEach, describe, it, expect, vi } from 'vitest';
-import fs from 'fs';
-import path from 'path';
+import '../../themes/default/assets/js/user-hover-card.js';
 
 describe('user-hover-card timing and anchor positioning', () => {
-    const rawScript = fs.readFileSync(
-        path.resolve(__dirname, '../../themes/default/assets/js/user-hover-card.js'),
-        'utf-8'
-    );
-    const cardScript = rawScript.replace(/^\s*import\s+[^;]+;/gm, '');
-
     beforeEach(() => {
         vi.useFakeTimers();
-        delete window.__userHoverCardLoaded;
-        delete window.initUserHoverCard;
         global.fetch = vi.fn().mockResolvedValue({
             ok: true,
             json: async () => ({ data: [] })
@@ -89,7 +80,7 @@ describe('user-hover-card timing and anchor positioning', () => {
             </div>
         `;
 
-        new Function(cardScript)();
+        window.initUserHoverCard?.();
     });
 
     afterEach(() => {

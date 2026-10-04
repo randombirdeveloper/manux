@@ -10,6 +10,13 @@ use App\View\Components\AbstractComponent;
 
 final class ThreadHeaderComponent extends AbstractComponent
 {
+    private ThreadHeaderToolbarRenderer $toolbarRenderer;
+
+    public function __construct()
+    {
+        $this->toolbarRenderer = new ThreadHeaderToolbarRenderer();
+    }
+
     public function getName(): string
     {
         return 'thread-header';
@@ -140,24 +147,7 @@ final class ThreadHeaderComponent extends AbstractComponent
         $repliesLabel = sanitize((string)__('messages.replies'));
         $viewsLabel = sanitize((string)__('messages.views'));
         $roleHtml = $showRole ? "<span class='postbit__user-badge text-[11px] font-medium ml-1'>{$roleName}</span>" : '';
-        
-        $authorAvatarHtml = '';
-        if (function_exists('load_partial')) {
-            ob_start();
-            load_partial('avatar', [
-                'username' => $authorName,
-                'avatarUrl' => $avatarUrl,
-                'userId' => $authorId,
-                'size' => 28,
-                'loading' => 'eager',
-                'class' => 'thread-header-author-avatar-wrap',
-            ]);
-            $authorAvatarHtml = (string)ob_get_clean();
-        } else {
-            $initials = AvatarIdentityResolver::resolveInitials($authorName);
-            $paletteIndex = AvatarIdentityResolver::resolvePaletteIndex($authorName, $authorId);
-            $authorAvatarHtml = "<div class='user-avatar-wrap thread-header-author-avatar-wrap' style='--avatar-size: 28px;' data-user-avatar><div class='user-avatar-fallback avatar-fallback avatar-fallback--palette-{$paletteIndex}' data-avatar-fallback aria-hidden='true'>{$initials}</div></div>";
-        }
+        $authorAvatarHtml = $this->renderAuthorAvatar($authorName, $avatarUrl, $authorId);
 
         $html .= "</div>
             </div>
@@ -185,119 +175,72 @@ final class ThreadHeaderComponent extends AbstractComponent
                 </span>
             </div>";
 
-        $hasSearch = !empty($p['show_search']);
-        $hasActions = !empty($p['show_actions']);
         $currentUserId = (current_user_id() ?? 0);
-        $isSubscribed = false;
-        if ($currentUserId > 0 && $tId > 0) {
-            if (isset($slots['isSubscribed'])) {
-                $isSubscribed = (bool)$slots['isSubscribed'];
-            } elseif (function_exists('app')) {
-                try {
-                    $subRepo = app(\App\Domain\Repositories\SubscriptionRepositoryInterface::class);
-                    if ($subRepo !== null) {
-                        $isSubscribed = $subRepo->findOneBy(['user_id' => $currentUserId, 'thread_id' => $tId]) !== null;
-                    }
-                } catch (\Throwable) {
-                    $isSubscribed = false;
-                }
-            }
-        }
+        $isSubscribed = $this->resolveSubscribed($slots, $currentUserId, $tId);
 
-        if ($hasSearch || $hasActions) {
-            $html .= "<div class='thread-toolbar'>";
-
-            if ($hasSearch) {
-                $searchAction = route('search.results');
-                $searchPlaceholder = sanitize((string)__('threads.search_in_this_thread'));
-                $searchBtnText = sanitize((string)__('search_engine.search_button'));
-                $html .= "<form action='{$searchAction}' method='GET' class='thread-toolbar__search' role='search'>
-                    <i class='fa-solid fa-magnifying-glass' aria-hidden='true'></i>
-                    <input type='search' name='q' class='thread-toolbar__search-input' aria-label='{$searchPlaceholder}' placeholder='{$searchPlaceholder}' autocomplete='off' required />
-                    <input type='hidden' name='scope' value='thread' />
-                    <input type='hidden' name='thread_id' value='{$tId}' />
-                    <button type='submit' class='btn thread-toolbar__search-button'>
-                        {$searchBtnText}
-                    </button>
-                </form>";
-            }
-
-            $orientation = (string)($slots['postbitOrientation'] ?? 'vertical');
-            $orientation = in_array($orientation, ['horizontal', 'vertical'], true) ? $orientation : 'vertical';
-            $config = (array)($slots['postbitConfig'] ?? []);
-            $allowOverride = !isset($config['user_override_allowed']) || in_array($config['user_override_allowed'], [true, 1, '1'], true);
-
-            if ($allowOverride && !empty($slots['isThreadDetail'])) {
-                $layoutLabel = sanitize((string)__('theme.postbit_layout_label'));
-                $html .= "<div class='postbit-layout-switch thread-toolbar__layout-switch' role='group' aria-label='{$layoutLabel}'>";
-                foreach (['horizontal' => 'bars', 'vertical' => 'table-columns'] as $mode => $icon) {
-                    $name = sanitize((string)($mode === 'horizontal' ? __('theme.orientation_horizontal') : __('theme.orientation_vertical')));
-                    $description = sanitize((string)($mode === 'horizontal' ? __('theme.postbit_side_by_side') : __('theme.postbit_stacked')));
-                    $pressed = $orientation === $mode ? 'true' : 'false';
-                    $html .= "<button type='button' class='postbit-layout-switch__button thread-toolbar__layout-btn' data-postbit-mode='{$mode}' aria-controls='thread-posts-flow' aria-pressed='{$pressed}' title='{$description}'>
-                        <i class='fa-solid fa-{$icon}' aria-hidden='true'></i>
-                        <span>{$name}</span>
-                    </button>";
-                }
-                $html .= "</div>";
-            }
-
-            if ($hasActions) {
-                $shareText = sanitize((string)__('theme.thread.share'));
-                $replyText = sanitize((string)__('messages.leave_reply'));
-                $followText = sanitize((string)__('theme.thread_view.follow'));
-                $unfollowText = sanitize((string)__('theme.thread_view.unfollow'));
-                $followLabel = $isSubscribed ? $unfollowText : $followText;
-                $followIcon = $isSubscribed ? 'fa-solid fa-bookmark text-primary' : 'fa-regular fa-bookmark';
-                $subscribedAttr = $isSubscribed ? 'true' : 'false';
-                $activeClass = $isSubscribed ? ' is-active' : '';
-
-                $html .= "<div class='thread-header-actions'>";
-
-                if ($currentUserId > 0) {
-                    $html .= "<button type='button' class='btn btn--outline thread-toolbar__action{$activeClass}' data-action='follow-thread' data-thread-id='{$tId}' data-subscribed='{$subscribedAttr}' data-follow-label='{$followText}' data-unfollow-label='{$unfollowText}' title='{$followLabel}' aria-label='{$followLabel}' aria-pressed='{$subscribedAttr}'>
-                        <i class='{$followIcon} text-xs' aria-hidden='true'></i><span>{$followLabel}</span>
-                    </button>";
-                }
-
-                $sharePluginHtml = class_exists(\App\Plugins\SocialSharePlugin\SocialSharePlugin::class)
-                    ? \App\Plugins\SocialSharePlugin\SocialSharePlugin::render($threadUrl, $tTitle)
-                    : '';
-
-                if ($sharePluginHtml !== '') {
-                    $html .= "<div class='thread-share-wrap' style='position: relative; display: inline-block;'>
-                        <button type='button' class='btn btn--outline thread-toolbar__action' data-action='toggle-share-menu' data-url='{$this->sanitize($threadUrl)}' title='{$shareText}' aria-label='{$shareText}' aria-expanded='false' aria-haspopup='true'>
-                            <i class='fa-solid fa-share-nodes text-xs' aria-hidden='true'></i><span>{$shareText}</span>
-                        </button>
-                        {$sharePluginHtml}
-                    </div>";
-                } else {
-                    $html .= "<button type='button' class='btn btn--outline thread-toolbar__action' data-action='share' data-url='{$this->sanitize($threadUrl)}' title='{$shareText}' aria-label='{$shareText}'>
-                        <i class='fa-solid fa-share-nodes text-xs' aria-hidden='true'></i><span>{$shareText}</span>
-                    </button>";
-                }
-
-                if (!$isLocked) {
-                    if ($canReply) {
-                        $html .= "<a href='#reply-editor' class='btn btn--primary thread-toolbar__action'>
-                            <i class='fa-solid fa-reply text-xs' aria-hidden='true'></i><span>{$replyText}</span>
-                        </a>";
-                    } elseif ($isGuest) {
-                        $html .= "<a href='{$this->sanitize($loginUrl)}' class='btn btn--primary thread-toolbar__action'>
-                            <i class='fa-solid fa-reply text-xs' aria-hidden='true'></i><span>{$replyText}</span>
-                        </a>";
-                    }
-                }
-                $html .= render_slot('thread.detail.header_actions', ['thread' => $thread, 'thread_id' => $tId, 'current_user_id' => $currentUserId]);
-                $html .= "</div>";
-            }
-
-            $html .= "</div>";
-        }
+        $html .= $this->toolbarRenderer->renderToolbar(
+            $tId,
+            $tTitle,
+            $threadUrl,
+            $loginUrl,
+            $isLocked,
+            $canReply,
+            $isGuest,
+            $currentUserId,
+            $isSubscribed,
+            !empty($p['show_search']),
+            !empty($p['show_actions']),
+            $slots,
+            $thread
+        );
 
         $html .= "</div>";
 
         return $html;
+    }
+
+    private function renderAuthorAvatar(string $authorName, string $avatarUrl, int $authorId): string
+    {
+        if (function_exists('load_partial')) {
+            ob_start();
+            load_partial('avatar', [
+                'username' => $authorName,
+                'avatarUrl' => $avatarUrl,
+                'userId' => $authorId,
+                'size' => 28,
+                'loading' => 'eager',
+                'class' => 'thread-header-author-avatar-wrap',
+            ]);
+            return (string)ob_get_clean();
+        }
+
+        $initials = AvatarIdentityResolver::resolveInitials($authorName);
+        $paletteIndex = AvatarIdentityResolver::resolvePaletteIndex($authorName, $authorId);
+        return "<div class='user-avatar-wrap thread-header-author-avatar-wrap' style='--avatar-size: 28px;' data-user-avatar><div class='user-avatar-fallback avatar-fallback avatar-fallback--palette-{$paletteIndex}' data-avatar-fallback aria-hidden='true'>{$initials}</div></div>";
+    }
+
+    private function resolveSubscribed(array $slots, int $currentUserId, int $threadId): bool
+    {
+        if ($currentUserId <= 0 || $threadId <= 0) {
+            return false;
+        }
+
+        if (isset($slots['isSubscribed'])) {
+            return (bool)$slots['isSubscribed'];
+        }
+
+        if (function_exists('app')) {
+            try {
+                $subRepo = app(\App\Domain\Repositories\SubscriptionRepositoryInterface::class);
+                if ($subRepo !== null) {
+                    return $subRepo->findOneBy(['user_id' => $currentUserId, 'thread_id' => $threadId]) !== null;
+                }
+            } catch (\Throwable) {
+                return false;
+            }
+        }
+
+        return false;
     }
 
     private function formatDisplayDate(string $rawDate): string

@@ -1,0 +1,70 @@
+.bg-brand-600 {
+    background-color: var(--brand-primary) !important;
+}
+
+.bg-brand-700 {
+    background-color: var(--brand-hover) !important;
+}
+
+.bg-brand-600\/10,
+.bg-brand-600\/15,
+.bg-brand-600\/20 {
+    background-color: var(--brand-muted-bg) !important;
+}
+
+.text-brand-400,
+.text-brand-500,
+.text-brand-600 {
+    color: var(--brand-primary) !important;
+}
+
+.border-brand-600,
+.border-brand-500,
+.border-brand-600\/30,
+.border-brand-600\/40,
+.border-brand-600\/50 {
+    border-color: var(--brand-border) !important;
+}
+
+.shadow-brand-600\/25,
+.shadow-brand-600\/30,
+.shadow-brand-600\/50 {
+    box-shadow: 0 10px 15px -3px var(--brand-shadow), 0 4px 6px -4px var(--brand-shadow) !important;
+}
+
+.hover\:bg-brand-600:hover {
+    background-color: var(--brand-primary) !important;
+}
+
+.hover\:bg-brand-700:hover {
+    background-color: var(--brand-hover) !important;
+}
+
+.hover\:border-brand-600\/40:hover,
+.hover\:border-brand-600\/50:hover,
+.hover\:border-brand-600:hover {
+    border-color: var(--brand-border) !important;
+}
+
+.hover\:text-brand-400:hover,
+.hover\:text-brand-500:hover {
+    color: var(--brand-hover) !important;
+}
+
+.admin-login-logo,
+.admin-brand-icon-box {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 4rem !important;
+    height: 4rem !important;
+    min-width: 4rem !important;
+    min-height: 4rem !important;
+    border-radius: 1rem !important;
+    background-color: var(--brand-primary) !important;
+    border: 1px solid var(--brand-border) !important;
+    color: #ffffff !important;
+    font-size: 1.875rem !important;
+    box-shadow: 0 10px 25px -5px var(--brand-shadow) !important;
+    line-height: 1 !important;
+}

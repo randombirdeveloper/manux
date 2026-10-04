@@ -1,0 +1,203 @@
+body.live-designer-open [data-shell-section] {
+    position: relative;
+    transition: outline 0.15s ease, box-shadow 0.15s ease;
+}
+
+body.live-designer-open [data-shell-section]:hover {
+    outline: 2px dashed rgba(99, 102, 241, 0.35);
+    outline-offset: -2px;
+}
+
+.section-drag-handle {
+    position: absolute;
+    top: 8px;
+    left: 12px;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #ffffff;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(99, 102, 241, 0.4);
+    border-radius: 6px;
+    cursor: grab;
+    z-index: 30;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(8px);
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    user-select: none;
+}
+
+.section-drag-handle:hover {
+    background: var(--color-primary, #6366f1);
+    border-color: var(--color-primary, #6366f1);
+    transform: translateY(-1px);
+}
+
+.section-drag-handle:active {
+    cursor: grabbing;
+}
+
+body.live-designer-open .section-drag-handle {
+    display: inline-flex;
+}
+
+body.live-designer-open a {
+    -webkit-user-drag: none;
+    user-drag: none;
+}
+
+body.live-designer-open .site-footer__col {
+    position: relative;
+    transition: outline 0.15s ease, box-shadow 0.15s ease;
+}
+
+body.live-designer-open .site-footer__col:hover {
+    outline: 1.5px dashed rgba(99, 102, 241, 0.4);
+    outline-offset: 2px;
+    border-radius: var(--radius-md, 8px);
+}
+
+.footer-col-drag-handle {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    font-size: 11px;
+    color: var(--color-text-muted, #94a3b8);
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+    cursor: grab;
+    z-index: 25;
+    transition: all 0.15s ease;
+}
+
+.footer-col-drag-handle:hover {
+    color: #ffffff;
+    background: var(--color-primary, #6366f1);
+}
+
+.footer-col-drag-handle:active {
+    cursor: grabbing;
+}
+
+body.live-designer-open .footer-col-drag-handle {
+    display: flex;
+}
+
+body.live-designer-open .footer-nav-list > li {
+    position: relative;
+    cursor: grab;
+    padding: 3px 6px;
+    border-radius: 4px;
+    transition: background-color 0.15s ease, outline 0.15s ease;
+}
+
+body.live-designer-open .footer-nav-list > li:hover {
+    background: rgba(99, 102, 241, 0.1);
+    outline: 1px dashed rgba(99, 102, 241, 0.35);
+}
+
+body.live-designer-open .footer-nav-list > li:active {
+    cursor: grabbing;
+}
+
+body.live-designer-open .footer-nav-list > li > .builder-drag-handle {
+    top: 50%;
+    transform: translateY(-50%);
+    right: 4px;
+    left: auto;
+}
+
+.designer-canvas-ghost {
+    opacity: 0.35 !important;
+    outline: 2px dashed var(--color-primary, #6366f1) !important;
+    background: rgba(99, 102, 241, 0.08) !important;
+}
+
+.designer-canvas-chosen {
+    opacity: 0.85;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+}
+
+body.live-designer-open .builder-widget-wrapper {
+    position: relative;
+    cursor: grab;
+    outline: 1.5px dashed rgba(99, 102, 241, 0.4);
+    border-radius: 8px;
+    transition: outline 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+body.live-designer-open .builder-widget-wrapper:hover {
+    outline-color: var(--color-primary, #6366f1);
+    box-shadow: 0 4px 16px rgba(99, 102, 241, 0.2);
+}
+
+body.live-designer-open .builder-widget-wrapper:active {
+    cursor: grabbing;
+}
+
+body.live-designer-open [data-shell-container] {
+    min-height: 48px;
+    transition: background 0.15s ease;
+}
+
+body.live-designer-open [data-shell-container]:hover {
+    background: rgba(99, 102, 241, 0.02);
+}
+
+body.live-designer-open [data-builder-section] {
+    position: relative;
+    cursor: grab;
+    outline: 1.5px dashed rgba(148, 163, 184, 0.3);
+    transition: outline 0.15s ease;
+}
+
+body.live-designer-open [data-builder-section]:hover {
+    outline-color: rgba(99, 102, 241, 0.6);
+}
+
+body.live-designer-open [data-builder-section]:active {
+    cursor: grabbing;
+}
+
+.builder-drag-handle {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 18px;
+    height: 18px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: var(--color-text-muted, #94a3b8);
+    cursor: grab;
+    z-index: 20;
+    border-radius: 4px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(4px);
+    transition: all 0.15s ease;
+}
+
+.builder-drag-handle:hover {
+    color: #ffffff;
+    background: var(--color-primary, #6366f1);
+    transform: scale(1.1);
+}
+
+.builder-drag-handle:active {
+    cursor: grabbing;
+}
+
+body.live-designer-open .builder-drag-handle {
+    display: flex;
+}

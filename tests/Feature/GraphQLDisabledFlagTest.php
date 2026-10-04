@@ -4,27 +4,35 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use App\GraphQL\GraphQLController;
+use App\Core\Config;
+use Manux\Extension\GraphQLApi\GraphQLController;
 use App\Http\Psr7Request;
 use PHPUnit\Framework\TestCase;
 
 final class GraphQLDisabledFlagTest extends TestCase
 {
-    public function testDisabledGraphQLReturns410WithProblemDetails(): void
+    public function testGraphQLUnavailableWithoutExecutor(): void
     {
-        $controller = new GraphQLController(null, false);
-        $request = new Psr7Request('POST', route_path('graphql'), [], (string)json_encode(['query' => '{ threads { id } }']));
+        Config::set('graphql.enabled', true);
+        $controller = new GraphQLController(null);
+        $request = new Psr7Request('POST', '/graphql', [], (string)json_encode(['query' => '{ threads { id } }']));
 
         $response = $controller->handle($request);
 
-        self::assertSame(410, $response->getStatusCode());
-        self::assertSame('application/problem+json', $response->getHeaderLine('Content-Type'));
-
+        self::assertSame(503, $response->getStatusCode());
         $body = json_decode((string)$response->getBody(), true);
         self::assertIsArray($body);
-        self::assertSame(410, $body['status'] ?? null);
-        self::assertSame('https://tools.ietf.org/html/rfc7807', $body['type'] ?? null);
-        self::assertNotEmpty($body['title'] ?? '');
-        self::assertNotEmpty($body['detail'] ?? '');
+        self::assertArrayHasKey('errors', $body);
+    }
+
+    public function testGraphQLRejectsOversizedPayload(): void
+    {
+        $controller = new GraphQLController(null);
+        $largeQuery = '{ ' . str_repeat('threads { id } ', 50000) . ' }';
+        $request = new Psr7Request('POST', '/graphql', [], $largeQuery);
+
+        $response = $controller->handle($request);
+
+        self::assertSame(413, $response->getStatusCode());
     }
 }

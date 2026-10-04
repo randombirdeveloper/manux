@@ -123,6 +123,9 @@ if (isset($router) && $router instanceof Router) {
         ['post', '/api/v1/profile/{id}/revoke-warning/{warningId}', [\App\Http\Controllers\Api\V1\ProfileModerationApiController::class, 'revokeWarning'], [\App\Http\Middlewares\ApiAuthMiddleware::class]],
         ['post', '/api/v1/profile/{id}/change-role', [\App\Http\Controllers\Api\V1\ProfileModerationApiController::class, 'changeRole'], [\App\Http\Middlewares\ApiAuthMiddleware::class]],
         ['get', '/api/v1/profile/roles', [\App\Http\Controllers\Api\V1\ProfileModerationApiController::class, 'roles'], [\App\Http\Middlewares\ApiAuthMiddleware::class]],
+        ['get', '/api/health', [\App\Http\Controllers\Api\HealthCheckController::class, 'health'], []],
+        ['get', '/api/liveness', [\App\Http\Controllers\Api\HealthCheckController::class, 'liveness'], []],
+        ['get', '/api/readiness', [\App\Http\Controllers\Api\HealthCheckController::class, 'readiness'], []],
     ];
 
     foreach ($apiRoutes as [$method, $uri, $action, $middlewares]) {

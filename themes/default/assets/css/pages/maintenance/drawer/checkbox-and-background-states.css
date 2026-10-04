@@ -1,0 +1,137 @@
+.data-saver-auto-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.6rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.custom-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+}
+
+.custom-checkbox-input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  margin: 0;
+  pointer-events: none;
+}
+
+.custom-checkbox-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: var(--box-bg);
+  border: 1.5px solid var(--box-border);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  flex-shrink: 0;
+}
+
+.custom-check-icon {
+  color: #ffffff;
+  transform: scale(0);
+  opacity: 0;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s ease;
+}
+
+.custom-checkbox-input:checked + .custom-checkbox-box {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 10px var(--primary-glow);
+}
+
+.custom-checkbox-input:checked + .custom-checkbox-box .custom-check-icon {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.custom-checkbox-label:hover .custom-checkbox-box {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.custom-checkbox-text {
+  font-size: 0.775rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: color 0.15s ease;
+}
+
+.custom-checkbox-label:hover .custom-checkbox-text {
+  color: var(--text-main);
+}
+
+.btn-m-action.active,
+.btn-m-action[aria-pressed="true"],
+[data-mode-select].active {
+  background: var(--color-primary) !important;
+  color: #ffffff !important;
+  border-color: var(--color-primary) !important;
+  box-shadow: 0 0 12px var(--primary-glow) !important;
+}
+
+.accent-btn.active {
+  box-shadow: 0 0 0 2.5px rgba(20, 20, 28, 0.95), 0 0 0 4.5px currentColor, 0 0 18px var(--primary-glow);
+  transform: scale(1.06);
+}
+
+.accent-btn.active .accent-check-icon {
+  opacity: 1;
+  transform: scale(1);
+}
+
+html[data-theme="light"] .accent-btn.active,
+body.light .accent-btn.active {
+  box-shadow: 0 0 0 2.5px rgba(255, 255, 255, 0.95), 0 0 0 4.5px currentColor, 0 0 18px var(--primary-glow);
+}
+
+.data-saver-auto-footer {
+  pointer-events: auto !important;
+}
+
+.bg-mode-solid .anime-bg-wall {
+  display: none !important;
+}
+
+.bg-mode-solid .anime-bg-overlay {
+  background: radial-gradient(circle at 50% 25%, var(--primary-glow) 0%, rgba(11, 11, 16, 0.95) 75%), linear-gradient(180deg, #0b0b10 0%, #121218 100%) !important;
+}
+
+html[data-theme="light"].bg-mode-solid .anime-bg-overlay,
+body.light.bg-mode-solid .anime-bg-overlay {
+  background: radial-gradient(circle at 50% 25%, var(--primary-glow) 0%, rgba(248, 250, 252, 0.95) 75%), linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%) !important;
+}
+
+.bg-mode-static .anime-row-track {
+  animation: none !important;
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anime-row-track {
+    animation: none !important;
+    transform: none !important;
+  }
+  .status-dot {
+    animation: none !important;
+  }
+  .bypass-floating-card {
+    animation: none !important;
+  }
+  .btn-bypass-primary:hover .bypass-arrow-icon {
+    transform: none !important;
+  }
+  .border-beam::before, .border-beam-glow::before {
+    animation: none !important;
+  }
+}

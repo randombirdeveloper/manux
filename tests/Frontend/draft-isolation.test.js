@@ -1,15 +1,8 @@
 import { beforeAll, beforeEach, describe, it, expect, vi } from 'vitest';
-import fs from 'fs';
-import path from 'path';
+import '../../themes/default/assets/js/postbit.js';
 import { routePath } from './routes.js';
 
 describe('draft-isolation', () => {
-    const rawPostbit = fs.readFileSync(
-        path.resolve(__dirname, '../../themes/default/assets/js/postbit.js'),
-        'utf-8'
-    );
-    const postbitScript = rawPostbit.replace(/^\s*import\s+[^;]+;/gm, '');
-
     let storageStore = new Map();
 
     beforeAll(() => {
@@ -29,8 +22,6 @@ describe('draft-isolation', () => {
 
     beforeEach(() => {
         storageStore.clear();
-        delete window.__postbitScriptLoaded;
-        delete window.initPostbit;
         document.head.innerHTML = '<meta name="user-id" content="42">';
         document.body.innerHTML = `
             <form id="reply-form" action="${routePath('posts.store', { threadId: 15 })}" method="POST">
@@ -45,7 +36,7 @@ describe('draft-isolation', () => {
     });
 
     it('saves and restores drafts scoped by user id', () => {
-        new Function(postbitScript)();
+        window.initPostbit?.();
 
         const textarea = document.querySelector('#thread-reply-textarea');
         textarea.value = 'Draft text for user 42';
@@ -63,7 +54,7 @@ describe('draft-isolation', () => {
 
     it('does not store drafts for guests', () => {
         document.head.innerHTML = '<meta name="user-id" content="0">';
-        new Function(postbitScript)();
+        window.initPostbit?.();
 
         const textarea = document.querySelector('#thread-reply-textarea');
         textarea.value = 'Guest should not persist';
@@ -77,7 +68,7 @@ describe('draft-isolation', () => {
         storageStore.set('forum_reply_draft_u42_thread_15', 'Secret note of user 42');
 
         document.head.innerHTML = '<meta name="user-id" content="99">';
-        new Function(postbitScript)();
+        window.initPostbit?.();
 
         const textarea = document.querySelector('#thread-reply-textarea');
         expect(textarea.value).toBe('');
@@ -88,7 +79,7 @@ describe('draft-isolation', () => {
         storageStore.set('forum_reply_draft_u42_thread_20', 'Another draft');
         storageStore.set('unrelated_key', 'keep_me');
 
-        new Function(postbitScript)();
+        window.initPostbit?.();
 
         const logoutForm = document.querySelector('#logout-form');
         logoutForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
@@ -100,7 +91,7 @@ describe('draft-isolation', () => {
 
     it('isolates drafts between different tenants', () => {
         document.head.innerHTML = '<meta name="user-id" content="42"><meta name="tenant-id" content="7">';
-        new Function(postbitScript)();
+        window.initPostbit?.();
 
         const textarea = document.querySelector('#thread-reply-textarea');
         textarea.value = 'Tenant 7 Draft';
@@ -119,7 +110,7 @@ describe('draft-isolation', () => {
         `;
         window.history.pushState({}, '', routePath('threads.show', { id: 77 }, 'tr'));
 
-        new Function(postbitScript)();
+        window.initPostbit?.();
 
         const textarea = document.querySelector('#thread-reply-textarea');
         textarea.value = 'Turkish Thread Draft';

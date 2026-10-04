@@ -4,18 +4,23 @@ declare(strict_types=1);
 
 namespace App\Plugins\MediaLibraryPlugin\Migrations;
 
+use App\Database\MemoryPdo;
 use App\Database\Migration;
+use App\Database\MigrationDatabase;
+use App\Database\Query\QueryBuilder;
 use PDO;
 
 class SeedMediaLibraryPermissionsMigration extends Migration
 {
     public function up(object $pdo): void
     {
-        assert($pdo instanceof PDO || $pdo instanceof \App\Database\MemoryPdo || $pdo instanceof \App\Database\MigrationDatabase);
+        assert($pdo instanceof PDO || $pdo instanceof MemoryPdo || $pdo instanceof MigrationDatabase);
 
         if (!$this->hasTable($pdo, 'roles') || !$this->hasTable($pdo, 'permissions') || !$this->hasTable($pdo, 'role_permissions')) {
             return;
         }
+
+        $conn = $pdo instanceof MigrationDatabase ? $pdo->getPdo() : $pdo;
 
         $perms = [
             'media.view' => 'permissions.media.view',
@@ -37,50 +42,81 @@ class SeedMediaLibraryPermissionsMigration extends Migration
 
         $now = date('Y-m-d H:i:s');
 
-        $adminRolesStmt = $pdo->prepare("SELECT id FROM roles WHERE code IN ('admin', 'administrator', 'super_admin') OR slug IN ('admin', 'administrator', 'super_admin')");
-        $adminRolesStmt->execute();
-        $adminRoleIds = $adminRolesStmt->fetchAll(PDO::FETCH_COLUMN);
+        $adminRoleIds = (new QueryBuilder($conn))
+            ->table('roles')
+            ->where(function (QueryBuilder $q): void {
+                $q->whereIn('code', ['admin', 'administrator', 'super_admin'])
+                  ->orWhereIn('slug', ['admin', 'administrator', 'super_admin']);
+            })
+            ->pluck('id');
 
-        $modRolesStmt = $pdo->prepare("SELECT id FROM roles WHERE code IN ('moderator') OR slug IN ('moderator')");
-        $modRolesStmt->execute();
-        $modRoleIds = $modRolesStmt->fetchAll(PDO::FETCH_COLUMN);
+        $modRoleIds = (new QueryBuilder($conn))
+            ->table('roles')
+            ->where(function (QueryBuilder $q): void {
+                $q->whereIn('code', ['moderator'])
+                  ->orWhereIn('slug', ['moderator']);
+            })
+            ->pluck('id');
 
-        $memberRolesStmt = $pdo->prepare("SELECT id FROM roles WHERE code IN ('member', 'vip') OR slug IN ('member', 'vip', 'vip_member')");
-        $memberRolesStmt->execute();
-        $memberRoleIds = $memberRolesStmt->fetchAll(PDO::FETCH_COLUMN);
+        $memberRoleIds = (new QueryBuilder($conn))
+            ->table('roles')
+            ->where(function (QueryBuilder $q): void {
+                $q->whereIn('code', ['member', 'vip'])
+                  ->orWhereIn('slug', ['member', 'vip', 'vip_member']);
+            })
+            ->pluck('id');
 
-        $guestRolesStmt = $pdo->prepare("SELECT id FROM roles WHERE code IN ('guest') OR slug IN ('guest')");
-        $guestRolesStmt->execute();
-        $guestRoleIds = $guestRolesStmt->fetchAll(PDO::FETCH_COLUMN);
-
-        $chk = $pdo->prepare('SELECT COUNT(*) FROM role_permissions WHERE role_id = ? AND permission_id = ?');
-        $assign = $pdo->prepare('INSERT INTO role_permissions (role_id, permission_id) VALUES (?, ?)');
+        $guestRoleIds = (new QueryBuilder($conn))
+            ->table('roles')
+            ->where(function (QueryBuilder $q): void {
+                $q->whereIn('code', ['guest'])
+                  ->orWhereIn('slug', ['guest']);
+            })
+            ->pluck('id');
 
         foreach ($perms as $slug => $name) {
-            $stmt = $pdo->prepare('SELECT id FROM permissions WHERE slug = ?');
-            $stmt->execute([$slug]);
-            $existing = $stmt->fetchColumn();
-            if (!$existing) {
-                $ins = $pdo->prepare('INSERT INTO permissions (name, slug, created_at, updated_at) VALUES (?, ?, ?, ?)');
-                $ins->execute([$name, $slug, $now, $now]);
-                $permId = (int)$pdo->lastInsertId();
+            $existing = (new QueryBuilder($conn))
+                ->table('permissions')
+                ->where('slug', $slug)
+                ->value('id');
+
+            if ($existing === null) {
+                $permId = (int)(new QueryBuilder($conn))
+                    ->table('permissions')
+                    ->insertGetId([
+                        'name' => $name,
+                        'slug' => $slug,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ]);
             } else {
                 $permId = (int)$existing;
             }
 
-            foreach ($adminRoleIds as $rId) {
-                $chk->execute([$rId, $permId]);
-                if ((int)$chk->fetchColumn() === 0) {
-                    $assign->execute([$rId, $permId]);
+            $assignRole = static function (int $roleId, int $pId) use ($conn): void {
+                $exists = (new QueryBuilder($conn))
+                    ->table('role_permissions')
+                    ->where('role_id', $roleId)
+                    ->where('permission_id', $pId)
+                    ->exists();
+
+                if (!$exists) {
+                    (new QueryBuilder($conn))
+                        ->table('role_permissions')
+                        ->insert([
+                            'role_id' => $roleId,
+                            'permission_id' => $pId,
+                        ]);
                 }
+            };
+
+            foreach ($adminRoleIds as $rId) {
+                $assignRole((int)$rId, $permId);
             }
 
             if (!in_array($slug, ['media.manage'], true)) {
                 foreach ($modRoleIds as $rId) {
-                    $chk->execute([$rId, $permId]);
-                    if ((int)$chk->fetchColumn() === 0) {
-                        $assign->execute([$rId, $permId]);
-                    }
+                    $assignRole((int)$rId, $permId);
                 }
             }
 
@@ -92,10 +128,7 @@ class SeedMediaLibraryPermissionsMigration extends Migration
                 'tier_templates.view', 'tier_templates.manage',
             ], true)) {
                 foreach ($memberRoleIds as $rId) {
-                    $chk->execute([$rId, $permId]);
-                    if ((int)$chk->fetchColumn() === 0) {
-                        $assign->execute([$rId, $permId]);
-                    }
+                    $assignRole((int)$rId, $permId);
                 }
             }
 
@@ -105,10 +138,7 @@ class SeedMediaLibraryPermissionsMigration extends Migration
                 'tier_lists.view', 'tier_templates.view',
             ], true)) {
                 foreach ($guestRoleIds as $rId) {
-                    $chk->execute([$rId, $permId]);
-                    if ((int)$chk->fetchColumn() === 0) {
-                        $assign->execute([$rId, $permId]);
-                    }
+                    $assignRole((int)$rId, $permId);
                 }
             }
         }
@@ -116,11 +146,13 @@ class SeedMediaLibraryPermissionsMigration extends Migration
 
     public function down(object $pdo): void
     {
-        assert($pdo instanceof PDO || $pdo instanceof \App\Database\MemoryPdo || $pdo instanceof \App\Database\MigrationDatabase);
+        assert($pdo instanceof PDO || $pdo instanceof MemoryPdo || $pdo instanceof MigrationDatabase);
 
         if (!$this->hasTable($pdo, 'permissions') || !$this->hasTable($pdo, 'role_permissions')) {
             return;
         }
+
+        $conn = $pdo instanceof MigrationDatabase ? $pdo->getPdo() : $pdo;
 
         $slugs = [
             'media.view', 'media.search', 'media.manage',
@@ -130,15 +162,22 @@ class SeedMediaLibraryPermissionsMigration extends Migration
             'tier_templates.view', 'tier_templates.manage', 'tier_templates.review',
         ];
 
-        $placeholders = implode(',', array_fill(0, count($slugs), '?'));
-        $stmt = $pdo->prepare("SELECT id FROM permissions WHERE slug IN ({$placeholders})");
-        $stmt->execute($slugs);
-        $permIds = $stmt->fetchAll(PDO::FETCH_COLUMN);
+        $permIds = (new QueryBuilder($conn))
+            ->table('permissions')
+            ->whereIn('slug', $slugs)
+            ->pluck('id');
 
         if ($permIds !== []) {
-            $in = implode(',', array_map('intval', $permIds));
-            $pdo->exec("DELETE FROM role_permissions WHERE permission_id IN ({$in})");
-            $pdo->exec("DELETE FROM permissions WHERE id IN ({$in})");
+            $cleanPermIds = array_map('intval', $permIds);
+            (new QueryBuilder($conn))
+                ->table('role_permissions')
+                ->whereIn('permission_id', $cleanPermIds)
+                ->delete();
+
+            (new QueryBuilder($conn))
+                ->table('permissions')
+                ->whereIn('id', $cleanPermIds)
+                ->delete();
         }
     }
 }

@@ -26,4 +26,9 @@ return [
     'status_offline' => 'You are offline - Saved threads can be read.',
     'status_online' => 'You are online',
     'storage_used' => 'Used Storage',
+    'image_load_tooltip' => 'Load Image',
+    'image_alt_load_suffix' => ':alt — Load',
+    'media_label' => 'Image',
+    'offline_save_error' => 'Could not save thread for offline reading.',
 ];
+

@@ -100,6 +100,9 @@ final class LocalDirectoryExtensionSource implements ExtensionSourceInterface
         $dependencies = (array)($data[ExtensionConstant::KEY_DEPENDENCIES] ?? []);
         $autoload = (array)($data[ExtensionConstant::KEY_AUTOLOAD] ?? []);
         $resources = (array)($data[ExtensionConstant::KEY_RESOURCES] ?? []);
+        $name = (string)($data['name'] ?? $id);
+        $requires = (array)($data['requires'] ?? []);
+        $integrity = (array)($data['integrity'] ?? []);
 
         return new ExtensionManifest(
             $id,
@@ -110,7 +113,10 @@ final class LocalDirectoryExtensionSource implements ExtensionSourceInterface
             $dependencies,
             $autoload,
             $resources,
-            $packageDir
+            $packageDir,
+            $name,
+            $requires,
+            $integrity
         );
     }
 }

@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import fs from 'fs';
-import path from 'path';
+import '../../themes/default/assets/js/poll.js';
 
 describe('Poll Frontend Lifecycle', () => {
     beforeEach(() => {
@@ -8,11 +7,6 @@ describe('Poll Frontend Lifecycle', () => {
         window.Swal = {
             fire: vi.fn().mockResolvedValue({ isConfirmed: true }),
         };
-        if (!window.PollPlugin) {
-            const scriptPath = path.resolve(__dirname, '../../themes/default/assets/js/poll.js');
-            const code = fs.readFileSync(scriptPath, 'utf8');
-            new Function(code)();
-        }
     });
 
     it('enforces option limits between 2 and 10 and supports add and remove', () => {

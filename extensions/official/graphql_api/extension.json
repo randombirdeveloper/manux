@@ -1,0 +1,35 @@
+{
+  "id": "graphql_api",
+  "name": "GraphQL API",
+  "type": "plugin",
+  "version": "1.0.0",
+  "contractVersion": "2.0",
+  "provider": "Manux\\Extension\\GraphQLApi\\GraphQLApiProvider",
+  "autoload": {
+    "psr-4": {
+      "Manux\\Extension\\GraphQLApi\\": "src/"
+    }
+  },
+  "requires": {
+    "framework": ">=2.2.0",
+    "php": ">=8.3",
+    "extensions": [],
+    "packages": []
+  },
+  "dependencies": {
+    "required": [],
+    "optional": [],
+    "conflicts": []
+  },
+  "resources": {
+    "config": "config/graphql.php",
+    "translations": ["resources/lang"],
+    "routes": []
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "payloadDigest": "",
+    "keyId": "manux-official-2026",
+    "signature": ""
+  }
+}

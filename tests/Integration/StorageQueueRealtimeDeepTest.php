@@ -12,7 +12,7 @@ use App\Realtime\BroadcastManager;
 use App\Realtime\ChannelAuthorizer;
 use App\Storage\ImageProcessor;
 use App\Storage\LocalDriver;
-use App\Storage\S3CompatibleDriver;
+use Manux\Extension\S3Storage\S3CompatibleDriver;
 use PHPUnit\Framework\TestCase;
 use App\Application\Data\HttpResponse;
 use Tests\Fixtures\HttpClientFake;

@@ -191,7 +191,7 @@ class AdminPanelComponentsTest extends TestCase
 
         $navCssPath = __DIR__ . '/../../themes/default/assets/css/admin/navigation.css';
         $this->assertTrue(file_exists($navCssPath), 'admin/navigation.css file must exist');
-        $navCss = file_get_contents($navCssPath);
+        $navCss = $this->loadCssContent($navCssPath);
         $this->assertTrue(str_contains($navCss, 'data-sidebar-state="compact"'), 'navigation.css must contain compact sidebar CSS rules');
         $this->assertTrue(str_contains($navCss, 'data-sidebar-state="hidden"'), 'navigation.css must contain hidden sidebar CSS rules');
         $this->assertTrue(str_contains($navCss, 'data-sidebar-state="expanded"'), 'navigation.css must contain expanded sidebar CSS rules');
@@ -264,13 +264,31 @@ class AdminPanelComponentsTest extends TestCase
         $this->assertFalse(str_contains($html, "style="), 'Dropdown must not use inline styles violating style-src-attr none');
 
         $cssPath = __DIR__ . '/../../themes/default/assets/css/admin/selects.css';
-        $css = (string)file_get_contents($cssPath);
+        $css = $this->loadCssContent($cssPath);
         $this->assertTrue(str_contains($css, '.custom-select-container.custom-select-open'), 'selects.css must define open state for custom select container');
         $this->assertTrue(str_contains($css, '.custom-select-dropdown'), 'selects.css must style custom-select-dropdown');
         $this->assertTrue(str_contains($css, 'z-index: 999999'), 'selects.css must define high z-index for custom-select-dropdown');
 
         $tokensPath = __DIR__ . '/../../themes/default/assets/css/admin/tokens.css';
-        $tokensCss = (string)file_get_contents($tokensPath);
+        $tokensCss = $this->loadCssContent($tokensPath);
         $this->assertTrue(str_contains($tokensCss, 'z-index: 99999'), 'tokens.css must define elevated z-index utility');
+    }
+
+    private function loadCssContent(string $path): string
+    {
+        if (!file_exists($path)) {
+            return '';
+        }
+        $content = (string)file_get_contents($path);
+        $dir = dirname($path);
+        if (preg_match_all('/@import\s+(?:url\()?[\'"]?([^\'")]+)[\'"]?\)?\s*;/i', $content, $matches)) {
+            foreach ($matches[1] as $import) {
+                $resolved = $dir . '/' . $import;
+                if (file_exists($resolved)) {
+                    $content .= "\n" . $this->loadCssContent($resolved);
+                }
+            }
+        }
+        return $content;
     }
 }

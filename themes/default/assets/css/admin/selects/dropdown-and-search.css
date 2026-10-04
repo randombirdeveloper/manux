@@ -1,0 +1,102 @@
+.custom-select-dropdown {
+    position: absolute !important;
+    z-index: 999999 !important;
+    top: calc(100% + 4px) !important;
+    left: 0 !important;
+    right: 0 !important;
+    min-width: 100% !important;
+    background: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: 0.75rem;
+    box-shadow: 0 12px 30px rgb(0 0 0 / 25%);
+    overflow: hidden;
+    box-sizing: border-box;
+    animation: customSelectSlideDown 0.15s ease-out;
+}
+
+@keyframes customSelectSlideDown {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.custom-select-search-wrap {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 10 !important;
+    padding: 0.5rem;
+    border-bottom: 1px solid var(--admin-border);
+    background: var(--admin-surface);
+    box-sizing: border-box;
+}
+
+.custom-select-search-wrap__inner {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+.custom-select-search-wrap__icon {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--admin-muted);
+    font-size: 0.75rem;
+    pointer-events: none;
+    z-index: 2;
+    transition: color 0.16s ease;
+}
+
+.custom-select-search-wrap:focus-within .custom-select-search-wrap__icon {
+    color: var(--brand-primary);
+}
+
+.custom-select-search {
+    width: 100%;
+    height: 38px;
+    box-sizing: border-box;
+    background: var(--admin-bg);
+    border: 1px solid var(--admin-border);
+    border-radius: 0.5rem;
+    padding: 0 2rem 0 2.2rem;
+    font-size: 0.8125rem;
+    color: var(--admin-text);
+    outline: none;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.custom-select-search:focus {
+    border-color: var(--brand-primary);
+    box-shadow: 0 0 0 2px var(--brand-ring);
+}
+
+.custom-select-search-clear {
+    position: absolute !important;
+    right: 0.5rem !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    width: 18px !important;
+    height: 18px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: transparent !important;
+    border: none !important;
+    color: var(--admin-muted) !important;
+    font-size: 0.75rem !important;
+    cursor: pointer !important;
+    border-radius: 50% !important;
+    z-index: 2 !important;
+    transition: color 0.15s ease, transform 0.15s ease !important;
+}
+
+.custom-select-search-clear:hover {
+    color: var(--admin-text) !important;
+    transform: translateY(-50%) scale(1.15) !important;
+}
+
+.custom-select-search-clear.hidden {
+    display: none !important;
+}

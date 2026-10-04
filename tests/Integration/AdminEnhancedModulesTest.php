@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use App\Application\Contracts\AnnouncementRepositoryInterface;
+use App\Application\Contracts\EntityStoreInterface;
 use App\Application\Contracts\FirewallManagerInterface;
 use App\Application\Contracts\MaintenanceManagerInterface;
 use App\Application\Contracts\MediaManagerInterface;
@@ -26,13 +27,16 @@ use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\Http\Responders\AdminResponder;
 use App\I18n\Translator;
+use App\Infrastructure\Persistence\EntityManagerSettingsRepository;
 use App\Infrastructure\Services\DefaultAnnouncementRepository;
 use App\Infrastructure\Services\DefaultFirewallManager;
 use App\Infrastructure\Services\DefaultMaintenanceManager;
 use App\Infrastructure\Services\DefaultMediaManager;
 use App\Infrastructure\Services\DefaultSpotlightSearchProvider;
 use App\Infrastructure\Services\DefaultSystemMetricsProvider;
+use App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface;
 use App\Notifications\Drivers\DisabledMailer;
+use App\Settings\SettingsSchemaManager;
 use App\Table\TableBuilder;
 use App\View\TemplateEngine;
 use PHPUnit\Framework\TestCase;
@@ -47,6 +51,7 @@ final class AdminEnhancedModulesTest extends TestCase
 
     protected function setUp(): void
     {
+        SettingsSchemaManager::$dbCache = null;
         $this->connection = new Connection(['driver' => 'memory']);
         $runner = new MigrationRunner($this->connection);
         $runner->runUp();
@@ -56,14 +61,21 @@ final class AdminEnhancedModulesTest extends TestCase
 
         $translator = new Translator(dirname(__DIR__, 2) . '/lang');
         $templateEngine = new TemplateEngine();
+        $em = new EntityManager($this->connection);
+        $settingsRepo = new EntityManagerSettingsRepository($em);
+        $settings = new SettingsSchemaManager($settingsRepo);
 
         $this->container->instance(Connection::class, $this->connection);
+        $this->container->instance(EntityManager::class, $em);
+        $this->container->instance(EntityStoreInterface::class, $em);
+        $this->container->instance(SettingsRepositoryInterface::class, $settingsRepo);
+        $this->container->instance(SettingsSchemaManager::class, $settings);
         $this->container->instance(Translator::class, $translator);
         $this->container->instance(TemplateEngine::class, $templateEngine);
 
         $this->container->instance(SystemMetricsProviderInterface::class, new DefaultSystemMetricsProvider($this->connection));
         $this->container->instance(FirewallManagerInterface::class, new DefaultFirewallManager($this->connection, $translator));
-        $this->container->instance(MaintenanceManagerInterface::class, new DefaultMaintenanceManager($this->connection));
+        $this->container->instance(MaintenanceManagerInterface::class, new DefaultMaintenanceManager($this->connection, $settings, $em));
         $this->container->instance(MediaManagerInterface::class, new DefaultMediaManager($this->connection));
         $this->container->instance(AnnouncementRepositoryInterface::class, new DefaultAnnouncementRepository($this->connection));
         $this->container->instance(SpotlightSearchProviderInterface::class, new DefaultSpotlightSearchProvider($this->connection, $translator));
@@ -144,7 +156,7 @@ final class AdminEnhancedModulesTest extends TestCase
     {
         $translator = new Translator(dirname(__DIR__, 2) . '/lang');
         $controller = new AdminMaintenanceController(
-            new DefaultMaintenanceManager($this->connection),
+            $this->container->get(MaintenanceManagerInterface::class),
             new AdminResponder(new TemplateEngine(), $translator),
             $translator
         );

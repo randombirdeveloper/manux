@@ -1,18 +1,9 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import fs from 'fs';
-import path from 'path';
+import '../../themes/default/assets/js/threads-form.js';
 
 describe('ThreadsForm with RichEditor Integration', () => {
-    let scriptCode;
-
     beforeEach(() => {
         document.body.innerHTML = '';
-        if (!scriptCode) {
-            const scriptPath = path.resolve(__dirname, '../../themes/default/assets/js/threads-form.js');
-            scriptCode = fs.readFileSync(scriptPath, 'utf8');
-        }
-        const fn = new Function(scriptCode);
-        fn();
     });
 
     it('initializes threads form without wiping initial textarea content', () => {

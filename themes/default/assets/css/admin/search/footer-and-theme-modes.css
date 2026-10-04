@@ -1,0 +1,97 @@
+.admin-search-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.4375rem 1rem;
+    border-top: 1px solid var(--admin-border-subtle);
+    background: rgba(0, 0, 0, 0.22);
+    font-size: 0.6875rem;
+    color: var(--admin-muted);
+}
+
+.admin-search-hints {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    flex-wrap: wrap;
+}
+
+.admin-search-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3125rem;
+    font-size: 0.6875rem;
+    color: var(--admin-muted);
+}
+
+.admin-search-footer__close-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1875rem 0.5rem;
+    border-radius: 0.3125rem;
+    background: transparent;
+    border: 1px solid var(--admin-border);
+    color: var(--admin-muted);
+    font-size: 0.6875rem;
+    cursor: pointer;
+    transition: all 0.12s ease;
+}
+
+.admin-search-footer__close-btn:hover {
+    color: var(--admin-text);
+    border-color: var(--admin-border-strong);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+html.light .admin-search-dialog {
+    background: #ffffff;
+    border-color: #e2e8f0;
+    box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+}
+
+html.light .admin-search-filters,
+html.light .admin-search-footer {
+    background: #f8fafc;
+    border-color: #e2e8f0;
+}
+
+html.light .admin-search-filter {
+    background: #f1f5f9;
+    border-color: #e2e8f0;
+    color: #64748b;
+}
+
+html.light .admin-search-filter:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+html.light .admin-search-filter.is-active {
+    background: var(--brand-primary) !important;
+    border-color: var(--brand-primary) !important;
+    color: #ffffff !important;
+}
+
+html.light .admin-search-item:hover,
+html.light .admin-search-item.active-keyboard-item {
+    background-color: var(--brand-muted-bg) !important;
+    border-color: var(--brand-border) !important;
+}
+
+html.light .admin-search-kbd {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #475569;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-search-modal,
+    .admin-search-dialog,
+    .admin-search-item,
+    .admin-search-trigger {
+        transition: none !important;
+    }
+    .admin-search-skeleton-item {
+        animation: none !important;
+    }
+}

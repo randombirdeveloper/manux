@@ -152,4 +152,34 @@ return array (
       ),
     ),
   ),
+  'graphql' =>
+  array (
+    'name' => 'graphql',
+    'scope' => 'api',
+    'methods' =>
+    array (
+      0 => 'POST',
+      1 => 'GET',
+    ),
+    'path' => '/graphql',
+    'callback' =>
+    array (
+      0 => 'Manux\\Extension\\GraphQLApi\\GraphQLController',
+      1 => 'handle',
+    ),
+    'authenticated' => false,
+    'permission' => NULL,
+    'responses' =>
+    array (
+      'success' =>
+      array (
+        0 => 200,
+      ),
+      'errors' =>
+      array (
+        0 => 400,
+        1 => 410,
+      ),
+    ),
+  ),
 );

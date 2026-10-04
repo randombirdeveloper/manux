@@ -1,0 +1,158 @@
+.panel,
+.forum-card {
+    width: 100%;
+    margin-bottom: 24px;
+    box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+    .panel,
+    .forum-card {
+        margin-bottom: 16px;
+    }
+}
+
+.forum-card,
+.panel.forum-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card, 12px);
+    overflow: hidden;
+}
+
+.panel__header,
+.forum-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: 44px;
+    padding: 14px 20px;
+    margin: 0;
+    border-bottom: 1px solid var(--color-border-subtle);
+    box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+    .panel__header,
+    .forum-card__header {
+        padding: 12px 16px;
+    }
+}
+
+.panel--collapsed .panel__header,
+.forum-card.panel--collapsed .panel__header,
+.forum-card.is-collapsed .forum-card__header {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.panel--collapsed,
+.forum-card.panel--collapsed,
+.forum-card.is-collapsed {
+    padding-bottom: 0 !important;
+}
+
+.forum-card__body,
+.panel__body {
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+    .forum-card__body,
+    .panel__body {
+        padding: 16px;
+    }
+}
+
+.forum-card__body.p-0,
+.panel__body.p-0 {
+    padding: 0 !important;
+}
+
+.panel__title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--color-text);
+    font-family: var(--font-family-heading);
+    line-height: 1.25;
+}
+
+.panel__title-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+    border-radius: var(--radius-control, 8px);
+    background-color: var(--color-primary-subtle);
+    color: var(--color-primary);
+    font-size: 13px;
+    flex-shrink: 0;
+}
+
+.panel__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2, 8px);
+}
+
+.panel__actions .view-mode-switcher,
+.view-mode-switcher {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    background: var(--color-bg-subtle, rgba(255, 255, 255, 0.04));
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-control, 8px);
+    padding: 2px;
+    gap: 2px;
+    box-sizing: border-box;
+    vertical-align: middle;
+}
+
+.view-mode-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    min-height: 30px;
+    border-radius: calc(var(--radius-control, 8px) - 2px);
+    background: transparent;
+    border: 0;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    font-size: 13px;
+    transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.view-mode-btn:hover {
+    color: var(--color-text);
+    background-color: var(--color-surface-hover);
+}
+
+.view-mode-btn:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+}
+
+.view-mode-btn--active,
+.view-mode-btn[aria-pressed="true"] {
+    background-color: var(--color-primary);
+    color: #ffffff;
+}
+
+.view-mode-btn--active:hover,
+.view-mode-btn[aria-pressed="true"]:hover {
+    background-color: var(--color-primary-hover);
+    color: #ffffff;
+}

@@ -8,7 +8,6 @@ use App\Core\Container;
 use App\Plugins\LiveInteractionsPlugin\Controllers\LiveInteractionsController;
 use App\Plugins\PluginInterface;
 use App\Realtime\BroadcastManager;
-use App\Realtime\MercureTopicRegistry;
 use App\Modules\Engagement\Domain\Repository\VoteRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
 use App\Domain\Entities\Post;
@@ -45,14 +44,14 @@ final class LiveInteractionsPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(MercureTopicRegistry::class, function () {
+        $container->singleton(LiveTopicRegistry::class, function () {
             $baseUrl = (string)($_ENV['APP_URL'] ?? 'http://localhost:8080');
-            return new MercureTopicRegistry($baseUrl);
+            return new LiveTopicRegistry($baseUrl);
         });
         $container->singleton(LiveInteractionsController::class, function () use ($container) {
             return new LiveInteractionsController(
                 $container->get(BroadcastManager::class),
-                $container->get(MercureTopicRegistry::class)
+                $container->get(LiveTopicRegistry::class)
             );
         });
         Hook::addAction('vote.cast', function (object $vote) use ($container): void {
@@ -65,7 +64,7 @@ final class LiveInteractionsPlugin implements PluginInterface
             }
             $score = $container->get(VoteRepositoryInterface::class)->sumByTarget('post', (int)$post->id);
             $container->get(BroadcastManager::class)->publish(
-                $container->get(MercureTopicRegistry::class)->thread($post->thread_id, 'votes'),
+                $container->get(LiveTopicRegistry::class)->thread($post->thread_id, 'votes'),
                 ['event' => 'vote_updated', 'thread_id' => $post->thread_id, 'post_id' => $post->id, 'score' => $score]
             );
         });

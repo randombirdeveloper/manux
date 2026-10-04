@@ -182,6 +182,9 @@ return [
     'content_published_scheduled_success' => 'Published :threads threads and :announcements announcements.',
     'feed_reconcile_desc' => 'Reconcile and ensure topic features for discovery feed',
     'feed_reconciled_success' => 'Successfully reconciled feed index for tenant: :tenant',
+    'hosting_cron_desc' => 'Execute scheduled cron tasks and process background queue jobs for shared hosting',
+    'hosting_cron_locked' => 'Hosting cron is currently running in another process.',
+    'hosting_cron_finished' => 'Hosting cron completed in :seconds s. Queue jobs processed: :jobs, Tasks run: :tasks.',
     'title' => 'Manux CLI',
     'unknown_command' => 'Unknown command: :command',
 ];

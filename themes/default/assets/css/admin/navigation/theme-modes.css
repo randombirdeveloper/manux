@@ -1,0 +1,75 @@
+html.light #sidebar,
+html.light .admin-sidebar {
+    background-color: #ffffff !important;
+    border-right: 1px solid #e2e8f0 !important;
+}
+
+html.light #sidebar .sidebar-brand-header {
+    background-color: #f8fafc !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+}
+
+html.light #sidebar .sidebar-brand-header span {
+    color: #0f172a !important;
+    font-weight: 800 !important;
+}
+
+html.light #sidebar .sidebar-user-profile {
+    background-color: #f8fafc !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+}
+
+html.light #sidebar .sidebar-section-title {
+    color: #64748b !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.05em !important;
+}
+
+html.light #sidebar nav a,
+html.light #sidebar nav button {
+    color: #334155 !important;
+    font-weight: 500 !important;
+}
+
+html.light #sidebar nav a:hover,
+html.light #sidebar nav button:hover {
+    color: #0f172a !important;
+    background-color: #f1f5f9 !important;
+    border-color: #e2e8f0 !important;
+}
+
+html.light #sidebar .sidebar-link--active,
+html.light #sidebar .sidebar-sublink--active {
+    color: var(--brand-primary) !important;
+    font-weight: 600 !important;
+    background-color: var(--brand-muted-bg) !important;
+    border-color: var(--brand-border) !important;
+}
+
+html.light #sidebar .sidebar-link--parent-active {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+    border-color: #e2e8f0 !important;
+    font-weight: 600 !important;
+}
+
+html.light #sidebar .sidebar-subnav {
+    border-left-color: #e2e8f0 !important;
+}
+
+html.light #sidebar::-webkit-scrollbar-thumb,
+html.light .admin-sidebar::-webkit-scrollbar-thumb,
+html.light .sidebar-nav::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.12);
+}
+
+#mybb-nav-wrapper {
+    width: 100%;
+    background-color: var(--bg-dark-surface);
+    border-bottom: 1px solid var(--admin-border);
+}
+
+html.light #mybb-nav-wrapper {
+    background-color: #ffffff !important;
+    border-color: var(--admin-border) !important;
+}

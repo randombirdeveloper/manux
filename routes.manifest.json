@@ -1,6 +1,6 @@
 {
     "version": "1.0.0",
-    "generated_at": "2026-10-02T22:01:40Z",
+    "generated_at": "2026-10-04T11:37:30Z",
     "total_routes": 609,
     "routes": [
         {
@@ -6275,14 +6275,15 @@
         {
             "name": "graphql",
             "path": "/graphql",
-            "scope": "web",
+            "scope": "api",
             "methods": [
-                "POST"
+                "POST",
+                "GET"
             ],
             "authenticated": false,
             "permission": null,
             "plugin": null,
-            "policy_type": "localized_public"
+            "policy_type": "stable_machine"
         },
         {
             "name": "healthz",

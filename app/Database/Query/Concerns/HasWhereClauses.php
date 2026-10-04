@@ -92,6 +92,16 @@ trait HasWhereClauses
         return $this->whereIn($column, $values, $boolean, true);
     }
 
+    public function orWhereIn(string $column, array|Closure|QueryBuilderInterface $values): self
+    {
+        return $this->whereIn($column, $values, 'OR', false);
+    }
+
+    public function orWhereNotIn(string $column, array|Closure|QueryBuilderInterface $values): self
+    {
+        return $this->whereIn($column, $values, 'OR', true);
+    }
+
     public function whereNull(string $column, string $boolean = 'AND', bool $not = false): self
     {
         $this->wheres[] = [

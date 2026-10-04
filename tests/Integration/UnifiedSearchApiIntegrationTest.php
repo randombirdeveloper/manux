@@ -15,10 +15,18 @@ final class UnifiedSearchApiIntegrationTest extends TestCase
     private Connection $connection;
     private UnifiedSearchApiController $controller;
 
+    private \Tests\Support\TestDatabaseLifecycle $lifecycle;
+
     protected function setUp(): void
     {
         parent::setUp();
-        $this->connection = new Connection();
+        $this->lifecycle = new \Tests\Support\TestDatabaseLifecycle();
+        $this->lifecycle->reset();
+
+        $container = \App\Core\Container::getInstance() ?? new \App\Core\Container();
+        \App\Core\Container::setInstance($container);
+
+        $this->connection = $container->has(Connection::class) ? $container->get(Connection::class) : new Connection();
         $searchService = new UnifiedSearchService($this->connection);
         $this->controller = new UnifiedSearchApiController($searchService);
     }

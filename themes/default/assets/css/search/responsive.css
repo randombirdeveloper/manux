@@ -1,0 +1,23 @@
+@media (min-width: 640px) {
+    .search-form__bar {
+        flex-direction: row;
+    }
+    .search-form__submit {
+        width: auto;
+    }
+}
+
+@media (max-width: 639px) {
+    .search-page__header {
+        padding: var(--space-4, 16px);
+    }
+    .search-page__title {
+        font-size: 22px;
+    }
+    .search-form__submit {
+        width: 100%;
+    }
+    .search-result-card {
+        padding: var(--space-4, 16px);
+    }
+}

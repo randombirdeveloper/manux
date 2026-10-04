@@ -1,0 +1,205 @@
+.admin-footer-bg-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+    .admin-footer-bg-row {
+        flex-direction: row;
+        align-items: center;
+    }
+}
+
+.admin-footer-bg-preview {
+    margin-top: 0.5rem;
+    display: inline-block;
+    border: 1px solid var(--admin-border);
+    border-radius: 0.75rem;
+    overflow: hidden;
+    max-height: 7rem;
+    background: var(--admin-bg);
+}
+
+.admin-footer-bg-preview img {
+    max-height: 6rem;
+    max-width: 20rem;
+    object-fit: cover;
+    display: block;
+}
+
+.admin-perm-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--admin-border);
+}
+
+@media (min-width: 768px) {
+    .admin-perm-toolbar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+}
+
+.admin-perm-search-box {
+    width: 100%;
+}
+
+@media (min-width: 768px) {
+    .admin-perm-search-box {
+        width: 18rem;
+    }
+}
+
+.admin-perm-tabs {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    padding-bottom: 0.25rem;
+}
+
+.admin-perm-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1rem;
+    border-radius: 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: var(--admin-bg);
+    border: 1px solid var(--admin-border);
+    color: var(--admin-muted);
+    cursor: pointer;
+    white-space: nowrap;
+    user-select: none;
+    transition: all 0.15s ease;
+}
+
+.admin-perm-tab:hover {
+    color: var(--admin-text);
+    border-color: var(--brand-border);
+}
+
+.admin-perm-tab.active,
+.admin-perm-tab[aria-selected="true"] {
+    background: var(--brand-primary);
+    color: #ffffff;
+    border-color: var(--brand-primary);
+    box-shadow: 0 4px 12px var(--brand-shadow);
+}
+
+.admin-perm-tab-count {
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.625rem;
+    font-weight: 700;
+    background: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    color: var(--admin-muted);
+}
+
+.admin-perm-tab.active .admin-perm-tab-count {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.3);
+    color: #ffffff;
+}
+
+.admin-perm-group {
+    background: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: 0.75rem;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+}
+
+.admin-perm-group__header {
+    padding: 1rem 1.5rem;
+    background: var(--admin-surface-raised);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    border-bottom: 1px solid var(--admin-border);
+    user-select: none;
+    transition: background 0.15s ease;
+}
+
+.admin-perm-group__header:hover {
+    background: var(--admin-bg);
+}
+
+.admin-perm-group__title {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--admin-text);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+.admin-perm-group__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.admin-perm-group__body {
+    padding: 1.5rem;
+}
+
+.admin-perm-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+    .admin-perm-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.admin-perm-card {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem;
+    border-radius: 0.75rem;
+    background: var(--admin-bg);
+    border: 1px solid var(--admin-border);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.admin-perm-card:hover {
+    border-color: var(--brand-border);
+    background: var(--admin-surface-raised);
+}
+
+.admin-perm-card__info {
+    overflow: hidden;
+    min-width: 0;
+}
+
+.admin-perm-card__label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--admin-text);
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.admin-perm-card__key {
+    font-size: 0.625rem;
+    font-family: monospace;
+    color: var(--admin-muted);
+    margin: 0.125rem 0 0;
+}

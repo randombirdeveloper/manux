@@ -85,4 +85,5 @@ return [
     'scheduled_task_failed' => 'Geplante Aufgabe fehlgeschlagen: :task',
     'invalid_command' => 'Die bereitgestellten Befehlsdaten sind ungültig.',
     'indexnow_failed' => 'Sofortige Suchmaschinenindexierungsanfrage fehlgeschlagen.',
+    'request_too_large' => 'Der Anfragetext überschreitet die maximal zulässige Größe.',
 ];

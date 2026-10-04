@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Integration\GraphQL;
 
 use App\Application\Contracts\GraphQLExecutorInterface;
-use App\GraphQL\GraphQLController;
+use Manux\Extension\GraphQLApi\GraphQLController;
 use App\Http\Psr7Request;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ServerRequestInterface;

@@ -1,0 +1,79 @@
+html.light .admin-field,
+html.light .admin-input,
+html.light .form-control,
+html.light .admin-textarea,
+html.light textarea.admin-input,
+html.light textarea.form-control,
+html.light .admin-toggle-row,
+html.light .admin-radio-row,
+html.light .admin-color-field,
+html.light .admin-range-field {
+    background-color: #ffffff !important;
+    border-color: var(--admin-border) !important;
+    color: #0f172a !important;
+}
+
+html.light .admin-field:hover,
+html.light .admin-input:hover,
+html.light .form-control:hover,
+html.light .admin-textarea:hover,
+html.light .admin-toggle-row:hover,
+html.light .admin-radio-row:hover,
+html.light .admin-color-field:hover,
+html.light .admin-range-field:hover {
+    background-color: #f8fafc !important;
+    border-color: var(--brand-border) !important;
+}
+
+html.light .admin-field:focus,
+html.light .admin-input:focus,
+html.light .form-control:focus,
+html.light .admin-textarea:focus {
+    background-color: #ffffff !important;
+    border-color: var(--brand-primary) !important;
+}
+
+html.light .admin-field:disabled,
+html.light .admin-field.is-disabled,
+html.light .admin-input:disabled,
+html.light .admin-textarea:disabled {
+    background-color: #f1f5f9 !important;
+    border-color: #e2e8f0 !important;
+}
+
+html.light .admin-field:read-only,
+html.light .admin-field.is-readonly {
+    background-color: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+}
+
+html.light .custom-checkbox,
+html.light .admin-checkbox,
+html.light .table-checkbox,
+html.light input[type="checkbox"]:not(.sr-only):not(.peer):not(.admin-toggle__input),
+html.light .admin-radio-row__input {
+    border-color: rgba(15, 23, 42, 0.25);
+    background-color: #ffffff;
+}
+
+html.light .admin-panel {
+    background-color: #ffffff;
+    border-color: var(--admin-border);
+}
+
+html.light .admin-panel__header {
+    border-color: var(--admin-border-subtle);
+}
+
+html.light .admin-field-label,
+html.light .form-label,
+html.light .admin-field-help,
+html.light .form-hint,
+html.light .form-help,
+html.light .form-text {
+    color: #64748b;
+}
+
+html.light .border-white\/10 { border-color: rgba(15, 23, 42, 0.12) !important; }
+html.light .border-white\/20 { border-color: rgba(15, 23, 42, 0.2) !important; }
+html.light .hover\:border-white\/20:hover { border-color: rgba(15, 23, 42, 0.2) !important; }

@@ -8,7 +8,7 @@ use App\Domain\Entities\Thread;
 use App\Domain\Repositories\PostRepositoryInterface;
 use App\Domain\Repositories\ThreadRepositoryInterface;
 use App\Exceptions\ValidationException;
-use App\GraphQL\GraphQLMutationResolver;
+use Manux\Extension\GraphQLApi\GraphQLMutationResolver;
 use App\I18n\Translator;
 use PHPUnit\Framework\TestCase;
 

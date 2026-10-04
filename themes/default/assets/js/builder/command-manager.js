@@ -1,60 +1,20 @@
-export function findNodeById(nodes, id) {
-  if (!Array.isArray(nodes) || !id) return null;
-  for (const node of nodes) {
-    if (node && node.id === id) return node;
-    if (node && Array.isArray(node.children)) {
-      const found = findNodeById(node.children, id);
-      if (found) return found;
-    }
-  }
-  return null;
-}
+import {
+  findNodeById,
+  findParentAndIndex,
+  isDescendant,
+  insertNode,
+  removeNodeById,
+  findNodeInDocuments,
+} from './command-tree-utils.js';
 
-export function findParentAndIndex(nodes, id, parent = null) {
-  if (!Array.isArray(nodes) || !id) return null;
-  for (let i = 0; i < nodes.length; i++) {
-    const node = nodes[i];
-    if (node && node.id === id) {
-      return { parent, parentId: parent ? parent.id : null, index: i, list: nodes, node };
-    }
-    if (node && Array.isArray(node.children)) {
-      const found = findParentAndIndex(node.children, id, node);
-      if (found) return found;
-    }
-  }
-  return null;
-}
-
-export function isDescendant(nodes, targetParentId, nodeId) {
-  if (!targetParentId || !nodeId) return false;
-  if (targetParentId === nodeId) return true;
-  const targetNode = findNodeById(nodes, nodeId);
-  if (!targetNode || !Array.isArray(targetNode.children)) return false;
-  return findNodeById(targetNode.children, targetParentId) !== null;
-}
-
-export function insertNode(nodes, parentId, index, node) {
-  if (!Array.isArray(nodes) || !node) return false;
-  if (!parentId) {
-    const safeIdx = Math.max(0, Math.min(index !== undefined && index !== null ? index : nodes.length, nodes.length));
-    nodes.splice(safeIdx, 0, node);
-    return true;
-  }
-  const parentNode = findNodeById(nodes, parentId);
-  if (!parentNode) return false;
-  if (!Array.isArray(parentNode.children)) {
-    parentNode.children = [];
-  }
-  const safeIdx = Math.max(0, Math.min(index !== undefined && index !== null ? index : parentNode.children.length, parentNode.children.length));
-  parentNode.children.splice(safeIdx, 0, node);
-  return true;
-}
-
-export function removeNodeById(nodes, id) {
-  const info = findParentAndIndex(nodes, id);
-  if (!info) return null;
-  return info.list.splice(info.index, 1)[0];
-}
+export {
+  findNodeById,
+  findParentAndIndex,
+  isDescendant,
+  insertNode,
+  removeNodeById,
+  findNodeInDocuments,
+};
 
 export class AddNodeCommand {
   constructor(nodes, parentId, index, node) {
@@ -67,8 +27,7 @@ export class AddNodeCommand {
   execute() {
     if (this.parentId) {
       const parentNode = findNodeById(this.nodes, this.parentId);
-      if (!parentNode) return false;
-      if (parentNode.accepts_children === false) return false;
+      if (!parentNode || parentNode.accepts_children === false) return false;
     }
     return insertNode(this.nodes, this.parentId, this.index, this.node);
   }
@@ -148,8 +107,7 @@ export class DuplicateNodeCommand {
   execute() {
     const info = findParentAndIndex(this.nodes, this.sourceNodeId);
     if (!info) return false;
-    const targetIdx = info.index + 1;
-    return insertNode(this.nodes, info.parentId, targetIdx, this.newNode);
+    return insertNode(this.nodes, info.parentId, info.index + 1, this.newNode);
   }
 
   undo() {
@@ -195,6 +153,16 @@ export class ToggleVisibilityCommand {
     node.props = node.props || {};
     this.previousVisible = node.props.visible !== false;
     node.props.visible = !this.previousVisible;
+    if (typeof document !== 'undefined') {
+      const el = document.querySelector(`[data-shell-widget="${this.nodeId}"], [data-widget-id="${this.nodeId}"], [data-node-id="${this.nodeId}"], [data-builder-section="${this.nodeId}"], [data-builder-col="${this.nodeId}"]`);
+      if (el) {
+        el.classList.toggle('builder-node--hidden', !node.props.visible);
+        if (!node.props.visible) el.dataset.hiddenHint = window.ForumDesignerI18n?.element_hidden_hint || '';
+        else delete el.dataset.hiddenHint;
+        const visIcon = el.querySelector('.builder-toolbar-btn--toggle-visibility i');
+        if (visIcon) visIcon.className = `fa-solid ${node.props.visible ? 'fa-eye' : 'fa-eye-slash'}`;
+      }
+    }
     return true;
   }
 
@@ -203,6 +171,16 @@ export class ToggleVisibilityCommand {
     if (!node) return;
     node.props = node.props || {};
     node.props.visible = this.previousVisible;
+    if (typeof document !== 'undefined') {
+      const el = document.querySelector(`[data-shell-widget="${this.nodeId}"], [data-widget-id="${this.nodeId}"], [data-node-id="${this.nodeId}"], [data-builder-section="${this.nodeId}"], [data-builder-col="${this.nodeId}"]`);
+      if (el) {
+        el.classList.toggle('builder-node--hidden', !this.previousVisible);
+        if (!this.previousVisible) el.dataset.hiddenHint = window.ForumDesignerI18n?.element_hidden_hint || '';
+        else delete el.dataset.hiddenHint;
+        const visIcon = el.querySelector('.builder-toolbar-btn--toggle-visibility i');
+        if (visIcon) visIcon.className = `fa-solid ${this.previousVisible ? 'fa-eye' : 'fa-eye-slash'}`;
+      }
+    }
   }
 }
 
@@ -252,20 +230,6 @@ export class ReorderItemsCommand {
       this.target[this.keyOrNodeId] = [...this.oldOrder];
     }
   }
-}
-
-export function findNodeInDocuments(documents, nodeId) {
-  if (!documents || typeof documents !== 'object' || !nodeId) return null;
-  for (const [scope, doc] of Object.entries(documents)) {
-    const nodes = Array.isArray(doc) ? doc : (doc && Array.isArray(doc.nodes) ? doc.nodes : null);
-    if (nodes) {
-      const node = findNodeById(nodes, nodeId);
-      if (node) {
-        return { node, scope };
-      }
-    }
-  }
-  return null;
 }
 
 export class CommandManager {

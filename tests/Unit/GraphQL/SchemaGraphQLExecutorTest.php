@@ -12,7 +12,7 @@ use App\Domain\Repositories\CategoryRepositoryInterface;
 use App\Domain\Repositories\PostRepositoryInterface;
 use App\Domain\Repositories\ThreadRepositoryInterface;
 use App\Domain\Repositories\UserRepositoryInterface;
-use App\GraphQL\SchemaGraphQLExecutor;
+use Manux\Extension\GraphQLApi\SchemaGraphQLExecutor;
 use App\Http\Psr7Request;
 use App\I18n\Translator;
 use PHPUnit\Framework\TestCase;

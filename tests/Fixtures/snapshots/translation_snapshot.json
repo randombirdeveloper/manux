@@ -2733,6 +2733,9 @@
             "content_published_scheduled_success": "Published :threads threads and :announcements announcements.",
             "feed_reconcile_desc": "Reconcile and ensure topic features for discovery feed",
             "feed_reconciled_success": "Successfully reconciled feed index for tenant: :tenant",
+            "hosting_cron_desc": "Execute scheduled cron tasks and process background queue jobs for shared hosting",
+            "hosting_cron_locked": "Hosting cron is currently running in another process.",
+            "hosting_cron_finished": "Hosting cron completed in :seconds s. Queue jobs processed: :jobs, Tasks run: :tasks.",
             "title": "Manux CLI",
             "unknown_command": "Unknown command: :command"
         },
@@ -3116,7 +3119,11 @@
             "close": "Close",
             "status_offline": "You are offline - Saved threads can be read.",
             "status_online": "You are online",
-            "storage_used": "Used Storage"
+            "storage_used": "Used Storage",
+            "image_load_tooltip": "Load Image",
+            "image_alt_load_suffix": ":alt — Load",
+            "media_label": "Image",
+            "offline_save_error": "Could not save thread for offline reading."
         },
         "debug": {
             "toolbar": {
@@ -3286,7 +3293,8 @@
             "nav_back_desc": "Return to the previous page you were viewing.",
             "scheduled_task_failed": "Scheduled task failed: :task",
             "invalid_command": "The provided command payload is invalid.",
-            "indexnow_failed": "Instant search indexing request failed."
+            "indexnow_failed": "Instant search indexing request failed.",
+            "request_too_large": "The request body exceeds the maximum allowed size."
         },
         "feature_flags": {
             "new_editor": "New Rich Editor",
@@ -3499,6 +3507,43 @@
         "hooks": {
             "action_registered": "Action hook :tag registered successfully.",
             "filter_applied": "Filter hook :tag applied successfully."
+        },
+        "installer": {
+            "title": "Manux Forum Installation Wizard",
+            "subtitle": "Configure database, create administrator account, and prepare your forum for launch.",
+            "step_requirements": "System Requirements",
+            "step_database": "Database Configuration",
+            "step_site_admin": "Site & Admin",
+            "step_install": "Complete Installation",
+            "step_complete": "Installation Complete",
+            "php_version": "PHP Version",
+            "extensions": "Required PHP Extensions",
+            "directories": "Writable Directories",
+            "db_connection": "Database Driver",
+            "db_host": "Database Host",
+            "db_port": "Port",
+            "db_name": "Database Name",
+            "db_user": "Database Username",
+            "db_pass": "Database Password",
+            "test_connection": "Test Connection",
+            "connection_success": "Database connection and permissions verified.",
+            "site_name": "Forum Name",
+            "site_url": "Forum Site URL",
+            "admin_username": "Super Admin Username",
+            "admin_email": "Super Admin Email",
+            "admin_password": "Super Admin Password (Min 12 chars)",
+            "admin_password_confirm": "Confirm Password",
+            "btn_next": "Next Step",
+            "btn_prev": "Previous Step",
+            "btn_install_now": "Start Installation",
+            "installing_schema": "Migrating database tables...",
+            "installing_seed": "Bootstrapping system defaults and administrator...",
+            "installed_success": "Manux Forum has been successfully installed!",
+            "installed_success_desc": "Your forum is now completely set up and ready for members.",
+            "cron_instruction": "Configure the hosting cron job on your cPanel or server:",
+            "btn_go_to_admin": "Go to Admin Panel",
+            "btn_go_to_home": "Visit Forum",
+            "already_installed": "Manux Forum is already installed."
         },
         "knowledge": {
             "title": "Knowledge Base",
@@ -9600,6 +9645,9 @@
             "content_published_scheduled_success": ":threads konu ve :announcements duyuru yayımlandı.",
             "feed_reconcile_desc": "Keşif akışı konu özelliklerini uzlaştır ve hazırla",
             "feed_reconciled_success": ":tenant kiracısı için akış indeksi başarıyla uzlaştırıldı",
+            "hosting_cron_desc": "Paylaşımlı hosting için zamanlanmış bakım görevlerini ve kuyruk işlerini yürütür",
+            "hosting_cron_locked": "Hosting cron görevi başka bir süreç tarafından çalıştırılıyor.",
+            "hosting_cron_finished": "Hosting cron :seconds saniyede tamamlandı. İşlenen kuyruk görevi: :jobs, Çalıştırılan bakım: :tasks.",
             "title": "Manux CLI",
             "unknown_command": "Bilinmeyen komut: :command"
         },
@@ -9983,7 +10031,11 @@
             "close": "Kapat",
             "status_offline": "Çevrimdışısınız - Kaydedilen konular okunabilir.",
             "status_online": "Çevrimiçisiniz",
-            "storage_used": "Kullanılan Alan"
+            "storage_used": "Kullanılan Alan",
+            "image_load_tooltip": "Görseli Yükle",
+            "image_alt_load_suffix": ":alt — Yükle",
+            "media_label": "Görsel",
+            "offline_save_error": "Konu çevrimdışı kaydedilemedi."
         },
         "debug": {
             "toolbar": {
@@ -10153,7 +10205,8 @@
             "nav_back_desc": "Geldiğiniz sayfaya hemen geri dönün.",
             "scheduled_task_failed": "Zamanlanmış görev başarısız oldu: :task",
             "invalid_command": "Sağlanan komut verisi geçersizdir.",
-            "indexnow_failed": "Anlık arama motoru indeksleme bildirimi başarısız oldu."
+            "indexnow_failed": "Anlık arama motoru indeksleme bildirimi başarısız oldu.",
+            "request_too_large": "İstek gövdesi izin verilen maksimum boyutu aşıyor."
         },
         "feature_flags": {
             "new_editor": "Yeni Zengin Metin Editörü",
@@ -10366,6 +10419,43 @@
         "hooks": {
             "action_registered": ":tag aksiyon kancası başarıyla kaydedildi.",
             "filter_applied": ":tag filtre kancası başarıyla uygulandı."
+        },
+        "installer": {
+            "title": "Manux Forum Kurulum Sihirbazı",
+            "subtitle": "Veritabanınızı yapılandırın, yönetici hesabınızı oluşturun ve forumunuzu kullanıma hazırlayın.",
+            "step_requirements": "Sistem Gereksinimleri",
+            "step_database": "Veritabanı Yapılandırması",
+            "step_site_admin": "Site & Yönetici",
+            "step_install": "Kurulumu Tamamla",
+            "step_complete": "Kurulum Başarılı",
+            "php_version": "PHP Sürümü",
+            "extensions": "Gerekli PHP Eklentileri",
+            "directories": "Yazılabilir Dizinler",
+            "db_connection": "Veritabanı Sürücüsü",
+            "db_host": "Veritabanı Sunucusu (Host)",
+            "db_port": "Bağlantı Portu",
+            "db_name": "Veritabanı Adı",
+            "db_user": "Veritabanı Kullanıcısı",
+            "db_pass": "Veritabanı Şifresi",
+            "test_connection": "Bağlantıyı Sına",
+            "connection_success": "Veritabanı bağlantısı ve izinleri doğrulandı.",
+            "site_name": "Forum Başlığı",
+            "site_url": "Forum İnternet Adresi (URL)",
+            "admin_username": "Yönetici Kullanıcı Adı",
+            "admin_email": "Yönetici E-Posta Adresi",
+            "admin_password": "Yönetici Şifresi (En az 12 karakter)",
+            "admin_password_confirm": "Yönetici Şifresi (Tekrar)",
+            "btn_next": "Sonraki Adım",
+            "btn_prev": "Önceki Adım",
+            "btn_install_now": "Kurulumu Başlat",
+            "installing_schema": "Veritabanı şeması ve tablolar oluşturuluyor...",
+            "installing_seed": "Sistem rolleri, ayarları ve yönetici hesabı oluşturuluyor...",
+            "installed_success": "Manux Forum başarıyla kuruldu ve yayına hazır!",
+            "installed_success_desc": "Forumunuz artık tamamen kuruldu ve üyeler için hazır.",
+            "cron_instruction": "Arka plan işleri için hosting cPanel / sunucu cron görevinizi şu şekilde ekleyin:",
+            "btn_go_to_admin": "Yönetim Paneline Git",
+            "btn_go_to_home": "Forumu Görüntüle",
+            "already_installed": "Manux Forum zaten kurulu."
         },
         "knowledge": {
             "title": "Bilgi Bankası",
@@ -16467,6 +16557,9 @@
             "content_published_scheduled_success": ":threads Themen und :announcements Ankündigungen wurden veröffentlicht.",
             "feed_reconcile_desc": "Themenfunktionen für den Discovery-Feed abgleichen und sicherstellen",
             "feed_reconciled_success": "Feed-Index für Mandant erfolgreich abgeglichen: :tenant",
+            "hosting_cron_desc": "Führt geplante Aufgaben und Hintergrund-Warteschlangenjobs für Shared Hosting aus",
+            "hosting_cron_locked": "Hosting-Cron wird derzeit in einem anderen Prozess ausgeführt.",
+            "hosting_cron_finished": "Hosting-Cron in :seconds s abgeschlossen. Warteschlangenjobs: :jobs, Ausgeführte Aufgaben: :tasks.",
             "title": "Manux CLI",
             "unknown_command": "Unbekannter Befehl: :command"
         },
@@ -16850,7 +16943,11 @@
             "close": "Schließen",
             "status_offline": "Sie sind offline - Gespeicherte Themen können gelesen werden.",
             "status_online": "Sie sind online",
-            "storage_used": "Verwendeter Speicher"
+            "storage_used": "Verwendeter Speicher",
+            "image_load_tooltip": "Bild laden",
+            "image_alt_load_suffix": ":alt — Laden",
+            "media_label": "Bild",
+            "offline_save_error": "Thema konnte nicht für Offline-Lesen gespeichert werden."
         },
         "debug": {
             "toolbar": {
@@ -17020,7 +17117,8 @@
             "nav_back_desc": "Kehren Sie zur vorherigen Seite zurück.",
             "scheduled_task_failed": "Geplante Aufgabe fehlgeschlagen: :task",
             "invalid_command": "Die bereitgestellten Befehlsdaten sind ungültig.",
-            "indexnow_failed": "Sofortige Suchmaschinenindexierungsanfrage fehlgeschlagen."
+            "indexnow_failed": "Sofortige Suchmaschinenindexierungsanfrage fehlgeschlagen.",
+            "request_too_large": "Der Anfragetext überschreitet die maximal zulässige Größe."
         },
         "feature_flags": {
             "new_editor": "Neuer Rich-Text-Editor",
@@ -17233,6 +17331,43 @@
         "hooks": {
             "action_registered": "Action-Hook :tag erfolgreich registriert.",
             "filter_applied": "Filter-Hook :tag erfolgreich angewendet."
+        },
+        "installer": {
+            "title": "Manux Forum Installationsassistent",
+            "subtitle": "Datenbank konfigurieren, Administratorkonto erstellen und Forum vorbereiten.",
+            "step_requirements": "Systemanforderungen",
+            "step_database": "Datenbank-Konfiguration",
+            "step_site_admin": "Website & Administrator",
+            "step_install": "Installation abschließen",
+            "step_complete": "Installation abgeschlossen",
+            "php_version": "PHP-Version",
+            "extensions": "Erforderliche PHP-Erweiterungen",
+            "directories": "Beschreibbare Verzeichnisse",
+            "db_connection": "Datenbanktreiber",
+            "db_host": "Datenbank-Host",
+            "db_port": "Port",
+            "db_name": "Datenbankname",
+            "db_user": "Datenbank-Benutzer",
+            "db_pass": "Datenbank-Passwort",
+            "test_connection": "Verbindung testen",
+            "connection_success": "Datenbankverbindung und Berechtigungen erfolgreich geprüft.",
+            "site_name": "Forenname",
+            "site_url": "Forum-URL",
+            "admin_username": "Administrator-Benutzername",
+            "admin_email": "Administrator-E-Mail",
+            "admin_password": "Administrator-Passwort (Min. 12 Zeichen)",
+            "admin_password_confirm": "Passwort bestätigen",
+            "btn_next": "Nächster Schritt",
+            "btn_prev": "Vorheriger Schritt",
+            "btn_install_now": "Installation starten",
+            "installing_schema": "Datenbanktabellen werden migriert...",
+            "installing_seed": "Systemstandards und Administrator werden initialisiert...",
+            "installed_success": "Manux Forum wurde erfolgreich installiert!",
+            "installed_success_desc": "Ihr Forum ist nun vollständig eingerichtet und bereit für Mitglieder.",
+            "cron_instruction": "Richten Sie den Hosting-Cron-Job auf Ihrem Server ein:",
+            "btn_go_to_admin": "Zum Admin-Bereich",
+            "btn_go_to_home": "Zum Forum",
+            "already_installed": "Manux Forum ist bereits installiert."
         },
         "knowledge": {
             "title": "Wissensdatenbank",

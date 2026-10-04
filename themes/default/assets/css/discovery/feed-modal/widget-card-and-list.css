@@ -1,0 +1,66 @@
+.feed-widget {
+  background: var(--color-surface, #151a23);
+  border: 1px solid var(--color-border, #2b3443);
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.feed-widget__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border, #2b3443);
+}
+
+.feed-widget__title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.feed-widget__icon {
+  color: var(--color-primary, #eb1536);
+}
+
+.feed-widget__title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--color-text, #f1f5f9);
+}
+
+.feed-widget__all-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.82rem;
+  color: var(--color-primary, #eb1536);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.feed-widget__list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.feed-widget__list .feed-card {
+  padding: 14px;
+  border-radius: 10px;
+}
+
+.feed-widget__list .feed-card__title {
+  font-size: 1rem;
+}
+
+.feed-widget__footer {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.feed-widget__more-btn {
+  width: 100%;
+}

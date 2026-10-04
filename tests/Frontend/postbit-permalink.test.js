@@ -1,8 +1,11 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import fs from 'fs';
-import path from 'path';
+import { describe, it, expect, beforeEach, beforeAll, vi } from 'vitest';
+import { PostbitShareHandler } from '../../themes/default/assets/js/postbit/PostbitShareHandler.js';
 
 describe('postbit permalink click handler', () => {
+    beforeAll(() => {
+        PostbitShareHandler.init();
+    });
+
     beforeEach(() => {
         window.HTMLElement.prototype.scrollIntoView = vi.fn();
         document.head.innerHTML = '<meta name="csrf-token" content="test-csrf-token">';
@@ -34,12 +37,6 @@ describe('postbit permalink click handler', () => {
                 writeText: vi.fn().mockResolvedValue(undefined),
             },
         });
-
-        const scriptContent = fs.readFileSync(
-            path.resolve(__dirname, '../../themes/default/assets/js/postbit-actions.js'),
-            'utf-8'
-        );
-        new Function(scriptContent)();
     });
 
     it('copies permalink url to clipboard and shows toast on click', async () => {

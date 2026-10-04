@@ -1,13 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import fs from 'fs';
-import path from 'path';
+import '../../themes/default/assets/js/profile-social.js';
 
 describe('profile social following actions', () => {
-  const rawScript = fs.readFileSync(
-    path.resolve(__dirname, '../../themes/default/assets/js/profile-social.js'),
-    'utf-8'
-  );
-
   beforeEach(() => {
     document.head.innerHTML = '<meta name="csrf-token" content="test-token" />';
     document.body.innerHTML = `
@@ -36,8 +30,6 @@ describe('profile social following actions', () => {
         socialUnfollowTemplate: '/api/v1/users/:id/unfollow',
       },
     };
-
-    new Function(rawScript)();
   });
 
   it('updates follow status and counts from nested data payload on follow', async () => {

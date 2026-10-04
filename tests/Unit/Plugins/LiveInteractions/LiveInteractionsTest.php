@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit\Plugins\LiveInteractions;
 
 use App\Plugins\LiveInteractionsPlugin\Controllers\LiveInteractionsController;
+use App\Plugins\LiveInteractionsPlugin\LiveTopicRegistry;
 use App\Realtime\BroadcastManager;
-use App\Realtime\MercureTopicRegistry;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\FakeBroadcastPublisher;
 use Tests\Support\RouteFixtureFactory;
@@ -15,14 +15,14 @@ final class LiveInteractionsTest extends TestCase
 {
     private FakeBroadcastPublisher $publisher;
     private BroadcastManager $broadcasts;
-    private MercureTopicRegistry $topics;
+    private LiveTopicRegistry $topics;
     private LiveInteractionsController $controller;
 
     protected function setUp(): void
     {
         $this->publisher = new FakeBroadcastPublisher();
         $this->broadcasts = new BroadcastManager($this->publisher);
-        $this->topics = new MercureTopicRegistry('https://hub.example.com');
+        $this->topics = new LiveTopicRegistry('https://hub.example.com');
         $this->controller = new LiveInteractionsController($this->broadcasts, $this->topics);
 
         if (session_status() === PHP_SESSION_NONE) {

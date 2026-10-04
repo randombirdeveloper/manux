@@ -9,6 +9,7 @@ use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\Http\Responders\AdminResponder;
 use App\I18n\Translator;
+use App\Services\Extension\ExtensionPackageInstaller;
 use App\Table\TableBuilder;
 
 class AdminPluginController extends AbstractAdminController
@@ -16,7 +17,8 @@ class AdminPluginController extends AbstractAdminController
     public function __construct(
         private readonly PluginAdminService $pluginService,
         AdminResponder $responder,
-        Translator $translator
+        Translator $translator,
+        private readonly ExtensionPackageInstaller $packageInstaller
     ) {
         parent::__construct($responder, $translator);
     }
@@ -120,21 +122,27 @@ class AdminPluginController extends AbstractAdminController
         if ($request->getMethod() === 'POST') {
             $files = $_FILES;
             if (!empty($files)) {
-                $dangerous = ['php', 'phtml', 'php3', 'php4', 'php5', 'phar', 'inc', 'sh', 'bash', 'exe', 'cgi', 'pl', 'htaccess'];
+                $targetFile = null;
                 foreach ($files as $file) {
-                    $name = is_array($file['name']) ? (string)$file['name'][0] : (string)($file['name'] ?? '');
-                    $size = is_array($file['size']) ? (int)$file['size'][0] : (int)($file['size'] ?? 0);
-                    $parts = explode('.', strtolower($name));
-                    foreach ($parts as $p) {
-                        if (in_array($p, $dangerous, true)) {
-                            return new Psr7Response(422, ['Content-Type' => 'application/json'], (string)json_encode(['error' => $this->trans('admin.modules.plugins.error_dangerous_extension')]));
-                        }
+                    $tmpName = is_array($file['tmp_name']) ? (string)$file['tmp_name'][0] : (string)($file['tmp_name'] ?? '');
+                    if ($tmpName !== '' && is_uploaded_file($tmpName)) {
+                        $targetFile = $tmpName;
+                        break;
                     }
-                    if ($size > 10 * 1024 * 1024) {
-                        return new Psr7Response(413, ['Content-Type' => 'application/json'], (string)json_encode(['error' => $this->trans('admin.modules.plugins.error_file_too_large')]));
+                }
+
+                if ($targetFile !== null) {
+                    try {
+                        $result = $this->packageInstaller->installFromZip($targetFile);
+                        $this->flashSuccess($this->trans('admin.common.success'));
+                        return $this->redirect(route('admin.plugins'));
+                    } catch (\Throwable $e) {
+                        $this->flashError($e->getMessage());
+                        return $this->redirect(route('admin.plugins.add'));
                     }
                 }
             }
+
             $this->flashSuccess($this->trans('admin.common.success'));
             return $this->redirect(route('admin.plugins'));
         }

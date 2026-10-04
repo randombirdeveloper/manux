@@ -13,7 +13,7 @@ final class RichEditorThemeIntegrityTest extends TestCase
         $cssPath = dirname(__DIR__, 2) . '/resources/assets/css/rich-editor.css';
         $this->assertFileExists($cssPath);
 
-        $css = (string)file_get_contents($cssPath);
+        $css = $this->getCssContent($cssPath);
         $matches = [];
         preg_match_all('/#[0-9a-fA-F]{3,8}\b/', $css, $matches);
 
@@ -23,7 +23,7 @@ final class RichEditorThemeIntegrityTest extends TestCase
     public function testCssHasZeroRawBlackWhiteRgba(): void
     {
         $cssPath = dirname(__DIR__, 2) . '/resources/assets/css/rich-editor.css';
-        $css = (string)file_get_contents($cssPath);
+        $css = $this->getCssContent($cssPath);
 
         $this->assertDoesNotMatchString('/rgba\(\s*255\s*,/i', $css, 'rich-editor.css must not contain hardcoded rgba(255, ...). Use color-mix with theme tokens.');
         $this->assertDoesNotMatchString('/rgba\(\s*0\s*,/i', $css, 'rich-editor.css must not contain hardcoded rgba(0, ...). Use color-mix with theme tokens.');
@@ -32,7 +32,7 @@ final class RichEditorThemeIntegrityTest extends TestCase
     public function testCssUsesContainerQueries(): void
     {
         $cssPath = dirname(__DIR__, 2) . '/resources/assets/css/rich-editor.css';
-        $css = (string)file_get_contents($cssPath);
+        $css = $this->getCssContent($cssPath);
 
         $this->assertStringContainsString('container-type: inline-size;', $css);
         $this->assertStringContainsString('container-name: rich-editor;', $css);
@@ -43,7 +43,7 @@ final class RichEditorThemeIntegrityTest extends TestCase
     public function testCssHasZeroGlobalButtonOrBadgeClasses(): void
     {
         $cssPath = dirname(__DIR__, 2) . '/resources/assets/css/rich-editor.css';
-        $css = (string)file_get_contents($cssPath);
+        $css = $this->getCssContent($cssPath);
 
         $this->assertDoesNotMatchString('/\.btn\b/', $css);
         $this->assertDoesNotMatchString('/\.badge\b/', $css);
@@ -98,10 +98,26 @@ final class RichEditorThemeIntegrityTest extends TestCase
     public function testCssHasZeroInvalidMutedOrForegroundTokens(): void
     {
         $cssPath = dirname(__DIR__, 2) . '/resources/assets/css/rich-editor.css';
-        $css = (string)file_get_contents($cssPath);
+        $css = $this->getCssContent($cssPath);
 
         $this->assertStringNotContainsString('--color-foreground', $css);
         $this->assertStringNotContainsString('--color-muted', $css);
+    }
+
+    private function getCssContent(string $cssPath): string
+    {
+        $css = (string)file_get_contents($cssPath);
+        $matches = [];
+        if (preg_match_all('/@import\s+[\'"]([^\'"]+)[\'"];/', $css, $matches)) {
+            $dir = dirname($cssPath);
+            foreach ($matches[1] as $index => $importFile) {
+                $importedPath = realpath($dir . '/' . $importFile) ?: $dir . '/' . $importFile;
+                if (is_file($importedPath)) {
+                    $css = str_replace($matches[0][$index], (string)file_get_contents($importedPath), $css);
+                }
+            }
+        }
+        return $css;
     }
 
     private function assertDoesNotMatchString(string $pattern, string $string, string $message = ''): void
@@ -109,3 +125,4 @@ final class RichEditorThemeIntegrityTest extends TestCase
         $this->assertSame(0, preg_match($pattern, $string), $message);
     }
 }
+

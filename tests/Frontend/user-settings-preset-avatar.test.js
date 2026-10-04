@@ -2,13 +2,11 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import '../../themes/default/assets/js/user-settings.js';
+
 describe('User Settings Preset Avatar Loader and Interactions', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
-    const scriptPath = path.resolve(__dirname, '../../themes/default/assets/js/user-settings.js');
-    const code = fs.readFileSync(scriptPath, 'utf-8');
-    const execute = new Function(code);
-    execute();
   });
 
   it('marks preset avatar as loaded when img load event fires', () => {

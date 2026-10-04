@@ -182,6 +182,9 @@ return [
     'content_published_scheduled_success' => ':threads konu ve :announcements duyuru yayımlandı.',
     'feed_reconcile_desc' => 'Keşif akışı konu özelliklerini uzlaştır ve hazırla',
     'feed_reconciled_success' => ':tenant kiracısı için akış indeksi başarıyla uzlaştırıldı',
+    'hosting_cron_desc' => 'Paylaşımlı hosting için zamanlanmış bakım görevlerini ve kuyruk işlerini yürütür',
+    'hosting_cron_locked' => 'Hosting cron görevi başka bir süreç tarafından çalıştırılıyor.',
+    'hosting_cron_finished' => 'Hosting cron :seconds saniyede tamamlandı. İşlenen kuyruk görevi: :jobs, Çalıştırılan bakım: :tasks.',
     'title' => 'Manux CLI',
     'unknown_command' => 'Bilinmeyen komut: :command',
 ];

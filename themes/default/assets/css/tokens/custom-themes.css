@@ -1,0 +1,91 @@
+html.midnight,
+[data-theme="midnight"] {
+    color-scheme: dark;
+    --bg-dark-bg: #020406;
+    --bg-dark-surface: #06090E;
+    --bg-dark-elevated: #0B0F16;
+    --bg-dark-hover: #111722;
+    --bg-dark-border: #18202C;
+    --text-white: #ffffff;
+    --text-dark-text: #F1F5F9;
+    --text-dark-muted: #8896AB;
+    --text-dark-dim: #64748B;
+
+    --color-bg-base: var(--bg-dark-bg);
+    --color-bg: var(--bg-dark-bg);
+    --color-bg-surface: var(--bg-dark-surface);
+    --color-surface: var(--bg-dark-surface);
+    --color-bg-elevated: var(--bg-dark-elevated);
+    --color-surface-elevated: var(--bg-dark-elevated);
+    --color-bg-hover: var(--bg-dark-hover);
+    --color-surface-hover: var(--bg-dark-hover);
+    --color-hover: var(--bg-dark-hover);
+    --color-bg-subtle: rgba(255, 255, 255, 0.025);
+    --color-bg-overlay: rgba(2, 4, 6, 0.94);
+
+    --color-border: var(--bg-dark-border);
+    --color-border-subtle: rgba(24, 32, 44, 0.80);
+    --color-border-strong: #222C3D;
+    --color-border-accent: var(--brand-border);
+
+    --header-bg: rgba(6, 9, 14, 0.96);
+    --header-border: #18202C;
+    --glass-bg: rgba(6, 9, 14, 0.85);
+    --glass-border: rgba(255, 255, 255, 0.05);
+
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.60);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.70), 0 2px 4px -1px rgba(0, 0, 0, 0.50);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.80), 0 4px 6px -2px rgba(0, 0, 0, 0.60);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.90), 0 10px 10px -5px rgba(0, 0, 0, 0.70);
+}
+
+html.midnight ::-webkit-scrollbar-track,
+[data-theme="midnight"] ::-webkit-scrollbar-track {
+    background: #020406;
+}
+
+html.ocean,
+[data-theme="ocean"] {
+    color-scheme: dark;
+    --bg-dark-bg: #090e1a;
+    --bg-dark-surface: #0f172a;
+    --bg-dark-elevated: #131d33;
+    --bg-dark-hover: #18233c;
+    --bg-dark-border: #1e293b;
+    --text-white: #ffffff;
+    --text-dark-text: #f1f5f9;
+    --text-dark-muted: #94a3b8;
+    --text-dark-dim: #64748b;
+
+    --color-bg-base: var(--bg-dark-bg);
+    --color-bg: var(--bg-dark-bg);
+    --color-bg-surface: var(--bg-dark-surface);
+    --color-surface: var(--bg-dark-surface);
+    --color-bg-elevated: var(--bg-dark-elevated);
+    --color-surface-elevated: var(--bg-dark-elevated);
+    --color-bg-hover: var(--bg-dark-hover);
+    --color-surface-hover: var(--bg-dark-hover);
+    --color-hover: var(--bg-dark-hover);
+    --color-bg-subtle: rgba(99, 102, 241, 0.08);
+    --color-bg-overlay: rgba(9, 14, 26, 0.92);
+
+    --color-border: var(--bg-dark-border);
+    --color-border-subtle: rgba(30, 41, 59, 0.80);
+    --color-border-strong: #2c3e5a;
+    --color-border-accent: var(--brand-border);
+
+    --header-bg: rgba(15, 23, 42, 0.96);
+    --header-border: #1e293b;
+    --glass-bg: rgba(15, 23, 42, 0.85);
+    --glass-border: rgba(99, 102, 241, 0.15);
+
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.45);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.55), 0 2px 4px -1px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.65), 0 4px 6px -2px rgba(0, 0, 0, 0.45);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.75), 0 10px 10px -5px rgba(0, 0, 0, 0.55);
+}
+
+html.ocean ::-webkit-scrollbar-track,
+[data-theme="ocean"] ::-webkit-scrollbar-track {
+    background: #090e1a;
+}

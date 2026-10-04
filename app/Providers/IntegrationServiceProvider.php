@@ -49,7 +49,6 @@ use App\Infrastructure\Services\DefaultWebPushManager;
 use App\Plugins\PluginManager;
 use App\Storage\FilesystemInterface;
 use App\Storage\LocalDriver;
-use App\Storage\S3CompatibleDriver;
 use App\View\Theme\ThemeMarketplaceClient;
 
 final class IntegrationServiceProvider extends ServiceProvider
@@ -58,19 +57,10 @@ final class IntegrationServiceProvider extends ServiceProvider
     {
         $this->container->singleton(\App\View\Components\ComponentRegistry::class,
             static fn() => \App\View\Components\ComponentRegistry::getInstance());
-        $this->container->singleton(\App\Application\Contracts\GraphQLExecutorInterface::class, \App\GraphQL\SchemaGraphQLExecutor::class);
         $this->container->singleton(HttpClientInterface::class, CurlHttpClient::class);
         $this->container->singleton(FilesystemInterface::class, function () {
             $config = (array) \App\Core\Config::get('filesystems', []);
-            $driver = $config['default'] ?? 'local';
             $disks = is_array($config['disks'] ?? null) ? $config['disks'] : [];
-            if ($driver === 's3') {
-                return new S3CompatibleDriver(
-                    is_array($disks['s3'] ?? null) ? $disks['s3'] : [],
-                    $this->container->get(HttpClientInterface::class)
-                );
-            }
-
             $local = is_array($disks['local'] ?? null) ? $disks['local'] : [];
             return new LocalDriver(is_string($local['root'] ?? null) ? $local['root'] : null);
         });

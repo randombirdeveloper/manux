@@ -39,7 +39,7 @@ final class DoctorCommand implements CommandInterface
         $allPassed = true;
 
         $phpVersion = PHP_VERSION;
-        $phpOk = version_compare($phpVersion, '8.2.0', '>=');
+        $phpOk = version_compare($phpVersion, '8.3.0', '>=');
         if (!$phpOk) {
             $allPassed = false;
         }
@@ -60,7 +60,7 @@ final class DoctorCommand implements CommandInterface
             ]);
         }
 
-        $optionalExtensions = ['intl', 'redis', 'opcache', 'pcntl'];
+        $optionalExtensions = ['intl', 'zip', 'gd', 'imagick', 'opcache', 'pcntl'];
         foreach ($optionalExtensions as $ext) {
             $loaded = extension_loaded($ext);
             $this->outputCheck('cli.doctor_check_ext', [

@@ -9,11 +9,10 @@ use App\Application\Contracts\SearchQueryPortInterface;
 use App\Application\Contracts\VisibilityPolicyInterface;
 use App\Database\Search\DatabaseSearchService;
 use App\Domain\Policies\ContentVisibilityPolicy;
-use App\Search\MeilisearchDriver;
 
 final class UnifiedSearchAdapter implements SearchQueryPortInterface
 {
-    private SearchEngineInterface $searchEngine;
+    private ?SearchEngineInterface $searchEngine;
     private DatabaseSearchService $dbSearchService;
     private VisibilityPolicyInterface $visibilityPolicy;
 
@@ -22,10 +21,11 @@ final class UnifiedSearchAdapter implements SearchQueryPortInterface
         ?DatabaseSearchService $dbSearchService = null,
         ?VisibilityPolicyInterface $visibilityPolicy = null
     ) {
-        $this->searchEngine = $searchEngine ?? (function_exists('app') && app()->has(SearchEngineInterface::class) ? app(SearchEngineInterface::class) : new MeilisearchDriver());
+        $this->searchEngine = $searchEngine ?? (function_exists('app') && app()->has(SearchEngineInterface::class) ? app(SearchEngineInterface::class) : null);
         $this->dbSearchService = $dbSearchService ?? (function_exists('app') && app()->has(DatabaseSearchService::class) ? app(DatabaseSearchService::class) : new DatabaseSearchService());
         $this->visibilityPolicy = $visibilityPolicy ?? new ContentVisibilityPolicy();
     }
+
 
     public function query(
         string $searchTerm,
@@ -49,7 +49,7 @@ final class UnifiedSearchAdapter implements SearchQueryPortInterface
         $results = [];
         $engineUsed = 'sql';
 
-        if ($this->searchEngine->isEnabled() && $this->searchEngine->isHealthy()) {
+        if ($this->searchEngine !== null && $this->searchEngine->isEnabled() && $this->searchEngine->isHealthy()) {
             $rawMeili = $this->searchEngine->search('threads', $cleanTerm, $limit);
             if (!empty($rawMeili)) {
                 $results = $rawMeili;

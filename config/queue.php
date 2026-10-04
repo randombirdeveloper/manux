@@ -14,18 +14,18 @@ return [
         \App\Queue\Jobs\SendMailJob::class,
         \App\Queue\Jobs\SendDigestJob::class,
     ],
-    'default' => $_ENV['QUEUE_DRIVER'] ?? 'redis',
+    'default' => $_ENV['QUEUE_DRIVER'] ?? 'file',
     'connections' => [
         'sync' => [
             'driver' => 'sync',
         ],
-        'redis' => [
-            'driver' => 'redis',
-            'queue' => 'default',
-            'retry_after' => 90,
-        ]
+        'file' => [
+            'driver' => 'file',
+            'path' => \App\Core\Path::storage('queue'),
+        ],
     ],
     'failed' => [
         'table' => 'failed_jobs',
-    ]
+    ],
 ];
+

@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use PHPUnit\Framework\TestCase;
-use App\Cache\RedisCacheDriver;
-use App\Queue\drivers\RedisQueueDriver;
+use Manux\Extension\RedisInfrastructure\RedisCacheDriver;
+use Manux\Extension\RedisInfrastructure\RedisQueueDriver;
 use App\Notifications\Drivers\LogMailer;
 use App\Notifications\Drivers\NativeMailer;
 use App\Storage\LocalDriver;
-use App\Storage\S3CompatibleDriver;
+use Manux\Extension\S3Storage\S3CompatibleDriver;
 use App\Storage\ImageProcessor;
 use App\Queue\Jobs\SendEmailNotificationJob;
 use App\Application\Data\HttpResponse;

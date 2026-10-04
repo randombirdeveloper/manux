@@ -1,0 +1,80 @@
+services:
+  app-a:
+    build:
+      context: ../..
+      dockerfile: docker/php/Dockerfile
+      target: ${BUILD_TARGET:-prod}
+    restart: always
+    env_file:
+      - ../../.env
+    environment:
+      - APP_ENV=production
+      - APP_DEBUG=false
+      - APP_NODE_ID=node-a
+    volumes:
+      - storage_data:/var/www/html/storage
+      - uploads_data:/var/www/html/public/uploads
+    networks:
+      - forum_network
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
+  app-b:
+    build:
+      context: ../..
+      dockerfile: docker/php/Dockerfile
+      target: ${BUILD_TARGET:-prod}
+    restart: always
+    env_file:
+      - ../../.env
+    environment:
+      - APP_ENV=production
+      - APP_DEBUG=false
+      - APP_NODE_ID=node-b
+    volumes:
+      - storage_data:/var/www/html/storage
+      - uploads_data:/var/www/html/public/uploads
+    networks:
+      - forum_network
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
+  gateway-nginx:
+    profiles: ["gateway-nginx"]
+    image: nginx:1.27.4-alpine
+    restart: always
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - ../nginx/nginx-ha.conf:/etc/nginx/conf.d/default.conf:ro
+      - uploads_data:/var/www/html/public/uploads:ro
+    networks:
+      - forum_network
+    depends_on:
+      - app-a
+      - app-b
+
+  gateway-apache:
+    profiles: ["gateway-apache"]
+    build:
+      context: ../..
+      dockerfile: docker/apache/Dockerfile
+    restart: always
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - ../apache/httpd-ha.conf:/usr/local/apache2/conf/extra/httpd-ha.conf:ro
+      - uploads_data:/var/www/html/public/uploads:ro
+    networks:
+      - forum_network
+    depends_on:
+      - app-a
+      - app-b
+
+volumes:
+  storage_data:
+  uploads_data:

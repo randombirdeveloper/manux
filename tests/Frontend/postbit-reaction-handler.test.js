@@ -1,8 +1,11 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import fs from 'fs';
-import path from 'path';
+import { describe, it, expect, beforeEach, beforeAll, vi } from 'vitest';
+import { PostbitReactions } from '../../themes/default/assets/js/postbit/PostbitReactions.js';
 
 describe('postbit-actions reactions', () => {
+    beforeAll(() => {
+        PostbitReactions.init();
+    });
+
     beforeEach(() => {
         document.head.innerHTML = '<meta name="csrf-token" content="test-csrf-token">';
         document.body.innerHTML = `
@@ -26,12 +29,6 @@ describe('postbit-actions reactions', () => {
         `;
 
         global.fetch = vi.fn();
-
-        const scriptContent = fs.readFileSync(
-            path.resolve(__dirname, '../../themes/default/assets/js/postbit-actions.js'),
-            'utf-8'
-        );
-        new Function(scriptContent)();
     });
 
     it('prevents multiple concurrent submissions while in-flight', async () => {

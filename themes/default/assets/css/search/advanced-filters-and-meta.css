@@ -1,0 +1,96 @@
+.search-advanced-filters {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4, 16px);
+    padding: var(--space-4, 16px);
+    background: var(--color-surface-elevated);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-lg, 16px);
+    margin-top: var(--space-3, 12px);
+}
+
+.search-advanced-filters[hidden] {
+    display: none;
+}
+
+.search-advanced-filters__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--space-3, 12px);
+}
+
+.search-field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.search-field-label {
+    font-size: var(--font-size-xs, 12px);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+}
+
+.search-filter-input {
+    height: 36px;
+    padding: 0 12px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-control, 8px);
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--font-size-xs, 12px);
+    outline: none;
+    transition: border-color var(--transition-fast);
+}
+
+.search-filter-input:focus {
+    border-color: var(--color-primary);
+}
+
+.search-advanced-filters__checkboxes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4, 16px);
+}
+
+.search-checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--font-size-xs, 12px);
+    color: var(--color-text);
+    cursor: pointer;
+}
+
+.search-advanced-filters__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2, 8px);
+    padding-top: var(--space-2, 8px);
+    border-top: 1px solid var(--color-border-subtle);
+}
+
+.search-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-3, 12px);
+    margin-top: var(--space-4, 16px);
+    padding-top: var(--space-4, 16px);
+    border-top: 1px solid var(--color-border-subtle);
+    font-size: var(--font-size-xs, 12px);
+    color: var(--color-text-secondary);
+}
+
+.search-meta__count {
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.search-view-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}

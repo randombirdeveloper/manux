@@ -1,0 +1,190 @@
+.custom-select-options {
+    list-style: none;
+    margin: 0;
+    padding: 4px 0;
+    max-height: 220px;
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+.custom-select-options::-webkit-scrollbar {
+    width: 5px;
+}
+
+.custom-select-options::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.custom-select-options::-webkit-scrollbar-thumb {
+    background: var(--color-border);
+    border-radius: 10px;
+}
+
+.custom-select-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 8px 13px;
+    font-size: var(--font-size-xs);
+    color: var(--color-text);
+    cursor: pointer;
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+    box-sizing: border-box;
+}
+
+.custom-select-option[data-level="1"],
+.custom-select-option--level-1 {
+    padding-left: 24px;
+}
+
+.custom-select-option[data-level="2"],
+.custom-select-option--level-2 {
+    padding-left: 36px;
+}
+
+.custom-select-option[data-level="3"],
+.custom-select-option--level-3 {
+    padding-left: 48px;
+}
+
+.custom-select-option__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.custom-select-option__label i {
+    width: 1rem;
+    text-align: center;
+    flex-shrink: 0;
+    color: var(--color-text-dim);
+}
+
+.custom-select-option-active .custom-select-option__label i {
+    color: var(--color-primary);
+}
+
+.custom-select-option:hover,
+.custom-select-option.custom-select-keyboard-active {
+    background-color: var(--color-surface-hover);
+    color: var(--color-text);
+}
+
+.custom-select-option-active {
+    background-color: var(--color-primary-subtle);
+    color: var(--color-primary);
+    font-weight: var(--font-weight-semibold);
+}
+
+.custom-select-option-active:hover {
+    background-color: var(--color-primary-subtle);
+}
+
+.custom-select-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-primary);
+    font-size: 11px;
+    flex-shrink: 0;
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+}
+
+.custom-select-check.is-selected,
+.custom-select-option-active .custom-select-check {
+    opacity: 1;
+}
+
+.custom-select-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-primary-subtle);
+    border: 1px solid var(--color-border-accent);
+    color: var(--color-primary);
+    font-size: 11px;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.2;
+}
+
+.custom-select-tag-remove {
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    opacity: 0.7;
+    transition: opacity var(--transition-fast), color var(--transition-fast);
+}
+
+.custom-select-tag-remove:hover {
+    opacity: 1;
+    color: #ffffff;
+}
+
+.custom-select-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-top: 1px solid var(--color-border);
+    background-color: var(--color-surface-elevated);
+    font-size: var(--font-size-xs);
+}
+
+.custom-select-footer__count {
+    color: var(--color-text-dim);
+}
+
+.custom-select-footer__clear {
+    background: transparent;
+    border: 0;
+    color: var(--color-primary);
+    cursor: pointer;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    padding: 0;
+}
+
+.custom-select-no-results {
+    padding: 18px 14px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--color-text-dim, #94a3b8);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.custom-select-no-results i {
+    font-size: 15px;
+    opacity: 0.6;
+    color: var(--color-text-dim, #94a3b8);
+}
+
+.custom-select-option-hidden {
+    display: none !important;
+}
+
+.custom-select-native-hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}

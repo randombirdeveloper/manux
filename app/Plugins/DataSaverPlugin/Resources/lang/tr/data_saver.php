@@ -26,4 +26,9 @@ return [
     'status_offline' => 'Çevrimdışısınız - Kaydedilen konular okunabilir.',
     'status_online' => 'Çevrimiçisiniz',
     'storage_used' => 'Kullanılan Alan',
+    'image_load_tooltip' => 'Görseli Yükle',
+    'image_alt_load_suffix' => ':alt — Yükle',
+    'media_label' => 'Görsel',
+    'offline_save_error' => 'Konu çevrimdışı kaydedilemedi.',
 ];
+

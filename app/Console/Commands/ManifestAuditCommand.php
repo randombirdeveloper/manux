@@ -42,6 +42,8 @@ final class ManifestAuditCommand implements CommandInterface
             $this->rootDir . '/app/Modules',
             $this->rootDir . '/app/Plugins',
             $this->rootDir . '/plugins',
+            $this->rootDir . '/extensions/official',
+            $this->rootDir . '/extensions',
         ]);
 
         $providerFactory = new NativeProviderFactory();

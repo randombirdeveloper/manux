@@ -6,6 +6,7 @@ namespace App\Infrastructure\Persistence;
 
 use App\Database\Connection;
 use App\Database\MemoryPdo;
+use App\Database\Query\QueryBuilder;
 use App\Domain\Entities\UserPrivacySetting;
 use App\Domain\Repositories\PostbitAuthorStatsRepositoryInterface;
 use PDO;
@@ -13,26 +14,26 @@ use Throwable;
 
 final class DatabasePostbitAuthorStatsRepository implements PostbitAuthorStatsRepositoryInterface
 {
-    private null|PDO|MemoryPdo $pdo;
+    private null|PDO|MemoryPdo|Connection $connection;
 
-    public function __construct(null|PDO|MemoryPdo $pdo = null)
+    public function __construct(null|PDO|MemoryPdo|Connection $connection = null)
     {
-        $this->pdo = $pdo;
+        $this->connection = $connection;
     }
 
-    private function getPdo(): null|PDO|MemoryPdo
+    private function getConnection(): null|PDO|MemoryPdo|Connection
     {
-        if ($this->pdo !== null) {
-            return $this->pdo;
+        if ($this->connection !== null) {
+            return $this->connection;
         }
 
         try {
             $shared = Connection::getSharedInstance();
             if ($shared !== null) {
-                return $shared->getPdo();
+                return $shared;
             }
             if (function_exists('app') && app()->has(Connection::class)) {
-                return app(Connection::class)->getPdo();
+                return app(Connection::class);
             }
         } catch (Throwable) {
             return null;
@@ -48,7 +49,7 @@ final class DatabasePostbitAuthorStatsRepository implements PostbitAuthorStatsRe
             return [];
         }
 
-        $pdo = $this->getPdo();
+        $conn = $this->getConnection();
         $result = [];
         foreach ($authorIds as $authorId) {
             $result[$authorId] = [
@@ -65,18 +66,16 @@ final class DatabasePostbitAuthorStatsRepository implements PostbitAuthorStatsRe
             ];
         }
 
-        if ($pdo === null) {
+        if ($conn === null) {
             return $result;
         }
 
-        $placeholders = implode(',', array_fill(0, count($authorIds), '?'));
-
-        $privacyMap = $this->fetchPrivacySettings($pdo, $authorIds, $placeholders);
-        $friendsMap = ($viewerUserId > 0) ? $this->fetchFriendships($pdo, $viewerUserId, $authorIds, $placeholders) : [];
-        $malMap = $this->fetchMalProfiles($pdo, $authorIds, $placeholders);
-        $customListsMap = $this->fetchCustomListsCount($pdo, $authorIds, $placeholders, $viewerUserId, $viewerHasBypassPermission);
-        $tierListsMap = $this->fetchTierListsCount($pdo, $authorIds, $placeholders, $viewerUserId, $viewerHasBypassPermission);
-        $bookmarksMap = $this->fetchBookmarksCount($pdo, $authorIds, $placeholders);
+        $privacyMap = $this->fetchPrivacySettings($conn, $authorIds);
+        $friendsMap = ($viewerUserId > 0) ? $this->fetchFriendships($conn, $viewerUserId, $authorIds) : [];
+        $malMap = $this->fetchMalProfiles($conn, $authorIds);
+        $customListsMap = $this->fetchCustomListsCount($conn, $authorIds, $viewerUserId, $viewerHasBypassPermission);
+        $tierListsMap = $this->fetchTierListsCount($conn, $authorIds, $viewerUserId, $viewerHasBypassPermission);
+        $bookmarksMap = $this->fetchBookmarksCount($conn, $authorIds);
 
         foreach ($authorIds as $authorId) {
             $isSelf = $viewerUserId > 0 && $viewerUserId === $authorId;
@@ -112,13 +111,17 @@ final class DatabasePostbitAuthorStatsRepository implements PostbitAuthorStatsRe
         return $result;
     }
 
-    private function fetchPrivacySettings(PDO|MemoryPdo $pdo, array $authorIds, string $placeholders): array
+    private function fetchPrivacySettings(PDO|MemoryPdo|Connection $conn, array $authorIds): array
     {
         $map = [];
         try {
-            $stmt = $pdo->prepare("SELECT user_id, profile_visibility, dm_privacy, birthday_visibility, friends_visibility, show_profile_visitors FROM user_privacy_settings WHERE user_id IN ({$placeholders})");
-            $stmt->execute($authorIds);
-            while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $rows = (new QueryBuilder($conn))
+                ->table('user_privacy_settings')
+                ->select('user_id', 'profile_visibility', 'dm_privacy', 'birthday_visibility', 'friends_visibility', 'show_profile_visitors')
+                ->whereIn('user_id', $authorIds)
+                ->get();
+
+            foreach ($rows as $row) {
                 $uid = (int)$row['user_id'];
                 $map[$uid] = new UserPrivacySetting([
                     'user_id' => $uid,
@@ -135,14 +138,26 @@ final class DatabasePostbitAuthorStatsRepository implements PostbitAuthorStatsRe
         return $map;
     }
 
-    private function fetchFriendships(PDO|MemoryPdo $pdo, int $viewerUserId, array $authorIds, string $placeholders): array
+    private function fetchFriendships(PDO|MemoryPdo|Connection $conn, int $viewerUserId, array $authorIds): array
     {
         $map = [];
         try {
-            $stmt = $pdo->prepare("SELECT requester_id, addressee_id FROM user_friendships WHERE status = 1 AND ((requester_id = ? AND addressee_id IN ({$placeholders})) OR (addressee_id = ? AND requester_id IN ({$placeholders})))");
-            $params = array_merge([$viewerUserId], $authorIds, [$viewerUserId], $authorIds);
-            $stmt->execute($params);
-            while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $rows = (new QueryBuilder($conn))
+                ->table('user_friendships')
+                ->select('requester_id', 'addressee_id')
+                ->where('status', 1)
+                ->where(function (QueryBuilder $q) use ($viewerUserId, $authorIds) {
+                    $q->where(function (QueryBuilder $q1) use ($viewerUserId, $authorIds) {
+                        $q1->where('requester_id', $viewerUserId)
+                           ->whereIn('addressee_id', $authorIds);
+                    })->orWhere(function (QueryBuilder $q2) use ($viewerUserId, $authorIds) {
+                        $q2->where('addressee_id', $viewerUserId)
+                           ->whereIn('requester_id', $authorIds);
+                    });
+                })
+                ->get();
+
+            foreach ($rows as $row) {
                 $req = (int)$row['requester_id'];
                 $add = (int)$row['addressee_id'];
                 $other = ($req === $viewerUserId) ? $add : $req;
@@ -154,13 +169,17 @@ final class DatabasePostbitAuthorStatsRepository implements PostbitAuthorStatsRe
         return $map;
     }
 
-    private function fetchMalProfiles(PDO|MemoryPdo $pdo, array $authorIds, string $placeholders): array
+    private function fetchMalProfiles(PDO|MemoryPdo|Connection $conn, array $authorIds): array
     {
         $map = [];
         try {
-            $stmt = $pdo->prepare("SELECT user_id, anime_count, manga_count, mean_score FROM mal_user_profiles WHERE user_id IN ({$placeholders})");
-            $stmt->execute($authorIds);
-            while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $rows = (new QueryBuilder($conn))
+                ->table('mal_user_profiles')
+                ->select('user_id', 'anime_count', 'manga_count', 'mean_score')
+                ->whereIn('user_id', $authorIds)
+                ->get();
+
+            foreach ($rows as $row) {
                 $uid = (int)$row['user_id'];
                 $map[$uid] = [
                     'anime_count' => (int)($row['anime_count'] ?? 0),
@@ -174,14 +193,25 @@ final class DatabasePostbitAuthorStatsRepository implements PostbitAuthorStatsRe
         return $map;
     }
 
-    private function fetchCustomListsCount(PDO|MemoryPdo $pdo, array $authorIds, string $placeholders, int $viewerUserId, bool $viewerHasBypassPermission): array
+    private function fetchCustomListsCount(PDO|MemoryPdo|Connection $conn, array $authorIds, int $viewerUserId, bool $viewerHasBypassPermission): array
     {
         $map = [];
         try {
-            $whereVisibility = $viewerHasBypassPermission ? "" : "AND (visibility = 'public' OR user_id = " . (int)$viewerUserId . ")";
-            $stmt = $pdo->prepare("SELECT user_id, COUNT(*) as cnt FROM media_custom_lists WHERE user_id IN ({$placeholders}) {$whereVisibility} GROUP BY user_id");
-            $stmt->execute($authorIds);
-            while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $qb = (new QueryBuilder($conn))
+                ->table('media_custom_lists')
+                ->select('user_id', QueryBuilder::raw('COUNT(*) as cnt'))
+                ->whereIn('user_id', $authorIds);
+
+            if (!$viewerHasBypassPermission) {
+                $qb->where(function (QueryBuilder $q) use ($viewerUserId) {
+                    $q->where('visibility', 'public')
+                      ->orWhere('user_id', $viewerUserId);
+                });
+            }
+
+            $rows = $qb->groupBy('user_id')->get();
+
+            foreach ($rows as $row) {
                 $map[(int)$row['user_id']] = (int)$row['cnt'];
             }
         } catch (Throwable) {
@@ -190,14 +220,25 @@ final class DatabasePostbitAuthorStatsRepository implements PostbitAuthorStatsRe
         return $map;
     }
 
-    private function fetchTierListsCount(PDO|MemoryPdo $pdo, array $authorIds, string $placeholders, int $viewerUserId, bool $viewerHasBypassPermission): array
+    private function fetchTierListsCount(PDO|MemoryPdo|Connection $conn, array $authorIds, int $viewerUserId, bool $viewerHasBypassPermission): array
     {
         $map = [];
         try {
-            $whereVisibility = $viewerHasBypassPermission ? "" : "AND (visibility = 'public' OR user_id = " . (int)$viewerUserId . ")";
-            $stmt = $pdo->prepare("SELECT user_id, COUNT(*) as cnt FROM media_tier_lists WHERE user_id IN ({$placeholders}) {$whereVisibility} GROUP BY user_id");
-            $stmt->execute($authorIds);
-            while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $qb = (new QueryBuilder($conn))
+                ->table('media_tier_lists')
+                ->select('user_id', QueryBuilder::raw('COUNT(*) as cnt'))
+                ->whereIn('user_id', $authorIds);
+
+            if (!$viewerHasBypassPermission) {
+                $qb->where(function (QueryBuilder $q) use ($viewerUserId) {
+                    $q->where('visibility', 'public')
+                      ->orWhere('user_id', $viewerUserId);
+                });
+            }
+
+            $rows = $qb->groupBy('user_id')->get();
+
+            foreach ($rows as $row) {
                 $map[(int)$row['user_id']] = (int)$row['cnt'];
             }
         } catch (Throwable) {
@@ -206,13 +247,18 @@ final class DatabasePostbitAuthorStatsRepository implements PostbitAuthorStatsRe
         return $map;
     }
 
-    private function fetchBookmarksCount(PDO|MemoryPdo $pdo, array $authorIds, string $placeholders): array
+    private function fetchBookmarksCount(PDO|MemoryPdo|Connection $conn, array $authorIds): array
     {
         $map = [];
         try {
-            $stmt = $pdo->prepare("SELECT user_id, COUNT(*) as cnt FROM bookmark_collections WHERE user_id IN ({$placeholders}) GROUP BY user_id");
-            $stmt->execute($authorIds);
-            while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $rows = (new QueryBuilder($conn))
+                ->table('bookmark_collections')
+                ->select('user_id', QueryBuilder::raw('COUNT(*) as cnt'))
+                ->whereIn('user_id', $authorIds)
+                ->groupBy('user_id')
+                ->get();
+
+            foreach ($rows as $row) {
                 $map[(int)$row['user_id']] = (int)$row['cnt'];
             }
         } catch (Throwable) {

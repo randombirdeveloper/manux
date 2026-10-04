@@ -1,0 +1,218 @@
+.user-hover-card__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+}
+.user-hover-card__action-btn {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--color-text);
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+    text-decoration: none;
+}
+.user-hover-card__action-btn:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+}
+.user-hover-card__action-btn:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+.user-hover-card__action-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+.user-hover-card__action-icon {
+    width: 20px;
+    min-width: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: var(--color-text-muted);
+    transition: color 160ms ease;
+}
+.user-hover-card__action-btn:hover .user-hover-card__action-icon {
+    color: var(--color-primary);
+}
+.user-hover-card__action-text {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.35;
+    word-break: break-word;
+}
+.user-hover-card__action-spinner {
+    color: var(--color-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.user-hover-card__social-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+}
+.user-hover-card__social-loading {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 4px 0;
+}
+.user-hover-card__skeleton-row {
+    height: 40px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(90deg, var(--color-surface-hover) 25%, color-mix(in srgb, var(--color-surface-hover) 70%, var(--color-surface-elevated)) 50%, var(--color-surface-hover) 75%);
+    background-size: 200% 100%;
+    animation: user-card-shimmer 1.5s infinite;
+}
+@keyframes user-card-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+.user-hover-card__social-content {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+}
+.user-hover-card__friend-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+}
+.user-hover-card__status-row {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    box-sizing: border-box;
+}
+.user-hover-card__status-row--friends {
+    color: var(--color-success);
+    font-weight: 600;
+}
+.user-hover-card__status-icon--success,
+.user-hover-card__status-text--success {
+    color: var(--color-success) !important;
+}
+.user-hover-card__incoming-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--color-surface-hover) 50%, transparent);
+}
+.user-hover-card__incoming-notice {
+    font-size: 12px;
+    color: var(--color-text-muted);
+    display: flex;
+    align-items: center;
+}
+.user-hover-card__incoming-buttons {
+    display: flex;
+    gap: 8px;
+}
+.user-hover-card__incoming-btn {
+    flex: 1;
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-md);
+    font-size: 12.5px;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: all 160ms ease;
+    border: 1px solid transparent;
+}
+.user-hover-card__incoming-btn:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+.user-hover-card__incoming-btn--accept {
+    background: var(--color-primary-subtle);
+    color: var(--color-primary);
+    border-color: var(--brand-border);
+    font-weight: 600;
+}
+.user-hover-card__incoming-btn--accept:hover {
+    background: var(--color-primary);
+    color: var(--color-on-primary, #ffffff);
+}
+.user-hover-card__incoming-btn--reject {
+    background: transparent;
+    color: var(--color-text-muted);
+    border-color: var(--color-border);
+    font-weight: 500;
+}
+.user-hover-card__incoming-btn--reject:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+}
+.user-hover-card__retry-wrap {
+    padding: 4px 0;
+}
+.user-hover-card__retry-btn {
+    min-height: 38px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: var(--color-text-muted);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-md);
+    background: transparent;
+    cursor: pointer;
+    transition: all 160ms ease;
+}
+.user-hover-card__retry-btn:hover {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+    background: var(--color-primary-subtle);
+}
+.user-hover-card__danger-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+}
+.user-hover-card__divider {
+    height: 1px;
+    background: var(--color-border);
+    margin: 4px 0;
+    width: 100%;
+}
+.user-hover-card__action-btn--danger {
+    color: var(--color-danger);
+}
+.user-hover-card__action-btn--danger .user-hover-card__action-icon {
+    color: var(--color-danger);
+}
+.user-hover-card__action-btn--danger:hover {
+    background: var(--color-danger-subtle);
+    color: var(--color-danger);
+}
+.user-hover-card__action-btn--danger:hover .user-hover-card__action-icon {
+    color: var(--color-danger);
+}

@@ -16299,15 +16299,16 @@
     },
     "graphql": {
         "name": "graphql",
-        "scope": "web",
+        "scope": "api",
         "methods": [
-            "POST"
+            "POST",
+            "GET"
         ],
         "callback": [
-            "App\\GraphQL\\GraphQLController",
+            "Manux\\Extension\\GraphQLApi\\GraphQLController",
             "handle"
         ],
-        "policy_type": "localized_public",
+        "policy_type": "stable_machine",
         "navigation": {
             "home": false,
             "search": false,
@@ -16316,13 +16317,19 @@
             "profile": false,
             "thread": false
         },
-        "href": "routes.graphql",
-        "prefix_href": "",
-        "slug": "/graphql",
-        "prefix_slug": "",
-        "middlewares": [],
+        "path": "/graphql",
+        "authenticated": false,
         "permission": null,
-        "plugin": null
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                410
+            ]
+        }
     },
     "healthz": {
         "name": "healthz",

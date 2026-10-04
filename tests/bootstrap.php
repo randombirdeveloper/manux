@@ -4,6 +4,22 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
+$testAutoloader = \Framework\Engine\ExtensionAutoloader::getInstance(
+    __DIR__ . '/../storage/framework/cache/extensions-autoload.php'
+);
+$officialDirs = glob(__DIR__ . '/../extensions/official/*', GLOB_ONLYDIR) ?: [];
+foreach ($officialDirs as $officialDir) {
+    $manifestPath = $officialDir . '/extension.json';
+    if (file_exists($manifestPath)) {
+        $json = json_decode((string)file_get_contents($manifestPath), true);
+        if (is_array($json) && isset($json['autoload']['psr-4']) && is_array($json['autoload']['psr-4'])) {
+            foreach ($json['autoload']['psr-4'] as $prefix => $path) {
+                $testAutoloader->addPsr4((string)$prefix, (string)$path, $officialDir);
+            }
+        }
+    }
+}
+
 if (!defined('PHPUNIT_RUNNING')) {
     define('PHPUNIT_RUNNING', true);
 }

@@ -14,6 +14,9 @@
       "type": "string",
       "pattern": "^[a-z][a-z0-9_-]*$"
     },
+    "name": {
+      "type": "string"
+    },
     "type": {
       "type": "string",
       "enum": [
@@ -30,6 +33,30 @@
     },
     "provider": {
       "type": "string"
+    },
+    "requires": {
+      "type": "object",
+      "properties": {
+        "framework": {
+          "type": "string"
+        },
+        "php": {
+          "type": "string"
+        },
+        "extensions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "packages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
     },
     "dependencies": {
       "type": "object",
@@ -69,6 +96,9 @@
     "resources": {
       "type": "object",
       "properties": {
+        "config": {
+          "type": "string"
+        },
         "routes": {
           "type": "array",
           "items": {
@@ -105,6 +135,24 @@
           }
         }
       }
+    },
+    "integrity": {
+      "type": "object",
+      "properties": {
+        "algorithm": {
+          "type": "string"
+        },
+        "payloadDigest": {
+          "type": "string"
+        },
+        "keyId": {
+          "type": "string"
+        },
+        "signature": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

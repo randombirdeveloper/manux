@@ -1,0 +1,118 @@
+.wysiwyg-toolbar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-2);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    flex-wrap: wrap;
+}
+
+.wysiwyg-btn {
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-muted);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.wysiwyg-btn:hover {
+    color: var(--color-text);
+    background-color: var(--color-surface-hover);
+}
+
+.wysiwyg-btn--danger {
+    color: var(--color-danger);
+    margin-left: auto;
+}
+
+.wysiwyg-btn--danger:hover {
+    color: #ef4444;
+    background-color: var(--color-surface-hover);
+}
+
+.wysiwyg-separator {
+    width: 1px;
+    height: 16px;
+    background-color: var(--color-border);
+    margin: 0 var(--space-1);
+}
+
+.wysiwyg-editor {
+    min-height: 240px;
+    max-height: 460px;
+    overflow-y: auto;
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-top: none;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    padding: var(--space-4);
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    line-height: var(--line-height-relaxed);
+}
+
+.wysiwyg-editor:focus {
+    outline: none;
+    border-color: var(--color-primary);
+}
+
+.notification-indicator {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--color-primary);
+    box-shadow: 0 0 0 2px var(--color-surface);
+}
+
+.swal2-custom-popup {
+    background-color: var(--color-surface) !important;
+    border: 1px solid var(--color-border) !important;
+    color: var(--color-text) !important;
+    border-radius: var(--radius-xl) !important;
+    box-shadow: var(--shadow-xl) !important;
+}
+
+.swal2-custom-title {
+    color: var(--color-text) !important;
+    font-family: var(--font-family-heading) !important;
+    font-weight: var(--font-weight-bold) !important;
+    font-size: var(--font-size-lg) !important;
+}
+
+.swal2-custom-html {
+    color: var(--color-text-muted) !important;
+    font-size: var(--font-size-sm) !important;
+}
+
+.swal2-custom-confirm {
+    margin: 0 var(--space-1) !important;
+    cursor: pointer !important;
+}
+
+.swal2-custom-cancel {
+    margin: 0 var(--space-1) !important;
+    cursor: pointer !important;
+}
+
+.hero-card {
+    padding: var(--space-8) var(--space-6);
+    display: flex;
+    flex-direction: column;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+    transition: border-color var(--transition-normal);
+}
+
+.hero-card--center {
+    text-align: center;
+    align-items: center;
+}

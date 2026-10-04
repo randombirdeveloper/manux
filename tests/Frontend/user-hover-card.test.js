@@ -1,13 +1,7 @@
 import { beforeEach, describe, it, expect, vi } from 'vitest';
-import fs from 'fs';
-import path from 'path';
+import '../../themes/default/assets/js/user-hover-card.js';
 
 describe('user-hover-card', () => {
-    const rawScript = fs.readFileSync(
-        path.resolve(__dirname, '../../themes/default/assets/js/user-hover-card.js'),
-        'utf-8'
-    );
-    const cardScript = rawScript.replace(/^\s*import\s+[^;]+;/gm, '');
 
     const setupDom = (options = {}) => {
         const currentUserId = options.currentUserId ?? 5;
@@ -143,8 +137,6 @@ describe('user-hover-card', () => {
     };
 
     beforeEach(() => {
-        delete window.__userHoverCardLoaded;
-        delete window.initUserHoverCard;
         delete window.openDmChat;
         delete window.Swal;
         global.fetch = vi.fn().mockImplementation((url) => {
@@ -175,7 +167,7 @@ describe('user-hover-card', () => {
 
     it('renders in compact mode hiding stats section when triggered from side panel', async () => {
         setupDom();
-        new Function(cardScript)();
+        window.initUserHoverCard?.();
 
         const trigger = document.querySelector('.postbit__side-trigger');
         trigger.dispatchEvent(new Event('click', { bubbles: true }));
@@ -195,7 +187,7 @@ describe('user-hover-card', () => {
 
     it('renders in detailed mode showing stats section when triggered with detailed mode', async () => {
         setupDom();
-        new Function(cardScript)();
+        window.initUserHoverCard?.();
 
         const trigger = document.querySelector('.postbit__header-trigger');
         trigger.dispatchEvent(new Event('click', { bubbles: true }));
@@ -214,7 +206,7 @@ describe('user-hover-card', () => {
 
     it('hides dm and block buttons when viewing own card', () => {
         setupDom({ currentUserId: 42 });
-        new Function(cardScript)();
+        window.initUserHoverCard?.();
 
         const trigger = document.querySelector('.postbit__side-trigger');
         trigger.dispatchEvent(new Event('click', { bubbles: true }));
@@ -232,7 +224,7 @@ describe('user-hover-card', () => {
     it('handles openDmChat invocation and URL fallback', () => {
         setupDom({ currentUserId: 5, dmEnabled: 'true' });
         window.openDmChat = vi.fn();
-        new Function(cardScript)();
+        window.initUserHoverCard?.();
 
         const trigger = document.querySelector('.postbit__side-trigger');
         trigger.dispatchEvent(new Event('click', { bubbles: true }));
@@ -245,7 +237,7 @@ describe('user-hover-card', () => {
 
     it('fetches relationship and renders follow and add-friend action states', async () => {
         setupDom();
-        new Function(cardScript)();
+        window.initUserHoverCard?.();
 
         const trigger = document.querySelector('.postbit__side-trigger');
         trigger.dispatchEvent(new Event('click', { bubbles: true }));
@@ -264,7 +256,7 @@ describe('user-hover-card', () => {
 
     it('executes follow toggle on button click', async () => {
         setupDom();
-        new Function(cardScript)();
+        window.initUserHoverCard?.();
 
         const trigger = document.querySelector('.postbit__side-trigger');
         trigger.dispatchEvent(new Event('click', { bubbles: true }));
@@ -304,7 +296,7 @@ describe('user-hover-card', () => {
             return Promise.resolve({ ok: true, json: async () => ({}) });
         });
 
-        new Function(cardScript)();
+        window.initUserHoverCard?.();
 
         const trigger = document.querySelector('.postbit__side-trigger');
         trigger.dispatchEvent(new Event('click', { bubbles: true }));
@@ -345,7 +337,7 @@ describe('user-hover-card', () => {
             return Promise.resolve({ ok: true, json: async () => ({}) });
         });
 
-        new Function(cardScript)();
+        window.initUserHoverCard?.();
 
         const trigger = document.querySelector('.postbit__side-trigger');
         trigger.dispatchEvent(new Event('click', { bubbles: true }));
@@ -392,7 +384,7 @@ describe('user-hover-card', () => {
             return Promise.resolve({ ok: true, json: async () => ({}) });
         });
 
-        new Function(cardScript)();
+        window.initUserHoverCard?.();
 
         const trigger = document.querySelector('.postbit__side-trigger');
         trigger.dispatchEvent(new Event('click', { bubbles: true }));
@@ -428,7 +420,7 @@ describe('user-hover-card', () => {
             return Promise.resolve({ ok: true, json: async () => ({}) });
         });
 
-        new Function(cardScript)();
+        window.initUserHoverCard?.();
 
         const trigger = document.querySelector('.postbit__side-trigger');
         trigger.dispatchEvent(new Event('click', { bubbles: true }));
@@ -463,7 +455,7 @@ describe('user-hover-card', () => {
             return Promise.resolve({ ok: true, json: async () => ({}) });
         });
 
-        new Function(cardScript)();
+        window.initUserHoverCard?.();
 
         const trigger = document.querySelector('.postbit__side-trigger');
         trigger.dispatchEvent(new Event('click', { bubbles: true }));
@@ -485,7 +477,7 @@ describe('user-hover-card', () => {
 
     it('opens card when clicking avatar element', async () => {
         setupDom();
-        new Function(cardScript)();
+        window.initUserHoverCard?.();
 
         const avatarWrap = document.querySelector('.postbit__avatar-wrap');
         avatarWrap.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
@@ -498,7 +490,7 @@ describe('user-hover-card', () => {
 
     it('opens card when clicking username link without modifier keys', async () => {
         setupDom();
-        new Function(cardScript)();
+        window.initUserHoverCard?.();
 
         const usernameLink = document.querySelector('.postbit__username');
         const clickEvent = new MouseEvent('click', { bubbles: true, cancelable: true });
@@ -513,7 +505,7 @@ describe('user-hover-card', () => {
 
     it('closes card when clicking close button', async () => {
         setupDom();
-        new Function(cardScript)();
+        window.initUserHoverCard?.();
 
         const trigger = document.querySelector('.postbit__header-trigger');
         trigger.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
@@ -531,7 +523,7 @@ describe('user-hover-card', () => {
 
     it('closes card when clicking outside the dialog', async () => {
         setupDom();
-        new Function(cardScript)();
+        window.initUserHoverCard?.();
 
         const trigger = document.querySelector('.postbit__header-trigger');
         trigger.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
@@ -548,7 +540,7 @@ describe('user-hover-card', () => {
 
     it('closes card when pressing Escape key', async () => {
         setupDom();
-        new Function(cardScript)();
+        window.initUserHoverCard?.();
 
         const trigger = document.querySelector('.postbit__header-trigger');
         trigger.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));

@@ -1,0 +1,96 @@
+.blog-hero-controls {
+    position: absolute;
+    bottom: 1.25rem;
+    right: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    z-index: 10;
+    background: rgba(13, 16, 22, 0.75);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 0.35rem 0.6rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+@media (max-width: 640px) {
+    .blog-hero-controls {
+        bottom: 0.75rem;
+        right: 0.75rem;
+    }
+}
+
+.blog-hero-btn {
+    position: relative;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 9999px;
+    border: none;
+    background: transparent;
+    color: var(--color-text, #F1F5F9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    padding: 0;
+    margin: 0;
+}
+
+.blog-hero-btn::before,
+.blog-hero-btn::after {
+    content: none !important;
+    display: none !important;
+}
+
+.blog-hero-btn svg,
+.blog-hero-btn .swiper-navigation-icon {
+    display: none !important;
+}
+
+.blog-hero-btn:hover {
+    background-color: var(--color-surface-hover, rgba(255, 255, 255, 0.1));
+    color: var(--color-primary, #D91438);
+}
+
+.blog-hero-btn.swiper-button-disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.blog-hero-pagination {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0 0.35rem;
+}
+
+.blog-hero-pagination .swiper-pagination-bullet {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background-color: var(--color-text-dim, #8896AB);
+    opacity: 0.5;
+    transition: all 0.25s ease;
+    cursor: pointer;
+}
+
+.blog-hero-pagination .swiper-pagination-bullet-active {
+    width: 18px;
+    opacity: 1;
+    background-color: var(--color-primary, #D91438);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .blog-hero-slide__cover,
+    .blog-hero-slide__title-link,
+    .blog-hero-slide__read-btn,
+    .blog-hero-btn,
+    .blog-hero-pagination .swiper-pagination-bullet {
+        transition: none !important;
+        animation: none !important;
+    }
+}

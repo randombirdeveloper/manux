@@ -1,0 +1,150 @@
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+}
+
+.form-label {
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text);
+}
+
+.form-label-required::after {
+    content: ' *';
+    color: var(--color-danger);
+}
+
+.form-input,
+.form-textarea,
+.form-select,
+.form-control {
+    width: 100%;
+    padding: 10px 14px;
+    background-color: var(--color-surface-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: var(--font-size-xs);
+    outline: none;
+    box-sizing: border-box;
+    color-scheme: dark;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+}
+
+.light .form-input,
+.light .form-textarea,
+.light .form-select,
+.light .form-control {
+    color-scheme: light;
+}
+
+.form-input:focus,
+.form-textarea:focus,
+.form-select:focus,
+.form-control:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--brand-ring);
+    background-color: var(--color-surface);
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder,
+.form-control::placeholder {
+    color: var(--color-text-dim);
+}
+
+textarea.form-control,
+textarea.form-textarea {
+    min-height: 100px;
+    resize: vertical;
+    line-height: var(--line-height-normal);
+}
+
+select.form-control,
+select.form-select {
+    cursor: pointer;
+}
+
+input[type="date"].form-control,
+input[type="date"].form-input {
+    min-height: 42px;
+}
+
+.form-help {
+    font-size: 11px;
+    color: var(--color-text-muted);
+}
+
+.form-error {
+    font-size: 11px;
+    color: var(--color-danger);
+    font-weight: var(--font-weight-medium);
+}
+
+.input-icon-wrapper {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+}
+
+.input-icon-lead {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-dim);
+    font-size: 14px;
+    pointer-events: none;
+    transition: color var(--transition-fast);
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+}
+
+.input-icon-trail {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-dim);
+    font-size: 14px;
+    transition: color var(--transition-fast);
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+}
+
+.input-icon-wrapper:focus-within .input-icon-lead {
+    color: var(--color-primary);
+}
+
+.input-icon-wrapper:focus-within .input-icon-trail {
+    color: var(--color-text);
+}
+
+.input-icon-wrapper .input-with-icon {
+    padding-left: 42px !important;
+}
+
+.input-icon-wrapper .input-with-trail {
+    padding-right: 42px !important;
+}
+
+.input-icon-wrapper.has-textarea {
+    align-items: flex-start;
+}
+
+.input-icon-wrapper.has-textarea .input-icon-lead {
+    top: 14px;
+    transform: none;
+}

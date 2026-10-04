@@ -27,9 +27,9 @@ use App\Http\Controllers\Admin\AdminWebhookController;
 use App\Http\Controllers\Admin\AdminWebhookDeliveryController;
 use App\Http\Controllers\Web\AuthOAuthWebController;
 use App\Http\Psr7Request;
-use App\Search\MeilisearchDriver;
+use Manux\Extension\MeilisearchSearch\MeilisearchDriver;
 use App\Storage\LocalDriver;
-use App\Storage\S3CompatibleDriver;
+use Manux\Extension\S3Storage\S3CompatibleDriver;
 use PHPUnit\Framework\TestCase;
 
 final class AdminNewModulesTest extends TestCase

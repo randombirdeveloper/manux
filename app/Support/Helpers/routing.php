@@ -18,12 +18,9 @@ if (!function_exists('site_url')) {
         } elseif (getenv('APP_URL') !== false && getenv('APP_URL') !== '') {
             $baseUrl = rtrim((string)getenv('APP_URL'), '/');
         } else {
-            static $settingsManager = null;
-            if ($settingsManager === null) {
-                $settingsManager = (function_exists('app') && app()->has(\App\Settings\SettingsSchemaManager::class))
-                    ? app(\App\Settings\SettingsSchemaManager::class)
-                    : new \App\Settings\SettingsSchemaManager();
-            }
+            $settingsManager = (function_exists('app') && app()->has(\App\Settings\SettingsSchemaManager::class))
+                ? app(\App\Settings\SettingsSchemaManager::class)
+                : new \App\Settings\SettingsSchemaManager();
             $baseUrl = rtrim((string)$settingsManager->getSetting('site_url', 'http://localhost:8080'), '/');
         }
         $path = ltrim($path, '/');

@@ -1,0 +1,176 @@
+.thread-composer__editor-wrapper {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg, 10px);
+    overflow: hidden;
+    background-color: var(--color-bg-base);
+}
+
+.thread-composer .wysiwyg-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 10px;
+    background-color: var(--color-bg-elevated, var(--color-surface));
+    border-bottom: 1px solid var(--color-border);
+}
+
+.thread-composer .wysiwyg-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm, 6px);
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    font-size: 13px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.thread-composer .wysiwyg-btn:hover {
+    background-color: var(--color-surface-hover, rgba(255, 255, 255, 0.08));
+    color: var(--color-text);
+}
+
+.thread-composer .wysiwyg-btn:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+}
+
+.thread-composer .wysiwyg-separator {
+    display: inline-block;
+    width: 1px;
+    height: 18px;
+    background-color: var(--color-border);
+    margin: 0 4px;
+}
+
+.thread-composer .wysiwyg-editor {
+    min-height: 280px;
+    padding: 16px;
+    background-color: var(--color-bg-base);
+    color: var(--color-text);
+    font-family: var(--font-base);
+    font-size: var(--font-size-sm);
+    line-height: 1.6;
+    outline: none;
+    box-sizing: border-box;
+    overflow-y: auto;
+    word-break: break-word;
+}
+
+@media (min-width: 640px) {
+    .thread-composer .wysiwyg-editor {
+        min-height: 360px;
+        padding: 20px;
+    }
+}
+
+.thread-composer__actions {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--color-border);
+    width: 100%;
+}
+
+@media (min-width: 640px) {
+    .thread-composer__actions {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+    }
+}
+
+.thread-composer__actions-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+}
+
+@media (min-width: 640px) {
+    .thread-composer__actions-group {
+        flex-direction: row;
+        align-items: center;
+        width: auto;
+    }
+}
+
+.thread-composer__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 20px;
+    border-radius: var(--radius-md, 8px);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    font-family: var(--font-base);
+    text-decoration: none;
+    cursor: pointer;
+    box-sizing: border-box;
+    width: 100%;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+@media (min-width: 640px) {
+    .thread-composer__btn {
+        width: auto;
+    }
+}
+
+.thread-composer__btn--cancel {
+    background-color: transparent;
+    border: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
+}
+
+.thread-composer__btn--cancel:hover {
+    background-color: var(--color-surface-hover, rgba(255, 255, 255, 0.05));
+    color: var(--color-text);
+    border-color: var(--color-border-strong, var(--color-border));
+}
+
+.thread-composer__btn--preview {
+    background-color: var(--color-bg-elevated, var(--color-surface));
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+}
+
+.thread-composer__btn--preview:hover {
+    background-color: var(--color-surface-hover, rgba(255, 255, 255, 0.08));
+    border-color: var(--color-primary);
+}
+
+.thread-composer__btn--preview[aria-expanded="true"] {
+    background-color: var(--brand-muted-bg, rgba(235, 21, 54, 0.12));
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.thread-composer__btn--submit {
+    background-color: var(--color-primary);
+    border: 1px solid var(--color-primary);
+    color: var(--color-on-primary, #ffffff);
+}
+
+.thread-composer__btn--submit:hover {
+    background-color: var(--color-primary-hover);
+    border-color: var(--color-primary-hover);
+}
+
+.thread-composer__btn--submit:focus-visible,
+.thread-composer__btn--preview:focus-visible,
+.thread-composer__btn--cancel:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}

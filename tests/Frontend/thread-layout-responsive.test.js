@@ -1,12 +1,10 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import fs from 'fs';
-import path from 'path';
+import { describe, it, expect, beforeEach, beforeAll, vi } from 'vitest';
+import { PostbitQuoteHandler } from '../../themes/default/assets/js/postbit/PostbitQuoteHandler.js';
 
 describe('Thread Responsive Layout and Quote Integration', () => {
-    const rawActionsScript = fs.readFileSync(
-        path.resolve(__dirname, '../../themes/default/assets/js/postbit-actions.js'),
-        'utf-8'
-    );
+    beforeAll(() => {
+        PostbitQuoteHandler.init();
+    });
 
     beforeEach(() => {
         document.body.innerHTML = `
@@ -24,8 +22,6 @@ describe('Thread Responsive Layout and Quote Integration', () => {
         `;
 
         Element.prototype.scrollIntoView = vi.fn();
-
-        new Function(rawActionsScript)();
     });
 
     it('appends quote without overwriting existing draft in reply textarea', () => {

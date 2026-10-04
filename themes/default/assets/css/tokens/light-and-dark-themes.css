@@ -1,0 +1,153 @@
+html.light,
+[data-theme="light"] {
+    color-scheme: light;
+    --bg-dark-bg: #F5F7FA;
+    --bg-dark-surface: #FFFFFF;
+    --bg-dark-elevated: #EEF2F7;
+    --bg-dark-hover: #E4E9F2;
+    --bg-dark-border: #D5DCE6;
+    --text-white: #172033;
+    --text-dark-text: #172033;
+    --text-dark-muted: #526176;
+    --text-dark-dim: #64748B;
+
+    --color-bg-base: var(--bg-dark-bg);
+    --color-bg: var(--bg-dark-bg);
+    --color-bg-surface: var(--bg-dark-surface);
+    --color-surface: var(--bg-dark-surface);
+    --color-bg-elevated: var(--bg-dark-elevated);
+    --color-surface-elevated: var(--bg-dark-elevated);
+    --bg-surface: var(--color-surface);
+    --bg-elevated: var(--color-surface-elevated);
+    --glass-bg: var(--color-surface);
+    --color-bg-hover: var(--bg-dark-hover);
+    --color-surface-hover: var(--bg-dark-hover);
+    --color-hover: #E4E9F2;
+    --color-bg-subtle: rgba(23, 32, 51, 0.04);
+    --color-bg-overlay: rgba(245, 247, 250, 0.85);
+
+    --color-border: var(--bg-dark-border);
+    --color-border-subtle: #E2E8F0;
+    --color-border-strong: #CBD5E1;
+    --color-border-accent: var(--brand-border);
+
+    --brand-muted-bg: rgba(217, 20, 56, 0.10);
+    --brand-border: rgba(217, 20, 56, 0.25);
+    --brand-shadow: rgba(217, 20, 56, 0.20);
+    --brand-ring: rgba(217, 20, 56, 0.20);
+
+    --color-primary-light: var(--brand-primary);
+    --color-text: var(--text-dark-text);
+    --color-text-primary: var(--text-dark-text);
+    --color-text-secondary: var(--text-dark-muted);
+    --color-text-muted: var(--text-dark-muted);
+    --color-text-dim: var(--text-dark-dim);
+    --color-text-inverse: #ffffff;
+
+    --badge-primary-text: #be123c;
+    --badge-success-text: #047857;
+    --badge-warning-text: #b45309;
+    --badge-danger-text: #b91c1c;
+    --badge-info-text: #1d4ed8;
+
+    --header-bg: rgba(255, 255, 255, 0.94);
+    --header-border: #D5DCE6;
+
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.10);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.12), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    --shadow-glow: 0 0 15px var(--brand-shadow);
+    --shadow-glow-subtle: 0 0 8px var(--brand-shadow);
+    --shadow-glow-strong: 0 0 25px var(--brand-shadow);
+
+    --glass-bg: rgba(255, 255, 255, 0.85);
+    --glass-border: rgba(213, 220, 230, 0.80);
+
+    scrollbar-color: rgba(23, 32, 51, 0.20) #F5F7FA;
+}
+
+@media (prefers-color-scheme: light) {
+    html:not([data-theme="dark"]):not(.dark) {
+        color-scheme: light;
+        --bg-dark-bg: #F5F7FA;
+        --bg-dark-surface: #FFFFFF;
+        --bg-dark-elevated: #EEF2F7;
+        --bg-dark-hover: #E4E9F2;
+        --bg-dark-border: #D5DCE6;
+        --text-white: #172033;
+        --text-dark-text: #172033;
+        --text-dark-muted: #526176;
+        --text-dark-dim: #64748B;
+
+        --color-bg-base: var(--bg-dark-bg);
+        --color-bg: var(--bg-dark-bg);
+        --color-bg-surface: var(--bg-dark-surface);
+        --color-surface: var(--bg-dark-surface);
+        --color-bg-elevated: var(--bg-dark-elevated);
+        --color-surface-elevated: var(--bg-dark-elevated);
+        --bg-surface: var(--color-surface);
+        --bg-elevated: var(--color-surface-elevated);
+        --glass-bg: var(--color-surface);
+        --color-bg-hover: var(--bg-dark-hover);
+        --color-surface-hover: var(--bg-dark-hover);
+        --color-hover: #E4E9F2;
+        --color-bg-subtle: rgba(23, 32, 51, 0.04);
+        --color-bg-overlay: rgba(245, 247, 250, 0.85);
+
+        --color-border: var(--bg-dark-border);
+        --color-border-subtle: #E2E8F0;
+        --color-border-strong: #CBD5E1;
+        --color-border-accent: var(--brand-border);
+    }
+}
+
+html.light ::-webkit-scrollbar-track,
+[data-theme="light"] ::-webkit-scrollbar-track {
+    background: #F5F7FA;
+}
+html.light ::-webkit-scrollbar-thumb,
+[data-theme="light"] ::-webkit-scrollbar-thumb {
+    background: rgba(23, 32, 51, 0.20);
+    border: 1px solid rgba(213, 220, 230, 0.80);
+}
+html.light ::-webkit-scrollbar-thumb:hover,
+[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
+    background: var(--brand-primary);
+}
+
+html.dark,
+[data-theme="dark"] {
+    color-scheme: dark;
+    --bg-dark-bg: #0D1016;
+    --bg-dark-surface: #151A23;
+    --bg-dark-elevated: #1C2330;
+    --bg-dark-hover: #222B3B;
+    --bg-dark-border: #2B3443;
+    --text-white: #ffffff;
+    --text-dark-text: #F1F5F9;
+    --text-dark-muted: #A8B3C5;
+    --text-dark-dim: #8896AB;
+
+    --color-bg-base: var(--bg-dark-bg);
+    --color-bg: var(--bg-dark-bg);
+    --color-bg-surface: var(--bg-dark-surface);
+    --color-surface: var(--bg-dark-surface);
+    --color-bg-elevated: var(--bg-dark-elevated);
+    --color-surface-elevated: var(--bg-dark-elevated);
+    --color-bg-hover: var(--bg-dark-hover);
+    --color-surface-hover: var(--bg-dark-hover);
+    --color-hover: var(--bg-dark-hover);
+    --color-bg-subtle: rgba(255, 255, 255, 0.04);
+    --color-bg-overlay: rgba(13, 16, 22, 0.88);
+
+    --color-border: var(--bg-dark-border);
+    --color-border-subtle: rgba(43, 52, 67, 0.60);
+    --color-border-strong: #3b465c;
+    --color-border-accent: var(--brand-border);
+
+    --header-bg: rgba(21, 26, 35, 0.94);
+    --header-border: #2B3443;
+    --glass-bg: rgba(21, 26, 35, 0.80);
+    --glass-border: rgba(255, 255, 255, 0.10);
+}

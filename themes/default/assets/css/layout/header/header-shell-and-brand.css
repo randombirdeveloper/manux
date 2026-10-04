@@ -1,0 +1,165 @@
+.site-header {
+    background-color: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    position: relative;
+    z-index: var(--z-sticky);
+    box-shadow: var(--shadow-sm);
+}
+
+.site-header--sticky {
+    position: sticky;
+    top: 0;
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    background-color: var(--header-bg);
+    border-bottom-color: var(--header-border);
+}
+
+:root {
+    --header-height: 64px;
+}
+
+@media (max-width: 1023px) {
+    :root {
+        --header-height: 60px;
+    }
+}
+
+.site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--header-height);
+    gap: var(--space-4);
+    max-width: var(--container-max, 1440px);
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: var(--container-padding-mobile, 16px);
+    padding-right: var(--container-padding-mobile, 16px);
+    width: 100%;
+    min-width: 0;
+}
+
+@media (min-width: 768px) {
+    .site-header__inner {
+        padding-left: var(--container-padding-tablet, 24px);
+        padding-right: var(--container-padding-tablet, 24px);
+    }
+}
+
+@media (min-width: 1024px) {
+    .site-header__inner {
+        padding-left: var(--container-padding-desktop, 32px);
+        padding-right: var(--container-padding-desktop, 32px);
+    }
+}
+
+.site-header__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-family: var(--font-heading);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-extrabold);
+    color: var(--color-text);
+    text-decoration: none;
+    letter-spacing: -0.02em;
+    flex-shrink: 0;
+}
+
+.site-header__brand-logo {
+    height: 38px;
+    width: auto;
+    object-fit: contain;
+}
+
+.site-header__brand-title {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-extrabold);
+    color: var(--color-text);
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    line-height: 1;
+}
+
+.site-header__brand-subtitle {
+    font-size: 9px;
+    text-transform: uppercase;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.12em;
+    color: var(--color-text-dim);
+    display: block;
+    margin-top: 2px;
+}
+
+@media (max-width: 1199px) {
+    .site-header__brand-subtitle {
+        display: none;
+    }
+}
+
+.site-header__brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-md);
+    background: var(--color-primary-gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: var(--font-size-lg);
+    box-shadow: var(--shadow-glow-subtle);
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.site-header__brand:hover .site-header__brand-mark {
+    transform: scale(1.05);
+    box-shadow: var(--shadow-glow);
+}
+
+.site-header__nav {
+    display: none;
+    align-items: center;
+    gap: var(--space-1);
+    flex-shrink: 0;
+    min-width: 0;
+}
+
+@media (min-width: 1200px) {
+    .site-header__nav {
+        display: flex;
+    }
+}
+
+.site-header__nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    min-height: 44px;
+    border-radius: var(--radius-md);
+    color: var(--color-text-muted);
+    font-weight: var(--font-weight-medium, 500);
+    font-size: 13px;
+    white-space: nowrap !important;
+    flex-shrink: 0;
+    transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
+    text-decoration: none;
+    border: 1px solid transparent;
+    box-sizing: border-box;
+    line-height: 1;
+}
+
+.site-header__nav-link:hover {
+    color: var(--color-text);
+    background-color: var(--color-surface-hover);
+    border-color: var(--color-border-subtle);
+}
+
+.site-header__nav-link--active {
+    color: var(--color-primary);
+    background-color: var(--color-primary-subtle);
+    border-color: var(--color-border-accent);
+    font-weight: var(--font-weight-semibold, 600);
+}

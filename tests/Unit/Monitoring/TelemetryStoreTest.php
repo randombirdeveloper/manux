@@ -6,7 +6,7 @@ namespace Tests\Unit\Monitoring;
 
 use App\Metrics\MetricsCollector;
 use App\Monitoring\Telemetry\InMemoryTelemetryStore;
-use App\Monitoring\Telemetry\RedisTelemetryStore;
+use Manux\Extension\RedisInfrastructure\RedisTelemetryStore;
 use PHPUnit\Framework\TestCase;
 
 final class TelemetryStoreTest extends TestCase

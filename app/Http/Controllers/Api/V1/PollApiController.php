@@ -11,6 +11,8 @@ use App\Domain\Entities\Poll;
 use App\Domain\Entities\PollOption;
 use App\Domain\Entities\Vote;
 use App\Exceptions\HttpException;
+use App\Http\Controllers\Api\V1\Actions\VotePollApiAction;
+use App\Http\Controllers\Api\V1\Presenters\PollApiPresenter;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
@@ -29,6 +31,8 @@ class PollApiController extends ApiController
     private ?PollCommandService $commandService;
     private ?ThreadRepositoryInterface $threads;
     private ?PrincipalAuthorizationInterface $authorization;
+    private PollApiPresenter $presenter;
+    private VotePollApiAction $voteAction;
 
     public function __construct(
         ?PollRepositoryInterface $polls = null,
@@ -72,101 +76,33 @@ class PollApiController extends ApiController
         $this->commandService = $commandService;
         $this->threads = $threads ?? (function_exists('app') && app()->has(ThreadRepositoryInterface::class) ? app(ThreadRepositoryInterface::class) : null);
         $this->authorization = $authorization ?? (function_exists('app') && app()->has(PrincipalAuthorizationInterface::class) ? app(PrincipalAuthorizationInterface::class) : null);
+
+        $this->presenter = new PollApiPresenter(
+            $this->options,
+            $this->votes,
+            $this->translator,
+            $this->threads,
+            $this->authorization
+        );
+
+        $this->voteAction = new VotePollApiAction(
+            $this->polls,
+            $this->options,
+            $this->votes,
+            $this->translator,
+            $this->streamProvider
+        );
     }
 
     public function show(Psr7Request $request, int|string $id): Psr7Response
     {
-        $pollId = (int)$id;
-        $poll = $this->polls->find($pollId);
+        $poll = $this->polls->find((int)$id);
         if (!$poll instanceof Poll) {
             return $this->jsonError($this->translator->trans('errors.not_found'), 404);
         }
 
         $userId = $this->currentUserId($request);
-        $options = $this->options->findByPollId((int)$poll->id);
-
-        $userVoted = false;
-        $selectedOptionIds = [];
-        if ($userId > 0) {
-            foreach ($options as $opt) {
-                if ($opt instanceof PollOption) {
-                    $v = $this->votes->findByUserAndTarget($userId, 'poll_option', (int)$opt->id);
-                    if ($v !== null) {
-                        $userVoted = true;
-                        $selectedOptionIds[] = (int)$opt->id;
-                    }
-                }
-            }
-        }
-
-        $isExpired = !empty($poll->expires_at) && (strtotime($poll->expires_at) ?: 0) < time();
-        $isClosed = (bool)$poll->is_closed;
-        $status = $isClosed ? 'closed' : ($isExpired ? 'expired' : 'active');
-
-        $visibility = (string)($poll->results_visibility ?? 'always');
-        $hideResults = false;
-        $notice = null;
-
-        if ($visibility === 'after_vote' && !$userVoted) {
-            $hideResults = true;
-            $notice = $this->translator->trans('polls.results.hidden_until_voted');
-        } elseif ($visibility === 'after_end' && !$isExpired) {
-            $hideResults = true;
-            $notice = $this->translator->trans('polls.results.hidden_until_ended');
-        }
-
-        $totalVotes = 0;
-        foreach ($options as $opt) {
-            if ($opt instanceof PollOption) {
-                $totalVotes += (int)$opt->votes_count;
-            }
-        }
-
-        $canManage = false;
-        if ($userId > 0 && (int)$poll->thread_id > 0) {
-            if ($this->threads !== null) {
-                $thread = $this->threads->find((int)$poll->thread_id);
-                if ($thread instanceof \App\Domain\Entities\Thread) {
-                    if ((int)$thread->user_id === $userId) {
-                        $canManage = true;
-                    } elseif ($this->authorization !== null) {
-                        $canManage = $this->authorization->allows($userId, 'thread.manage') || $this->authorization->allows($userId, 'thread.edit_any');
-                    }
-                }
-            }
-        }
-
-        return $this->jsonResponse([
-            'poll' => [
-                'id' => $poll->id,
-                'thread_id' => $poll->thread_id,
-                'question' => $poll->question,
-                'is_multiple_choice' => (bool)$poll->is_multiple_choice,
-                'max_choices' => (int)($poll->max_choices ?? 1),
-                'is_anonymous' => (bool)$poll->is_anonymous,
-                'is_closed' => $isClosed,
-                'allow_revote' => (bool)$poll->allow_revote,
-                'expires_at' => $poll->expires_at,
-                'results_visibility' => $visibility,
-                'status' => $status,
-                'notice' => $notice,
-                'total_votes' => $totalVotes,
-                'has_voted' => $userVoted,
-                'selected_option_ids' => $selectedOptionIds,
-                'can_manage' => $canManage,
-            ],
-            'options' => array_map(function (mixed $o) use ($hideResults, $totalVotes): array {
-                assert($o instanceof PollOption);
-                $votesCount = (int)$o->votes_count;
-                $pct = $totalVotes > 0 ? round(($votesCount / $totalVotes) * 100, 1) : 0.0;
-                return [
-                    'id' => $o->id,
-                    'option_text' => $o->option_text,
-                    'votes_count' => $hideResults ? null : $votesCount,
-                    'percentage' => $hideResults ? null : $pct,
-                ];
-            }, $options),
-        ]);
+        return $this->jsonResponse($this->presenter->present($poll, $userId));
     }
 
     public function showForThread(Psr7Request $request, int|string $threadId): Psr7Response
@@ -178,122 +114,35 @@ class PollApiController extends ApiController
         return $this->show($request, (int)$poll->id);
     }
 
-    public function vote(Psr7Request $request, int|string $id): Psr7Response
-    {
-        $pollId = (int)$id;
-        $body = json_decode((string)$request->getBody(), true);
-        if (!is_array($body)) {
-            $parsed = $request->getParsedBody();
-            $body = is_array($parsed) ? $parsed : [];
-        }
-
-        $userId = $this->authenticatedUserId($request);
-
-        $poll = $this->polls->find($pollId);
-        if (!$poll instanceof Poll) {
-            return $this->jsonError($this->translator->trans('errors.not_found'), 404);
-        }
-
-        if ($poll->is_closed || (!empty($poll->expires_at) && (strtotime($poll->expires_at) ?: 0) < time())) {
-            return $this->jsonError($this->translator->trans('polls.validation.poll_expired'), 422);
-        }
-
-        $optionIds = isset($body['option_ids']) && is_array($body['option_ids'])
-            ? array_values(array_unique(array_map('intval', $body['option_ids'])))
-            : (isset($body['option_id']) ? [(int)$body['option_id']] : []);
-
-        if (empty($optionIds)) {
-            return $this->jsonError($this->translator->trans('errors.bad_request'), 422);
-        }
-
-        $maxChoices = $poll->is_multiple_choice ? max(1, $poll->max_choices) : 1;
-        if (count($optionIds) > $maxChoices) {
-            return $this->jsonError($this->translator->trans('polls.validation.too_many_choices'), 422);
-        }
-
-        $allPollOptions = $this->options->findByPollId($pollId);
-        $validOptionMap = [];
-        foreach ($allPollOptions as $optItem) {
-            if ($optItem instanceof PollOption) {
-                $validOptionMap[(int)$optItem->id] = $optItem;
-            }
-        }
-
-        foreach ($optionIds as $optId) {
-            if (!isset($validOptionMap[$optId])) {
-                return $this->jsonError($this->translator->trans('errors.not_found'), 404);
-            }
-        }
-
-        $existingVotes = [];
-        foreach ($validOptionMap as $optId => $optItem) {
-            $existingVote = $this->votes->findByUserAndTarget($userId, 'poll_option', $optId);
-            if ($existingVote instanceof Vote) {
-                $existingVotes[] = ['vote' => $existingVote, 'option' => $optItem];
-            }
-        }
-
-        if (!empty($existingVotes)) {
-            if (!$poll->allow_revote) {
-                return $this->jsonError($this->translator->trans('polls.validation.revote_not_allowed'), 400);
-            }
-            foreach ($existingVotes as $item) {
-                $this->votes->delete($item['vote']);
-                if ($item['option']->votes_count > 0) {
-                    $item['option']->votes_count--;
-                    $this->options->save($item['option']);
-                }
-            }
-        }
-
-        $totalVotes = 0;
-        foreach ($optionIds as $optId) {
-            $option = $validOptionMap[$optId];
-            $voteRecord = new Vote();
-            $voteRecord->user_id = $userId;
-            $voteRecord->votable_type = 'poll_option';
-            $voteRecord->votable_id = (int)$option->id;
-            $voteRecord->value = 1;
-            $this->votes->save($voteRecord);
-
-            $option->votes_count++;
-            $this->options->save($option);
-        }
-
-        foreach ($validOptionMap as $optItem) {
-            $totalVotes += (int)$optItem->votes_count;
-        }
-
-        if ($this->streamProvider !== null && (int)$poll->thread_id > 0) {
-            $channel = "thread_{$poll->thread_id}";
-            $this->streamProvider->broadcastEvent($channel, 'poll_updated', [
-                'poll_id' => $pollId,
-                'option_ids' => $optionIds,
-            ]);
-        }
-
-        return $this->jsonResponse([
-            'message' => $this->translator->trans('messages.vote_recorded'),
-            'total_votes' => $totalVotes,
-        ]);
-    }
-
     public function results(Psr7Request $request, int|string $id): Psr7Response
     {
         return $this->show($request, $id);
     }
 
+    public function vote(Psr7Request $request, int|string $id): Psr7Response
+    {
+        $userId = $this->authenticatedUserId($request);
+        $body = $this->extractBody($request);
+
+        $optionIds = isset($body['option_ids']) && is_array($body['option_ids'])
+            ? array_values(array_unique(array_map('intval', $body['option_ids'])))
+            : (isset($body['option_id']) ? [(int)$body['option_id']] : []);
+
+        try {
+            $result = $this->voteAction->execute((int)$id, $userId, $optionIds);
+            return $this->jsonResponse($result);
+        } catch (HttpException $e) {
+            return $this->jsonError($e->getMessage(), $e->getStatusCode());
+        } catch (\Throwable $e) {
+            return $this->jsonError($e->getMessage(), 500);
+        }
+    }
+
     public function createForThread(Psr7Request $request, int|string $threadId): Psr7Response
     {
         $userId = $this->authenticatedUserId($request);
-        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
-        if (empty($body)) {
-            $raw = json_decode((string)$request->getBody(), true);
-            $body = is_array($raw) ? $raw : [];
-        }
-
-        $tenantAttr = $request->getAttribute('tenant_id');
-        $tenantId = is_numeric($tenantAttr) ? (int)$tenantAttr : null;
+        $body = $this->extractBody($request);
+        $tenantId = $this->extractTenantId($request);
 
         try {
             $poll = $this->getCommandService()->createPollForThread((int)$threadId, $userId, $body, $tenantId);
@@ -316,14 +165,8 @@ class PollApiController extends ApiController
     public function updateForThread(Psr7Request $request, int|string $threadId): Psr7Response
     {
         $userId = $this->authenticatedUserId($request);
-        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
-        if (empty($body)) {
-            $raw = json_decode((string)$request->getBody(), true);
-            $body = is_array($raw) ? $raw : [];
-        }
-
-        $tenantAttr = $request->getAttribute('tenant_id');
-        $tenantId = is_numeric($tenantAttr) ? (int)$tenantAttr : null;
+        $body = $this->extractBody($request);
+        $tenantId = $this->extractTenantId($request);
 
         try {
             $poll = $this->getCommandService()->updatePollForThread((int)$threadId, $userId, $body, $tenantId);
@@ -345,8 +188,7 @@ class PollApiController extends ApiController
     public function closeForThread(Psr7Request $request, int|string $threadId): Psr7Response
     {
         $userId = $this->authenticatedUserId($request);
-        $tenantAttr = $request->getAttribute('tenant_id');
-        $tenantId = is_numeric($tenantAttr) ? (int)$tenantAttr : null;
+        $tenantId = $this->extractTenantId($request);
 
         try {
             $poll = $this->getCommandService()->closePoll((int)$threadId, $userId, $tenantId);
@@ -368,15 +210,9 @@ class PollApiController extends ApiController
     public function reopenForThread(Psr7Request $request, int|string $threadId): Psr7Response
     {
         $userId = $this->authenticatedUserId($request);
-        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
-        if (empty($body)) {
-            $raw = json_decode((string)$request->getBody(), true);
-            $body = is_array($raw) ? $raw : [];
-        }
-
+        $body = $this->extractBody($request);
         $newExpiresAt = isset($body['expires_at']) ? (string)$body['expires_at'] : null;
-        $tenantAttr = $request->getAttribute('tenant_id');
-        $tenantId = is_numeric($tenantAttr) ? (int)$tenantAttr : null;
+        $tenantId = $this->extractTenantId($request);
 
         try {
             $poll = $this->getCommandService()->reopenPoll((int)$threadId, $userId, $newExpiresAt, $tenantId);
@@ -399,8 +235,7 @@ class PollApiController extends ApiController
     public function deleteForThread(Psr7Request $request, int|string $threadId): Psr7Response
     {
         $userId = $this->authenticatedUserId($request);
-        $tenantAttr = $request->getAttribute('tenant_id');
-        $tenantId = is_numeric($tenantAttr) ? (int)$tenantAttr : null;
+        $tenantId = $this->extractTenantId($request);
 
         try {
             $this->getCommandService()->deletePollForThread((int)$threadId, $userId, $tenantId);
@@ -412,6 +247,23 @@ class PollApiController extends ApiController
         } catch (\Throwable $e) {
             return $this->jsonError($e->getMessage(), 500);
         }
+    }
+
+    private function extractBody(Psr7Request $request): array
+    {
+        $parsed = $request->getParsedBody();
+        if (is_array($parsed) && !empty($parsed)) {
+            return $parsed;
+        }
+
+        $decoded = json_decode((string)$request->getBody(), true);
+        return is_array($decoded) ? $decoded : [];
+    }
+
+    private function extractTenantId(Psr7Request $request): ?int
+    {
+        $tenantAttr = $request->getAttribute('tenant_id');
+        return is_numeric($tenantAttr) ? (int)$tenantAttr : null;
     }
 
     private function getCommandService(): PollCommandService

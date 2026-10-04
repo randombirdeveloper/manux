@@ -1,0 +1,122 @@
+@media (min-width: 768px) {
+    #sidebar,
+    .admin-sidebar {
+        position: sticky !important;
+        top: 0 !important;
+        height: 100vh !important;
+        max-height: 100vh !important;
+        min-height: 100vh !important;
+        align-self: flex-start !important;
+        transform: translateX(0) !important;
+        z-index: 40 !important;
+    }
+
+    #sidebar[data-sidebar-state="expanded"] {
+        width: 272px !important;
+        min-width: 272px !important;
+        flex: 0 0 272px !important;
+        transform: translateX(0) !important;
+    }
+
+    #sidebar[data-sidebar-state="compact"] {
+        width: 72px !important;
+        min-width: 72px !important;
+        flex: 0 0 72px !important;
+        transform: translateX(0) !important;
+    }
+
+    #sidebar[data-sidebar-state="hidden"] {
+        width: 0 !important;
+        min-width: 0 !important;
+        flex: 0 0 0 !important;
+        border-right: none !important;
+        transform: translateX(-100%) !important;
+    }
+}
+
+#sidebar[data-sidebar-state="compact"] .sidebar-brand-header,
+#sidebar[data-sidebar-state="compact"] .user-profile-container {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    justify-content: center !important;
+    gap: 0 !important;
+}
+
+#sidebar[data-sidebar-state="compact"] .sidebar-brand-header a {
+    justify-content: center !important;
+    gap: 0 !important;
+}
+
+#sidebar[data-sidebar-state="compact"] .brand-text,
+#sidebar[data-sidebar-state="compact"] .user-profile-info,
+#sidebar[data-sidebar-state="compact"] .sidebar-section-title,
+#sidebar[data-sidebar-state="compact"] [data-sidebar-chevron],
+#sidebar[data-sidebar-state="compact"] ul[id^="dropdown-"],
+#sidebar[data-sidebar-state="compact"] nav a > span.truncate,
+#sidebar[data-sidebar-state="compact"] nav a > span.sidebar-link__text,
+#sidebar[data-sidebar-state="compact"] nav a > div > span.truncate,
+#sidebar[data-sidebar-state="compact"] nav a > div > span.sidebar-link__text,
+#sidebar[data-sidebar-state="compact"] nav button > div > span.truncate,
+#sidebar[data-sidebar-state="compact"] nav button > div > span.sidebar-link__text {
+    display: none !important;
+}
+
+#sidebar[data-sidebar-state="compact"] nav a,
+#sidebar[data-sidebar-state="compact"] nav button[data-sidebar-dropdown] {
+    justify-content: center !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    gap: 0 !important;
+    border-radius: 9999px !important;
+    position: relative;
+    width: 2.75rem !important;
+    height: 2.75rem !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+#sidebar[data-sidebar-state="compact"] nav a > div,
+#sidebar[data-sidebar-state="compact"] nav button[data-sidebar-dropdown] > div {
+    justify-content: center !important;
+    gap: 0 !important;
+    flex: unset !important;
+}
+
+#sidebar[data-sidebar-state="compact"] nav {
+    padding-left: 0.625rem !important;
+    padding-right: 0.625rem !important;
+    align-items: center !important;
+}
+
+@media (max-width: 767px) {
+    #sidebar,
+    .admin-sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        height: 100vh !important;
+        max-height: 100vh !important;
+        min-height: 100vh !important;
+        z-index: 50 !important;
+        transform: translateX(-100%) !important;
+        width: 272px !important;
+        min-width: 272px !important;
+        flex: 0 0 272px !important;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+    }
+    #sidebar[data-mobile-open="true"],
+    .admin-sidebar[data-mobile-open="true"] {
+        transform: translateX(0) !important;
+    }
+    #sidebar-overlay[data-mobile-overlay="true"] {
+        display: block !important;
+        position: fixed !important;
+        inset: 0 !important;
+        background-color: rgba(0, 0, 0, 0.7) !important;
+        backdrop-filter: blur(4px) !important;
+        z-index: 45 !important;
+    }
+}

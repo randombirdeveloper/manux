@@ -22,13 +22,18 @@ final class SearchAccuracyTest extends TestCase
     private DatabaseSearchQueryPort $port;
     private SearchQueryService $service;
 
+    private \Tests\Support\TestDatabaseLifecycle $lifecycle;
+
     protected function setUp(): void
     {
-        $container = new Container();
+        $this->lifecycle = new \Tests\Support\TestDatabaseLifecycle();
+        $this->lifecycle->reset();
+
+        $container = Container::getInstance() ?? new Container();
         Container::setInstance($container);
 
-        $this->connection = new Connection();
-        $this->em = new EntityManager($this->connection);
+        $this->connection = $container->has(Connection::class) ? $container->get(Connection::class) : new Connection();
+        $this->em = $container->has(EntityManager::class) ? $container->get(EntityManager::class) : new EntityManager($this->connection);
         $this->port = new DatabaseSearchQueryPort($this->connection);
         $this->service = new SearchQueryService($this->port);
     }

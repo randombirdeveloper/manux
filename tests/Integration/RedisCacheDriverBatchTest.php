@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
-use App\Cache\RedisCacheDriver;
+use Manux\Extension\RedisInfrastructure\RedisCacheDriver;
 use PHPUnit\Framework\TestCase;
 
 final class RedisCacheDriverBatchTest extends TestCase

@@ -90,4 +90,9 @@ final class MigrationDatabase
     {
         return $this->database->lastInsertId($name);
     }
+
+    public function getPdo(): PDO|MemoryPdo
+    {
+        return $this->database;
+    }
 }

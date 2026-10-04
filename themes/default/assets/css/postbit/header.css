@@ -1,0 +1,178 @@
+.postbit__header {
+    padding: 14px 22px;
+    background-color: color-mix(in srgb, var(--color-surface-elevated) 45%, var(--color-surface));
+    border-bottom: 1px solid var(--color-border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.postbit__header-user {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    flex: 1;
+}
+
+.postbit__avatar-wrap {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+}
+
+.postbit__avatar {
+    width: 100%;
+    height: 100%;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface-hover);
+}
+
+.postbit__online-dot {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 10px;
+    height: 10px;
+    border-radius: var(--radius-full);
+    border: 2px solid var(--color-surface);
+    z-index: 2;
+}
+
+.postbit__online-dot--online {
+    background-color: var(--color-success);
+    box-shadow: 0 0 6px rgba(16, 185, 129, 0.7);
+}
+
+.postbit__online-dot--offline {
+    background-color: var(--color-text-dim);
+}
+
+.postbit__user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.postbit__user-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.postbit__username {
+    font-weight: 700;
+    font-size: 14.5px;
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.postbit__op-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10px;
+    font-weight: 750;
+    padding: 1.5px 7px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+    color: var(--color-primary);
+    border: 1px solid color-mix(in srgb, var(--color-primary) 32%, transparent);
+    letter-spacing: 0.02em;
+    vertical-align: middle;
+}
+
+.postbit__user-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-primary-subtle);
+    color: var(--badge-primary-text);
+    border: 1px solid var(--brand-border);
+}
+
+.postbit__user-title {
+    font-size: 11.5px;
+    color: var(--color-text-dim);
+    font-style: italic;
+    word-break: break-word;
+}
+
+.postbit__header-sub {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--color-text-dim);
+    flex-wrap: wrap;
+}
+
+.postbit__date {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-text-dim);
+    font-size: 12px;
+}
+
+.postbit__user-action {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 2px;
+}
+
+.postbit__member-info-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: var(--radius-sm);
+    background-color: color-mix(in srgb, var(--color-surface-elevated) 70%, transparent);
+    border: 1px solid var(--color-border-subtle);
+    color: var(--color-text-dim);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 550;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.postbit__member-info-btn:hover {
+    background-color: var(--color-surface-hover);
+    color: var(--color-text);
+    border-color: var(--color-border);
+}
+
+.postbit__member-info-btn i {
+    color: var(--color-text-dim);
+    font-size: 11px;
+    transition: color var(--transition-fast);
+}
+
+.postbit__member-info-btn:hover i {
+    color: var(--color-primary);
+}
+
+.postbit__header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
+.postbit__number {
+    font-family: var(--font-family-mono);
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--color-text-muted);
+}

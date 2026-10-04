@@ -7,7 +7,6 @@ namespace App\Providers;
 use App\Cache\ArrayCache;
 use App\Cache\Cache;
 use App\Cache\HybridCacheManager;
-use App\Cache\RedisCacheDriver;
 use App\Core\Config;
 use App\Core\ServiceProvider;
 use Psr\SimpleCache\CacheInterface;
@@ -19,7 +18,6 @@ final class CacheServiceProvider extends ServiceProvider
         $this->container->singleton(CacheInterface::class, function () {
             $driver = (string)(Config::get('cache.default', $_ENV['CACHE_DRIVER'] ?? 'file'));
             $l2 = match ($driver) {
-                'redis' => new RedisCacheDriver((array)Config::get('cache.stores.redis', [])),
                 'array' => new ArrayCache(),
                 default => new Cache(),
             };
@@ -34,3 +32,4 @@ final class CacheServiceProvider extends ServiceProvider
     {
     }
 }
+

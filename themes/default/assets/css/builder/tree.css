@@ -1,0 +1,119 @@
+.designer-tree-node {
+    padding: 6px 10px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.designer-tree-node:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: var(--color-border, #334155);
+}
+
+.designer-tree-node.selected {
+    background: rgba(99, 102, 241, 0.15);
+    border-color: var(--color-primary, #6366f1);
+    color: #ffffff;
+}
+
+.designer-drag-handle {
+    cursor: grab;
+    padding: 2px 6px;
+    color: var(--color-text-muted, #94a3b8);
+}
+
+.designer-drag-handle:active {
+    cursor: grabbing;
+}
+
+.designer-sortable-ghost {
+    opacity: 0.4;
+    background: rgba(99, 102, 241, 0.2) !important;
+    border: 1px dashed var(--color-primary, #6366f1) !important;
+}
+
+.designer-sortable-chosen {
+    background: rgba(99, 102, 241, 0.1);
+}
+
+.designer-category-root {
+    padding: 4px 0;
+}
+
+.designer-cat-tree {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.designer-cat-tree .designer-cat-tree {
+    padding-left: 18px;
+    margin-top: 4px;
+    border-left: 2px dashed rgba(99, 102, 241, 0.25);
+}
+
+.designer-cat-item {
+    margin-bottom: 4px;
+}
+
+.designer-cat-node {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: rgba(15, 23, 42, 0.5);
+    border: 1px solid var(--color-border, #334155);
+    font-size: 12px;
+    color: #ffffff;
+    transition: all 0.15s;
+    user-select: none;
+}
+
+.designer-cat-node:hover {
+    border-color: var(--color-primary, #6366f1);
+    background: rgba(99, 102, 241, 0.08);
+}
+
+.category-drag-handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 4px;
+    color: var(--color-text-muted, #94a3b8);
+    font-size: 11px;
+}
+
+.category-drag-handle:hover {
+    color: var(--color-primary, #6366f1);
+}
+
+.category-rename-input {
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid var(--color-primary, #6366f1);
+    border-radius: 4px;
+    padding: 2px 6px;
+    color: #ffffff;
+    font-size: 12px;
+    outline: none;
+    width: 100%;
+    max-width: 150px;
+}
+
+.category-name-label {
+    cursor: pointer;
+    border-bottom: 1px dashed transparent;
+    transition: border-color 0.15s;
+}
+
+.category-name-label:hover {
+    border-bottom-color: var(--color-primary, #6366f1);
+    color: #a5b4fc;
+}

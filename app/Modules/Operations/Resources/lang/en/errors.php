@@ -85,4 +85,5 @@ return [
     'scheduled_task_failed' => 'Scheduled task failed: :task',
     'invalid_command' => 'The provided command payload is invalid.',
     'indexnow_failed' => 'Instant search indexing request failed.',
+    'request_too_large' => 'The request body exceeds the maximum allowed size.',
 ];

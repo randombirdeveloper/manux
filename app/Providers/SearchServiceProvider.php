@@ -6,13 +6,14 @@ namespace App\Providers;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Application\Contracts\HttpClientInterface;
+use App\Application\Contracts\SearchEngineInterface;
 use App\Application\Contracts\SearchFallbackInterface;
 use App\Application\Contracts\SearchQueryRecorderInterface;
+use App\Core\Config;
 use App\Core\ServiceProvider;
 use App\Database\Connection;
 use App\Infrastructure\Services\DatabaseSearchFallback;
 use App\Logging\Logger;
-use App\Search\MeilisearchDriver;
 use App\Search\SearchManager;
 
 class SearchServiceProvider extends ServiceProvider
@@ -24,16 +25,11 @@ class SearchServiceProvider extends ServiceProvider
         });
 
         $this->container->singleton(SearchManager::class, function () {
-            $config = (array) \App\Core\Config::get('search', []);
+            $config = (array) Config::get('search', []);
             $driverName = $config['default'] ?? 'sql';
-            $driverConfig = $config['drivers'][$driverName] ?? [];
-            $fallbackToSql = ($config['fallback_to_sql'] ?? false) === true || $driverName === 'sql';
-            $driver = $driverName === 'meilisearch'
-                ? new MeilisearchDriver(
-                    is_array($driverConfig) ? $driverConfig : [],
-                    $this->container->get(HttpClientInterface::class),
-                    $this->container->get(Logger::class)
-                )
+            $fallbackToSql = ($config['fallback_to_sql'] ?? true) === true || $driverName === 'sql';
+            $driver = $this->container->has(SearchEngineInterface::class)
+                ? $this->container->get(SearchEngineInterface::class)
                 : null;
 
             return new SearchManager(

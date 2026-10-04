@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
-use App\Realtime\MercureDriver;
-use App\Search\MeilisearchDriver;
+use Manux\Extension\MercureRealtime\MercureDriver;
+use Manux\Extension\MeilisearchSearch\MeilisearchDriver;
 use App\Application\Data\HttpResponse;
 use Tests\Fixtures\HttpClientFake;
 

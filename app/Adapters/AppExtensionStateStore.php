@@ -49,7 +49,13 @@ final class AppExtensionStateStore implements ExtensionStateStoreInterface
 
     public function getActiveExtensionIds(): array
     {
-        return array_values(array_unique($this->activeIds));
+        $active = $this->activeIds;
+        $envOverlay = $_ENV['EXTENSIONS_ENABLED'] ?? getenv('EXTENSIONS_ENABLED');
+        if (is_string($envOverlay) && trim($envOverlay) !== '') {
+            $envIds = array_filter(array_map('trim', explode(',', $envOverlay)));
+            $active = array_merge($active, $envIds);
+        }
+        return array_values(array_unique($active));
     }
 
     public function getRevision(): int

@@ -2,6 +2,19 @@ import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 
+function readResolvedCss(filePath) {
+  const content = fs.readFileSync(filePath, 'utf8');
+  const dir = path.dirname(filePath);
+  return content.replace(/@import\s+(?:url\(['"]?([^'")]+)['"]?\)|['"]([^'"]+)['"]);?/g, (match, url1, url2) => {
+    const target = url1 || url2;
+    const importPath = path.resolve(dir, target);
+    if (fs.existsSync(importPath)) {
+      return readResolvedCss(importPath);
+    }
+    return '';
+  });
+}
+
 describe('Status Card Width and Layout Policy', () => {
   const componentsCssPath = path.resolve(__dirname, '../../themes/default/assets/css/components.css');
   const postbitCssPath = path.resolve(__dirname, '../../themes/default/assets/css/postbit.css');
@@ -9,7 +22,7 @@ describe('Status Card Width and Layout Policy', () => {
   const searchCssPath = path.resolve(__dirname, '../../themes/default/assets/css/search.css');
 
   it('components.css defines full-width rules for .status-card without restricting max-width', () => {
-    const css = fs.readFileSync(componentsCssPath, 'utf8');
+    const css = readResolvedCss(componentsCssPath);
 
     expect(css).toContain('.status-card {');
     expect(css).toMatch(/\.status-card\s*\{[^}]*width:\s*100%;/);
@@ -26,7 +39,7 @@ describe('Status Card Width and Layout Policy', () => {
   });
 
   it('components.css enforces grid-column: 1 / -1 for status cards in grids', () => {
-    const css = fs.readFileSync(componentsCssPath, 'utf8');
+    const css = readResolvedCss(componentsCssPath);
 
     expect(css).toContain('.blog-cards-grid > .status-card');
     expect(css).toContain('.results-grid > .status-card');
@@ -34,21 +47,21 @@ describe('Status Card Width and Layout Policy', () => {
   });
 
   it('.status-card--compact only modifies padding and maintains full width', () => {
-    const css = fs.readFileSync(componentsCssPath, 'utf8');
+    const css = readResolvedCss(componentsCssPath);
 
     expect(css).toMatch(/\.status-card--compact\s*\{[^}]*padding:\s*10px\s*16px;/);
     expect(css).not.toMatch(/\.status-card--compact\s*\{[^}]*max-width:\s*\d+px/);
   });
 
   it('status-card responsive styles wrap actions cleanly on small screens', () => {
-    const css = fs.readFileSync(componentsCssPath, 'utf8');
+    const css = readResolvedCss(componentsCssPath);
 
     expect(css).toMatch(/@media\s*\(max-width:\s*640px\)\s*\{[\s\S]*?\.status-card\s*\{[\s\S]*?flex-wrap:\s*wrap;/);
     expect(css).toMatch(/\.status-card__actions\s*\{[\s\S]*?flex-wrap:\s*wrap;/);
   });
 
   it('search.css enforces full width and box-sizing on .search-status-card', () => {
-    const searchCss = fs.readFileSync(searchCssPath, 'utf8');
+    const searchCss = readResolvedCss(searchCssPath);
 
     expect(searchCss).toMatch(/\.search-status-card\s*\{[^}]*width:\s*100%;/);
     expect(searchCss).toMatch(/\.search-status-card\s*\{[^}]*box-sizing:\s*border-box;/);

@@ -19,9 +19,7 @@
         "translations": [
             "Resources/lang"
         ],
-        "views": [
-            "Resources/views"
-        ],
+        "views": [],
         "assets": {
             "js": [],
             "css": []

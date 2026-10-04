@@ -7,14 +7,14 @@ namespace App\Plugins\LiveInteractionsPlugin\Controllers;
 use App\Http\Controllers\Api\V1\ApiController;
 use App\Http\Psr7Response;
 use App\Realtime\BroadcastManager;
-use App\Realtime\MercureTopicRegistry;
+use App\Plugins\LiveInteractionsPlugin\LiveTopicRegistry;
 use Psr\Http\Message\ServerRequestInterface;
 
 final class LiveInteractionsController extends ApiController
 {
     public function __construct(
         private readonly BroadcastManager $broadcasts,
-        private readonly MercureTopicRegistry $topics
+        private readonly LiveTopicRegistry $topics
     ) {
     }
 

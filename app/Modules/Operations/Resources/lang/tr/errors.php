@@ -85,4 +85,5 @@ return [
     'scheduled_task_failed' => 'Zamanlanmış görev başarısız oldu: :task',
     'invalid_command' => 'Sağlanan komut verisi geçersizdir.',
     'indexnow_failed' => 'Anlık arama motoru indeksleme bildirimi başarısız oldu.',
+    'request_too_large' => 'İstek gövdesi izin verilen maksimum boyutu aşıyor.',
 ];

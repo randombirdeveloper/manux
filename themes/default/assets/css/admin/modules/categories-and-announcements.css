@@ -1,0 +1,176 @@
+.admin-cat-preview-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background: var(--admin-surface-raised);
+    border: 1px solid var(--admin-border);
+    border-radius: 1rem;
+    text-align: center;
+    gap: 0.75rem;
+}
+
+.admin-cat-icon-box {
+    width: 5rem;
+    height: 5rem;
+    border-radius: 1rem;
+    background: linear-gradient(135deg, var(--brand-primary), #4338ca);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 1.875rem;
+    box-shadow: 0 10px 25px var(--brand-shadow);
+    overflow: hidden;
+    position: relative;
+}
+
+.admin-cat-icon-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 0.375rem;
+    padding: 0.75rem;
+    background: var(--admin-bg);
+    border: 1px solid var(--admin-border);
+    border-radius: 0.75rem;
+    max-height: 10rem;
+    overflow-y: auto;
+}
+
+@media (min-width: 640px) {
+    .admin-cat-icon-grid {
+        grid-template-columns: repeat(12, 1fr);
+    }
+}
+
+.admin-cat-icon-btn {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    color: var(--admin-muted);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.admin-cat-icon-btn:hover {
+    color: var(--admin-text);
+    background: var(--admin-surface-raised);
+}
+
+.admin-cat-icon-btn.active {
+    background: var(--brand-primary);
+    color: #ffffff;
+}
+
+.admin-cat-role-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+    .admin-cat-role-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+.admin-cat-role-card {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--admin-border);
+    background: var(--admin-bg);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.admin-cat-role-card:hover {
+    border-color: var(--brand-border);
+}
+
+.admin-cat-status-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+
+@media (min-width: 640px) {
+    .admin-cat-status-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.admin-announcements-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+@media (min-width: 1200px) {
+    .admin-announcements-layout {
+        grid-template-columns: minmax(400px, 440px) minmax(0, 1fr);
+    }
+}
+
+.admin-announcements-form-panel {
+    container-type: inline-size;
+    container-name: form-panel;
+}
+
+.admin-announcements-card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 1rem;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--admin-border);
+}
+
+.admin-announcements-form {
+    display: grid;
+    gap: 20px;
+}
+
+.admin-announcements-form .form-group {
+    margin-bottom: 0 !important;
+}
+
+.admin-announcement-select-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+@container form-panel (max-width: 520px) {
+    .admin-announcement-select-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.admin-announcements-switches {
+    display: grid;
+    gap: 12px;
+    width: 100%;
+}
+
+.form-label--required::after {
+    content: ' *';
+    color: #ef4444;
+}
+
+.admin-empty-state__subtext {
+    font-size: 0.8125rem;
+    color: var(--admin-muted);
+    line-height: 1.4;
+    margin-top: 0.25rem;
+}

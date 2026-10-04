@@ -1,0 +1,188 @@
+.profile-mod-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    border-radius: var(--radius-md, 0.5rem);
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    height: 36px;
+    box-sizing: border-box;
+}
+
+.profile-mod-btn--cancel {
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--color-text-secondary, #94a3b8);
+    border: 1px solid var(--color-border, rgba(255, 255, 255, 0.08));
+}
+
+.profile-mod-btn--cancel:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--color-text, #f1f5f9);
+}
+
+.profile-mod-btn--warn {
+    background: rgba(251, 191, 36, 0.15);
+    color: #fbbf24;
+    border: 1px solid rgba(251, 191, 36, 0.25);
+}
+
+.profile-mod-btn--warn:hover {
+    background: rgba(251, 191, 36, 0.25);
+    box-shadow: 0 0 16px rgba(251, 191, 36, 0.15);
+}
+
+.profile-mod-btn--ban {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+.profile-mod-btn--ban:hover {
+    background: rgba(239, 68, 68, 0.25);
+    box-shadow: 0 0 16px rgba(239, 68, 68, 0.15);
+}
+
+.profile-mod-btn--primary {
+    background: rgba(99, 102, 241, 0.15);
+    color: #c7d2fe;
+    border: 1px solid rgba(99, 102, 241, 0.25);
+}
+
+.profile-mod-btn--primary:hover {
+    background: rgba(99, 102, 241, 0.25);
+    box-shadow: 0 0 16px rgba(99, 102, 241, 0.15);
+}
+
+.profile-mod-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.profile-mod-loading-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 0;
+    gap: 0.75rem;
+}
+
+.profile-mod-loading-text {
+    font-size: 0.8125rem;
+    color: var(--color-text-secondary, #94a3b8);
+    margin: 0;
+}
+
+.profile-mod-empty-text,
+.profile-mod-error-text {
+    font-size: 0.8125rem;
+    color: var(--color-text-secondary, #94a3b8);
+    text-align: center;
+    padding: 0.75rem 0;
+    margin: 0;
+}
+
+.profile-mod-error-text { color: #f87171; }
+
+.profile-mod-ban-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding: 0.625rem;
+    background: rgba(239, 68, 68, 0.05);
+    border: 1px solid rgba(239, 68, 68, 0.15);
+    border-radius: var(--radius-sm, 0.375rem);
+}
+
+.profile-mod-ban-header {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+    color: #f87171;
+}
+
+.profile-mod-ban-reason {
+    font-size: 0.8125rem;
+    color: var(--color-text, #f1f5f9);
+    margin: 0;
+}
+
+.profile-mod-ban-meta {
+    font-size: 0.6875rem;
+    color: var(--color-text-secondary, #94a3b8);
+    margin: 0;
+}
+
+.profile-mod-spinner {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: profile-mod-spin 0.6s linear infinite;
+}
+
+@keyframes profile-mod-spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes profile-mod-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes profile-mod-modal-in {
+    from { opacity: 0; transform: translate(-50%, -46%) scale(0.96); }
+    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes profile-mod-dropdown-in {
+    from { opacity: 0; transform: translateY(-6px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 640px) {
+    .profile-mod-dropdown {
+        display: flex;
+        width: 100%;
+        position: relative;
+    }
+
+    .profile-mod-dropdown__trigger {
+        width: 100%;
+        justify-content: center;
+        height: 38px;
+        font-size: 0.875rem;
+    }
+
+    .profile-mod-dropdown__trigger span {
+        display: inline !important;
+    }
+
+    .profile-mod-dropdown__menu {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        right: 0;
+        width: 100%;
+        min-width: 100%;
+        border-radius: var(--radius-lg, 0.75rem);
+        max-height: 50dvh;
+        overflow-y: auto;
+        z-index: 1000;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+    }
+
+    .profile-mod-modal {
+        width: calc(100vw - 1.5rem);
+        max-height: calc(100dvh - 5rem);
+    }
+}

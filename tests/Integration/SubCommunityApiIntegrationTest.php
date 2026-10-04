@@ -17,10 +17,18 @@ final class SubCommunityApiIntegrationTest extends TestCase
     private SubCommunityApiController $controller;
     private CommunityService $service;
 
+    private \Tests\Support\TestDatabaseLifecycle $lifecycle;
+
     protected function setUp(): void
     {
         parent::setUp();
-        $this->connection = new Connection();
+        $this->lifecycle = new \Tests\Support\TestDatabaseLifecycle();
+        $this->lifecycle->reset();
+
+        $container = \App\Core\Container::getInstance() ?? new \App\Core\Container();
+        \App\Core\Container::setInstance($container);
+
+        $this->connection = $container->has(Connection::class) ? $container->get(Connection::class) : new Connection();
         $pdo = $this->connection->getPdo();
 
         $migration = \App\Core\FileLoader::load('database/migrations/138_create_sub_communities_tables.php');

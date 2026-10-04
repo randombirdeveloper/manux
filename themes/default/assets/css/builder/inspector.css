@@ -1,0 +1,200 @@
+.designer-input {
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid var(--color-border, #334155);
+    border-radius: 6px;
+    padding: 6px 10px;
+    color: #ffffff;
+}
+
+.designer-input:focus {
+    outline: none;
+    border-color: var(--color-primary, #6366f1);
+}
+
+.designer-props-card {
+    background: rgba(15, 23, 42, 0.5);
+    border: 1px solid var(--color-border, #334155);
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.designer-props-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--color-border, #334155);
+}
+
+.designer-props-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.designer-props-card__footer {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid var(--color-border, #334155);
+}
+
+.designer-prop-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.designer-prop-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-text-muted, #94a3b8);
+}
+
+.designer-prop-input {
+    width: 100%;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid var(--color-border, #334155);
+    border-radius: 6px;
+    padding: 6px 10px;
+    color: #ffffff;
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.15s;
+}
+
+.designer-prop-input:focus {
+    border-color: var(--color-primary, #6366f1);
+}
+
+.designer-prop-select {
+    appearance: auto;
+}
+
+.designer-mini-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 4px;
+}
+
+.designer-prop-wysiwyg {
+    min-height: 72px;
+    max-height: 180px;
+    overflow-y: auto;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.designer-switch {
+    position: relative;
+    display: inline-block;
+    width: 36px;
+    height: 20px;
+}
+
+.designer-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.designer-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #334155;
+    transition: .2s;
+    border-radius: 20px;
+}
+
+.designer-slider:before {
+    position: absolute;
+    content: "";
+    height: 14px;
+    width: 14px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .2s;
+    border-radius: 50%;
+}
+
+.designer-switch input:checked + .designer-slider {
+    background-color: var(--color-primary, #6366f1);
+}
+
+.designer-switch input:checked + .designer-slider:before {
+    transform: translateX(16px);
+}
+
+.designer-prop-color {
+    width: 100%;
+    height: 32px;
+    padding: 2px;
+    border-radius: 6px;
+    background: transparent;
+    border: 1px solid var(--color-border, #334155);
+    cursor: pointer;
+}
+
+.designer-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    border-radius: 6px;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid var(--color-border, #334155);
+    font-size: 11px;
+    color: var(--color-text-dim, #94a3b8);
+}
+
+.designer-breadcrumb__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+.designer-breadcrumb__item:hover {
+    color: var(--color-primary, #6366f1);
+}
+
+.designer-breadcrumb__item--active {
+    font-weight: 600;
+    color: var(--color-text-bright, #ffffff);
+    cursor: default;
+}
+
+.designer-breadcrumb__sep {
+    font-size: 9px;
+    color: var(--color-border, #475569);
+}
+
+.designer-empty-props-hint {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    text-align: center;
+    color: var(--color-text-dim, #94a3b8);
+    font-size: 12px;
+    border-radius: 8px;
+    border: 1px dashed var(--color-border, #334155);
+    background: rgba(15, 23, 42, 0.3);
+}
+
+.designer-empty-props-hint i {
+    font-size: 24px;
+    margin-bottom: 8px;
+    color: var(--color-primary, #6366f1);
+    opacity: 0.7;
+}

@@ -26,4 +26,9 @@ return [
     'status_offline' => 'Sie sind offline - Gespeicherte Themen können gelesen werden.',
     'status_online' => 'Sie sind online',
     'storage_used' => 'Verwendeter Speicher',
+    'image_load_tooltip' => 'Bild laden',
+    'image_alt_load_suffix' => ':alt — Laden',
+    'media_label' => 'Bild',
+    'offline_save_error' => 'Thema konnte nicht für Offline-Lesen gespeichert werden.',
 ];
+

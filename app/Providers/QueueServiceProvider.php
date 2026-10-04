@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Core\ServiceProvider;
 use App\Application\Contracts\QueueWorkerHeartbeatInterface;
+use App\Core\Config;
+use App\Core\Path;
+use App\Core\ServiceProvider;
 use App\Infrastructure\Queue\FileQueueWorkerHeartbeat;
 use App\Queue\drivers\FileQueueDriver;
-use App\Queue\drivers\RedisQueueDriver;
 use App\Queue\drivers\SyncQueueDriver;
 use App\Queue\JobSerializerInterface;
 use App\Queue\PhpJobSerializer;
@@ -19,27 +20,24 @@ class QueueServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->container->singleton(JobSerializerInterface::class, function () {
-            $config = (array) \App\Core\Config::get('queue', []);
+            $config = (array) Config::get('queue', []);
             return new PhpJobSerializer($config['allowed_jobs'] ?? []);
         });
 
         $this->container->singleton(QueueWorkerHeartbeatInterface::class, function () {
-            return new FileQueueWorkerHeartbeat(\App\Core\Path::storage('queue/worker-heartbeat.json'));
+            return new FileQueueWorkerHeartbeat(Path::storage('queue/worker-heartbeat.json'));
         });
 
         $this->container->singleton(QueueInterface::class, function () {
-            $config = (array) \App\Core\Config::get('queue', []);
-            $driver = $config['default'] ?? 'sync';
+            $config = (array) Config::get('queue', []);
+            $driver = $config['default'] ?? 'file';
 
-            if ($driver === 'redis' && extension_loaded('redis')) {
-                return new RedisQueueDriver($config['connections']['redis'] ?? [], $this->container->get(JobSerializerInterface::class));
+            if ($driver === 'sync') {
+                return new SyncQueueDriver();
             }
 
-            if ($driver === 'file') {
-                return new FileQueueDriver(null, $this->container->get(JobSerializerInterface::class));
-            }
-
-            return new SyncQueueDriver();
+            return new FileQueueDriver(null, $this->container->get(JobSerializerInterface::class));
         });
     }
 }
+

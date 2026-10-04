@@ -6,11 +6,12 @@ namespace App\Database\Search;
 
 use App\Database\Connection;
 use App\Database\MemoryPdo;
+use App\Database\Query\QueryBuilder;
 use PDO;
 
 final class DatabaseSearchService
 {
-    private PDO|MemoryPdo $pdo;
+    private PDO|MemoryPdo|Connection $pdo;
     private DatabaseThreadSearcher $threadSearcher;
     private DatabaseSearchPostHelper $postHelper;
 
@@ -23,11 +24,11 @@ final class DatabaseSearchService
         if ($pdo !== null) {
             $this->pdo = $pdo;
         } elseif ($connection !== null) {
-            $this->pdo = $connection->getPdo();
+            $this->pdo = $connection;
         } elseif (function_exists('app') && app()->has(Connection::class)) {
-            $this->pdo = app(Connection::class)->getPdo();
+            $this->pdo = app(Connection::class);
         } else {
-            $this->pdo = (new Connection())->getPdo();
+            $this->pdo = new Connection();
         }
 
         $this->threadSearcher = $threadSearcher ?? new DatabaseThreadSearcher();
@@ -50,70 +51,75 @@ final class DatabaseSearchService
         ?bool $unanswered = null,
         ?bool $hasAttachments = null
     ): array {
-        $extraFilters = '';
+        $baseQuery = (new QueryBuilder($this->pdo))
+            ->table('threads', 't')
+            ->join('categories', 'c.id', '=', 't.category_id', 'c')
+            ->leftJoin('users', 'u.id', '=', 't.user_id', 'u')
+            ->whereNull('t.deleted_at')
+            ->whereNull('c.deleted_at')
+            ->where('c.is_active', 1)
+            ->where(function (QueryBuilder $q) use ($tenantId) {
+                $q->where('t.tenant_id', $tenantId)
+                  ->orWhereNull('t.tenant_id');
+            })
+            ->where(function (QueryBuilder $q) use ($userId) {
+                $q->whereRaw('COALESCE(t.is_private, 0) = 0')
+                  ->orWhere('t.user_id', $userId);
+            });
+
         if ($categoryId !== null && $categoryId > 0) {
-            $extraFilters .= ' AND t.category_id = :categoryId';
+            $baseQuery->where('t.category_id', $categoryId);
         }
         if ($author !== null && $author !== '') {
-            $extraFilters .= ' AND u.username LIKE :author';
+            $baseQuery->where('u.username', 'LIKE', '%' . $author . '%');
         }
         if ($dateFrom !== null && $dateFrom !== '') {
-            $extraFilters .= ' AND t.created_at >= :dateFrom';
+            $baseQuery->where('t.created_at', '>=', $dateFrom . ' 00:00:00');
         }
         if ($dateTo !== null && $dateTo !== '') {
-            $extraFilters .= ' AND t.created_at <= :dateTo';
+            $baseQuery->where('t.created_at', '<=', $dateTo . ' 23:59:59');
         }
         if ($hasSolution === true) {
-            $extraFilters .= ' AND EXISTS (SELECT 1 FROM posts p_sol WHERE p_sol.thread_id = t.id AND p_sol.is_solution = 1 AND p_sol.deleted_at IS NULL)';
+            $baseQuery->whereExists(function (QueryBuilder $q): void {
+                $q->table('posts', 'p_sol')
+                  ->select('id')
+                  ->whereColumn('p_sol.thread_id', 't.id')
+                  ->where('p_sol.is_solution', 1)
+                  ->whereNull('p_sol.deleted_at');
+            });
         }
         if ($unanswered === true) {
-            $extraFilters .= ' AND NOT EXISTS (SELECT 1 FROM posts p_ans WHERE p_ans.thread_id = t.id AND p_ans.deleted_at IS NULL)';
+            $baseQuery->whereNotExists(function (QueryBuilder $q): void {
+                $q->table('posts', 'p_ans')
+                  ->select('id')
+                  ->whereColumn('p_ans.thread_id', 't.id')
+                  ->whereNull('p_ans.deleted_at');
+            });
         }
         if ($hasAttachments === true) {
-            $extraFilters .= ' AND EXISTS (SELECT 1 FROM attachments att WHERE att.thread_id = t.id)';
+            $baseQuery->whereExists(function (QueryBuilder $q): void {
+                $q->table('attachments', 'att')
+                  ->select('id')
+                  ->whereColumn('att.thread_id', 't.id');
+            });
         }
 
-        $countSql = "SELECT COUNT(DISTINCT t.id)
-                     FROM threads t
-                     JOIN categories c ON c.id = t.category_id
-                     LEFT JOIN users u ON u.id = t.user_id
-                     WHERE t.deleted_at IS NULL
-                       AND c.deleted_at IS NULL
-                       AND c.is_active = 1
-                       AND (t.tenant_id = :tenantId OR t.tenant_id IS NULL)
-                       AND (COALESCE(t.is_private, 0) = 0 OR t.user_id = :userId)
-                       {$extraFilters}
-                       AND (
-                         t.title LIKE :q1
-                         OR t.content LIKE :q2
-                         OR EXISTS (
-                           SELECT 1 FROM posts p
-                           WHERE p.thread_id = t.id
-                             AND p.deleted_at IS NULL
-                             AND p.content LIKE :q3
-                         )
-                       )";
+        $baseQuery->where(function (QueryBuilder $q) use ($likeQuery): void {
+            $q->where('t.title', 'LIKE', $likeQuery)
+              ->orWhere('t.content', 'LIKE', $likeQuery)
+              ->orWhere(function (QueryBuilder $sub) use ($likeQuery): void {
+                  $sub->whereExists(function (QueryBuilder $postQuery) use ($likeQuery): void {
+                      $postQuery->table('posts', 'p')
+                                ->select('id')
+                                ->whereColumn('p.thread_id', 't.id')
+                                ->whereNull('p.deleted_at')
+                                ->where('p.content', 'LIKE', $likeQuery);
+                  });
+              });
+        });
 
-        $countStmt = $this->pdo->prepare($countSql);
-        $countStmt->bindValue(':tenantId', $tenantId, PDO::PARAM_INT);
-        $countStmt->bindValue(':userId', $userId, PDO::PARAM_INT);
-        $countStmt->bindValue(':q1', $likeQuery, PDO::PARAM_STR);
-        $countStmt->bindValue(':q2', $likeQuery, PDO::PARAM_STR);
-        $countStmt->bindValue(':q3', $likeQuery, PDO::PARAM_STR);
-        if ($categoryId !== null && $categoryId > 0) {
-            $countStmt->bindValue(':categoryId', $categoryId, PDO::PARAM_INT);
-        }
-        if ($author !== null && $author !== '') {
-            $countStmt->bindValue(':author', '%' . $author . '%', PDO::PARAM_STR);
-        }
-        if ($dateFrom !== null && $dateFrom !== '') {
-            $countStmt->bindValue(':dateFrom', $dateFrom . ' 00:00:00', PDO::PARAM_STR);
-        }
-        if ($dateTo !== null && $dateTo !== '') {
-            $countStmt->bindValue(':dateTo', $dateTo . ' 23:59:59', PDO::PARAM_STR);
-        }
-        $countStmt->execute();
-        $total = (int)$countStmt->fetchColumn();
+        $countQuery = clone $baseQuery;
+        $total = $countQuery->countDistinct('t.id');
 
         if ($total === 0) {
             return ['total' => 0, 'rows' => []];
@@ -122,72 +128,31 @@ final class DatabaseSearchService
         $exactQuery = $cleanQuery !== '' ? $cleanQuery : trim($likeQuery, '%');
         $phraseQuery = '%' . $exactQuery . '%';
 
-        $isRelevance = !in_array($sort, ['newest', 'oldest'], true);
-        $orderClause = match ($sort) {
-            'newest' => 'ORDER BY t.created_at DESC, t.id DESC',
-            'oldest' => 'ORDER BY t.created_at ASC, t.id ASC',
-            default => 'ORDER BY (CASE
-                WHEN LOWER(t.title) = LOWER(:exactQ) THEN 1
-                WHEN t.title LIKE :phraseQ THEN 2
-                WHEN t.title LIKE :orderTitleQ THEN 3
-                WHEN t.content LIKE :orderContentQ THEN 4
+        $dataQuery = clone $baseQuery;
+        $dataQuery->select(
+            't.id', 't.title', 't.slug', 't.user_id', 't.content', 't.created_at', 't.views',
+            'u.username AS author_name',
+            'c.name AS category_name', 'c.slug AS category_slug'
+        );
+
+        if ($sort === 'newest') {
+            $dataQuery->orderBy('t.created_at', 'DESC')->orderBy('t.id', 'DESC');
+        } elseif ($sort === 'oldest') {
+            $dataQuery->orderBy('t.created_at', 'ASC')->orderBy('t.id', 'ASC');
+        } else {
+            $escExact = addslashes(strtolower($exactQuery));
+            $escPhrase = addslashes($phraseQuery);
+            $escLike = addslashes($likeQuery);
+            $dataQuery->orderByRaw("(CASE
+                WHEN LOWER(t.title) = '{$escExact}' THEN 1
+                WHEN t.title LIKE '{$escPhrase}' THEN 2
+                WHEN t.title LIKE '{$escLike}' THEN 3
+                WHEN t.content LIKE '{$escLike}' THEN 4
                 ELSE 5
-            END) ASC, t.created_at DESC, t.id DESC',
-        };
+            END) ASC, t.created_at DESC, t.id DESC");
+        }
 
-        $sql = "SELECT t.id, t.title, t.slug, t.user_id, t.content, t.created_at, t.views,
-                       u.username AS author_name,
-                       c.name AS category_name, c.slug AS category_slug
-                FROM threads t
-                JOIN categories c ON c.id = t.category_id
-                LEFT JOIN users u ON u.id = t.user_id
-                WHERE t.deleted_at IS NULL
-                  AND c.deleted_at IS NULL
-                  AND c.is_active = 1
-                  AND (t.tenant_id = :tenantId OR t.tenant_id IS NULL)
-                  AND (COALESCE(t.is_private, 0) = 0 OR t.user_id = :userId)
-                  {$extraFilters}
-                  AND (
-                    t.title LIKE :q1
-                    OR t.content LIKE :q2
-                    OR EXISTS (
-                      SELECT 1 FROM posts p
-                      WHERE p.thread_id = t.id
-                        AND p.deleted_at IS NULL
-                        AND p.content LIKE :q3
-                    )
-                  )
-                {$orderClause}
-                LIMIT :limit OFFSET :offset";
-
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->bindValue(':tenantId', $tenantId, PDO::PARAM_INT);
-        $stmt->bindValue(':userId', $userId, PDO::PARAM_INT);
-        $stmt->bindValue(':q1', $likeQuery, PDO::PARAM_STR);
-        $stmt->bindValue(':q2', $likeQuery, PDO::PARAM_STR);
-        $stmt->bindValue(':q3', $likeQuery, PDO::PARAM_STR);
-        if ($categoryId !== null && $categoryId > 0) {
-            $stmt->bindValue(':categoryId', $categoryId, PDO::PARAM_INT);
-        }
-        if ($author !== null && $author !== '') {
-            $stmt->bindValue(':author', '%' . $author . '%', PDO::PARAM_STR);
-        }
-        if ($dateFrom !== null && $dateFrom !== '') {
-            $stmt->bindValue(':dateFrom', $dateFrom . ' 00:00:00', PDO::PARAM_STR);
-        }
-        if ($dateTo !== null && $dateTo !== '') {
-            $stmt->bindValue(':dateTo', $dateTo . ' 23:59:59', PDO::PARAM_STR);
-        }
-        if ($isRelevance) {
-            $stmt->bindValue(':exactQ', $exactQuery, PDO::PARAM_STR);
-            $stmt->bindValue(':phraseQ', $phraseQuery, PDO::PARAM_STR);
-            $stmt->bindValue(':orderTitleQ', $likeQuery, PDO::PARAM_STR);
-            $stmt->bindValue(':orderContentQ', $likeQuery, PDO::PARAM_STR);
-        }
-        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
-        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
-        $stmt->execute();
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $rows = $dataQuery->limit($limit)->offset($offset)->get();
 
         return [
             'total' => $total,

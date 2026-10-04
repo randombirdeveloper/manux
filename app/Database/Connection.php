@@ -215,6 +215,10 @@ class Connection
             if (isset($this->sqliteLockHandles[$name])) {
                 return true;
             }
+            if ($dbName === ':memory:') {
+                $this->sqliteLockHandles[$name] = true;
+                return true;
+            }
             $lockPath = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'forumm_lock_' . md5($scopedKey) . '.lock';
             $handle = @fopen($lockPath, 'c+');
             if ($handle === false) {
@@ -257,8 +261,10 @@ class Connection
         if ($this->isSqlite()) {
             if (isset($this->sqliteLockHandles[$name])) {
                 $handle = $this->sqliteLockHandles[$name];
-                @flock($handle, LOCK_UN);
-                @fclose($handle);
+                if (is_resource($handle)) {
+                    @flock($handle, LOCK_UN);
+                    @fclose($handle);
+                }
                 unset($this->sqliteLockHandles[$name]);
                 return true;
             }

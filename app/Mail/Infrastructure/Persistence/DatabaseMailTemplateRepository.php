@@ -8,6 +8,7 @@ use App\Application\Contracts\EntityStoreInterface;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Database\MemoryPdo;
+use App\Database\Query\QueryBuilder;
 use App\Mail\Domain\Contracts\MailTemplateRepositoryInterface;
 use App\Mail\Domain\Entities\MailTemplate;
 use App\Mail\Domain\Entities\MailTemplateVersion;
@@ -15,45 +16,47 @@ use PDO;
 
 class DatabaseMailTemplateRepository implements MailTemplateRepositoryInterface
 {
-    private PDO|MemoryPdo $pdo;
+    private Connection|PDO|MemoryPdo $connection;
 
-    public function __construct(EntityStoreInterface|Connection|PDO|null $source = null)
+    public function __construct(EntityStoreInterface|Connection|PDO|MemoryPdo|null $source = null)
     {
-        if ($source instanceof PDO) {
-            $this->pdo = $source;
-        } elseif ($source instanceof Connection) {
-            $this->pdo = $source->getPdo();
+        if ($source instanceof PDO || $source instanceof MemoryPdo || $source instanceof Connection) {
+            $this->connection = $source;
         } elseif ($source instanceof EntityManager) {
-            $this->pdo = $source->getConnection()->getPdo();
+            $this->connection = $source->getConnection();
+        } elseif (function_exists('app') && app()->has(EntityManager::class)) {
+            $this->connection = app(EntityManager::class)->getConnection();
         } elseif (function_exists('app') && app()->has(Connection::class)) {
-            $this->pdo = app(Connection::class)->getPdo();
+            $this->connection = app(Connection::class);
         } elseif (function_exists('app') && app()->has(EntityStoreInterface::class)) {
             $store = app(EntityStoreInterface::class);
-            $this->pdo = method_exists($store, 'getConnection') ? $store->getConnection()->getPdo() : Connection::getSharedInstance()->getPdo();
+            $this->connection = method_exists($store, 'getConnection') ? $store->getConnection() : (Connection::getSharedInstance() ?? new Connection());
         } elseif (Connection::getSharedInstance() !== null) {
-            $this->pdo = Connection::getSharedInstance()->getPdo();
+            $this->connection = Connection::getSharedInstance();
         } else {
-            $conn = new Connection();
-            $this->pdo = $conn->getPdo();
+            $this->connection = new Connection();
         }
+    }
+
+    private function query(string $table): QueryBuilder
+    {
+        return (new QueryBuilder($this->connection))->table($table);
     }
 
     public function findById(int $id): ?MailTemplate
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM mail_templates WHERE id = :id LIMIT 1');
-        $stmt->execute([':id' => $id]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = $this->query('mail_templates')->where('id', $id)->first();
 
         return is_array($row) ? $this->mapTemplateRow($row) : null;
     }
 
     public function findByPurpose(string $purpose, string $tenantId = 'default'): array
     {
-        $stmt = $this->pdo->prepare(
-            'SELECT * FROM mail_templates WHERE purpose = :purpose AND tenant_id = :tenant_id ORDER BY id ASC'
-        );
-        $stmt->execute([':purpose' => $purpose, ':tenant_id' => $tenantId]);
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $rows = $this->query('mail_templates')
+            ->where('purpose', $purpose)
+            ->where('tenant_id', $tenantId)
+            ->orderBy('id', 'ASC')
+            ->get();
 
         $result = [];
         foreach ($rows as $row) {
@@ -65,11 +68,11 @@ class DatabaseMailTemplateRepository implements MailTemplateRepositoryInterface
 
     public function findAll(string $tenantId = 'default'): array
     {
-        $stmt = $this->pdo->prepare(
-            'SELECT * FROM mail_templates WHERE tenant_id = :tenant_id ORDER BY purpose ASC, id ASC'
-        );
-        $stmt->execute([':tenant_id' => $tenantId]);
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $rows = $this->query('mail_templates')
+            ->where('tenant_id', $tenantId)
+            ->orderBy('purpose', 'ASC')
+            ->orderBy('id', 'ASC')
+            ->get();
 
         $result = [];
         foreach ($rows as $row) {
@@ -81,44 +84,40 @@ class DatabaseMailTemplateRepository implements MailTemplateRepositoryInterface
 
     public function findVersionById(int $versionId): ?MailTemplateVersion
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM mail_template_versions WHERE id = :id LIMIT 1');
-        $stmt->execute([':id' => $versionId]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = $this->query('mail_template_versions')->where('id', $versionId)->first();
 
         return is_array($row) ? $this->mapVersionRow($row) : null;
     }
 
     public function findActiveVersion(int $templateId): ?MailTemplateVersion
     {
-        $stmt = $this->pdo->prepare(
-            'SELECT * FROM mail_template_versions WHERE template_id = :template_id AND is_published = 1 ORDER BY version DESC LIMIT 1'
-        );
-        $stmt->execute([':template_id' => $templateId]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = $this->query('mail_template_versions')
+            ->where('template_id', $templateId)
+            ->where('is_published', 1)
+            ->orderBy('version', 'DESC')
+            ->first();
 
         return is_array($row) ? $this->mapVersionRow($row) : null;
     }
 
     public function findDraftVersion(int $templateId): ?MailTemplateVersion
     {
-        $stmt = $this->pdo->prepare(
-            'SELECT * FROM mail_template_versions WHERE template_id = :template_id AND is_published = 0 ORDER BY version DESC LIMIT 1'
-        );
-        $stmt->execute([':template_id' => $templateId]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = $this->query('mail_template_versions')
+            ->where('template_id', $templateId)
+            ->where('is_published', 0)
+            ->orderBy('version', 'DESC')
+            ->first();
 
         return is_array($row) ? $this->mapVersionRow($row) : null;
     }
 
     public function findLatestVersionNumber(int $templateId): int
     {
-        $stmt = $this->pdo->prepare(
-            'SELECT MAX(version) AS max_v FROM mail_template_versions WHERE template_id = :template_id'
-        );
-        $stmt->execute([':template_id' => $templateId]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $max = $this->query('mail_template_versions')
+            ->where('template_id', $templateId)
+            ->max('version');
 
-        return (int)($row['max_v'] ?? 0);
+        return $max !== null ? (int)$max : 0;
     }
 
     public function save(MailTemplate $template): int
@@ -126,41 +125,24 @@ class DatabaseMailTemplateRepository implements MailTemplateRepositoryInterface
         $now = date('Y-m-d H:i:s');
         $template->updated_at = $now;
 
+        $data = [
+            'tenant_id' => $template->tenant_id,
+            'name' => $template->name,
+            'purpose' => $template->purpose,
+            'layout_id' => $template->layout_id,
+            'draft_version_id' => $template->draft_version_id,
+            'published_version_id' => $template->published_version_id,
+            'is_system' => $template->is_system,
+            'updated_at' => $now,
+        ];
+
         if ($template->id === null) {
-            $stmt = $this->pdo->prepare(
-                'INSERT INTO mail_templates (tenant_id, name, purpose, layout_id, draft_version_id, published_version_id, is_system, created_at, updated_at) ' .
-                'VALUES (:tenant_id, :name, :purpose, :layout_id, :draft_version_id, :published_version_id, :is_system, :created_at, :updated_at)'
-            );
-            $stmt->execute([
-                ':tenant_id' => $template->tenant_id,
-                ':name' => $template->name,
-                ':purpose' => $template->purpose,
-                ':layout_id' => $template->layout_id,
-                ':draft_version_id' => $template->draft_version_id,
-                ':published_version_id' => $template->published_version_id,
-                ':is_system' => $template->is_system,
-                ':created_at' => $template->created_at ?: $now,
-                ':updated_at' => $now,
-            ]);
-            $template->id = (int)$this->pdo->lastInsertId();
+            $data['created_at'] = $template->created_at ?: $now;
+            $template->id = (int)$this->query('mail_templates')->insertGetId($data);
             return $template->id;
         }
 
-        $stmt = $this->pdo->prepare(
-            'UPDATE mail_templates SET name = :name, purpose = :purpose, layout_id = :layout_id, ' .
-            'draft_version_id = :draft_version_id, published_version_id = :published_version_id, ' .
-            'is_system = :is_system, updated_at = :updated_at WHERE id = :id'
-        );
-        $stmt->execute([
-            ':name' => $template->name,
-            ':purpose' => $template->purpose,
-            ':layout_id' => $template->layout_id,
-            ':draft_version_id' => $template->draft_version_id,
-            ':published_version_id' => $template->published_version_id,
-            ':is_system' => $template->is_system,
-            ':updated_at' => $now,
-            ':id' => $template->id,
-        ]);
+        $this->query('mail_templates')->where('id', $template->id)->update($data);
 
         return $template->id;
     }
@@ -173,54 +155,36 @@ class DatabaseMailTemplateRepository implements MailTemplateRepositoryInterface
         $prehJson = $version->preheader_translations !== null ? json_encode($version->preheader_translations, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null;
         $docJson = json_encode($version->documents, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
+        $data = [
+            'template_id' => $version->template_id,
+            'version' => $version->version,
+            'layout_id' => $version->layout_id,
+            'schema_version' => $version->schema_version,
+            'subject_translations' => $subjJson,
+            'preheader_translations' => $prehJson,
+            'documents' => $docJson,
+            'is_published' => $version->is_published,
+            'published_at' => $version->published_at,
+        ];
+
         if ($version->id === null) {
-            $stmt = $this->pdo->prepare(
-                'INSERT INTO mail_template_versions (template_id, version, layout_id, schema_version, subject_translations, preheader_translations, documents, is_published, published_at, created_by, created_at) ' .
-                'VALUES (:template_id, :version, :layout_id, :schema_version, :subject_translations, :preheader_translations, :documents, :is_published, :published_at, :created_by, :created_at)'
-            );
-            $stmt->execute([
-                ':template_id' => $version->template_id,
-                ':version' => $version->version,
-                ':layout_id' => $version->layout_id,
-                ':schema_version' => $version->schema_version,
-                ':subject_translations' => $subjJson,
-                ':preheader_translations' => $prehJson,
-                ':documents' => $docJson,
-                ':is_published' => $version->is_published,
-                ':published_at' => $version->published_at,
-                ':created_by' => $version->created_by,
-                ':created_at' => $version->created_at ?: $now,
-            ]);
-            $version->id = (int)$this->pdo->lastInsertId();
+            $data['created_by'] = $version->created_by;
+            $data['created_at'] = $version->created_at ?: $now;
+            $version->id = (int)$this->query('mail_template_versions')->insertGetId($data);
             return $version->id;
         }
 
-        $stmt = $this->pdo->prepare(
-            'UPDATE mail_template_versions SET layout_id = :layout_id, schema_version = :schema_version, ' .
-            'subject_translations = :subject_translations, preheader_translations = :preheader_translations, ' .
-            'documents = :documents, is_published = :is_published, published_at = :published_at WHERE id = :id'
-        );
-        $stmt->execute([
-            ':layout_id' => $version->layout_id,
-            ':schema_version' => $version->schema_version,
-            ':subject_translations' => $subjJson,
-            ':preheader_translations' => $prehJson,
-            ':documents' => $docJson,
-            ':is_published' => $version->is_published,
-            ':published_at' => $version->published_at,
-            ':id' => $version->id,
-        ]);
+        $this->query('mail_template_versions')->where('id', $version->id)->update($data);
 
         return $version->id;
     }
 
     public function delete(int $id): bool
     {
-        $this->pdo->prepare('DELETE FROM mail_template_versions WHERE template_id = :template_id')->execute([':template_id' => $id]);
-        $stmt = $this->pdo->prepare('DELETE FROM mail_templates WHERE id = :id');
-        $stmt->execute([':id' => $id]);
+        $this->query('mail_template_versions')->where('template_id', $id)->delete();
+        $deleted = $this->query('mail_templates')->where('id', $id)->delete();
 
-        return $stmt->rowCount() > 0;
+        return $deleted > 0;
     }
 
     private function mapTemplateRow(array $row): MailTemplate

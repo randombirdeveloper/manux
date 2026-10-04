@@ -1,0 +1,112 @@
+.preset-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.preset-category-filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 auto;
+}
+
+.preset-main-tabs-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.preset-search-wrap {
+    position: relative;
+    flex: 1 1 14rem;
+    min-width: 14rem;
+    max-width: 100%;
+}
+
+@media (max-width: 639px) {
+    .preset-search-wrap {
+        width: 100%;
+        flex: 1 1 100%;
+    }
+}
+
+.preset-search-input {
+    width: 100%;
+    min-height: 44px !important;
+    height: 44px !important;
+    padding-left: 2.75rem !important;
+    padding-right: 2.75rem !important;
+    font-size: 0.8125rem !important;
+    border-radius: var(--radius-lg) !important;
+    background-color: var(--color-surface) !important;
+    border: 1px solid var(--color-border) !important;
+    color: var(--color-text) !important;
+    box-sizing: border-box;
+}
+
+.preset-search-input::-webkit-search-cancel-button,
+.preset-search-input::-webkit-search-decoration,
+.preset-search-input::-webkit-search-results-button,
+.preset-search-input::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+}
+
+.preset-search-input:focus {
+    border-color: var(--color-primary) !important;
+    box-shadow: 0 0 0 2px var(--color-primary-subtle) !important;
+}
+
+.preset-search-icon {
+    position: absolute;
+    left: 0.875rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.preset-search-clear {
+    position: absolute;
+    right: 0.625rem;
+    top: 50%;
+    transform: translateY(-50%);
+    min-height: 36px;
+    min-width: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--color-text-muted);
+    z-index: 2;
+}
+
+.preset-search-clear:hover {
+    color: var(--color-text);
+}
+
+.preset-empty-state {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    grid-column: 1 / -1;
+}
+
+#banner-presets-container,
+.profile-banner-presets-grid {
+    overscroll-behavior: contain;
+    transform: translateZ(0);
+}

@@ -87,6 +87,7 @@ class JwtManager
                 $cache = app(\Psr\SimpleCache\CacheInterface::class);
                 $cache->set('jwt_revoked_' . $jti, 1, max(1, $effectiveTtl));
             } catch (\Throwable) {
+                self::$localBlacklist[$jti] = time() + $effectiveTtl;
             }
         }
     }
@@ -105,6 +106,7 @@ class JwtManager
                 $cache = app(\Psr\SimpleCache\CacheInterface::class);
                 return (bool)$cache->get('jwt_revoked_' . $jti);
             } catch (\Throwable) {
+                return false;
             }
         }
 

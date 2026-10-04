@@ -11,7 +11,6 @@ use App\Notifications\Notification;
 use App\Notifications\NotificationManager;
 use App\Notifications\NotificationPreference;
 use App\Realtime\BroadcastManager;
-use App\Realtime\MercureDriver;
 
 class DummyNotification extends Notification
 {

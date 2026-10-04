@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace App\Database\Search;
 
+use App\Database\Connection;
 use App\Database\MemoryPdo;
+use App\Database\Query\QueryBuilder;
 use PDO;
 
 final class DatabaseThreadSearcher
 {
     public function search(
-        PDO|MemoryPdo $pdo,
+        PDO|MemoryPdo|Connection $pdo,
         int $threadId,
         int $tenantId,
         int $userId,
@@ -20,40 +22,34 @@ final class DatabaseThreadSearcher
         string $sort = 'oldest',
         string $cleanQuery = ''
     ): array {
-        $threadSql = "SELECT t.id, t.title, t.slug, t.user_id, t.is_private,
-                             c.name AS category_name
-                      FROM threads t
-                      JOIN categories c ON c.id = t.category_id
-                      WHERE t.id = :threadId
-                        AND t.deleted_at IS NULL
-                        AND c.deleted_at IS NULL
-                        AND c.is_active = 1
-                        AND (t.tenant_id = :tenantId OR t.tenant_id IS NULL)
-                        AND (COALESCE(t.is_private, 0) = 0 OR t.user_id = :userId)
-                      LIMIT 1";
-
-        $threadStmt = $pdo->prepare($threadSql);
-        $threadStmt->bindValue(':threadId', $threadId, PDO::PARAM_INT);
-        $threadStmt->bindValue(':tenantId', $tenantId, PDO::PARAM_INT);
-        $threadStmt->bindValue(':userId', $userId, PDO::PARAM_INT);
-        $threadStmt->execute();
-        $threadRow = $threadStmt->fetch();
+        $threadRow = (new QueryBuilder($pdo))
+            ->table('threads', 't')
+            ->join('categories', 'c.id', '=', 't.category_id', 'c')
+            ->select('t.id', 't.title', 't.slug', 't.user_id', 't.is_private', 'c.name AS category_name')
+            ->where('t.id', $threadId)
+            ->whereNull('t.deleted_at')
+            ->whereNull('c.deleted_at')
+            ->where('c.is_active', 1)
+            ->where(function (QueryBuilder $q) use ($tenantId) {
+                $q->where('t.tenant_id', $tenantId)
+                  ->orWhereNull('t.tenant_id');
+            })
+            ->where(function (QueryBuilder $q) use ($userId) {
+                $q->whereRaw('COALESCE(t.is_private, 0) = 0')
+                  ->orWhere('t.user_id', $userId);
+            })
+            ->first();
 
         if (!is_array($threadRow)) {
             return ['thread' => null, 'total' => 0, 'rows' => []];
         }
 
-        $countSql = "SELECT COUNT(*)
-                     FROM posts p
-                     WHERE p.thread_id = :threadId
-                       AND p.deleted_at IS NULL
-                       AND p.content LIKE :q";
-
-        $countStmt = $pdo->prepare($countSql);
-        $countStmt->bindValue(':threadId', $threadId, PDO::PARAM_INT);
-        $countStmt->bindValue(':q', $likeQuery, PDO::PARAM_STR);
-        $countStmt->execute();
-        $total = (int)$countStmt->fetchColumn();
+        $total = (new QueryBuilder($pdo))
+            ->table('posts', 'p')
+            ->where('p.thread_id', $threadId)
+            ->whereNull('p.deleted_at')
+            ->where('p.content', 'LIKE', $likeQuery)
+            ->count();
 
         if ($total === 0) {
             return ['thread' => $threadRow, 'total' => 0, 'rows' => []];
@@ -63,37 +59,29 @@ final class DatabaseThreadSearcher
         $phraseQuery = '%' . $exactQuery . '%';
         $isRelevance = $sort === 'relevance';
 
-        $orderClause = match ($sort) {
-            'newest' => 'ORDER BY p.id DESC',
-            'relevance' => 'ORDER BY (CASE
-                WHEN p.content LIKE :phraseQ THEN 1
-                WHEN p.content LIKE :orderLikeQ THEN 2
+        $qb = (new QueryBuilder($pdo))
+            ->table('posts', 'p')
+            ->leftJoin('users', 'u.id', '=', 'p.user_id', 'u')
+            ->select('p.id', 'p.thread_id', 'p.content', 'p.created_at', 'p.user_id', 'u.username AS author_name')
+            ->where('p.thread_id', $threadId)
+            ->whereNull('p.deleted_at')
+            ->where('p.content', 'LIKE', $likeQuery);
+
+        if ($sort === 'newest') {
+            $qb->orderBy('p.id', 'DESC');
+        } elseif ($isRelevance) {
+            $escPhrase = addslashes($phraseQuery);
+            $escLike = addslashes($likeQuery);
+            $qb->orderByRaw("(CASE
+                WHEN p.content LIKE '{$escPhrase}' THEN 1
+                WHEN p.content LIKE '{$escLike}' THEN 2
                 ELSE 3
-            END) ASC, p.id ASC',
-            default => 'ORDER BY p.id ASC',
-        };
-
-        $sql = "SELECT p.id, p.thread_id, p.content, p.created_at, p.user_id,
-                       u.username AS author_name
-                FROM posts p
-                LEFT JOIN users u ON u.id = p.user_id
-                WHERE p.thread_id = :threadId
-                  AND p.deleted_at IS NULL
-                  AND p.content LIKE :q
-                {$orderClause}
-                LIMIT :limit OFFSET :offset";
-
-        $stmt = $pdo->prepare($sql);
-        $stmt->bindValue(':threadId', $threadId, PDO::PARAM_INT);
-        $stmt->bindValue(':q', $likeQuery, PDO::PARAM_STR);
-        if ($isRelevance) {
-            $stmt->bindValue(':phraseQ', $phraseQuery, PDO::PARAM_STR);
-            $stmt->bindValue(':orderLikeQ', $likeQuery, PDO::PARAM_STR);
+            END) ASC, p.id ASC");
+        } else {
+            $qb->orderBy('p.id', 'ASC');
         }
-        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
-        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
-        $stmt->execute();
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $rows = $qb->limit($limit)->offset($offset)->get();
 
         return [
             'thread' => $threadRow,

@@ -39,6 +39,8 @@ final class AppBootCoordinator
             $this->rootDir . '/app/Modules',
             $this->rootDir . '/app/Plugins',
             $this->rootDir . '/plugins',
+            $this->rootDir . '/extensions/official',
+            $this->rootDir . '/extensions',
         ];
 
         $this->coordinator->addSource(new LocalDirectoryExtensionSource($dirs));

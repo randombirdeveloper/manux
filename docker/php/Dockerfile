@@ -13,11 +13,6 @@ RUN apk add --no-cache \
     mariadb-client \
     && docker-php-ext-install pdo pdo_mysql pdo_sqlite intl gd zip opcache pcntl
 
-RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS linux-headers \
-    && pecl install redis \
-    && docker-php-ext-enable redis \
-    && apk del .build-deps
-
 COPY --from=composer:2.8 /usr/bin/composer /usr/bin/composer
 
 FROM node:24-alpine AS asset-builder

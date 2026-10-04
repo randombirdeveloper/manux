@@ -1,0 +1,116 @@
+.feed-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.feed-modal[hidden] {
+  display: none !important;
+}
+
+.feed-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--color-bg-overlay, rgba(13, 16, 22, 0.88));
+  backdrop-filter: blur(4px);
+}
+
+.feed-modal__container {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  background: var(--color-surface, #151a23);
+  border: 1px solid var(--color-border, #2b3443);
+  border-radius: 16px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  z-index: 10;
+}
+
+.feed-modal__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--color-border, #2b3443);
+}
+
+.feed-modal__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--color-text, #f1f5f9);
+  margin: 0;
+}
+
+.feed-modal__close {
+  background: none;
+  border: none;
+  color: var(--color-text-dim, #8896ab);
+  font-size: 1.5rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.feed-modal__close:hover {
+  color: var(--color-text, #f1f5f9);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.feed-modal__body {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.feed-modal__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.feed-modal__field--toggle,
+.feed-modal__field--danger {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.feed-modal__label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--color-text, #f1f5f9);
+}
+
+.feed-modal__badge {
+  background: var(--color-primary-subtle, rgba(217, 20, 56, 0.15));
+  color: var(--color-primary, #eb1536);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.feed-modal__help {
+  font-size: 0.82rem;
+  color: var(--color-text-dim, #8896ab);
+  margin: 0;
+  line-height: 1.4;
+}

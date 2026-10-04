@@ -1,0 +1,147 @@
+.admin-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.625rem 0.875rem;
+    color: var(--admin-text);
+    background: var(--admin-bg);
+    border: 1px solid var(--admin-border);
+    border-radius: 0.65rem;
+    cursor: pointer;
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    min-height: 44px;
+    box-sizing: border-box;
+    user-select: none;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.admin-toggle-row:hover {
+    border-color: var(--brand-border);
+    background: var(--admin-surface-raised);
+}
+
+.admin-toggle-text {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.admin-toggle-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.admin-toggle {
+    position: relative;
+    display: inline-flex;
+    width: 44px;
+    height: 24px;
+    min-width: 44px;
+    max-width: 44px;
+    flex: 0 0 44px;
+    box-sizing: border-box;
+}
+
+.admin-toggle__input {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 0 !important;
+    cursor: pointer;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.admin-toggle__input::after {
+    display: none !important;
+}
+
+.admin-toggle__track {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    background: var(--admin-surface-raised);
+    border: 1px solid var(--admin-border);
+    border-radius: 999px;
+    box-sizing: border-box;
+    transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.admin-toggle__track::after {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    content: '';
+    background: var(--admin-muted);
+    border-radius: 50%;
+    transition: transform 0.16s ease, background-color 0.16s ease;
+    box-sizing: border-box;
+}
+
+.admin-toggle__input:checked + .admin-toggle__track {
+    background: var(--brand-primary);
+    border-color: var(--brand-primary);
+}
+
+.admin-toggle__input:checked + .admin-toggle__track::after {
+    background: #ffffff;
+    transform: translateX(20px);
+}
+
+.admin-toggle__input:focus-visible + .admin-toggle__track,
+.admin-toggle__input:focus + .admin-toggle__track {
+    outline: none;
+    border-color: var(--brand-primary);
+    box-shadow: 0 0 0 3px var(--brand-ring);
+}
+
+.admin-toggle__input:disabled + .admin-toggle__track {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.custom-switch-track {
+    width: 2.75rem;
+    height: 1.5rem;
+    background-color: var(--admin-surface-raised);
+    border: 1px solid var(--admin-border);
+    border-radius: 9999px;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+    position: relative;
+}
+
+.custom-switch-track::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 1.25rem;
+    height: 1.25rem;
+    background-color: var(--admin-muted);
+    border-radius: 9999px;
+    transition: transform 0.16s ease, background-color 0.16s ease;
+}
+
+input:checked + .custom-switch-track {
+    background-color: var(--brand-primary);
+    border-color: var(--brand-primary);
+}
+
+input:checked + .custom-switch-track::after {
+    background-color: #ffffff;
+    transform: translateX(1.25rem);
+}

@@ -79,7 +79,7 @@ final class NavigationAndLayoutFixesTest extends TestCase
         $filePath = dirname(__DIR__, 2) . '/themes/default/assets/css/layout-sidebar.css';
         self::assertFileExists($filePath);
 
-        $content = (string)file_get_contents($filePath);
+        $content = $this->loadCssContent($filePath);
         self::assertStringContainsString('.layout-sidebar__info-widgets .site-statistics-section', $content);
         self::assertStringContainsString('.layout-sidebar__info-widgets .site-statistics-section .site-container', $content);
         self::assertStringContainsString('max-width: 100% !important;', $content);
@@ -93,8 +93,8 @@ final class NavigationAndLayoutFixesTest extends TestCase
         self::assertFileExists($forumCssPath);
         self::assertFileExists($communityCssPath);
 
-        $forumCss = (string)file_get_contents($forumCssPath);
-        $communityCss = (string)file_get_contents($communityCssPath);
+        $forumCss = $this->loadCssContent($forumCssPath);
+        $communityCss = $this->loadCssContent($communityCssPath);
 
         self::assertStringContainsString('display: grid;', $forumCss);
         self::assertStringContainsString('display: grid;', $communityCss);
@@ -103,6 +103,24 @@ final class NavigationAndLayoutFixesTest extends TestCase
         self::assertStringContainsString('grid-template-columns: repeat(4, minmax(0, 1fr));', $forumCss);
         self::assertStringContainsString('grid-template-columns: repeat(4, minmax(0, 1fr));', $communityCss);
         self::assertStringContainsString('.site-shell:has(.thread-header-card) .site-statistics-section .site-container', $forumCss);
+    }
+
+    private function loadCssContent(string $path): string
+    {
+        if (!file_exists($path)) {
+            return '';
+        }
+        $content = (string)file_get_contents($path);
+        $dir = dirname($path);
+        if (preg_match_all('/@import\s+(?:url\()?[\'"]?([^\'")]+)[\'"]?\)?\s*;/i', $content, $matches)) {
+            foreach ($matches[1] as $import) {
+                $resolved = $dir . '/' . $import;
+                if (file_exists($resolved)) {
+                    $content .= "\n" . $this->loadCssContent($resolved);
+                }
+            }
+        }
+        return $content;
     }
 
     public function testThreadShowPlacesStatsInFullWidthContainer(): void

@@ -1,0 +1,148 @@
+.postbit__body-wrap {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+}
+
+.postbit__content-wrap {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 24px 28px;
+}
+
+@media (max-width: 767px) {
+    .postbit__content-wrap {
+        padding: 16px;
+    }
+    .postbit__header {
+        padding: 12px 16px;
+    }
+    .postbit__avatar-wrap {
+        width: 48px;
+        height: 48px;
+    }
+}
+
+.postbit__message {
+    font-size: 15.5px;
+    line-height: 1.75;
+    color: var(--color-text);
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+    letter-spacing: -0.01em;
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+@media (max-width: 767px) {
+    .postbit__message {
+        font-size: 15px;
+    }
+}
+
+.postbit__message p,
+.postbit__message ul,
+.postbit__message ol,
+.postbit__message blockquote {
+    max-width: 72ch;
+}
+
+.postbit__message pre {
+    max-width: 100%;
+    overflow-x: auto;
+    padding: var(--space-4);
+    background-color: var(--color-surface-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-relaxed);
+    position: relative;
+    padding-top: var(--space-6);
+}
+
+.postbit__message code {
+    max-width: 100%;
+    overflow-x: auto;
+    font-family: var(--font-family-mono);
+    font-size: 0.9em;
+}
+
+.postbit__message code:not(pre code) {
+    padding: 2px 6px;
+    background-color: var(--color-surface-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    color: var(--color-primary);
+}
+
+.postbit__message img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius-sm);
+    object-fit: contain;
+}
+
+.postbit__message blockquote {
+    margin: var(--space-3) 0;
+    padding: var(--space-3) var(--space-4);
+    border-left: 3px solid var(--color-primary);
+    background-color: var(--color-surface-elevated);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    color: var(--color-text-muted);
+    font-style: italic;
+    overflow-wrap: anywhere;
+}
+
+.postbit__message table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: var(--space-4) 0;
+    font-size: var(--font-size-sm);
+}
+
+.postbit__message th,
+.postbit__message td {
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    text-align: left;
+}
+
+.postbit__message th {
+    background-color: var(--color-surface-elevated);
+    font-weight: var(--font-weight-semibold);
+}
+
+.postbit__signature-wrap {
+    margin-top: var(--space-5);
+    padding-top: var(--space-3);
+    border-top: 1px dashed var(--color-border-subtle);
+}
+
+.postbit__signature {
+    font-size: 12px;
+    color: var(--color-text-dim);
+    max-height: 80px;
+    overflow: hidden;
+    transition: max-height 250ms ease;
+}
+
+.postbit__signature.is-expanded {
+    max-height: none;
+}
+
+.postbit__signature-toggle {
+    background: transparent;
+    border: none;
+    color: var(--color-primary);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+}

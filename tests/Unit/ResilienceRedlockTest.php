@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
-use App\Resilience\Redlock;
+use Manux\Extension\RedisInfrastructure\Redlock;
 
 final class ResilienceRedlockTest extends TestCase
 {

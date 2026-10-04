@@ -5081,6 +5081,35 @@ paths:
           $ref: "#/components/responses/Problem"
         '422':
           $ref: "#/components/responses/Problem"
+  /graphql:
+    post:
+      operationId: graphql
+      summary: "Graphql"
+      tags:
+        - "General"
+      security:
+        []
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '410':
+          $ref: "#/components/responses/Problem"
+    get:
+      operationId: graphql
+      summary: "Graphql"
+      tags:
+        - "General"
+      security:
+        []
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '410':
+          $ref: "#/components/responses/Problem"
 components:
   securitySchemes:
     BearerAuth:

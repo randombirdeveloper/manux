@@ -1,0 +1,193 @@
+.dm-composer {
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface-elevated);
+}
+
+.dm-composer-form {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.dm-composer-input {
+  flex: 1;
+  padding: 0.7rem 1rem;
+  font-size: 0.875rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  color: var(--color-text);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dm-composer-input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-primary-glow);
+}
+
+.dm-composer-send-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.25rem;
+  border-radius: 9999px;
+  background: var(--color-primary);
+  color: var(--color-on-primary, #ffffff);
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.1s ease;
+  flex-shrink: 0;
+}
+
+.dm-composer-send-btn:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.dm-composer-send-btn:active {
+  transform: translateY(0);
+}
+
+.dm-empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.dm-empty-icon-wrapper {
+  display: grid;
+  place-items: center;
+  margin-bottom: 1.25rem;
+}
+
+.dm-empty-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--color-primary-subtle);
+  border: 1px solid var(--color-border-accent, rgba(var(--color-primary-rgb, 235, 21, 54), 0.15));
+  display: grid;
+  place-items: center;
+  color: var(--color-primary);
+  font-size: 2rem;
+  box-shadow: 0 4px 14px var(--color-primary-subtle);
+  margin-bottom: 1.25rem;
+}
+
+.dm-empty-icon-wrapper .dm-empty-icon {
+  margin-bottom: 0;
+}
+
+.dm-empty-icon--sm {
+  width: 48px;
+  height: 48px;
+  font-size: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.dm-empty-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 0.5rem;
+}
+
+.dm-empty-desc {
+  font-size: 0.875rem;
+  max-width: 320px;
+  margin: 0;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.dm-skeleton-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: var(--radius-lg, 0.75rem);
+}
+
+.dm-skeleton-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--skeleton-gradient, linear-gradient(90deg, var(--color-bg-subtle) 25%, var(--color-hover) 50%, var(--color-bg-subtle) 75%));
+  background-size: 200% 100%;
+  animation: dm-shimmer 1.5s infinite;
+  flex-shrink: 0;
+}
+
+.dm-skeleton-lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.dm-skeleton-line {
+  height: 12px;
+  border-radius: 4px;
+  background: var(--skeleton-gradient, linear-gradient(90deg, var(--color-bg-subtle) 25%, var(--color-hover) 50%, var(--color-bg-subtle) 75%));
+  background-size: 200% 100%;
+  animation: dm-shimmer 1.5s infinite;
+}
+
+.dm-skeleton-line.w-half {
+  width: 50%;
+}
+
+.dm-skeleton-line.w-quarter {
+  width: 25%;
+}
+
+.dm-skeleton-line.w-three-quarters {
+  width: 75%;
+}
+
+@keyframes dm-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dm-skeleton-avatar,
+  .dm-skeleton-line {
+    animation: none;
+    background: var(--skeleton-placeholder-bg, var(--color-bg-subtle));
+  }
+}
+
+.dm-composer-textarea {
+  min-height: 42px;
+  max-height: 160px;
+  resize: none;
+  border-radius: var(--radius-lg, 0.75rem);
+  line-height: 1.4;
+  overflow-y: auto;
+  font-family: inherit;
+}
+
+.dm-msg-row.is-sending .dm-msg-bubble {
+  opacity: 0.7;
+}
+
+.dm-status-spinner {
+  font-size: 0.65rem;
+  margin-right: 0.2rem;
+}
+
+.dm-status-label {
+  font-size: 0.68rem;
+  color: var(--color-text-dim);
+}

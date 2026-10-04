@@ -182,6 +182,9 @@ return [
     'content_published_scheduled_success' => ':threads Themen und :announcements Ankündigungen wurden veröffentlicht.',
     'feed_reconcile_desc' => 'Themenfunktionen für den Discovery-Feed abgleichen und sicherstellen',
     'feed_reconciled_success' => 'Feed-Index für Mandant erfolgreich abgeglichen: :tenant',
+    'hosting_cron_desc' => 'Führt geplante Aufgaben und Hintergrund-Warteschlangenjobs für Shared Hosting aus',
+    'hosting_cron_locked' => 'Hosting-Cron wird derzeit in einem anderen Prozess ausgeführt.',
+    'hosting_cron_finished' => 'Hosting-Cron in :seconds s abgeschlossen. Warteschlangenjobs: :jobs, Ausgeführte Aufgaben: :tasks.',
     'title' => 'Manux CLI',
     'unknown_command' => 'Unbekannter Befehl: :command',
 ];

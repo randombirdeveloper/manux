@@ -7,6 +7,23 @@
     const STORE_NAME = 'threads';
     const MAX_ITEMS = 50;
     const MAX_CONCURRENT_DOWNLOADS = 3;
+    const LEVELS_ORDER = ['off', 'low', 'medium', 'high'];
+
+    const LEVEL_ICONS = {
+        off: 'fa-solid fa-circle-check',
+        low: 'fa-solid fa-leaf',
+        medium: 'fa-solid fa-scale-balanced',
+        high: 'fa-solid fa-shield-halved',
+        auto: 'fa-solid fa-wand-magic-sparkles'
+    };
+
+    const LEVEL_VARIANTS = {
+        off: 'neutral',
+        low: 'info',
+        medium: 'primary',
+        high: 'danger',
+        auto: 'purple'
+    };
 
     let currentEffectiveLevel = 'off';
     let hysteresisTimer = null;
@@ -15,11 +32,29 @@
     let isInitialized = false;
     let mediaRegionSequence = 0;
 
-    const MEDIA_REGION_SELECTOR = '[data-data-saver-region], [role="dialog"], .notification-drawer, .forum-sidebar, .site-container, .container, .site-main > .site-container, .site-main, .site-footer, main, footer';
+    function getI18n(key, fallback = '') {
+        const i18n = (typeof window !== 'undefined' && window.DataSaverI18n) || {};
+        return i18n[key] || fallback;
+    }
+
+    function getLevelLabel(level) {
+        const defaultLabels = {
+            off: 'Kapalı',
+            low: 'Eko',
+            medium: 'Dengeli',
+            high: 'Maksimum',
+            auto: 'Otomatik'
+        };
+        const i18nKey = `level_${level}`;
+        return getI18n(i18nKey, defaultLabels[level] || level);
+    }
 
     function getSavedLevel() {
         try {
-            return localStorage.getItem(STORAGE_KEY) || (window.__appConfig?.themeDefaults?.optimization_default) || 'off';
+            if (typeof localStorage === 'undefined') {
+                return (typeof window !== 'undefined' && window.__appConfig?.themeDefaults?.optimization_default) || 'off';
+            }
+            return localStorage.getItem(STORAGE_KEY) || (typeof window !== 'undefined' && window.__appConfig?.themeDefaults?.optimization_default) || 'off';
         } catch (_) {
             return 'off';
         }
@@ -44,9 +79,8 @@
             target = resolveAutoLevel();
         }
 
-        const levelsOrder = ['off', 'low', 'medium', 'high'];
-        const currentIdx = levelsOrder.indexOf(currentEffectiveLevel);
-        const targetIdx = levelsOrder.indexOf(target);
+        const currentIdx = LEVELS_ORDER.indexOf(currentEffectiveLevel);
+        const targetIdx = LEVELS_ORDER.indexOf(target);
 
         if (configured !== 'auto') {
             if (hysteresisTimer) {
@@ -77,21 +111,23 @@
         currentEffectiveLevel = level;
         const root = document.documentElement;
 
-        root.classList.remove('data-saver-low', 'data-saver-medium', 'data-saver-high');
-        if (level !== 'off') {
-            root.classList.add(`data-saver-${level}`);
-        }
+        if (root) {
+            root.classList.remove('data-saver-low', 'data-saver-medium', 'data-saver-high');
+            if (level !== 'off') {
+                root.classList.add(`data-saver-${level}`);
+            }
 
-        if (level === 'high') {
-            root.style.setProperty('--transition-fast', '0s');
-            root.style.setProperty('--transition-normal', '0s');
-            root.style.setProperty('--transition-slow', '0s');
-            pauseEffects(true);
-        } else {
-            root.style.removeProperty('--transition-fast');
-            root.style.removeProperty('--transition-normal');
-            root.style.removeProperty('--transition-slow');
-            pauseEffects(false);
+            if (level === 'high') {
+                root.style.setProperty('--transition-fast', '0s');
+                root.style.setProperty('--transition-normal', '0s');
+                root.style.setProperty('--transition-slow', '0s');
+                pauseEffects(true);
+            } else {
+                root.style.removeProperty('--transition-fast');
+                root.style.removeProperty('--transition-normal');
+                root.style.removeProperty('--transition-slow');
+                pauseEffects(false);
+            }
         }
 
         if (level === 'medium' || level === 'high') {
@@ -114,6 +150,7 @@
     }
 
     function pauseEffects(paused) {
+        if (typeof document === 'undefined') return;
         const isReduced = paused || (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
         const animElements = document.querySelectorAll('.animate-spin, .animate-pulse, .animate-bounce, [class*="shimmer"]');
         animElements.forEach(el => {
@@ -240,6 +277,9 @@
     function adaptMediaElements(scope, force = false) {
         const root = (scope && typeof scope.querySelectorAll === 'function') ? scope : document;
         const isHigh = currentEffectiveLevel === 'high';
+        const defaultLoadTooltip = getI18n('image_load_tooltip', 'Görseli Yükle');
+        const defaultMediaLabel = getI18n('media_label', 'Görsel');
+
         const targets = root.querySelectorAll('.post-content img, .postbit-content img, [data-post-content] img, .user-content-typography img, .blog-article__content img, img.blog-card__cover, img.blog-article__cover, img[data-cover-img], .blog-card__cover-link img, .blog-article__cover-wrap img, img[data-src], img.hero-card__avatar, .hero-card img, img.user-avatar-img, img[data-avatar-img], [data-user-avatar] img, .blog-card__author-avatar, .blog-hero-slide__author-avatar, .blog-article__author-avatar, .blog-comment__avatar, .blog-card__author img, .blog-article__author img, .blog-comment__avatar-wrap img, [data-media-type="avatar"], .data-saver-media, .lang-btn__flag, .language-selection-btn__flag');
         targets.forEach(img => {
             if (img.closest('.site-header, .navbar, .brand') || img.hasAttribute('data-no-data-saver')) return;
@@ -272,7 +312,7 @@
             if (!originalSrc || originalSrc.startsWith('data:')) return;
 
             const altText = img.getAttribute('alt') || '';
-            const tooltipText = img.getAttribute('data-load-text') || (isAvatar ? 'Görseli Yükle' : (altText ? `${altText} — Yükle` : 'Görseli Yükle'));
+            const tooltipText = img.getAttribute('data-load-text') || (isAvatar ? defaultLoadTooltip : (altText ? `${altText} — ${defaultLoadTooltip}` : defaultLoadTooltip));
 
             const avatarWrap = img.closest('.user-avatar-wrap, .profile-avatar-wrap, .profile-thread-item__avatar, .profile-user-card__avatar, .blog-card__author, .blog-article__author, .blog-comment__avatar-wrap, .blog-hero-slide__author, [data-user-avatar]') || img.parentElement;
             const avatarFallback = avatarWrap ? avatarWrap.querySelector('[data-avatar-fallback], .avatar-fallback, .user-avatar-fallback, .blog-card__author-avatar--initial, .blog-hero-slide__author-avatar--initial, .blog-article__author-avatar--initial, .blog-comment__avatar--initial') : null;
@@ -326,8 +366,7 @@
                     card.setAttribute('aria-label', tooltipText);
                 }
 
-                const fallbackTooltip = isAvatar ? 'Görseli Yükle' : (altText ? `${altText} — Yükle` : 'Görseli Yükle');
-                const tooltipContent = tooltipText || fallbackTooltip;
+                const tooltipContent = tooltipText || defaultLoadTooltip;
 
                 if (isAvatar) {
                     card.innerHTML = `
@@ -339,7 +378,7 @@
                 } else {
                     card.innerHTML = `
                         <i class="fa-solid fa-image text-xs text-primary/80" aria-hidden="true"></i>
-                        <span class="text-xs text-muted font-medium truncate max-w-[200px]">${altText ? escapeHtml(altText) : 'Görsel'}</span>
+                        <span class="text-xs text-muted font-medium truncate max-w-[200px]">${altText ? escapeHtml(altText) : defaultMediaLabel}</span>
                         <span class="data-saver-tooltip" role="tooltip">${escapeHtml(tooltipContent)}</span>
                         <span class="sr-only">${escapeHtml(altText)}</span>
                         <button type="button" class="sr-only btn-load-single-image" tabindex="-1" aria-hidden="true"></button>
@@ -449,6 +488,7 @@
     }
 
     function getMediaRegionId(region) {
+        if (!region) return 'media-region-0';
         if (!region.dataset.saverRegionId) {
             mediaRegionSequence++;
             region.dataset.saverRegionId = `media-region-${mediaRegionSequence}`;
@@ -598,32 +638,11 @@
         });
     }
 
-    const LEVEL_MAP = ['off', 'low', 'medium', 'high'];
-    const LEVEL_LABELS = {
-        off: 'Kapalı',
-        low: 'Eko',
-        medium: 'Dengeli',
-        high: 'Maksimum',
-        auto: 'Otomatik'
-    };
-    const LEVEL_ICONS = {
-        off: 'fa-solid fa-circle-check',
-        low: 'fa-solid fa-leaf',
-        medium: 'fa-solid fa-scale-balanced',
-        high: 'fa-solid fa-shield-halved',
-        auto: 'fa-solid fa-wand-magic-sparkles'
-    };
-    const LEVEL_VARIANTS = {
-        off: 'neutral',
-        low: 'info',
-        medium: 'primary',
-        high: 'danger',
-        auto: 'purple'
-    };
-
     function setSavedLevel(lvl) {
         try {
-            localStorage.setItem(STORAGE_KEY, lvl);
+            if (typeof localStorage !== 'undefined') {
+                localStorage.setItem(STORAGE_KEY, lvl);
+            }
         } catch (_) {}
         evaluateOptimization(lvl !== 'auto');
         syncAllControls();
@@ -632,8 +651,8 @@
     function syncAllControls() {
         const configured = getSavedLevel();
         const effective = currentEffectiveLevel;
-        const idx = Math.max(0, LEVEL_MAP.indexOf(configured === 'auto' ? effective : configured));
-        const fillPercent = (idx / (LEVEL_MAP.length - 1)) * 100;
+        const idx = Math.max(0, LEVELS_ORDER.indexOf(configured === 'auto' ? effective : configured));
+        const fillPercent = (idx / (LEVELS_ORDER.length - 1)) * 100;
 
         document.querySelectorAll('[data-saver-slider], .data-saver-track-wrapper .perf-slider').forEach(slider => {
             if (slider.closest('#feed-preferences-modal') || slider.classList.contains('feed-pref-slider') || slider.id === 'feed-pref-ratio') return;
@@ -667,7 +686,7 @@
         });
 
         document.querySelectorAll('#data-saver-effective-badge, [data-saver-badge]').forEach(badge => {
-            badge.textContent = LEVEL_LABELS[effective] || effective;
+            badge.textContent = getLevelLabel(effective);
             ['badge--neutral', 'badge--info', 'badge--primary', 'badge--warning', 'badge--danger', 'badge--purple', 'badge--subtle'].forEach(cls => {
                 badge.classList.remove(cls);
             });
@@ -684,12 +703,12 @@
         });
 
         document.querySelectorAll('[data-saver-detail-card]').forEach(card => {
-            const key = configured === 'auto' ? 'auto' : (LEVEL_MAP[idx] || 'off');
+            const key = configured === 'auto' ? 'auto' : (LEVELS_ORDER[idx] || 'off');
             const statusCard = card.classList.contains('status-card') ? card : card.querySelector('.status-card');
             const titleEl = card.querySelector('[data-saver-detail-title], .status-card__title');
             const descEl = card.querySelector('[data-saver-detail-desc], .status-card__message');
             const iconEl = card.querySelector('[data-saver-detail-icon], .status-card__icon-wrap');
-            const label = card.getAttribute(`data-label-${key}`) || LEVEL_LABELS[key] || key;
+            const label = card.getAttribute(`data-label-${key}`) || getLevelLabel(key);
             const desc = card.getAttribute(`data-desc-${key}`) || '';
             if (titleEl) titleEl.textContent = label;
             if (descEl) descEl.textContent = desc;
@@ -717,7 +736,7 @@
             const slider = e.target.closest('[data-saver-slider], .data-saver-track-wrapper .perf-slider, .perf-slider');
             if (!slider || slider.closest('#feed-preferences-modal') || slider.classList.contains('feed-pref-slider') || slider.id === 'feed-pref-ratio') return;
             const val = parseInt(slider.value, 10);
-            const targetLevel = LEVEL_MAP[val] || 'off';
+            const targetLevel = LEVELS_ORDER[val] || 'off';
             setSavedLevel(targetLevel);
         });
 
@@ -737,7 +756,7 @@
             const slider = e.target.closest('[data-saver-slider], .data-saver-track-wrapper .perf-slider, .perf-slider');
             if (slider && !slider.closest('#feed-preferences-modal') && !slider.classList.contains('feed-pref-slider') && slider.id !== 'feed-pref-ratio') {
                 const val = parseInt(slider.value, 10);
-                const targetLevel = LEVEL_MAP[val] || 'off';
+                const targetLevel = LEVELS_ORDER[val] || 'off';
                 setSavedLevel(targetLevel);
                 return;
             }
@@ -753,8 +772,8 @@
             const tick = e.target.closest('.perf-slider-tick');
             if (tick && !tick.closest('#feed-preferences-modal') && !tick.classList.contains('feed-slider-tick') && typeof tick.dataset.levelIdx !== 'undefined') {
                 const tickIdx = parseInt(tick.dataset.levelIdx, 10);
-                if (!isNaN(tickIdx) && LEVEL_MAP[tickIdx]) {
-                    setSavedLevel(LEVEL_MAP[tickIdx]);
+                if (!isNaN(tickIdx) && LEVELS_ORDER[tickIdx]) {
+                    setSavedLevel(LEVELS_ORDER[tickIdx]);
                 }
                 return;
             }
@@ -809,6 +828,11 @@
         if (dbInstance) return Promise.resolve(dbInstance);
 
         return new Promise((resolve, reject) => {
+            if (typeof indexedDB === 'undefined') {
+                resolve(null);
+                return;
+            }
+
             const req = indexedDB.open(DB_NAME, DB_VERSION);
             req.onupgradeneeded = (e) => {
                 const db = e.target.result;
@@ -854,9 +878,10 @@
     async function saveThreadForOffline(threadId) {
         try {
             const db = await openDatabase();
+            if (!db) return;
             const count = await getSavedThreadsCount(db);
             if (count >= MAX_ITEMS) {
-                notify('Çevrimdışı depolama kotası doldu (Maksimum 50 sayfa).', 'warning');
+                notify(getI18n('offline_storage_full', 'Offline storage quota exceeded (Maximum 50 pages).'), 'warning');
                 return;
             }
 
@@ -881,14 +906,18 @@
                 tx.onerror = () => reject(tx.error);
             });
 
-            notify('Konu çevrimdışı okuma için kaydedildi.', 'success');
+            notify(getI18n('offline_saved_success', 'Thread saved for offline reading.'), 'success');
         } catch (_) {
-            notify('Konu çevrimdışı kaydedilemedi.', 'error');
+            notify(getI18n('offline_save_error', 'Could not save thread for offline reading.'), 'error');
         }
     }
 
     function getSavedThreadsCount(db) {
         return new Promise((resolve) => {
+            if (!db) {
+                resolve(0);
+                return;
+            }
             const tx = db.transaction(STORE_NAME, 'readonly');
             const store = tx.objectStore(STORE_NAME);
             const req = store.count();
@@ -899,6 +928,7 @@
 
     function getAllSavedThreads() {
         return openDatabase().then(db => {
+            if (!db) return Promise.resolve([]);
             return new Promise((resolve) => {
                 const tx = db.transaction(STORE_NAME, 'readonly');
                 const store = tx.objectStore(STORE_NAME);
@@ -911,7 +941,8 @@
 
     function deleteSavedThread(threadId) {
         return openDatabase().then(db => {
-            return new Promise((resolve) => {
+            if (!db) return Promise.resolve();
+            return new Promise((resolve, reject) => {
                 const tx = db.transaction(STORE_NAME, 'readwrite');
                 const store = tx.objectStore(STORE_NAME);
                 const req = store.delete(threadId);
@@ -928,30 +959,34 @@
     }
 
     initListeners();
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => {
+    if (typeof document !== 'undefined') {
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                evaluateOptimization(true);
+                syncAllControls();
+            });
+        } else {
             evaluateOptimization(true);
             syncAllControls();
-        });
-    } else {
-        evaluateOptimization(true);
-        syncAllControls();
+        }
     }
 
-    window.DataSaver = {
-        getLevel: () => currentEffectiveLevel,
-        getAppliedLevel: () => currentEffectiveLevel,
-        getConfiguredLevel: getSavedLevel,
-        getRawLevel: getSavedLevel,
-        getBlockedCount: getBlockedCount,
-        setLevel: setSavedLevel,
-        getAllSavedThreads,
-        deleteSavedThread,
-        saveThreadForOffline,
-        loadAllImages: loadAllImagesConcurrently,
-        loadSingleMedia: loadImage,
-        syncControls: syncAllControls,
-        refreshMedia: refreshMedia,
-        processContainer: refreshMedia
-    };
+    if (typeof window !== 'undefined') {
+        window.DataSaver = {
+            getLevel: () => currentEffectiveLevel,
+            getAppliedLevel: () => currentEffectiveLevel,
+            getConfiguredLevel: getSavedLevel,
+            getRawLevel: getSavedLevel,
+            getBlockedCount: getBlockedCount,
+            setLevel: setSavedLevel,
+            getAllSavedThreads,
+            deleteSavedThread,
+            saveThreadForOffline,
+            loadAllImages: loadAllImagesConcurrently,
+            loadSingleMedia: loadImage,
+            syncControls: syncAllControls,
+            refreshMedia: refreshMedia,
+            processContainer: refreshMedia
+        };
+    }
 })();

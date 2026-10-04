@@ -9,7 +9,7 @@ use App\Console\Commands\ExportLayoutCommand;
 use App\Console\Commands\ImportLayoutCommand;
 use App\Database\Connection;
 use App\Database\MigrationRunner;
-use App\GraphQL\GraphQLController;
+use Manux\Extension\GraphQLApi\GraphQLController;
 use App\Application\Contracts\GraphQLExecutorInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Http\Psr7Request;

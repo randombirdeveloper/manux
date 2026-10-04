@@ -75,8 +75,12 @@ if (!function_exists('load_partial')) {
             $themeManager = new \App\View\ThemeManager();
         }
         $cleanName = ltrim($name, '/');
-        if (!str_starts_with($cleanName, 'partials/') && !str_contains($cleanName, '/')) {
-            $cleanName = "partials/{$cleanName}";
+        if (!str_starts_with($cleanName, 'partials/')) {
+            $potentialPartial = $themeManager->resolveTemplate("partials/{$cleanName}");
+            if (file_exists($potentialPartial)) {
+                \App\Core\FileLoader::include($potentialPartial, $data);
+                return;
+            }
         }
         $partialPath = $themeManager->resolveTemplate($cleanName);
         \App\Core\FileLoader::include($partialPath, $data);

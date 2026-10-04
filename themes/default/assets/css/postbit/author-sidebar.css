@@ -1,0 +1,253 @@
+.postbit__side-panel {
+    display: none;
+}
+
+.postbit__side-divider {
+    display: none;
+}
+
+.postbit__avatar-frame {
+    width: var(--postbit-avatar-frame-size);
+    height: var(--postbit-avatar-frame-size);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--color-surface) 60%, var(--color-surface-elevated));
+    border: 1px solid var(--color-border-subtle);
+    box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.15);
+    margin: 0 auto;
+}
+
+.postbit__avatar-frame .user-avatar-wrap {
+    width: var(--postbit-avatar-size);
+    height: var(--postbit-avatar-size);
+    min-width: var(--postbit-avatar-size);
+    min-height: var(--postbit-avatar-size);
+    border-radius: 14px;
+}
+
+.postbit__avatar-accent {
+    position: absolute;
+    width: var(--postbit-accent-size);
+    height: var(--postbit-accent-size);
+    border-color: var(--color-primary);
+    border-style: solid;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.postbit__avatar-accent--tl {
+    top: -1px;
+    left: -1px;
+    border-width: 2px 0 0 2px;
+    border-top-left-radius: 16px;
+}
+
+.postbit__avatar-accent--br {
+    bottom: -1px;
+    right: -1px;
+    border-width: 0 2px 2px 0;
+    border-bottom-right-radius: 16px;
+}
+
+.postbit__avatar-link {
+    display: block;
+    border-radius: 14px;
+    transition: transform var(--transition-fast);
+}
+
+.postbit__avatar-link:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
+.postbit__side-details {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+}
+
+.postbit__side-name-wrap {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.postbit__side-username {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-text);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.3;
+    word-break: break-word;
+}
+
+.postbit__rank-band {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    max-width: 100%;
+    padding: 0 10px 0 0;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface-elevated));
+    border: 1px solid var(--brand-border);
+    color: var(--badge-primary-text, var(--color-text));
+    font-size: 11.5px;
+    font-weight: 600;
+    position: relative;
+    overflow: hidden;
+    clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+}
+
+.postbit__rank-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    min-width: 32px;
+    height: 100%;
+    color: var(--color-primary);
+    font-size: 12px;
+}
+
+.postbit__rank-divider {
+    width: 1px;
+    height: 22px;
+    background-color: var(--color-border);
+    transform: rotate(-12deg);
+    margin: 0 6px 0 2px;
+    flex-shrink: 0;
+}
+
+.postbit__rank-label {
+    white-space: normal;
+    word-break: break-word;
+    line-height: 1.25;
+    padding: 4px 0;
+}
+
+.postbit__side-action {
+    margin-top: 4px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.postbit__member-info-btn--side {
+    width: 100%;
+    justify-content: center;
+    min-height: 34px;
+}
+
+.postbit__side-divider {
+    width: 1px;
+    background-color: var(--color-border-subtle);
+    position: relative;
+    flex-shrink: 0;
+}
+
+.postbit__side-divider--with-avatar::after {
+    content: '';
+    position: absolute;
+    top: calc(var(--postbit-avatar-frame-size) + var(--postbit-panel-pt));
+    left: -1px;
+    width: 3px;
+    height: 16px;
+    background: var(--color-primary);
+    border-radius: 2px;
+    clip-path: polygon(0 0, 100% 3px, 100% 13px, 0 100%);
+}
+
+@media (min-width: 800px) {
+    .postbit--vertical .postbit__body-wrap {
+        display: flex;
+        flex-direction: row;
+    }
+
+    .postbit--vertical .postbit__side-panel {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        width: var(--postbit-panel-width);
+        min-width: var(--postbit-panel-width);
+        max-width: var(--postbit-panel-width);
+        flex-shrink: 0;
+        padding: var(--postbit-panel-pt) var(--postbit-panel-px) var(--postbit-panel-pb);
+        background: var(--color-surface-elevated);
+        gap: 14px;
+        box-sizing: border-box;
+    }
+
+    .postbit--vertical .postbit__side-divider {
+        display: block;
+    }
+
+    .postbit--vertical .postbit__header-user .postbit__avatar-wrap,
+    .postbit--vertical .postbit__header-user .postbit__user-main,
+    .postbit--vertical .postbit__member-info-btn--header {
+        display: none !important;
+    }
+
+    .postbit--vertical .postbit__member-info-btn--side {
+        display: inline-flex;
+    }
+
+    .postbit--horizontal .postbit__member-info-btn--side,
+    .postbit--horizontal .postbit__side-divider {
+        display: none !important;
+    }
+}
+
+@container postbit-flow (min-width: 800px) {
+    .postbit--vertical .postbit__body-wrap {
+        display: flex;
+        flex-direction: row;
+    }
+
+    .postbit--vertical .postbit__side-panel {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        width: var(--postbit-panel-width);
+        min-width: var(--postbit-panel-width);
+        max-width: var(--postbit-panel-width);
+        flex-shrink: 0;
+        padding: var(--postbit-panel-pt) var(--postbit-panel-px) var(--postbit-panel-pb);
+        background: var(--color-surface-elevated);
+        gap: 14px;
+        box-sizing: border-box;
+    }
+
+    .postbit--vertical .postbit__side-divider {
+        display: block;
+    }
+
+    .postbit--vertical .postbit__header-user .postbit__avatar-wrap,
+    .postbit--vertical .postbit__header-user .postbit__user-main,
+    .postbit--vertical .postbit__member-info-btn--header {
+        display: none !important;
+    }
+
+    .postbit--vertical .postbit__member-info-btn--side {
+        display: inline-flex;
+    }
+
+    .postbit--horizontal .postbit__member-info-btn--side,
+    .postbit--horizontal .postbit__side-divider {
+        display: none !important;
+    }
+}

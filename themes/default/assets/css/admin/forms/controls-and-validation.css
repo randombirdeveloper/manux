@@ -1,0 +1,241 @@
+.admin-field-group,
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    margin-bottom: 1.25rem;
+    position: relative;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.form-row {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    width: 100%;
+}
+
+.form-col {
+    flex: 1 1 0%;
+    min-width: 220px;
+}
+
+.admin-field-label,
+.form-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--admin-muted);
+    user-select: none;
+    line-height: 1.25;
+}
+
+.admin-field-required,
+.form-label--required::after {
+    color: var(--brand-primary);
+    font-weight: 700;
+    font-size: 0.875rem;
+    line-height: 1;
+}
+
+.form-label--required::after {
+    content: '*';
+}
+
+.admin-field,
+.admin-input,
+.form-control,
+input[type="text"].admin-field,
+input[type="password"].admin-field,
+input[type="email"].admin-field,
+input[type="number"].admin-field,
+input[type="search"].admin-field,
+input[type="url"].admin-field,
+input[type="tel"].admin-field,
+input[type="date"].admin-field,
+input[type="datetime-local"].admin-field,
+input[type="text"].admin-input,
+input[type="password"].admin-input,
+input[type="email"].admin-input,
+input[type="number"].admin-input,
+input[type="search"].admin-input,
+input[type="url"].admin-input,
+input[type="tel"].admin-input,
+input[type="date"].admin-input,
+input[type="datetime-local"].admin-input {
+    width: 100%;
+    height: 44px;
+    min-height: 44px;
+    box-sizing: border-box;
+    background-color: var(--admin-bg);
+    border: 1px solid var(--admin-border);
+    border-radius: 0.65rem;
+    padding: 0 0.875rem;
+    font-size: 0.875rem;
+    font-family: var(--admin-font-body, system-ui, sans-serif);
+    line-height: 1.5;
+    color: var(--admin-text);
+    outline: none;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.admin-field:hover,
+.admin-input:hover,
+.form-control:hover {
+    border-color: var(--brand-border);
+    background-color: var(--admin-surface-raised);
+}
+
+.admin-field:focus,
+.admin-input:focus,
+.form-control:focus,
+.admin-textarea:focus,
+textarea.admin-input:focus,
+textarea.form-control:focus {
+    border-color: var(--brand-primary) !important;
+    background-color: var(--admin-bg) !important;
+    box-shadow: 0 0 0 3px var(--brand-ring) !important;
+    outline: none !important;
+}
+
+.admin-textarea,
+textarea.admin-input,
+textarea.form-control {
+    width: 100%;
+    min-height: 100px;
+    box-sizing: border-box;
+    background-color: var(--admin-bg);
+    border: 1px solid var(--admin-border);
+    border-radius: 0.65rem;
+    padding: 0.625rem 0.875rem;
+    font-size: 0.875rem;
+    font-family: var(--admin-font-body, system-ui, sans-serif);
+    line-height: 1.5;
+    color: var(--admin-text);
+    outline: none;
+    resize: vertical;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.admin-textarea:hover,
+textarea.admin-input:hover,
+textarea.form-control:hover {
+    border-color: var(--brand-border);
+    background-color: var(--admin-surface-raised);
+}
+
+.admin-field::placeholder,
+.admin-input::placeholder,
+.form-control::placeholder,
+.admin-textarea::placeholder,
+textarea.admin-input::placeholder,
+textarea.form-control::placeholder {
+    color: var(--admin-muted);
+    opacity: 0.7;
+}
+
+.admin-field-with-icon {
+    position: relative;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.admin-field-icon {
+    position: absolute;
+    left: 0.875rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1rem;
+    height: 1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--admin-muted);
+    font-size: 0.875rem;
+    line-height: 1;
+    pointer-events: none;
+    z-index: 2;
+    transition: color 0.16s ease;
+}
+
+.admin-field-with-icon.has-textarea .admin-field-icon {
+    top: 1.125rem;
+    transform: none;
+}
+
+.admin-field-with-icon:focus-within .admin-field-icon {
+    color: var(--brand-primary);
+}
+
+.admin-field--with-icon {
+    padding-left: 2.625rem !important;
+}
+
+.admin-field.admin-field--error,
+.admin-field.is-invalid,
+.admin-field[aria-invalid="true"],
+.admin-input.is-invalid,
+.admin-input--error,
+.admin-textarea.admin-field--error,
+.admin-textarea.is-invalid,
+.admin-textarea[aria-invalid="true"] {
+    border-color: #ef4444 !important;
+}
+
+.admin-field.admin-field--error:focus,
+.admin-field.is-invalid:focus,
+.admin-field[aria-invalid="true"]:focus,
+.admin-input.is-invalid:focus,
+.admin-input--error:focus,
+.admin-textarea.admin-field--error:focus,
+.admin-textarea.is-invalid:focus,
+.admin-textarea[aria-invalid="true"]:focus {
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22) !important;
+}
+
+.admin-field:disabled,
+.admin-field.is-disabled,
+.admin-input:disabled,
+.admin-textarea:disabled,
+.admin-textarea.is-disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    background-color: rgba(0, 0, 0, 0.15) !important;
+    border-color: var(--admin-border-subtle) !important;
+    pointer-events: none;
+}
+
+.admin-field:read-only,
+.admin-field.is-readonly,
+.admin-input:read-only,
+.admin-textarea:read-only,
+.admin-textarea.is-readonly {
+    background-color: var(--admin-surface);
+    border-color: var(--admin-border-subtle);
+    cursor: default;
+}
+
+.admin-field-help,
+.form-hint,
+.form-help,
+.form-text {
+    margin: 0.25rem 0 0;
+    font-size: 0.75rem;
+    color: var(--admin-muted);
+    line-height: 1.4;
+}
+
+.admin-field-error,
+.form-error,
+.invalid-feedback {
+    margin: 0.25rem 0 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #ef4444;
+    line-height: 1.4;
+}

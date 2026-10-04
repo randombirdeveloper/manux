@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Framework\Engine;
 
+use Framework\Contracts\ConfigInterface;
 use Framework\Contracts\Extension\ExtensionManifest;
 use Framework\Contracts\Extension\ExtensionProviderInterface;
 use Framework\Contracts\Extension\ExtensionSourceInterface;
@@ -72,6 +73,23 @@ final class BootCoordinator
             if (!$manifest instanceof ExtensionManifest) {
                 continue;
             }
+            $configRes = $manifest->getConfigResource();
+            if ($configRes !== null) {
+                $configPath = rtrim($manifest->getBasePath(), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . ltrim($configRes, '/\\');
+                $extConfig = $this->loadConfigFile($configPath);
+                if ($extConfig !== [] && $container->has(ConfigInterface::class)) {
+                    $configService = $container->get(ConfigInterface::class);
+                    if ($configService instanceof ConfigInterface) {
+                        $configService->set('extensions.' . $manifest->getId(), $extConfig);
+                    }
+                }
+            }
+        }
+
+        foreach ($sortedManifests as $manifest) {
+            if (!$manifest instanceof ExtensionManifest) {
+                continue;
+            }
             $provider = $this->resolveProvider($manifest->getProviderClass(), $container);
             $this->instantiatedProviders[$manifest->getId()] = $provider;
             $regContext = new ExtensionRegistrationContext($container, $manifest->getId(), $manifest->getBasePath());
@@ -121,6 +139,7 @@ final class BootCoordinator
     {
         $this->discoveredManifests = [];
         $existingIds = [];
+        $autoloader = ExtensionAutoloader::getInstance();
 
         foreach ($this->sources as $source) {
             if (!$source instanceof ExtensionSourceInterface) {
@@ -130,11 +149,19 @@ final class BootCoordinator
                 if (!$manifest instanceof ExtensionManifest) {
                     continue;
                 }
+                $autoload = $manifest->getAutoload();
+                if (isset($autoload['psr-4']) && is_array($autoload['psr-4'])) {
+                    foreach ($autoload['psr-4'] as $prefix => $path) {
+                        $autoloader->addPsr4((string)$prefix, (string)$path, $manifest->getBasePath());
+                    }
+                }
                 $this->validator->validate($manifest, $existingIds);
                 $existingIds[] = $manifest->getId();
                 $this->discoveredManifests[$manifest->getId()] = $manifest;
             }
         }
+
+        $autoloader->persistCache();
 
         return $this->discoveredManifests;
     }
@@ -177,5 +204,27 @@ final class BootCoordinator
         }
 
         return $instance;
+    }
+
+    private function loadConfigFile(string $path): array
+    {
+        if (!is_file($path)) {
+            return [];
+        }
+
+        if (str_ends_with($path, '.json')) {
+            $raw = file_get_contents($path);
+            if (is_string($raw)) {
+                $decoded = json_decode($raw, true);
+                return is_array($decoded) ? $decoded : [];
+            }
+            return [];
+        }
+
+        $loaded = (static function (string $file): mixed {
+            return require $file;
+        })($path);
+
+        return is_array($loaded) ? $loaded : [];
     }
 }

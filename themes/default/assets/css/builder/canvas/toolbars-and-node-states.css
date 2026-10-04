@@ -1,0 +1,95 @@
+.swal2-container {
+    z-index: 100100 !important;
+}
+
+.builder-element-toolbar {
+    position: absolute;
+    top: -14px;
+    right: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 6px;
+    border-radius: 6px;
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid var(--color-border, #334155);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    z-index: 50;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+    transform: translateY(3px);
+}
+
+.builder-widget-wrapper:hover .builder-element-toolbar,
+.builder-widget-wrapper.designer-selected .builder-element-toolbar,
+[data-builder-section]:hover > .builder-element-toolbar,
+[data-builder-col]:hover > .builder-element-toolbar {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+.builder-toolbar-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-text-dim, #94a3b8);
+    padding: 0 4px;
+    user-select: none;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.builder-toolbar-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    border: none;
+    background: transparent;
+    color: var(--color-text-dim, #94a3b8);
+    font-size: 11px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.builder-toolbar-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+}
+
+.builder-toolbar-btn--toggle-visibility:hover {
+    color: var(--color-warning, #f59e0b);
+}
+
+.builder-toolbar-btn--delete:hover {
+    color: var(--color-danger, #ef4444);
+    background: rgba(239, 68, 68, 0.15);
+}
+
+.builder-node--hidden {
+    opacity: 0.45 !important;
+    outline: 2px dashed rgba(245, 158, 11, 0.6) !important;
+    position: relative !important;
+    filter: grayscale(0.5);
+}
+
+.builder-node--hidden::after {
+    content: attr(data-hidden-hint);
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(245, 158, 11, 0.9);
+    color: #000000;
+    pointer-events: none;
+    z-index: 10;
+}

@@ -1,13 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import fs from 'fs';
-import path from 'path';
+import '../../themes/default/assets/js/user-settings.js';
 
 describe('user settings management interactions', () => {
-    const rawScript = fs.readFileSync(
-        path.resolve(__dirname, '../../themes/default/assets/js/user-settings.js'),
-        'utf-8'
-    );
-
     beforeEach(() => {
         document.head.innerHTML = '<meta name="csrf-token" content="mock-settings-token">';
         document.body.innerHTML = `
@@ -103,8 +97,9 @@ describe('user settings management interactions', () => {
             fire: vi.fn().mockResolvedValue({ isConfirmed: true }),
         };
 
-        new Function(rawScript)();
-        document.dispatchEvent(new Event('DOMContentLoaded'));
+        if (typeof window.initUserSettings === 'function') {
+            window.initUserSettings();
+        }
     });
 
     it('submits profile form with json payload and updates version on success', async () => {

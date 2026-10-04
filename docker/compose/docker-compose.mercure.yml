@@ -1,0 +1,18 @@
+services:
+  mercure:
+    image: dunglas/mercure:v0.16.2
+    restart: unless-stopped
+    environment:
+      SERVER_NAME: ':80'
+      MERCURE_PUBLISHER_JWT_KEY: ${MERCURE_JWT_SECRET:?MERCURE_JWT_SECRET}
+      MERCURE_SUBSCRIBER_JWT_KEY: ${MERCURE_JWT_SECRET:?MERCURE_JWT_SECRET}
+    ports:
+      - "127.0.0.1:3000:80"
+    networks:
+      - forum_network
+
+  app:
+    environment:
+      - BROADCAST_DRIVER=mercure
+      - MERCURE_PUBLISH_URL=http://mercure:80/.well-known/mercure
+      - MERCURE_JWT_SECRET=${MERCURE_JWT_SECRET}

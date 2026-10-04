@@ -1,0 +1,52 @@
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+:root {
+  --overlay-opacity: 0.82;
+  --anim-speed-scale: 1;
+  --color-primary: #e11d48;
+  --primary-glow: rgba(225, 29, 72, 0.18);
+  --glass-bg: rgba(20, 20, 24, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --box-bg: rgba(255, 255, 255, 0.04);
+  --box-border: rgba(255, 255, 255, 0.08);
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --font-quote: "Playfair Display", Georgia, serif;
+}
+
+html[data-theme="light"], body.light {
+  --glass-bg: rgba(255, 255, 255, 0.9);
+  --glass-border: rgba(0, 0, 0, 0.1);
+  --box-bg: rgba(0, 0, 0, 0.03);
+  --box-border: rgba(0, 0, 0, 0.06);
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+}
+
+html[data-theme="midnight"], body.midnight {
+  --glass-bg: rgba(10, 12, 24, 0.85);
+  --glass-border: rgba(99, 102, 241, 0.2);
+  --box-bg: rgba(99, 102, 241, 0.05);
+}
+
+html[data-theme="ocean"], body.ocean {
+  --glass-bg: rgba(6, 20, 32, 0.85);
+  --glass-border: rgba(14, 165, 233, 0.2);
+  --box-bg: rgba(14, 165, 233, 0.05);
+}
+
+html[data-theme-accent="crimson"], [data-accent="crimson"], .accent-crimson { --color-primary: #e11d48; --primary-glow: rgba(225, 29, 72, 0.2); }
+html[data-theme-accent="emerald"], [data-accent="emerald"], .accent-emerald { --color-primary: #10b981; --primary-glow: rgba(16, 185, 129, 0.2); }
+html[data-theme-accent="indigo"], [data-accent="indigo"], .accent-indigo { --color-primary: #6366f1; --primary-glow: rgba(99, 102, 241, 0.2); }
+html[data-theme-accent="amber"], [data-accent="amber"], .accent-amber { --color-primary: #f59e0b; --primary-glow: rgba(245, 158, 11, 0.2); }
+html[data-theme-accent="cyan"], [data-accent="cyan"], .accent-cyan { --color-primary: #06b6d4; --primary-glow: rgba(6, 182, 212, 0.2); }
+
+html[data-anim-speed="slow"] { --anim-speed-scale: 1.6; }
+html[data-anim-speed="fast"] { --anim-speed-scale: 0.5; }
+html[data-anim-speed="normal"] { --anim-speed-scale: 1; }

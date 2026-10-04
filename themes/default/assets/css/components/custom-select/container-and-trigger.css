@@ -1,0 +1,77 @@
+.custom-select-container {
+    position: relative;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.custom-select-container.custom-select-open {
+    position: relative !important;
+    z-index: 9999 !important;
+}
+
+.custom-select-parent-open,
+div:has(> .custom-select-container.custom-select-open),
+div:has(.custom-select-container.custom-select-open),
+form:has(.custom-select-container.custom-select-open),
+section:has(.custom-select-container.custom-select-open),
+aside:has(.custom-select-container.custom-select-open),
+main:has(.custom-select-container.custom-select-open),
+article:has(.custom-select-container.custom-select-open),
+header:has(.custom-select-container.custom-select-open),
+nav:has(.custom-select-container.custom-select-open),
+fieldset:has(.custom-select-container.custom-select-open) {
+    position: relative !important;
+    z-index: 9999 !important;
+}
+
+.custom-select-trigger {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    box-sizing: border-box;
+    background-color: var(--color-surface-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 9px 38px 9px 13px;
+    font-size: var(--font-size-xs);
+    font-family: inherit;
+    color: var(--color-text);
+    text-align: left;
+    cursor: pointer;
+    outline: none;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    position: relative;
+    min-height: 42px;
+}
+
+.custom-select-trigger:focus,
+.custom-select-container.custom-select-open .custom-select-trigger {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--brand-ring);
+    background-color: var(--color-surface);
+}
+
+.custom-select-trigger .truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.custom-select-chevron {
+    position: absolute;
+    right: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-dim);
+    font-size: 11px;
+    pointer-events: none;
+    transition: transform var(--transition-fast), color var(--transition-fast);
+}
+
+.custom-select-container.custom-select-open .custom-select-chevron {
+    transform: translateY(-50%) rotate(180deg);
+    color: var(--color-primary);
+}

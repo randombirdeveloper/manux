@@ -1,0 +1,103 @@
+@keyframes presetShimmer {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+.avatar-preset-select-btn:not(.has-loaded),
+.banner-preset-select-btn:not(.has-loaded),
+.profile-banner-preset-btn:not(.has-loaded) {
+    background: var(--skeleton-gradient, linear-gradient(90deg, var(--color-surface-elevated) 25%, var(--color-surface) 50%, var(--color-surface-elevated) 75%));
+    background-size: 200% 100%;
+    animation: presetShimmer 1.5s infinite ease-in-out;
+}
+
+.avatar-preset-select-btn img,
+.banner-preset-select-btn img,
+.profile-banner-preset-btn img {
+    opacity: 0;
+    transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.avatar-preset-select-btn img.preset-img-loaded,
+.banner-preset-select-btn img.preset-img-loaded,
+.profile-banner-preset-btn img.preset-img-loaded,
+.avatar-preset-select-btn.has-loaded img,
+.banner-preset-select-btn.has-loaded img,
+.profile-banner-preset-btn.has-loaded img {
+    opacity: 1 !important;
+}
+
+.preset-skeleton-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.375rem;
+    pointer-events: none;
+    user-select: none;
+}
+
+.avatar-skeleton-shimmer {
+    width: 64px;
+    height: 64px;
+    border-radius: 9999px;
+    background: var(--skeleton-gradient, linear-gradient(90deg, var(--color-surface-elevated) 25%, var(--color-surface) 50%, var(--color-surface-elevated) 75%));
+    background-size: 200% 100%;
+    animation: presetShimmer 1.5s infinite ease-in-out;
+    box-sizing: border-box;
+    border: 2.5px solid var(--color-border);
+}
+
+@media (min-width: 640px) {
+    .avatar-skeleton-shimmer {
+        width: 72px;
+        height: 72px;
+    }
+}
+
+.avatar-skeleton-text {
+    width: 44px;
+    height: 9px;
+    border-radius: 4px;
+    background: var(--skeleton-gradient, linear-gradient(90deg, var(--color-surface-elevated) 25%, var(--color-surface) 50%, var(--color-surface-elevated) 75%));
+    background-size: 200% 100%;
+    animation: presetShimmer 1.5s infinite ease-in-out;
+}
+
+.banner-skeleton-shimmer {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-xl);
+    background: var(--skeleton-gradient, linear-gradient(90deg, var(--color-surface-elevated) 25%, var(--color-surface) 50%, var(--color-surface-elevated) 75%));
+    background-size: 200% 100%;
+    animation: presetShimmer 1.5s infinite ease-in-out;
+    border: 1.5px solid var(--color-border);
+    box-sizing: border-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .avatar-preset-select-btn:not(.has-loaded),
+    .banner-preset-select-btn:not(.has-loaded),
+    .profile-banner-preset-btn:not(.has-loaded),
+    .avatar-skeleton-shimmer,
+    .avatar-skeleton-text,
+    .banner-skeleton-shimmer {
+        animation: none !important;
+        background: var(--skeleton-placeholder-bg, var(--color-surface)) !important;
+    }
+}
+
+.preset-chunk-loader {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 0;
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+}

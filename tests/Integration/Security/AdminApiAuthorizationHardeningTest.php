@@ -29,10 +29,18 @@ final class AdminApiAuthorizationHardeningTest extends TestCase
     private EntityReportRepository $reportRepo;
     private DatabaseModerationActionRepository $actionRepo;
 
+    private \Tests\Support\TestDatabaseLifecycle $lifecycle;
+
     protected function setUp(): void
     {
-        $this->connection = new Connection();
-        $this->em = new EntityManager($this->connection);
+        $this->lifecycle = new \Tests\Support\TestDatabaseLifecycle();
+        $this->lifecycle->reset();
+
+        $container = Container::getInstance() ?? new Container();
+        Container::setInstance($container);
+
+        $this->connection = $container->has(Connection::class) ? $container->get(Connection::class) : new Connection();
+        $this->em = $container->has(EntityManager::class) ? $container->get(EntityManager::class) : new EntityManager($this->connection);
         $this->reportRepo = new EntityReportRepository($this->em);
         $this->actionRepo = new DatabaseModerationActionRepository($this->connection);
     }

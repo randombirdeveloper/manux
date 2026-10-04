@@ -1,0 +1,44 @@
+.card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.card-header {
+    padding: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--color-border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.card-body {
+    padding: var(--space-5);
+}
+
+.card-footer {
+    padding: var(--space-4) var(--space-5);
+    border-top: 1px solid var(--color-border-subtle);
+    background-color: var(--color-surface-elevated);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+.card--elevated {
+    background-color: var(--color-surface-elevated);
+}
+
+.card--glass {
+    background-color: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border-color: var(--glass-border);
+}
+
+.card--hoverable:hover,
+.card--interactive:hover {
+    border-color: var(--brand-border);
+    box-shadow: var(--shadow-glow-subtle);
+    transform: translateY(-2px);
+}

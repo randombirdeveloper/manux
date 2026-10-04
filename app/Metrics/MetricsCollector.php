@@ -6,12 +6,12 @@ namespace App\Metrics;
 
 use App\Http\Psr7Response;
 use App\Monitoring\Telemetry\InMemoryTelemetryStore;
-use App\Monitoring\Telemetry\RedisTelemetryStore;
 use App\Monitoring\Telemetry\TelemetryStoreInterface;
 
 class MetricsCollector
 {
     private static ?TelemetryStoreInterface $store = null;
+    private static mixed $redis = null;
     private static array $counters = [
         'http_requests_total' => 0,
         'http_requests_errors_total' => 0,
@@ -26,16 +26,11 @@ class MetricsCollector
     ];
 
     private static array $histograms = [];
-    private static ?object $redis = null;
 
     public static function getStore(): TelemetryStoreInterface
     {
         if (self::$store === null) {
-            if (self::$redis !== null) {
-                self::$store = new RedisTelemetryStore(self::$redis, 'metrics:');
-            } else {
-                self::$store = new InMemoryTelemetryStore();
-            }
+            self::$store = new InMemoryTelemetryStore();
         }
         return self::$store;
     }
@@ -45,15 +40,12 @@ class MetricsCollector
         self::$store = $store;
     }
 
-    public static function setRedis(?object $redis): void
+    public static function setRedis(mixed $redis): void
     {
         self::$redis = $redis;
-        if ($redis !== null) {
-            self::$store = new RedisTelemetryStore($redis, 'metrics:');
-        }
     }
 
-    public static function getRedis(): ?object
+    public static function getRedis(): mixed
     {
         return self::$redis;
     }
@@ -63,6 +55,13 @@ class MetricsCollector
         $key = self::formatMetricKey($name, $labels);
         self::$counters[$key] = (self::$counters[$key] ?? 0) + $amount;
         self::getStore()->increment($name, $amount, $labels);
+        if (self::$redis !== null && is_object(self::$redis) && method_exists(self::$redis, 'hIncrBy')) {
+            try {
+                self::$redis->hIncrBy('metrics:counters', $key, $amount);
+            } catch (\Throwable $e) {
+                error_log('[MetricsCollector] ' . $e->getMessage());
+            }
+        }
     }
 
     public static function setGauge(string $name, float|int $value, array $labels = []): void
@@ -70,6 +69,13 @@ class MetricsCollector
         $key = self::formatMetricKey($name, $labels);
         self::$gauges[$key] = $value;
         self::getStore()->gauge($name, $value, $labels);
+        if (self::$redis !== null && is_object(self::$redis) && method_exists(self::$redis, 'hSet')) {
+            try {
+                self::$redis->hSet('metrics:gauges', $key, (string)$value);
+            } catch (\Throwable $e) {
+                error_log('[MetricsCollector] ' . $e->getMessage());
+            }
+        }
     }
 
     public static function observe(string $name, float $value, array $labels = []): void
@@ -148,8 +154,8 @@ class MetricsCollector
             'memory_usage_bytes' => 0,
         ];
         self::$histograms = [];
-        self::$redis = null;
         self::$store = null;
+        self::$redis = null;
     }
 
     public function renderPrometheusText(): string

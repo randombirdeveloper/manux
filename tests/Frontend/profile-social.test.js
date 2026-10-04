@@ -1,12 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import fs from 'fs';
-import path from 'path';
+import '../../themes/default/assets/js/profile-social.js';
 
 describe('profile social interactions', () => {
-    const rawScript = fs.readFileSync(
-        path.resolve(__dirname, '../../themes/default/assets/js/profile-social.js'),
-        'utf-8'
-    );
 
     beforeEach(() => {
         document.head.innerHTML = '<meta name="csrf-token" content="mock-token">';
@@ -95,8 +90,9 @@ describe('profile social interactions', () => {
             fire: vi.fn().mockResolvedValue({ isConfirmed: true }),
         };
 
-        new Function(rawScript)();
-        document.dispatchEvent(new Event('DOMContentLoaded'));
+        if (typeof window.initProfileSocial === 'function') {
+            window.initProfileSocial();
+        }
     });
 
     it('toggles follow state and updates follower count on success', async () => {

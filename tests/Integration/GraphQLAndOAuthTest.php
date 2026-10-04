@@ -13,7 +13,7 @@ use App\Database\MigrationRunner;
 use App\Domain\Entities\Post;
 use App\Domain\Entities\Thread;
 use App\Exceptions\OAuthAuthenticationException;
-use App\GraphQL\GraphQLController;
+use Manux\Extension\GraphQLApi\GraphQLController;
 use App\Http\Psr7Request;
 use Tests\Fixtures\HttpClientFake;
 use App\Application\Contracts\GraphQLExecutorInterface;

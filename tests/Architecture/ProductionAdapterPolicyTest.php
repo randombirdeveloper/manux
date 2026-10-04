@@ -10,7 +10,7 @@ final class ProductionAdapterPolicyTest extends TestCase
 {
     public function testGraphQLDoesNotUsePseudoParsing(): void
     {
-        $source = $this->source('app/GraphQL/GraphQLController.php');
+        $source = $this->source('extensions/official/graphql_api/src/GraphQLController.php');
 
         self::assertStringNotContainsString('GraphQLQueryParser', $source);
         self::assertStringNotContainsString('str_contains($query', $source);
@@ -35,7 +35,7 @@ final class ProductionAdapterPolicyTest extends TestCase
         $paths = [
             'app/Queue/Worker.php',
             'app/Queue/drivers/FileQueueDriver.php',
-            'app/Queue/drivers/RedisQueueDriver.php',
+            'extensions/official/redis_infrastructure/src/RedisQueueDriver.php',
             'app/Queue/PhpJobSerializer.php',
         ];
         foreach ($paths as $path) {

@@ -1,0 +1,92 @@
+.admin-login-header {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 0 0 14px;
+    width: 100%;
+    position: relative;
+    z-index: 20;
+}
+.header-actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+.lang-switcher {
+    display: inline-flex;
+    align-items: center;
+    background: #16161ad9;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 9999px;
+    padding: 3px;
+    gap: 2px;
+}
+.lang-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+.lang-btn:hover { color: #fff; }
+.lang-btn.active { background: rgba(255, 255, 255, 0.16); color: #fff; }
+.sakura-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #16161ad9;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 9999px;
+    padding: 5px 12px;
+    color: var(--text-muted);
+    font-size: 0.74rem;
+    font-family: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+    white-space: nowrap;
+}
+.sakura-toggle-btn:hover { background: #24242a; border-color: rgba(244, 160, 180, 0.35); color: #fff; }
+.sakura-toggle-btn.active { border-color: rgba(244, 160, 180, 0.45); background: rgba(244, 160, 180, 0.08); color: #fbd5de; }
+.sakura-status-dot { width: 6px; height: 6px; border-radius: 50%; background: #64748b; transition: all 0.2s ease; }
+.sakura-toggle-btn.active .sakura-status-dot { background: #f472b6; box-shadow: 0 0 6px rgba(244, 114, 182, 0.8); }
+@media (max-width: 480px) {
+    .sakura-toggle-btn .btn-text, .admin-login-appearance-btn .btn-text, .sakura-label-text { display: none; }
+    .sakura-toggle-btn { padding: 6px 10px; }
+}
+.hero-section.admin-login-hero { text-align: center; padding: 4px 0 16px; width: 100%; position: relative; z-index: 5; }
+.hero-logo-box { display: inline-flex; justify-content: center; align-items: center; margin-bottom: 12px; }
+.hero-brand-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.35rem 0.8rem;
+    background: var(--box-bg);
+    border: 1px solid var(--box-border);
+    border-radius: 9999px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+}
+.hero-flame-icon-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: radial-gradient(circle at 50% 50%, var(--primary-glow), rgba(255, 255, 255, 0.03));
+    border: 1px solid var(--color-primary);
+    box-shadow: 0 0 16px var(--primary-glow);
+}
+.hero-flame-icon { font-size: 1.15rem; color: var(--color-primary); filter: drop-shadow(0 0 8px var(--primary-glow)); }
+.hero-brand-name { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; color: var(--text-main); }
+.hero-brand-dot { color: var(--color-primary); }
+.hero-title { font-size: clamp(1.4rem, 3.2vw, 1.85rem); font-weight: 800; letter-spacing: -0.025em; line-height: 1.2; margin: 0 0 4px; color: var(--text-main); }
+.hero-subtitle { font-size: 0.86rem; color: var(--text-muted); margin: 0 auto; line-height: 1.4; font-weight: 400; }

@@ -1,0 +1,90 @@
+.profile-settings-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.profile-settings-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+}
+
+@media (min-width: 768px) {
+    .profile-settings-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.profile-settings-actions {
+    margin-top: var(--space-2);
+}
+
+.profile-hero-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    margin-top: var(--space-2);
+}
+
+.profile-hero-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    background-color: var(--color-surface-elevated, rgba(255, 255, 255, 0.04));
+    border: 1px solid var(--color-border-subtle, var(--color-border));
+    padding: 5px 12px;
+    border-radius: var(--radius-full, 9999px);
+    transition: all var(--transition-fast);
+}
+
+.profile-hero-meta-item:hover {
+    border-color: var(--color-border);
+    color: var(--color-text);
+    background-color: var(--color-surface-hover);
+}
+
+.profile-header__actions {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: var(--space-2, 8px);
+    margin-top: var(--space-3, 12px);
+    position: relative;
+    z-index: 30;
+}
+
+.profile-header__actions > .btn,
+.profile-header__actions > a.btn,
+.profile-header__actions > .profile-mod-dropdown {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    height: 38px;
+    font-size: 0.875rem;
+    box-sizing: border-box;
+}
+
+@media (min-width: 640px) {
+    .profile-header__actions {
+        flex-direction: row;
+        width: auto;
+        margin-top: 0;
+        justify-content: flex-end;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .profile-header__actions > .btn,
+    .profile-header__actions > a.btn,
+    .profile-header__actions > .profile-mod-dropdown {
+        width: auto;
+        height: 32px;
+        font-size: 0.8125rem;
+    }
+}

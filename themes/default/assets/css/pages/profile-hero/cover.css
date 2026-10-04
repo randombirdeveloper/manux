@@ -1,0 +1,86 @@
+.profile-hero {
+    position: relative;
+    border-radius: var(--radius-xl);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    margin-bottom: var(--space-6);
+    box-shadow: var(--shadow-md);
+    z-index: 25;
+}
+
+.profile-cover {
+    height: 150px;
+    background: linear-gradient(135deg, #eb1536 0%, #3b82f6 50%, #0f1117 100%);
+    position: relative;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    overflow: hidden;
+    border-top-left-radius: inherit;
+    border-top-right-radius: inherit;
+    transition: background 0.4s ease;
+    isolation: isolate;
+    z-index: 1;
+}
+
+@media (min-width: 768px) {
+    .profile-cover {
+        height: 180px;
+    }
+}
+
+.profile-cover[data-gradient="sunset_blaze"], [data-gradient-swatch="sunset_blaze"] { background: linear-gradient(135deg, #eb1536 0%, #3b82f6 50%, #0f1117 100%); }
+.profile-cover[data-gradient="ocean_depths"], [data-gradient-swatch="ocean_depths"] { background: linear-gradient(135deg, #0369a1 0%, #0891b2 50%, #164e63 100%); }
+.profile-cover[data-gradient="aurora_borealis"], [data-gradient-swatch="aurora_borealis"] { background: linear-gradient(135deg, #06b6d4 0%, #8b5cf6 40%, #ec4899 100%); }
+.profile-cover[data-gradient="midnight_purple"], [data-gradient-swatch="midnight_purple"] { background: linear-gradient(135deg, #581c87 0%, #312e81 50%, #0f172a 100%); }
+.profile-cover[data-gradient="emerald_forest"], [data-gradient-swatch="emerald_forest"] { background: linear-gradient(135deg, #059669 0%, #14b8a6 50%, #134e4a 100%); }
+.profile-cover[data-gradient="rose_gold"], [data-gradient-swatch="rose_gold"] { background: linear-gradient(135deg, #e11d48 0%, #f97316 40%, #92400e 100%); }
+.profile-cover[data-gradient="cyber_neon"], [data-gradient-swatch="cyber_neon"] { background: linear-gradient(135deg, #00ff88 0%, #0066ff 50%, #6600ff 100%); }
+.profile-cover[data-gradient="warm_sunset"], [data-gradient-swatch="warm_sunset"] { background: linear-gradient(135deg, #f59e0b 0%, #ef4444 50%, #7c2d12 100%); }
+.profile-cover[data-gradient="frost_blue"], [data-gradient-swatch="frost_blue"] { background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #1e1b4b 100%); }
+.profile-cover[data-gradient="lava_flow"], [data-gradient-swatch="lava_flow"] { background: linear-gradient(135deg, #dc2626 0%, #ea580c 40%, #451a03 100%); }
+.profile-cover[data-gradient="tropical_vibes"], [data-gradient-swatch="tropical_vibes"] { background: linear-gradient(135deg, #22c55e 0%, #06b6d4 50%, #0d9488 100%); }
+.profile-cover[data-gradient="cosmic_dust"], [data-gradient-swatch="cosmic_dust"] { background: linear-gradient(135deg, #a855f7 0%, #ec4899 40%, #6d28d9 100%); }
+.profile-cover[data-gradient="steel_gray"], [data-gradient-swatch="steel_gray"] { background: linear-gradient(135deg, #6b7280 0%, #374151 50%, #111827 100%); }
+.profile-cover[data-gradient="cherry_blossom"], [data-gradient-swatch="cherry_blossom"] { background: linear-gradient(135deg, #fb7185 0%, #f9a8d4 50%, #831843 100%); }
+.profile-cover[data-gradient="electric_storm"], [data-gradient-swatch="electric_storm"] { background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 40%, #1e1b4b 100%); }
+.profile-cover[data-gradient="golden_hour"], [data-gradient-swatch="golden_hour"] { background: linear-gradient(135deg, #fbbf24 0%, #f97316 40%, #78350f 100%); }
+.profile-cover[data-gradient="dark_minimal"], [data-gradient-swatch="dark_minimal"] { background: linear-gradient(135deg, #1e293b 0%, #0f172a 50%, #020617 100%); }
+.profile-cover[data-gradient="blood_moon"], [data-gradient-swatch="blood_moon"] { background: linear-gradient(135deg, #991b1b 0%, #7f1d1d 50%, #450a0a 100%); }
+
+.profile-cover__img-wrap {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.profile-cover[data-cover-type="gradient"] .profile-cover__img-wrap {
+    display: none;
+}
+
+.profile-cover[data-cover-type="image"] .profile-cover__img-wrap {
+    display: block;
+}
+
+.profile-cover__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.profile-cover__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(15, 17, 23, 0.1) 0%, rgba(15, 17, 23, 0.7) 100%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.profile-cover__edit-btn-wrap {
+    position: absolute;
+    top: 14px;
+    right: 18px;
+    z-index: 2;
+}

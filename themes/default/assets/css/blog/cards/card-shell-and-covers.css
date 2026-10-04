@@ -1,0 +1,147 @@
+.blog-card {
+    position: relative;
+    z-index: 1;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl, 16px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.blog-card:hover {
+    z-index: 2;
+    transform: translateY(-2px);
+    border-color: var(--color-border-strong);
+    box-shadow: var(--shadow-md, 0 4px 20px rgba(0, 0, 0, 0.25));
+}
+
+.blog-card__cover-link {
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background-color: var(--color-surface-elevated);
+    text-decoration: none;
+}
+
+.blog-card__cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.blog-card:hover .blog-card__cover {
+    transform: scale(1.03);
+}
+
+.blog-cover-placeholder {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background-color: var(--color-surface-elevated);
+    transition: transform 0.35s ease;
+}
+
+.blog-card:hover .blog-cover-placeholder {
+    transform: scale(1.03);
+}
+
+.blog-cover-placeholder__svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+}
+
+.blog-cover-placeholder__glow-stop {
+    stop-color: var(--color-primary-glow, color-mix(in srgb, var(--color-primary, #eb1536) 28%, transparent));
+}
+
+.blog-cover-placeholder__badge {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-full, 9999px);
+    background: var(--color-surface, rgba(21, 26, 35, 0.75));
+    border: 1px solid var(--color-border-subtle, rgba(255, 255, 255, 0.12));
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--color-primary);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.blog-card:hover .blog-cover-placeholder__badge {
+    transform: scale(1.08);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5), 0 0 16px var(--color-primary-glow, color-mix(in srgb, var(--color-primary, #eb1536) 50%, transparent));
+}
+
+.blog-cover-placeholder__icon {
+    font-size: 20px;
+    color: var(--color-primary);
+}
+
+.blog-cover-placeholder__load-btn {
+    position: relative;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #ffffff;
+    background: var(--color-surface, rgba(21, 26, 35, 0.85));
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius-full, 9999px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.blog-cover-placeholder__load-btn:hover {
+    transform: scale(1.05);
+    background: var(--color-primary);
+    color: #ffffff;
+    box-shadow: 0 6px 20px var(--color-primary-glow, color-mix(in srgb, var(--color-primary, #eb1536) 40%, transparent));
+}
+
+.blog-cover-placeholder__load-btn:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.blog-card__cover-link--placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: var(--color-text-muted, #94a3b8);
+    opacity: 0.5;
+}
+
+.blog-card--no-cover .blog-card__cover-link {
+    display: none !important;
+}
+
+.blog-card--no-cover .blog-card__body {
+    padding: 24px;
+}
+
+.blog-card--no-cover .blog-card__title {
+    font-size: 1.25rem;
+}

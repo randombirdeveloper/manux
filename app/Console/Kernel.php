@@ -41,6 +41,7 @@ use App\Console\Commands\ScheduleWorkCommand;
 use App\Console\Commands\SearchReindexCommand;
 use App\Console\Commands\BackfillThreadSlugsCommand;
 use App\Console\Commands\AutoCloseThreadsCommand;
+use App\Console\Commands\HostingCronCommand;
 use App\Console\Commands\PublishScheduledContentCommand;
 use App\Core\Config;
 use App\Cache\Cache;
@@ -141,10 +142,12 @@ class Kernel
         $this->commands['theme:build'] = new \App\Console\Commands\Theme\ThemeBuildCommand($this->translator);
         $this->commands['theme:activate'] = new \App\Console\Commands\Theme\ThemeActivateCommand($this->translator, $themeManager, $this->container->has(\App\Settings\SettingsSchemaManager::class) ? $this->container->get(\App\Settings\SettingsSchemaManager::class) : null);
 
-        if ($this->container->has(QueueInterface::class)) {
-            $queue = $this->container->get(QueueInterface::class);
-            $this->commands['queue:work'] = new QueueWorkCommand($queue);
+        $queueInstance = $this->container->has(QueueInterface::class) ? $this->container->get(QueueInterface::class) : null;
+        if ($queueInstance !== null) {
+            $this->commands['queue:work'] = new QueueWorkCommand($queueInstance);
         }
+        $this->commands['hosting:cron'] = new HostingCronCommand($queueInstance);
+        $this->commands['release:build'] = new \App\Console\Commands\ReleaseBuildCommand();
 
         if ($this->container->has(Connection::class) && $this->container->has(JobSerializerInterface::class)) {
             $conn = $this->container->get(Connection::class);

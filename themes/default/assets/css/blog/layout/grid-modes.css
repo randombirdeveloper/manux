@@ -1,0 +1,164 @@
+.blog-layout {
+    width: 100%;
+    position: relative;
+    z-index: 1;
+}
+
+.blog-layout:has(.custom-select-open),
+.blog-layout.custom-select-parent-open {
+    z-index: 9999 !important;
+}
+
+.blog-sidebar:has(.custom-select-open),
+.blog-sidebar.custom-select-parent-open {
+    position: relative !important;
+    z-index: 9999 !important;
+}
+
+.blog-layout[data-layout-mode="top"] {
+    display: block;
+    width: 100%;
+}
+
+.blog-layout[data-layout-mode="top"] .blog-main-content {
+    width: 100%;
+    max-width: 100%;
+}
+
+.blog-layout[data-layout-mode="top"] .blog-sidebar {
+    display: none !important;
+}
+
+.blog-layout[data-layout-mode="top"] .blog-cards-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--spacing-6, 24px);
+    width: 100%;
+}
+
+@media (min-width: 640px) {
+    .blog-layout[data-layout-mode="top"] .blog-cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.blog-layout[data-layout-mode="top"] .blog-widgets-bottom-slot {
+    margin-top: var(--spacing-10, 40px);
+    padding-top: var(--spacing-8, 32px);
+    border-top: 1px solid var(--color-border, rgba(255, 255, 255, 0.08));
+    width: 100%;
+}
+
+.blog-layout[data-layout-mode="top"] .blog-widgets-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--spacing-6, 24px);
+    width: 100%;
+}
+
+@media (min-width: 768px) {
+    .blog-layout[data-layout-mode="top"] .blog-widgets-container {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.blog-layout[data-layout-mode="sidebar"] {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--spacing-6, 24px);
+    width: 100%;
+}
+
+@media (min-width: 1024px) {
+    .blog-layout[data-layout-mode="sidebar"] {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: var(--spacing-6, 24px);
+        align-items: start;
+    }
+    .blog-layout[data-layout-mode="sidebar"] .blog-main-content {
+        grid-column: span 8;
+        width: 100%;
+        min-width: 0;
+    }
+    .blog-layout[data-layout-mode="sidebar"] .blog-sidebar {
+        grid-column: span 4;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+    }
+}
+
+.blog-layout[data-layout-mode="sidebar"] .blog-main-content {
+    min-width: 0;
+    width: 100%;
+}
+
+.blog-layout[data-layout-mode="sidebar"] .blog-cards-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--spacing-5, 20px);
+    width: 100%;
+}
+
+@media (min-width: 640px) {
+    .blog-layout[data-layout-mode="sidebar"] .blog-cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.blog-layout[data-layout-mode="sidebar"] .blog-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-6, 24px);
+    min-width: 0;
+}
+
+.blog-layout[data-layout-mode="sidebar"] .blog-widgets-bottom-slot {
+    display: none;
+}
+
+@media (max-width: 1023px) {
+    .blog-layout[data-layout-mode="sidebar"] {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-6, 24px);
+    }
+    .blog-layout[data-layout-mode="sidebar"] .blog-sidebar {
+        order: -1;
+        width: 100%;
+        max-width: 100%;
+    }
+    .blog-layout[data-layout-mode="sidebar"] .blog-main-content {
+        order: 1;
+        width: 100%;
+        max-width: 100%;
+    }
+}
+
+.blog-main-content > .status-card,
+.blog-cards-grid > .status-card {
+    grid-column: 1 / -1;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+}
+
+.blog-cards-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--spacing-6, 24px);
+}
+
+@media (min-width: 640px) {
+    .blog-cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.blog-cards-grid--single,
+.blog-layout[data-layout-mode="top"] .blog-cards-grid--single,
+.blog-layout[data-layout-mode="sidebar"] .blog-cards-grid--single {
+    grid-template-columns: 1fr !important;
+}

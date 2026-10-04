@@ -10,6 +10,9 @@ if (isset($router) && $router instanceof Router) {
     $registrar->registerWebRoutes();
 
     $webFallbackRoutes = [
+        ['get', '/health', ['App\Http\Controllers\Api\HealthCheckController', 'health']],
+        ['get', '/liveness', ['App\Http\Controllers\Api\HealthCheckController', 'liveness']],
+        ['get', '/readiness', ['App\Http\Controllers\Api\HealthCheckController', 'readiness']],
         ['get', '/forgot-password', ['App\Http\Controllers\Web\AuthWebController', 'showForgotPassword']],
         ['post', '/forgot-password', ['App\Http\Controllers\Web\AuthWebController', 'forgotPassword']],
         ['get', '/reset-password', ['App\Http\Controllers\Web\AuthWebController', 'showResetPassword']],

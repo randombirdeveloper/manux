@@ -3,29 +3,8 @@
 declare(strict_types=1);
 
 return array (
-  'graphql' =>
-  array (
-    'name' => 'graphql',
-    'callback' =>
-    array (
-      0 => 'App\\GraphQL\\GraphQLController',
-      1 => 'handle',
-    ),
-    'methods' =>
-    array (
-      0 => 'POST',
-    ),
-    'href' => 'routes.graphql',
-    'prefix_href' => '',
-    'slug' => '/graphql',
-    'prefix_slug' => '',
-    'middlewares' =>
-    array (
-    ),
-    'permission' => NULL,
-    'plugin' => NULL,
-  ),
   'feed.index' =>
+
   array (
     'name' => 'feed.index',
     'callback' =>

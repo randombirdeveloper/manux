@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Queue;
 
-use App\Queue\drivers\RedisQueueDriver;
+use Manux\Extension\RedisInfrastructure\RedisQueueDriver;
 use App\Queue\Job;
 use App\Queue\PhpJobSerializer;
 use PHPUnit\Framework\TestCase;

@@ -1,0 +1,133 @@
+.discussion-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.discussion-header__left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.discussion-header__icon-box {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background-color: var(--color-primary-subtle);
+    border: 1px solid var(--brand-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-primary);
+    font-size: 18px;
+}
+
+.discussion-header__title {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--color-text);
+    margin: 0;
+    letter-spacing: -0.02em;
+}
+
+.discussion-header__count {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.threads-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    margin-bottom: 16px;
+}
+
+.threads-toolbar__search {
+    flex: 1 1 280px;
+    max-width: 360px;
+}
+
+.threads-search-form {
+    display: flex;
+    align-items: center;
+    position: relative;
+    width: 100%;
+}
+
+.threads-search-input {
+    width: 100%;
+    padding: 8px 40px 8px 14px;
+    background-color: var(--color-bg-base);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--color-text);
+    transition: border-color var(--transition-fast);
+}
+
+.threads-search-input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+}
+
+.threads-search-btn {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    padding: 6px 10px;
+    color: var(--color-text-dim);
+    cursor: pointer;
+    border-radius: 6px;
+    transition: color var(--transition-fast);
+}
+
+.threads-search-btn:hover {
+    color: var(--color-text);
+}
+
+.threads-toolbar__controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.threads-toolbar__filters {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.threads-toolbar__filters .form-select {
+    padding: 6px 12px;
+    font-size: 12.5px;
+    background-color: var(--color-bg-base);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    color: var(--color-text);
+}
+
+.discussion-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4, 16px);
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+.discussion-pagination__range {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+}

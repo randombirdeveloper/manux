@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Integration\Cache;
 
 use App\Cache\Cache;
-use App\Cache\RedisSerializer;
+use Manux\Extension\RedisInfrastructure\RedisSerializer;
 use PHPUnit\Framework\TestCase;
 
 final class VulnerableCanaryClass

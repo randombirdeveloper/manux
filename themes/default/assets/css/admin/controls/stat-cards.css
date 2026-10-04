@@ -1,0 +1,87 @@
+.stat-card {
+    display: flex;
+    min-height: 6.5rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem;
+    background-color: var(--bg-dark-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: 1rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+    border-color: var(--brand-border);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.stat-card__body {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.stat-card__title {
+    margin: 0;
+    color: var(--text-dark-muted);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.stat-card__value {
+    margin: 0.35rem 0 0;
+    color: var(--text-white);
+    font-size: 1.65rem;
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+.stat-card__trend {
+    margin: 0.4rem 0 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.stat-card__trend--up { color: #34d399; }
+.stat-card__trend--down,
+.stat-card__trend--danger { color: #f43f5e; }
+.stat-card__trend--warning { color: #fbbf24; }
+.stat-card__trend--neutral { color: var(--text-dark-muted); }
+
+.stat-card__icon-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    min-width: 3.25rem;
+    min-height: 3.25rem;
+    flex-shrink: 0;
+    border-radius: 0.85rem;
+    background-color: var(--brand-muted-bg);
+    border: 1px solid var(--brand-border);
+    color: var(--brand-primary);
+    font-size: 1.35rem;
+}
+
+html.light .stat-card {
+    background-color: #ffffff !important;
+    border-color: var(--admin-border) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+}
+
+html.light .stat-card__title {
+    color: #64748b !important;
+}
+
+html.light .stat-card__value {
+    color: #0f172a !important;
+}

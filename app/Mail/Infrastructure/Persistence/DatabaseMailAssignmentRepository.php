@@ -8,53 +8,55 @@ use App\Application\Contracts\EntityStoreInterface;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Database\MemoryPdo;
+use App\Database\Query\QueryBuilder;
 use App\Mail\Domain\Contracts\MailAssignmentRepositoryInterface;
 use App\Mail\Domain\Entities\MailTemplateAssignment;
 use PDO;
 
 class DatabaseMailAssignmentRepository implements MailAssignmentRepositoryInterface
 {
-    private PDO|MemoryPdo $pdo;
+    private Connection|PDO|MemoryPdo $connection;
 
-    public function __construct(EntityStoreInterface|Connection|PDO|null $source = null)
+    public function __construct(EntityStoreInterface|Connection|PDO|MemoryPdo|null $source = null)
     {
-        if ($source instanceof PDO) {
-            $this->pdo = $source;
-        } elseif ($source instanceof Connection) {
-            $this->pdo = $source->getPdo();
+        if ($source instanceof PDO || $source instanceof MemoryPdo || $source instanceof Connection) {
+            $this->connection = $source;
         } elseif ($source instanceof EntityManager) {
-            $this->pdo = $source->getConnection()->getPdo();
+            $this->connection = $source->getConnection();
+        } elseif (function_exists('app') && app()->has(EntityManager::class)) {
+            $this->connection = app(EntityManager::class)->getConnection();
         } elseif (function_exists('app') && app()->has(Connection::class)) {
-            $this->pdo = app(Connection::class)->getPdo();
+            $this->connection = app(Connection::class);
         } elseif (function_exists('app') && app()->has(EntityStoreInterface::class)) {
             $store = app(EntityStoreInterface::class);
-            $this->pdo = method_exists($store, 'getConnection') ? $store->getConnection()->getPdo() : Connection::getSharedInstance()->getPdo();
+            $this->connection = method_exists($store, 'getConnection') ? $store->getConnection() : (Connection::getSharedInstance() ?? new Connection());
         } elseif (Connection::getSharedInstance() !== null) {
-            $this->pdo = Connection::getSharedInstance()->getPdo();
+            $this->connection = Connection::getSharedInstance();
         } else {
-            $conn = new Connection();
-            $this->pdo = $conn->getPdo();
+            $this->connection = new Connection();
         }
+    }
+
+    private function query(): QueryBuilder
+    {
+        return (new QueryBuilder($this->connection))->table('mail_template_assignments');
     }
 
     public function getAssignment(string $purpose, string $tenantId = 'default'): ?MailTemplateAssignment
     {
-        $stmt = $this->pdo->prepare(
-            'SELECT * FROM mail_template_assignments WHERE purpose = :purpose AND tenant_id = :tenant_id LIMIT 1'
-        );
-        $stmt->execute([':purpose' => $purpose, ':tenant_id' => $tenantId]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = $this->query()
+            ->where('purpose', $purpose)
+            ->where('tenant_id', $tenantId)
+            ->first();
 
         return is_array($row) ? $this->mapAssignmentRow($row) : null;
     }
 
     public function getAllAssignments(string $tenantId = 'default'): array
     {
-        $stmt = $this->pdo->prepare(
-            'SELECT * FROM mail_template_assignments WHERE tenant_id = :tenant_id'
-        );
-        $stmt->execute([':tenant_id' => $tenantId]);
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $rows = $this->query()
+            ->where('tenant_id', $tenantId)
+            ->get();
 
         $result = [];
         foreach ($rows as $row) {
@@ -71,46 +73,35 @@ class DatabaseMailAssignmentRepository implements MailAssignmentRepositoryInterf
         $existing = $this->getAssignment($purpose, $tenantId);
 
         if ($existing !== null) {
-            $stmt = $this->pdo->prepare(
-                'UPDATE mail_template_assignments SET template_id = :template_id, updated_at = :updated_at WHERE id = :id'
-            );
-            $stmt->execute([
-                ':template_id' => $templateId,
-                ':updated_at' => $now,
-                ':id' => $existing->id,
+            $this->query()->where('id', $existing->id)->update([
+                'template_id' => $templateId,
+                'updated_at' => $now,
             ]);
             return;
         }
 
-        $stmt = $this->pdo->prepare(
-            'INSERT INTO mail_template_assignments (tenant_id, purpose, template_id, updated_at) ' .
-            'VALUES (:tenant_id, :purpose, :template_id, :updated_at)'
-        );
-        $stmt->execute([
-            ':tenant_id' => $tenantId,
-            ':purpose' => $purpose,
-            ':template_id' => $templateId,
-            ':updated_at' => $now,
+        $this->query()->insert([
+            'tenant_id' => $tenantId,
+            'purpose' => $purpose,
+            'template_id' => $templateId,
+            'updated_at' => $now,
         ]);
     }
 
     public function isTemplateAssigned(int $templateId, string $tenantId = 'default'): bool
     {
-        $stmt = $this->pdo->prepare(
-            'SELECT COUNT(*) AS total FROM mail_template_assignments WHERE template_id = :template_id AND tenant_id = :tenant_id'
-        );
-        $stmt->execute([':template_id' => $templateId, ':tenant_id' => $tenantId]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        return (int)($row['total'] ?? 0) > 0;
+        return $this->query()
+            ->where('template_id', $templateId)
+            ->where('tenant_id', $tenantId)
+            ->exists();
     }
 
     public function removeAssignment(string $purpose, string $tenantId = 'default'): void
     {
-        $stmt = $this->pdo->prepare(
-            'DELETE FROM mail_template_assignments WHERE purpose = :purpose AND tenant_id = :tenant_id'
-        );
-        $stmt->execute([':purpose' => $purpose, ':tenant_id' => $tenantId]);
+        $this->query()
+            ->where('purpose', $purpose)
+            ->where('tenant_id', $tenantId)
+            ->delete();
     }
 
     private function mapAssignmentRow(array $row): MailTemplateAssignment

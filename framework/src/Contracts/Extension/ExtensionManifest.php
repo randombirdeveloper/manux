@@ -15,6 +15,9 @@ final class ExtensionManifest
     private array $autoload;
     private array $resources;
     private string $basePath;
+    private string $name;
+    private array $requires;
+    private array $integrity;
 
     public function __construct(
         string $id,
@@ -25,7 +28,10 @@ final class ExtensionManifest
         array $dependencies = [],
         array $autoload = [],
         array $resources = [],
-        string $basePath = ''
+        string $basePath = '',
+        string $name = '',
+        array $requires = [],
+        array $integrity = []
     ) {
         $this->id = $id;
         $this->type = $type;
@@ -36,11 +42,19 @@ final class ExtensionManifest
         $this->autoload = $autoload;
         $this->resources = $resources;
         $this->basePath = $basePath;
+        $this->name = $name !== '' ? $name : $id;
+        $this->requires = $requires;
+        $this->integrity = $integrity;
     }
 
     public function getId(): string
     {
         return $this->id;
+    }
+
+    public function getName(): string
+    {
+        return $this->name;
     }
 
     public function getType(): ExtensionType
@@ -83,6 +97,16 @@ final class ExtensionManifest
         return (array)($this->dependencies['conflicts'] ?? []);
     }
 
+    public function getRequires(): array
+    {
+        return $this->requires;
+    }
+
+    public function getIntegrity(): array
+    {
+        return $this->integrity;
+    }
+
     public function getAutoload(): array
     {
         return $this->autoload;
@@ -91,6 +115,11 @@ final class ExtensionManifest
     public function getResources(): array
     {
         return $this->resources;
+    }
+
+    public function getConfigResource(): ?string
+    {
+        return isset($this->resources['config']) && is_string($this->resources['config']) ? $this->resources['config'] : null;
     }
 
     public function getBasePath(): string
@@ -102,14 +131,18 @@ final class ExtensionManifest
     {
         return [
             'id' => $this->id,
+            'name' => $this->name,
             'type' => $this->type->value,
             'version' => $this->version,
             'contractVersion' => $this->contractVersion,
             'provider' => $this->providerClass,
             'dependencies' => $this->dependencies,
+            'requires' => $this->requires,
             'autoload' => $this->autoload,
             'resources' => $this->resources,
+            'integrity' => $this->integrity,
             'basePath' => $this->basePath,
         ];
     }
 }
+
