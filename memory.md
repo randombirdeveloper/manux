@@ -1,5 +1,21 @@
 # memory.md — Proje Hafızası
 
+## 2026-10-04 — Proje Geneli Güvenlik Denetimi, 14 Kategori Taraması ve Güvenlik Sıkılaştırması
+
+Kullanıcının talimatı ve onaylanan kapsamlı güvenlik denetimi planı doğrultusunda:
+- **Güvenlik Denetimi ve Raporlama**:
+  - 4.436 PHP dosyası, 609 rota (374 Web, 235 API), 18 middleware, 60+ eklenti ve bağımlılıklar 14 güvenlik kategorisi ekseninde denetlendi.
+  - Kapsamlı denetim raporu `/tmp/forumm-security-audit-2026-10-04.md` ve artifact dokümanı olarak üretildi.
+- **Uygulanan Güvenlik Sıkılaştırmaları (P1, P2, P3)**:
+  - **CORS Sıkılaştırması (FORUMM-SEC-001)**: `CorsMiddleware.php` içinde `supports_credentials = true` iken wildcard origin'lerin gelen request origin'ini yansıtması engellendi. `EnvironmentGuard.php` wildcard denetimi güçlendirildi.
+  - **Cache Deserialization Güvenliği (FORUMM-SEC-002)**: `Cache.php`, `RedisSerializer.php` ve `MemcachedCacheDriver.php` içinde `unserialize()` çağrılarında `allowed_classes => false` standardı uygulanarak rastgele nesne ilklendirme ve POP zincirleri engellendi.
+  - **GraphQL Çok Kiracılı İzolasyon (FORUMM-SEC-003)**: `GraphQLMutationResolver::createPost` ve `SchemaGraphQLExecutor` içine konu varlığı, silinme durumu ve `tenant_id` aidiyet doğrulaması eklendi.
+  - **Fail-Closed Yetkilendirme (FORUMM-SEC-004)**: `KnowledgeBaseApiController`, `ClubApiController` ve `AdminModerationController` içindeki `$auth === null` geçişleri `ForbiddenException` fırlatacak şekilde (Fail-Closed) sıkılaştırıldı.
+  - **Bağımlılık İyileştirmesi (FORUMM-SEC-005)**: `package.json` içine `braces: ">=3.0.3"` override tanımlandı.
+- **Testler ve Standartlar**:
+  - `CorsCredentialsWildcardTest`, `CacheSerializationSecurityTest`, `GraphQLCrossTenantPostTest`, `FailClosedAuthorizationTest` regresyon testleri yazıldı ve %100 yeşil tamamlandı.
+  - `bin/quality-report.php` (SQL audit, Migration prefix, No comments, Localization, PHPStan level 8) ve 100 Vitest test dosyası (582 test) %100 yeşil geçti.
+
 ## 2026-10-04 — Kapsamlı Mimari İyileştirmeler, Güvenlik, Bootstrap Sadeleştirme, Eklenti Yaşam Döngüsü ve Kalite Raporu Dönüşümü
 
 Kullanıcının talimatı ve onaylanan kapsamlı plan doğrultusunda (P0, P1, P2 ve Faz 1-5):

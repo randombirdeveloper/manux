@@ -215,11 +215,12 @@ final class KnowledgeBaseApiController extends ApiController
                 ? $container->get(\App\Application\Contracts\PrincipalAuthorizationInterface::class)
                 : null;
         }
-        if ($auth !== null) {
-            $isSuper = $auth->roleId($userId) === 1 || $userId === 1;
-            if (!$isSuper && !$auth->allows($userId, 'system.admin_access') && !$auth->allows($userId, 'knowledge.manage')) {
-                throw new \App\Exceptions\ForbiddenException(__('errors.forbidden'));
-            }
+        if ($auth === null) {
+            throw new \App\Exceptions\ForbiddenException(__('errors.forbidden'));
+        }
+        $isSuper = $auth->roleId($userId) === 1 || $userId === 1;
+        if (!$isSuper && !$auth->allows($userId, 'system.admin_access') && !$auth->allows($userId, 'knowledge.manage')) {
+            throw new \App\Exceptions\ForbiddenException(__('errors.forbidden'));
         }
     }
 }

@@ -83,7 +83,7 @@ final class SchemaGraphQLExecutor implements GraphQLExecutorInterface
             $data['createThread'] = $this->mutationResolver->createThread($this->parseArguments($m[1], $variables), $currentUserId, $tenantId);
         }
         if (preg_match('/createPost\s*\(([^)]+)\)/s', $query, $m)) {
-            $data['createPost'] = $this->mutationResolver->createPost($this->parseArguments($m[1], $variables), $currentUserId);
+            $data['createPost'] = $this->mutationResolver->createPost($this->parseArguments($m[1], $variables), $currentUserId, $tenantId);
         }
         if (preg_match('/updateThreadSubscription\s*\(([^)]+)\)/s', $query, $m)) {
             $data['updateThreadSubscription'] = $this->mutationResolver->updateThreadSubscription($this->parseArguments($m[1], $variables));

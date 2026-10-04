@@ -56,7 +56,7 @@ final class GraphQLMutationResolver
         return ['id' => (string)($thread->id ?? 0), 'title' => (string)$thread->title, 'slug' => (string)$thread->slug, 'created_at' => (string)$thread->created_at];
     }
 
-    public function createPost(array $args, int $currentUserId): array
+    public function createPost(array $args, int $currentUserId, ?int $tenantId = null): array
     {
         if ($currentUserId <= 0) {
             $translator = $this->translator ?? new Translator();
@@ -69,6 +69,19 @@ final class GraphQLMutationResolver
         if ($threadId <= 0 || $content === '') {
             $translator = $this->translator ?? new Translator();
             throw new ValidationException(['general' => [$translator->trans('validation.required', ['field' => 'threadId/content'])]]);
+        }
+
+        $threads = $this->threads ?? (function_exists('app') && app()->has(ThreadRepositoryInterface::class) ? app(ThreadRepositoryInterface::class) : null);
+        if ($threads !== null) {
+            $thread = $threads->find($threadId);
+            if (!$thread instanceof Thread || $thread->deleted_at !== null) {
+                $translator = $this->translator ?? new Translator();
+                throw new ValidationException(['threadId' => [$translator->trans('validation.exists', ['field' => 'threadId'])]]);
+            }
+            if ($tenantId !== null && isset($thread->tenant_id) && (int)$thread->tenant_id !== $tenantId) {
+                $translator = $this->translator ?? new Translator();
+                throw new ValidationException(['threadId' => [$translator->trans('validation.exists', ['field' => 'threadId'])]]);
+            }
         }
 
         $posts = $this->posts ?? (function_exists('app') && app()->has(PostRepositoryInterface::class) ? app(PostRepositoryInterface::class) : null);

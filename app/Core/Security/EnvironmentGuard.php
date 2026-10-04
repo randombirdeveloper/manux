@@ -64,7 +64,7 @@ final class EnvironmentGuard
     public function validateCorsPolicy(): void
     {
         $corsOrigins = trim($this->env->string('CORS_ALLOWED_ORIGINS', ''));
-        if ($corsOrigins === '' || $corsOrigins === '*') {
+        if ($corsOrigins === '' || $corsOrigins === '*' || str_contains($corsOrigins, '*')) {
             throw new RuntimeException("Production environment does not allow wildcard or empty 'CORS_ALLOWED_ORIGINS'. Please specify explicit origins.");
         }
     }

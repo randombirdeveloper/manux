@@ -47,7 +47,7 @@ class MemcachedCacheDriver implements CacheInterface
             return $default;
         }
 
-        $data = @unserialize($val, ['allowed_classes' => true]);
+        $data = @unserialize($val, ['allowed_classes' => false]);
         return $data !== false ? $data : $default;
     }
 
@@ -159,7 +159,7 @@ class MemcachedCacheDriver implements CacheInterface
         if (!$val) {
             return [];
         }
-        $arr = @unserialize($val, ['allowed_classes' => true]);
+        $arr = @unserialize($val, ['allowed_classes' => false]);
         return is_array($arr) ? $arr : [];
     }
 }

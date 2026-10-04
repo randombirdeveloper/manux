@@ -52,5 +52,8 @@
     "lowlight": "^3.3.0",
     "sortablejs": "^1.15.7",
     "swiper": "^14.2.0"
+  },
+  "overrides": {
+    "braces": ">=3.0.3"
   }
 }
