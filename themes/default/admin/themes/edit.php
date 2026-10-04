@@ -204,8 +204,8 @@ $colorTokenLabels = [
                                             <span class="text-[10px] font-mono text-dark-muted"><?= $tKey ?></span>
                                         </div>
                                         <div class="flex items-center gap-2">
-                                            <input type="color" value="<?= sanitize($curVal) ?>" class="token-color-picker w-7 h-7 p-0 border border-dark-border rounded bg-transparent cursor-pointer" data-target="input-<?= $m ?>-<?= sanitize(str_replace('--', '', $tKey)) ?>">
-                                            <input type="text" name="mode_colors[<?= $m ?>][<?= $tKey ?>]" id="input-<?= $m ?>-<?= sanitize(str_replace('--', '', $tKey)) ?>" value="<?= sanitize($curVal) ?>" class="flex-1 bg-dark-bg border border-dark-border text-white text-xs px-2 py-1 rounded font-mono">
+                                            <input type="color" value="<?= sanitize($curVal) ?>" class="token-color-picker w-7 h-7 p-0 border border-dark-border rounded bg-transparent cursor-pointer" data-target="input-<?= $m ?>-<?= sanitize(str_replace('--', '', $tKey)) ?>" aria-label="<?= sanitize($tLabel) ?>">
+                                            <input type="text" name="mode_colors[<?= $m ?>][<?= $tKey ?>]" id="input-<?= $m ?>-<?= sanitize(str_replace('--', '', $tKey)) ?>" value="<?= sanitize($curVal) ?>" class="flex-1 bg-dark-bg border border-dark-border text-white text-xs px-2 py-1 rounded font-mono" aria-label="<?= sanitize($tLabel) ?>">
                                         </div>
                                     </div>
                                 <?php endforeach; ?>

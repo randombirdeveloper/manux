@@ -35,12 +35,9 @@ final class ThemePackageInstallerSecurityTest extends TestCase
         rmdir($resolved);
     }
 
+    #[\PHPUnit\Framework\Attributes\RequiresPhpExtension('zip')]
     public function testInstallerRejectsZipSlipEntries(): void
     {
-        if (!class_exists(ZipArchive::class)) {
-            $this->markTestSkipped();
-        }
-
         $zipPath = $this->workspace . DIRECTORY_SEPARATOR . 'malicious.zip';
         $zip = new ZipArchive();
         self::assertTrue($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE));
@@ -56,12 +53,9 @@ final class ThemePackageInstallerSecurityTest extends TestCase
         self::assertDirectoryDoesNotExist($themesPath . DIRECTORY_SEPARATOR . 'secure-theme');
     }
 
+    #[\PHPUnit\Framework\Attributes\RequiresPhpExtension('zip')]
     public function testInstallerExtractsValidatedFilesWithinThemeDirectory(): void
     {
-        if (!class_exists(ZipArchive::class)) {
-            $this->markTestSkipped();
-        }
-
         $zipPath = $this->workspace . DIRECTORY_SEPARATOR . 'valid.zip';
         $zip = new ZipArchive();
         self::assertTrue($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE));

@@ -16,10 +16,10 @@ $pendingTemplates = $pendingTemplates ?? [];
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="border-b border-gray-700 text-gray-400 text-sm">
-                            <th class="py-2"><?= sanitize(__('media.common.title')) ?></th>
-                            <th class="py-2"><?= sanitize(__('media.common.type')) ?></th>
-                            <th class="py-2"><?= sanitize(__('media.common.status')) ?></th>
-                            <th class="py-2"><?= sanitize(__('media.common.actions')) ?></th>
+                            <th scope="col" class="py-2"><?= sanitize(__('media.common.title')) ?></th>
+                            <th scope="col" class="py-2"><?= sanitize(__('media.common.type')) ?></th>
+                            <th scope="col" class="py-2"><?= sanitize(__('media.common.status')) ?></th>
+                            <th scope="col" class="py-2"><?= sanitize(__('media.common.actions')) ?></th>
                         </tr>
                     </thead>
                     <tbody>

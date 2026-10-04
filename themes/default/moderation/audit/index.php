@@ -21,12 +21,12 @@ declare(strict_types=1);
             <table class="w-full text-left border-collapse text-sm">
                 <thead>
                     <tr class="border-b border-dark-border text-xs text-slate-400 uppercase bg-dark-card">
-                        <th class="p-4">#</th>
-                        <th class="p-4"><?= sanitize(__('moderation.moderator')) ?></th>
-                        <th class="p-4"><?= sanitize(__('moderation.actions')) ?></th>
-                        <th class="p-4"><?= sanitize(__('moderation.target')) ?></th>
-                        <th class="p-4"><?= sanitize(__('moderation.details')) ?></th>
-                        <th class="p-4"><?= sanitize(__('moderation.date')) ?></th>
+                        <th scope="col" class="p-4">#</th>
+                        <th scope="col" class="p-4"><?= sanitize(__('moderation.moderator')) ?></th>
+                        <th scope="col" class="p-4"><?= sanitize(__('moderation.actions')) ?></th>
+                        <th scope="col" class="p-4"><?= sanitize(__('moderation.target')) ?></th>
+                        <th scope="col" class="p-4"><?= sanitize(__('moderation.details')) ?></th>
+                        <th scope="col" class="p-4"><?= sanitize(__('moderation.date')) ?></th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-dark-border">

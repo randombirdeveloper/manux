@@ -20,4 +20,5 @@ return [
     'validation_title_required' => 'Title is required.',
     'validation_body_required' => 'Guide body content is required.',
     'validation_category_required' => 'Category is required.',
+    'invalid_action' => 'Action must be publish or reject.',
 ];

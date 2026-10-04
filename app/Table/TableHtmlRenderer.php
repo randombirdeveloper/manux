@@ -118,7 +118,7 @@ class TableHtmlRenderer
         $html .= "<thead><tr>";
 
         if ($table->isBulkEnabled()) {
-            $html .= "<th class='admin-table__select-cell'>";
+            $html .= "<th scope='col' class='admin-table__select-cell'>";
             $selectAllLabel = sanitize(__('admin.common.select_all'));
             $html .= "<input type='checkbox' class='table-checkbox' data-bulk-master aria-label='{$selectAllLabel}'>";
             $html .= "</th>";
@@ -129,7 +129,7 @@ class TableHtmlRenderer
             $columnKey = sanitize($col->key);
             $sortAttr = $col->sortable ? " data-column-key='{$columnKey}' data-sort-key='{$columnKey}' data-sort-dir='none' aria-sort='none' tabindex='0' class='admin-table__head {$alignClass} admin-table__head--sortable'" : " data-column-key='{$columnKey}' class='admin-table__head {$alignClass}'";
             $sortIcon = $col->sortable ? " <i class='sort-icon fa-solid fa-sort'></i>" : "";
-            $html .= "<th{$sortAttr}>" . sanitize($col->label) . "{$sortIcon}</th>";
+            $html .= "<th scope='col'{$sortAttr}>" . sanitize($col->label) . "{$sortIcon}</th>";
         }
         $html .= "</tr></thead>";
         $html .= "<tbody data-table-body='table'>";

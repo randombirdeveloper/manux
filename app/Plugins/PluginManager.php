@@ -6,10 +6,12 @@ namespace App\Plugins;
 
 use App\Core\Container;
 use App\Core\Features\FeatureAvailabilityInterface;
-use App\Core\View\ViewRegistry;
 use App\Database\Connection;
-use App\Database\Migration;
 use App\Http\Router;
+use App\Plugins\Installation\PluginInstaller;
+use App\Plugins\Lifecycle\PluginBootManager;
+use App\Plugins\Lifecycle\PluginLifecycleManager;
+use App\Plugins\Routing\PluginRouteRegistrar;
 use ReflectionClass;
 
 class PluginManager implements FeatureAvailabilityInterface
@@ -19,9 +21,13 @@ class PluginManager implements FeatureAvailabilityInterface
     private Connection $connection;
     private PluginStateRegistry $stateRegistry;
     private PluginHookDispatcher $hookDispatcher;
+    private CapabilityEnforcer $capabilityEnforcer;
+    private PluginLifecycleManager $lifecycleManager;
+    private PluginBootManager $bootManager;
+    private PluginRouteRegistrar $routeRegistrar;
+    private PluginInstaller $installer;
     private array $loadedPlugins = [];
     private array $manifests = [];
-    private CapabilityEnforcer $capabilityEnforcer;
 
     public static function getStaticInstance(): ?self
     {
@@ -40,6 +46,10 @@ class PluginManager implements FeatureAvailabilityInterface
         $this->stateRegistry = new PluginStateRegistry($this->container);
         $this->hookDispatcher = new PluginHookDispatcher();
         $this->capabilityEnforcer = new CapabilityEnforcer();
+        $this->lifecycleManager = new PluginLifecycleManager($this->stateRegistry);
+        $this->bootManager = new PluginBootManager();
+        $this->routeRegistrar = new PluginRouteRegistrar();
+        $this->installer = new PluginInstaller($this->container, $this->lifecycleManager);
         self::$staticInstance = $this;
     }
 
@@ -75,12 +85,35 @@ class PluginManager implements FeatureAvailabilityInterface
         return null;
     }
 
-    public function loadDisabledPlugins(): array { return $this->stateRegistry->loadDisabledPlugins(); }
-    public function saveDisabledPlugins(array $disabled): void { $this->stateRegistry->saveDisabledPlugins($disabled); }
-    public function getDisabledPlugins(): array { return $this->stateRegistry->getDisabledPlugins(); }
-    public function isPluginDisabled(string $nameOrSlug): bool { return $this->stateRegistry->isPluginDisabled($nameOrSlug, $this->getPlugin($nameOrSlug)); }
-    public function disablePlugin(string $nameOrSlug): bool { return $this->stateRegistry->disablePlugin($nameOrSlug, $this->getPlugin($nameOrSlug)); }
-    public function enablePlugin(string $nameOrSlug): bool { return $this->stateRegistry->enablePlugin($nameOrSlug, $this->getPlugin($nameOrSlug)); }
+    public function loadDisabledPlugins(): array
+    {
+        return $this->stateRegistry->loadDisabledPlugins();
+    }
+
+    public function saveDisabledPlugins(array $disabled): void
+    {
+        $this->stateRegistry->saveDisabledPlugins($disabled);
+    }
+
+    public function getDisabledPlugins(): array
+    {
+        return $this->stateRegistry->getDisabledPlugins();
+    }
+
+    public function isPluginDisabled(string $nameOrSlug): bool
+    {
+        return $this->lifecycleManager->isPluginDisabled($nameOrSlug, $this->getPlugin($nameOrSlug));
+    }
+
+    public function disablePlugin(string $nameOrSlug): bool
+    {
+        return $this->lifecycleManager->disablePlugin($nameOrSlug, $this->getPlugin($nameOrSlug));
+    }
+
+    public function enablePlugin(string $nameOrSlug): bool
+    {
+        return $this->lifecycleManager->enablePlugin($nameOrSlug, $this->getPlugin($nameOrSlug));
+    }
 
     public function registerPlugin(PluginInterface $plugin): void
     {
@@ -91,27 +124,18 @@ class PluginManager implements FeatureAvailabilityInterface
 
     public function bootPlugins(): void
     {
-        $this->stateRegistry->loadDisabledPlugins();
-        foreach ($this->loadedPlugins as $plugin) {
-            if ($plugin instanceof PluginInterface) {
-                $slug = is_callable([$plugin, 'getSlug']) ? (string)$plugin->getSlug() : '';
-                $name = $plugin->getName();
-                if ($this->isPluginDisabled($slug) || $this->isPluginDisabled($name)) {
-                    if (method_exists($plugin, 'detach')) {
-                        $plugin->detach();
-                    }
-                    if ($slug !== '') {
-                        ViewRegistry::getDefaultInstance()->unregisterPlugin($slug);
-                    }
-                } else {
-                    $plugin->boot($this->container);
-                }
-            }
-        }
+        $this->bootManager->bootPlugins($this->loadedPlugins, $this->container, $this->stateRegistry);
     }
 
-    public function getPlugins(): array { return $this->loadedPlugins; }
-    public function getLoadedPlugins(): array { return $this->loadedPlugins; }
+    public function getPlugins(): array
+    {
+        return $this->loadedPlugins;
+    }
+
+    public function getLoadedPlugins(): array
+    {
+        return $this->loadedPlugins;
+    }
 
     public function getPlugin(string $nameOrSlug): ?PluginInterface
     {
@@ -124,8 +148,10 @@ class PluginManager implements FeatureAvailabilityInterface
                 $normalizedName = str_replace(['_', '-'], '', strtolower($name));
                 $normalizedKey = str_replace(['_', '-'], '', strtolower((string)$key));
 
-                if ($name === $nameOrSlug || $slug === $nameOrSlug || $key === $nameOrSlug
-                    || $normalizedSlug === $normalizedSearch || $normalizedName === $normalizedSearch || $normalizedKey === $normalizedSearch) {
+                if (
+                    $name === $nameOrSlug || $slug === $nameOrSlug || $key === $nameOrSlug
+                    || $normalizedSlug === $normalizedSearch || $normalizedName === $normalizedSearch || $normalizedKey === $normalizedSearch
+                ) {
                     return $plugin;
                 }
             }
@@ -133,23 +159,29 @@ class PluginManager implements FeatureAvailabilityInterface
         return null;
     }
 
-    public function attach(string $nameOrSlug): bool { return $this->enablePlugin($nameOrSlug); }
-    public function attachPlugin(string $nameOrSlug): bool { return $this->attach($nameOrSlug); }
-    public function detach(string $nameOrSlug): bool { return $this->disablePlugin($nameOrSlug); }
-    public function detachPlugin(string $nameOrSlug): bool { return $this->detach($nameOrSlug); }
+    public function attach(string $nameOrSlug): bool
+    {
+        return $this->enablePlugin($nameOrSlug);
+    }
+
+    public function attachPlugin(string $nameOrSlug): bool
+    {
+        return $this->attach($nameOrSlug);
+    }
+
+    public function detach(string $nameOrSlug): bool
+    {
+        return $this->disablePlugin($nameOrSlug);
+    }
+
+    public function detachPlugin(string $nameOrSlug): bool
+    {
+        return $this->detach($nameOrSlug);
+    }
 
     public function uninstall(string $nameOrSlug, bool $purgeData = false): bool
     {
-        $this->detach($nameOrSlug);
-        $plugin = $this->getPlugin($nameOrSlug);
-        if ($plugin instanceof PluginInterface) {
-            if ($purgeData && method_exists($plugin, 'purge')) {
-                $plugin->purge($this->container);
-            } elseif (method_exists($plugin, 'uninstall')) {
-                $plugin->uninstall($this->container);
-            }
-        }
-        return true;
+        return $this->installer->uninstall($nameOrSlug, $this->getPlugin($nameOrSlug), $purgeData);
     }
 
     public function uninstallPlugin(string $nameOrSlug, bool $purgeData = false): bool
@@ -159,16 +191,7 @@ class PluginManager implements FeatureAvailabilityInterface
 
     public function registerPluginRoutes(Router $router): void
     {
-        foreach ($this->loadedPlugins as $plugin) {
-            if ($plugin instanceof PluginInterface && method_exists($plugin, 'registerRoutes')) {
-                $slug = is_callable([$plugin, 'getSlug']) ? (string)$plugin->getSlug() : '';
-                $name = $plugin->getName();
-                if ($this->isPluginDisabled($slug) || $this->isPluginDisabled($name)) {
-                    continue;
-                }
-                $plugin->registerRoutes($router);
-            }
-        }
+        $this->routeRegistrar->registerRoutes($router, $this->loadedPlugins, $this->stateRegistry);
     }
 
     public function reset(): void
@@ -185,13 +208,7 @@ class PluginManager implements FeatureAvailabilityInterface
 
     public function toggle(string $nameOrSlug): bool
     {
-        if ($this->isAttached($nameOrSlug)) {
-            $this->disablePlugin($nameOrSlug);
-            return false;
-        }
-
-        $this->enablePlugin($nameOrSlug);
-        return true;
+        return $this->lifecycleManager->toggle($nameOrSlug, $this->getPlugin($nameOrSlug));
     }
 
     public function init(): void
@@ -215,31 +232,19 @@ class PluginManager implements FeatureAvailabilityInterface
         }
     }
 
-    public function isFeatureActive(string $id): bool { return $this->isAttached($id); }
-    public function isPluginActive(string $nameOrSlug): bool { return $this->isAttached($nameOrSlug); }
+    public function isFeatureActive(string $id): bool
+    {
+        return $this->isAttached($id);
+    }
+
+    public function isPluginActive(string $nameOrSlug): bool
+    {
+        return $this->isAttached($nameOrSlug);
+    }
 
     public function isAttached(string $nameOrSlug): bool
     {
-        if ($this->isPluginDisabled($nameOrSlug)) {
-            return false;
-        }
-
-        $plugin = $this->getPlugin($nameOrSlug);
-        if ($plugin === null) {
-            return false;
-        }
-
-        $slug = is_callable([$plugin, 'getSlug']) ? (string)$plugin->getSlug() : '';
-        $name = $plugin->getName();
-        if ($this->isPluginDisabled($slug) || $this->isPluginDisabled($name)) {
-            return false;
-        }
-
-        if (is_callable([$plugin, 'isAttached'])) {
-            return (bool)$plugin->isAttached();
-        }
-
-        return true;
+        return $this->lifecycleManager->isAttached($nameOrSlug, $this->getPlugin($nameOrSlug));
     }
 
     public static function isPluginAttached(string $nameOrSlug): bool
@@ -254,7 +259,6 @@ class PluginManager implements FeatureAvailabilityInterface
 
         return false;
     }
-
 
     public function addAction(string $tag, callable $callback, int $priority = 10): void
     {

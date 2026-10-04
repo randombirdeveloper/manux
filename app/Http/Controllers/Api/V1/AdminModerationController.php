@@ -4,27 +4,33 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Application\Contracts\PrincipalAuthorizationInterface;
 use App\Domain\Entities\ModerationAction;
 use App\Domain\Entities\Report;
 use App\Domain\Repositories\ModerationActionRepositoryInterface;
 use App\Domain\Repositories\ReportRepositoryInterface;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
+
 final class AdminModerationController extends ApiController
 {
     private ReportRepositoryInterface $reportRepo;
     private ModerationActionRepositoryInterface $actionRepo;
+    private ?PrincipalAuthorizationInterface $authorization;
 
     public function __construct(
         ?ReportRepositoryInterface $reportRepo = null,
-        ?ModerationActionRepositoryInterface $actionRepo = null
+        ?ModerationActionRepositoryInterface $actionRepo = null,
+        ?PrincipalAuthorizationInterface $authorization = null
     ) {
         $this->reportRepo = $reportRepo ?? app(ReportRepositoryInterface::class);
         $this->actionRepo = $actionRepo ?? app(ModerationActionRepositoryInterface::class);
+        $this->authorization = $authorization;
     }
 
     public function index(Psr7Request $request): Psr7Response
     {
+        $this->ensureModeratorAccess($request);
         $params = $request->getQueryParams();
         $status = isset($params['status']) ? trim((string)$params['status']) : null;
         $assignedTo = isset($params['assigned_to']) ? trim((string)$params['assigned_to']) : null;
@@ -61,6 +67,7 @@ final class AdminModerationController extends ApiController
 
     public function show(Psr7Request $request, int $id): Psr7Response
     {
+        $this->ensureModeratorAccess($request);
         $report = $this->reportRepo->findById($id);
         if (!$report instanceof Report) {
             return $this->jsonResponse(['error' => 'not_found', 'message' => __('admin.modules.moderation.not_found')], 404);
@@ -96,6 +103,7 @@ final class AdminModerationController extends ApiController
 
     public function assign(Psr7Request $request, int $id): Psr7Response
     {
+        $this->ensureModeratorAccess($request);
         $report = $this->reportRepo->findById($id);
         if (!$report instanceof Report) {
             return $this->jsonResponse(['error' => 'not_found', 'message' => __('admin.modules.moderation.not_found')], 404);
@@ -132,6 +140,7 @@ final class AdminModerationController extends ApiController
 
     public function addNote(Psr7Request $request, int $id): Psr7Response
     {
+        $this->ensureModeratorAccess($request);
         $report = $this->reportRepo->findById($id);
         if (!$report instanceof Report) {
             return $this->jsonResponse(['error' => 'not_found', 'message' => __('admin.modules.moderation.not_found')], 404);
@@ -170,6 +179,7 @@ final class AdminModerationController extends ApiController
 
     public function updateStatus(Psr7Request $request, int $id): Psr7Response
     {
+        $this->ensureModeratorAccess($request);
         $report = $this->reportRepo->findById($id);
         if (!$report instanceof Report) {
             return $this->jsonResponse(['error' => 'not_found', 'message' => __('admin.modules.moderation.not_found')], 404);
@@ -223,5 +233,24 @@ final class AdminModerationController extends ApiController
             'revision' => $report->revision,
             'last_action_at' => $report->last_action_at,
         ]);
+    }
+
+    private function ensureModeratorAccess(Psr7Request $request): int
+    {
+        $userId = $this->authenticatedUserId($request);
+        $auth = $this->authorization;
+        if ($auth === null) {
+            $container = \App\Core\Container::getInstance();
+            $auth = $container->has(\App\Application\Contracts\PrincipalAuthorizationInterface::class)
+                ? $container->get(\App\Application\Contracts\PrincipalAuthorizationInterface::class)
+                : null;
+        }
+        if ($auth !== null) {
+            $isSuper = $auth->roleId($userId) === 1 || $userId === 1;
+            if (!$isSuper && !$auth->allows($userId, 'system.admin_access') && !$auth->allows($userId, 'moderation.review') && !$auth->allows($userId, 'report.view')) {
+                throw new \App\Exceptions\ForbiddenException(__('errors.forbidden'));
+            }
+        }
+        return $userId;
     }
 }

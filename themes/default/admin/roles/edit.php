@@ -174,7 +174,7 @@ $groupIcons = [
                                 <?php foreach ($group['permissions'] as $permKey => $permLabel): ?>
                                     <?php $isChecked = in_array($permKey, $activePermissions ?? [], true); ?>
                                     <label class="admin-perm-card roles-permission-card" data-perm-item="<?= strtolower(sanitize($permLabel . ' ' . $permKey)) ?>">
-                                        <input type="checkbox" name="permissions[]" value="<?= sanitize($permKey) ?>" class="custom-checkbox" data-perm-checkbox <?= $isChecked ? 'checked' : '' ?>>
+                                        <input type="checkbox" name="permissions[]" value="<?= sanitize($permKey) ?>" class="custom-checkbox" data-perm-checkbox <?= $isChecked ? 'checked' : '' ?> aria-label="<?= sanitize($permLabel) ?>">
                                         <div class="admin-perm-card__info">
                                             <p class="admin-perm-card__label"><?= sanitize($permLabel) ?></p>
                                             <p class="admin-perm-card__key"><?= sanitize($permKey) ?></p>

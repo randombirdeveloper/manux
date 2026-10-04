@@ -38,7 +38,7 @@ declare(strict_types=1);
 
             <div id="custom-icon-dropdown" class="absolute left-0 right-0 top-full mt-2 bg-dark-surface border border-dark-border rounded-xl shadow-2xl z-50 p-2 space-y-2 hidden">
                 <div class="relative">
-                    <input type="text" id="custom-icon-search" class="w-full pl-8 pr-3 py-1.5 rounded-lg bg-dark-bg border border-dark-border text-white text-xs font-medium focus:outline-none focus:border-brand-500 placeholder:text-dark-muted" placeholder="<?= sanitize(__('admin.modules.roles.designer_icon_search_placeholder')) ?>">
+                    <input type="text" id="custom-icon-search" class="w-full pl-8 pr-3 py-1.5 rounded-lg bg-dark-bg border border-dark-border text-white text-xs font-medium focus:outline-none focus:border-brand-500 placeholder:text-dark-muted" placeholder="<?= sanitize(__('admin.modules.roles.designer_icon_search_placeholder')) ?>" aria-label="<?= sanitize(__('admin.modules.roles.designer_icon_search_placeholder')) ?>">
                     <i class="fa-solid fa-magnifying-glass text-dark-muted text-xs absolute left-2.5 top-1/2 -translate-y-1/2"></i>
                 </div>
 
@@ -68,25 +68,25 @@ declare(strict_types=1);
 
     <div class="p-4 bg-dark-bg border border-dark-border rounded-2xl space-y-3">
         <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted mb-1"><?= sanitize(__('admin.modules.roles.designer_watermark')) ?></label>
-            <input type="text" id="input-watermark" class="w-full px-3 py-2.5 rounded-xl bg-dark-surface border border-dark-border text-white text-xs font-mono" placeholder="<?= sanitize(__('admin.modules.roles.designer_watermark_placeholder')) ?>" value="<?= sanitize($badgeDesign->watermarkText) ?>">
+            <label for="input-watermark" class="block text-xs font-bold uppercase tracking-wider text-dark-muted mb-1"><?= sanitize(__('admin.modules.roles.designer_watermark')) ?></label>
+            <input type="text" id="input-watermark" class="w-full px-3 py-2.5 rounded-xl bg-dark-surface border border-dark-border text-white text-xs font-mono" placeholder="<?= sanitize(__('admin.modules.roles.designer_watermark_placeholder')) ?>" value="<?= sanitize($badgeDesign->watermarkText) ?>" aria-label="<?= sanitize(__('admin.modules.roles.designer_watermark')) ?>">
         </div>
         <div>
             <div class="flex items-center justify-between text-xs font-semibold text-dark-muted mb-2">
-                <span><?= sanitize(__('admin.modules.roles.designer_watermark_opacity')) ?></span>
+                <label for="input-watermark-opacity" class="m-0 cursor-pointer"><?= sanitize(__('admin.modules.roles.designer_watermark_opacity')) ?></label>
                 <span id="label-watermark-opacity" class="font-mono text-white font-bold bg-dark-surface px-2 py-0.5 rounded-md border border-dark-border text-[11px]"><?= (int)($badgeDesign->watermarkOpacity * 100) ?>%</span>
             </div>
-            <input type="range" id="input-watermark-opacity" min="0.05" max="0.8" step="0.05" value="<?= (float)$badgeDesign->watermarkOpacity ?>" class="designer-range-input">
+            <input type="range" id="input-watermark-opacity" min="0.05" max="0.8" step="0.05" value="<?= (float)$badgeDesign->watermarkOpacity ?>" class="designer-range-input" aria-label="<?= sanitize(__('admin.modules.roles.designer_watermark_opacity')) ?>">
         </div>
     </div>
 
     <div class="p-4 bg-dark-bg border border-dark-border rounded-2xl space-y-2">
-        <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted flex items-center gap-2">
+        <label for="select-effect" class="block text-xs font-bold uppercase tracking-wider text-dark-muted flex items-center gap-2">
             <i class="fa-solid fa-wand-magic text-purple-400"></i>
             <span><?= sanitize(__('admin.modules.roles.designer_effect')) ?></span>
         </label>
         <div class="admin-select-wrap">
-            <select id="select-effect" class="admin-select">
+            <select id="select-effect" class="admin-select" aria-label="<?= sanitize(__('admin.modules.roles.designer_effect')) ?>">
                 <option value="none" <?= $badgeDesign->effect === 'none' ? 'selected' : '' ?>><?= sanitize(__('admin.modules.roles.designer_effect_none')) ?></option>
                 <option value="shimmer" <?= $badgeDesign->effect === 'shimmer' ? 'selected' : '' ?>><?= sanitize(__('admin.modules.roles.designer_effect_shimmer')) ?></option>
                 <option value="glow" <?= $badgeDesign->effect === 'glow' ? 'selected' : '' ?>><?= sanitize(__('admin.modules.roles.designer_effect_glow')) ?></option>

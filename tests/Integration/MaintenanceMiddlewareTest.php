@@ -184,4 +184,14 @@ final class MaintenanceMiddlewareTest extends TestCase
             self::assertSame(200, $res->getStatusCode(), "Failed for path: {$path}");
         }
     }
+
+    protected function tearDown(): void
+    {
+        $this->settings->updateSetting('maintenance_mode', '0');
+        $this->settings->updateSetting('maintenance_start_at', '');
+        $this->settings->updateSetting('maintenance_allowed_ips', '');
+        SettingsSchemaManager::$dbCache = null;
+        unset($_SESSION['user_id'], $_SESSION['maintenance_bypass']);
+        parent::tearDown();
+    }
 }

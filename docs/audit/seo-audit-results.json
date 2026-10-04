@@ -59,7 +59,8 @@
     "structured_data_schemas": [
       "WebSite",
       "DiscussionForumPosting",
-      "BreadcrumbList"
+      "BreadcrumbList",
+      "FAQPage"
     ]
   },
   "verification_status": "PASSED"

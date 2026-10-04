@@ -176,9 +176,9 @@ $csrfToken = function_exists('csrf_token') ? csrf_token() : '';
                 <table class="admin-table">
                     <thead>
                         <tr>
-                            <th><?= sanitize((string)__('theme.layout_selector.version_col')) ?></th>
-                            <th><?= sanitize((string)__('theme.layout_selector.mode_col')) ?></th>
-                            <th><?= sanitize((string)__('theme.layout_selector.date_col')) ?></th>
+                            <th scope="col"><?= sanitize((string)__('theme.layout_selector.version_col')) ?></th>
+                            <th scope="col"><?= sanitize((string)__('theme.layout_selector.mode_col')) ?></th>
+                            <th scope="col"><?= sanitize((string)__('theme.layout_selector.date_col')) ?></th>
                         </tr>
                     </thead>
                     <tbody>

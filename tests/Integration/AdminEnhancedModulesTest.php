@@ -303,4 +303,13 @@ final class AdminEnhancedModulesTest extends TestCase
         self::assertTrue($response->hasHeader('X-Debug-Execution-Time'));
         self::assertTrue($response->hasHeader('X-Debug-Memory-Usage'));
     }
+
+    protected function tearDown(): void
+    {
+        $settings = new \App\Settings\SettingsSchemaManager();
+        $settings->updateSetting('maintenance_mode', '0');
+        \App\Settings\SettingsSchemaManager::$dbCache = null;
+        Container::setInstance(null);
+        parent::tearDown();
+    }
 }

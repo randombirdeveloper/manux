@@ -190,11 +190,11 @@ $formatTurkishInitials = static function (string $name): string {
                 <table class="table leaderboard-table m-0">
                     <thead>
                         <tr>
-                            <th class="text-center w-16"><?= sanitize(__('gamification.leaderboard.rank')) ?></th>
-                            <th><?= sanitize(__('gamification.leaderboard.member')) ?></th>
-                            <th class="leaderboard-col--stat <?= $sort === 'threads' ? 'leaderboard-col--active' : '' ?>"><?= sanitize(__('gamification.leaderboard.threads')) ?></th>
-                            <th class="leaderboard-col--stat <?= $sort === 'posts' ? 'leaderboard-col--active' : '' ?>"><?= sanitize(__('gamification.leaderboard.posts')) ?></th>
-                            <th class="text-right <?= $sort === 'reputation' ? 'leaderboard-col--active' : '' ?>"><?= sanitize(__('gamification.leaderboard.points')) ?></th>
+                            <th scope="col" class="text-center w-16"><?= sanitize(__('gamification.leaderboard.rank')) ?></th>
+                            <th scope="col"><?= sanitize(__('gamification.leaderboard.member')) ?></th>
+                            <th scope="col" class="leaderboard-col--stat <?= $sort === 'threads' ? 'leaderboard-col--active' : '' ?>"><?= sanitize(__('gamification.leaderboard.threads')) ?></th>
+                            <th scope="col" class="leaderboard-col--stat <?= $sort === 'posts' ? 'leaderboard-col--active' : '' ?>"><?= sanitize(__('gamification.leaderboard.posts')) ?></th>
+                            <th scope="col" class="text-right <?= $sort === 'reputation' ? 'leaderboard-col--active' : '' ?>"><?= sanitize(__('gamification.leaderboard.points')) ?></th>
                         </tr>
                     </thead>
                     <tbody>

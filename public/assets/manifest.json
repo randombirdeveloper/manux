@@ -338,10 +338,10 @@
             "bytes": 26217
         },
         "js/theme-customizer.js": {
-            "file": "dist/js/theme-customizer.947edcf44ef3.js",
-            "integrity": "sha384-DJ1ciR/uhqTehraR6i/CL28QzACaqySIHTzUMRaxDdugA1eiP61FQaF0SabFWn1S",
-            "sha256": "947edcf44ef3e81efe41521a082c5274cc1ecb97e7fa69fb6c546038c96aaaf3",
-            "bytes": 36965
+            "file": "dist/js/theme-customizer.50e8f0358d91.js",
+            "integrity": "sha384-3jaKkSwAHT1lJeIQofpPTS87WoDE+7ofJbDTDDlZfvVGHJXUIlCacg1khKIUUCdg",
+            "sha256": "50e8f0358d91a3e4dbe0a995c7509852268686fe5adfefe459ba42e83d64999c",
+            "bytes": 37883
         },
         "js/threads-form.js": {
             "file": "dist/js/threads-form.06378e27f3c9.js",

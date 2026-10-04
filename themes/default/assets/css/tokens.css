@@ -280,6 +280,41 @@ html.light,
     scrollbar-color: rgba(23, 32, 51, 0.20) #F5F7FA;
 }
 
+@media (prefers-color-scheme: light) {
+    html:not([data-theme="dark"]):not(.dark) {
+        color-scheme: light;
+        --bg-dark-bg: #F5F7FA;
+        --bg-dark-surface: #FFFFFF;
+        --bg-dark-elevated: #EEF2F7;
+        --bg-dark-hover: #E4E9F2;
+        --bg-dark-border: #D5DCE6;
+        --text-white: #172033;
+        --text-dark-text: #172033;
+        --text-dark-muted: #526176;
+        --text-dark-dim: #64748B;
+
+        --color-bg-base: var(--bg-dark-bg);
+        --color-bg: var(--bg-dark-bg);
+        --color-bg-surface: var(--bg-dark-surface);
+        --color-surface: var(--bg-dark-surface);
+        --color-bg-elevated: var(--bg-dark-elevated);
+        --color-surface-elevated: var(--bg-dark-elevated);
+        --bg-surface: var(--color-surface);
+        --bg-elevated: var(--color-surface-elevated);
+        --glass-bg: var(--color-surface);
+        --color-bg-hover: var(--bg-dark-hover);
+        --color-surface-hover: var(--bg-dark-hover);
+        --color-hover: #E4E9F2;
+        --color-bg-subtle: rgba(23, 32, 51, 0.04);
+        --color-bg-overlay: rgba(245, 247, 250, 0.85);
+
+        --color-border: var(--bg-dark-border);
+        --color-border-subtle: #E2E8F0;
+        --color-border-strong: #CBD5E1;
+        --color-border-accent: var(--brand-border);
+    }
+}
+
 html.light ::-webkit-scrollbar-track,
 [data-theme="light"] ::-webkit-scrollbar-track {
     background: #F5F7FA;

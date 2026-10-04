@@ -19,14 +19,27 @@ use Throwable;
 
 final class ExceptionHandler
 {
+    private readonly Translator $translator;
+    private readonly TemplateEngine $templates;
+    private readonly LoggerInterface $logger;
+    private readonly ?MaintenanceManagerInterface $maintenanceManager;
+    private readonly ?ThemeResolutionService $themeResolution;
+    private readonly ?SettingsSchemaManager $settings;
+
     public function __construct(
-        private readonly Translator $translator = new Translator(),
-        private readonly TemplateEngine $templates = new TemplateEngine(),
-        private readonly LoggerInterface $logger = new NullLogger(),
-        private readonly ?MaintenanceManagerInterface $maintenanceManager = null,
-        private readonly ?ThemeResolutionService $themeResolution = null,
-        private readonly ?SettingsSchemaManager $settings = null
+        ?Translator $translator = null,
+        ?TemplateEngine $templates = null,
+        ?LoggerInterface $logger = null,
+        ?MaintenanceManagerInterface $maintenanceManager = null,
+        ?ThemeResolutionService $themeResolution = null,
+        ?SettingsSchemaManager $settings = null
     ) {
+        $this->translator = $translator ?? (function_exists('app') && app()->has(Translator::class) ? app(Translator::class) : new Translator());
+        $this->templates = $templates ?? (function_exists('app') && app()->has(TemplateEngine::class) ? app(TemplateEngine::class) : new TemplateEngine());
+        $this->logger = $logger ?? (function_exists('app') && app()->has(LoggerInterface::class) ? app(LoggerInterface::class) : new NullLogger());
+        $this->maintenanceManager = $maintenanceManager ?? (function_exists('app') && app()->has(MaintenanceManagerInterface::class) ? app(MaintenanceManagerInterface::class) : null);
+        $this->themeResolution = $themeResolution ?? (function_exists('app') && app()->has(ThemeResolutionService::class) ? app(ThemeResolutionService::class) : null);
+        $this->settings = $settings ?? (function_exists('app') && app()->has(SettingsSchemaManager::class) ? app(SettingsSchemaManager::class) : null);
     }
 
     public function handle(Throwable $exception, ?ServerRequestInterface $request = null): Psr7Response
@@ -84,7 +97,7 @@ final class ExceptionHandler
             'success' => false,
             'message' => $detail,
             'error' => $detail,
-            'type' => 'https://www.rfc-editor.org/rfc/rfc7807',
+            'type' => 'https://tools.ietf.org/html/rfc9457',
             'title' => $this->getLocalizedTitle($statusCode),
             'status' => $statusCode,
             'detail' => $detail,

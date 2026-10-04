@@ -48,13 +48,13 @@ $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken();
             <table class="w-full text-left border-collapse text-sm">
                 <thead>
                     <tr class="border-b border-dark-border text-xs text-slate-400 uppercase bg-dark-card">
-                        <th class="p-4">#</th>
-                        <th class="p-4"><?= sanitize(__('moderation.target')) ?></th>
-                        <th class="p-4"><?= sanitize(__('moderation.points')) ?></th>
-                        <th class="p-4"><?= sanitize(__('moderation.reason')) ?></th>
-                        <th class="p-4"><?= sanitize(__('moderation.status')) ?></th>
-                        <th class="p-4"><?= sanitize(__('moderation.date')) ?></th>
-                        <th class="p-4 text-right"><?= sanitize(__('moderation.actions')) ?></th>
+                        <th scope="col" class="p-4">#</th>
+                        <th scope="col" class="p-4"><?= sanitize(__('moderation.target')) ?></th>
+                        <th scope="col" class="p-4"><?= sanitize(__('moderation.points')) ?></th>
+                        <th scope="col" class="p-4"><?= sanitize(__('moderation.reason')) ?></th>
+                        <th scope="col" class="p-4"><?= sanitize(__('moderation.status')) ?></th>
+                        <th scope="col" class="p-4"><?= sanitize(__('moderation.date')) ?></th>
+                        <th scope="col" class="p-4 text-right"><?= sanitize(__('moderation.actions')) ?></th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-dark-border">

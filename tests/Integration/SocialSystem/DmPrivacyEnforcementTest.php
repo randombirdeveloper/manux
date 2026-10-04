@@ -127,4 +127,11 @@ final class DmPrivacyEnforcementTest extends TestCase
         $res = $this->controller->send($req);
         $this->assertSame(201, $res->getStatusCode());
     }
+
+    protected function tearDown(): void
+    {
+        \App\Settings\SettingsSchemaManager::$dbCache = null;
+        \App\Core\Container::setInstance(null);
+        parent::tearDown();
+    }
 }

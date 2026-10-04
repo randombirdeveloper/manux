@@ -41,11 +41,11 @@ $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken();
                 <table class="w-full text-left border-collapse text-sm">
                     <thead>
                         <tr class="border-b border-dark-border text-xs text-slate-400 uppercase bg-dark-card">
-                            <th class="p-4 w-8"><input type="checkbox" id="select-all-posts" class="form-checkbox table-checkbox"></th>
-                            <th class="p-4"><?= sanitize(__('moderation.content')) ?></th>
-                            <th class="p-4"><?= sanitize(__('moderation.threads')) ?></th>
-                            <th class="p-4"><?= sanitize(__('moderation.date')) ?></th>
-                            <th class="p-4 text-right"><?= sanitize(__('moderation.actions')) ?></th>
+                            <th scope="col" class="p-4 w-8"><input type="checkbox" id="select-all-posts" class="form-checkbox table-checkbox" aria-label="<?= sanitize(__('admin.common.select_all')) ?>"></th>
+                            <th scope="col" class="p-4"><?= sanitize(__('moderation.content')) ?></th>
+                            <th scope="col" class="p-4"><?= sanitize(__('moderation.threads')) ?></th>
+                            <th scope="col" class="p-4"><?= sanitize(__('moderation.date')) ?></th>
+                            <th scope="col" class="p-4 text-right"><?= sanitize(__('moderation.actions')) ?></th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-dark-border">

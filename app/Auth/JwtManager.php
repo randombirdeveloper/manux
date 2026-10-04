@@ -14,7 +14,13 @@ class JwtManager
     public function __construct(?string $secret = null, int $ttl = 86400)
     {
         $resolvedSecret = $secret ?? (string)($_ENV['JWT_SECRET'] ?? '');
-        if (strlen($resolvedSecret) < 32) {
+        $insecurePlaceholders = [
+            'aVerySecretJwtSigningKey32CharsLong!',
+            'your-32-character-secret-key-here',
+            'change-this-to-a-secure-random-key',
+        ];
+        $isProduction = ($_ENV['APP_ENV'] ?? '') === 'production';
+        if (strlen($resolvedSecret) < 32 || ($isProduction && in_array($resolvedSecret, $insecurePlaceholders, true))) {
             throw new SecurityConfigurationException(__('errors.security_secret_missing'));
         }
 

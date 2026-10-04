@@ -51,6 +51,7 @@ class Container implements ContainerInterface, ServiceBinderInterface, ScopedCon
 
     public function bind(string $abstract, mixed $concrete = null): void
     {
+        unset($this->instances[$abstract], $this->scopedInstances[$abstract]);
         if ($concrete === null) {
             $concrete = $abstract;
         }

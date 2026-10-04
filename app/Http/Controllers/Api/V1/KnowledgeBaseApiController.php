@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Application\Contracts\PrincipalAuthorizationInterface;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\Modules\Discovery\Application\Service\KnowledgeBaseService;
@@ -11,10 +12,14 @@ use App\Modules\Discovery\Application\Service\KnowledgeBaseService;
 final class KnowledgeBaseApiController extends ApiController
 {
     private KnowledgeBaseService $service;
+    private ?PrincipalAuthorizationInterface $authorization;
 
-    public function __construct(?KnowledgeBaseService $service = null)
-    {
+    public function __construct(
+        ?KnowledgeBaseService $service = null,
+        ?PrincipalAuthorizationInterface $authorization = null
+    ) {
         $this->service = $service ?? app(KnowledgeBaseService::class);
+        $this->authorization = $authorization;
     }
 
     public function index(Psr7Request $request): Psr7Response
@@ -125,7 +130,8 @@ final class KnowledgeBaseApiController extends ApiController
 
     public function adminQueue(Psr7Request $request): Psr7Response
     {
-        $this->authenticatedUserId($request);
+        $userId = $this->authenticatedUserId($request);
+        $this->ensureAdminAccess($userId);
         $tenantAttr = $request->getAttribute('tenant_id', 'default');
         $tenantId = is_scalar($tenantAttr) ? (string)$tenantAttr : 'default';
 
@@ -144,6 +150,7 @@ final class KnowledgeBaseApiController extends ApiController
     public function adminReview(Psr7Request $request, int $id): Psr7Response
     {
         $reviewerId = $this->authenticatedUserId($request);
+        $this->ensureAdminAccess($reviewerId);
         $tenantAttr = $request->getAttribute('tenant_id', 'default');
         $tenantId = is_scalar($tenantAttr) ? (string)$tenantAttr : 'default';
 
@@ -161,7 +168,7 @@ final class KnowledgeBaseApiController extends ApiController
         if (!in_array($action, ['publish', 'reject'], true)) {
             return $this->jsonResponse([
                 'error' => 'invalid_action',
-                'message' => 'Action must be publish or reject',
+                'message' => __('knowledge.invalid_action'),
             ], 422);
         }
 
@@ -184,7 +191,7 @@ final class KnowledgeBaseApiController extends ApiController
 
     public function steps(Psr7Request $request, int $id): Psr7Response
     {
-        $userId = $this->authenticatedUserId($request) ?? 0;
+        $userId = $this->authenticatedUserId($request);
         $steps = $this->service->getGuideSteps($id, $userId);
 
         return $this->jsonResponse($steps);
@@ -192,13 +199,27 @@ final class KnowledgeBaseApiController extends ApiController
 
     public function completeStep(Psr7Request $request, int $id, int $stepId): Psr7Response
     {
-        $userId = $this->authenticatedUserId($request) ?? 0;
-        if ($userId <= 0) {
-            return $this->jsonResponse(['error' => 'unauthorized'], 401);
-        }
+        $userId = $this->authenticatedUserId($request);
 
         $success = $this->service->completeGuideStep($userId, $id, $stepId);
 
         return $this->jsonResponse(['success' => $success]);
+    }
+
+    private function ensureAdminAccess(int $userId): void
+    {
+        $auth = $this->authorization;
+        if ($auth === null) {
+            $container = \App\Core\Container::getInstance();
+            $auth = $container->has(\App\Application\Contracts\PrincipalAuthorizationInterface::class)
+                ? $container->get(\App\Application\Contracts\PrincipalAuthorizationInterface::class)
+                : null;
+        }
+        if ($auth !== null) {
+            $isSuper = $auth->roleId($userId) === 1 || $userId === 1;
+            if (!$isSuper && !$auth->allows($userId, 'system.admin_access') && !$auth->allows($userId, 'knowledge.manage')) {
+                throw new \App\Exceptions\ForbiddenException(__('errors.forbidden'));
+            }
+        }
     }
 }

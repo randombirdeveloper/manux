@@ -396,4 +396,11 @@ final class SocialApiControllerTest extends TestCase
         $resInvalid = $this->controller->relationship($reqInvalid, 0);
         $this->assertSame(400, $resInvalid->getStatusCode());
     }
+
+    protected function tearDown(): void
+    {
+        \App\Settings\SettingsSchemaManager::$dbCache = null;
+        \App\Core\Container::setInstance(null);
+        parent::tearDown();
+    }
 }

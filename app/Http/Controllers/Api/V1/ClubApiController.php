@@ -97,6 +97,21 @@ class ClubApiController extends ApiController
             $userId = (int)(current_user_id() ?? 0);
         }
 
+        if ($userId <= 0) {
+            return $this->jsonResponse(['error' => __('auth.unauthorized')], 401);
+        }
+
+        $container = \App\Core\Container::getInstance();
+        $auth = $container->has(\App\Application\Contracts\PrincipalAuthorizationInterface::class)
+            ? $container->get(\App\Application\Contracts\PrincipalAuthorizationInterface::class)
+            : null;
+        if ($auth !== null) {
+            $isSuper = $auth->roleId($userId) === 1 || $userId === 1;
+            if (!$isSuper && !$auth->allows($userId, 'system.admin_access') && !$auth->allows($userId, 'clubs.review')) {
+                return $this->jsonResponse(['error' => __('errors.forbidden')], 403);
+            }
+        }
+
         $body = $request->getParsedBody();
         $proposalId = (int)($id ?? 0);
         $approve = !empty($body['approve']);

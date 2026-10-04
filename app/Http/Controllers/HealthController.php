@@ -83,4 +83,25 @@ class HealthController
         $response->getBody()->write((string)json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
         return $response;
     }
+
+    public function metrics(ServerRequestInterface $request): ResponseInterface
+    {
+        $serverParams = $request->getServerParams();
+        $startTime = isset($serverParams['REQUEST_TIME_FLOAT'])
+            ? (float)$serverParams['REQUEST_TIME_FLOAT']
+            : (isset($_SERVER['REQUEST_TIME_FLOAT']) ? (float)$_SERVER['REQUEST_TIME_FLOAT'] : microtime(true));
+
+        $data = [
+            'timestamp' => date('c'),
+            'uptime_seconds' => (int)(microtime(true) - $startTime),
+            'memory_bytes' => memory_get_usage(true),
+            'memory_mb' => round(memory_get_usage(true) / 1024 / 1024, 2),
+            'memory_peak_mb' => round(memory_get_peak_usage(true) / 1024 / 1024, 2),
+            'php_version' => PHP_VERSION,
+        ];
+
+        $response = new Psr7Response(200, ['Content-Type' => 'application/json']);
+        $response->getBody()->write((string)json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+        return $response;
+    }
 }

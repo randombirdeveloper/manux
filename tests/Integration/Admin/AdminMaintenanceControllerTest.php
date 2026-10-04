@@ -111,4 +111,14 @@ final class AdminMaintenanceControllerTest extends TestCase
         $response = $this->controller->resetPosters($request);
         self::assertSame(302, $response->getStatusCode());
     }
+
+    protected function tearDown(): void
+    {
+        $this->settings->updateSetting('maintenance_mode', '0');
+        $this->settings->updateSetting('maintenance_start_at', '');
+        $this->settings->updateSetting('maintenance_estimated_end_at', '');
+        $this->settings->updateSetting('maintenance_allowed_ips', '');
+        SettingsSchemaManager::$dbCache = null;
+        parent::tearDown();
+    }
 }

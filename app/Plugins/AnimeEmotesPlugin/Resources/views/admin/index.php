@@ -69,13 +69,13 @@ $totalEmotes = (int)($totalEmotes ?? 0);
             <table class="w-full text-left border-collapse text-xs">
                 <thead>
                     <tr class="border-b border-white/10 bg-white/[0.02] text-muted">
-                        <th class="py-3 px-4"><?= sanitize((string)__('anime_emotes.preview')) ?></th>
-                        <th class="py-3 px-4"><?= sanitize((string)__('anime_emotes.code')) ?></th>
-                        <th class="py-3 px-4"><?= sanitize((string)__('anime_emotes.name')) ?></th>
-                        <th class="py-3 px-4"><?= sanitize((string)__('anime_emotes.type')) ?></th>
-                        <th class="py-3 px-4"><?= sanitize((string)__('anime_emotes.category')) ?></th>
-                        <th class="py-3 px-4 text-center"><?= sanitize((string)__('anime_emotes.status')) ?></th>
-                        <th class="py-3 px-4 text-right"><?= sanitize((string)__('anime_emotes.actions')) ?></th>
+                        <th scope="col" class="py-3 px-4"><?= sanitize((string)__('anime_emotes.preview')) ?></th>
+                        <th scope="col" class="py-3 px-4"><?= sanitize((string)__('anime_emotes.code')) ?></th>
+                        <th scope="col" class="py-3 px-4"><?= sanitize((string)__('anime_emotes.name')) ?></th>
+                        <th scope="col" class="py-3 px-4"><?= sanitize((string)__('anime_emotes.type')) ?></th>
+                        <th scope="col" class="py-3 px-4"><?= sanitize((string)__('anime_emotes.category')) ?></th>
+                        <th scope="col" class="py-3 px-4 text-center"><?= sanitize((string)__('anime_emotes.status')) ?></th>
+                        <th scope="col" class="py-3 px-4 text-right"><?= sanitize((string)__('anime_emotes.actions')) ?></th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-white/5">

@@ -50,19 +50,19 @@ $controlId = $controlId ?? ('ds-ctrl-' . bin2hex(random_bytes(4)));
                        aria-label="<?= sanitize((string)__('theme.data_saver.title')) ?>" />
             </div>
             <div class="perf-slider-ticks" role="tablist">
-                <button type="button" class="perf-slider-tick active" data-level-idx="0" data-level-key="off">
+                <button type="button" class="perf-slider-tick active" data-level-idx="0" data-level-key="off" role="tab" aria-label="<?= sanitize((string)__('theme.data_saver.off')) ?>">
                     <span class="perf-slider-tick__dot"></span>
                     <span class="perf-slider-tick__label"><?= sanitize((string)__('theme.data_saver.off')) ?></span>
                 </button>
-                <button type="button" class="perf-slider-tick" data-level-idx="1" data-level-key="low">
+                <button type="button" class="perf-slider-tick" data-level-idx="1" data-level-key="low" role="tab" aria-label="<?= sanitize((string)__('theme.data_saver.low')) ?>">
                     <span class="perf-slider-tick__dot"></span>
                     <span class="perf-slider-tick__label"><?= sanitize((string)__('theme.data_saver.low')) ?></span>
                 </button>
-                <button type="button" class="perf-slider-tick" data-level-idx="2" data-level-key="medium">
+                <button type="button" class="perf-slider-tick" data-level-idx="2" data-level-key="medium" role="tab" aria-label="<?= sanitize((string)__('theme.data_saver.medium')) ?>">
                     <span class="perf-slider-tick__dot"></span>
                     <span class="perf-slider-tick__label"><?= sanitize((string)__('theme.data_saver.medium')) ?></span>
                 </button>
-                <button type="button" class="perf-slider-tick" data-level-idx="3" data-level-key="high">
+                <button type="button" class="perf-slider-tick" data-level-idx="3" data-level-key="high" role="tab" aria-label="<?= sanitize((string)__('theme.data_saver.high')) ?>">
                     <span class="perf-slider-tick__dot"></span>
                     <span class="perf-slider-tick__label"><?= sanitize((string)__('theme.data_saver.high')) ?></span>
                 </button>

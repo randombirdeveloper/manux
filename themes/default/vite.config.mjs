@@ -55,6 +55,18 @@ export default defineConfig({
         'admin-login-style': path.resolve(__dirname, 'assets/css/admin/login.css'),
         ...extensionEntries,
       },
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('@tiptap') || id.includes('prosemirror')) {
+              return 'vendor-tiptap';
+            }
+            if (id.includes('sortablejs')) {
+              return 'vendor-sortable';
+            }
+          }
+        },
+      },
     },
   },
   server: {

@@ -169,7 +169,7 @@ final class RichContentRenderer implements RichContentRendererInterface
     {
         $html = (string)preg_replace('/<table>/i', '<table class="rich-table w-full text-left border-collapse my-4 rounded-xl overflow-hidden border border-white/10 text-sm">', $html);
         $html = (string)preg_replace('/<thead>/i', '<thead class="bg-surface-elevated text-xs uppercase font-semibold text-muted tracking-wider border-b border-white/10">', $html);
-        $html = (string)preg_replace('/<th>/i', '<th class="p-3 border border-white/5 font-semibold text-foreground">', $html);
+        $html = (string)preg_replace('/<th>/i', '<th scope="col" class="p-3 border border-white/5 font-semibold text-foreground">', $html);
         $html = (string)preg_replace('/<td>/i', '<td class="p-3 border border-white/5 text-muted">', $html);
         $html = (string)preg_replace('/<pre>/i', '<pre class="rich-pre bg-surface-elevated p-4 rounded-xl border border-white/10 overflow-x-auto text-xs font-mono my-3">', $html);
         $html = (string)preg_replace('/<img\s+(?!class)/i', '<img class="img-fluid rounded-xl max-w-full my-2 border border-white/5 shadow-md" loading="lazy" ', $html);

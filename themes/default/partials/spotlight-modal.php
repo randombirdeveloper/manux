@@ -37,7 +37,7 @@ $escBadge = (string)__('command_palette.esc');
     <div class="spotlight-modal">
         <div class="spotlight-header">
             <i class="fa-solid fa-magnifying-glass spotlight-search-icon" aria-hidden="true"></i>
-            <input type="text" id="spotlight-input" class="spotlight-input" placeholder="<?= sanitize($placeholder) ?>" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-controls="spotlight-results">
+            <input type="text" id="spotlight-input" class="spotlight-input" placeholder="<?= sanitize($placeholder) ?>" aria-label="<?= sanitize($placeholder) ?>" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-controls="spotlight-results">
             <span class="spotlight-badge" id="spotlight-kbd-shortcut"><?= sanitize($escBadge) ?></span>
         </div>
 

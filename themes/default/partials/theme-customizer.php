@@ -12,7 +12,7 @@ $isDataSaverActive = class_exists(\App\Plugins\DataSaverPlugin\DataSaverPlugin::
     <i class="fa-solid fa-palette"></i>
 </button>
 
-<div id="theme-customizer-panel" data-theme-customizer-panel data-swal-error-title="<?= sanitize((string)__('messages.error.title')) ?>" role="dialog" aria-modal="false" aria-labelledby="theme-customizer-title" class="theme-customizer-panel hidden">
+<div id="theme-customizer-panel" data-theme-customizer-panel data-swal-error-title="<?= sanitize((string)__('messages.error.title')) ?>" role="dialog" aria-modal="true" aria-labelledby="theme-customizer-title" class="theme-customizer-panel hidden">
     <div class="theme-customizer-panel__header">
         <h3 id="theme-customizer-title" class="theme-customizer-panel__title">
             <i class="fa-solid fa-sliders text-primary"></i>

@@ -44,6 +44,7 @@ class SeoServiceProvider extends ServiceProvider
             $resolver = new SeoMetadataResolver($policy, $canonical, $hreflang, $defaultLocale, $supportedLocales);
             $resolver->addContributor(new \App\Seo\Contributors\SiteSeoContributor());
             $resolver->addContributor(new \App\Seo\Contributors\ThreadSeoContributor());
+            $resolver->addContributor(new \App\Seo\Contributors\FaqPageSeoContributor());
             return $resolver;
         });
 

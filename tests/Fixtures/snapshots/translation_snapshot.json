@@ -3517,7 +3517,8 @@
             "no_guides": "No guides found in this category.",
             "validation_title_required": "Title is required.",
             "validation_body_required": "Guide body content is required.",
-            "validation_category_required": "Category is required."
+            "validation_category_required": "Category is required.",
+            "invalid_action": "Action must be publish or reject."
         },
         "knowledge_base": {
             "title": "Knowledge Base"
@@ -10383,7 +10384,8 @@
             "no_guides": "Bu kategoride henüz rehber bulunmuyor.",
             "validation_title_required": "Başlık zorunludur.",
             "validation_body_required": "Rehber içeriği zorunludur.",
-            "validation_category_required": "Kategori seçimi zorunludur."
+            "validation_category_required": "Kategori seçimi zorunludur.",
+            "invalid_action": "İşlem yayınlama veya reddetme olmalıdır."
         },
         "knowledge_base": {
             "title": "Bilgi Bankası"
@@ -17249,7 +17251,8 @@
             "no_guides": "In dieser Kategorie wurden keine Leitfäden gefunden.",
             "validation_title_required": "Titel ist erforderlich.",
             "validation_body_required": "Inhalt des Leitfadens ist erforderlich.",
-            "validation_category_required": "Kategorie ist erforderlich."
+            "validation_category_required": "Kategorie ist erforderlich.",
+            "invalid_action": "Aktion muss veröffentlichen oder ablehnen sein."
         },
         "knowledge_base": {
             "title": "Wissensdatenbank"

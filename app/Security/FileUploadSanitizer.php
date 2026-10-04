@@ -21,6 +21,7 @@ class FileUploadSanitizer
             'jpeg' => ['image/jpeg'],
             'gif' => ['image/gif'],
             'webp' => ['image/webp'],
+            'avif' => ['image/avif', 'image/heif'],
             'pdf' => ['application/pdf'],
         ];
         if (!isset($mimeTypes[$ext])) {

@@ -66,6 +66,7 @@ final class StyleScopeDefaults
                 $enqueuedScripts['admin_sidebar_js'],
                 $enqueuedScripts['admin_search_js'],
                 $enqueuedScripts['admin_header_popovers_js'],
+                $enqueuedScripts['admin_custom_select_js'],
                 $enqueuedScripts['admin_table_export_js'],
                 $enqueuedScripts['admin_upload_fields_js'],
                 $enqueuedScripts['admin_theme_customizer_js'],
@@ -160,7 +161,7 @@ final class StyleScopeDefaults
             ];
         } else {
             $defaultStyles = ['theme_core', 'fontawesome', 'sweetalert2', 'outfit', 'theme_critical'];
-            $defaultScripts = ['sweetalert2_js', 'htmx', 'htmx_ext_head_support', 'theme_app_js', 'theme_header_js', 'theme_mobile_bar_js', 'admin_custom_select_js', 'theme_customizer_js'];
+            $defaultScripts = ['sweetalert2_js', 'htmx', 'htmx_ext_head_support', 'theme_app_js', 'theme_header_js', 'theme_mobile_bar_js', 'theme_customizer_js'];
         }
 
         foreach ($defaultStyles as $handle) {

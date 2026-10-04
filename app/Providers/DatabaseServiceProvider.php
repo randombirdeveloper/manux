@@ -32,6 +32,9 @@ class DatabaseServiceProvider extends ServiceProvider
         });
 
         $this->container->singleton(Connection::class, function () {
+            if (Connection::getSharedInstance() !== null) {
+                return Connection::getSharedInstance();
+            }
             $conn = $this->container->get(\App\Database\DatabaseManager::class)->connection();
             Connection::setSharedInstance($conn);
             return $conn;

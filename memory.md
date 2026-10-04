@@ -1,5 +1,30 @@
 # memory.md — Proje Hafızası
 
+## 2026-10-04 — Kapsamlı Mimari İyileştirmeler, Güvenlik, Bootstrap Sadeleştirme, Eklenti Yaşam Döngüsü ve Kalite Raporu Dönüşümü
+
+Kullanıcının talimatı ve onaylanan kapsamlı plan doğrultusunda (P0, P1, P2 ve Faz 1-5):
+- **Güvenlik ve Release Güvenilirliği (Faz 1)**:
+  - `.env.example`: Sabit/riskli varsayılanlar (`JWT_SECRET`, `MINIO_ROOT_PASSWORD`, `CORS_ALLOWED_ORIGINS="*"`) temizlendi, açık origin standardına geçirildi.
+  - `EnvironmentGuard.php`: Production modunda zorunlu secret'ları (`APP_KEY`, `JWT_SECRET`, `DB_PASSWORD`, S3/Mercure bağımlılıkları) ve CORS politikasını denetleyen koruma servisi yazıldı.
+  - `bin/audit-migration-prefixes.php` ve `MigrationPrefixUniquenessTest.php`: Yeni migration'larda prefix çakışmalarını engelleyen CI kalite kapısı kuruldu.
+  - `.gitignore`: `storage/quarantine/`, `storage/reports/`, SQLite test veritabanları ve `.playwright/` dizinleri ignore edildi.
+  - `docker-compose.yml`: Geliştirme portları `127.0.0.1:` ile sınırlandırıldı.
+- **Bootstrap ve Plugin Mimarisi (Faz 2)**:
+  - `ApplicationBootstrap.php`: `public/index.php`, `bin/console` ve test giriş noktalarını tekil composition root altında birleştiren mimari kuruldu. `bootstrap/app.php` ve `bin/console` ince birer giriş noktasına dönüştürüldü.
+  - `PluginManager` Parçalanması: Sorumluluklar `PluginRouteRegistrar`, `PluginBootManager`, `PluginLifecycleManager`, `PluginInstaller` ve `PluginStateRegistry` servislerine ayrıştırıldı; `PluginManager` ince bir koordinatör/facade haline getirildi. Devre dışı eklentilerin rota kaydetmemesi, boot edilmemesi ve runtime migration çalıştırmaması güvenceye alındı.
+- **Veri Erişimi, İzolasyon ve Performans (Faz 3)**:
+  - View Katmanı: `themes/default/user/settings/friends.php` içindeki doğrudan repository erişimi kaldırıldı; `UserSettingsWebController` üzerinden aktarımı sağlandı. `ViewLayerIsolationTest.php` mimari testi eklendi.
+  - Keyset Pagination: `KeysetPaginator.php` oluşturuldu, `(created_at, id)` tabanlı cursor sayfalandırma mantığı uygulandı.
+  - Multi-Tenant Cache: `CacheKeyRegistry.php` ile `forum.{domain}.{resource}.{tenant_id}.{id}` standardı ve tenant-scoped tagleme kuruldu.
+- **Kalite ve Gözlemlenebilirlik (Faz 4 & 5)**:
+  - `bin/quality-report.php` ve `make quality-report`: Tüm test, analiz ve güvenlik denetimlerini tek JSON raporunda toplayan araç eklendi.
+  - `HealthController.php`: `/healthz` (liveness), `/readyz` (readiness), `/health` ve `/metrics` uç noktaları Kubernetes ve konteyner standartlarına uygun olarak ayrıştırıldı.
+  - `FrontendBundleSizeContractTest.php`: Vite vendor chunk ayrıştırması (`vendor-tiptap`, `vendor-sortable`), JS modülerlik bütçeleri ve derlenen manifest bütünlüğünü denetleyen mimari test yazıldı.
+- **Testler ve Standartlar**:
+  - `EnvironmentGuardTest`, `ApplicationBootstrapTest`, `PluginLifecycleManagerTest`, `MigrationPrefixUniquenessTest`, `ViewLayerIsolationTest`, `KeysetPaginatorTest`, `TenantCacheIsolationTest`, `HealthAndMetricsEndpointsTest`, `FrontendBundleSizeContractTest` birim/entegrasyon/mimari testleri eklendi.
+  - Test suite genelinde shared container ve maintenance mode sızıntılarını önleyen `tearDown` kancaları eklendi; 3.250 PHP testi ve 100 Vitest test dosyasının (582 test) tamamı %100 yeşil tamamlandı.
+  - `StrictTypesCoverageTest`, `NoFirstPartyCommentsTest` (sıfır yorum), `sql-audit` (sıfır SQL ihlali) ve `audit-unlocalized-text` (sıfır hardcoded metin) standartları %100 korundu.
+
 ## 2026-10-03 — Data Saver Blog Yazar Avatarları Dinamik Gizleme ve Fallback Düzeltmesi (F5 vs Dinamik Geçiş Senkronizasyonu)
 
 Kullanıcının "data saver plugini blog sayfasındaki yazar avatarlarını dinamik olarak v.b. maksimum modda bile kapatmıyor buna bir çözüm bu f5 atınca kapanmış oluyor" bildirimi doğrultusunda:

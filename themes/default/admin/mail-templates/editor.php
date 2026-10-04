@@ -87,17 +87,17 @@ $versionNumber = (int)($version->version ?? 1);
             </div>
 
             <div class="mb-4">
-                <label class="admin-form-label mb-1 block">
+                <label for="editor-subject-input" class="admin-form-label mb-1 block">
                     <?= sanitize(__('mail_templates.subject')) ?>
                 </label>
-                <input type="text" id="editor-subject-input" class="admin-form-input w-full text-sm" placeholder="<?= sanitize(__('mail_templates.subject_placeholder')) ?>">
+                <input type="text" id="editor-subject-input" class="admin-form-input w-full text-sm" placeholder="<?= sanitize(__('mail_templates.subject_placeholder')) ?>" aria-label="<?= sanitize(__('mail_templates.subject')) ?>">
             </div>
 
             <div class="mb-5">
-                <label class="admin-form-label mb-1 block">
+                <label for="editor-preheader-input" class="admin-form-label mb-1 block">
                     <?= sanitize(__('mail_templates.preheader')) ?>
                 </label>
-                <textarea id="editor-preheader-input" class="admin-form-input w-full text-xs" rows="2" placeholder="<?= sanitize(__('mail_templates.preheader_placeholder')) ?>"></textarea>
+                <textarea id="editor-preheader-input" class="admin-form-input w-full text-xs" rows="2" placeholder="<?= sanitize(__('mail_templates.preheader_placeholder')) ?>" aria-label="<?= sanitize(__('mail_templates.preheader')) ?>"></textarea>
             </div>
 
             <div class="border-t pt-3">
@@ -159,10 +159,10 @@ $versionNumber = (int)($version->version ?? 1);
             <div id="preview-panel" class="mail-preview-panel">
                 <div class="flex justify-between items-center p-2 bg-surface-elevated border-b">
                     <div class="flex gap-1">
-                        <button type="button" id="preview-device-desktop" class="admin-btn admin-btn--secondary admin-btn--sm" title="<?= sanitize(__('mail_templates.device_desktop')) ?>">
+                        <button type="button" id="preview-device-desktop" class="admin-btn admin-btn--secondary admin-btn--sm" title="<?= sanitize(__('mail_templates.device_desktop')) ?>" aria-label="<?= sanitize(__('mail_templates.device_desktop')) ?>">
                             <i class="fa-solid fa-desktop"></i>
                         </button>
-                        <button type="button" id="preview-device-mobile" class="admin-btn admin-btn--secondary admin-btn--sm" title="<?= sanitize(__('mail_templates.device_mobile')) ?>">
+                        <button type="button" id="preview-device-mobile" class="admin-btn admin-btn--secondary admin-btn--sm" title="<?= sanitize(__('mail_templates.device_mobile')) ?>" aria-label="<?= sanitize(__('mail_templates.device_mobile')) ?>">
                             <i class="fa-solid fa-mobile-screen"></i>
                         </button>
                     </div>

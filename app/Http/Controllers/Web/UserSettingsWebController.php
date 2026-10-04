@@ -223,7 +223,7 @@ final class UserSettingsWebController
 
         $friendshipRepo = $this->friendshipRepo ?? (function_exists('app') && app()->has(UserFriendshipRepositoryInterface::class) ? app(UserFriendshipRepositoryInterface::class) : null);
         $friends = $friendshipRepo !== null ? $friendshipRepo->getFriends($userId, 100) : [];
-        $pendingRequests = $sidebarData['pendingRequests'] ?? [];
+        $pendingRequests = $friendshipRepo !== null ? $friendshipRepo->getPendingRequests($userId) : ($sidebarData['pendingRequests'] ?? []);
 
         $title = $this->translator->trans('theme.profile_nav.friends');
 

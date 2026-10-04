@@ -12,6 +12,11 @@
 /storage/seo/*
 /storage/test_*
 /storage/*.sqlite
+/storage/test_*.sqlite
+/storage/quarantine/*
+!/storage/quarantine/.gitkeep
+/storage/reports/*
+!/storage/reports/.gitkeep
 /storage/queue/*
 /storage/phpstan/
 /storage/implementation-snapshots/
@@ -33,6 +38,7 @@ __pycache__/
 !/public/uploads/.gitkeep
 test-results/
 playwright-report/
+.playwright/
 /public/themes
 scratch/
 tests/artifacts/

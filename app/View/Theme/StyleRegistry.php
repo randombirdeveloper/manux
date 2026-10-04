@@ -153,7 +153,7 @@ final class StyleRegistry
         'admin_theme_bootstrap_js' => [
             'type' => 'js',
             'src' => 'asset:js/admin-theme-bootstrap.js',
-            'attributes' => [],
+            'attributes' => ['defer' => 'defer'],
             'in_footer' => false,
         ],
         'admin_spa_navigation_js' => [
@@ -170,7 +170,7 @@ final class StyleRegistry
         'theme_customizer_js' => [
             'type' => 'js',
             'src' => 'asset:js/theme-customizer.js',
-            'attributes' => [],
+            'attributes' => ['defer' => 'defer'],
             'in_footer' => false,
         ],
         'moderation_js' => [
@@ -206,8 +206,8 @@ final class StyleRegistry
             'attributes' => ['type' => 'module'],
             'in_footer' => true,
         ],
-        'admin_utils_js' => ['type' => 'js', 'src' => 'asset:js/admin-utils.js', 'attributes' => [], 'in_footer' => true],
-        'csp_style_registry_js' => ['type' => 'js', 'src' => 'asset:js/csp-style-registry.js', 'attributes' => [], 'in_footer' => true],
+        'admin_utils_js' => ['type' => 'js', 'src' => 'asset:js/admin-utils.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
+        'csp_style_registry_js' => ['type' => 'js', 'src' => 'asset:js/csp-style-registry.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
         'admin_sidebar_js' => ['type' => 'js', 'src' => 'asset:js/admin-sidebar.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
         'admin_search_js' => ['type' => 'js', 'src' => 'asset:js/admin-search.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
         'admin_header_popovers_js' => ['type' => 'js', 'src' => 'asset:js/admin-header-popovers.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
@@ -257,8 +257,8 @@ final class StyleRegistry
         'media_library_js' => ['type' => 'js', 'src' => 'theme_asset:js/media-library.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
         'tier_editor_js' => ['type' => 'js', 'src' => 'theme_asset:js/tier-editor.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
         'swagger_ui_css' => ['type' => 'css', 'src' => 'https://unpkg.com/swagger-ui-dist@5/swagger-ui.css', 'attributes' => []],
-        'swagger_ui_bundle_js' => ['type' => 'js', 'src' => 'https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js', 'attributes' => [], 'in_footer' => true],
-        'swagger_ui_preset_js' => ['type' => 'js', 'src' => 'https://unpkg.com/swagger-ui-dist@5/swagger-ui-standalone-preset.js', 'attributes' => [], 'in_footer' => true],
+        'swagger_ui_bundle_js' => ['type' => 'js', 'src' => 'https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
+        'swagger_ui_preset_js' => ['type' => 'js', 'src' => 'https://unpkg.com/swagger-ui-dist@5/swagger-ui-standalone-preset.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
         'swagger_ui_init_js' => ['type' => 'js', 'src' => 'asset:js/swagger-init.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
     ];
     }

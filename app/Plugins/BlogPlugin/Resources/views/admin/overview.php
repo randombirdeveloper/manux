@@ -78,10 +78,10 @@ $popularPosts = $popularPosts ?? [];
                 <table class="admin-table">
                     <thead>
                         <tr>
-                            <th><?= sanitize(__('blog.editor.heading')) ?></th>
-                            <th><?= sanitize(__('blog.author.revision')) ?></th>
-                            <th><?= sanitize(__('blog.common.date')) ?></th>
-                            <th><?= sanitize(__('blog.author.actions')) ?></th>
+                            <th scope="col"><?= sanitize(__('blog.editor.heading')) ?></th>
+                            <th scope="col"><?= sanitize(__('blog.author.revision')) ?></th>
+                            <th scope="col"><?= sanitize(__('blog.common.date')) ?></th>
+                            <th scope="col"><?= sanitize(__('blog.author.actions')) ?></th>
                         </tr>
                     </thead>
                     <tbody>

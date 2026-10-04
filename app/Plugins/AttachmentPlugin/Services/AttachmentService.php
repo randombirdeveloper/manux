@@ -52,7 +52,7 @@ final class AttachmentService implements AttachmentServiceInterface
             throw new ValidationException(['file' => [__('plugins.attachment.file_too_large', ['max' => $maxSizeMb])]]);
         }
 
-        $allowedExts = explode(',', strtolower((string)$this->settings->getSetting('attachment_allowed_exts', 'png,jpg,jpeg,webp,gif,pdf,zip,txt')));
+        $allowedExts = explode(',', strtolower((string)$this->settings->getSetting('attachment_allowed_exts', 'png,jpg,jpeg,webp,avif,gif,pdf,zip,txt')));
         $ext = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
 
         if (!in_array($ext, array_map('trim', $allowedExts), true)) {

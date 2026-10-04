@@ -20,4 +20,5 @@ return [
     'validation_title_required' => 'Titel ist erforderlich.',
     'validation_body_required' => 'Inhalt des Leitfadens ist erforderlich.',
     'validation_category_required' => 'Kategorie ist erforderlich.',
+    'invalid_action' => 'Aktion muss veröffentlichen oder ablehnen sein.',
 ];

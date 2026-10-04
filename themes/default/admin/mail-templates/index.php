@@ -49,12 +49,12 @@ $layouts = $layouts ?? [];
                 <table class="admin-table">
                     <thead>
                         <tr>
-                            <th class="text-left"><?= sanitize(__('mail_templates.template_name')) ?></th>
-                            <th class="text-center"><?= sanitize(__('mail_templates.purpose')) ?></th>
-                            <th class="text-center"><?= sanitize(__('mail_templates.layout')) ?></th>
-                            <th class="text-center"><?= sanitize(__('mail_templates.status')) ?></th>
-                            <th class="text-center"><?= sanitize(__('mail_templates.last_updated')) ?></th>
-                            <th class="text-right"><?= sanitize(__('mail_templates.actions')) ?></th>
+                            <th scope="col" class="text-left"><?= sanitize(__('mail_templates.template_name')) ?></th>
+                            <th scope="col" class="text-center"><?= sanitize(__('mail_templates.purpose')) ?></th>
+                            <th scope="col" class="text-center"><?= sanitize(__('mail_templates.layout')) ?></th>
+                            <th scope="col" class="text-center"><?= sanitize(__('mail_templates.status')) ?></th>
+                            <th scope="col" class="text-center"><?= sanitize(__('mail_templates.last_updated')) ?></th>
+                            <th scope="col" class="text-right"><?= sanitize(__('mail_templates.actions')) ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -107,12 +107,12 @@ $layouts = $layouts ?? [];
                                     </td>
                                     <td class="text-right">
                                         <div class="inline-flex gap-1 items-center">
-                                            <a href="<?= route('admin.mail_templates.edit', ['id' => (string)$tpl->id]) ?>" class="admin-btn admin-btn--secondary admin-btn--sm" title="<?= sanitize(__('mail_templates.edit_template')) ?>">
+                                            <a href="<?= route('admin.mail_templates.edit', ['id' => (string)$tpl->id]) ?>" class="admin-btn admin-btn--secondary admin-btn--sm" title="<?= sanitize(__('mail_templates.edit_template')) ?>" aria-label="<?= sanitize(__('mail_templates.edit_template')) ?>">
                                                 <i class="fa-solid fa-pen-to-square"></i>
                                             </a>
                                             <form action="<?= route('admin.mail_templates.duplicate', ['id' => (string)$tpl->id]) ?>" method="POST" class="d-inline">
                                                 <?= csrf_field() ?>
-                                                <button type="submit" class="admin-btn admin-btn--secondary admin-btn--sm" title="<?= sanitize(__('mail_templates.duplicate_template')) ?>">
+                                                <button type="submit" class="admin-btn admin-btn--secondary admin-btn--sm" title="<?= sanitize(__('mail_templates.duplicate_template')) ?>" aria-label="<?= sanitize(__('mail_templates.duplicate_template')) ?>">
                                                     <i class="fa-solid fa-copy"></i>
                                                 </button>
                                             </form>
@@ -120,7 +120,7 @@ $layouts = $layouts ?? [];
                                                 <form action="<?= route('admin.mail_templates.delete', ['id' => (string)$tpl->id]) ?>" method="POST" class="d-inline" data-confirm="<?= sanitize(__('mail_templates.confirm_delete')) ?>" <?= confirmation_dataset(route('admin.mail_templates.delete', ['id' => (string)$tpl->id]), 'DELETE') ?>>
                                                     <?= csrf_field() ?>
                                                     <input type="hidden" name="_method" value="DELETE">
-                                                    <button type="submit" class="admin-btn admin-btn--danger admin-btn--sm" title="<?= sanitize(__('mail_templates.delete_template')) ?>">
+                                                    <button type="submit" class="admin-btn admin-btn--danger admin-btn--sm" title="<?= sanitize(__('mail_templates.delete_template')) ?>" aria-label="<?= sanitize(__('mail_templates.delete_template')) ?>">
                                                         <i class="fa-solid fa-trash"></i>
                                                     </button>
                                                 </form>
@@ -192,7 +192,7 @@ $layouts = $layouts ?? [];
             <h3 class="m-0 text-lg font-bold">
                 <?= sanitize(__('mail_templates.create_template')) ?>
             </h3>
-            <button type="button" class="btn-close" data-close-modal="create-template-modal">
+            <button type="button" class="btn-close" data-close-modal="create-template-modal" aria-label="<?= sanitize(__('mail_templates.close')) ?>">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
@@ -201,17 +201,17 @@ $layouts = $layouts ?? [];
             <?= csrf_field() ?>
 
             <div class="admin-form-group mb-4">
-                <label class="admin-form-label font-semibold mb-1 block">
+                <label for="create_template_name" class="admin-form-label font-semibold mb-1 block">
                     <?= sanitize(__('mail_templates.template_name')) ?>
                 </label>
-                <input type="text" name="name" class="admin-form-input w-full" placeholder="<?= sanitize(__('mail_templates.template_name_placeholder')) ?>" required>
+                <input type="text" id="create_template_name" name="name" class="admin-form-input w-full" placeholder="<?= sanitize(__('mail_templates.template_name_placeholder')) ?>" aria-label="<?= sanitize(__('mail_templates.template_name')) ?>" required>
             </div>
 
             <div class="admin-form-group mb-4">
-                <label class="admin-form-label font-semibold mb-1 block">
+                <label for="create_template_purpose" class="admin-form-label font-semibold mb-1 block">
                     <?= sanitize(__('mail_templates.purpose')) ?>
                 </label>
-                <select name="purpose" class="admin-form-input w-full" required>
+                <select id="create_template_purpose" name="purpose" class="admin-form-input w-full" aria-label="<?= sanitize(__('mail_templates.purpose')) ?>" required>
                     <?php foreach ($purposes as $pId => $purpose): ?>
                         <option value="<?= sanitize($pId) ?>">
                             <?= sanitize($purpose->getName()) ?>
@@ -221,10 +221,10 @@ $layouts = $layouts ?? [];
             </div>
 
             <div class="admin-form-group mb-6">
-                <label class="admin-form-label font-semibold mb-1 block">
+                <label for="create_template_layout" class="admin-form-label font-semibold mb-1 block">
                     <?= sanitize(__('mail_templates.layout')) ?>
                 </label>
-                <select name="layout_id" class="admin-form-input w-full" required>
+                <select id="create_template_layout" name="layout_id" class="admin-form-input w-full" aria-label="<?= sanitize(__('mail_templates.layout')) ?>" required>
                     <?php foreach ($layouts as $lId => $layout): ?>
                         <option value="<?= sanitize($lId) ?>">
                             <?= sanitize($layout->getName()) ?> &mdash; <?= sanitize($layout->getDescription()) ?>

@@ -14,6 +14,7 @@ use App\Http\Psr7Request;
 use App\Infrastructure\Persistence\DatabaseModerationActionRepository;
 use App\Infrastructure\Persistence\EntityReportRepository;
 use PHPUnit\Framework\TestCase;
+use Tests\Fixtures\PrincipalAuthorizationFake;
 
 final class AdminModerationWorkspaceTest extends TestCase
 {
@@ -29,7 +30,14 @@ final class AdminModerationWorkspaceTest extends TestCase
         $this->em = new EntityManager($this->connection);
         $this->reportRepo = new EntityReportRepository($this->em);
         $this->actionRepo = new DatabaseModerationActionRepository($this->connection);
-        $this->controller = new AdminModerationController($this->reportRepo, $this->actionRepo);
+        $roles = [];
+        $perms = [];
+        for ($i = 300; $i <= 310; $i++) {
+            $roles[$i] = 3;
+            $perms[$i] = ['moderation.review', 'report.view'];
+        }
+        $auth = new PrincipalAuthorizationFake($roles, $perms);
+        $this->controller = new AdminModerationController($this->reportRepo, $this->actionRepo, $auth);
     }
 
     private function createTestUser(int $id, string $username): User

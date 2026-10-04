@@ -30,6 +30,9 @@ final class MaintenanceBypassTest extends TestCase
 
     protected function tearDown(): void
     {
+        $this->settings->updateSetting('maintenance_mode', '0');
+        $this->settings->updateSetting('maintenance_allowed_ips', '');
+        SettingsSchemaManager::$dbCache = null;
         unset($_SESSION['maintenance_bypass'], $_SESSION['user_id']);
         parent::tearDown();
     }

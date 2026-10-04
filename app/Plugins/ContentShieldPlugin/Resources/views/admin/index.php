@@ -83,14 +83,14 @@ $categoriesCount = (int)($categoriesCount ?? 0);
             <table class="w-full text-left border-collapse text-xs">
                 <thead>
                     <tr class="border-b border-white/10 bg-white/[0.02] text-muted">
-                        <th class="py-3 px-4"><?= sanitize((string)__('content_shield.id')) ?></th>
-                        <th class="py-3 px-4"><?= sanitize((string)__('content_shield.type')) ?></th>
-                        <th class="py-3 px-4"><?= sanitize((string)__('content_shield.matched_word')) ?></th>
-                        <th class="py-3 px-4"><?= sanitize((string)__('content_shield.original_snippet')) ?></th>
-                        <th class="py-3 px-4"><?= sanitize((string)__('content_shield.action_taken')) ?></th>
-                        <th class="py-3 px-4"><?= sanitize((string)__('content_shield.status')) ?></th>
-                        <th class="py-3 px-4"><?= sanitize((string)__('content_shield.date')) ?></th>
-                        <th class="py-3 px-4 text-right"><?= sanitize((string)__('content_shield.actions')) ?></th>
+                        <th scope="col" class="py-3 px-4"><?= sanitize((string)__('content_shield.id')) ?></th>
+                        <th scope="col" class="py-3 px-4"><?= sanitize((string)__('content_shield.type')) ?></th>
+                        <th scope="col" class="py-3 px-4"><?= sanitize((string)__('content_shield.matched_word')) ?></th>
+                        <th scope="col" class="py-3 px-4"><?= sanitize((string)__('content_shield.original_snippet')) ?></th>
+                        <th scope="col" class="py-3 px-4"><?= sanitize((string)__('content_shield.action_taken')) ?></th>
+                        <th scope="col" class="py-3 px-4"><?= sanitize((string)__('content_shield.status')) ?></th>
+                        <th scope="col" class="py-3 px-4"><?= sanitize((string)__('content_shield.date')) ?></th>
+                        <th scope="col" class="py-3 px-4 text-right"><?= sanitize((string)__('content_shield.actions')) ?></th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-white/5">

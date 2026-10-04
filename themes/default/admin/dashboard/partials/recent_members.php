@@ -17,12 +17,12 @@ declare(strict_types=1);
         <table class="admin-table">
             <thead class="admin-table__head">
                 <tr>
-                    <th class="admin-table__cell"><?= sanitize(__('admin.common.id')) ?></th>
-                    <th class="admin-table__cell"><?= sanitize(__('admin.common.user')) ?></th>
-                    <th class="admin-table__cell"><?= sanitize(__('admin.modules.members.email')) ?></th>
-                    <th class="admin-table__cell"><?= sanitize(__('admin.common.date')) ?></th>
-                    <th class="admin-table__cell"><?= sanitize(__('admin.common.status')) ?></th>
-                    <th class="admin-table__cell text-right"><?= sanitize(__('admin.common.actions')) ?></th>
+                    <th scope="col" class="admin-table__cell"><?= sanitize(__('admin.common.id')) ?></th>
+                    <th scope="col" class="admin-table__cell"><?= sanitize(__('admin.common.user')) ?></th>
+                    <th scope="col" class="admin-table__cell"><?= sanitize(__('admin.modules.members.email')) ?></th>
+                    <th scope="col" class="admin-table__cell"><?= sanitize(__('admin.common.date')) ?></th>
+                    <th scope="col" class="admin-table__cell"><?= sanitize(__('admin.common.status')) ?></th>
+                    <th scope="col" class="admin-table__cell text-right"><?= sanitize(__('admin.common.actions')) ?></th>
                 </tr>
             </thead>
             <tbody>

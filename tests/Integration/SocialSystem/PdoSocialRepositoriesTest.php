@@ -170,4 +170,11 @@ final class PdoSocialRepositoriesTest extends TestCase
         $this->assertSame(UserPrivacySetting::PRIVACY_NOBODY, $reloaded->friends_visibility);
         $this->assertSame(0, $reloaded->show_profile_visitors);
     }
+
+    protected function tearDown(): void
+    {
+        \App\Settings\SettingsSchemaManager::$dbCache = null;
+        \App\Core\Container::setInstance(null);
+        parent::tearDown();
+    }
 }

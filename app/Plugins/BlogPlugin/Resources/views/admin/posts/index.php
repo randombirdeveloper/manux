@@ -41,13 +41,13 @@ $currentStatus = (string)($currentStatus ?? '');
             <table class="admin-table">
                 <thead>
                     <tr>
-                        <th><?= sanitize(__('blog.editor.heading')) ?></th>
-                        <th><?= sanitize(__('blog.common.author')) ?></th>
-                        <th><?= sanitize(__('blog.admin.col_ai')) ?></th>
-                        <th><?= sanitize(__('blog.common.status')) ?></th>
-                        <th><?= sanitize(__('blog.common.views')) ?></th>
-                        <th><?= sanitize(__('blog.common.date')) ?></th>
-                        <th><?= sanitize(__('blog.author.actions')) ?></th>
+                        <th scope="col"><?= sanitize(__('blog.editor.heading')) ?></th>
+                        <th scope="col"><?= sanitize(__('blog.common.author')) ?></th>
+                        <th scope="col"><?= sanitize(__('blog.admin.col_ai')) ?></th>
+                        <th scope="col"><?= sanitize(__('blog.common.status')) ?></th>
+                        <th scope="col"><?= sanitize(__('blog.common.views')) ?></th>
+                        <th scope="col"><?= sanitize(__('blog.common.date')) ?></th>
+                        <th scope="col"><?= sanitize(__('blog.author.actions')) ?></th>
                     </tr>
                 </thead>
                 <tbody>

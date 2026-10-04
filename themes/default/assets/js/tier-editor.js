@@ -2,6 +2,13 @@
     let saveTimeout = null;
     let isSaving = false;
 
+    function escapeHtml(str) {
+        if (!str) return '';
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    }
+
     function initTierEditor() {
         const editor = document.querySelector('[data-tier-editor]');
         if (!editor) return;
@@ -216,7 +223,8 @@
                     resultsContainer.innerHTML = '';
                     const items = data.items || [];
                     if (items.length === 0) {
-                        resultsContainer.innerHTML = '<div style="padding: 1rem; text-align: center; color: var(--theme-text-muted);">Sonuç bulunamadı</div>';
+                        const emptyText = resultsContainer.dataset.noResults || resultsContainer.dataset.emptyText || '';
+                        resultsContainer.innerHTML = '<div style="padding: 1rem; text-align: center; color: var(--theme-text-muted);">' + escapeHtml(emptyText) + '</div>';
                         return;
                     }
 
@@ -224,13 +232,17 @@
                         const card = document.createElement('div');
                         card.className = 'media-card';
                         card.style.cursor = 'pointer';
+                        const titleStr = item.titleRomaji || item.title || '';
+                        const safeTitle = escapeHtml(titleStr);
+                        const coverUrl = item.coverImage || '/themes/default/assets/images/placeholder-cover.jpg';
+                        const safeCover = encodeURI(coverUrl);
                         card.innerHTML = `
                             <div class="media-card__cover-wrap">
-                                <img src="${item.coverImage || '/themes/default/assets/images/placeholder-cover.jpg'}" class="media-card__cover" loading="lazy" />
+                                <img src="${safeCover}" alt="${safeTitle}" class="media-card__cover" loading="lazy" />
                             </div>
                             <div class="media-card__content">
-                                <h4 class="media-card__title">${item.titleRomaji}</h4>
-                                <button type="button" class="media-btn media-btn--primary media-btn--sm" style="margin-top:0.5rem;">Ekle</button>
+                                <h4 class="media-card__title">${safeTitle}</h4>
+                                <button type="button" class="media-btn media-btn--primary media-btn--sm" style="margin-top:0.5rem;" aria-label="Add">+</button>
                             </div>
                         `;
 
@@ -242,7 +254,8 @@
                     });
                 })
                 .catch(() => {
-                    resultsContainer.innerHTML = '<div style="padding: 1rem; text-align: center; color: #f56565;">Arama hatası</div>';
+                    const errorText = resultsContainer.dataset.errorText || '';
+                    resultsContainer.innerHTML = '<div style="padding: 1rem; text-align: center; color: #f56565;">' + escapeHtml(errorText) + '</div>';
                 });
         }
 
@@ -298,10 +311,11 @@
         const el = document.createElement('div');
         el.className = 'tier-item';
         el.dataset.itemId = item.id;
+        const itemTitle = item.title || '';
         el.innerHTML = `
-            <img src="${item.cover_image || '/themes/default/assets/images/placeholder-cover.jpg'}" class="tier-item__cover" loading="lazy" />
-            <div class="tier-item__title">${item.title}</div>
-            <button type="button" class="tier-item__remove" data-action="remove-item">&times;</button>
+            <img src="${item.cover_image || '/themes/default/assets/images/placeholder-cover.jpg'}" alt="${itemTitle}" class="tier-item__cover" loading="lazy" />
+            <div class="tier-item__title">${itemTitle}</div>
+            <button type="button" class="tier-item__remove" data-action="remove-item" aria-label="Remove">&times;</button>
         `;
 
         pool.appendChild(el);

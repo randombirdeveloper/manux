@@ -4,6 +4,16 @@
 
 Bu kayıt, doğrulanmış kaynak davranışları ile README/mimari iddiaları arasındaki farkları gelecekte yeniden keşfetmemek içindir. “Risk” her zaman açık bug anlamına gelmez; değişiklik sırasında özellikle doğrulanması gereken sınırı gösterir.
 
+## Çözülen ve Güncellenen Maddeler (2026-10-04)
+
+- **P0 ExceptionHandler DI ve RFC 9457 Problem Details:** `ExceptionHandler` container üzerinden PSR-3 `LoggerInterface`, `Translator` ve `SettingsSchemaManager` ile DI bağlandı. Tüm hata yanıtları `https://tools.ietf.org/html/rfc9457` standardına normalize edildi.
+- **P0 GraphQL Şema ve Çözümleyiciler:** `GraphQLQueryResolver` ve `GraphQLMutationResolver` ayrı sınıflara bölünerek `user`, `search`, `activityFeed`, `communities`, `updateThreadSubscription` ve `rateThread` query/mutation'ları eklendi.
+- **P1 Render-Blocking Varlık ve Bundle Bölme:** `theme_customizer_js`, admin JS'ler ve Swagger UI varlıkları `defer` ile işaretlendi. Vite `manualChunks` ile TipTap ve Sortable vendor paketlerine bölündü; RichEditor bundle boyutu %70+ oranında küçültüldü.
+- **P1 SEO Runtime ve Head İyileştirmeleri:** `SeoPageContext` controller verisiyle dinamik `<title>` ve yapısal veri üretimi bağlandı; FAQPage JSON-LD contributor (`FaqPageSeoContributor`) eklendi; PWA manifest, theme-color ve apple-touch-icon meta etiketleri eklendi.
+- **P1 A11y ve Tablo Header Standartlaştırması:** Tüm admin, moderasyon, eklenti ve tema tablolarında 100% `scope="col"` / `scope="row"` attribute'ları tamamlandı; form kontrollerine aria-label ve programatik label'lar eklendi.
+- **P1 Docker Image Pinning ve JWT Guard:** `docker-compose.yml` içindeki tüm image'lar sabit patch versiyonlarına pinlendi; `JwtManager` boot esnasında zayıf placeholder secret kontrolü ile korundu.
+- **P1 Mimari Test Suite Genişletmesi:** `AssetScopeContractTest`, `DuplicateAssetEntryTest`, `ImageDimensionContractTest`, `LiveDesignerMonolithTest`, `LegacyDomainRepositoryInventoryTest`, `ModuleIsolationTest`, `ServiceLocatorBudgetTest`, `SeoTitleOverrideTest`, `SitemapRouteResolutionTest` mimari suite'e eklendi.
+
 ## Çözülen ve Güncellenen Maddeler (2026-09-11)
 
 - **P0 Şifre Algoritması Standardizasyonu ve Otomatik Rehash:** `MemberCommandService`, `AdminAuthService`, `AuthApiController` ve `LoginUserHandler` üzerindeki tüm şifreleme mekanizmaları `PASSWORD_ARGON2ID` standardına birleştirildi. Giriş esnasında eski hash'leri otomatik rehash eden mekanizma bağlandı.

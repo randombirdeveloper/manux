@@ -6,7 +6,7 @@ return [
     'driver' => $_ENV['FILESYSTEM_DRIVER'] ?? 'local',
     'max_upload_size_mb' => 5,
     'max_per_post' => 10,
-    'allowed_extensions' => ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf', 'zip', 'txt'],
+    'allowed_extensions' => ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'pdf', 'zip', 'txt'],
     'storage_path' => \App\Core\Path::storage('attachments'),
     'thumbnails_path' => \App\Core\Path::storage('attachments/thumbnails'),
     'temp_path' => \App\Core\Path::storage('attachments/temp'),

@@ -2532,7 +2532,7 @@ export class LiveDesignerApp {
       const title = esc(p.title || '');
       const content = esc(p.content || '');
       const badge = p.badge ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20 mb-2">${esc(p.badge)}</span>` : '';
-      const img = p.image_url ? `<div class="w-full h-36 overflow-hidden rounded-t-xl mb-3"><img src="${esc(p.image_url)}" class="w-full h-full object-cover" /></div>` : '';
+      const img = p.image_url ? `<div class="w-full h-36 overflow-hidden rounded-t-xl mb-3"><img src="${esc(p.image_url)}" alt="${esc(p.title || '')}" class="w-full h-full object-cover" /></div>` : '';
       const variantClass = p.variant === 'glass' ? 'bg-surface/60 backdrop-blur-md' : (p.variant === 'hoverable' ? 'bg-surface hover:bg-surface-alt' : 'bg-surface');
       return `<div class="rounded-xl border border-border p-4 mb-3 ${variantClass} shadow-sm">${img}${badge}<h4 class="font-bold text-base mb-1.5">${title}</h4><p class="text-xs text-text-muted mb-0 leading-relaxed">${content}</p></div>`;
     }

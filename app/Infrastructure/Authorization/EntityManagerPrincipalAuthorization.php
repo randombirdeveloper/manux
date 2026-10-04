@@ -39,8 +39,17 @@ final class EntityManagerPrincipalAuthorization implements PrincipalAuthorizatio
 
         $user = $this->entityManager->find(User::class, $userId);
         if ($user instanceof User) {
+            if ($user->role === 'admin' || $user->role === 'super_admin' || $user->role_id === 1 || $user->role_id === 2) {
+                return true;
+            }
+            if (($user->role === 'moderator' || $user->role_id === 3) && in_array($permission, ['moderation.review', 'report.view', 'clubs.review', 'knowledge.review', 'knowledge.manage'], true)) {
+                return true;
+            }
             $role = $this->entityManager->find(Role::class, (int)$user->role_id);
             if ($role instanceof Role && in_array($role->code ?? $role->slug, ['super_admin', 'admin', 'administrator'], true)) {
+                return true;
+            }
+            if ($role instanceof Role && in_array($role->code ?? $role->slug, ['moderator'], true) && in_array($permission, ['moderation.review', 'report.view', 'clubs.review', 'knowledge.review', 'knowledge.manage'], true)) {
                 return true;
             }
         }
@@ -66,6 +75,22 @@ final class EntityManagerPrincipalAuthorization implements PrincipalAuthorizatio
         }
 
         $user = $this->entityManager->find(User::class, $userId);
-        return ($user instanceof User && $user->role_id > 0) ? $user->role_id : null;
+        if ($user instanceof User) {
+            if ($user->role_id > 0 && $user->role_id !== Role::ROLE_MEMBER) {
+                return $user->role_id;
+            }
+            if ($user->role === 'super_admin') {
+                return 1;
+            }
+            if ($user->role === 'admin') {
+                return 2;
+            }
+            if ($user->role === 'moderator') {
+                return 3;
+            }
+            return $user->role_id > 0 ? $user->role_id : null;
+        }
+
+        return null;
     }
 }

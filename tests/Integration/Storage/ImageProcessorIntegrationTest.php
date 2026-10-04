@@ -65,12 +65,9 @@ final class ImageProcessorIntegrationTest extends TestCase
         }
     }
 
+    #[\PHPUnit\Framework\Attributes\RequiresFunction('imagewebp')]
     public function testWebpConversion(): void
     {
-        if (!function_exists('imagewebp')) {
-            self::markTestSkipped('GD imagewebp not supported in this environment');
-        }
-
         $source = $this->createSamplePng();
         $target = $this->tempDir . '/converted.webp';
 

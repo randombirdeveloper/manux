@@ -1,0 +1,19 @@
+{
+  "status": "init",
+  "scope": "codebase",
+  "type": "frontend",
+  "localEndpoint": "http://localhost:8080",
+  "serverPort": 43373,
+  "loginUser": "admin",
+  "loginPassword": "admin123",
+  "executionArgs": {
+    "projectName": "forumm",
+    "projectPath": "/home/syrox/Masaüstü/forumm",
+    "testIds": [],
+    "additionalInstruction": "Run comprehensive UX and end-to-end tests against local application on http://localhost:8080 without modifying product code.",
+    "serverMode": "development",
+    "envs": {},
+    "envsFile": "/home/syrox/.testsprite/mcp/session-f41f863e82958848.json"
+  },
+  "projectKey": "4d7f6b0e-58ac-4062-a4d8-1b10acc4db3f"
+}

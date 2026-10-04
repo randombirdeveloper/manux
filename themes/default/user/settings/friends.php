@@ -8,15 +8,6 @@ $userId = (int)($user->id ?? (current_user_id() ?? 0));
 
 $friends = $friends ?? [];
 $pendingRequests = $pendingRequests ?? [];
-
-if (empty($friends) && function_exists('app') && app()->has(\App\Domain\Repositories\UserFriendshipRepositoryInterface::class)) {
-    try {
-        $friendRepo = app(\App\Domain\Repositories\UserFriendshipRepositoryInterface::class);
-        $friends = $friendRepo->getFriends($userId);
-        $pendingRequests = $friendRepo->getPendingRequests($userId);
-    } catch (\Throwable) {
-    }
-}
 ?>
 <div class="profile-content-wrap space-y-8" id="profile-friends-settings">
     <div class="profile-content-header mb-4">

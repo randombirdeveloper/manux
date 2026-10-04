@@ -186,4 +186,13 @@ final class DirectMessageEnhancementsTest extends TestCase
         $delResp = $controller->delete($delReq, $msgId);
         self::assertSame(200, $delResp->getStatusCode());
     }
+
+    protected function tearDown(): void
+    {
+        $schemaManager = $this->container->has(SettingsSchemaManager::class) ? $this->container->get(SettingsSchemaManager::class) : new SettingsSchemaManager();
+        $schemaManager->updateSetting('dm_default_privacy', 'everyone');
+        SettingsSchemaManager::$dbCache = null;
+        Container::setInstance(null);
+        parent::tearDown();
+    }
 }

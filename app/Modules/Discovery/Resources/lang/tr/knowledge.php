@@ -20,4 +20,5 @@ return [
     'validation_title_required' => 'Başlık zorunludur.',
     'validation_body_required' => 'Rehber içeriği zorunludur.',
     'validation_category_required' => 'Kategori seçimi zorunludur.',
+    'invalid_action' => 'İşlem yayınlama veya reddetme olmalıdır.',
 ];

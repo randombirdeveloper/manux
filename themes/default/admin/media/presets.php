@@ -66,26 +66,26 @@ $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken(); ?>
         <div class="flex items-center justify-between gap-4">
             <div class="admin-field-with-icon max-w-sm">
                 <span class="admin-field-icon" aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></span>
-                <input type="text" id="admin-avatar-search" placeholder="<?= sanitize(__('theme.profile.search_avatars')) ?>" class="admin-field admin-field--with-icon" autocomplete="off" /></div>
+                <input type="text" id="admin-avatar-search" placeholder="<?= sanitize(__('theme.profile.search_avatars')) ?>" aria-label="<?= sanitize(__('theme.profile.search_avatars')) ?>" class="admin-field admin-field--with-icon" autocomplete="off" /></div>
         </div>
 
         <div class="overflow-x-auto bg-dark-surface border border-dark-border rounded-2xl shadow-sm">
             <table class="w-full text-left border-collapse" id="admin-avatars-table">
                 <thead>
                     <tr class="border-b border-dark-border text-[11px] font-bold uppercase tracking-wider text-dark-muted bg-white/[0.02]">
-                        <th class="py-3 px-4"><?= sanitize(__('admin.modules.media.preview')) ?></th>
-                        <th class="py-3 px-4"><?= sanitize(__('admin.modules.media.character_name')) ?></th>
-                        <th class="py-3 px-4"><?= sanitize(__('admin.modules.media.preset_slug')) ?></th>
-                        <th class="py-3 px-4"><?= sanitize(__('admin.modules.media.gender')) ?></th>
-                        <th class="py-3 px-4"><?= sanitize(__('admin.modules.media.status')) ?></th>
-                        <th class="py-3 px-4 text-right"><?= sanitize(__('admin.common.actions')) ?></th>
+                        <th scope="col" class="py-3 px-4"><?= sanitize(__('admin.modules.media.preview')) ?></th>
+                        <th scope="col" class="py-3 px-4"><?= sanitize(__('admin.modules.media.character_name')) ?></th>
+                        <th scope="col" class="py-3 px-4"><?= sanitize(__('admin.modules.media.preset_slug')) ?></th>
+                        <th scope="col" class="py-3 px-4"><?= sanitize(__('admin.modules.media.gender')) ?></th>
+                        <th scope="col" class="py-3 px-4"><?= sanitize(__('admin.modules.media.status')) ?></th>
+                        <th scope="col" class="py-3 px-4 text-right"><?= sanitize(__('admin.common.actions')) ?></th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-dark-border/50 text-xs">
                     <?php foreach ($avatars as $slug => $item): ?>
                         <tr class="hover:bg-white/[0.02] transition-colors avatar-row" data-name="<?= sanitize(mb_strtolower((string)($item['name'] ?? ''), 'UTF-8')) ?>" data-slug="<?= sanitize($slug) ?>">
                             <td class="py-3 px-4">
-                                <img src="<?= sanitize((string)($item['url'] ?? '')) ?>" alt="" class="w-10 h-10 rounded-full object-cover border border-dark-border bg-dark-bg" loading="lazy" />
+                                <img src="<?= sanitize((string)($item['url'] ?? '')) ?>" alt="<?= sanitize((string)($item['name'] ?? '')) ?>" class="w-10 h-10 rounded-full object-cover border border-dark-border bg-dark-bg" loading="lazy" />
                             </td>
                             <td class="py-3 px-4 font-semibold text-white">
                                 <?= sanitize((string)($item['name'] ?? '')) ?>
@@ -112,7 +112,7 @@ $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken(); ?>
                                         <form method="POST" action="<?= sanitize(route('admin.media.presets.toggle')) ?>" class="inline">
                                             <input type="hidden" name="_token" value="<?= sanitize($csrfToken) ?>">
                                             <input type="hidden" name="id" value="<?= (int)$item['id'] ?>">
-                                            <button type="submit" class="px-2.5 py-1.5 rounded-lg text-xs bg-dark-bg border border-dark-border text-dark-muted hover:text-white hover:border-brand-500/40 transition-all cursor-pointer">
+                                            <button type="submit" class="px-2.5 py-1.5 rounded-lg text-xs bg-dark-bg border border-dark-border text-dark-muted hover:text-white hover:border-brand-500/40 transition-all cursor-pointer" aria-label="<?= sanitize(__('admin.common.status')) ?>">
                                                 <i class="fa-solid fa-power-off"></i>
                                             </button>
                                         </form>
@@ -120,7 +120,7 @@ $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken(); ?>
                                             <input type="hidden" name="_token" value="<?= sanitize($csrfToken) ?>">
                                             <input type="hidden" name="_method" value="DELETE">
                                             <input type="hidden" name="id" value="<?= (int)$item['id'] ?>">
-                                            <button type="submit" class="px-2.5 py-1.5 rounded-lg text-xs bg-rose-600/20 text-rose-400 hover:bg-rose-600 hover:text-white transition-all cursor-pointer">
+                                            <button type="submit" class="px-2.5 py-1.5 rounded-lg text-xs bg-rose-600/20 text-rose-400 hover:bg-rose-600 hover:text-white transition-all cursor-pointer" aria-label="<?= sanitize(__('admin.common.delete')) ?>">
                                                 <i class="fa-solid fa-trash"></i>
                                             </button>
                                         </form>
@@ -140,19 +140,19 @@ $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken(); ?>
         <div class="flex items-center justify-between gap-4">
             <div class="admin-field-with-icon max-w-sm">
                 <span class="admin-field-icon" aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></span>
-                <input type="text" id="admin-banner-search" placeholder="<?= sanitize(__('theme.profile.search_banners')) ?>" class="admin-field admin-field--with-icon" autocomplete="off" /></div>
+                <input type="text" id="admin-banner-search" placeholder="<?= sanitize(__('theme.profile.search_banners')) ?>" aria-label="<?= sanitize(__('theme.profile.search_banners')) ?>" class="admin-field admin-field--with-icon" autocomplete="off" /></div>
         </div>
 
         <div class="overflow-x-auto bg-dark-surface border border-dark-border rounded-2xl shadow-sm">
             <table class="w-full text-left border-collapse" id="admin-banners-table">
                 <thead>
                     <tr class="border-b border-dark-border text-[11px] font-bold uppercase tracking-wider text-dark-muted bg-white/[0.02]">
-                        <th class="py-3 px-4"><?= sanitize(__('admin.modules.media.preview')) ?></th>
-                        <th class="py-3 px-4"><?= sanitize(__('admin.modules.media.banner_title')) ?></th>
-                        <th class="py-3 px-4"><?= sanitize(__('admin.modules.media.preset_slug')) ?></th>
-                        <th class="py-3 px-4"><?= sanitize(__('admin.modules.media.category')) ?></th>
-                        <th class="py-3 px-4"><?= sanitize(__('admin.modules.media.status')) ?></th>
-                        <th class="py-3 px-4 text-right"><?= sanitize(__('admin.common.actions')) ?></th>
+                        <th scope="col" class="py-3 px-4"><?= sanitize(__('admin.modules.media.preview')) ?></th>
+                        <th scope="col" class="py-3 px-4"><?= sanitize(__('admin.modules.media.banner_title')) ?></th>
+                        <th scope="col" class="py-3 px-4"><?= sanitize(__('admin.modules.media.preset_slug')) ?></th>
+                        <th scope="col" class="py-3 px-4"><?= sanitize(__('admin.modules.media.category')) ?></th>
+                        <th scope="col" class="py-3 px-4"><?= sanitize(__('admin.modules.media.status')) ?></th>
+                        <th scope="col" class="py-3 px-4 text-right"><?= sanitize(__('admin.common.actions')) ?></th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-dark-border/50 text-xs">

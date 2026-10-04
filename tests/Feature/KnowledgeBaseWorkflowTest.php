@@ -14,6 +14,7 @@ use App\Infrastructure\Persistence\DatabaseCommunityFeatureRepository;
 use App\Infrastructure\Persistence\DatabaseKnowledgeBaseRepository;
 use App\Modules\Discovery\Application\Service\KnowledgeBaseService;
 use PHPUnit\Framework\TestCase;
+use Tests\Fixtures\PrincipalAuthorizationFake;
 
 final class KnowledgeBaseWorkflowTest extends TestCase
 {
@@ -31,7 +32,14 @@ final class KnowledgeBaseWorkflowTest extends TestCase
         $this->featureRepo = new DatabaseCommunityFeatureRepository($this->connection);
         $this->repo = new DatabaseKnowledgeBaseRepository($this->connection);
         $this->service = new KnowledgeBaseService($this->repo, $this->featureRepo, $this->connection);
-        $this->controller = new KnowledgeBaseApiController($this->service);
+        $roles = [];
+        $perms = [];
+        for ($i = 700; $i <= 710; $i++) {
+            $roles[$i] = 2;
+            $perms[$i] = ['system.admin_access', 'knowledge.manage'];
+        }
+        $auth = new PrincipalAuthorizationFake($roles, $perms);
+        $this->controller = new KnowledgeBaseApiController($this->service, $auth);
     }
 
     private function createTestUser(int $id, string $username, string $role = 'member', string $tenantId = '1'): User

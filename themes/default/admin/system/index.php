@@ -121,8 +121,8 @@ declare(strict_types=1);
             <table class="admin-table">
                 <thead class="admin-table__head sticky top-0">
                     <tr>
-                        <th class="admin-table__cell"><?= sanitize(__('admin.modules.system.table_name')) ?></th>
-                        <th class="admin-table__cell text-right"><?= sanitize(__('admin.modules.system.table_rows')) ?></th>
+                        <th scope="col" class="admin-table__cell"><?= sanitize(__('admin.modules.system.table_name')) ?></th>
+                        <th scope="col" class="admin-table__cell text-right"><?= sanitize(__('admin.modules.system.table_rows')) ?></th>
                     </tr>
                 </thead>
                 <tbody>

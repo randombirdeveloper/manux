@@ -22,12 +22,12 @@ class DataTableComponent
 
         foreach ($columns as $col) {
             $label = sanitize($col['label'] ?? '');
-            $html .= "<th>{$label}</th>";
+            $html .= "<th scope=\"col\">{$label}</th>";
         }
 
         if (!empty($actions)) {
             $actionsHeader = sanitize($this->translator->trans('admin.common.actions'));
-            $html .= "<th class=\"text-right\">{$actionsHeader}</th>";
+            $html .= "<th scope=\"col\" class=\"text-right\">{$actionsHeader}</th>";
         }
 
         $html .= '</tr></thead><tbody>';

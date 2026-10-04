@@ -85,7 +85,7 @@ class ProfileMediaApiController extends ApiController
         }
 
         $fileData = $this->extractUploadedFileContent($request, 'avatar');
-        if ($fileData === null || !in_array($fileData[1], ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) {
+        if ($fileData === null || !in_array($fileData[1], ['jpg', 'jpeg', 'png', 'webp', 'avif', 'gif'], true)) {
             return $this->jsonError($this->translator->trans('theme.profile.upload_error'), 422);
         }
         if ($fileData[2] > 2 * 1024 * 1024) {
@@ -137,7 +137,7 @@ class ProfileMediaApiController extends ApiController
         }
 
         $fileData = $this->extractUploadedFileContent($request, 'cover');
-        if ($fileData === null || !in_array($fileData[1], ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) {
+        if ($fileData === null || !in_array($fileData[1], ['jpg', 'jpeg', 'png', 'webp', 'avif', 'gif'], true)) {
             return $this->jsonError($this->translator->trans('theme.profile.upload_error'), 422);
         }
         if ($fileData[2] > 5 * 1024 * 1024) {

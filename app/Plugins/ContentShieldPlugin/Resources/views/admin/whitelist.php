@@ -55,9 +55,9 @@ $whitelist = $whitelist ?? [];
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>
                             <tr class="border-b border-white/10 bg-white/[0.02] text-muted sticky top-0 bg-surface">
-                                <th class="py-3 px-4"><?= sanitize((string)__('content_shield.word')) ?></th>
-                                <th class="py-3 px-4"><?= sanitize((string)__('content_shield.reason')) ?></th>
-                                <th class="py-3 px-4 text-right"><?= sanitize((string)__('content_shield.actions')) ?></th>
+                                <th scope="col" class="py-3 px-4"><?= sanitize((string)__('content_shield.word')) ?></th>
+                                <th scope="col" class="py-3 px-4"><?= sanitize((string)__('content_shield.reason')) ?></th>
+                                <th scope="col" class="py-3 px-4 text-right"><?= sanitize((string)__('content_shield.actions')) ?></th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-white/5">

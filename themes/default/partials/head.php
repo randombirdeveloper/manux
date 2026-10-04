@@ -37,6 +37,9 @@ $accentClass = $isCustomAccentHex ? 'accent-custom' : 'accent-' . sanitize($them
     if ($tenantId > 0): ?>
     <meta name="tenant-id" content="<?= $tenantId ?>">
     <?php endif; ?>
+    <meta name="theme-color" content="<?= $themeMode === 'light' ? '#ffffff' : '#09090b' ?>">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <?php
     $cdnUrl = function_exists('config') ? (string)config('media.cdn.url', '') : '';
     if ($cdnUrl !== ''): ?>
@@ -119,6 +122,9 @@ $accentClass = $isCustomAccentHex ? 'accent-custom' : 'accent-' . sanitize($them
     <?php
     $seoMetadata = $__seoMetadata ?? null;
     if ($seoMetadata instanceof \App\Seo\SeoMetadata) {
+        if ($pageTitle !== '' && ($seoMetadata->title === null || $seoMetadata->title === '' || $seoMetadata->title === $siteTitle)) {
+            $seoMetadata->title = $pageTitle . ' - ' . $siteTitle;
+        }
         echo (new \App\Seo\SeoMetadataRenderer())->render($seoMetadata);
     } elseif (isset($__seoContext) && $__seoContext instanceof \App\Seo\SeoPageContext && function_exists('app') && app()->has(\App\Seo\Contracts\SeoMetadataResolverInterface::class)) {
         $seoResolver = app(\App\Seo\Contracts\SeoMetadataResolverInterface::class);

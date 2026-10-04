@@ -839,9 +839,28 @@
             }
         }
 
+        const panel = document.querySelector('[data-theme-customizer-panel]');
+        const isPanelOpen = panel && !panel.classList.contains('hidden');
+
+        if (isPanelOpen && e.key === 'Tab') {
+            const focusableEls = Array.from(panel.querySelectorAll('button:not([disabled]):not([tabindex="-1"]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter(el => el.offsetParent !== null);
+            if (focusableEls.length > 0) {
+                const firstEl = focusableEls[0];
+                const lastEl = focusableEls[focusableEls.length - 1];
+                if (e.shiftKey && document.activeElement === firstEl) {
+                    e.preventDefault();
+                    lastEl.focus();
+                    return;
+                } else if (!e.shiftKey && document.activeElement === lastEl) {
+                    e.preventDefault();
+                    firstEl.focus();
+                    return;
+                }
+            }
+        }
+
         if (e.key === 'Escape') {
-            const panel = document.querySelector('[data-theme-customizer-panel]');
-            if (panel && !panel.classList.contains('hidden')) {
+            if (isPanelOpen) {
                 toggleCustomizerPanel(false);
                 if (lastActiveToggle && typeof lastActiveToggle.focus === 'function') {
                     lastActiveToggle.focus();

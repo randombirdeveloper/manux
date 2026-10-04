@@ -26,8 +26,8 @@ class ViewComponentsDeepRenderingTest extends TestCase
 
         $html = $table->render($columns, [], []);
 
-        $this->assertStringContainsString('<th>ID</th>', $html);
-        $this->assertStringContainsString('<th>Name</th>', $html);
+        $this->assertStringContainsString('<th scope="col">ID</th>', $html);
+        $this->assertStringContainsString('<th scope="col">Name</th>', $html);
         $this->assertStringContainsString('colspan="2"', $html);
     }
 
