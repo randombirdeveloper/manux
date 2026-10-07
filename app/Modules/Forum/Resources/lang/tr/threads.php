@@ -104,6 +104,7 @@ return [
     'title_placeholder' => 'Örn: Laravel & React ile forum mimarisi nasıl kurulur?',
     'underline' => 'Altı Çizili',
     'validation_error_title' => 'Lütfen formdaki hataları kontrol edin',
+    'validation_error_summary' => 'Lütfen tüm zorunlu alanları doldurun',
     'you_editor' => 'Siz (Düzenleyen)',
     'auto_close_inactivity_reason' => 'Hareketsizlik nedeniyle otomatik olarak kapatıldı.',
     'status_draft' => 'Taslak',
@@ -112,4 +113,7 @@ return [
     'scheduled_publish_notice' => 'Bu içerik :time tarihinde yayınlanmak üzere zamanlandı.',
     'replies' => 'Yanıt',
     'views' => 'Görüntüleme',
+    'draft_saved' => 'Taslak kaydedildi',
+    'draft_saving' => 'Taslak kaydediliyor...',
+    'double_submit_warning' => 'İşleminiz devam ediyor, lütfen bekleyin',
 ];

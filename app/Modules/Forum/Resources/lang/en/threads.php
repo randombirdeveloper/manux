@@ -104,6 +104,7 @@ return [
     'title_placeholder' => 'E.g., How to build forum architecture with Laravel & React?',
     'underline' => 'Underline',
     'validation_error_title' => 'Please check the errors in the form',
+    'validation_error_summary' => 'Please fill in all required fields',
     'you_editor' => 'You (Editor)',
     'auto_close_inactivity_reason' => 'Automatically closed due to inactivity.',
     'status_draft' => 'Draft',
@@ -112,4 +113,7 @@ return [
     'scheduled_publish_notice' => 'This content is scheduled for publication at :time.',
     'replies' => 'Replies',
     'views' => 'Views',
+    'draft_saved' => 'Draft saved',
+    'draft_saving' => 'Saving draft...',
+    'double_submit_warning' => 'Submission in progress, please wait',
 ];

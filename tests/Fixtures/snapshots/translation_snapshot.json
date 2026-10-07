@@ -7028,6 +7028,7 @@
             "title_placeholder": "E.g., How to build forum architecture with Laravel & React?",
             "underline": "Underline",
             "validation_error_title": "Please check the errors in the form",
+            "validation_error_summary": "Please fill in all required fields",
             "you_editor": "You (Editor)",
             "auto_close_inactivity_reason": "Automatically closed due to inactivity.",
             "status_draft": "Draft",
@@ -7035,7 +7036,10 @@
             "status_published": "Published",
             "scheduled_publish_notice": "This content is scheduled for publication at :time.",
             "replies": "Replies",
-            "views": "Views"
+            "views": "Views",
+            "draft_saved": "Draft saved",
+            "draft_saving": "Saving draft...",
+            "double_submit_warning": "Submission in progress, please wait"
         },
         "topic_templates": {
             "title": "Topic Templates"
@@ -14154,6 +14158,7 @@
             "title_placeholder": "Örn: Laravel & React ile forum mimarisi nasıl kurulur?",
             "underline": "Altı Çizili",
             "validation_error_title": "Lütfen formdaki hataları kontrol edin",
+            "validation_error_summary": "Lütfen tüm zorunlu alanları doldurun",
             "you_editor": "Siz (Düzenleyen)",
             "auto_close_inactivity_reason": "Hareketsizlik nedeniyle otomatik olarak kapatıldı.",
             "status_draft": "Taslak",
@@ -14161,7 +14166,10 @@
             "status_published": "Yayınlandı",
             "scheduled_publish_notice": "Bu içerik :time tarihinde yayınlanmak üzere zamanlandı.",
             "replies": "Yanıt",
-            "views": "Görüntüleme"
+            "views": "Görüntüleme",
+            "draft_saved": "Taslak kaydedildi",
+            "draft_saving": "Taslak kaydediliyor...",
+            "double_submit_warning": "İşleminiz devam ediyor, lütfen bekleyin"
         },
         "topic_templates": {
             "title": "Konu Şablonları"
@@ -21280,6 +21288,7 @@
             "title_placeholder": "Z.B.: Wie baut man eine Forum-Architektur mit Laravel & React?",
             "underline": "Unterstrichen",
             "validation_error_title": "Bitte überprüfen Sie die Fehler im Formular",
+            "validation_error_summary": "Bitte füllen Sie alle Pflichtfelder aus",
             "you_editor": "Sie (Bearbeiter)",
             "auto_close_inactivity_reason": "Aufgrund von Inaktivität automatisch geschlossen.",
             "status_draft": "Entwurf",
@@ -21287,7 +21296,10 @@
             "status_published": "Veröffentlicht",
             "scheduled_publish_notice": "Dieser Inhalt ist für die Veröffentlichung am :time geplant.",
             "replies": "Antworten",
-            "views": "Aufrufe"
+            "views": "Aufrufe",
+            "draft_saved": "Entwurf gespeichert",
+            "draft_saving": "Entwurf wird gespeichert...",
+            "double_submit_warning": "Übermittlung läuft, bitte warten"
         },
         "topic_templates": {
             "title": "Themenvorlagen"

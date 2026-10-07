@@ -131,15 +131,20 @@ if ($isEdit) {
                 <input type="hidden" name="_method" value="PUT">
             <?php endif; ?>
 
-            <?php if (!empty($error)): ?>
-                <div class="thread-composer__error-alert" role="alert">
-                    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
-                    <div>
-                        <div class="font-bold"><?= sanitize((string)__('threads.validation_error_title')) ?></div>
-                        <div><?= sanitize((string)$error) ?></div>
-                    </div>
+            <div id="threadFormValidationSummary" class="thread-composer__error-alert <?= empty($error) ? 'hidden' : '' ?>" role="alert" aria-live="polite" data-default-message="<?= sanitize((string)__('threads.validation_error_summary')) ?>">
+                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                <div>
+                    <div class="font-bold"><?= sanitize((string)__('threads.validation_error_title')) ?></div>
+                    <div id="threadFormValidationMessage"><?= sanitize((string)($error ?? '')) ?></div>
                 </div>
-            <?php endif; ?>
+            </div>
+
+            <div id="draftStatusWrapper" class="flex items-center justify-between text-xs text-muted mb-3 px-1 hidden" aria-live="polite">
+                <span id="draftSavedIndicator" class="inline-flex items-center gap-1.5 text-slate-400">
+                    <i class="fa-solid fa-cloud-arrow-up text-emerald-400" aria-hidden="true"></i>
+                    <span id="draftSavedText"><?= sanitize((string)__('threads.draft_saved')) ?></span>
+                </span>
+            </div>
 
             <?php load_partial('threads/partials/form/fields', get_defined_vars()); ?>
             <?php load_partial('threads/partials/form/attachments', get_defined_vars()); ?>

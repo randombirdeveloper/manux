@@ -85,4 +85,73 @@ describe('ThreadsForm with RichEditor Integration', () => {
 
         expect(previewContent.textContent).toBe('Updated via RichEditor');
     });
+
+    it('prevents double submission and shows submitting state', () => {
+        document.body.innerHTML = `
+            <div class="thread-composer">
+                <div id="threadFormValidationSummary" class="hidden">
+                    <div id="threadFormValidationMessage"></div>
+                </div>
+                <div id="draftStatusWrapper" class="hidden">
+                    <span id="draftSavedText"></span>
+                </div>
+                <form id="threadForm">
+                    <input type="text" id="inputTitle" value="Valid Title">
+                    <select id="selectCategory"><option value="1" selected>General</option></select>
+                    <textarea id="inputContent" name="content">Valid Content</textarea>
+                    <button type="submit" id="btnSubmitThread" data-submitting-text="Gönderiliyor...">
+                        <span id="btnSubmitThreadText">Yayınla</span>
+                    </button>
+                </form>
+            </div>
+        `;
+
+        window.initThreadsForm(document);
+
+        const form = document.querySelector('#threadForm');
+        const submitBtn = document.querySelector('#btnSubmitThread');
+        const btnText = document.querySelector('#btnSubmitThreadText');
+
+        const firstSubmit = new Event('submit', { cancelable: true });
+        form.dispatchEvent(firstSubmit);
+
+        expect(form.dataset.submitting).toBe('true');
+        expect(submitBtn.hasAttribute('disabled')).toBe(true);
+        expect(btnText.textContent).toBe('Gönderiliyor...');
+
+        const secondSubmit = new Event('submit', { cancelable: true });
+        form.dispatchEvent(secondSubmit);
+        expect(secondSubmit.defaultPrevented).toBe(true);
+    });
+
+    it('displays validation summary and marks inputs with aria-invalid when required fields are missing', () => {
+        document.body.innerHTML = `
+            <div class="thread-composer">
+                <div id="threadFormValidationSummary" class="hidden" data-default-message="Zorunlu alanları doldurun">
+                    <div id="threadFormValidationMessage"></div>
+                </div>
+                <form id="threadForm">
+                    <input type="text" id="inputTitle" value="">
+                    <select id="selectCategory"><option value="" selected>Select</option></select>
+                    <textarea id="inputContent" name="content"></textarea>
+                    <button type="submit" id="btnSubmitThread">
+                        <span id="btnSubmitThreadText">Yayınla</span>
+                    </button>
+                </form>
+            </div>
+        `;
+
+        window.initThreadsForm(document);
+
+        const form = document.querySelector('#threadForm');
+        const summary = document.querySelector('#threadFormValidationSummary');
+        const inputTitle = document.querySelector('#inputTitle');
+
+        const submitEvent = new Event('submit', { cancelable: true });
+        form.dispatchEvent(submitEvent);
+
+        expect(summary.classList.contains('hidden')).toBe(false);
+        expect(inputTitle.getAttribute('aria-invalid')).toBe('true');
+        expect(form.dataset.submitting).toBeUndefined();
+    });
 });

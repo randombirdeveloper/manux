@@ -45,9 +45,9 @@ use App\View\Theme\ThemeHookEngine;
             <span id="btnTogglePreviewText"><?= sanitize((string)__('threads.preview_toggle')) ?></span>
         </button>
 
-        <button type="submit" class="thread-composer__btn thread-composer__btn--submit">
+        <button type="submit" id="btnSubmitThread" class="thread-composer__btn thread-composer__btn--submit" data-submitting-text="<?= sanitize((string)__('threads.submitting')) ?>">
             <i class="fa-solid <?= sanitize($submitButtonIcon) ?>" aria-hidden="true"></i>
-            <span><?= sanitize((string)$submitButtonText) ?></span>
+            <span id="btnSubmitThreadText"><?= sanitize((string)$submitButtonText) ?></span>
         </button>
     </div>
 </div>

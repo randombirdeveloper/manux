@@ -104,6 +104,7 @@ return [
     'title_placeholder' => 'Z.B.: Wie baut man eine Forum-Architektur mit Laravel & React?',
     'underline' => 'Unterstrichen',
     'validation_error_title' => 'Bitte überprüfen Sie die Fehler im Formular',
+    'validation_error_summary' => 'Bitte füllen Sie alle Pflichtfelder aus',
     'you_editor' => 'Sie (Bearbeiter)',
     'auto_close_inactivity_reason' => 'Aufgrund von Inaktivität automatisch geschlossen.',
     'status_draft' => 'Entwurf',
@@ -112,4 +113,7 @@ return [
     'scheduled_publish_notice' => 'Dieser Inhalt ist für die Veröffentlichung am :time geplant.',
     'replies' => 'Antworten',
     'views' => 'Aufrufe',
+    'draft_saved' => 'Entwurf gespeichert',
+    'draft_saving' => 'Entwurf wird gespeichert...',
+    'double_submit_warning' => 'Übermittlung läuft, bitte warten',
 ];
