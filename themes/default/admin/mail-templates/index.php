@@ -151,7 +151,7 @@ $layouts = $layouts ?? [];
                     <?php foreach ($purposes as $purposeId => $purpose): ?>
                         <?php
                         $assignedTemplateId = $assignments[$purposeId]->template_id ?? null;
-                        $purposeTemplates = array_filter($templates, static fn($t) => $t->purpose === $purposeId);
+                        $purposeTemplates = array_filter($templates, static fn ($t) => $t->purpose === $purposeId);
                         ?>
                         <div class="mail-assignment-card">
                             <div class="font-bold text-base mb-1">

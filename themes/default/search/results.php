@@ -116,53 +116,53 @@ $highlightMatch = static function (string $text, string $searchQuery): string {
                 ],
             ],
         ]);
-        ?>
+?>
     </div>
     <div class="search-page">
         <?php
-        load_partial('search/partials/header-form', [
-            'query' => $query,
-            'scope' => $scope,
-            'threadId' => $threadId,
-            'categoryId' => $categoryId,
-            'sort' => $sort,
-            'categories' => $categories,
-            'viewMode' => $viewMode,
-            'searchAction' => $searchAction,
-            'entireForumUrl' => $entireForumUrl,
-            'state' => $state,
-            'total' => $total,
-            'page' => $page,
-            'perPage' => $perPage,
-            'author' => $author,
-            'dateFrom' => $dateFrom,
-            'dateTo' => $dateTo,
-            'hasSolution' => $hasSolution,
-            'unanswered' => $unanswered,
-            'hasAttachments' => $hasAttachments,
-            'buildSearchUrl' => $buildSearchUrl,
-        ]);
-        ?>
+load_partial('search/partials/header-form', [
+    'query' => $query,
+    'scope' => $scope,
+    'threadId' => $threadId,
+    'categoryId' => $categoryId,
+    'sort' => $sort,
+    'categories' => $categories,
+    'viewMode' => $viewMode,
+    'searchAction' => $searchAction,
+    'entireForumUrl' => $entireForumUrl,
+    'state' => $state,
+    'total' => $total,
+    'page' => $page,
+    'perPage' => $perPage,
+    'author' => $author,
+    'dateFrom' => $dateFrom,
+    'dateTo' => $dateTo,
+    'hasSolution' => $hasSolution,
+    'unanswered' => $unanswered,
+    'hasAttachments' => $hasAttachments,
+    'buildSearchUrl' => $buildSearchUrl,
+]);
+?>
 
         <div class="search-page__body">
             <?php
-            load_partial('search/partials/status-states', [
-                'state' => $state,
-                'warning' => $warning,
-                'entireForumUrl' => $entireForumUrl,
-                'scope' => $scope,
-                'threadId' => $threadId,
-            ]);
-            ?>
+    load_partial('search/partials/status-states', [
+        'state' => $state,
+        'warning' => $warning,
+        'entireForumUrl' => $entireForumUrl,
+        'scope' => $scope,
+        'threadId' => $threadId,
+    ]);
+?>
 
             <?php if (!in_array($state, ['thread_forbidden', 'error', 'invalid', 'initial', 'no_results'], true)): ?>
                 <?php
-                load_partial('search/partials/results-list', [
-                    'results' => $results,
-                    'viewMode' => $viewMode,
-                    'query' => $query,
-                    'highlightMatch' => $highlightMatch,
-                ]);
+    load_partial('search/partials/results-list', [
+        'results' => $results,
+        'viewMode' => $viewMode,
+        'query' => $query,
+        'highlightMatch' => $highlightMatch,
+    ]);
                 ?>
 
                 <?php

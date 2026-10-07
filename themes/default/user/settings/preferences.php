@@ -15,7 +15,7 @@ $revision = (int)($pref->revision ?? 1);
     </div>
 
     <div class="card p-6 border rounded-xl">
-        <form id="profile-preferences-form" class="space-y-6" data-ajax-profile-form method="POST" action="/api/v1/user/preferences/feed-tab">
+        <form id="profile-preferences-form" class="space-y-6" data-ajax-profile-form method="POST" action="<?= sanitize(endpoint_url('api.v1.put.user.preferences.feed_tab')) ?>">
             <input type="hidden" name="_method" value="PUT" />
             <input type="hidden" name="csrf_token" value="<?= sanitize($csrfToken) ?>" />
             <input type="hidden" name="revision" value="<?= $revision ?>" />

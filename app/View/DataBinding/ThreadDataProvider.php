@@ -63,8 +63,8 @@ class ThreadDataProvider implements DataProviderInterface
 
         $currentUserId = function_exists('current_user_id') ? (current_user_id() ?? 0) : (WebAuthHelper::getUserId() ?? 0);
         $auth = $this->resolveAuthorization();
-        $canManageThreads = $auth !== null && $currentUserId > 0 && $auth->allows($currentUserId, 'thread.manage');
-        $canManageCategories = $auth !== null && $currentUserId > 0 && $auth->allows($currentUserId, 'category.manage');
+        $canManageThreads = $auth !== null && $currentUserId > 0 && $auth->allows($currentUserId, \App\Domain\Enums\SystemCapability::THREAD_MANAGE);
+        $canManageCategories = $auth !== null && $currentUserId > 0 && $auth->allows($currentUserId, \App\Domain\Enums\SystemCapability::CATEGORY_MANAGE);
 
         $categoryRepo = $this->resolveCategoryRepository();
         $accessibleCategoryIds = [];
@@ -72,7 +72,7 @@ class ThreadDataProvider implements DataProviderInterface
             $catCriteria = $canManageCategories ? [] : ['is_active' => 1];
             $accessibleCats = $categoryRepo->findBy($catCriteria);
             $accessibleCategoryIds = array_values(array_filter(array_map(
-                static fn(object $c): int => (int)($c->id ?? 0),
+                static fn (object $c): int => (int)($c->id ?? 0),
                 $accessibleCats
             )));
         }

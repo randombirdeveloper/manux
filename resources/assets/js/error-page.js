@@ -386,9 +386,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function savePreferenceToApi(prefs) {
         try {
+            const endpoint = window.__appConfig?.api?.themePreferences || document.querySelector('[data-theme-preferences-url]')?.dataset.themePreferencesUrl || '';
+            if (!endpoint) return;
             const csrfMeta = document.querySelector('meta[name="csrf-token"]');
             const csrf = csrfMeta ? csrfMeta.getAttribute('content') : '';
-            await fetch('/api/v1/user/theme-preferences', {
+            await fetch(endpoint, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',

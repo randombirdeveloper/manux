@@ -103,7 +103,8 @@ export class ThreadSubscriptionActions {
     followBtn.classList.add('opacity-70');
 
     try {
-      const sTpl = window.__appConfig?.api?.threadSubscribeTemplate || '/api/v1/threads/:id/subscribe';
+      const sTpl = followBtn.dataset.subscribeUrl || window.__appConfig?.api?.threadSubscribeTemplate || '';
+      if (!sTpl) return;
       const url = sTpl.replace(':id', encodeURIComponent(threadId));
       const res = await fetch(url, {
         method: 'POST',

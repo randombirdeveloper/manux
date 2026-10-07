@@ -50,10 +50,10 @@ final class StyleScopeDefaults
 
     public function sanitizeScope(string $scope, array &$enqueuedStyles, array &$enqueuedScripts): void
     {
-        if ($scope !== 'forum' && $scope !== 'admin') {
+        if ($scope !== 'forum' && $scope !== \App\Domain\Enums\RouteScope::ADMIN->value) {
             unset($enqueuedScripts['htmx_ext_head_support']);
         }
-        if ($scope !== 'admin') {
+        if ($scope !== \App\Domain\Enums\RouteScope::ADMIN->value) {
             unset(
                 $enqueuedStyles['admin_css'],
                 $enqueuedStyles['admin_search_css'],
@@ -139,7 +139,7 @@ final class StyleScopeDefaults
             return;
         }
 
-        if ($scope === 'admin') {
+        if ($scope === \App\Domain\Enums\RouteScope::ADMIN->value) {
             $defaultStyles = ['admin_css', 'fontawesome', 'sweetalert2', 'outfit', 'inter'];
             $defaultScripts = [
                 'sweetalert2_js',

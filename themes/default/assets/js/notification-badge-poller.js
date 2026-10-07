@@ -18,7 +18,10 @@ export function initNotificationBadgePoller() {
     return;
   }
 
-  const endpoint = window.__appConfig?.api?.notificationsUnreadCount || '/api/v1/notifications/unread-count';
+  const endpoint = window.__appConfig?.api?.notificationsUnreadCount || document.querySelector('[data-notifications-unread-url]')?.dataset.notificationsUnreadUrl || '';
+  if (!endpoint) {
+    return;
+  }
   let timerId = null;
   let lastPollTime = 0;
   const POLL_INTERVAL = 45000;

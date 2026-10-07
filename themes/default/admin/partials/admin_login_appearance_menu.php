@@ -99,7 +99,8 @@ $dsLevels = [
                         <input type="range" min="0" max="3" step="1" value="1" id="bg-mode-slider" class="perf-slider" aria-label="<?= sanitize(__('admin.login_appearance.bg_type')) ?>">
                     </div>
                     <div class="perf-slider-ticks" role="tablist">
-                        <?php $bIdx = 0; foreach ($bgModeOptions as $bKey => $bLabel): ?>
+                        <?php $bIdx = 0;
+foreach ($bgModeOptions as $bKey => $bLabel): ?>
                             <button type="button" class="perf-slider-tick <?= $bIdx === 1 ? 'active' : '' ?>" data-set-bg="<?= $bKey ?>" data-bg-idx="<?= $bIdx ?>" data-bg-key="<?= $bKey ?>" title="<?= sanitize($bLabel) ?>">
                                 <span class="perf-slider-tick__dot"></span>
                                 <span class="perf-slider-tick__label"><?= sanitize($bLabel) ?></span>
@@ -123,7 +124,8 @@ $dsLevels = [
                         <input type="range" min="0" max="3" step="1" value="0" id="datasaver-slider" class="perf-slider" aria-label="<?= sanitize(__('admin.login_appearance.data_saver_title')) ?>">
                     </div>
                     <div class="perf-slider-ticks" role="tablist">
-                        <?php $dIdx = 0; foreach ($dsLevels as $dKey => $dLabel): ?>
+                        <?php $dIdx = 0;
+foreach ($dsLevels as $dKey => $dLabel): ?>
                             <button type="button" class="perf-slider-tick <?= $dIdx === 0 ? 'active' : '' ?>" data-ds-idx="<?= $dIdx ?>" data-ds-key="<?= $dKey ?>" title="<?= sanitize($dLabel) ?>">
                                 <span class="perf-slider-tick__dot"></span>
                                 <span class="perf-slider-tick__label"><?= sanitize($dLabel) ?></span>

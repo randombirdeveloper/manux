@@ -54,7 +54,10 @@
                 resultsContainer.style.opacity = '0.5';
             }
 
-            fetch('/api/v1/content-shield/analyze', {
+            const endpoint = sandboxInput.dataset.analyzeUrl || window.__appConfig?.api?.contentShieldAnalyze || '';
+            if (!endpoint) return;
+
+            fetch(endpoint, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

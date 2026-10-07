@@ -1,37 +1,67 @@
 {
-  "name": "Default Theme",
-  "version": "2.0.0",
-  "author": "Antigravity Core Team",
-  "description": "Enterprise dark-red MyBB and XenForo inspired forum theme",
-  "parent": null,
-  "supports": ["page-builder", "dark-mode", "rtl", "custom-colors", "postbit-orientation", "header-schemas", "sidebar-layout"],
-  "regions": ["header", "sidebar-left", "sidebar-right", "footer", "before-content", "after-content"],
-  "defaults": {
-    "colors": {
-      "bg": "#040507",
-      "surface": "#0a0b0e",
-      "surface_elevated": "#0f1116",
-      "border": "#181a22",
-      "hover": "#13151c",
-      "primary": "#eb1536",
-      "primary_hover": "#be123c",
-      "text": "#f8fafc",
-      "text_muted": "#94a3b8"
+    "name": "Default Theme",
+    "version": "3.0.0",
+    "author": "Antigravity Core Team",
+    "description": "Enterprise dark-red MyBB and XenForo inspired forum theme",
+    "parent": null,
+    "supports": [
+        "page-builder",
+        "dark-mode",
+        "rtl",
+        "custom-colors",
+        "postbit-orientation",
+        "header-schemas",
+        "sidebar-layout"
+    ],
+    "regions": [
+        "header",
+        "sidebar-left",
+        "sidebar-right",
+        "footer",
+        "before-content",
+        "after-content"
+    ],
+    "defaults": {
+        "colors": {
+            "bg": "#040507",
+            "surface": "#0a0b0e",
+            "surface_elevated": "#0f1116",
+            "border": "#181a22",
+            "hover": "#13151c",
+            "primary": "#eb1536",
+            "primary_hover": "#be123c",
+            "text": "#f8fafc",
+            "text_muted": "#94a3b8"
+        },
+        "typography": {
+            "font_base": "Outfit",
+            "font_heading": "Outfit"
+        },
+        "postbit": {
+            "orientation": "horizontal",
+            "user_override_allowed": true
+        },
+        "header": {
+            "header_type": "classic",
+            "sticky_behavior": "sticky"
+        },
+        "layout": {
+            "mode": "classic"
+        }
     },
-    "typography": {
-      "font_base": "Outfit",
-      "font_heading": "Outfit"
+    "id": "theme_default",
+    "type": "theme",
+    "contractVersion": "3.0",
+    "provider": "App\\View\\Theme\\DefaultThemeProvider",
+    "activation": {
+        "mode": "default",
+        "mutable": true
     },
-    "postbit": {
-      "orientation": "horizontal",
-      "user_override_allowed": true
+    "dependencies": {
+        "required": [],
+        "optional": [],
+        "conflicts": []
     },
-    "header": {
-      "header_type": "classic",
-      "sticky_behavior": "sticky"
-    },
-    "layout": {
-      "mode": "classic"
-    }
-  }
+    "resources": [],
+    "contributions": []
 }

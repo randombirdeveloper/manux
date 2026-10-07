@@ -134,7 +134,8 @@ export class CoverPicker {
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
         try {
-          const endpoint = window.__appConfig?.api?.socialCoverPreset || '/api/v1/social/cover/preset';
+          const endpoint = window.__appConfig?.api?.socialCoverPreset || btn.dataset.presetUrl || '';
+          if (!endpoint) return;
           const res = await fetch(endpoint, {
             method: 'POST',
             headers: {
@@ -185,7 +186,8 @@ export class CoverPicker {
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
         try {
-          const coverEndpoint = window.__appConfig?.api?.socialCover || '/api/v1/social/cover/gradient';
+          const coverEndpoint = item.closest('[data-cover-endpoint]')?.dataset?.coverEndpoint || window.__appConfig?.api?.socialCover || '';
+          if (!coverEndpoint) return;
           const res = await fetch(coverEndpoint, {
             method: 'PUT',
             headers: {
@@ -221,7 +223,8 @@ export class CoverPicker {
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
         try {
           btnRemoveCustomCover.disabled = true;
-          const coverEndpoint = window.__appConfig?.api?.socialCover || '/api/v1/social/cover/gradient';
+          const coverEndpoint = btnRemoveCustomCover.dataset.endpoint || window.__appConfig?.api?.socialCover || '';
+          if (!coverEndpoint) return;
           const res = await fetch(coverEndpoint, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
@@ -258,7 +261,8 @@ export class CoverPicker {
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
         try {
-          const coverUploadEndpoint = window.__appConfig?.api?.socialCoverUpload || '/api/v1/social/cover/upload';
+          const coverUploadEndpoint = window.__appConfig?.api?.socialCoverUpload || coverInput.dataset.uploadUrl || '';
+          if (!coverUploadEndpoint) return;
           const res = await fetch(coverUploadEndpoint, { method: 'POST', headers: { 'X-CSRF-Token': csrfToken }, body: formData });
           const data = await res.json().catch(() => ({}));
           if (res.ok && data.success) {

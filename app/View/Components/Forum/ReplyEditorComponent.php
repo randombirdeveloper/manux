@@ -62,7 +62,7 @@ final class ReplyEditorComponent extends AbstractComponent
         $loginUrl = (string)($replyAvail['login_url'] ?? (route('login') . '?return_to=' . urlencode($threadUrl . '#reply-editor')));
         $registerUrl = route('register');
 
-        $status = $replyAvail['status'] ?? ($isLocked ? 'locked' : ($currentUserId <= 0 ? 'guest' : 'authorized'));
+        $status = $replyAvail['status'] ?? ($isLocked ? 'locked' : ($currentUserId <= 0 ? \App\Domain\Enums\RouteAuthScheme::GUEST->value : 'authorized'));
 
         if ($status === 'locked' || $isLocked) {
             $lockedMsg = (string)__('threads.locked_reply_closed');
@@ -78,7 +78,7 @@ final class ReplyEditorComponent extends AbstractComponent
             ]) . "</div>";
         }
 
-        if ($status === 'guest') {
+        if ($status === \App\Domain\Enums\RouteAuthScheme::GUEST->value) {
             $alert = new \App\View\Components\AlertComponent();
             return "<div id='reply-editor' class='reply-editor-wrapper mb-6 w-full'>" . $alert->render([
                 'type' => 'info',

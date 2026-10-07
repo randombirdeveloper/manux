@@ -12,9 +12,8 @@ $currentUserAvatar = !empty($currentUserAvatar)
     : (function_exists('current_user_avatar') ? current_user_avatar($currentUserId) : \App\Http\Helpers\WebAuthHelper::getUserAvatar($currentUserId));
 $userInitials = mb_strtoupper(mb_substr($currentUsername !== '' ? $currentUsername : 'M', 0, 2, 'UTF-8'), 'UTF-8');
 $unreadNotificationsCount = (int)($unreadNotificationsCount ?? (function_exists('unread_notifications_count') ? unread_notifications_count($currentUserId) : 0));
-$isAdmin = !empty($_SESSION['is_admin'])
-    || !empty($_SESSION['user']['is_admin'])
-    || (($_SESSION['role'] ?? ($_SESSION['user']['role'] ?? '')) === 'admin');
+$isAdmin = current_user_has_capability(\App\Domain\Enums\SystemCapability::ADMIN_ACCESS, $currentUserId)
+    || current_user_has_capability(\App\Domain\Enums\SystemCapability::ROOT, $currentUserId);
 ?>
 <nav id="mobile-nav-menu" class="mobile-nav-menu hidden" role="navigation" aria-label="<?= sanitize((string)__('theme.mobile_menu')) ?>">
     <form action="<?= sanitize(route('search.results')) ?>" method="get" class="site-header__search" role="search">

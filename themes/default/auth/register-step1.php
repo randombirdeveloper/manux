@@ -54,7 +54,7 @@ $errors = is_array($errors ?? null) ? $errors : [];
                        autocomplete="username"
                        placeholder="<?= sanitize((string)__('auth.username_placeholder')) ?>"
                        class="auth-input <?= !empty($errors['username']) ? 'auth-input--invalid' : '' ?>"
-                       <?= !empty($errors['username']) ? 'aria-invalid="true" aria-describedby="reg-username-error"' : '' ?> />
+                       aria-invalid="<?= !empty($errors['username']) ? 'true' : 'false' ?>" <?= !empty($errors['username']) ? 'aria-describedby="reg-username-error"' : '' ?> />
             </div>
             <?php if (!empty($errors['username'])): ?>
                 <div class="auth-field__error" id="reg-username-error" role="alert">
@@ -83,7 +83,7 @@ $errors = is_array($errors ?? null) ? $errors : [];
                        autocomplete="email"
                        placeholder="<?= sanitize((string)__('auth.email_placeholder')) ?>"
                        class="auth-input <?= !empty($errors['email']) ? 'auth-input--invalid' : '' ?>"
-                       <?= !empty($errors['email']) ? 'aria-invalid="true" aria-describedby="reg-email-error"' : '' ?> />
+                       aria-invalid="<?= !empty($errors['email']) ? 'true' : 'false' ?>" <?= !empty($errors['email']) ? 'aria-describedby="reg-email-error"' : '' ?> />
             </div>
             <?php if (!empty($errors['email'])): ?>
                 <div class="auth-field__error" id="reg-email-error" role="alert">

@@ -1,9 +1,9 @@
 {
     "../../app/Plugins/BlogPlugin/Resources/assets/css/blog-hero.css": {
-        "file": "assets/blog-blog-hero-style-DxeumSp9.css",
-        "name": "blog-blog-hero-style",
+        "file": "assets/blog-css-blog-hero-DxeumSp9.css",
+        "name": "blog-css-blog-hero",
         "names": [
-            "blog-blog-hero-style.css"
+            "blog-css-blog-hero.css"
         ],
         "src": "../../app/Plugins/BlogPlugin/Resources/assets/css/blog-hero.css",
         "isEntry": true,
@@ -12,8 +12,8 @@
         "bytes": 5989
     },
     "../../app/Plugins/BlogPlugin/Resources/assets/js/blog-hero.js": {
-        "file": "assets/blog-blog-hero-Bm4pvU20.js",
-        "name": "blog-blog-hero",
+        "file": "assets/blog-js-blog-hero-Bm4pvU20.js",
+        "name": "blog-js-blog-hero",
         "src": "../../app/Plugins/BlogPlugin/Resources/assets/js/blog-hero.js",
         "isEntry": true,
         "imports": [
@@ -24,22 +24,19 @@
         "bytes": 3156
     },
     "../../app/Plugins/DataSaverPlugin/Resources/assets/js/data-saver.js": {
-        "file": "assets/data_saver-data-saver-B3wVawgU.js",
-        "name": "data_saver-data-saver",
+        "file": "assets/data_saver-js-data-saver-D111EqVH.js",
+        "name": "data_saver-js-data-saver",
         "src": "../../app/Plugins/DataSaverPlugin/Resources/assets/js/data-saver.js",
         "isEntry": true,
-        "imports": [
-            "_rolldown-runtime-8BhlS34s.js"
-        ],
-        "integrity": "sha384-s/I9XYikCHkPAeHI/O8BXye14rGyW2ZZsJjn1hRC9wHJxc69pGtv+TZk3GL5XSiB",
-        "sha256": "a27aa9ab28021d2e2652d707fa3032ac25efd900fb895d0d7d4b839dbbfb0ee8",
-        "bytes": 22105
+        "integrity": "sha384-9E1Q8cQlyDcr9k9i973OPgXsmplddgcwJyG+xH99pUEMzVn4jrkS5bVqvwp0ASFB",
+        "sha256": "502785cd802ac12917763fee6d0253c20165ecdadd0fd056c550d3759d52e36d",
+        "bytes": 22860
     },
     "../../app/Plugins/PollPlugin/Resources/assets/css/poll.css": {
-        "file": "assets/poll-poll-style-BHfO-bbY.css",
-        "name": "poll-poll-style",
+        "file": "assets/poll-css-poll-BHfO-bbY.css",
+        "name": "poll-css-poll",
         "names": [
-            "poll-poll-style.css"
+            "poll-css-poll.css"
         ],
         "src": "../../app/Plugins/PollPlugin/Resources/assets/css/poll.css",
         "isEntry": true,
@@ -48,22 +45,19 @@
         "bytes": 14129
     },
     "../../app/Plugins/PollPlugin/Resources/assets/js/poll.js": {
-        "file": "assets/poll-poll-CEpU7HEF.js",
-        "name": "poll-poll",
+        "file": "assets/poll-js-poll-B4b5-vaW.js",
+        "name": "poll-js-poll",
         "src": "../../app/Plugins/PollPlugin/Resources/assets/js/poll.js",
         "isEntry": true,
-        "imports": [
-            "_rolldown-runtime-8BhlS34s.js"
-        ],
-        "integrity": "sha384-awv6ZaUM5dDR60fh2Mpbn1PpFDIyZz+/djWs1Hd4T5VIxbaCD3eF/vvGH9VsOA6x",
-        "sha256": "ccff06c978c3383d08c42ca0cf842a41a32c0968a3f16272fd991cab8ab8d82b",
-        "bytes": 15996
+        "integrity": "sha384-UsRUrasAFnf6ZxqrrAVJBs9pPho+JyMvuyaKuocSEc66LGNrK2HC6t+Y+pXYUJVz",
+        "sha256": "52eb2134bde1329955a6a8ac699ac8efd45b328eb74a4abca3a5f24f1befff4b",
+        "bytes": 17511
     },
     "../../app/Plugins/RichEditorPlugin/Resources/assets/css/rich-editor.css": {
-        "file": "assets/rich_editor-rich-editor-style-VhWf7SR1.css",
-        "name": "rich_editor-rich-editor-style",
+        "file": "assets/rich_editor-css-rich-editor-VhWf7SR1.css",
+        "name": "rich_editor-css-rich-editor",
         "names": [
-            "rich_editor-rich-editor-style.css"
+            "rich_editor-css-rich-editor.css"
         ],
         "src": "../../app/Plugins/RichEditorPlugin/Resources/assets/css/rich-editor.css",
         "isEntry": true,
@@ -72,23 +66,23 @@
         "bytes": 30317
     },
     "../../app/Plugins/RichEditorPlugin/Resources/assets/js/rich-editor.js": {
-        "file": "assets/rich_editor-rich-editor-CjUdznUP.js",
-        "name": "rich_editor-rich-editor",
+        "file": "assets/rich_editor-js-rich-editor-DaSfzFiT.js",
+        "name": "rich_editor-js-rich-editor",
         "src": "../../app/Plugins/RichEditorPlugin/Resources/assets/js/rich-editor.js",
         "isEntry": true,
         "imports": [
             "_rolldown-runtime-8BhlS34s.js",
             "_vendor-tiptap-BToE4gIE.js"
         ],
-        "integrity": "sha384-J72ffPZOYosIeCEp/NaLOXyrwOFUNXnrVyKIcnfjAN0OcEURvdw1RbBLWO6jwwx3",
-        "sha256": "135e59acba9aa57b8fb08b1d1ea36c4020cbe31c2765ccbd2468407accea41fd",
-        "bytes": 740508
+        "integrity": "sha384-5svo+Wwrk/9wdqv4mDGsCMwqYjMdbcg9UERfuetVIQCKcLK95HBoFTUtKuKWCbW9",
+        "sha256": "0a3c00a47a0372bbeb4125a8cc86b5509164ce7b40b17f02c50c769e514a7488",
+        "bytes": 195720
     },
     "../../app/Plugins/SpoilerPlugin/Resources/assets/css/spoiler.css": {
-        "file": "assets/spoiler-spoiler-style-9WPRIQDi.css",
-        "name": "spoiler-spoiler-style",
+        "file": "assets/spoiler-css-spoiler-9WPRIQDi.css",
+        "name": "spoiler-css-spoiler",
         "names": [
-            "spoiler-spoiler-style.css"
+            "spoiler-css-spoiler.css"
         ],
         "src": "../../app/Plugins/SpoilerPlugin/Resources/assets/css/spoiler.css",
         "isEntry": true,
@@ -97,8 +91,8 @@
         "bytes": 4832
     },
     "../../app/Plugins/SpoilerPlugin/Resources/assets/js/spoiler.js": {
-        "file": "assets/spoiler-spoiler-DpDqINpb.js",
-        "name": "spoiler-spoiler",
+        "file": "assets/spoiler-js-spoiler-DpDqINpb.js",
+        "name": "spoiler-js-spoiler",
         "src": "../../app/Plugins/SpoilerPlugin/Resources/assets/js/spoiler.js",
         "isEntry": true,
         "imports": [
@@ -139,15 +133,15 @@
         "sha256": "1cb5c6ead7e29370203f12e2d5cdf50ec1f02dd70ee2d050d909afbf2406f6b1",
         "bytes": 807
     },
-    "_topic-actions-BZ5v58hq.js": {
-        "file": "assets/topic-actions-BZ5v58hq.js",
+    "_topic-actions-DeqxaXa4.js": {
+        "file": "assets/topic-actions-DeqxaXa4.js",
         "name": "topic-actions",
         "imports": [
             "_rolldown-runtime-8BhlS34s.js"
         ],
-        "integrity": "sha384-jJJm8chMBbIkcM9FbAPtZ9DyyEeYX2OBYRVTd9Yp41V6h7igiH6f4LBkEpEkzcBz",
-        "sha256": "747c5ee41b59639f99f9ec529cc6b6b273d3ee566daf0cae1a1482e47d9287a3",
-        "bytes": 8547
+        "integrity": "sha384-4ymsHwLdEQuIsQwjQftgq8qK/xvnn0u40FzXFMrwh36yf49x2sFFMBxJNovBbvFz",
+        "sha256": "13191e155f0760a2213b59c739a89d2a096b98af27bdd1de9edfd4e17ede44a1",
+        "bytes": 8561
     },
     "_vendor-sortable-CllJZNM4.js": {
         "file": "assets/vendor-sortable-CllJZNM4.js",
@@ -360,7 +354,7 @@
         "bytes": 2013
     },
     "assets/js/builder/live-designer.js": {
-        "file": "assets/live-designer-LHtETp-T.js",
+        "file": "assets/live-designer-Czt4ERhA.js",
         "name": "live-designer",
         "src": "assets/js/builder/live-designer.js",
         "isEntry": true,
@@ -370,9 +364,9 @@
         "dynamicImports": [
             "_vendor-sortable-CllJZNM4.js"
         ],
-        "integrity": "sha384-2eKa450lZwOkIHGtSEKawNh9Emj/D79DVjKSwrioEPHnk+WJAEdrl3747hgAjnkd",
-        "sha256": "1c1da04a998e3dba8aa9a3e0693dd4cdc4ec75a84dee612863c8357a07279a02",
-        "bytes": 104261
+        "integrity": "sha384-hXuIGyVAaHKkbknfBx5AdXCtToNE0rR0QD5d0YyGC3t4lLuckBH6+McjOZxNu5xi",
+        "sha256": "9d8e1b17db5abf068874293bffe80aeb8180c8c3b01c784db9147ac8766f3a6a",
+        "bytes": 104217
     },
     "assets/js/builder/page-builder.js": {
         "file": "assets/page-builder-C2XYh5ex.js",
@@ -384,13 +378,13 @@
         "bytes": 18905
     },
     "assets/js/core/app.js": {
-        "file": "assets/main-0vOGspZy.js",
+        "file": "assets/main-Cj_487JZ.js",
         "name": "main",
         "src": "assets/js/core/app.js",
         "isEntry": true,
         "imports": [
             "_rolldown-runtime-8BhlS34s.js",
-            "_topic-actions-BZ5v58hq.js",
+            "_topic-actions-DeqxaXa4.js",
             "_preload-helper-CwIXHf_L.js",
             "assets/js/blog-hero.js",
             "assets/js/blog-hero.js"
@@ -399,9 +393,9 @@
             "assets/js/builder/page-builder.js",
             "assets/js/builder/live-designer.js"
         ],
-        "integrity": "sha384-OPYbN31Ke0E9ESt7Qmu2mErKHb5AKf+qYwiBKtZ+SaPh29jB+uyiB9RGeBXdqe63",
-        "sha256": "b2b818978a06735ccffd35fec7d4810bedfe0236ccbfcca481306dfdeffb8d0e",
-        "bytes": 68549
+        "integrity": "sha384-4fQeo5uRuDX9lLKVq8EvU/tjsa5N3hAX/NH1LZwdZzG9KgwjI5NrxpgrcZPqFXS7",
+        "sha256": "b9a9a16618cc4a5d1fd8f33463469890c653c763f534b6a0dd82fe793ac291dc",
+        "bytes": 68748
     },
     "assets/js/debug-toolbar.js": {
         "file": "assets/debug-toolbar-Dvbk6iWt.js",
@@ -440,25 +434,25 @@
         "bytes": 7375
     },
     "assets/js/pages/messages.js": {
-        "file": "assets/messages-C52gL2V0.js",
+        "file": "assets/messages-D7gCrUoU.js",
         "name": "messages",
         "src": "assets/js/pages/messages.js",
         "isEntry": true,
-        "integrity": "sha384-ySBtG73WwdODzhk1lDEE/Snzun04X0uo/AGPE1gX1QcT5lP7EsJfAd8t5tpL7cUB",
-        "sha256": "e28cc6e4f3dded215a17edbd3a8695be765471c54894613f9dd3036df362fada",
-        "bytes": 17452
+        "integrity": "sha384-qzyEES3CbQmEu6OetuFEt+e7j1uGqH9P26Ae0z34eR5WRtKL913BBfafD+uyZLqs",
+        "sha256": "187f71182add4ceb99f27bf4ca07dfba44aa0d8c096fe22e3324f551a7889809",
+        "bytes": 17550
     },
     "assets/js/postbit.js": {
-        "file": "assets/postbit-DUDU0QTw.js",
+        "file": "assets/postbit-BULpAIV1.js",
         "name": "postbit",
         "src": "assets/js/postbit.js",
         "isEntry": true,
         "imports": [
             "_rolldown-runtime-8BhlS34s.js",
-            "_topic-actions-BZ5v58hq.js"
+            "_topic-actions-DeqxaXa4.js"
         ],
-        "integrity": "sha384-xZyiuJPdxkYqN0fVWrRxOg80tZWy+N/PyeczHIX4Twwewvpp+alW8/n0XxcDWNVJ",
-        "sha256": "3c949ba541b8a75a42f2d5dae14e6bc2b6d7ac9c430fe3412fd7ee1e48ab23e9",
-        "bytes": 66849
+        "integrity": "sha384-JXP3FtbmMj5d3pxN10ijixUBexpD23pqFICf1m0lzhmxrgNNHQkcPnOuRM+NFGNG",
+        "sha256": "f6046471b061b6a4f1198efe276a6ebb41bfee36527669d5e4c2935dcdfc0388",
+        "bytes": 67641
     }
 }

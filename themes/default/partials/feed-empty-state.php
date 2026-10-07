@@ -23,4 +23,3 @@ $backToHome = (string)(function_exists('__') ? __('feeds.back_to_home') : '');
     ]
   ]) ?>
 </div>
-

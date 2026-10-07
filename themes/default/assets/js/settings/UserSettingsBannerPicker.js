@@ -114,7 +114,7 @@ export class UserSettingsBannerPicker {
       btn.addEventListener('click', async (e) => {
         e.preventDefault();
         const slug = btn.dataset.presetSlug;
-        const endpoint = btn.dataset.endpoint;
+        const endpoint = btn.dataset.endpoint || window.__appConfig?.api?.socialCoverPreset || '';
         if (!slug || !endpoint) return;
         const parent = btn.closest('#profile-appearance-settings') || document;
         parent.querySelectorAll('.banner-preset-select-btn').forEach((b) => b.classList.remove('border-primary', 'is-active'));
@@ -164,7 +164,8 @@ export class UserSettingsBannerPicker {
         });
         btn.classList.remove('border-transparent');
         btn.classList.add('border-primary');
-        const endpoint = btn.dataset.endpoint || '/api/v1/social/cover/gradient';
+        const endpoint = btn.dataset.endpoint || window.__appConfig?.api?.socialCover || '';
+        if (!endpoint) return;
         try {
           const res = await fetch(endpoint, {
             method: 'PUT',

@@ -191,7 +191,11 @@ final class ForumShellPresets
         ];
 
         return new LayoutDocumentV3(
-            LayoutDocumentV3::SCOPE_SHELL, self::PRESET_SIDEBAR, $theme, $nodes, [],
+            LayoutDocumentV3::SCOPE_SHELL,
+            self::PRESET_SIDEBAR,
+            $theme,
+            $nodes,
+            [],
             [
                 'tablet' => ['shell-info-sidebar' => ['visibility' => 'hidden']],
                 'mobile' => ['shell-nav-sidebar' => ['visibility' => 'hidden'], 'shell-info-sidebar' => ['visibility' => 'hidden']],

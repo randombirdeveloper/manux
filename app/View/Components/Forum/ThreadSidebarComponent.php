@@ -12,6 +12,13 @@ use Throwable;
 
 final class ThreadSidebarComponent extends AbstractComponent
 {
+    private ?SimilarTopicFinderInterface $similarTopicFinder;
+
+    public function __construct(?SimilarTopicFinderInterface $similarTopicFinder = null)
+    {
+        $this->similarTopicFinder = $similarTopicFinder;
+    }
+
     public function getName(): string
     {
         return 'thread-sidebar';
@@ -218,12 +225,10 @@ final class ThreadSidebarComponent extends AbstractComponent
         $tTitle = is_object($thread) ? (string)($thread->title ?? '') : (string)($thread['title'] ?? '');
         $tId = is_object($thread) ? (int)($thread->id ?? 0) : (int)($thread['id'] ?? 0);
 
-        if ($similarTopics === null && $tTitle !== '') {
+        if ($similarTopics === null && $tTitle !== '' && $this->similarTopicFinder !== null) {
             try {
-                if (function_exists('app') && app()->has(SimilarTopicFinderInterface::class)) {
-                    $found = app(SimilarTopicFinderInterface::class)->findSimilar($tTitle, 5);
-                    $similarTopics = array_filter($found, static fn($t): bool => (int)($t['id'] ?? $t->id ?? 0) !== $tId);
-                }
+                $found = $this->similarTopicFinder->findSimilar($tTitle, 5);
+                $similarTopics = array_filter($found, static fn ($t): bool => (int)($t['id'] ?? $t->id ?? 0) !== $tId);
             } catch (Throwable) {
                 $similarTopics = [];
             }

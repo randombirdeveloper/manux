@@ -202,8 +202,10 @@
 
   async function savePreferenceToApi(prefs) {
     try {
+      const endpoint = window.__appConfig?.api?.themePreferences || document.querySelector('[data-theme-preferences-url]')?.dataset.themePreferencesUrl || '';
+      if (!endpoint) return;
       const csrfMeta = document.querySelector('meta[name="csrf-token"]'), csrf = csrfMeta ? csrfMeta.getAttribute('content') : '';
-      await fetch('/api/v1/user/theme-preferences', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, Accept: 'application/json' }, body: JSON.stringify(prefs) });
+      await fetch(endpoint, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, Accept: 'application/json' }, body: JSON.stringify(prefs) });
     } catch (e) {}
   }
 

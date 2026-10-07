@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 \App\View\Theme\StyleLoader::getInstance()->enqueue('theme_app_js');
 
-$escape = static fn(mixed $value): string => sanitize((string)$value);
+$escape = static fn (mixed $value): string => sanitize((string)$value);
 ?>
 <div class="admin-page-container">
     <div class="admin-page-hero">

@@ -34,15 +34,15 @@ $profileUrl = $recipientId > 0 && function_exists('route')
          data-active-cid="<?= $activeConversationId ?>"
          data-recipient-id="<?= $recipientId ?>"
          data-csrf="<?= sanitize($csrfToken) ?>"
-         data-endpoint-send="/api/v1/dm/send"
-         data-endpoint-conversations="/api/v1/dm/conversations"
-         data-endpoint-messages="/api/v1/dm/messages"
-         data-endpoint-delete="/api/v1/dm/delete"
-         data-endpoint-read="/api/v1/dm/read"
-         data-endpoint-typing="/api/v1/dm/typing"
-         data-endpoint-seen="/api/v1/dm/seen"
-         data-endpoint-stream="/api/v1/realtime/stream/dm_"
-         data-endpoint-recipients="/api/v1/dm/recipients"
+         data-endpoint-send="<?= sanitize(endpoint_url('api.v1.post.dm.send')) ?>"
+         data-endpoint-conversations="<?= sanitize(endpoint_url('api.v1.get.dm.conversations')) ?>"
+         data-endpoint-messages="<?= sanitize(endpoint_url('api.v1.get.dm.messages')) ?>"
+         data-endpoint-delete="<?= sanitize(endpoint_url('api.v1.post.dm.delete')) ?>"
+         data-endpoint-read="<?= sanitize(endpoint_url('api.v1.post.dm.read')) ?>"
+         data-endpoint-typing="<?= sanitize(endpoint_url('api.v1.post.dm.typing')) ?>"
+         data-endpoint-seen="<?= sanitize(endpoint_url('api.v1.post.dm.seen')) ?>"
+         data-endpoint-stream="<?= sanitize(endpoint_url('api.v1.get.realtime.stream', ['channel' => 'dm_'])) ?>"
+         data-endpoint-recipients="<?= sanitize(endpoint_url('api.v1.get.dm.recipients')) ?>"
          data-i18n-delete-confirm="<?= sanitize((string)__('messages.dm_delete_confirm')) ?>"
          data-i18n-deleted="<?= sanitize((string)__('messages.dm_deleted')) ?>"
          data-i18n-typing="<?= sanitize((string)__('messages.dm_typing', ['username' => ':username'])) ?>"
@@ -65,20 +65,20 @@ $profileUrl = $recipientId > 0 && function_exists('route')
             'recipientAvatar' => $recipientAvatar,
             'recipientInitials' => $recipientInitials,
         ]);
-        ?>
+?>
 
         <?php
-        load_partial('messages/partials/chat-area', [
-            'hasActiveChat' => $hasActiveChat,
-            'activeConversationId' => $activeConversationId,
-            'recipientId' => $recipientId,
-            'recipientName' => $recipientName,
-            'recipientAvatar' => $recipientAvatar,
-            'recipientInitials' => $recipientInitials,
-            'profileUrl' => $profileUrl,
-            'messages' => $messages,
-        ]);
-        ?>
+load_partial('messages/partials/chat-area', [
+    'hasActiveChat' => $hasActiveChat,
+    'activeConversationId' => $activeConversationId,
+    'recipientId' => $recipientId,
+    'recipientName' => $recipientName,
+    'recipientAvatar' => $recipientAvatar,
+    'recipientInitials' => $recipientInitials,
+    'profileUrl' => $profileUrl,
+    'messages' => $messages,
+]);
+?>
     </div>
 </div>
 

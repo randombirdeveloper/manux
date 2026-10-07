@@ -20,12 +20,26 @@ class ThemeCustomizer implements ThemeCustomizationRepositoryInterface, Applicat
         } elseif (function_exists('app') && app()->has(ApplicationThemeCustomizationRepositoryInterface::class)) {
             $this->repository = app(ApplicationThemeCustomizationRepositoryInterface::class);
         } else {
-            $this->repository = new class implements ThemeCustomizationRepositoryInterface {
-                public function getCustomizations(string $themeName, string $tenantId = 'default', ?string $scope = null): array { return []; }
-                public function saveCustomization(string $themeName, string $section, string $key, string $value, string $tenantId = 'default', string $scope = 'tokens'): bool { return false; }
-                public function saveBatch(string $themeName, array $customizations, string $tenantId = 'default', string $scope = 'tokens'): void {}
-                public function generateCustomCss(string $themeName, string $tenantId = 'default'): string { return ''; }
-                public function resetCustomizations(string $themeName, string $tenantId = 'default', ?string $scope = null): bool { return false; }
+            $this->repository = new class () implements ThemeCustomizationRepositoryInterface {
+                public function getCustomizations(string $themeName, string $tenantId = 'default', ?string $scope = null): array
+                {
+                    return [];
+                }
+                public function saveCustomization(string $themeName, string $section, string $key, string $value, string $tenantId = 'default', string $scope = 'tokens'): bool
+                {
+                    return false;
+                }
+                public function saveBatch(string $themeName, array $customizations, string $tenantId = 'default', string $scope = 'tokens'): void
+                {
+                }
+                public function generateCustomCss(string $themeName, string $tenantId = 'default'): string
+                {
+                    return '';
+                }
+                public function resetCustomizations(string $themeName, string $tenantId = 'default', ?string $scope = null): bool
+                {
+                    return false;
+                }
             };
         }
     }

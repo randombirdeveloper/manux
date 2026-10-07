@@ -90,9 +90,9 @@ $storeUrl = route('admin.topics.store');
                             <select id="adminSelectUser" name="user_id" data-searchable="true" class="admin-select admin-select--with-icon">
                                 <?php
                                 $currentUserId = (int)($_SESSION['user_id'] ?? 1);
-                                foreach ($users ?? [] as $u):
-                                    $isCurrent = ($u->id === $currentUserId);
-                                ?>
+foreach ($users ?? [] as $u):
+    $isCurrent = ($u->id === $currentUserId);
+    ?>
                                     <option value="<?= $u->id ?>" <?= $isCurrent ? 'selected' : '' ?>>
                                         <?= sanitize($u->username) . ' (ID: #' . $u->id . ') ' . ($isCurrent ? '- ' . __('admin.modules.topics.me_active') : '') ?>
                                     </option>

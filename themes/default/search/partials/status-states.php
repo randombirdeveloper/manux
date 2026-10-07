@@ -61,21 +61,21 @@ $threadId = isset($threadId) && is_numeric($threadId) ? (int)$threadId : (isset(
 <?php elseif ($state === 'no_results'): ?>
     <?php
     $noResultsActions = [];
-    if ($scope === 'thread' && $threadId !== null && $threadId > 0) {
-        $noResultsActions[] = [
-            'label' => (string)__('search_engine.search_entire_forum'),
-            'url' => $entireForumUrl,
-            'class' => 'btn btn--outline btn--sm',
-            'icon' => 'fa-solid fa-globe',
-        ];
-    }
-    ?>
+        if ($scope === 'thread' && $threadId !== null && $threadId > 0) {
+            $noResultsActions[] = [
+                'label' => (string)__('search_engine.search_entire_forum'),
+                'url' => $entireForumUrl,
+                'class' => 'btn btn--outline btn--sm',
+                'icon' => 'fa-solid fa-globe',
+            ];
+        }
+        ?>
     <?= render_status_card([
-        'variant' => 'neutral',
-        'class' => 'search-status-card',
-        'icon' => 'fa-solid fa-magnifying-glass',
-        'title' => (string)__('search_engine.no_results_title'),
-        'message' => (string)__('search_engine.no_results_desc'),
-        'actions' => $noResultsActions,
-    ]) ?>
+            'variant' => 'neutral',
+            'class' => 'search-status-card',
+            'icon' => 'fa-solid fa-magnifying-glass',
+            'title' => (string)__('search_engine.no_results_title'),
+            'message' => (string)__('search_engine.no_results_desc'),
+            'actions' => $noResultsActions,
+        ]) ?>
 <?php endif; ?>

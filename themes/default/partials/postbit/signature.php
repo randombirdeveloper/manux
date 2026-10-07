@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 if ($signatureVisible && $postSignature !== ''):
-?>
+    ?>
 <div class="postbit__signature-wrap">
     <div class="postbit__signature" id="signature-<?= $postId ?>">
         <?= nl2br(sanitize($postSignature)) ?>

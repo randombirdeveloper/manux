@@ -8,19 +8,19 @@ $langForm = FormBuilder::create(route('admin.languages.store'), 'POST')
     ->setSubmitLabel(__('admin.common.save'))
     ->text('code', [
         'label' => __('admin.modules.languages.code'),
-        'placeholder' => 'fr, es, it...',
+        'placeholder' => __('admin.modules.languages.code_placeholder'),
         'required' => true,
         'icon' => 'fa-language',
     ])
     ->text('name', [
         'label' => __('admin.modules.languages.name'),
-        'placeholder' => 'Français, Español...',
+        'placeholder' => __('admin.modules.languages.name_placeholder'),
         'required' => true,
         'icon' => 'fa-font',
     ])
     ->text('country', [
         'label' => __('admin.common.flag'),
-        'placeholder' => 'fr, es, it...',
+        'placeholder' => __('admin.modules.languages.flag_placeholder'),
         'required' => true,
         'icon' => 'fa-flag',
     ]);

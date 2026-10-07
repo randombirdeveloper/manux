@@ -12,9 +12,11 @@ export class ProfileModActions {
   async loadWarningReasons() {
     if (this.reasonsLoaded) return;
     try {
-      const res = await this.api.fetch('/api/v1/warnings/reasons', 'GET');
-      const data = res.data?.data || res.data || [];
       const sel = document.querySelector('#mod-warn-reason');
+      const reasonsEndpoint = sel?.dataset?.reasonsUrl || window.__appConfig?.api?.warningReasons || '';
+      if (!reasonsEndpoint) return;
+      const res = await this.api.fetch(reasonsEndpoint, 'GET');
+      const data = res.data?.data || res.data || [];
       if (!sel) return;
       data.forEach((r) => {
         const opt = document.createElement('option');
@@ -35,7 +37,9 @@ export class ProfileModActions {
       return;
     }
     try {
-      const res = await this.api.fetch('/api/v1/categories', 'GET');
+      const categoriesEndpoint = sel.dataset.categoriesUrl || window.__appConfig?.api?.categories || '';
+      if (!categoriesEndpoint) return;
+      const res = await this.api.fetch(categoriesEndpoint, 'GET');
       const data = res.data?.data || res.data || res.categories || [];
       if (Array.isArray(data)) {
         data.forEach((c) => {
@@ -52,9 +56,11 @@ export class ProfileModActions {
   async loadRoles() {
     if (this.rolesLoaded) return;
     try {
-      const res = await this.api.fetch('/api/v1/profile/roles', 'GET');
-      const roles = res.data?.roles || [];
       const sel = document.querySelector('#mod-role-select');
+      const rolesEndpoint = sel?.dataset?.rolesUrl || window.__appConfig?.api?.profileRoles || '';
+      if (!rolesEndpoint) return;
+      const res = await this.api.fetch(rolesEndpoint, 'GET');
+      const roles = res.data?.roles || [];
       if (!sel) return;
       roles.forEach((r) => {
         const opt = document.createElement('option');

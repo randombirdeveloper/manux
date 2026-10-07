@@ -5,7 +5,7 @@ declare(strict_types=1);
 ?>
 <div class="attachment-uploader"
      data-attachment-uploader
-     data-upload-url="/api/v1/attachments"
+     data-upload-url="<?= sanitize(endpoint_url('api.v1.post.attachments')) ?>"
      data-max-files="<?= (int)($attachmentSettings['max_files'] ?? 5) ?>"
      data-max-bytes="<?= (int)(($attachmentSettings['max_size_mb'] ?? 5) * 1024 * 1024) ?>"
      data-allowed-exts="<?= sanitize((string)($attachmentSettings['allowed_exts'] ?? 'png,jpg,jpeg,webp,gif,pdf,zip,txt')) ?>"
@@ -21,7 +21,7 @@ declare(strict_types=1);
     </label>
 
     <div class="attachment-dropzone" data-dropzone>
-        <input type="file" multiple class="hidden" data-file-input accept="<?= sanitize(implode(',', array_map(static fn($e) => '.' . trim($e), explode(',', (string)($attachmentSettings['allowed_exts'] ?? 'png,jpg,jpeg,webp,gif,pdf,zip,txt'))))) ?>">
+        <input type="file" multiple class="hidden" data-file-input accept="<?= sanitize(implode(',', array_map(static fn ($e) => '.' . trim($e), explode(',', (string)($attachmentSettings['allowed_exts'] ?? 'png,jpg,jpeg,webp,gif,pdf,zip,txt'))))) ?>">
         <div class="attachment-dropzone-icon">
             <i class="fa-solid fa-cloud-arrow-up"></i>
         </div>

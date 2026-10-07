@@ -42,7 +42,7 @@ final class SlotRegistry
             foreach ($priorities as $priority => $items) {
                 self::$slots[$slotName][$priority] = array_values(array_filter(
                     $items,
-                    static fn(array $item): bool => ($item['owner'] ?? null) !== $ownerId
+                    static fn (array $item): bool => ($item['owner'] ?? null) !== $ownerId
                 ));
                 if (empty(self::$slots[$slotName][$priority])) {
                     unset(self::$slots[$slotName][$priority]);

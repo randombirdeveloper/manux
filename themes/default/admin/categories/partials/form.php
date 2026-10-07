@@ -169,7 +169,9 @@ $roleOptions = [
                 <select name="parent_id" id="selectParentId" class="admin-select admin-select--with-icon">
                     <option value="0"><?= sanitize(__('admin.modules.categories.none_selected')) ?></option>
                     <?php foreach ($categories as $cat): ?>
-                        <?php if ($isEdit && (int)$cat->id === (int)$category->id) continue; ?>
+                        <?php if ($isEdit && (int)$cat->id === (int)$category->id) {
+                            continue;
+                        } ?>
                         <option value="<?= (int)$cat->id ?>" <?= $currentParentId === (int)$cat->id ? 'selected' : '' ?>>
                             <?= sanitize(localized_value($cat->name)) ?>
                         </option>

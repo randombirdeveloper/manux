@@ -9,7 +9,9 @@ export class DmChatActions {
     if (messageId <= 0) return;
     const doDelete = async () => {
       try {
-        const res = await fetch(`/api/v1/dm/delete/${messageId}`, {
+        const deleteUrl = this.realtime.getEndpoint('delete', messageId) || window.__appConfig?.api?.dmDeleteTemplate?.replace(':id', String(messageId)) || '';
+        if (!deleteUrl) return;
+        const res = await fetch(deleteUrl, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -47,7 +49,9 @@ export class DmChatActions {
     if (!container || conversationId <= 0) return;
 
     try {
-      const res = await fetch(`/api/v1/dm/messages/${conversationId}`);
+      const messagesUrl = this.realtime.getEndpoint('messages', conversationId) || window.__appConfig?.api?.dmMessagesTemplate?.replace(':id', String(conversationId)) || '';
+      if (!messagesUrl) return;
+      const res = await fetch(messagesUrl);
       const json = await res.json();
       const list = json.data?.messages || json.messages || [];
 
@@ -87,7 +91,9 @@ export class DmChatActions {
       }
 
       try {
-        const res = await fetch('/api/v1/dm/conversations');
+        const convUrl = this.realtime.getEndpoint('conversations') || window.__appConfig?.api?.dmConversations || '';
+        if (!convUrl) return;
+        const res = await fetch(convUrl);
         const json = await res.json();
         const convs = json.data?.conversations || json.conversations || [];
         const found = convs.find((c) => parseInt(c.recipient?.id, 10) === id);

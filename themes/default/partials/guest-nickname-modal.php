@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 $guestService = new \App\Auth\GuestIdentityService();
 $storedNickname = (string)($guestService->getStoredNickname() ?? '');
-$endpoint = function_exists('url') ? url('/api/v1/auth/guest-nickname') : '/api/v1/auth/guest-nickname';
+$endpoint = endpoint_url('api.v1.post.auth.guest_nickname');
 $loginUrl = route('login');
 
 $title = (string)__('auth.guest_nickname_title');

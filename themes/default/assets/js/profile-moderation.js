@@ -10,7 +10,7 @@ export function initProfileModeration(rootEl = null) {
   const userId = parseInt(ds.userId || '0', 10)
   if (userId <= 0) return
 
-  const API = `/api/v1/profile/${userId}`
+  const API = ds.apiUrl || (window.__appConfig?.api?.profileModeration ? window.__appConfig.api.profileModeration.replace(':id', String(userId)) : '');
   const csrfToken = ds.csrfToken || ''
   const i18n = {
     warnSuccess: ds.warnSuccess || '',

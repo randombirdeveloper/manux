@@ -57,8 +57,9 @@ const sendToServer = (detail) => {
     version: window.__appVersion || '1.0.0',
   };
 
-  if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
-    navigator.sendBeacon('/api/v1/telemetry/web-vitals', JSON.stringify(payload));
+  const vitalsEndpoint = window.__appConfig?.api?.webVitals || document.querySelector('meta[name="web-vitals-url"]')?.getAttribute('content') || '';
+  if (vitalsEndpoint && typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+    navigator.sendBeacon(vitalsEndpoint, JSON.stringify(payload));
   }
 };
 

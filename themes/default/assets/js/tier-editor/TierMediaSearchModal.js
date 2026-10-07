@@ -43,7 +43,13 @@ export class TierMediaSearchModal {
 
       resultsContainer.innerHTML = '<div style="padding: 1rem; text-align: center;"><i class="fa-solid fa-spinner fa-spin"></i></div>';
 
-      const url = `/api/v1/media/search?q=${encodeURIComponent(query)}&type=${encodeURIComponent(type)}&provider=${encodeURIComponent(provider)}`;
+      const baseSearchUrl = modal.dataset.searchUrl || window.__appConfig?.api?.mediaSearch || '';
+      if (!baseSearchUrl) return;
+      const urlObj = new URL(baseSearchUrl, window.location.origin);
+      urlObj.searchParams.set('q', query);
+      urlObj.searchParams.set('type', type);
+      if (provider) urlObj.searchParams.set('provider', provider);
+      const url = urlObj.toString();
 
       fetch(url)
         .then((res) => res.json())

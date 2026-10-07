@@ -17,9 +17,8 @@ $contentLinks = $navData['content_links'] ?? [];
 $personalLinks = $navData['personal_links'] ?? ($navData['user_links'] ?? []);
 $categories = $navData['categories'] ?? [];
 $cta = $navData['cta'] ?? null;
-$isAdmin = !empty($_SESSION['is_admin'])
-    || !empty($_SESSION['user']['is_admin'])
-    || (($_SESSION['role'] ?? ($_SESSION['user']['role'] ?? '')) === 'admin');
+$isAdmin = current_user_has_capability(\App\Domain\Enums\SystemCapability::ADMIN_ACCESS, $currentUserId)
+    || current_user_has_capability(\App\Domain\Enums\SystemCapability::ROOT, $currentUserId);
 $currentPath = (string)parse_url($currentUri, PHP_URL_PATH);
 $currentQuery = (string)parse_url($currentUri, PHP_URL_QUERY);
 parse_str($currentQuery, $currentQueryParams);
@@ -194,8 +193,8 @@ $sidebarNavState = in_array((string)($_COOKIE['sidebar_state'] ?? ($initialSideb
             <div class="sidebar-nav__badge-links">
                 <?php
                 $popularThreadsUrl = route('threads.index', [], $currentLocale);
-                $popularThreadsUrl .= (str_contains($popularThreadsUrl, '?') ? '&' : '?') . 'sort=popular';
-                ?>
+$popularThreadsUrl .= (str_contains($popularThreadsUrl, '?') ? '&' : '?') . 'sort=popular';
+?>
                 <a href="<?= sanitize($popularThreadsUrl) ?>" class="sidebar-nav__badge-pill">
                     <i class="fa-solid fa-fire text-amber-500 text-[10px]"></i>
                     <span><?= sanitize((string)__('theme.sidebar_nav.popular', [], $currentLocale)) ?></span>

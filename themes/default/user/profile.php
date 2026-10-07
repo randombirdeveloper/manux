@@ -27,9 +27,9 @@ $uPostCount = (int)($user->post_count ?? 0);
 $initials = mb_strtoupper(mb_substr($uName !== '' ? $uName : 'M', 0, 2, 'UTF-8'), 'UTF-8');
 
 $badgeClass = 'badge--primary';
-if ($uRoleId === Role::ROLE_SUPER_ADMIN || $uRoleId === Role::ROLE_ADMIN || $uRole === 'admin') {
+if (current_user_has_capability(\App\Domain\Enums\SystemCapability::ADMIN_ACCESS, $userId) || current_user_has_capability(\App\Domain\Enums\SystemCapability::ROOT, $userId)) {
     $badgeClass = 'badge--danger';
-} elseif ($uRoleId === Role::ROLE_MODERATOR || $uRole === 'moderator') {
+} elseif (current_user_has_capability(\App\Domain\Enums\SystemCapability::MODERATE_ALL, $userId)) {
     $badgeClass = 'badge--warning';
 }
 

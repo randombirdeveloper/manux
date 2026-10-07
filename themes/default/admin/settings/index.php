@@ -77,7 +77,8 @@ $tabs = [
         <aside class="admin-settings-sidebar">
             <div class="admin-panel">
                 <nav class="admin-settings-nav" aria-label="<?= sanitize(__('admin.modules.settings.tabs_label')) ?>">
-                    <?php $isFirst = true; foreach ($tabs as $tabId => $tab): ?>
+                    <?php $isFirst = true;
+foreach ($tabs as $tabId => $tab): ?>
                         <button type="button"
                                 data-tab-target="<?= $tabId ?>"
                                 role="tab"
@@ -93,7 +94,8 @@ $tabs = [
         </aside>
 
         <main class="admin-settings-content">
-            <?php $isFirst = true; foreach ($tabs as $tabId => $tab): ?>
+            <?php $isFirst = true;
+foreach ($tabs as $tabId => $tab): ?>
                 <div id="tab-panel-<?= $tabId ?>" role="tabpanel" class="admin-panel admin-settings-panel <?= $isFirst ? '' : 'hidden' ?>">
                     <div class="admin-panel__header">
                         <div class="admin-panel__icon">
@@ -107,24 +109,24 @@ $tabs = [
 
                     <div class="admin-form-fields">
                         <?php
-                        foreach ($tab['keys'] as $key) {
-                            if (!isset($schema[$key])) {
-                                continue;
-                            }
-                            $meta = $schema[$key];
-                            $fieldName = "settings[{$key}]";
-                            $label = __($meta['label']);
-                            $type = $meta['type'];
-                            $val = $meta['value'];
-                            if (is_string($val) && (str_starts_with($val, 'admin.') || str_starts_with($val, 'messages.')) && function_exists('__')) {
-                                $translated = __($val);
-                                if ($translated !== $val) {
-                                    $val = $translated;
-                                }
-                            }
+            foreach ($tab['keys'] as $key) {
+                if (!isset($schema[$key])) {
+                    continue;
+                }
+                $meta = $schema[$key];
+                $fieldName = "settings[{$key}]";
+                $label = __($meta['label']);
+                $type = $meta['type'];
+                $val = $meta['value'];
+                if (is_string($val) && (str_starts_with($val, 'admin.') || str_starts_with($val, 'messages.')) && function_exists('__')) {
+                    $translated = __($val);
+                    if ($translated !== $val) {
+                        $val = $translated;
+                    }
+                }
 
-                            if ($key === 'footer_background_image') {
-                                ?>
+                if ($key === 'footer_background_image') {
+                    ?>
                                 <div class="admin-field-group" data-footer-bg-manager>
                                     <label for="setting_footer_background_image" class="admin-field-label">
                                         <i class="fa-solid fa-image text-brand-500 mr-1.5"></i><?= sanitize($label) ?>
@@ -155,67 +157,67 @@ $tabs = [
                                     </div>
                                 </div>
                                 <?php
-                                continue;
-                            }
+                    continue;
+                }
 
-                            $subForm = FormBuilder::create('', 'POST');
-                            switch ($type) {
-                                case 'boolean':
-                                    $subForm->toggle($fieldName, [
-                                        'label' => $label,
-                                        'checked' => (bool)$val,
-                                    ]);
-                                    break;
+                $subForm = FormBuilder::create('', 'POST');
+                switch ($type) {
+                    case 'boolean':
+                        $subForm->toggle($fieldName, [
+                            'label' => $label,
+                            'checked' => (bool)$val,
+                        ]);
+                        break;
 
-                                case 'number':
-                                    $subForm->number($fieldName, [
-                                        'label' => $label,
-                                        'value' => $val,
-                                        'icon' => 'fa-hashtag',
-                                    ]);
-                                    break;
+                    case 'number':
+                        $subForm->number($fieldName, [
+                            'label' => $label,
+                            'value' => $val,
+                            'icon' => 'fa-hashtag',
+                        ]);
+                        break;
 
-                                case 'role_select':
-                                    $subForm->select($fieldName, $rolesOptions ?? [], [
-                                        'label' => $label,
-                                        'value' => (int)$val,
-                                        'custom' => true,
-                                        'icon' => 'fa-user-shield',
-                                    ]);
-                                    break;
+                    case 'role_select':
+                        $subForm->select($fieldName, $rolesOptions ?? [], [
+                            'label' => $label,
+                            'value' => (int)$val,
+                            'custom' => true,
+                            'icon' => 'fa-user-shield',
+                        ]);
+                        break;
 
-                                case 'select':
-                                    $options = [];
-                                    foreach (($meta['options'] ?? []) as $optKey => $optLabel) {
-                                        $options[$optKey] = function_exists('__') ? __($optLabel) : $optLabel;
-                                    }
-                                    $subForm->select($fieldName, $options, [
-                                        'label' => $label,
-                                        'value' => (string)$val,
-                                        'custom' => true,
-                                        'icon' => 'fa-mobile-screen',
-                                    ]);
-                                    break;
-
-                                case 'textarea':
-                                    $subForm->textarea($fieldName, [
-                                        'label' => $label,
-                                        'value' => (string)$val,
-                                        'rows' => 4,
-                                    ]);
-                                    break;
-
-                                default:
-                                    $subForm->text($fieldName, [
-                                        'label' => $label,
-                                        'value' => (string)$val,
-                                        'icon' => 'fa-gear',
-                                    ]);
-                                    break;
-                            }
-                            echo $subForm->renderFieldsOnly();
+                    case 'select':
+                        $options = [];
+                        foreach (($meta['options'] ?? []) as $optKey => $optLabel) {
+                            $options[$optKey] = function_exists('__') ? __($optLabel) : $optLabel;
                         }
-                        ?>
+                        $subForm->select($fieldName, $options, [
+                            'label' => $label,
+                            'value' => (string)$val,
+                            'custom' => true,
+                            'icon' => 'fa-mobile-screen',
+                        ]);
+                        break;
+
+                    case 'textarea':
+                        $subForm->textarea($fieldName, [
+                            'label' => $label,
+                            'value' => (string)$val,
+                            'rows' => 4,
+                        ]);
+                        break;
+
+                    default:
+                        $subForm->text($fieldName, [
+                            'label' => $label,
+                            'value' => (string)$val,
+                            'icon' => 'fa-gear',
+                        ]);
+                        break;
+                }
+                echo $subForm->renderFieldsOnly();
+            }
+    ?>
                     </div>
                 </div>
             <?php $isFirst = false; endforeach; ?>

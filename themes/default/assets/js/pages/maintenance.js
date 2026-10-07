@@ -82,7 +82,9 @@
     const btn = document.getElementById('btn-recheck-status');
     if (manual && btn) { btn.setAttribute('disabled', 'true'); btn.classList.add('opacity-75'); }
     try {
-      const res = await fetch('/api/v1/maintenance/status', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+      const statusEndpoint = window.__appConfig?.api?.maintenanceStatus || document.querySelector('[data-maintenance-status-url]')?.dataset.maintenanceStatusUrl || '';
+      if (!statusEndpoint) return;
+      const res = await fetch(statusEndpoint, { headers: { Accept: 'application/json' }, cache: 'no-store' });
       if (res.ok) {
         const json = await res.json();
         const payload = (json && typeof json === 'object' && json.data) ? json.data : json;
@@ -238,8 +240,10 @@
 
   async function savePreferenceToApi(prefs) {
     try {
+      const endpoint = window.__appConfig?.api?.themePreferences || document.querySelector('[data-theme-preferences-url]')?.dataset.themePreferencesUrl || '';
+      if (!endpoint) return;
       const csrfMeta = document.querySelector('meta[name="csrf-token"]'), csrf = csrfMeta ? csrfMeta.getAttribute('content') : '';
-      await fetch('/api/v1/user/theme-preferences', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, Accept: 'application/json' }, body: JSON.stringify(prefs) });
+      await fetch(endpoint, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, Accept: 'application/json' }, body: JSON.stringify(prefs) });
     } catch (e) {}
   }
 
@@ -251,8 +255,10 @@
       btnProceed.addEventListener('click', async (e) => {
         e.preventDefault(); btnProceed.setAttribute('disabled', 'true'); btnProceed.classList.add('opacity-75');
         try {
+          const endpoint = card.dataset.bypassUrl || window.__appConfig?.api?.maintenanceBypass || '';
+          if (!endpoint) return;
           const csrfMeta = document.querySelector('meta[name="csrf-token"]'), csrf = csrfMeta ? csrfMeta.getAttribute('content') : '', remember = rememberCheck ? rememberCheck.checked : false;
-          const res = await fetch('/api/v1/maintenance/bypass', {
+          const res = await fetch(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, Accept: 'application/json' },
             body: JSON.stringify({ remember: remember }),

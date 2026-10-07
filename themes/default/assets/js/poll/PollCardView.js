@@ -57,7 +57,9 @@ export class PollCardView {
       : { option_id: selected[0] };
 
     try {
-      const res = await fetch(`/api/v1/polls/${pollId}/vote`, {
+      const voteUrl = card.getAttribute('data-vote-url') || window.__appConfig?.api?.pollVoteTemplate?.replace(':id', String(pollId)) || '';
+      if (!voteUrl) return;
+      const res = await fetch(voteUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -74,7 +76,9 @@ export class PollCardView {
         return;
       }
 
-      const fresh = await fetch(`/api/v1/polls/${pollId}`, {
+      const pollUrl = card.getAttribute('data-poll-url') || window.__appConfig?.api?.pollShowTemplate?.replace(':id', String(pollId)) || '';
+      if (!pollUrl) return;
+      const fresh = await fetch(pollUrl, {
         headers: { 'Accept': 'application/json' },
       });
 

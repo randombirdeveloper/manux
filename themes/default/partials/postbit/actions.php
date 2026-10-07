@@ -8,38 +8,38 @@ declare(strict_types=1);
         <div class="postbit__reactions">
             <?php
             $postReactions = $reactions[$postId] ?? ['total' => 0, 'reactions' => []];
-            $activeReactionMap = [];
-            foreach ($postReactions['reactions'] ?? [] as $r) {
-                if (!empty($r['reacted_by_me'])) {
-                    $activeReactionMap[$r['type']] = true;
-                }
+        $activeReactionMap = [];
+        foreach ($postReactions['reactions'] ?? [] as $r) {
+            if (!empty($r['reacted_by_me'])) {
+                $activeReactionMap[$r['type']] = true;
             }
-            $availableTypes = [
-                'like' => [
-                    'icon' => 'fa-solid fa-thumbs-up',
-                    'color' => 'text-blue-400',
-                    'label' => __('reactions.types.like')
-                ],
-                'love' => [
-                    'icon' => 'fa-solid fa-heart',
-                    'color' => 'text-rose-500',
-                    'label' => __('reactions.types.love')
-                ],
-                'insightful' => [
-                    'icon' => 'fa-solid fa-lightbulb',
-                    'color' => 'text-amber-400',
-                    'label' => __('reactions.types.insightful')
-                ],
-                'funny' => [
-                    'icon' => 'fa-solid fa-face-laugh-squint',
-                    'color' => 'text-yellow-400',
-                    'label' => __('reactions.types.funny')
-                ],
-            ];
-            ?>
+        }
+        $availableTypes = [
+            'like' => [
+                'icon' => 'fa-solid fa-thumbs-up',
+                'color' => 'text-blue-400',
+                'label' => __('reactions.types.like')
+            ],
+            'love' => [
+                'icon' => 'fa-solid fa-heart',
+                'color' => 'text-rose-500',
+                'label' => __('reactions.types.love')
+            ],
+            'insightful' => [
+                'icon' => 'fa-solid fa-lightbulb',
+                'color' => 'text-amber-400',
+                'label' => __('reactions.types.insightful')
+            ],
+            'funny' => [
+                'icon' => 'fa-solid fa-face-laugh-squint',
+                'color' => 'text-yellow-400',
+                'label' => __('reactions.types.funny')
+            ],
+        ];
+        ?>
             <?php foreach ($availableTypes as $typeKey => $typeItem): ?>
                 <?php
-                $count = 0;
+            $count = 0;
                 foreach ($postReactions['reactions'] ?? [] as $r) {
                     if ($r['type'] === $typeKey) {
                         $count = (int)$r['count'];

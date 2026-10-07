@@ -47,7 +47,7 @@ class CategoryDataProvider implements DataProviderInterface
     {
         $currentUserId = function_exists('current_user_id') ? (current_user_id() ?? 0) : (WebAuthHelper::getUserId() ?? 0);
         $auth = $this->resolveAuthorization();
-        $canManage = $auth !== null && $currentUserId > 0 && $auth->allows($currentUserId, 'category.manage');
+        $canManage = $auth !== null && $currentUserId > 0 && $auth->allows($currentUserId, \App\Domain\Enums\SystemCapability::CATEGORY_MANAGE);
 
         $criteria = [];
         $tenantId = $params['tenant_id'] ?? ($_SESSION['tenant_id'] ?? null);
@@ -91,7 +91,7 @@ class CategoryDataProvider implements DataProviderInterface
             $result = $all;
             if (($params['scope'] ?? '') === 'subcategories' && !empty($params['current_category_id'])) {
                 $curId = (int)$params['current_category_id'];
-                $result = array_values(array_filter($all, static fn(object $c): bool => (int)($c->parent_id ?? 0) === $curId));
+                $result = array_values(array_filter($all, static fn (object $c): bool => (int)($c->parent_id ?? 0) === $curId));
             }
             if ($cache !== null) {
                 if (method_exists($cache, 'tags')) {

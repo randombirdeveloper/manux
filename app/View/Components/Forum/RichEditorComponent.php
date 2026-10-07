@@ -6,6 +6,7 @@ namespace App\View\Components\Forum;
 
 use App\Infrastructure\Services\Markdown\HtmlToMarkdownConverter;
 use App\View\Components\AbstractComponent;
+use App\View\Theme\StyleLoader;
 use App\View\Theme\ThemeHookEngine;
 
 final class RichEditorComponent extends AbstractComponent
@@ -28,20 +29,36 @@ final class RichEditorComponent extends AbstractComponent
     public function getDefaultProps(): array
     {
         return [
-            'name' => 'content', 'id' => '', 'value' => '', 'placeholder' => '',
-            'rows' => 6, 'min_height' => '220px', 'allow_media' => true,
-            'allow_embeds' => true, 'allow_spoilers' => true, 'allow_tables' => true,
-            'allow_mentions' => true, 'allow_source_mode' => true, 'show_preview' => true,
-            'draft_key' => '', 'content_format' => 'markdown_v1',
+            'name' => 'content',
+            'id' => '',
+            'value' => '',
+            'placeholder' => '',
+            'rows' => 6,
+            'min_height' => '220px',
+            'allow_media' => true,
+            'allow_embeds' => true,
+            'allow_spoilers' => true,
+            'allow_tables' => true,
+            'allow_mentions' => true,
+            'allow_source_mode' => true,
+            'show_preview' => true,
+            'draft_key' => '',
+            'content_format' => 'markdown_v1',
         ];
     }
 
     public function getEditableProps(): array
     {
         return [
-            'name' => 'text', 'editor_placeholder' => 'text', 'rows' => 'integer',
-            'min_height' => 'text', 'allow_media' => 'boolean', 'allow_embeds' => 'boolean',
-            'allow_spoilers' => 'boolean', 'allow_tables' => 'boolean', 'show_preview' => 'boolean',
+            'name' => 'text',
+            'editor_placeholder' => 'text',
+            'rows' => 'integer',
+            'min_height' => 'text',
+            'allow_media' => 'boolean',
+            'allow_embeds' => 'boolean',
+            'allow_spoilers' => 'boolean',
+            'allow_tables' => 'boolean',
+            'show_preview' => 'boolean',
         ];
     }
 
@@ -49,7 +66,7 @@ final class RichEditorComponent extends AbstractComponent
     {
         $p = $this->mergeProps($props);
         $name = htmlspecialchars((string)($p['name'] ?? 'content'), ENT_QUOTES, 'UTF-8');
-        $id = htmlspecialchars((string)($p['id'] !== '' ? $p['id'] : 'rich-editor-' . bin2hex(random_bytes(4))), ENT_QUOTES, 'UTF-8');
+        $id = htmlspecialchars((string)($p['id'] !== '' ? $p['id'] : 'rich-editor-' . substr(md5($name . ':' . (string)($p['min_height'] ?? '')), 0, 8)), ENT_QUOTES, 'UTF-8');
         $rawValue = (string)($p['value'] ?? ($slots['content'] ?? ''));
         $contentFormat = (string)($p['content_format'] ?? 'markdown_v1');
 
@@ -67,28 +84,7 @@ final class RichEditorComponent extends AbstractComponent
         $showPreview = !empty($p['show_preview']);
         $allowSource = !empty($p['allow_source_mode']);
 
-        $labelKeys = [
-            'bold', 'italic', 'underline', 'strike', 'code', 'quote', 'heading',
-            'bullet_list', 'ordered_list', 'task_list', 'align', 'align_left', 'align_center', 'align_right', 'align_justify',
-            'insert_table', 'insert_video', 'insert_spoiler', 'upload_image', 'emoji_picker', 'preview', 'write',
-            'source_mode', 'visual_mode', 'tab_visual', 'tab_markdown', 'tab_preview', 'tab_write',
-            'mode_visual', 'mode_markdown', 'mode_preview', 'link', 'link_prompt', 'image_prompt', 'video_prompt',
-            'spoiler_prompt', 'table_rows_prompt', 'table_cols_prompt', 'cancel', 'insert',
-            'synced', 'syncing', 'sync_error', 'parse_error', 'network_error',
-            'preview_ready', 'preview_updating', 'preview_empty', 'preview_error',
-            'retry', 'format_markdown', 'drag_drop_hint', 'words', 'characters',
-            'text_style', 'format_paragraph', 'format_h1', 'format_h2', 'format_h3', 'format_h4',
-            'code_language', 'code_select_language',
-        ];
-        $labels = [];
-        $prefix = 'plugins.rich_editor.';
-        foreach ($labelKeys as $k) {
-            $labels[$k] = sanitize((string)__($prefix . $k));
-        }
-        $labels['link_prompt_title'] = sanitize((string)__('threads.link_prompt_title'));
-        $labels['link_prompt_placeholder'] = sanitize((string)__('threads.link_prompt_placeholder'));
-        $labels['video_prompt_title'] = (string)($labels['insert_video'] ?? '');
-        $labels['spoiler_prompt_title'] = (string)($labels['insert_spoiler'] ?? '');
+        $labels = RichEditorLabelsProvider::getLabels();
 
         $extraHooks = '';
         if (class_exists(ThemeHookEngine::class) && ($id === 'thread-reply-editor' || $id === 'reply-editor')) {
@@ -96,18 +92,18 @@ final class RichEditorComponent extends AbstractComponent
             $extraHooks = preg_replace('/<div[^>]*class=[\'"][^\'"]*rich-editor-toolbar[^\'"]*[\'"][^>]*>([\s\S]*?)<\/div>/i', '$1', $rawHook) ?? $rawHook;
         }
 
-        if (class_exists(\App\View\Theme\StyleLoader::class)) {
-            \App\View\Theme\StyleLoader::getInstance()
+        if (class_exists(StyleLoader::class)) {
+            StyleLoader::getInstance()
                 ->enqueue('rich_editor_css')
                 ->enqueue('rich_editor_js');
         }
 
         $toolbarButtons = $this->buildToolbarButtons($labels, $allowMedia, $allowEmbeds, $allowSpoilers, $allowTables, $allowSource, $showPreview, $extraHooks);
-        $previewUrl = sanitize($this->resolveRoute('api.v1.post.markdown.preview', $this->resolveRoute('api.v1.markdown.preview', '/api/v1/markdown/preview')));
-        $uploadUrl = sanitize($this->resolveRoute('api.v1.attachments.store', '/api/v1/attachments'));
-        $importUrl = sanitize($this->resolveRoute('api.v1.attachments.import', '/api/v1/attachments/import'));
-        $mentionUrl = sanitize($this->resolveRoute('api.v1.users.mention_search', '/api/v1/users/mention-search'));
-        $emojiUrl = sanitize($this->resolveRoute('api.v1.emojis', '/api/v1/emojis'));
+        $previewUrl = sanitize(endpoint_url('api.v1.post.markdown.preview'));
+        $uploadUrl = sanitize(endpoint_url('api.v1.attachments.store'));
+        $importUrl = sanitize(endpoint_url('api.v1.attachments.import'));
+        $mentionUrl = sanitize(endpoint_url('api.v1.users.mention_search'));
+        $emojiUrl = sanitize(endpoint_url('api.v1.emojis'));
         $labelsJson = htmlspecialchars((string)json_encode($labels, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8');
 
         $textareaId = (string)($p['textarea_id'] ?? ($id === 'thread-reply-editor' ? 'thread-reply-textarea' : $name));
@@ -250,10 +246,18 @@ final class RichEditorComponent extends AbstractComponent
                 <div class='rich-editor-btn-group'>
                     <button type='button' class='rich-editor-tool-btn' data-action='link' title='{$labels['link']}' aria-label='{$labels['link']}'><i class='fa-solid fa-link'></i></button>";
 
-        if ($allowTables) $buttons .= "<button type='button' class='rich-editor-tool-btn' data-action='insert-table' title='{$labels['insert_table']}' aria-label='{$labels['insert_table']}'><i class='fa-solid fa-table'></i></button>";
-        if ($allowSpoilers) $buttons .= "<button type='button' class='rich-editor-tool-btn' data-action='insert-spoiler' title='{$labels['insert_spoiler']}' aria-label='{$labels['insert_spoiler']}'><i class='fa-solid fa-eye-slash'></i></button>";
-        if ($allowEmbeds) $buttons .= "<button type='button' class='rich-editor-tool-btn' data-action='insert-video' title='{$labels['insert_video']}' aria-label='{$labels['insert_video']}'><i class='fa-solid fa-video'></i></button>";
-        if ($allowMedia) $buttons .= "<button type='button' class='rich-editor-tool-btn' data-action='upload-image' title='{$labels['upload_image']}' aria-label='{$labels['upload_image']}'><i class='fa-solid fa-image'></i></button>";
+        if ($allowTables) {
+            $buttons .= "<button type='button' class='rich-editor-tool-btn' data-action='insert-table' title='{$labels['insert_table']}' aria-label='{$labels['insert_table']}'><i class='fa-solid fa-table'></i></button>";
+        }
+        if ($allowSpoilers) {
+            $buttons .= "<button type='button' class='rich-editor-tool-btn' data-action='insert-spoiler' title='{$labels['insert_spoiler']}' aria-label='{$labels['insert_spoiler']}'><i class='fa-solid fa-eye-slash'></i></button>";
+        }
+        if ($allowEmbeds) {
+            $buttons .= "<button type='button' class='rich-editor-tool-btn' data-action='insert-video' title='{$labels['insert_video']}' aria-label='{$labels['insert_video']}'><i class='fa-solid fa-video'></i></button>";
+        }
+        if ($allowMedia) {
+            $buttons .= "<button type='button' class='rich-editor-tool-btn' data-action='upload-image' title='{$labels['upload_image']}' aria-label='{$labels['upload_image']}'><i class='fa-solid fa-image'></i></button>";
+        }
         $buttons .= "<button type='button' class='rich-editor-tool-btn' data-action='emoji-picker' title='{$labels['emoji_picker']}' aria-label='{$labels['emoji_picker']}'><i class='fa-solid fa-face-smile'></i></button></div>";
 
         if ($extraHooks !== '') {
@@ -285,14 +289,5 @@ final class RichEditorComponent extends AbstractComponent
         $buttons .= "</div></div>";
 
         return $buttons;
-    }
-
-    private function resolveRoute(string $name, string $fallback): string
-    {
-        try {
-            return (string)route($name);
-        } catch (\Throwable) {
-            return $fallback;
-        }
     }
 }

@@ -21,16 +21,14 @@ $defaultMode = (string)($settingsManager->getSetting('theme_mode', 'dark'));
 $defaultAccent = (string)($settingsManager->getSetting('theme_accent', 'crimson'));
 $spaAdminEnabled = (bool)($settingsManager->getSetting('spa_navigation_admin_enabled', true));
 $safeAccentClass = in_array($defaultAccent, ['crimson', 'emerald', 'indigo', 'amber', 'cyan'], true) ? 'accent-' . $defaultAccent : '';
-$headMergeAttr = $spaAdminEnabled ? 'hx-head="merge"' : '';
-$bodySpaAttrs = $spaAdminEnabled ? 'hx-ext="head-support" data-admin-spa="on" data-admin-spa-enabled="true"' : '';
 $activeRouteName = (string)($activeRoute ?? '');
 ?>
 <!DOCTYPE html>
 <html lang="<?= sanitize($_SESSION['locale'] ?? $locale ?? 'tr') ?>" class="<?= $defaultMode === 'light' ? 'light' : 'dark' ?> <?= $safeAccentClass ?> admin-ui" data-theme="<?= sanitize($defaultMode) ?>" data-theme-accent="<?= sanitize($defaultAccent) ?>" data-default-mode="<?= sanitize($defaultMode) ?>" data-default-accent="<?= sanitize($defaultAccent) ?>">
-<head <?= $headMergeAttr ?>>
+<head<?php if ($spaAdminEnabled): ?> hx-head="merge"<?php endif; ?>>
     <?php \App\Core\FileLoader::include($headPartial, get_defined_vars()); ?>
 </head>
-<body class="admin-app" <?= $bodySpaAttrs ?>>
+<body class="admin-app"<?php if ($spaAdminEnabled): ?> hx-ext="head-support" data-admin-spa="on" data-admin-spa-enabled="true"<?php endif; ?>>
     <?php if ($spaAdminEnabled): ?>
         <div id="admin-spa-progress-bar" class="admin-spa-progress-bar" aria-hidden="true"></div>
     <?php endif; ?>

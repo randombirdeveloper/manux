@@ -72,7 +72,8 @@ $errors = is_array($errors ?? null) ? $errors : [];
                        autocomplete="new-password"
                        placeholder="<?= sanitize((string)__('auth.password_placeholder')) ?>"
                        class="auth-input auth-input--has-toggle <?= !empty($errors['password']) ? 'auth-input--invalid' : '' ?>"
-                       <?= !empty($errors['password']) ? 'aria-invalid="true" aria-describedby="reg-password-error"' : '' ?> />
+                       aria-invalid="<?= !empty($errors['password']) ? 'true' : 'false' ?>"
+                       <?php if (!empty($errors['password'])): ?>aria-describedby="reg-password-error"<?php endif; ?> />
                 <button type="button"
                         class="auth-field__toggle-btn"
                         data-password-toggle="reg-password"
@@ -113,7 +114,8 @@ $errors = is_array($errors ?? null) ? $errors : [];
                        autocomplete="new-password"
                        placeholder="<?= sanitize((string)__('auth.password_confirmation_placeholder')) ?>"
                        class="auth-input auth-input--has-toggle <?= !empty($errors['password_confirmation']) ? 'auth-input--invalid' : '' ?>"
-                       <?= !empty($errors['password_confirmation']) ? 'aria-invalid="true" aria-describedby="reg-confirmation-error"' : '' ?> />
+                       aria-invalid="<?= !empty($errors['password_confirmation']) ? 'true' : 'false' ?>"
+                       <?php if (!empty($errors['password_confirmation'])): ?>aria-describedby="reg-confirmation-error"<?php endif; ?> />
                 <button type="button"
                         class="auth-field__toggle-btn"
                         data-password-toggle="reg-password-confirmation"
@@ -141,7 +143,7 @@ $errors = is_array($errors ?? null) ? $errors : [];
                            value="1"
                            <?= $termsRequired ? 'required' : '' ?>
                            class="auth-checkbox__input"
-                           <?= !empty($errors['terms']) ? 'aria-invalid="true"' : '' ?> />
+                           aria-invalid="<?= !empty($errors['terms']) ? 'true' : 'false' ?>" />
                     <span class="auth-checkbox__custom" aria-hidden="true"></span>
                     <span class="auth-checkbox__label">
                         <?php if ($termsUrl !== '' && $privacyUrl !== ''): ?>

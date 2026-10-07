@@ -94,7 +94,7 @@ $showQuickLinks = !isset($show_quick_links) || (bool)$show_quick_links;
                     <p class="footer-desc mb-2">
                         <?= sanitize((string)__('plugins.newsletter.tagline')) ?>
                     </p>
-                    <form id="footer-newsletter-form" class="footer-newsletter" method="POST" action="<?= sanitize(url('/api/v1/newsletter/subscribe')) ?>"
+                    <form id="footer-newsletter-form" class="footer-newsletter" method="POST" action="<?= sanitize(endpoint_url('api.v1.newsletter.subscribe')) ?>"
                           data-swal-success="<?= sanitize((string)__('plugins.newsletter.subscribed_success')) ?>"
                           data-swal-error-fallback="<?= sanitize((string)__('plugins.newsletter.subscribe_failed')) ?>"
                           data-swal-network-fallback="<?= sanitize((string)__('plugins.newsletter.network_error')) ?>">

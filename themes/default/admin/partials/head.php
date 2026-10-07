@@ -89,12 +89,12 @@ declare(strict_types=1);
 <?php
 $settingsManager = new \App\Settings\SettingsSchemaManager();
 $spaAdminEnabled = (bool)($settingsManager->getSetting('spa_navigation_admin_enabled', true));
-$effectiveScope = (string)($styleScope ?? 'admin');
+$effectiveScope = (string)($styleScope ?? \App\Domain\Enums\RouteScope::ADMIN->value);
 $styleLoader = \App\View\Theme\StyleLoader::getInstance()->loadDefaults($effectiveScope);
 if (!$spaAdminEnabled) {
     $styleLoader->dequeue('admin_spa_navigation_js');
 }
-if ($effectiveScope === 'admin') {
+if ($effectiveScope === \App\Domain\Enums\RouteScope::ADMIN->value) {
     if (($activeRoute ?? '') === 'roles') {
         $styleLoader->enqueue('admin_roles_js');
     }

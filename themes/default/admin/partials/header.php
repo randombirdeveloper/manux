@@ -26,9 +26,9 @@ declare(strict_types=1);
     <div class="admin-header__right">
         <?php
         $currentAdminLocale = \App\Domain\LocaleContext::get() ?: ($_SESSION['locale'] ?? 'tr');
-        $supportedAdminLangs = supported_languages($currentAdminLocale);
-        $currentAdminLang = $supportedAdminLangs[$currentAdminLocale] ?? current_language();
-        ?>
+$supportedAdminLangs = supported_languages($currentAdminLocale);
+$currentAdminLang = $supportedAdminLangs[$currentAdminLocale] ?? current_language();
+?>
         <div class="relative" id="header-language-container">
             <button type="button" id="header-language-toggle" aria-label="<?= sanitize(__('admin.header.language_select')) ?>" aria-expanded="false" aria-controls="header-language-dropdown" class="admin-icon-button cursor-pointer" title="<?= sanitize(__('admin.header.language_select')) ?>">
                 <span class="text-xs font-mono font-bold tracking-wider text-white"><?= strtoupper(sanitize((string)$currentAdminLocale)) ?></span>
@@ -49,9 +49,9 @@ declare(strict_types=1);
         </div>
 
         <?php
-        $headerUnreadNotifCount = (int)($headerUnreadNotifCount ?? 0);
-        $headerUnreadMsgCount = (int)($headerUnreadMsgCount ?? 0);
-        ?>
+$headerUnreadNotifCount = (int)($headerUnreadNotifCount ?? 0);
+$headerUnreadMsgCount = (int)($headerUnreadMsgCount ?? 0);
+?>
 
         <div class="relative" id="header-messages-container" data-conversations-url="<?= route('api.v1.get.conversations') ?>" data-conversations-mark-all-url="<?= route('api.v1.post.conversations.mark_all_read') ?>" data-view-message-url="<?= route('admin.private_messages.view', ['id' => 0]) ?>">
             <button type="button" id="header-messages-toggle" aria-label="<?= sanitize(__('admin.header.messages')) ?>" aria-expanded="false" aria-controls="header-messages-dropdown" class="admin-icon-button relative" title="<?= sanitize(__('admin.header.messages')) ?>">
@@ -126,19 +126,19 @@ declare(strict_types=1);
         </button>
 
         <?php
-        $rawCurrentUsername = (string)($_SESSION['user']['username'] ?? $_SESSION['user']['user_name'] ?? $_SESSION['username'] ?? $_SESSION['user_name'] ?? $_SESSION['admin_username'] ?? __('admin.header.default_user_name'));
-        $currentUsername = sanitize($rawCurrentUsername);
-        $currentEmail = sanitize((string)($_SESSION['user']['email'] ?? ''));
-        $userInitials = sanitize(mb_strtoupper(mb_substr($rawCurrentUsername, 0, 2, 'UTF-8'), 'UTF-8'));
-        $rawAvatarUrl = function_exists('current_user_avatar') ? current_user_avatar() : \App\Http\Helpers\WebAuthHelper::getUserAvatar();
-        $userAvatarUrl = sanitize((string)$rawAvatarUrl);
-        $userAvatarBtnHtml = $userAvatarUrl !== ''
-            ? "<img src=\"{$userAvatarUrl}\" alt=\"{$currentUsername}\" class=\"w-full h-full object-cover rounded-lg admin-avatar\" data-no-data-saver=\"true\" />"
-            : $userInitials;
-        $userAvatarDropHtml = $userAvatarUrl !== ''
-            ? "<img src=\"{$userAvatarUrl}\" alt=\"{$currentUsername}\" class=\"w-full h-full object-cover rounded-xl admin-avatar\" data-no-data-saver=\"true\" />"
-            : $userInitials;
-        ?>
+$rawCurrentUsername = (string)($_SESSION['user']['username'] ?? $_SESSION['user']['user_name'] ?? $_SESSION['username'] ?? $_SESSION['user_name'] ?? $_SESSION['admin_username'] ?? __('admin.header.default_user_name'));
+$currentUsername = sanitize($rawCurrentUsername);
+$currentEmail = sanitize((string)($_SESSION['user']['email'] ?? ''));
+$userInitials = sanitize(mb_strtoupper(mb_substr($rawCurrentUsername, 0, 2, 'UTF-8'), 'UTF-8'));
+$rawAvatarUrl = function_exists('current_user_avatar') ? current_user_avatar() : \App\Http\Helpers\WebAuthHelper::getUserAvatar();
+$userAvatarUrl = sanitize((string)$rawAvatarUrl);
+$userAvatarBtnHtml = $userAvatarUrl !== ''
+    ? "<img src=\"{$userAvatarUrl}\" alt=\"{$currentUsername}\" class=\"w-full h-full object-cover rounded-lg admin-avatar\" data-no-data-saver=\"true\" />"
+    : $userInitials;
+$userAvatarDropHtml = $userAvatarUrl !== ''
+    ? "<img src=\"{$userAvatarUrl}\" alt=\"{$currentUsername}\" class=\"w-full h-full object-cover rounded-xl admin-avatar\" data-no-data-saver=\"true\" />"
+    : $userInitials;
+?>
         <div class="relative pl-2 border-l border-dark-border h-10 flex items-center" id="header-user-container">
             <button type="button" id="header-user-toggle" aria-label="<?= sanitize(__('admin.header.user_menu')) ?>" aria-expanded="false" aria-controls="header-user-dropdown" class="admin-user-button">
                 <div class="admin-user-button__avatar overflow-hidden"><?= $userAvatarBtnHtml ?></div>

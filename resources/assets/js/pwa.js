@@ -92,7 +92,12 @@
                 return null;
             }
 
-            return fetch('/api/v1/pwa/sync', {
+            var syncUrl = window.__appConfig?.api?.pwaSync || document.querySelector('meta[name="pwa-sync-url"]')?.getAttribute('content') || '';
+            if (!syncUrl) {
+                return null;
+            }
+
+            return fetch(syncUrl, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

@@ -23,9 +23,9 @@ declare(strict_types=1);
                 <span id="custom-icon-trigger-content" class="flex items-center gap-2.5">
                     <?php
                     $currentIcon = $badgeDesign->getIconClass();
-                    $currentIconVal = $badgeDesign->icon;
-                    $currentLabel = $icons[$currentIconVal] ?? __('admin.modules.roles.designer_no_icon');
-                    ?>
+$currentIconVal = $badgeDesign->icon;
+$currentLabel = $icons[$currentIconVal] ?? __('admin.modules.roles.designer_no_icon');
+?>
                     <?php if (!empty($currentIconVal)): ?>
                         <i class="<?= sanitize($currentIcon) ?> text-brand-400 text-sm"></i>
                     <?php else: ?>
@@ -45,7 +45,7 @@ declare(strict_types=1);
                 <div class="max-h-56 overflow-y-auto space-y-1 pr-1 custom-scrollbar" id="custom-icon-options-list">
                     <?php foreach ($icons as $val => $label): ?>
                         <?php
-                        $iconClass = $val === '' ? 'fa-solid fa-ban text-dark-muted' : (str_contains($val, ' ') ? $val : 'fa-solid ' . $val . ' text-brand-400');
+    $iconClass = $val === '' ? 'fa-solid fa-ban text-dark-muted' : (str_contains($val, ' ') ? $val : 'fa-solid ' . $val . ' text-brand-400');
                         $isSelected = $badgeDesign->icon === $val;
                         ?>
                         <div class="custom-icon-option px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between cursor-pointer transition-colors <?= $isSelected ? 'bg-brand-600/30 text-white font-bold' : 'text-dark-muted hover:text-white hover:bg-dark-bg' ?>"

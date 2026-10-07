@@ -98,7 +98,7 @@ $currentLocale = (string)($_GET['lang'] ?? ($_SESSION['locale'] ?? 'tr'));
                 <?= $forgotForm->render() ?>
 
                 <div class="admin-login-forgot-wrap">
-                    <a href="<?= sanitize(route('admin.login')) ?>" class="admin-login-forgot-link">
+                    <a href="<?= sanitize(route('admin.login', [], function_exists('current_locale') ? current_locale() : 'tr')) ?>" class="admin-login-forgot-link">
                         <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
                         <span><?= sanitize(__('admin.login.back_to_login')) ?></span>
                     </a>

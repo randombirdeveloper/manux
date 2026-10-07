@@ -54,7 +54,7 @@ final class ThemeMarketplaceClient implements ThemeMarketplaceProviderInterface,
             throw new AppException(__('theme.marketplace_error'));
         }
 
-        return array_values(array_filter($themes, static fn(mixed $theme): bool => is_array($theme) && isset($theme['slug'], $theme['name'], $theme['version'])));
+        return array_values(array_filter($themes, static fn (mixed $theme): bool => is_array($theme) && isset($theme['slug'], $theme['name'], $theme['version'])));
     }
 
     public function downloadThemePackage(string $slug): ?string

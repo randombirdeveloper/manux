@@ -62,35 +62,35 @@ $groupIcons = [
 
         <?php
         $badgeInfo = isset($role) && method_exists($role, 'getBadgeData') ? $role->getBadgeData() : ['text' => '', 'css' => ''];
-        $roleDetailsForm = FormBuilder::create('#', 'POST')
-            ->setWrapForm(false)
-            ->text('name', [
-                'label' => __('admin.modules.roles.role_name'),
-                'value' => $role?->name ?? '',
-                'required' => true,
-                'icon' => 'fa-user-tag',
-            ])
-            ->text('badge_text', [
-                'label' => __('admin.modules.roles.badge_text'),
-                'value' => $badgeInfo['text'] ?? '',
-                'icon' => 'fa-id-badge',
-            ])
-            ->textarea('description', [
-                'label' => __('admin.modules.roles.role_description'),
-                'value' => $role?->description ?? '',
-                'rows' => 2,
-            ])
-            ->number('max_dm_messages', [
-                'label' => __('admin.modules.roles.max_dm_messages'),
-                'value' => (int)($role?->max_dm_messages ?? 100),
-                'icon' => 'fa-envelope',
-            ])
-            ->number('max_dm_conversations', [
-                'label' => __('admin.modules.roles.max_dm_conversations'),
-                'value' => (int)($role?->max_dm_conversations ?? 20),
-                'icon' => 'fa-comments',
-            ]);
-        ?>
+$roleDetailsForm = FormBuilder::create('#', 'POST')
+    ->setWrapForm(false)
+    ->text('name', [
+        'label' => __('admin.modules.roles.role_name'),
+        'value' => $role?->name ?? '',
+        'required' => true,
+        'icon' => 'fa-user-tag',
+    ])
+    ->text('badge_text', [
+        'label' => __('admin.modules.roles.badge_text'),
+        'value' => $badgeInfo['text'] ?? '',
+        'icon' => 'fa-id-badge',
+    ])
+    ->textarea('description', [
+        'label' => __('admin.modules.roles.role_description'),
+        'value' => $role?->description ?? '',
+        'rows' => 2,
+    ])
+    ->number('max_dm_messages', [
+        'label' => __('admin.modules.roles.max_dm_messages'),
+        'value' => (int)($role?->max_dm_messages ?? 100),
+        'icon' => 'fa-envelope',
+    ])
+    ->number('max_dm_conversations', [
+        'label' => __('admin.modules.roles.max_dm_conversations'),
+        'value' => (int)($role?->max_dm_conversations ?? 20),
+        'icon' => 'fa-comments',
+    ]);
+?>
 
         <div class="admin-panel">
             <div class="admin-panel__header">
@@ -103,9 +103,9 @@ $groupIcons = [
         </div>
 
         <?php
-        $badgeDesign = isset($role) && method_exists($role, 'getBadgeDesign') ? $role->getBadgeDesign() : new \App\Domain\ValueObjects\RoleBadgeDesign();
-        \App\Core\FileLoader::include('theme.default.admin_badge_designer', get_defined_vars());
-        ?>
+$badgeDesign = isset($role) && method_exists($role, 'getBadgeDesign') ? $role->getBadgeDesign() : new \App\Domain\ValueObjects\RoleBadgeDesign();
+\App\Core\FileLoader::include('theme.default.admin_badge_designer', get_defined_vars());
+?>
 
         <?php if (!empty($permissionGroups)): ?>
             <div class="admin-panel">
@@ -119,16 +119,16 @@ $groupIcons = [
                     </div>
                     <div class="admin-perm-search-box">
                         <?php
-                        $searchBuilder = FormBuilder::create('#', 'GET')
-                            ->setWrapForm(false)
-                            ->text('permission_search', [
-                                'label' => '',
-                                'placeholder' => __('admin.modules.roles.search_permissions'),
-                                'icon' => 'fa-magnifying-glass',
-                                'class' => 'data-permission-search',
-                            ]);
-                        echo $searchBuilder->renderFieldsOnly();
-                        ?>
+                $searchBuilder = FormBuilder::create('#', 'GET')
+                    ->setWrapForm(false)
+                    ->text('permission_search', [
+                        'label' => '',
+                        'placeholder' => __('admin.modules.roles.search_permissions'),
+                        'icon' => 'fa-magnifying-glass',
+                        'class' => 'data-permission-search',
+                    ]);
+            echo $searchBuilder->renderFieldsOnly();
+            ?>
                     </div>
                 </div>
 

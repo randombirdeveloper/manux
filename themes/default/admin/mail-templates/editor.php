@@ -11,7 +11,7 @@ $blocksCatalog = $blocksCatalog ?? [];
 $purposeObj = $purposeObj ?? null;
 $currentLocale = $currentLocale ?? 'tr';
 
-$locales = ['tr' => 'Türkçe', 'en' => 'English', 'de' => 'Deutsch'];
+$locales = ['tr' => __('admin.header.language_tr'), 'en' => __('admin.header.language_en'), 'de' => __('admin.header.language_de')];
 $initialSubjectTranslations = $version ? $version->subject_translations : [];
 $initialPreheaderTranslations = $version && $version->preheader_translations ? $version->preheader_translations : [];
 $initialDocuments = $version ? $version->documents : [];

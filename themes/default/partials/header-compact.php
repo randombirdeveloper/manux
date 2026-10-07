@@ -15,9 +15,8 @@ $currentUri = (string)($_SERVER['REQUEST_URI'] ?? '/');
 $siteTitle = (string)($siteTitle ?? (defined('APP_NAME') ? APP_NAME : 'Manux'));
 $siteName = (string)($siteName ?? $siteTitle);
 $unreadNotificationsCount = (int)($unreadNotificationsCount ?? (function_exists('unread_notifications_count') ? unread_notifications_count($currentUserId) : 0));
-$isAdmin = !empty($_SESSION['is_admin'])
-    || !empty($_SESSION['user']['is_admin'])
-    || (($_SESSION['role'] ?? ($_SESSION['user']['role'] ?? '')) === 'admin');
+$isAdmin = current_user_has_capability(\App\Domain\Enums\SystemCapability::ADMIN_ACCESS, $currentUserId)
+    || current_user_has_capability(\App\Domain\Enums\SystemCapability::ROOT, $currentUserId);
 
 $headerConfig = header_config();
 $utilityConfig = $headerConfig->getUtilityConfig();

@@ -24,7 +24,8 @@ export class PrivacySettings {
           const submitBtn = privacyForm.querySelector('button[type="submit"]');
           if (submitBtn) submitBtn.disabled = true;
 
-          const privacyEndpoint = window.__appConfig?.api?.socialPrivacy || '/api/v1/user/privacy';
+          const privacyEndpoint = privacyForm.getAttribute('action') || window.__appConfig?.api?.socialPrivacy || '';
+          if (!privacyEndpoint) return;
           const res = await fetch(privacyEndpoint, {
             method: 'POST',
             headers: {
@@ -35,15 +36,17 @@ export class PrivacySettings {
           });
 
           if (birthdayVal !== null) {
-            const birthdayEndpoint = window.__appConfig?.api?.socialBirthday || '/api/v1/user/birthday';
-            await fetch(birthdayEndpoint, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-Token': csrfToken,
-              },
-              body: JSON.stringify({ birthday: birthdayVal }),
-            }).catch(() => {});
+            const birthdayEndpoint = privacyForm.dataset.birthdayEndpoint || window.__appConfig?.api?.socialBirthday || '';
+            if (birthdayEndpoint) {
+              await fetch(birthdayEndpoint, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'X-CSRF-Token': csrfToken,
+                },
+                body: JSON.stringify({ birthday: birthdayVal }),
+              }).catch(() => {});
+            }
           }
 
           const data = await res.json().catch(() => ({}));

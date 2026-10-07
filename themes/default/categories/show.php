@@ -132,10 +132,10 @@ $catBaseUrl = route('categories.show', ['slug' => $catSlug, 'id' => (string)$cat
                                         <?php foreach ($subforums as $sub): ?>
                                             <?php
                                              $isSubObj = is_object($sub);
-                                             $subId = $isSubObj ? $sub->id : ($sub['id'] ?? 0);
-                                             $subName = $isSubObj ? $sub->name : ($sub['name'] ?? '');
-                                             $subSlug = (string)($isSubObj ? ($sub->slug ?? $subId) : ($sub['slug'] ?? $subId));
-                                             $subUrl = route('categories.show', ['slug' => $subSlug, 'id' => (string)$subId]);
+                                            $subId = $isSubObj ? $sub->id : ($sub['id'] ?? 0);
+                                            $subName = $isSubObj ? $sub->name : ($sub['name'] ?? '');
+                                            $subSlug = (string)($isSubObj ? ($sub->slug ?? $subId) : ($sub['slug'] ?? $subId));
+                                            $subUrl = route('categories.show', ['slug' => $subSlug, 'id' => (string)$subId]);
                                             ?>
                                             <a href="<?= sanitize($subUrl) ?>" class="forum-row__subforum-link">
                                                 <i class="fa-regular fa-folder text-[10px]"></i><?= sanitize((string)$subName) ?>

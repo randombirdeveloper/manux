@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\View;
 
-use App\Core\Features\FeatureRegistry;
 use App\Core\View\ViewResolver;
 
 class TemplateEngine
@@ -102,7 +101,7 @@ class TemplateEngine
 
         $filtered = (string)preg_replace_callback('/<([a-zA-Z0-9]+)\b([^>]*\bdata-plugin(?:-link)?=[\'"]([a-zA-Z0-9_-]+)[\'"][^>]*)>(.*?)<\/\1>/is', function ($matches) {
             $plugin = (string)$matches[3];
-            if (function_exists('plugin_active') ? !plugin_active($plugin) : !FeatureRegistry::getDefaultInstance()->isActive($plugin)) {
+            if (function_exists('plugin_active') && !plugin_active($plugin)) {
                 return '';
             }
             return $matches[0];
@@ -110,7 +109,7 @@ class TemplateEngine
 
         return (string)preg_replace_callback('/<([a-zA-Z0-9]+)\b([^>]*\bdata-plugin(?:-link)?=[\'"]([a-zA-Z0-9_-]+)[\'"][^>]*)\/?>/is', function ($matches) {
             $plugin = (string)$matches[3];
-            if (function_exists('plugin_active') ? !plugin_active($plugin) : !FeatureRegistry::getDefaultInstance()->isActive($plugin)) {
+            if (function_exists('plugin_active') && !plugin_active($plugin)) {
                 return '';
             }
             return $matches[0];

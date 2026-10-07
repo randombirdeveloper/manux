@@ -93,40 +93,40 @@ $formatTurkishInitials = static function (string $name): string {
                 <div class="leaderboard-podium">
                     <?php
                     $podiumOrder = [];
-                    if (isset($topThree[1])) {
-                        $podiumOrder[] = [
-                            'data' => $topThree[1],
-                            'rank' => 2,
-                            'class' => 'podium-card--second',
-                            'medal_class' => 'podium-medal--second',
-                            'icon' => 'fa-medal',
-                            'badge' => __('gamification.leaderboard.rank_2_badge'),
-                        ];
-                    }
-                    if (isset($topThree[0])) {
-                        $podiumOrder[] = [
-                            'data' => $topThree[0],
-                            'rank' => 1,
-                            'class' => 'podium-card--first',
-                            'medal_class' => 'podium-medal--first',
-                            'icon' => 'fa-crown',
-                            'badge' => __('gamification.leaderboard.rank_1_badge'),
-                        ];
-                    }
-                    if (isset($topThree[2])) {
-                        $podiumOrder[] = [
-                            'data' => $topThree[2],
-                            'rank' => 3,
-                            'class' => 'podium-card--third',
-                            'medal_class' => 'podium-medal--third',
-                            'icon' => 'fa-award',
-                            'badge' => __('gamification.leaderboard.rank_3_badge'),
-                        ];
-                    }
-                    ?>
+                if (isset($topThree[1])) {
+                    $podiumOrder[] = [
+                        'data' => $topThree[1],
+                        'rank' => 2,
+                        'class' => 'podium-card--second',
+                        'medal_class' => 'podium-medal--second',
+                        'icon' => 'fa-medal',
+                        'badge' => __('gamification.leaderboard.rank_2_badge'),
+                    ];
+                }
+                if (isset($topThree[0])) {
+                    $podiumOrder[] = [
+                        'data' => $topThree[0],
+                        'rank' => 1,
+                        'class' => 'podium-card--first',
+                        'medal_class' => 'podium-medal--first',
+                        'icon' => 'fa-crown',
+                        'badge' => __('gamification.leaderboard.rank_1_badge'),
+                    ];
+                }
+                if (isset($topThree[2])) {
+                    $podiumOrder[] = [
+                        'data' => $topThree[2],
+                        'rank' => 3,
+                        'class' => 'podium-card--third',
+                        'medal_class' => 'podium-medal--third',
+                        'icon' => 'fa-award',
+                        'badge' => __('gamification.leaderboard.rank_3_badge'),
+                    ];
+                }
+                ?>
                     <?php foreach ($podiumOrder as $p): ?>
                         <?php
-                        $pData = $p['data'];
+                    $pData = $p['data'];
                         $pUsername = (string)($pData['username'] ?? '');
                         $pUserId = (int)($pData['user_id'] ?? 0);
                         $pRep = (int)($pData['reputation'] ?? 0);

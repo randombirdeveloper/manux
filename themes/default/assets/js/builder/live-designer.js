@@ -52,8 +52,8 @@ export class LiveDesignerApp {
       catalogEndpoint: this.panel?.dataset?.catalogUrl || window.__appConfig?.api?.designCatalog || '',
       draftsEndpoint: this.panel?.dataset?.draftsUrl || window.__appConfig?.api?.designDrafts || '',
       categoriesEndpoint: this.panel?.dataset?.categoriesUrl || window.__appConfig?.api?.categories || '',
-      translationsEndpoint: this.panel?.dataset?.translationsUrl || '/api/v1/translations/overrides',
-      previewFragmentEndpoint: this.panel?.dataset?.previewFragmentUrl || '/api/v1/forum-design/preview-fragment',
+      translationsEndpoint: this.panel?.dataset?.translationsUrl || window.__appConfig?.api?.translationsOverrides || '',
+      previewFragmentEndpoint: this.panel?.dataset?.previewFragmentUrl || window.__appConfig?.api?.previewFragment || '',
     })
 
     this.treeRenderer = new DesignerTreeRenderer(this.sortableAdapter)

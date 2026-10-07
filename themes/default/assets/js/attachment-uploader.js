@@ -14,7 +14,7 @@ export function initAttachmentUploader(root) {
   const fileInput = uploader.querySelector('[data-file-input]');
   const listContainer = uploader.querySelector('[data-attachment-list]');
 
-  const uploadUrl = uploader.dataset.uploadUrl || '/api/v1/attachments';
+  const uploadUrl = uploader.dataset.uploadUrl || window.__appConfig?.api?.attachments || '';
   const maxFiles = parseInt(uploader.dataset.maxFiles || '5', 10);
   const maxSizeBytes = parseInt(uploader.dataset.maxBytes || '5242880', 10);
   const allowedExtensions = (uploader.dataset.allowedExts || '').toLowerCase().split(',').map(function (e) { return e.trim(); });

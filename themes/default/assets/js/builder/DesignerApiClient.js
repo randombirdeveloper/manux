@@ -4,8 +4,8 @@ export class DesignerApiClient {
     this.catalogEndpoint = options.catalogEndpoint || '';
     this.draftsEndpoint = options.draftsEndpoint || '';
     this.categoriesEndpoint = options.categoriesEndpoint || '';
-    this.translationsEndpoint = options.translationsEndpoint || '/api/v1/translations/overrides';
-    this.previewFragmentEndpoint = options.previewFragmentEndpoint || '/api/v1/forum-design/preview-fragment';
+    this.translationsEndpoint = options.translationsEndpoint || '';
+    this.previewFragmentEndpoint = options.previewFragmentEndpoint || '';
   }
 
   getHeaders(extra = {}) {

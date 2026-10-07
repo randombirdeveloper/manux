@@ -78,7 +78,7 @@ class FooterSocialLinksComponent extends AbstractComponent
         }
 
         $links = $this->getSocialService()->getLinks();
-        $links = array_values(array_filter($links, static fn(array $l): bool => !empty($l['is_active']) && !empty($l['url'])));
+        $links = array_values(array_filter($links, static fn (array $l): bool => !empty($l['is_active']) && !empty($l['url'])));
 
         $customOrder = (array)($p['links_order'] ?? []);
         if (!empty($customOrder)) {
@@ -87,7 +87,7 @@ class FooterSocialLinksComponent extends AbstractComponent
                 $orderMap[(string)$idOrPlatform] = (int)$idx;
             }
 
-            usort($links, static function(array $a, array $b) use ($orderMap): int {
+            usort($links, static function (array $a, array $b) use ($orderMap): int {
                 $posA = $orderMap[$a['id']] ?? ($orderMap[$a['platform']] ?? 999);
                 $posB = $orderMap[$b['id']] ?? ($orderMap[$b['platform']] ?? 999);
                 return $posA <=> $posB;

@@ -76,8 +76,10 @@ class PageBuilderRenderer
                         $span = (int)($column['settings']['span'] ?? 12);
                         if (str_contains($colId, 'sidebar') || $span <= 6) {
                             $key = isset($column['widgets']) ? 'widgets' : 'components';
-                            $column[$key] = array_values(array_filter($column[$key] ?? [],
-                                static fn(array $widget): bool => ($widget['component'] ?? $widget['name'] ?? '') !== 'forum-stats'));
+                            $column[$key] = array_values(array_filter(
+                                $column[$key] ?? [],
+                                static fn (array $widget): bool => ($widget['component'] ?? $widget['name'] ?? '') !== 'forum-stats'
+                            ));
                         }
 
                         $wKey = isset($column['widgets']) ? 'widgets' : (isset($column['components']) ? 'components' : null);

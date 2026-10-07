@@ -2,88 +2,37 @@
 
 declare(strict_types=1);
 
-$currentLocale = (string)($_GET['lang'] ?? ($_SESSION['locale'] ?? 'tr'));
-$siteTitle = (string)(function_exists('config') ? config('app.name', 'Manux Forum') : (defined('APP_NAME') ? APP_NAME : 'Manux Forum'));
-$rawPageTitle = (string)($title ?? ($page_title ?? ($pageTitle ?? '')));
-$pageTitle = ($rawPageTitle !== '' && $rawPageTitle !== $siteTitle) ? $rawPageTitle : '';
-$themeResService = function_exists('app') && app()->has(\App\Services\ThemeResolutionService::class)
-    ? app(\App\Services\ThemeResolutionService::class)
-    : new \App\Services\ThemeResolutionService();
-$tenantIdStr = (string)($_SESSION['tenant_id'] ?? 'default');
-$currentUserId = (int)($_SESSION['user_id'] ?? ($_SESSION['user']['id'] ?? ($_SESSION['auth_user_id'] ?? 0)));
-$resolvedThemeDefaults = $themeResService->resolveThemeDefaults($tenantIdStr, $currentUserId > 0 ? $currentUserId : null);
-$themeMode = (string)($resolvedThemeDefaults['mode'] ?? 'dark');
-$themeAccent = (string)($resolvedThemeDefaults['accent'] ?? 'crimson');
-$csrfToken = class_exists(\App\Http\Middlewares\CsrfMiddleware::class)
-    ? \App\Http\Middlewares\CsrfMiddleware::getToken()
-    : '';
-$isCustomAccentHex = (bool)preg_match('/^#[0-9a-fA-F]{6}$/', $themeAccent);
-$accentClass = $isCustomAccentHex ? 'accent-custom' : 'accent-' . sanitize($themeAccent);
+use App\View\ViewModels\HeadViewModel;
+use App\View\Theme\StyleLoader;
+use App\View\Theme\ThemeHookEngine;
+
+$headModel = $headViewModel ?? new HeadViewModel(
+    title: (string)($title ?? ($page_title ?? ($pageTitle ?? ''))),
+    currentRoute: (string)($currentRoute ?? ($current_route_name ?? ($routeName ?? '')))
+);
 ?>
 <!DOCTYPE html>
-<html lang="<?= sanitize($currentLocale) ?>" data-theme="<?= sanitize($themeMode) ?>" data-theme-accent="<?= sanitize($themeAccent) ?>" class="<?= sanitize($themeMode) ?> <?= $themeMode === 'light' ? 'light' : 'dark' ?> <?= $accentClass ?>">
+<html lang="<?= sanitize($headModel->locale) ?>" data-theme="<?= sanitize($headModel->themeMode) ?>" data-theme-accent="<?= sanitize($headModel->themeAccent) ?>" class="<?= sanitize($headModel->themeMode) ?> <?= $headModel->themeMode === 'light' ? 'light' : 'dark' ?> <?= $headModel->accentClass ?>">
 <head hx-head="merge">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="<?= sanitize($csrfToken, 'attr') ?>">
-    <meta name="user-id" content="<?= sanitize((string)$currentUserId, 'attr') ?>">
-    <?php
-    $currentRouteName = (string)($currentRoute ?? ($current_route_name ?? ($routeName ?? '')));
-    if ($currentRouteName !== ''): ?>
-    <meta name="current-route" content="<?= sanitize($currentRouteName, 'attr') ?>">
+    <meta name="csrf-token" content="<?= sanitize($headModel->csrfToken, 'attr') ?>">
+    <meta name="user-id" content="<?= sanitize((string)$headModel->currentUserId, 'attr') ?>">
+    <?php if ($headModel->currentRouteName !== ''): ?>
+    <meta name="current-route" content="<?= sanitize($headModel->currentRouteName, 'attr') ?>">
     <?php endif; ?>
-    <?php
-    $tenantId = (int)($_SESSION['tenant_id'] ?? 0);
-    if ($tenantId > 0): ?>
-    <meta name="tenant-id" content="<?= $tenantId ?>">
+    <?php if ($headModel->tenantId > 0): ?>
+    <meta name="tenant-id" content="<?= $headModel->tenantId ?>">
     <?php endif; ?>
-    <meta name="theme-color" content="<?= $themeMode === 'light' ? '#ffffff' : '#09090b' ?>">
+    <meta name="theme-color" content="<?= $headModel->themeMode === 'light' ? '#ffffff' : '#09090b' ?>">
     <link rel="manifest" href="/manifest.json">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <?php
-    $cdnUrl = function_exists('config') ? (string)config('media.cdn.url', '') : '';
-    if ($cdnUrl !== ''): ?>
-    <link rel="preconnect" href="<?= sanitize($cdnUrl) ?>">
-    <link rel="dns-prefetch" href="<?= sanitize($cdnUrl) ?>">
+    <?php if ($headModel->cdnUrl !== ''): ?>
+    <link rel="preconnect" href="<?= sanitize($headModel->cdnUrl) ?>">
+    <link rel="dns-prefetch" href="<?= sanitize($headModel->cdnUrl) ?>">
     <?php endif; ?>
-    <link rel="sitemap" type="application/xml" href="<?= sanitize(route('seo.sitemap'), 'url') ?>">
-    <?php
-    $appConfigData = [
-        'routes' => [
-            'login' => sanitize(route('login'), 'url'),
-            'register' => sanitize(route('register'), 'url'),
-            'home' => sanitize(route('forum.index'), 'url'),
-        ],
-        'api' => [
-            'feedDiscover' => sanitize(route('api.v1.get.feed.discover'), 'url'),
-            'feedEvents' => sanitize(route('api.v1.post.feed.events'), 'url'),
-            'feedFeedback' => sanitize(route('api.v1.post.feed.feedback'), 'url'),
-            'userFeedPreferences' => sanitize(route('api.v1.put.user.feed-preferences'), 'url'),
-            'userFeedReset' => sanitize(route('api.v1.post.user.feed-preferences.reset-learning'), 'url'),
-            'notifications' => sanitize(route('api.v1.get.notifications'), 'url'),
-            'notificationsMarkAllRead' => sanitize(route('api.v1.post.notifications.mark_all_read'), 'url'),
-            'socialPrivacy' => sanitize(route('api.v1.post.social.privacy'), 'url'),
-            'socialBirthday' => sanitize(route('api.v1.post.social.birthday'), 'url'),
-            'socialCover' => sanitize(route('api.v1.put.social.cover'), 'url'),
-            'socialCoverUpload' => sanitize(route('api.v1.post.social.cover.upload'), 'url'),
-            'socialAvatarUpload' => sanitize(route('api.v1.post.social.avatar.upload'), 'url'),
-            'socialFollowTemplate' => sanitize(str_replace('/0', '/:id', route('api.v1.post.social.follow', ['id' => 0])), 'url'),
-            'socialUnfollowTemplate' => sanitize(str_replace('/0', '/:id', route('api.v1.post.social.unfollow', ['id' => 0])), 'url'),
-            'socialFriendRequestTemplate' => sanitize(str_replace('/0', '/:id', route('api.v1.post.social.friend_request', ['id' => 0])), 'url'),
-            'socialFriendAcceptTemplate' => sanitize(str_replace('/0', '/:id', route('api.v1.post.social.friend_accept', ['id' => 0])), 'url'),
-            'socialFriendRejectTemplate' => sanitize(str_replace('/0', '/:id', route('api.v1.post.social.friend_reject', ['id' => 0])), 'url'),
-            'socialFriendRemoveTemplate' => sanitize(str_replace('/0', '/:id', route('api.v1.post.social.friend_remove', ['id' => 0])), 'url'),
-            'searchInstant' => sanitize(route('api.v1.get.search.instant'), 'url'),
-            'markdownPreview' => sanitize(route('api.v1.post.markdown.preview'), 'url'),
-            'reports' => sanitize(route('api.v1.post.reports'), 'url'),
-            'themePreferences' => sanitize(route('api.v1.put.user.theme.preferences'), 'url'),
-            'threadBookmarkTemplate' => sanitize(str_replace('/0', '/:id', route('api.v1.post.threads.thread_id.bookmark', ['threadId' => 0])), 'url'),
-            'threadSubscribeTemplate' => sanitize(str_replace('/0', '/:id', route('api.v1.post.threads.thread_id.subscribe', ['threadId' => 0])), 'url'),
-        ],
-        'themeDefaults' => $resolvedThemeDefaults,
-    ];
-    ?>
-    <meta name="app-config" content="<?= sanitize(json_encode($appConfigData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) ?>">
+    <link rel="sitemap" type="application/xml" href="<?= sanitize($headModel->sitemapUrl, 'url') ?>">
+    <meta name="app-config" content="<?= $headModel->getAppConfigJson() ?>">
     <meta data-swal-config
           data-swal-ok="<?= sanitize(__('admin.common.ok')) ?>"
           data-swal-cancel="<?= sanitize(__('admin.common.cancel')) ?>"
@@ -121,34 +70,27 @@ $accentClass = $isCustomAccentHex ? 'accent-custom' : 'accent-' . sanitize($them
           data-label-collapse-sig="<?= sanitize((string)__('threads.collapse_signature')) ?>">
     <?php
     $seoMetadata = $__seoMetadata ?? null;
-    if ($seoMetadata instanceof \App\Seo\SeoMetadata) {
-        if ($pageTitle !== '' && ($seoMetadata->title === null || $seoMetadata->title === '' || $seoMetadata->title === $siteTitle)) {
-            $seoMetadata->title = $pageTitle . ' - ' . $siteTitle;
-        }
-        echo (new \App\Seo\SeoMetadataRenderer())->render($seoMetadata);
-    } elseif (isset($__seoContext) && $__seoContext instanceof \App\Seo\SeoPageContext && function_exists('app') && app()->has(\App\Seo\Contracts\SeoMetadataResolverInterface::class)) {
-        $seoResolver = app(\App\Seo\Contracts\SeoMetadataResolverInterface::class);
-        $resolvedMeta = $seoResolver->resolve($__seoContext);
-        if ($pageTitle !== '' && !$resolvedMeta->hasTitle()) {
-            $resolvedMeta->title = $pageTitle . ' - ' . $siteTitle;
-        }
-        echo (new \App\Seo\SeoMetadataRenderer())->render($resolvedMeta);
-    } else {
-        $fullTitle = ($pageTitle !== '') ? ($pageTitle . ' - ' . $siteTitle) : $siteTitle;
-        echo '<title>' . sanitize($fullTitle) . '</title>' . "\n";
+if ($seoMetadata instanceof \App\Seo\SeoMetadata) {
+    if ($headModel->pageTitle !== '' && ($seoMetadata->title === null || $seoMetadata->title === '' || $seoMetadata->title === $headModel->siteTitle)) {
+        $seoMetadata->title = $headModel->fullTitle;
     }
-    ?>
-    <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('site_head_meta') ?>
-    <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('thread_head_seo', isset($thread) ? [$thread] : []) ?>
-    <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('category_head_seo', isset($category) ? [$category] : []) ?>
-    <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('data_saver_head') ?>
-    <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('anime_emotes_head') ?>
-    <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('content_shield_head') ?>
+    echo (new \App\Seo\SeoMetadataRenderer())->render($seoMetadata);
+} elseif (isset($__seoContext) && $__seoContext instanceof \App\Seo\SeoPageContext) {
+    echo '<title>' . sanitize($headModel->fullTitle) . '</title>' . "\n";
+} else {
+    echo '<title>' . sanitize($headModel->fullTitle) . '</title>' . "\n";
+}
+?>
+    <?= ThemeHookEngine::getInstance()->renderHook('site_head_meta') ?>
+    <?= ThemeHookEngine::getInstance()->renderHook('thread_head_seo', isset($thread) ? [$thread] : []) ?>
+    <?= ThemeHookEngine::getInstance()->renderHook('category_head_seo', isset($category) ? [$category] : []) ?>
+    <?= ThemeHookEngine::getInstance()->renderHook('data_saver_head') ?>
+    <?= ThemeHookEngine::getInstance()->renderHook('anime_emotes_head') ?>
+    <?= ThemeHookEngine::getInstance()->renderHook('content_shield_head') ?>
 
-    <?php \App\View\Theme\StyleLoader::getInstance()->loadDefaults('forum')->enqueue('theme_fonts'); ?>
-    <?= \App\View\Theme\StyleLoader::getInstance()->renderStyles() ?>
-
-    <?= \App\View\Theme\StyleLoader::getInstance()->renderScripts(false) ?>
+    <?php StyleLoader::getInstance()->loadDefaults('forum')->enqueue('theme_fonts'); ?>
+    <?= StyleLoader::getInstance()->renderStyles() ?>
+    <?= StyleLoader::getInstance()->renderScripts(false) ?>
 </head>
 <body class="site-shell" hx-boost="true" hx-ext="head-support">
     <div id="spa-progress-bar" class="spa-progress-bar" aria-hidden="true" hx-preserve="true"></div>

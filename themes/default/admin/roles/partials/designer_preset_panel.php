@@ -76,11 +76,21 @@ declare(strict_types=1);
         <div id="wrapper-gradient-angle" class="space-y-2 pt-1">
             <label class="block text-xs font-semibold text-dark-muted"><?= sanitize(__('admin.modules.roles.designer_gradient_angle')) ?></label>
             <div class="designer-btn-grid-5">
-                <?php foreach ([0 => '0° Top', 45 => '45° Diag', 90 => '90° Right', 135 => '135° Def', 180 => '180° Down'] as $ang => $angLabel): ?>
-                    <button type="button" data-angle="<?= $ang ?>" class="btn-gradient-angle px-2 py-1.5 rounded-lg border border-dark-border text-[11px] font-semibold text-dark-muted hover:text-white transition-all text-center cursor-pointer">
-                        <?= $angLabel ?>
-                    </button>
-                <?php endforeach; ?>
+                <button type="button" data-angle="0" class="btn-gradient-angle px-2 py-1.5 rounded-lg border border-dark-border text-[11px] font-semibold text-dark-muted hover:text-white transition-all text-center cursor-pointer">
+                    <?= sanitize((string)__('admin.modules.roles.designer_angle_top')) ?>
+                </button>
+                <button type="button" data-angle="45" class="btn-gradient-angle px-2 py-1.5 rounded-lg border border-dark-border text-[11px] font-semibold text-dark-muted hover:text-white transition-all text-center cursor-pointer">
+                    <?= sanitize((string)__('admin.modules.roles.designer_angle_diagonal')) ?>
+                </button>
+                <button type="button" data-angle="90" class="btn-gradient-angle px-2 py-1.5 rounded-lg border border-dark-border text-[11px] font-semibold text-dark-muted hover:text-white transition-all text-center cursor-pointer">
+                    <?= sanitize((string)__('admin.modules.roles.designer_angle_right')) ?>
+                </button>
+                <button type="button" data-angle="135" class="btn-gradient-angle px-2 py-1.5 rounded-lg border border-dark-border text-[11px] font-semibold text-dark-muted hover:text-white transition-all text-center cursor-pointer">
+                    <?= sanitize((string)__('admin.modules.roles.designer_angle_default')) ?>
+                </button>
+                <button type="button" data-angle="180" class="btn-gradient-angle px-2 py-1.5 rounded-lg border border-dark-border text-[11px] font-semibold text-dark-muted hover:text-white transition-all text-center cursor-pointer">
+                    <?= sanitize((string)__('admin.modules.roles.designer_angle_down')) ?>
+                </button>
             </div>
         </div>
     </div>

@@ -126,11 +126,11 @@ $buildSearchUrl = isset($buildSearchUrl) && is_callable($buildSearchUrl) ? $buil
             'searchAction' => $searchAction,
             'query' => $query,
         ]);
-        ?>
+?>
 
         <?php if ($query !== '' && $state === 'results'): ?>
             <?php
-            $from = max(1, ($page - 1) * $perPage + 1);
+    $from = max(1, ($page - 1) * $perPage + 1);
             $to = min($total, $page * $perPage);
             ?>
             <div class="search-meta">

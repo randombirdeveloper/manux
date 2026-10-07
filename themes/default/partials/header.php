@@ -28,7 +28,7 @@ $customHeaderHtml = $builderRenderer->renderSavedSharedLayout('header', get_defi
 if ($customHeaderHtml !== null && $customHeaderHtml !== '') {
     echo $customHeaderHtml;
 } else {
-?>
+    ?>
 <a href="#main-content" class="skip-to-content sr-only">
     <?= sanitize($skipText) ?>
 </a>

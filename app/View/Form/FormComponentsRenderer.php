@@ -28,18 +28,42 @@ final class FormComponentsRenderer
         }
 
         $attrStr = 'type="' . sanitize($type) . '" id="' . sanitize($id) . '" name="' . sanitize($name) . '" class="' . sanitize($class) . '"';
-        if ($value !== '') $attrStr .= ' value="' . sanitize($value) . '"';
-        if ($placeholder !== '') $attrStr .= ' placeholder="' . sanitize($placeholder) . '"';
-        if (!empty($props['required'])) $attrStr .= ' required';
-        if (isset($props['autocomplete'])) $attrStr .= ' autocomplete="' . sanitize((string)$props['autocomplete']) . '"';
-        if (isset($props['minlength'])) $attrStr .= ' minlength="' . (int)$props['minlength'] . '"';
-        if (isset($props['maxlength'])) $attrStr .= ' maxlength="' . (int)$props['maxlength'] . '"';
-        if (isset($props['min'])) $attrStr .= ' min="' . sanitize((string)$props['min']) . '"';
-        if (isset($props['max'])) $attrStr .= ' max="' . sanitize((string)$props['max']) . '"';
-        if (isset($props['step'])) $attrStr .= ' step="' . sanitize((string)$props['step']) . '"';
-        if (isset($props['pattern'])) $attrStr .= ' pattern="' . sanitize((string)$props['pattern']) . '"';
-        if (!empty($props['disabled'])) $attrStr .= ' disabled';
-        if (!empty($props['readonly'])) $attrStr .= ' readonly';
+        if ($value !== '') {
+            $attrStr .= ' value="' . sanitize($value) . '"';
+        }
+        if ($placeholder !== '') {
+            $attrStr .= ' placeholder="' . sanitize($placeholder) . '"';
+        }
+        if (!empty($props['required'])) {
+            $attrStr .= ' required';
+        }
+        if (isset($props['autocomplete'])) {
+            $attrStr .= ' autocomplete="' . sanitize((string)$props['autocomplete']) . '"';
+        }
+        if (isset($props['minlength'])) {
+            $attrStr .= ' minlength="' . (int)$props['minlength'] . '"';
+        }
+        if (isset($props['maxlength'])) {
+            $attrStr .= ' maxlength="' . (int)$props['maxlength'] . '"';
+        }
+        if (isset($props['min'])) {
+            $attrStr .= ' min="' . sanitize((string)$props['min']) . '"';
+        }
+        if (isset($props['max'])) {
+            $attrStr .= ' max="' . sanitize((string)$props['max']) . '"';
+        }
+        if (isset($props['step'])) {
+            $attrStr .= ' step="' . sanitize((string)$props['step']) . '"';
+        }
+        if (isset($props['pattern'])) {
+            $attrStr .= ' pattern="' . sanitize((string)$props['pattern']) . '"';
+        }
+        if (!empty($props['disabled'])) {
+            $attrStr .= ' disabled';
+        }
+        if (!empty($props['readonly'])) {
+            $attrStr .= ' readonly';
+        }
         foreach ((array)($props['attrs'] ?? []) as $k => $v) {
             $attrStr .= ' ' . sanitize((string)$k) . '="' . sanitize((string)$v) . '"';
         }
@@ -68,11 +92,21 @@ final class FormComponentsRenderer
         }
 
         $attrStr = 'id="' . sanitize($id) . '" name="' . sanitize($name) . '" rows="' . (int)($props['rows'] ?? 4) . '" class="' . sanitize($class) . '"';
-        if (isset($props['placeholder']) && (string)$props['placeholder'] !== '') $attrStr .= ' placeholder="' . sanitize((string)$props['placeholder']) . '"';
-        if (!empty($props['required'])) $attrStr .= ' required';
-        if (isset($props['maxlength'])) $attrStr .= ' maxlength="' . (int)$props['maxlength'] . '"';
-        if (!empty($props['disabled'])) $attrStr .= ' disabled';
-        if (!empty($props['readonly'])) $attrStr .= ' readonly';
+        if (isset($props['placeholder']) && (string)$props['placeholder'] !== '') {
+            $attrStr .= ' placeholder="' . sanitize((string)$props['placeholder']) . '"';
+        }
+        if (!empty($props['required'])) {
+            $attrStr .= ' required';
+        }
+        if (isset($props['maxlength'])) {
+            $attrStr .= ' maxlength="' . (int)$props['maxlength'] . '"';
+        }
+        if (!empty($props['disabled'])) {
+            $attrStr .= ' disabled';
+        }
+        if (!empty($props['readonly'])) {
+            $attrStr .= ' readonly';
+        }
         foreach ((array)($props['attrs'] ?? []) as $k => $v) {
             $attrStr .= ' ' . sanitize((string)$k) . '="' . sanitize((string)$v) . '"';
         }
@@ -96,9 +130,15 @@ final class FormComponentsRenderer
         $containerClass = (string)($props['container_class'] ?? 'custom-control-label');
 
         $attrStr = 'type="checkbox" id="' . sanitize($id) . '" name="' . sanitize($name) . '" value="' . sanitize($value) . '" class="' . sanitize($class) . '"';
-        if (!empty($props['checked'])) $attrStr .= ' checked';
-        if (!empty($props['disabled'])) $attrStr .= ' disabled';
-        if (!empty($props['required'])) $attrStr .= ' required';
+        if (!empty($props['checked'])) {
+            $attrStr .= ' checked';
+        }
+        if (!empty($props['disabled'])) {
+            $attrStr .= ' disabled';
+        }
+        if (!empty($props['required'])) {
+            $attrStr .= ' required';
+        }
         foreach ((array)($props['attrs'] ?? []) as $k => $v) {
             $attrStr .= ' ' . sanitize((string)$k) . '="' . sanitize((string)$v) . '"';
         }
@@ -131,9 +171,15 @@ final class FormComponentsRenderer
         $containerClass = (string)($props['container_class'] ?? (!empty($props['card']) ? 'custom-radio-card' : 'custom-control-label'));
 
         $attrStr = 'type="radio" id="' . sanitize($id) . '" name="' . sanitize($name) . '" value="' . sanitize($value) . '" class="' . sanitize((string)($props['class'] ?? 'form-radio')) . '"';
-        if (!empty($props['checked'])) $attrStr .= ' checked';
-        if (!empty($props['disabled'])) $attrStr .= ' disabled';
-        if (!empty($props['required'])) $attrStr .= ' required';
+        if (!empty($props['checked'])) {
+            $attrStr .= ' checked';
+        }
+        if (!empty($props['disabled'])) {
+            $attrStr .= ' disabled';
+        }
+        if (!empty($props['required'])) {
+            $attrStr .= ' required';
+        }
         foreach ((array)($props['attrs'] ?? []) as $k => $v) {
             $attrStr .= ' ' . sanitize((string)$k) . '="' . sanitize((string)$v) . '"';
         }
@@ -177,8 +223,12 @@ final class FormComponentsRenderer
         }
 
         $attrStr = 'id="' . sanitize($id) . '" name="' . sanitize($name) . '" class="' . sanitize($class) . '"';
-        if (!empty($props['required'])) $attrStr .= ' required';
-        if (!empty($props['disabled'])) $attrStr .= ' disabled';
+        if (!empty($props['required'])) {
+            $attrStr .= ' required';
+        }
+        if (!empty($props['disabled'])) {
+            $attrStr .= ' disabled';
+        }
         foreach ((array)($props['attrs'] ?? []) as $k => $v) {
             $attrStr .= ' ' . sanitize((string)$k) . '="' . sanitize((string)$v) . '"';
         }

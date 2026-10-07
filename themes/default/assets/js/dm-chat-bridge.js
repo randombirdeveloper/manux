@@ -90,7 +90,9 @@ import { DmChatActions } from './dm/DmChatActions.js';
         }
 
         try {
-          const res = await fetch('/api/v1/dm/send', {
+          const sendUrl = realtime.getEndpoint('send') || window.__appConfig?.api?.dmSend || '';
+          if (!sendUrl) return;
+          const res = await fetch(sendUrl, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',

@@ -196,15 +196,15 @@
                                         </div>
                                         <div class="space-y-2 pt-1">
                                             <label class="flex items-center gap-2 text-sm text-white cursor-pointer">
-                                                <input type="checkbox" id="role_admin" class="w-4 h-4 text-brand-600 rounded">
+                                                <input type="checkbox" name="bulk_role_selection" value="admin" class="w-4 h-4 text-brand-600 rounded">
                                                 <span>${escapeHtml(uiText.bulkAdministratorRole)}</span>
                                             </label>
                                             <label class="flex items-center gap-2 text-sm text-white cursor-pointer">
-                                                <input type="checkbox" id="role_moderator" class="w-4 h-4 text-brand-600 rounded">
+                                                <input type="checkbox" name="bulk_role_selection" value="moderator" class="w-4 h-4 text-brand-600 rounded">
                                                 <span>${escapeHtml(uiText.bulkModeratorRole)}</span>
                                             </label>
                                             <label class="flex items-center gap-2 text-sm text-white cursor-pointer">
-                                                <input type="checkbox" id="role_member" class="w-4 h-4 text-brand-600 rounded">
+                                                <input type="checkbox" name="bulk_role_selection" value="member" class="w-4 h-4 text-brand-600 rounded">
                                                 <span>${escapeHtml(uiText.bulkMemberRole)}</span>
                                             </label>
                                         </div>
@@ -215,10 +215,7 @@
                                 confirmButtonText: uiText.bulkRolesConfirm,
                                 cancelButtonText: uiText.swalCancel,
                                 preConfirm: function() {
-                                    const roles = [];
-                                    if (document.getElementById('role_admin')?.checked) roles.push('admin');
-                                    if (document.getElementById('role_moderator')?.checked) roles.push('moderator');
-                                    if (document.getElementById('role_member')?.checked) roles.push('member');
+                                    const roles = Array.from(document.querySelectorAll('input[name="bulk_role_selection"]:checked')).map(el => el.value);
                                     const accessTypeEl = document.querySelector('input[name="swal_access_type"]:checked');
                                     return {
                                         roles: roles,

@@ -20,15 +20,39 @@ class LayoutManager implements PageLayoutRepositoryInterface, ApplicationPageLay
         } elseif (function_exists('app') && app()->has(ApplicationPageLayoutRepositoryInterface::class)) {
             $this->repository = app(ApplicationPageLayoutRepositoryInterface::class);
         } else {
-            $this->repository = new class implements PageLayoutRepositoryInterface {
-                public function saveLayout(string $name, string $slug, array $layoutData, string $routePattern = '', string $tenantId = 'default', int $authorId = 0): int { return 0; }
-                public function getLayoutBySlug(string $slug, string $tenantId = 'default'): ?array { return null; }
-                public function getAllLayouts(string $tenantId = 'default'): array { return []; }
-                public function deleteLayout(string $slug, string $tenantId = 'default'): bool { return false; }
-                public function getRevisions(int $layoutId): array { return []; }
-                public function getDefaultHomeLayout(): array { return ['sections' => []]; }
-                public function resolveLayout(string $pageType, ?string $specificKey = null, string $tenantId = 'default', string $theme = 'default'): ?array { return null; }
-                public function getDefaultLayoutForPageType(string $pageType): array { return ['sections' => []]; }
+            $this->repository = new class () implements PageLayoutRepositoryInterface {
+                public function saveLayout(string $name, string $slug, array $layoutData, string $routePattern = '', string $tenantId = 'default', int $authorId = 0): int
+                {
+                    return 0;
+                }
+                public function getLayoutBySlug(string $slug, string $tenantId = 'default'): ?array
+                {
+                    return null;
+                }
+                public function getAllLayouts(string $tenantId = 'default'): array
+                {
+                    return [];
+                }
+                public function deleteLayout(string $slug, string $tenantId = 'default'): bool
+                {
+                    return false;
+                }
+                public function getRevisions(int $layoutId): array
+                {
+                    return [];
+                }
+                public function getDefaultHomeLayout(): array
+                {
+                    return ['sections' => []];
+                }
+                public function resolveLayout(string $pageType, ?string $specificKey = null, string $tenantId = 'default', string $theme = 'default'): ?array
+                {
+                    return null;
+                }
+                public function getDefaultLayoutForPageType(string $pageType): array
+                {
+                    return ['sections' => []];
+                }
             };
         }
     }

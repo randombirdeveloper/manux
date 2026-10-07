@@ -1,16 +1,16 @@
 {
   "../../app/Plugins/BlogPlugin/Resources/assets/css/blog-hero.css": {
-    "file": "assets/blog-blog-hero-style-DxeumSp9.css",
-    "name": "blog-blog-hero-style",
+    "file": "assets/blog-css-blog-hero-DxeumSp9.css",
+    "name": "blog-css-blog-hero",
     "names": [
-      "blog-blog-hero-style.css"
+      "blog-css-blog-hero.css"
     ],
     "src": "../../app/Plugins/BlogPlugin/Resources/assets/css/blog-hero.css",
     "isEntry": true
   },
   "../../app/Plugins/BlogPlugin/Resources/assets/js/blog-hero.js": {
-    "file": "assets/blog-blog-hero-Bm4pvU20.js",
-    "name": "blog-blog-hero",
+    "file": "assets/blog-js-blog-hero-Bm4pvU20.js",
+    "name": "blog-js-blog-hero",
     "src": "../../app/Plugins/BlogPlugin/Resources/assets/js/blog-hero.js",
     "isEntry": true,
     "imports": [
@@ -18,44 +18,38 @@
     ]
   },
   "../../app/Plugins/DataSaverPlugin/Resources/assets/js/data-saver.js": {
-    "file": "assets/data_saver-data-saver-B3wVawgU.js",
-    "name": "data_saver-data-saver",
+    "file": "assets/data_saver-js-data-saver-D111EqVH.js",
+    "name": "data_saver-js-data-saver",
     "src": "../../app/Plugins/DataSaverPlugin/Resources/assets/js/data-saver.js",
-    "isEntry": true,
-    "imports": [
-      "_rolldown-runtime-8BhlS34s.js"
-    ]
+    "isEntry": true
   },
   "../../app/Plugins/PollPlugin/Resources/assets/css/poll.css": {
-    "file": "assets/poll-poll-style-BHfO-bbY.css",
-    "name": "poll-poll-style",
+    "file": "assets/poll-css-poll-BHfO-bbY.css",
+    "name": "poll-css-poll",
     "names": [
-      "poll-poll-style.css"
+      "poll-css-poll.css"
     ],
     "src": "../../app/Plugins/PollPlugin/Resources/assets/css/poll.css",
     "isEntry": true
   },
   "../../app/Plugins/PollPlugin/Resources/assets/js/poll.js": {
-    "file": "assets/poll-poll-CEpU7HEF.js",
-    "name": "poll-poll",
+    "file": "assets/poll-js-poll-B4b5-vaW.js",
+    "name": "poll-js-poll",
     "src": "../../app/Plugins/PollPlugin/Resources/assets/js/poll.js",
-    "isEntry": true,
-    "imports": [
-      "_rolldown-runtime-8BhlS34s.js"
-    ]
+    "isEntry": true
   },
   "../../app/Plugins/RichEditorPlugin/Resources/assets/css/rich-editor.css": {
-    "file": "assets/rich_editor-rich-editor-style-VhWf7SR1.css",
-    "name": "rich_editor-rich-editor-style",
+    "file": "assets/rich_editor-css-rich-editor-VhWf7SR1.css",
+    "name": "rich_editor-css-rich-editor",
     "names": [
-      "rich_editor-rich-editor-style.css"
+      "rich_editor-css-rich-editor.css"
     ],
     "src": "../../app/Plugins/RichEditorPlugin/Resources/assets/css/rich-editor.css",
     "isEntry": true
   },
   "../../app/Plugins/RichEditorPlugin/Resources/assets/js/rich-editor.js": {
-    "file": "assets/rich_editor-rich-editor-CjUdznUP.js",
-    "name": "rich_editor-rich-editor",
+    "file": "assets/rich_editor-js-rich-editor-DaSfzFiT.js",
+    "name": "rich_editor-js-rich-editor",
     "src": "../../app/Plugins/RichEditorPlugin/Resources/assets/js/rich-editor.js",
     "isEntry": true,
     "imports": [
@@ -64,17 +58,17 @@
     ]
   },
   "../../app/Plugins/SpoilerPlugin/Resources/assets/css/spoiler.css": {
-    "file": "assets/spoiler-spoiler-style-9WPRIQDi.css",
-    "name": "spoiler-spoiler-style",
+    "file": "assets/spoiler-css-spoiler-9WPRIQDi.css",
+    "name": "spoiler-css-spoiler",
     "names": [
-      "spoiler-spoiler-style.css"
+      "spoiler-css-spoiler.css"
     ],
     "src": "../../app/Plugins/SpoilerPlugin/Resources/assets/css/spoiler.css",
     "isEntry": true
   },
   "../../app/Plugins/SpoilerPlugin/Resources/assets/js/spoiler.js": {
-    "file": "assets/spoiler-spoiler-DpDqINpb.js",
-    "name": "spoiler-spoiler",
+    "file": "assets/spoiler-js-spoiler-DpDqINpb.js",
+    "name": "spoiler-js-spoiler",
     "src": "../../app/Plugins/SpoilerPlugin/Resources/assets/js/spoiler.js",
     "isEntry": true,
     "imports": [
@@ -100,8 +94,8 @@
     "file": "assets/rolldown-runtime-8BhlS34s.js",
     "name": "rolldown-runtime"
   },
-  "_topic-actions-BZ5v58hq.js": {
-    "file": "assets/topic-actions-BZ5v58hq.js",
+  "_topic-actions-DeqxaXa4.js": {
+    "file": "assets/topic-actions-DeqxaXa4.js",
     "name": "topic-actions",
     "imports": [
       "_rolldown-runtime-8BhlS34s.js"
@@ -264,7 +258,7 @@
     ]
   },
   "assets/js/builder/live-designer.js": {
-    "file": "assets/live-designer-LHtETp-T.js",
+    "file": "assets/live-designer-Czt4ERhA.js",
     "name": "live-designer",
     "src": "assets/js/builder/live-designer.js",
     "isEntry": true,
@@ -282,13 +276,13 @@
     "isEntry": true
   },
   "assets/js/core/app.js": {
-    "file": "assets/main-0vOGspZy.js",
+    "file": "assets/main-Cj_487JZ.js",
     "name": "main",
     "src": "assets/js/core/app.js",
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-8BhlS34s.js",
-      "_topic-actions-BZ5v58hq.js",
+      "_topic-actions-DeqxaXa4.js",
       "_preload-helper-CwIXHf_L.js",
       "assets/js/blog-hero.js",
       "assets/js/blog-hero.js"
@@ -323,19 +317,19 @@
     "isEntry": true
   },
   "assets/js/pages/messages.js": {
-    "file": "assets/messages-C52gL2V0.js",
+    "file": "assets/messages-D7gCrUoU.js",
     "name": "messages",
     "src": "assets/js/pages/messages.js",
     "isEntry": true
   },
   "assets/js/postbit.js": {
-    "file": "assets/postbit-DUDU0QTw.js",
+    "file": "assets/postbit-BULpAIV1.js",
     "name": "postbit",
     "src": "assets/js/postbit.js",
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-8BhlS34s.js",
-      "_topic-actions-BZ5v58hq.js"
+      "_topic-actions-DeqxaXa4.js"
     ]
   }
 }

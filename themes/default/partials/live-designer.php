@@ -90,9 +90,9 @@ $designerI18nJson = json_encode($designerI18n, JSON_UNESCAPED_UNICODE);
      data-can-category="<?= $canEditCategory ? 'true' : 'false' ?>"
      data-catalog-url="<?= sanitize(route('api.v1.get.forum-design.catalog'), 'url') ?>"
      data-drafts-url="<?= sanitize(route('api.v1.get.forum-design.drafts'), 'url') ?>"
-     data-preview-fragment-url="<?= function_exists('route') ? sanitize(route('api.v1.post.forum-design.preview-fragment'), 'url') : '/api/v1/forum-design/preview-fragment' ?>"
-     data-categories-url="<?= sanitize(route('api.v1.get.categories'), 'url') ?><?= !empty($tenantId) ? '?tenant_id=' . urlencode((string)$tenantId) : '' ?>"
-     data-translations-url="<?= function_exists('route') ? sanitize(route('api.v1.post.translations.overrides'), 'url') : '/api/v1/translations/overrides' ?>"
+     data-preview-fragment-url="<?= sanitize(endpoint_url('api.v1.post.forum-design.preview-fragment'), 'url') ?>"
+     data-categories-url="<?= sanitize(endpoint_url('api.v1.get.categories'), 'url') ?><?= !empty($tenantId) ? '?tenant_id=' . urlencode((string)$tenantId) : '' ?>"
+     data-translations-url="<?= sanitize(endpoint_url('api.v1.post.translations.overrides'), 'url') ?>"
      data-csrf-token="<?= sanitize(\App\Http\Middlewares\CsrfMiddleware::getToken()) ?>"
      data-style-url="<?= sanitize(function_exists('theme_asset') ? theme_asset('css/live-designer.css', 'default') : '/themes/default/assets/css/live-designer.css', 'url') ?>"
      data-i18n="<?= sanitize((string)$designerI18nJson) ?>"
@@ -106,16 +106,16 @@ $designerI18nJson = json_encode($designerI18n, JSON_UNESCAPED_UNICODE);
             <div class="live-designer-panel__brand">
                 <i class="fa-solid fa-wand-magic-sparkles live-designer-panel__brand-icon"></i>
                 <h3 id="live-designer-title" class="live-designer-panel__title">
-                    <?= sanitize((string)__('builder.live_designer_title', [], 'Tasarım Düzenleyicisi')) ?>
+                    <?= sanitize((string)__('builder.live_designer_title')) ?>
                 </h3>
             </div>
         </div>
         <div class="live-designer-panel__header-right">
             <span id="designer-save-status" class="designer-status-badge" data-status="saved">
                 <i class="fa-solid fa-circle-check"></i>
-                <span><?= sanitize((string)__('admin.common.saved', [], 'Kaydedildi')) ?></span>
+                <span><?= sanitize((string)__('admin.common.saved')) ?></span>
             </span>
-            <button type="button" id="btn-designer-dock" data-live-designer-dock aria-label="<?= sanitize((string)__('builder.dock_right_tooltip', [], $currentLocale)) ?>" title="<?= sanitize((string)__('builder.dock_right_tooltip', [], $currentLocale)) ?>" class="live-designer-panel__dock">
+            <button type="button" id="btn-designer-dock" data-live-designer-dock aria-label="<?= sanitize((string)__('builder.dock_right_tooltip')) ?>" title="<?= sanitize((string)__('builder.dock_right_tooltip')) ?>" class="live-designer-panel__dock">
                 <i class="fa-solid fa-arrows-left-right"></i>
             </button>
             <button type="button" data-live-designer-close aria-label="<?= sanitize((string)__('admin.common.close')) ?>" class="live-designer-panel__close">
@@ -125,20 +125,20 @@ $designerI18nJson = json_encode($designerI18n, JSON_UNESCAPED_UNICODE);
     </div>
 
     <div class="live-designer-viewport-bar">
-        <button type="button" class="viewport-btn active" data-viewport="desktop" title="<?= sanitize((string)__('builder.device_desktop_tooltip', [], 'Masaüstü (100%)')) ?>">
+        <button type="button" class="viewport-btn active" data-viewport="desktop" title="<?= sanitize((string)__('builder.device_desktop_tooltip')) ?>">
             <i class="fa-solid fa-desktop"></i>
         </button>
-        <button type="button" class="viewport-btn" data-viewport="tablet" title="<?= sanitize((string)__('builder.device_tablet_tooltip', [], 'Tablet (768px)')) ?>">
+        <button type="button" class="viewport-btn" data-viewport="tablet" title="<?= sanitize((string)__('builder.device_tablet_tooltip')) ?>">
             <i class="fa-solid fa-tablet-screen-button"></i>
         </button>
-        <button type="button" class="viewport-btn" data-viewport="mobile" title="<?= sanitize((string)__('builder.device_mobile_tooltip', [], 'Mobil (390px)')) ?>">
+        <button type="button" class="viewport-btn" data-viewport="mobile" title="<?= sanitize((string)__('builder.device_mobile_tooltip')) ?>">
             <i class="fa-solid fa-mobile-screen"></i>
         </button>
         <div class="designer-divider"></div>
-        <button type="button" class="undo-btn" id="btn-designer-undo" title="<?= sanitize((string)__('builder.undo_tooltip', [], 'Geri Al (Ctrl+Z)')) ?>" disabled>
+        <button type="button" class="undo-btn" id="btn-designer-undo" title="<?= sanitize((string)__('builder.undo_tooltip')) ?>" disabled>
             <i class="fa-solid fa-rotate-left"></i>
         </button>
-        <button type="button" class="redo-btn" id="btn-designer-redo" title="<?= sanitize((string)__('builder.redo_tooltip', [], 'Yinele (Ctrl+Y)')) ?>" disabled>
+        <button type="button" class="redo-btn" id="btn-designer-redo" title="<?= sanitize((string)__('builder.redo_tooltip')) ?>" disabled>
             <i class="fa-solid fa-rotate-right"></i>
         </button>
     </div>
@@ -146,21 +146,21 @@ $designerI18nJson = json_encode($designerI18n, JSON_UNESCAPED_UNICODE);
     <div class="live-designer-tabs">
         <button type="button" class="designer-tab-btn active" data-tab="tree">
             <i class="fa-solid fa-layer-group"></i>
-            <span><?= sanitize((string)__('builder.component_tree', [], 'Bileşen Ağacı')) ?></span>
+            <span><?= sanitize((string)__('builder.component_tree')) ?></span>
         </button>
         <button type="button" class="designer-tab-btn" data-tab="catalog">
             <i class="fa-solid fa-cubes"></i>
-            <span><?= sanitize((string)__('builder.catalog', [], 'Katalog')) ?></span>
+            <span><?= sanitize((string)__('builder.catalog')) ?></span>
         </button>
         <?php if ($canEditCategory): ?>
         <button type="button" class="designer-tab-btn" data-tab="categories">
             <i class="fa-solid fa-folder-tree"></i>
-            <span><?= sanitize((string)__('builder.categories_title', [], 'Kategoriler')) ?></span>
+            <span><?= sanitize((string)__('builder.categories_title')) ?></span>
         </button>
         <?php endif; ?>
         <button type="button" class="designer-tab-btn" data-tab="properties">
             <i class="fa-solid fa-sliders"></i>
-            <span><?= sanitize((string)__('builder.properties', [], 'Özellikler')) ?></span>
+            <span><?= sanitize((string)__('builder.properties')) ?></span>
         </button>
     </div>
 
@@ -168,13 +168,13 @@ $designerI18nJson = json_encode($designerI18n, JSON_UNESCAPED_UNICODE);
         <div id="tab-pane-tree" class="designer-pane active">
             <button type="button" id="btn-tree-add-component" class="btn btn--sm btn--primary w-full mb-2 flex items-center justify-center gap-2">
                 <i class="fa-solid fa-circle-plus"></i>
-                <span><?= sanitize((string)__('builder.add_component_zone', [], '+ Yeni Bileşen Ekle')) ?></span>
+                <span><?= sanitize((string)__('builder.add_component_zone')) ?></span>
             </button>
             <div class="pane-search mb-2">
-                <input type="text" id="designer-tree-search" placeholder="<?= sanitize((string)__('builder.search_tree', [], 'Ağaçta ara...')) ?>" class="designer-input text-xs w-full">
+                <input type="text" id="designer-tree-search" placeholder="<?= sanitize((string)__('builder.search_tree')) ?>" class="designer-input text-xs w-full">
             </div>
             <div id="designer-tree-container" class="designer-tree-root">
-                <div class="designer-loading-skeleton"><?= sanitize((string)__('builder.tree_loading', [], 'Bileşen ağacı yükleniyor...')) ?></div>
+                <div class="designer-loading-skeleton"><?= sanitize((string)__('builder.tree_loading')) ?></div>
             </div>
         </div>
 
@@ -183,12 +183,12 @@ $designerI18nJson = json_encode($designerI18n, JSON_UNESCAPED_UNICODE);
                 <?= render_status_card([
                     'variant' => 'info',
                     'icon' => 'fa-solid fa-cubes',
-                    'message' => (string)__('builder.catalog_hint', [], 'Bileşenleri sayfaya eklemek için tıklayın veya sayfaya sürükleyin.'),
+                    'message' => (string)__('builder.catalog_hint'),
                     'compact' => true,
                 ]) ?>
             </div>
             <div class="pane-search mb-2">
-                <input type="text" id="designer-catalog-search" placeholder="<?= sanitize((string)__('builder.search_components', [], 'Bileşen ara...')) ?>" class="designer-input text-xs w-full">
+                <input type="text" id="designer-catalog-search" placeholder="<?= sanitize((string)__('builder.search_components')) ?>" class="designer-input text-xs w-full">
             </div>
             <div id="designer-catalog-list" class="designer-catalog-grid">
             </div>
@@ -200,7 +200,7 @@ $designerI18nJson = json_encode($designerI18n, JSON_UNESCAPED_UNICODE);
                 <?= render_status_card([
                     'variant' => 'info',
                     'icon' => 'fa-solid fa-circle-info',
-                    'message' => (string)__('builder.categories_drag_help', [], 'Kategorileri sürükleyerek üst-alt ilişkisini ve sırasını değiştirebilirsiniz.'),
+                    'message' => (string)__('builder.categories_drag_help'),
                     'compact' => true,
                 ]) ?>
             </div>
@@ -214,7 +214,7 @@ $designerI18nJson = json_encode($designerI18n, JSON_UNESCAPED_UNICODE);
                 <?= render_status_card([
                     'variant' => 'neutral',
                     'icon' => 'fa-solid fa-arrow-pointer',
-                    'message' => (string)__('builder.select_component', [], 'Düzenlemek için sayfadan veya ağaçtan bir bileşen seçin.'),
+                    'message' => (string)__('builder.select_component'),
                     'compact' => true,
                 ]) ?>
             </div>
@@ -225,17 +225,17 @@ $designerI18nJson = json_encode($designerI18n, JSON_UNESCAPED_UNICODE);
         <div class="flex items-center justify-between w-full gap-2">
             <button type="button" id="btn-designer-preview" class="btn btn--sm btn--ghost flex-1">
                 <i class="fa-solid fa-eye mr-1"></i>
-                <span><?= sanitize((string)__('builder.preview', [], 'Önizle')) ?></span>
+                <span><?= sanitize((string)__('builder.preview')) ?></span>
             </button>
             <?php if ($canPublish): ?>
             <button type="button" id="btn-designer-publish" class="btn btn--sm btn--primary flex-1">
                 <i class="fa-solid fa-cloud-arrow-up mr-1"></i>
-                <span><?= sanitize((string)__('builder.publish', [], 'Yayınla')) ?></span>
+                <span><?= sanitize((string)__('builder.publish')) ?></span>
             </button>
             <?php else: ?>
-            <button type="button" class="btn btn--sm btn--disabled flex-1" disabled title="<?= sanitize((string)__('builder.publish_no_permission_title', [], 'Yayınlama yetkiniz yok (theme.pagebuilder.publish)')) ?>">
+            <button type="button" class="btn btn--sm btn--disabled flex-1" disabled title="<?= sanitize((string)__('builder.publish_no_permission_title')) ?>">
                 <i class="fa-solid fa-lock mr-1"></i>
-                <span><?= sanitize((string)__('builder.publish_no_permission', [], 'Yayın Yetkisi Yok')) ?></span>
+                <span><?= sanitize((string)__('builder.publish_no_permission')) ?></span>
             </button>
             <?php endif; ?>
         </div>

@@ -52,15 +52,14 @@ $subscriptionsUrl = route('subscriptions.index');
 $bookmarksUrl = route('bookmarks.index');
 $sessionsUrl = route('user.sessions.index');
 
-$isAdmin = !empty($_SESSION['is_admin'])
-    || !empty($_SESSION['user']['is_admin'])
-    || (($_SESSION['role'] ?? ($_SESSION['user']['role'] ?? '')) === 'admin')
-    || ($userRoleId === 1);
+$isAdmin = current_user_has_capability(\App\Domain\Enums\SystemCapability::ADMIN_ACCESS, $currentUserId)
+    || current_user_has_capability(\App\Domain\Enums\SystemCapability::ROOT, $currentUserId);
+$isModerator = current_user_has_capability(\App\Domain\Enums\SystemCapability::MODERATE_ALL, $currentUserId);
 
 $badgeClass = 'badge--primary';
 if ($isAdmin) {
     $badgeClass = 'badge--danger';
-} elseif ($role === 'moderator' || $userRoleId === 2) {
+} elseif ($isModerator) {
     $badgeClass = 'badge--warning';
 }
 ?>

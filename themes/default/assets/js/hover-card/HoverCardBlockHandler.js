@@ -13,7 +13,7 @@ export class HoverCardBlockHandler {
         const cardEl = document.getElementById('user-hover-card');
         if (!cardEl || parseInt(cardEl.dataset.currentUserId || '0', 10) <= 0 || cardEl.dataset.blockEnabled !== 'true') return;
         try {
-            const res = await fetch(cardEl.dataset.blockUrl || '/api/v1/user-blocks', { headers: { Accept: 'application/json' } });
+            const res = await fetch(cardEl.dataset.blockUrl || '', { headers: { Accept: 'application/json' } });
             if (res.ok) {
                 const data = await res.json();
                 (Array.isArray(data.data) ? data.data : (Array.isArray(data) ? data : [])).forEach(id => this.blockedUsersSet.add(parseInt(id, 10)));
@@ -85,7 +85,7 @@ export class HoverCardBlockHandler {
                 if (!res.isConfirmed) return;
             }
             try {
-                const res = await fetch(cardEl.dataset.blockUrl || '/api/v1/user-blocks', {
+                const res = await fetch(cardEl.dataset.blockUrl || '', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
                     body: JSON.stringify({ user_id: currentTargetId })
@@ -102,7 +102,7 @@ export class HoverCardBlockHandler {
             } catch (_) {}
         } else {
             try {
-                const res = await fetch(resolveUrl(cardEl.dataset.unblockUrl || '/api/v1/user-blocks/:id', currentTargetId), {
+                const res = await fetch(resolveUrl(cardEl.dataset.unblockUrl || '', currentTargetId), {
                     method: 'DELETE',
                     headers: { Accept: 'application/json', 'X-CSRF-TOKEN': getCsrfToken() }
                 });

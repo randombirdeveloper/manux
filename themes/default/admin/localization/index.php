@@ -128,8 +128,8 @@ $rev = (int)($policy->revision ?? 1);
                     <div class="space-y-1.5 <?= $policy->date_mode === 'fixed_locale' ? '' : 'hidden' ?>" id="fixed_date_locale_group">
                         <label for="date_fixed_locale" class="form-label m-0"><?= sanitize((string)__('admin.localization.fixed_date_locale')) ?></label>
                         <select id="date_fixed_locale" name="date_fixed_locale" class="admin-select">
-                            <?php foreach (['en-GB' => 'English - UK (21 September 2026)', 'en-US' => 'English - US (September 21, 2026)', 'tr-TR' => 'Türkçe - TR (21 Eylül 2026)', 'de-DE' => 'Deutsch - DE (21. September 2026)'] as $optVal => $optLabel): ?>
-                                <option value="<?= sanitize($optVal) ?>" <?= $policy->date_fixed_locale === $optVal ? 'selected' : '' ?>><?= sanitize($optLabel) ?></option>
+                            <?php foreach (['en-GB' => __('admin.localization.locales.en_gb'), 'en-US' => __('admin.localization.locales.en_us'), 'tr-TR' => __('admin.localization.locales.tr_tr'), 'de-DE' => __('admin.localization.locales.de_de')] as $optVal => $optLabel): ?>
+                                <option value="<?= sanitize($optVal) ?>" <?= $policy->date_fixed_locale === $optVal ? 'selected' : '' ?>><?= sanitize((string)$optLabel) ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
@@ -181,8 +181,8 @@ $rev = (int)($policy->revision ?? 1);
                     <div class="space-y-1.5">
                         <label for="date_timezone" class="form-label m-0"><?= sanitize((string)__('admin.localization.timezone')) ?></label>
                         <select id="date_timezone" name="date_timezone" class="admin-select">
-                            <?php foreach (['Europe/Istanbul' => 'Europe/Istanbul (UTC+3)', 'UTC' => 'UTC (Coordinated Universal Time)', 'Europe/London' => 'Europe/London (GMT/BST)', 'Europe/Berlin' => 'Europe/Berlin (CET/CEST)', 'America/New_York' => 'America/New_York (EST/EDT)'] as $tzVal => $tzLabel): ?>
-                                <option value="<?= sanitize($tzVal) ?>" <?= $policy->date_timezone === $tzVal ? 'selected' : '' ?>><?= sanitize($tzLabel) ?></option>
+                            <?php foreach (['Europe/Istanbul' => __('admin.localization.timezones.istanbul'), 'UTC' => __('admin.localization.timezones.utc'), 'Europe/London' => __('admin.localization.timezones.london'), 'Europe/Berlin' => __('admin.localization.timezones.berlin'), 'America/New_York' => __('admin.localization.timezones.new_york')] as $tzVal => $tzLabel): ?>
+                                <option value="<?= sanitize($tzVal) ?>" <?= $policy->date_timezone === $tzVal ? 'selected' : '' ?>><?= sanitize((string)$tzLabel) ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>

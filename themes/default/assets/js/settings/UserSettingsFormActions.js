@@ -154,7 +154,8 @@ export class UserSettingsFormActions {
             });
             if (!res.isConfirmed) return;
           }
-          const endpoint = btn.dataset.endpoint || (btnId.includes('resend') ? '/api/v1/user/email-change/resend' : '/api/v1/user/email-change/cancel');
+          const endpoint = btn.dataset.endpoint || (btnId.includes('resend') ? window.__appConfig?.api?.emailChangeResend : window.__appConfig?.api?.emailChangeCancel) || '';
+          if (!endpoint) return;
           try {
             const res = await fetch(endpoint, { method, headers: { 'Accept': 'application/json', 'X-CSRF-Token': UserSettingsDomUtils.getCsrfToken() } });
             const data = await res.json().catch(() => ({}));
@@ -192,7 +193,8 @@ export class UserSettingsFormActions {
             });
             if (!res.isConfirmed) return;
           }
-          const endpoint = btn.dataset.endpoint || `/api/v1/social/friends/${userId}/${defaultPathSegment}`;
+          const endpoint = btn.dataset.endpoint || (userId && window.__appConfig?.api?.socialFriends ? `${window.__appConfig.api.socialFriends}/${userId}/${defaultPathSegment}` : '');
+          if (!endpoint) return;
           try {
             const res = await fetch(endpoint, {
               method: 'POST',

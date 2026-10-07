@@ -860,7 +860,9 @@
                 return;
             }
 
-            const res = await fetch(`/api/v1/threads/${threadId}/offline?page=1`, {
+            const offlineTpl = window.__appConfig?.api?.threadOfflineTemplate || '';
+            if (!offlineTpl) return;
+            const res = await fetch(offlineTpl.replace(':id', String(threadId)) + '?page=1', {
                 headers: { 'Accept': 'application/json' }
             });
             if (!res.ok) throw new Error('API request failed');

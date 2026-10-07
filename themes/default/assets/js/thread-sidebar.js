@@ -78,7 +78,12 @@
     const currentId = container.dataset.currentId || '0';
     if (!query || query.length < 3) return;
 
-    const apiUrl = `/api/v1/threads/similar?title=${encodeURIComponent(query)}&limit=5`;
+    const baseApiUrl = container.dataset.endpoint || window.__appConfig?.api?.threadsSimilar || '';
+    if (!baseApiUrl) return;
+    const urlObj = new URL(baseApiUrl, window.location.origin);
+    urlObj.searchParams.set('title', query);
+    urlObj.searchParams.set('limit', '5');
+    const apiUrl = urlObj.toString();
 
     fetch(apiUrl, {
       headers: {

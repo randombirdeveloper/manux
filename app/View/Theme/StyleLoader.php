@@ -86,7 +86,7 @@ class StyleLoader
             $this->scope,
             $this->enqueuedStyles,
             $this->enqueuedScripts,
-            fn(string $h): self => $this->enqueue($h)
+            fn (string $h): self => $this->enqueue($h)
         );
 
         return $this;

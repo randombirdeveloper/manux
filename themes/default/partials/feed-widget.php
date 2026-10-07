@@ -2,16 +2,18 @@
 
 declare(strict_types=1);
 
-$items = $items ?? [];
-if (empty($items) && function_exists('app') && app()->has(\App\Modules\Discovery\Application\Service\DiscoveryFeedQueryService::class)) {
-    try {
-        $feedService = app(\App\Modules\Discovery\Application\Service\DiscoveryFeedQueryService::class);
-        $userId = (int)($GLOBALS['_SESSION']['user_id'] ?? 0);
-        $roleId = (int)($GLOBALS['_SESSION']['role_id'] ?? 5);
-        $res = $feedService->getFeed('default', $userId, $roleId, null, 10);
-        $items = $res['items'] ?? [];
-    } catch (\Throwable) {
-        $items = [];
+if (!array_key_exists('items', get_defined_vars())) {
+    $items = [];
+    if (function_exists('app') && app()->has(\App\Modules\Discovery\Application\Service\DiscoveryFeedQueryService::class)) {
+        try {
+            $feedService = app(\App\Modules\Discovery\Application\Service\DiscoveryFeedQueryService::class);
+            $userId = (int)($GLOBALS['_SESSION']['user_id'] ?? 0);
+            $roleId = (int)($GLOBALS['_SESSION']['role_id'] ?? 5);
+            $res = $feedService->getFeed('default', $userId, $roleId, null, 10);
+            $items = $res['items'] ?? [];
+        } catch (\Throwable) {
+            $items = [];
+        }
     }
 }
 $discoverUrl = route('discovery.index');

@@ -32,7 +32,7 @@ export class HoverCardSocialActions {
 
         const promise = (async () => {
             try {
-                const res = await fetch(resolveUrl(cardEl.dataset.relationshipUrl || '/api/v1/social/relationship/:id', targetId), { headers: { Accept: 'application/json' } });
+                const res = await fetch(resolveUrl(cardEl.dataset.relationshipUrl || '', targetId), { headers: { Accept: 'application/json' } });
                 if (res.ok) {
                     const json = await res.json();
                     const data = json.data ?? json;
@@ -165,7 +165,7 @@ export class HoverCardSocialActions {
         const isFollowing = followBtn?.dataset.following === 'true';
         if (followBtn) followBtn.disabled = true;
         if (followSpinner) followSpinner.hidden = false;
-        const rawUrl = isFollowing ? (cardEl.dataset.unfollowUrl || '/api/v1/social/unfollow/:id') : (cardEl.dataset.followUrl || '/api/v1/social/follow/:id');
+        const rawUrl = isFollowing ? (cardEl.dataset.unfollowUrl || '') : (cardEl.dataset.followUrl || '');
         await this.executeSocialAction(resolveUrl(rawUrl, targetId), () => {
             const cached = this.relationshipCache.get(targetId);
             this.relationshipCache.set(targetId, { data: { ...(cached?.data || { friendship_state: 'none', request_id: null }), following: !isFollowing }, timestamp: Date.now() });
@@ -182,7 +182,7 @@ export class HoverCardSocialActions {
         const btn = cardEl.querySelector('[data-card-friend-req-btn]'), spinner = cardEl.querySelector('[data-card-friend-spinner]');
         if (btn) btn.disabled = true;
         if (spinner) spinner.hidden = false;
-        const url = resolveUrl(cardEl.dataset.friendRequestUrl || '/api/v1/social/friend-request/:id', targetId);
+        const url = resolveUrl(cardEl.dataset.friendRequestUrl || '', targetId);
         await this.executeSocialAction(url, (json) => {
             const reqId = json.data?.request_id ?? json.request_id ?? null;
             const followingState = this.relationshipCache.get(targetId)?.data?.following ?? false;
@@ -199,7 +199,7 @@ export class HoverCardSocialActions {
         const acceptBtn = cardEl.querySelector('[data-card-friend-accept-btn]'), rejectBtn = cardEl.querySelector('[data-card-friend-reject-btn]');
         if (acceptBtn) acceptBtn.disabled = true;
         if (rejectBtn) rejectBtn.disabled = true;
-        const rawUrl = accept ? (cardEl.dataset.friendAcceptUrl || '/api/v1/social/friend-accept/:id') : (cardEl.dataset.friendRejectUrl || '/api/v1/social/friend-reject/:id');
+        const rawUrl = accept ? (cardEl.dataset.friendAcceptUrl || '') : (cardEl.dataset.friendRejectUrl || '');
         const notice = accept ? (getCardI18n().friendAcceptedSuccess || '') : (getCardI18n().friendRejectedSuccess || '');
         await this.executeSocialAction(resolveUrl(rawUrl, reqId), () => {
             const followingState = this.relationshipCache.get(targetId)?.data?.following ?? false;
@@ -226,7 +226,7 @@ export class HoverCardSocialActions {
         }
         const removeBtn = cardEl.querySelector('[data-card-remove-friend-btn]');
         if (removeBtn) removeBtn.disabled = true;
-        await this.executeSocialAction(resolveUrl(cardEl.dataset.friendRemoveUrl || '/api/v1/social/friend-remove/:id', targetId), () => {
+        await this.executeSocialAction(resolveUrl(cardEl.dataset.friendRemoveUrl || '', targetId), () => {
             const followingState = this.relationshipCache.get(targetId)?.data?.following ?? false;
             this.relationshipCache.set(targetId, { data: { following: followingState, friendship_state: 'none', request_id: null }, timestamp: Date.now() });
             if (currentTargetId === targetId) this.renderSocialState(targetId, this.relationshipCache.get(targetId)?.data, currentTargetId);

@@ -11,6 +11,22 @@ export class DmRealtimeClient {
     return meta ? meta.getAttribute('content') : '';
   }
 
+  getEndpoint(name, param = null) {
+    const appEl = document.getElementById('dm-messenger-app') || document.getElementById('dm-chat-window');
+    const key = 'endpoint' + name.charAt(0).toUpperCase() + name.slice(1);
+    let url = appEl?.dataset?.[key] || window.__appConfig?.api?.[`dm${name.charAt(0).toUpperCase() + name.slice(1)}`] || '';
+    if (url && param !== null) {
+      if (url.includes('{id}') || url.includes(':id')) {
+        url = url.replace(/\{id\}|:id/, String(param));
+      } else if (url.endsWith('/') || url.endsWith('_')) {
+        url = url + String(param);
+      } else {
+        url = url + '/' + String(param);
+      }
+    }
+    return url;
+  }
+
   disconnectSse() {
     if (this.sseSource) {
       this.sseSource.close();
@@ -23,7 +39,9 @@ export class DmRealtimeClient {
     if (conversationId <= 0) return;
 
     try {
-      this.sseSource = new EventSource(`/api/v1/realtime/stream/dm_${conversationId}`);
+      const streamUrl = this.getEndpoint('stream', conversationId) || window.__appConfig?.api?.dmStreamTemplate?.replace(':id', String(conversationId)) || '';
+      if (!streamUrl) return;
+      this.sseSource = new EventSource(streamUrl);
       this.sseSource.addEventListener('new_dm', (e) => {
         try {
           const payload = JSON.parse(e.data);
@@ -80,7 +98,9 @@ export class DmRealtimeClient {
   async markConversationSeen(conversationId, lastSeenId) {
     if (conversationId <= 0 || lastSeenId <= 0) return;
     try {
-      await fetch(`/api/v1/dm/seen/${conversationId}`, {
+      const seenUrl = this.getEndpoint('seen', conversationId) || window.__appConfig?.api?.dmSeenTemplate?.replace(':id', String(conversationId)) || '';
+      if (!seenUrl) return;
+      await fetch(seenUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -94,7 +114,9 @@ export class DmRealtimeClient {
   async sendTypingStatus(conversationId, isTyping) {
     if (conversationId <= 0) return;
     try {
-      await fetch(`/api/v1/dm/typing/${conversationId}`, {
+      const typingUrl = this.getEndpoint('typing', conversationId) || window.__appConfig?.api?.dmTypingTemplate?.replace(':id', String(conversationId)) || '';
+      if (!typingUrl) return;
+      await fetch(typingUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

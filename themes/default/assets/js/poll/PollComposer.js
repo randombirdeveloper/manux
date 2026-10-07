@@ -139,7 +139,10 @@ export class PollComposer {
       const redirectUrl = threadResult.redirect_url || (threadResult.thread_url || '');
 
       try {
-        const pollRes = await fetch(`/api/v1/threads/${threadId}/poll`, {
+        const pollEndpointTpl = container.getAttribute('data-poll-create-template') || window.__appConfig?.api?.threadPollTemplate || '';
+        const pollUrl = pollEndpointTpl ? pollEndpointTpl.replace(':id', String(threadId)) : '';
+        if (!pollUrl) return;
+        const pollRes = await fetch(pollUrl, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

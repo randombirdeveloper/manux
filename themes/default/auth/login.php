@@ -50,7 +50,7 @@ $captchaRequired = !empty($captchaRequired);
                        autocomplete="username"
                        placeholder="<?= sanitize((string)__('auth.identifier_placeholder')) ?>"
                        class="auth-input <?= $error !== null ? 'auth-input--invalid' : '' ?>"
-                       <?= $error !== null ? 'aria-invalid="true" aria-describedby="login-error-alert"' : '' ?> />
+                       aria-invalid="<?= $error !== null ? 'true' : 'false' ?>" <?= $error !== null ? 'aria-describedby="login-error-alert"' : '' ?> />
                 <input type="hidden" name="email" id="login-legacy-email" value="<?= sanitize($identifier) ?>" />
             </div>
         </div>

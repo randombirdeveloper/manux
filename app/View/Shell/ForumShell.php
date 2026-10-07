@@ -94,6 +94,25 @@ class ForumShell
         return ForumShellPresets::getPreset($isSidebar ? ForumShellPresets::PRESET_SIDEBAR : ForumShellPresets::PRESET_CLASSIC, $theme);
     }
 
+    private function hasAdminCapability(?int $userId, ?int $roleId): bool
+    {
+        if ($userId !== null && $userId > 0) {
+            if (function_exists('current_user_has_capability') && (
+                current_user_has_capability(\App\Domain\Enums\SystemCapability::ROOT, $userId)
+                || current_user_has_capability(\App\Domain\Enums\SystemCapability::ADMIN_ACCESS, $userId)
+            )) {
+                return true;
+            }
+        }
+        if ($roleId !== null && $roleId > 0) {
+            if ($this->rbac->roleHasPermission($roleId, \App\Domain\Enums\SystemCapability::ROOT)
+                || $this->rbac->roleHasPermission($roleId, \App\Domain\Enums\SystemCapability::ADMIN_ACCESS)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public function canCustomize(?int $userId = null, ?int $roleId = null): bool
     {
         $session = $_SESSION ?? ($GLOBALS['_SESSION'] ?? []);
@@ -103,16 +122,13 @@ class ForumShell
         if ($userId <= 0) {
             return false;
         }
-        $isAdmin = !empty($session['is_admin'])
-            || !empty($session['user']['is_admin'])
-            || (($session['role'] ?? ($session['user']['role'] ?? '')) === 'admin');
-        if ($isAdmin) {
+        if ($this->hasAdminCapability($userId, $roleId)) {
             return true;
         }
         if ($roleId === null || $roleId <= 0) {
             $roleId = (int)($session['role_id'] ?? ($session['user']['role_id'] ?? 2));
         }
-        return $this->rbac->roleHasPermission($roleId, 'theme.customize');
+        return $this->rbac->roleHasPermission($roleId, \App\Domain\Enums\SystemCapability::MANAGE_THEMES);
     }
 
     public function canPublish(?int $userId = null, ?int $roleId = null): bool
@@ -120,17 +136,14 @@ class ForumShell
         if (!$this->canCustomize($userId, $roleId)) {
             return false;
         }
-        $session = $_SESSION ?? ($GLOBALS['_SESSION'] ?? []);
-        $isAdmin = !empty($session['is_admin'])
-            || !empty($session['user']['is_admin'])
-            || (($session['role'] ?? ($session['user']['role'] ?? '')) === 'admin');
-        if ($isAdmin) {
+        if ($this->hasAdminCapability($userId, $roleId)) {
             return true;
         }
+        $session = $_SESSION ?? ($GLOBALS['_SESSION'] ?? []);
         if ($roleId === null || $roleId <= 0) {
             $roleId = (int)($session['role_id'] ?? ($session['user']['role_id'] ?? 2));
         }
-        return $this->rbac->roleHasPermission($roleId, 'theme.pagebuilder.publish');
+        return $this->rbac->roleHasPermission($roleId, \App\Domain\Enums\SystemCapability::PAGEBUILDER_PUBLISH);
     }
 
     public function canEditCategory(?int $userId = null, ?int $roleId = null): bool
@@ -142,16 +155,13 @@ class ForumShell
         if ($userId <= 0) {
             return false;
         }
-        $isAdmin = !empty($session['is_admin'])
-            || !empty($session['user']['is_admin'])
-            || (($session['role'] ?? ($session['user']['role'] ?? '')) === 'admin');
-        if ($isAdmin) {
+        if ($this->hasAdminCapability($userId, $roleId)) {
             return true;
         }
         if ($roleId === null || $roleId <= 0) {
             $roleId = (int)($session['role_id'] ?? ($session['user']['role_id'] ?? 2));
         }
-        return $this->rbac->roleHasPermission($roleId, 'category.edit');
+        return $this->rbac->roleHasPermission($roleId, \App\Domain\Enums\SystemCapability::CATEGORY_EDIT);
     }
 
     public function isHtmxRequest(): bool

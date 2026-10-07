@@ -112,7 +112,8 @@ export class GuestNicknameManager {
             return;
         }
 
-        const endpoint = this.modal?.dataset.endpoint || '/api/v1/auth/guest-nickname';
+        const endpoint = this.modal?.dataset.endpoint || window.__appConfig?.api?.guestNickname || '';
+        if (!endpoint) return;
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
         if (this.submitBtn) {

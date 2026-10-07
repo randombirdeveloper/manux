@@ -1,18 +1,41 @@
 {
-  "name": "Zenith Independent Theme",
-  "version": "1.0.0",
-  "author": "Antigravity Core Team",
-  "description": "Completely independent theme with zero parent inheritance",
-  "parent": null,
-  "supports": ["page-builder", "dark-mode"],
-  "regions": ["header", "sidebar-left", "main", "footer"],
-  "defaults": {
-    "colors": {
-      "bg": "#090d16",
-      "surface": "#111827",
-      "border": "#1f2937",
-      "primary": "#6366f1",
-      "text": "#f9fafb"
-    }
-  }
+    "name": "Zenith Independent Theme",
+    "version": "3.0.0",
+    "author": "Antigravity Core Team",
+    "description": "Completely independent theme with zero parent inheritance",
+    "parent": null,
+    "supports": [
+        "page-builder",
+        "dark-mode"
+    ],
+    "regions": [
+        "header",
+        "sidebar-left",
+        "main",
+        "footer"
+    ],
+    "defaults": {
+        "colors": {
+            "bg": "#090d16",
+            "surface": "#111827",
+            "border": "#1f2937",
+            "primary": "#6366f1",
+            "text": "#f9fafb"
+        }
+    },
+    "id": "theme_zenith",
+    "type": "theme",
+    "contractVersion": "3.0",
+    "provider": "App\\View\\Theme\\ZenithThemeProvider",
+    "activation": {
+        "mode": "default",
+        "mutable": true
+    },
+    "dependencies": {
+        "required": [],
+        "optional": [],
+        "conflicts": []
+    },
+    "resources": [],
+    "contributions": []
 }

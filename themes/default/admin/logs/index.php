@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 $lines = $logLines ?? [];
 $totalLines = count($lines);
-$errorCount = count(array_filter($lines, fn($l) => str_contains(strtolower((string)$l), 'error') || str_contains(strtolower((string)$l), 'fatal')));
-$warningCount = count(array_filter($lines, fn($l) => str_contains(strtolower((string)$l), 'warning') || str_contains(strtolower((string)$l), 'notice')));
+$errorCount = count(array_filter($lines, fn ($l) => str_contains(strtolower((string)$l), 'error') || str_contains(strtolower((string)$l), 'fatal')));
+$warningCount = count(array_filter($lines, fn ($l) => str_contains(strtolower((string)$l), 'warning') || str_contains(strtolower((string)$l), 'notice')));
 ?>
 
 <div class="admin-page-container">

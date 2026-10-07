@@ -21,7 +21,8 @@ if (function_exists('app') && app()->has(\App\Application\Services\CachedForumSt
         $totalThreads = (int)($stats['total_threads'] ?? 0);
         $totalPosts = (int)($stats['total_posts'] ?? 0);
         $totalUsers = (int)($stats['total_users'] ?? 0);
-    } catch (\Throwable) {}
+    } catch (\Throwable) {
+    }
 }
 
 $posters = (array)($config['posters'] ?? []);
@@ -29,7 +30,7 @@ if (empty($posters)) {
     $pDir = \App\Core\Path::public('assets/maintenance/posters');
     $pFiles = is_dir($pDir) ? glob($pDir . '/*.webp') : false;
     if ($pFiles !== false && !empty($pFiles)) {
-        $posters = array_map(fn($f) => '/assets/maintenance/posters/' . basename($f), $pFiles);
+        $posters = array_map(fn ($f) => '/assets/maintenance/posters/' . basename($f), $pFiles);
         sort($posters, SORT_NATURAL);
     }
 }
@@ -51,9 +52,13 @@ if ($pCount === 0) {
     $t4 = $chunks[3] ?? $chunks[1] ?? $chunks[0] ?? $posters;
 }
 $buildTrack = static function (array $items): array {
-    if (empty($items)) return [];
+    if (empty($items)) {
+        return [];
+    }
     $group = $items;
-    while (count($group) < 8) $group = array_merge($group, $items);
+    while (count($group) < 8) {
+        $group = array_merge($group, $items);
+    }
     return array_merge($group, $group, $group);
 };
 $tracks = [

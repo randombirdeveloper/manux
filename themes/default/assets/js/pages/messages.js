@@ -22,12 +22,12 @@ export function initMessagesPage() {
   MessagesState.state.recipientId = parseInt(appEl.dataset.recipientId || '0', 10);
   const csrfToken = appEl.dataset.csrf || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
-  const endpointSend = appEl.dataset.endpointSend || '/api/v1/dm/send';
-  const endpointDelete = appEl.dataset.endpointDelete || '/api/v1/dm/delete';
-  const endpointTyping = appEl.dataset.endpointTyping || '/api/v1/dm/typing';
-  const endpointSeen = appEl.dataset.endpointSeen || '/api/v1/dm/seen';
-  const endpointStream = appEl.dataset.endpointStream || '/api/v1/realtime/stream/dm_';
-  const endpointRecipients = appEl.dataset.endpointRecipients || '/api/v1/dm/recipients';
+  const endpointSend = appEl.dataset.endpointSend || window.__appConfig?.api?.dmSend || '';
+  const endpointDelete = appEl.dataset.endpointDelete || window.__appConfig?.api?.dmDelete || '';
+  const endpointTyping = appEl.dataset.endpointTyping || window.__appConfig?.api?.dmTyping || '';
+  const endpointSeen = appEl.dataset.endpointSeen || window.__appConfig?.api?.dmSeen || '';
+  const endpointStream = appEl.dataset.endpointStream || window.__appConfig?.api?.dmStream || '';
+  const endpointRecipients = appEl.dataset.endpointRecipients || window.__appConfig?.api?.dmRecipients || '';
 
   const i18nDeleteConfirm = appEl.dataset.i18nDeleteConfirm || '';
   const i18nDeleted = appEl.dataset.i18nDeleted || '';

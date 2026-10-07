@@ -60,22 +60,22 @@ if (str_starts_with($avatar, 'preset:')) {
         'activePresetGender' => $activePresetGender,
         'activePresetAvatarName' => $activePresetAvatarName,
     ]);
-    ?>
+?>
 
     <?php
-    load_partial('settings/appearance-cover-card', [
-        'user' => $user,
-        'csrfToken' => $csrfToken,
-        'username' => $username,
-        'coverType' => $coverType,
-        'coverGradient' => $coverGradient,
-        'coverImage' => $coverImage,
-        'coverUrl' => $coverUrl,
-        'coverPresets' => $coverPresets,
-        'canUploadCover' => $canUploadCover,
-        'bannerPresets' => $bannerPresets,
-    ]);
-    ?>
+load_partial('settings/appearance-cover-card', [
+    'user' => $user,
+    'csrfToken' => $csrfToken,
+    'username' => $username,
+    'coverType' => $coverType,
+    'coverGradient' => $coverGradient,
+    'coverImage' => $coverImage,
+    'coverUrl' => $coverUrl,
+    'coverPresets' => $coverPresets,
+    'canUploadCover' => $canUploadCover,
+    'bannerPresets' => $bannerPresets,
+]);
+?>
 
     <?php load_partial('profile/optimization-settings', get_defined_vars()); ?>
 </div>

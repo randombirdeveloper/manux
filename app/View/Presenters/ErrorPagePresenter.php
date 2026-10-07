@@ -153,7 +153,7 @@ final class ErrorPagePresenter
                 $pDir = Path::public('assets/maintenance/posters');
                 $pFiles = is_dir($pDir) ? glob($pDir . '/*.webp') : false;
                 if ($pFiles !== false && !empty($pFiles)) {
-                    $posters = array_map(static fn($f) => '/assets/maintenance/posters/' . basename((string)$f), $pFiles);
+                    $posters = array_map(static fn ($f) => '/assets/maintenance/posters/' . basename((string)$f), $pFiles);
                     sort($posters, SORT_NATURAL);
                 }
             } catch (Throwable $e) {

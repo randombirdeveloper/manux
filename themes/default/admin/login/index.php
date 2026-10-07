@@ -113,7 +113,7 @@ $currentLocale = (string)($_GET['lang'] ?? ($_SESSION['locale'] ?? 'tr'));
                 <?= $loginForm->render() ?>
 
                 <div class="admin-login-forgot-wrap">
-                    <a href="<?= sanitize(route('admin.password.request')) ?>" class="admin-login-forgot-link">
+                    <a href="<?= sanitize(route('admin.password.request', [], function_exists('current_locale') ? current_locale() : 'tr')) ?>" class="admin-login-forgot-link">
                         <i class="fa-solid fa-key mr-1" aria-hidden="true"></i>
                         <span><?= sanitize(__('admin.login.forgot_password')) ?></span>
                     </a>

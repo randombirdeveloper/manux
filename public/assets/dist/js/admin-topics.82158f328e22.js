@@ -188,7 +188,7 @@ document.addEventListener('DOMContentLoaded', function() {
             avatar.textContent = 'U';
             const member = document.createElement('span');
             member.className = 'font-bold text-white';
-            member.textContent = 'Member';
+            member.textContent = simRepliesContainer?.dataset?.simUserLabel || 'User';
             author.append(avatar, member);
             header.appendChild(author);
             const message = document.createElement('p');

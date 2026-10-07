@@ -32,7 +32,8 @@ export class AvatarUpload {
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
         try {
-          const avatarUploadEndpoint = window.__appConfig?.api?.socialAvatarUpload || '/api/v1/user/avatar';
+          const avatarUploadEndpoint = window.__appConfig?.api?.socialAvatarUpload || avatarInput.dataset.uploadUrl || '';
+          if (!avatarUploadEndpoint) return;
           const res = await fetch(avatarUploadEndpoint, {
             method: 'POST',
             headers: { 'X-CSRF-Token': csrfToken },

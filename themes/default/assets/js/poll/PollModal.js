@@ -151,7 +151,10 @@ export class PollModal {
           openModal('create', null);
         } else if (trigger === 'edit') {
           try {
-            const res = await fetch(`/api/v1/threads/${threadId}/poll`, {
+            const pollTpl = modal?.getAttribute('data-poll-fetch-template') || window.__appConfig?.api?.threadPollTemplate || '';
+            const fetchUrl = pollTpl ? pollTpl.replace(':id', String(threadId)) : '';
+            if (!fetchUrl) return;
+            const res = await fetch(fetchUrl, {
               headers: { 'Accept': 'application/json' },
             });
             if (res.ok) {
@@ -240,7 +243,9 @@ export class PollModal {
         };
 
         const token = PollDomUtils.getCsrfToken();
-        const url = `/api/v1/threads/${threadId}/poll`;
+        const pollSaveTpl = modal?.getAttribute('data-poll-save-template') || window.__appConfig?.api?.threadPollTemplate || '';
+        const url = pollSaveTpl ? pollSaveTpl.replace(':id', String(threadId)) : '';
+        if (!url) return;
         const method = isEdit ? 'PATCH' : 'POST';
 
         try {

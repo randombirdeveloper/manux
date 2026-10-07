@@ -18,10 +18,10 @@ $canvasVisibilityClass = ($effectiveBgType === 'stars') ? '' : 'is-hidden';
                 <div class="anime-row-track poster-track <?= sanitize($track['class'] ?? '') ?>">
                     <?php
                     $items = (array)($track['items'] ?? []);
-                    $half = (int)ceil(count($items) / 2);
-                    foreach ($items as $idx => $posterUrl):
-                        $cycle = $idx >= $half ? '2' : '1';
-                    ?>
+            $half = (int)ceil(count($items) / 2);
+            foreach ($items as $idx => $posterUrl):
+                $cycle = $idx >= $half ? '2' : '1';
+                ?>
                         <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='250'%3E%3Crect width='100%25' height='100%25' fill='%2312141a'/%3E%3C/svg%3E" data-src="<?= sanitize((string)$posterUrl) ?>" data-cycle="<?= $cycle ?>" alt="" class="anime-poster-img admin-login-poster-img poster-lazy" loading="lazy" decoding="async" width="170" height="250">
                     <?php endforeach; ?>
                 </div>
