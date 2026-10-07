@@ -20,18 +20,22 @@ class ThreadPolicy
 
     public function update(User $user, Thread $thread): bool
     {
-        $permission = $user->id === $thread->user_id ? 'thread.edit' : 'thread.edit_any';
+        $permission = $user->id === $thread->user_id
+            ? \App\Domain\Enums\SystemCapability::THREAD_EDIT
+            : \App\Domain\Enums\SystemCapability::THREAD_EDIT_ANY;
         return $this->rbac->roleHasPermission($user->role_id, $permission);
     }
 
     public function delete(User $user, Thread $thread): bool
     {
-        $permission = $user->id === $thread->user_id ? 'thread.delete' : 'thread.delete_any';
+        $permission = $user->id === $thread->user_id
+            ? \App\Domain\Enums\SystemCapability::THREAD_DELETE
+            : \App\Domain\Enums\SystemCapability::THREAD_DELETE_ANY;
         return $this->rbac->roleHasPermission($user->role_id, $permission);
     }
 
     public function lock(User $user, Thread $thread): bool
     {
-        return $this->rbac->roleHasPermission($user->role_id, 'thread.lock');
+        return $this->rbac->roleHasPermission($user->role_id, \App\Domain\Enums\SystemCapability::THREAD_LOCK);
     }
 }

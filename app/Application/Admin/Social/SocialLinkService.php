@@ -11,7 +11,8 @@ final class SocialLinkService
 {
     public function __construct(
         private readonly SettingsSchemaManager $settingsManager
-    ) {}
+    ) {
+    }
 
     public function getLinks(): array
     {
@@ -48,7 +49,7 @@ final class SocialLinkService
             ];
         }
 
-        usort($links, static fn(array $a, array $b): int => ($a['sort_order'] ?? 0) <=> ($b['sort_order'] ?? 0));
+        usort($links, static fn (array $a, array $b): int => ($a['sort_order'] ?? 0) <=> ($b['sort_order'] ?? 0));
 
         $result = [];
         foreach ($links as $item) {
@@ -73,7 +74,7 @@ final class SocialLinkService
 
     public function saveLinks(array $links): void
     {
-        usort($links, static fn(array $a, array $b): int => ($a['sort_order'] ?? 0) <=> ($b['sort_order'] ?? 0));
+        usort($links, static fn (array $a, array $b): int => ($a['sort_order'] ?? 0) <=> ($b['sort_order'] ?? 0));
 
         $sanitized = [];
         $order = 1;
@@ -161,7 +162,7 @@ final class SocialLinkService
     public function deleteLink(string $id): bool
     {
         $links = $this->getLinks();
-        $filtered = array_values(array_filter($links, static fn(array $item): bool => $item['id'] !== $id));
+        $filtered = array_values(array_filter($links, static fn (array $item): bool => $item['id'] !== $id));
         $this->saveLinks($filtered);
         return true;
     }

@@ -43,7 +43,7 @@ final class ThreadListEnricher
         }
 
         $authorIds = array_values(array_unique(array_filter(array_map(
-            static fn(object $t): int => (int)($t->user_id ?? 0),
+            static fn (object $t): int => (int)($t->user_id ?? 0),
             $threads
         ))));
 
@@ -65,7 +65,7 @@ final class ThreadListEnricher
         }
 
         $categoryIds = array_values(array_unique(array_filter(array_map(
-            static fn(object $t): int => (int)($t->category_id ?? 0),
+            static fn (object $t): int => (int)($t->category_id ?? 0),
             $threads
         ))));
 
@@ -80,7 +80,7 @@ final class ThreadListEnricher
             }
         }
 
-        $threadIds = array_map(static fn(object $t): int => (int)($t->id ?? 0), $threads);
+        $threadIds = array_map(static fn (object $t): int => (int)($t->id ?? 0), $threads);
         $replyCounts = $posts !== null ? $posts->getReplyCountsForThreads($threadIds) : [];
         $lastPosts = $posts !== null ? $posts->getLastPostsForThreads($threadIds) : [];
         $solvedThreadIds = ($posts !== null && method_exists($posts, 'getSolvedThreadIds'))

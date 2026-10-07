@@ -2,6 +2,6 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'exceeded' => 'Too many requests. Please try again in :seconds seconds.',
-);
+];

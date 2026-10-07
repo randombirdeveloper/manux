@@ -2,6 +2,6 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'exceeded' => 'Çok fazla istek gönderildi. Lütfen :seconds saniye sonra tekrar deneyiniz.',
-);
+];

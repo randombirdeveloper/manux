@@ -10,5 +10,6 @@ class DeleteBadgeCommand implements CommandInterface
 {
     public function __construct(
         public int $id
-    ) {}
+    ) {
+    }
 }

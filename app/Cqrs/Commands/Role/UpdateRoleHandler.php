@@ -24,7 +24,9 @@ class UpdateRoleHandler implements CommandHandlerInterface
 
     public function handle(object $command): Role
     {
-        if (!$command instanceof UpdateRoleCommand) { throw new \InvalidArgumentException('Expected instance of ' . UpdateRoleCommand::class); }
+        if (!$command instanceof UpdateRoleCommand) {
+            throw new \InvalidArgumentException('Expected instance of ' . UpdateRoleCommand::class);
+        }
 
         $errors = $this->validator->validate([
             'name' => $command->name,

@@ -13,7 +13,8 @@ final class QueueAdminService
     public function __construct(
         private readonly FailedJobRepositoryInterface $failedJobs,
         private readonly ?Worker $worker = null
-    ) {}
+    ) {
+    }
 
     public function getRecentFailedJobs(int $limit = 50): array
     {

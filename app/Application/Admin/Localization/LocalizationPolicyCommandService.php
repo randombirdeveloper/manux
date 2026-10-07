@@ -16,7 +16,8 @@ final class LocalizationPolicyCommandService
     public function __construct(
         private readonly LocalizationPolicyRepositoryInterface $policyRepository,
         private readonly ?TransactionManagerInterface $transactionManager = null
-    ) {}
+    ) {
+    }
 
     public function savePolicy(
         string $tenantId,

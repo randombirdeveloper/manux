@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\Auth;
 
+use App\Application\Contracts\CredentialVerificationServiceInterface;
 use App\Application\Contracts\LoginSecurityInterface;
 use App\Application\Contracts\SessionAuthenticatorInterface;
 use App\Domain\Entities\User;
@@ -19,7 +20,8 @@ final class AuthenticationFlowService
         private readonly ?RememberLoginService $rememberLoginService = null,
         private readonly ?LoginSecurityInterface $loginSecurity = null,
         private readonly ?SettingsSchemaManager $settings = null,
-        private readonly ?Translator $translator = null
+        private readonly ?Translator $translator = null,
+        private readonly ?CredentialVerificationServiceInterface $credentialVerifier = null
     ) {
     }
 
@@ -61,7 +63,12 @@ final class AuthenticationFlowService
             $user = $this->userRepository->findByUsername($identifier);
         }
 
-        if (!$user instanceof User || !password_verify($password, $user->password_hash)) {
+        $verifier = $this->credentialVerifier ?? (function_exists('app') && app()->has(CredentialVerificationServiceInterface::class) ? app(CredentialVerificationServiceInterface::class) : null);
+        $isValid = $user instanceof User && ($verifier instanceof CredentialVerificationServiceInterface
+            ? $verifier->verifyPassword($user, $password)
+            : password_verify($password, (string)$user->password_hash));
+
+        if (!$user instanceof User || !$isValid) {
             $this->loginSecurity?->recordAttempt(
                 $identifier,
                 $ipAddress,
@@ -77,12 +84,6 @@ final class AuthenticationFlowService
                 'message' => $this->trans('auth.login_failed'),
                 'user' => null,
             ];
-        }
-
-        if (password_needs_rehash($user->password_hash, PASSWORD_ARGON2ID)) {
-            $user->password_hash = password_hash($password, PASSWORD_ARGON2ID);
-            $user->updated_at = date('Y-m-d H:i:s');
-            $this->userRepository->save($user);
         }
 
         if ($user->isBanned() || $user->isSuspended()) {

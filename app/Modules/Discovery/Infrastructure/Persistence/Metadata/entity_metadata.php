@@ -2,12 +2,13 @@
 
 declare(strict_types=1);
 
-return array_merge([
+return array_merge(
+    [
     'App\\Domain\\Entities\\SearchQueryLog' => [
         "table" => 'search_query_logs',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -39,8 +40,8 @@ return array_merge([
     'App\\Domain\\Entities\\Announcement' => [
         "table" => 'announcements',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',

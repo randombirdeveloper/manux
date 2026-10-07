@@ -19,7 +19,9 @@ class DeleteTagHandler implements CommandHandlerInterface
 
     public function handle(object $command): bool
     {
-        if (!$command instanceof DeleteTagCommand) { throw new \InvalidArgumentException('Expected instance of ' . DeleteTagCommand::class); }
+        if (!$command instanceof DeleteTagCommand) {
+            throw new \InvalidArgumentException('Expected instance of ' . DeleteTagCommand::class);
+        }
 
         $tag = $this->tags->find($command->id);
         if ($tag === null) {

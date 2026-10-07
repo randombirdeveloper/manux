@@ -13,7 +13,7 @@ use Psr\Http\Server\RequestHandlerInterface;
 
 final class SecuritySessionMiddleware implements MiddlewareInterface
 {
-    public function __construct(private readonly LoginSecurityInterface $security)
+    public function __construct(private readonly ?LoginSecurityInterface $security = null)
     {
     }
 
@@ -21,7 +21,7 @@ final class SecuritySessionMiddleware implements MiddlewareInterface
     {
         $userId = (int)($_SESSION['user_id'] ?? 0);
         if ($userId > 0) {
-            if ($this->security->currentSessionRevoked($userId)) {
+            if ($this->security !== null && $this->security->currentSessionRevoked($userId)) {
                 unset($_SESSION['user_id'], $_SESSION['username'], $_SESSION['role']);
                 if (str_contains($request->getHeaderLine('Accept'), 'application/json')) {
                     return new Psr7Response(401, ['Content-Type' => 'application/json; charset=UTF-8'], json_encode(['error' => __('messages.unauthorized')], JSON_THROW_ON_ERROR));

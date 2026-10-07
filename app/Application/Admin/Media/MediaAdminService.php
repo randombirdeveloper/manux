@@ -10,7 +10,8 @@ final class MediaAdminService
 {
     public function __construct(
         private readonly MediaManagerInterface $mediaManager
-    ) {}
+    ) {
+    }
 
     public function getMediaFiles(): array
     {

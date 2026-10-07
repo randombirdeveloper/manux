@@ -35,15 +35,25 @@ final class DeleteThreadHandler implements CommandHandlerInterface
 
     public function handle(object $command): Thread
     {
-        if (!$command instanceof DeleteThreadCommand) { throw new \InvalidArgumentException('Expected instance of ' . DeleteThreadCommand::class); }
+        if (!$command instanceof DeleteThreadCommand) {
+            throw new \InvalidArgumentException('Expected instance of ' . DeleteThreadCommand::class);
+        }
 
         $thread = $this->threads->find($command->thread_id);
         if (!$thread instanceof Thread) {
             throw new NotFoundException($this->translator->trans('messages.thread_not_found'));
         }
 
-        if ($thread->user_id !== $command->user_id && !$this->authorization->allows($command->user_id, 'thread.delete_any')) {
-            throw new ForbiddenException($this->translator->trans('errors.forbidden'));
+        if ($this->authorization !== null) {
+            if ($thread->user_id === $command->user_id) {
+                if (!$this->authorization->allows($command->user_id, \App\Domain\Enums\SystemCapability::THREAD_DELETE) && !$this->authorization->allows($command->user_id, \App\Domain\Enums\SystemCapability::THREAD_DELETE_ANY)) {
+                    throw new ForbiddenException($this->translator->trans('errors.forbidden'));
+                }
+            } else {
+                if (!$this->authorization->allows($command->user_id, \App\Domain\Enums\SystemCapability::THREAD_DELETE_ANY) && !$this->authorization->allows($command->user_id, \App\Domain\Enums\SystemCapability::MODERATE_ALL)) {
+                    throw new ForbiddenException($this->translator->trans('errors.forbidden'));
+                }
+            }
         }
 
         $thread->deleted_at = date('Y-m-d H:i:s');

@@ -108,19 +108,23 @@ final class FeatureRegistry
             $fileName = (new \ReflectionClass($provider))->getFileName();
             $basePath = $fileName !== false ? dirname($fileName) : '';
             $regContext = new \Framework\Engine\ExtensionRegistrationContext($container, $manifest->getId(), $basePath);
-            $refMethod = new \ReflectionMethod($provider, 'register');
-            $firstParam = $refMethod->getParameters()[0] ?? null;
-            $paramType = $firstParam?->getType();
-            $typeName = $paramType instanceof \ReflectionNamedType ? $paramType->getName() : '';
-            if ($typeName === Container::class || is_subclass_of($typeName, Container::class)) {
-                $provider->register($container);
-            } else {
+            if ($provider instanceof \Framework\Contracts\Extension\ExtensionProviderInterface) {
                 $provider->register($regContext);
+            } elseif (method_exists($provider, 'register')) {
+                $refMethod = new \ReflectionMethod($provider, 'register');
+                $firstParam = $refMethod->getParameters()[0] ?? null;
+                $paramType = $firstParam?->getType();
+                $typeName = $paramType instanceof \ReflectionNamedType ? $paramType->getName() : '';
+                if ($typeName === Container::class || is_subclass_of($typeName, Container::class)) {
+                    $provider->register($container);
+                } else {
+                    $provider->register($regContext);
+                }
             }
         }
     }
 
-    public function getProvider(string $id, ?Container $container = null): FeatureProviderInterface
+    public function getProvider(string $id, ?Container $container = null): object
     {
         if (isset($this->providers[$id])) {
             return $this->providers[$id];
@@ -140,10 +144,6 @@ final class FeatureRegistry
             $provider = $container->get($class);
         } else {
             $provider = new $class();
-        }
-
-        if (!$provider instanceof FeatureProviderInterface) {
-            throw new InvalidArgumentException("Provider '{$class}' must implement FeatureProviderInterface.");
         }
 
         $this->providers[$id] = $provider;

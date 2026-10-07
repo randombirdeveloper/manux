@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'bold' => 'Fett',
   'code' => 'Codeblock',
   'italic' => 'Kursiv',
   'preview' => 'Vorschau',
   'quote' => 'Zitat',
-);
+];

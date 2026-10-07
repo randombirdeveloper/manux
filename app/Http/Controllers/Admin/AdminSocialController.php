@@ -33,7 +33,7 @@ class AdminSocialController extends AbstractAdminController
         $moveDownLabel = sanitize($this->trans('admin.modules.social.move_down'));
 
         $totalSocial = count($socialLinks);
-        $activeSocial = count(array_filter($socialLinks, fn($l) => !empty($l['url'])));
+        $activeSocial = count(array_filter($socialLinks, fn ($l) => !empty($l['url'])));
         $supportedPlatforms = count(SocialPlatform::cases());
 
         $tableBuilder = TableBuilder::create()
@@ -41,7 +41,7 @@ class AdminSocialController extends AbstractAdminController
             ->addStatCard($this->trans('admin.modules.social.title'), $totalSocial, 'fa-share-nodes', 'brand')
             ->addStatCard($this->trans('admin.modules.social.active_links'), $activeSocial, 'fa-link', 'emerald')
             ->addStatCard($this->trans('admin.modules.social.supported_platforms'), $supportedPlatforms, 'fa-globe', 'purple')
-            ->addColumn('order', $this->trans('admin.modules.social.order'), function($val, $row) use ($moveUpLabel, $moveDownLabel) {
+            ->addColumn('order', $this->trans('admin.modules.social.order'), function ($val, $row) use ($moveUpLabel, $moveDownLabel) {
                 $reorderUpUrl = route('admin.social.reorder');
                 $reorderDownUrl = route('admin.social.reorder');
                 $id = sanitize((string)$row['id']);
@@ -69,7 +69,7 @@ class AdminSocialController extends AbstractAdminController
                     </div>
                 </div>";
             }, 'left')
-            ->addColumn('platform', $this->trans('admin.modules.social.platform'), function($val, $row) {
+            ->addColumn('platform', $this->trans('admin.modules.social.platform'), function ($val, $row) {
                 $icon = sanitize((string)($row['icon'] ?? 'fa-solid fa-globe'));
                 $color = sanitize((string)($row['color'] ?? '#6366F1'));
                 $textColor = sanitize((string)($row['textColor'] ?? (($color === '#FFFC00' || $color === '#53FC18') ? '#000000' : '#ffffff')));
@@ -81,20 +81,20 @@ class AdminSocialController extends AbstractAdminController
                     <span class='font-bold text-white text-xs'>{$label}</span>
                 </div>";
             })
-            ->addColumn('url', $this->trans('admin.modules.social.url'), function($val) {
+            ->addColumn('url', $this->trans('admin.modules.social.url'), function ($val) {
                 $safeUrl = sanitize((string)$val);
                 return "<a href='{$safeUrl}' target='_blank' rel='noopener noreferrer' class='font-mono text-xs text-brand-400 hover:text-brand-300 no-underline inline-flex items-center gap-1.5 max-w-[180px] sm:max-w-xs truncate min-w-0'>
                     <span class='truncate min-w-0'>{$safeUrl}</span>
                     <i class='fa-solid fa-arrow-up-right-from-square text-[10px] opacity-70 shrink-0'></i>
                 </a>";
             })
-            ->addColumn('status', $this->trans('admin.common.status'), function($val) {
+            ->addColumn('status', $this->trans('admin.common.status'), function ($val) {
                 if (!empty($val)) {
                     return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'><span class='w-1.5 h-1.5 rounded-full bg-emerald-400'></span>" . sanitize(__('admin.common.active')) . "</span>";
                 }
                 return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-zinc-500/10 text-zinc-400 border border-zinc-500/20'><span class='w-1.5 h-1.5 rounded-full bg-zinc-400'></span>" . sanitize(__('admin.common.inactive')) . "</span>";
             })
-            ->addColumn('actions', $this->trans('admin.common.actions'), function($val, $row) use ($editLabel, $deleteLabel, $confirmDel) {
+            ->addColumn('actions', $this->trans('admin.common.actions'), function ($val, $row) use ($editLabel, $deleteLabel, $confirmDel) {
                 $editUrl = route('admin.social.edit', ['id' => $row['id']]);
                 $delUrl = route('admin.social.delete', ['id' => $row['id']]);
 

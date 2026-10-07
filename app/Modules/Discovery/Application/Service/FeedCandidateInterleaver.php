@@ -77,10 +77,10 @@ class FeedCandidateInterleaver
         string $sort = 'for_you'
     ): array {
         $relevantPool = $scored;
-        usort($relevantPool, static fn($a, $b) => $b['_score'] <=> $a['_score']);
+        usort($relevantPool, static fn ($a, $b) => $b['_score'] <=> $a['_score']);
 
         $discoveryPool = $scored;
-        usort($discoveryPool, static fn($a, $b) => $a['_disc_hash'] <=> $b['_disc_hash']);
+        usort($discoveryPool, static fn ($a, $b) => $a['_disc_hash'] <=> $b['_disc_hash']);
 
         $merged = [];
         $usedKeys = [];

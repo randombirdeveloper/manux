@@ -13,7 +13,8 @@ final class ModerationCommandService
     public function __construct(
         private readonly ReportRepositoryInterface $reports,
         private readonly ?TransactionManagerInterface $transactionManager = null
-    ) {}
+    ) {
+    }
 
     public function resolve(int $id): bool
     {

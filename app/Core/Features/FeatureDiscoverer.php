@@ -104,10 +104,23 @@ final class FeatureDiscoverer
             return;
         }
 
-        if (is_string($providerClass) && class_exists($providerClass) && method_exists($providerClass, 'manifest')) {
-            $manifest = $providerClass::manifest();
-            if ($manifest instanceof FeatureManifest && !$registry->hasManifest($manifest->getId())) {
-                $registry->registerManifest($manifest);
+        if (is_string($providerClass) && class_exists($providerClass)) {
+            if (method_exists($providerClass, 'manifest')) {
+                $manifest = $providerClass::manifest();
+                if ($manifest instanceof FeatureManifest && !$registry->hasManifest($manifest->getId())) {
+                    $registry->registerManifest($manifest);
+                }
+            } else {
+                $featureType = ($data['type'] ?? '') === 'plugin' ? FeatureType::PLUGIN : FeatureType::MODULE;
+                $featureManifest = new FeatureManifest(
+                    id: (string)$id,
+                    type: $featureType,
+                    providerClass: $providerClass,
+                    priority: (int)($data['priority'] ?? 100)
+                );
+                if (!$registry->hasManifest($featureManifest->getId())) {
+                    $registry->registerManifest($featureManifest);
+                }
             }
         }
     }

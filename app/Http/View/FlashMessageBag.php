@@ -8,7 +8,8 @@ final class FlashMessageBag
 {
     public function __construct(
         private readonly array $messages = []
-    ) {}
+    ) {
+    }
 
     public function get(string $key, ?string $default = null): ?string
     {

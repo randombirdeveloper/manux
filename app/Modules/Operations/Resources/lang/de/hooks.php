@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'action_registered' => 'Action-Hook :tag erfolgreich registriert.',
   'filter_applied' => 'Filter-Hook :tag erfolgreich angewendet.',
-);
+];

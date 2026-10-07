@@ -93,4 +93,22 @@ final class WebAuthHelper
         $_SESSION['avatar'] = '';
         return '';
     }
+
+    public static function hasCapability(\App\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|\BackedEnum|string $capability, ?int $userId = null): bool
+    {
+        $resolvedUserId = $userId ?? self::getUserId();
+        if ($resolvedUserId === null || $resolvedUserId <= 0) {
+            return false;
+        }
+
+        try {
+            if (function_exists('app') && app()->has(\App\Application\Contracts\PrincipalAuthorizationInterface::class)) {
+                return app(\App\Application\Contracts\PrincipalAuthorizationInterface::class)->hasCapability($resolvedUserId, $capability);
+            }
+        } catch (\Throwable) {
+            return false;
+        }
+
+        return false;
+    }
 }

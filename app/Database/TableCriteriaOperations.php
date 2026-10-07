@@ -57,7 +57,7 @@ final class TableCriteriaOperations
 
         foreach ($criteria as $col => $val) {
             if ($col === '$fulltext' && is_array($val) && isset($val['fields'], $val['query'])) {
-                $safeCols = implode(', ', array_map(fn($f) => '`' . SqlInjectionGuard::escapeIdentifier((string)$f) . '`', (array)$val['fields']));
+                $safeCols = implode(', ', array_map(fn ($f) => '`' . SqlInjectionGuard::escapeIdentifier((string)$f) . '`', (array)$val['fields']));
                 $pName = 'tf_ft_' . $counter++;
                 $whereParts[] = "MATCH ({$safeCols}) AGAINST (:{$pName} IN BOOLEAN MODE)";
                 $params[$pName] = (string)$val['query'];

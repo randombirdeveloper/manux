@@ -150,7 +150,7 @@ final class HtmlToMarkdownConverter
                 $inner = preg_replace('/<br\s*\/?>/i', "\n", $inner) ?? $inner;
                 $inner = preg_replace('/<p[^>]*>([\s\S]*?)<\/p>/i', "$1\n", $inner) ?? $inner;
                 $lines = explode("\n", trim(strip_tags($inner)));
-                $quotedLines = array_map(static fn(string $line): string => '> ' . trim($line), $lines);
+                $quotedLines = array_map(static fn (string $line): string => '> ' . trim($line), $lines);
                 return "\n\n" . implode("\n", $quotedLines) . "\n\n";
             },
             $content
@@ -215,7 +215,7 @@ final class HtmlToMarkdownConverter
                 $colCount = 0;
                 foreach ($trMatches[1] as $tr) {
                     preg_match_all('/<(?:th|td)[^>]*>([\s\S]*?)<\/(?:th|td)>/i', $tr, $cellMatches);
-                    $cells = array_map(static fn(string $c): string => trim(strip_tags($c)), $cellMatches[1] ?? []);
+                    $cells = array_map(static fn (string $c): string => trim(strip_tags($c)), $cellMatches[1] ?? []);
                     if ($cells !== []) {
                         $rows[] = $cells;
                         if (count($cells) > $colCount) {

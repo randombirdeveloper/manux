@@ -4,19 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Telemetry\WebVitalRecorderInterface;
 use App\Http\Psr7Response;
-use App\Logging\Logger;
 use Psr\Http\Message\ServerRequestInterface;
 
 final class WebVitalsController extends ApiController
 {
     private const VALID_METRICS = ['LCP', 'CLS', 'FID', 'TTFB', 'INP', 'FCP'];
-    private ?Logger $logger;
 
-    public function __construct(?Logger $logger = null)
-    {
+    public function __construct(
+        private readonly ?WebVitalRecorderInterface $recorder = null
+    ) {
         parent::__construct();
-        $this->logger = $logger ?? (function_exists('app') && app()->has(Logger::class) ? app(Logger::class) : null);
     }
 
     public function collect(ServerRequestInterface $request): Psr7Response
@@ -40,17 +39,12 @@ final class WebVitalsController extends ApiController
         }
 
         $rating = strtolower(trim((string)($data['rating'] ?? 'unknown')));
-        $route = (string)($data['route'] ?? '');
+        $route = (string)($data['route'] ?? '/');
         $deviceClass = (string)($data['device_class'] ?? 'desktop');
+        $release = (string)($data['release'] ?? 'v1.0.0');
 
-        if ($this->logger !== null) {
-            $this->logger->info((string)__('seo.telemetry.accepted'), [
-                'metric' => $metric,
-                'value' => $value,
-                'rating' => $rating,
-                'route' => $route,
-                'device_class' => $deviceClass,
-            ]);
+        if ($this->recorder !== null) {
+            $this->recorder->record($metric, $value, $rating, $route, $deviceClass, $release);
         }
 
         return $this->jsonResponse([

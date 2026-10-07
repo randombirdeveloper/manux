@@ -51,7 +51,7 @@ final class ViewRegistry
         foreach ($this->slots as $slot => $contributions) {
             $this->slots[$slot] = array_filter(
                 $contributions,
-                static fn(ViewSlotContribution $c): bool => $c->getPluginId() !== $pluginId
+                static fn (ViewSlotContribution $c): bool => $c->getPluginId() !== $pluginId
             );
         }
     }
@@ -91,7 +91,7 @@ final class ViewRegistry
         }
 
         $contributions = $this->slots[$slot];
-        usort($contributions, static fn(ViewSlotContribution $a, ViewSlotContribution $b): int => $a->getPriority() <=> $b->getPriority());
+        usort($contributions, static fn (ViewSlotContribution $a, ViewSlotContribution $b): int => $a->getPriority() <=> $b->getPriority());
 
         $output = '';
         foreach ($contributions as $contribution) {
@@ -133,9 +133,11 @@ final class ViewRegistry
 
         foreach ($manifests as $manifest) {
             $provider = $registry->getProvider($manifest->getId());
-            foreach ($provider->views() as $viewSource) {
-                if ($viewSource instanceof ViewSource) {
-                    $this->registerSource($viewSource);
+            if ($provider instanceof \Framework\Contracts\Extension\ViewContributorInterface || method_exists($provider, 'views')) {
+                foreach ($provider->views() as $viewSource) {
+                    if ($viewSource instanceof ViewSource) {
+                        $this->registerSource($viewSource);
+                    }
                 }
             }
         }

@@ -106,7 +106,7 @@ class ThreadWebController
 
         $criteria = [];
         $currentUserId = current_user_id() ?? 0;
-        $canManage = $this->authorization !== null && $currentUserId > 0 && $this->authorization->allows($currentUserId, 'thread.manage');
+        $canManage = $this->authorization !== null && $currentUserId > 0 && $this->authorization->allows($currentUserId, \App\Domain\Enums\SystemCapability::THREAD_MANAGE);
         if (!$canManage) {
             $criteria['is_private'] = 0;
         }
@@ -136,7 +136,7 @@ class ThreadWebController
         $totalThreads = $this->threads->count($criteria);
         $threads = $this->threads->findBy($criteria, $orderBy, $perPage, $offset);
         if (!$canManage) {
-            $threads = array_values(array_filter($threads, static fn($t): bool => !(bool)($t->is_private ?? false)));
+            $threads = array_values(array_filter($threads, static fn ($t): bool => !(bool)($t->is_private ?? false)));
         }
         $totalPages = max(1, (int)ceil($totalThreads / $perPage));
 

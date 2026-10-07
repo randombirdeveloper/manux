@@ -54,12 +54,12 @@ class Grammar
         }
 
         foreach ($blueprint->getPrimaryKeys() as $cols) {
-            $escaped = array_map(fn($c) => "`{$c}`", $cols);
+            $escaped = array_map(fn ($c) => "`{$c}`", $cols);
             $columns[] = "PRIMARY KEY (" . implode(', ', $escaped) . ")";
         }
 
         foreach ($blueprint->getUniques() as $cols) {
-            $escaped = array_map(fn($c) => "`{$c}`", $cols);
+            $escaped = array_map(fn ($c) => "`{$c}`", $cols);
             $columns[] = "UNIQUE (" . implode(', ', $escaped) . ")";
         }
 
@@ -106,17 +106,17 @@ class Grammar
         }
         $primaryCols = array_unique($primaryCols);
         if (!empty($primaryCols)) {
-            $escaped = array_map(fn($c) => "`{$c}`", $primaryCols);
+            $escaped = array_map(fn ($c) => "`{$c}`", $primaryCols);
             $columns[] = "PRIMARY KEY (" . implode(', ', $escaped) . ")";
         }
 
         foreach ($blueprint->getUniques() as $name => $cols) {
-            $escaped = array_map(fn($c) => "`{$c}`", $cols);
+            $escaped = array_map(fn ($c) => "`{$c}`", $cols);
             $columns[] = "UNIQUE KEY `{$name}` (" . implode(', ', $escaped) . ")";
         }
 
         foreach ($blueprint->getIndexes() as $name => $cols) {
-            $escaped = array_map(fn($c) => "`{$c}`", $cols);
+            $escaped = array_map(fn ($c) => "`{$c}`", $cols);
             $columns[] = "INDEX `{$name}` (" . implode(', ', $escaped) . ")";
         }
 
@@ -166,12 +166,12 @@ class Grammar
         }
         $primaryCols = array_unique($primaryCols);
         if (!empty($primaryCols)) {
-            $escaped = array_map(fn($c) => "\"{$c}\"", $primaryCols);
+            $escaped = array_map(fn ($c) => "\"{$c}\"", $primaryCols);
             $columns[] = "PRIMARY KEY (" . implode(', ', $escaped) . ")";
         }
 
         foreach ($blueprint->getUniques() as $name => $cols) {
-            $escaped = array_map(fn($c) => "\"{$c}\"", $cols);
+            $escaped = array_map(fn ($c) => "\"{$c}\"", $cols);
             $columns[] = "CONSTRAINT \"{$name}\" UNIQUE (" . implode(', ', $escaped) . ")";
         }
 

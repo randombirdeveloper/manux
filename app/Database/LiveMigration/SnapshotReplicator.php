@@ -96,8 +96,8 @@ final class SnapshotReplicator
 
         $columns = array_keys($rows[0]);
         $quotedTable = $this->quoteIdentifier($targetPdo, $table);
-        $quotedCols = implode(', ', array_map(fn($c) => $this->quoteIdentifier($targetPdo, (string)$c), $columns));
-        $placeholders = implode(', ', array_map(fn($c) => ':' . (string)$c, $columns));
+        $quotedCols = implode(', ', array_map(fn ($c) => $this->quoteIdentifier($targetPdo, (string)$c), $columns));
+        $placeholders = implode(', ', array_map(fn ($c) => ':' . (string)$c, $columns));
 
         $sql = "INSERT INTO {$quotedTable} ({$quotedCols}) VALUES ({$placeholders})";
         $stmt = $targetPdo->prepare($sql);

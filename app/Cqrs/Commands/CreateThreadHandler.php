@@ -41,7 +41,9 @@ class CreateThreadHandler implements CommandHandlerInterface
 
     public function handle(object $command): Thread
     {
-        if (!$command instanceof CreateThreadCommand) { throw new \InvalidArgumentException('Expected instance of ' . CreateThreadCommand::class); }
+        if (!$command instanceof CreateThreadCommand) {
+            throw new \InvalidArgumentException('Expected instance of ' . CreateThreadCommand::class);
+        }
 
         $errors = $this->validator->validate([
             'title' => $command->title,

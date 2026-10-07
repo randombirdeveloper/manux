@@ -6,8 +6,8 @@ return array_merge([
     'App\\Domain\\Entities\\Badge' => [
         "table" => 'badges',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -49,8 +49,8 @@ return array_merge([
     'App\\Domain\\Entities\\BlockRoleLimit' => [
         "table" => 'block_role_limits',
         "primary_key" => 'role_id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'role_id' => [
                 'name' => 'role_id',
@@ -66,9 +66,9 @@ return array_merge([
     ],
     'App\\Domain\\Entities\\Bookmark' => [
         "table" => 'bookmarks',
-        "primary_key" => NULL,
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "primary_key" => null,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'user_id' => [
                 'name' => 'user_id',
@@ -95,8 +95,8 @@ return array_merge([
     'App\\Domain\\Entities\\DailyQuest' => [
         "table" => 'daily_quests',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -138,8 +138,8 @@ return array_merge([
     'App\\Domain\\Entities\\PostReaction' => [
         "table" => 'post_reactions',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -176,8 +176,8 @@ return array_merge([
     'App\\Domain\\Entities\\ReputationPurchase' => [
         "table" => 'reputation_purchases',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -224,8 +224,8 @@ return array_merge([
     'App\\Domain\\Entities\\ReputationShopItem' => [
         "table" => 'reputation_shop_items',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -266,9 +266,9 @@ return array_merge([
     ],
     'App\\Domain\\Entities\\UserBadge' => [
         "table" => 'user_badges',
-        "primary_key" => NULL,
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "primary_key" => null,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'user_id' => [
                 'name' => 'user_id',
@@ -290,8 +290,8 @@ return array_merge([
     'App\\Domain\\Entities\\UserBlock' => [
         "table" => 'user_blocks',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -318,8 +318,8 @@ return array_merge([
     'App\\Domain\\Entities\\UserQuestProgress' => [
         "table" => 'user_quest_progress',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -361,8 +361,8 @@ return array_merge([
     'App\\Domain\\Entities\\UserStreak' => [
         "table" => 'user_streaks',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -394,8 +394,8 @@ return array_merge([
     'App\\Domain\\Entities\\Vote' => [
         "table" => 'votes',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',

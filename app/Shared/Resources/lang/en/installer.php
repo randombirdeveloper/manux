@@ -37,5 +37,6 @@ return [
     'cron_instruction' => 'Configure the hosting cron job on your cPanel or server:',
     'btn_go_to_admin' => 'Go to Admin Panel',
     'btn_go_to_home' => 'Visit Forum',
+    'btn_migrate_community' => 'Migrate Existing Forum',
     'already_installed' => 'Manux Forum is already installed.',
 ];

@@ -10,7 +10,8 @@ final class ContactService
 {
     public function __construct(
         private readonly SettingsSchemaManager $settingsManager
-    ) {}
+    ) {
+    }
 
     public function getContactData(): array
     {

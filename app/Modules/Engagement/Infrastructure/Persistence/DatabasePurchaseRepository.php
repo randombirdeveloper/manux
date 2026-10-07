@@ -44,8 +44,8 @@ class DatabasePurchaseRepository implements PurchaseRepositoryInterface, LegacyP
         }
 
         $itemIds = array_values(array_unique(array_filter(
-            array_map(static fn(ReputationPurchase $p): int => (int)$p->item_id, $purchases),
-            static fn(int $id): bool => $id > 0
+            array_map(static fn (ReputationPurchase $p): int => (int)$p->item_id, $purchases),
+            static fn (int $id): bool => $id > 0
         )));
 
         $itemMap = [];

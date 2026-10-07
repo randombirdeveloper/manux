@@ -11,7 +11,8 @@ final class WebhookDeliveryQueryService
 {
     public function __construct(
         private readonly SettingsRepositoryInterface $settings
-    ) {}
+    ) {
+    }
 
     public function getDeliveries(): array
     {

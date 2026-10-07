@@ -35,28 +35,28 @@ class AdminTokenController extends AbstractAdminController
             ->addStatCard($this->trans('admin.modules.tokens.stat_used'), $stats['used'], 'fa-user-check', 'emerald')
             ->addStatCard($this->trans('admin.modules.tokens.stat_active'), $stats['active'], 'fa-shield-halved', 'purple')
             ->addColumn('id', $this->trans('admin.common.id'), null, 'left')
-            ->addColumn('user_id', $this->trans('admin.modules.tokens.user'), function($val) {
+            ->addColumn('user_id', $this->trans('admin.modules.tokens.user'), function ($val) {
                 $name = $this->tokenService->getUserName((int)$val);
                 return "<span class='text-white font-semibold flex items-center gap-2'><i class='fa-solid fa-user-shield text-brand-500'></i>" . sanitize((string)$name) . "</span>";
             })
-            ->addColumn('name', $this->trans('admin.modules.tokens.name'), function($val) {
+            ->addColumn('name', $this->trans('admin.modules.tokens.name'), function ($val) {
                 return "<span class='font-mono text-xs text-white font-bold'>" . sanitize((string)$val) . "</span>";
             })
-            ->addColumn('abilities_json', $this->trans('admin.modules.tokens.abilities'), function($val) {
+            ->addColumn('abilities_json', $this->trans('admin.modules.tokens.abilities'), function ($val) {
                 $scopes = json_decode((string)$val, true);
                 if (!is_array($scopes) || empty($scopes)) {
                     $scopes = ['*'];
                 }
-                $tags = array_map(static fn(string $s): string => "<span class='font-mono text-xs bg-dark-bg px-2 py-0.5 rounded border border-dark-border text-dark-muted'>" . sanitize($s) . "</span>", $scopes);
+                $tags = array_map(static fn (string $s): string => "<span class='font-mono text-xs bg-dark-bg px-2 py-0.5 rounded border border-dark-border text-dark-muted'>" . sanitize($s) . "</span>", $scopes);
                 return implode(' ', $tags);
             })
-            ->addColumn('last_used_at', $this->trans('admin.modules.tokens.last_used_at'), function($val) {
+            ->addColumn('last_used_at', $this->trans('admin.modules.tokens.last_used_at'), function ($val) {
                 return "<span class='text-dark-muted text-xs font-mono'>" . sanitize((string)($val ?: '-')) . "</span>";
             }, 'center')
-            ->addColumn('expires_at', $this->trans('admin.modules.tokens.expires_at'), function($val) {
+            ->addColumn('expires_at', $this->trans('admin.modules.tokens.expires_at'), function ($val) {
                 return "<span class='text-dark-muted text-xs font-mono'>" . sanitize((string)($val ?: '-')) . "</span>";
             }, 'center')
-            ->addColumn('actions', $this->trans('admin.common.actions'), function($val, $row) use ($revokeLabel, $confirmRevoke) {
+            ->addColumn('actions', $this->trans('admin.common.actions'), function ($val, $row) use ($revokeLabel, $confirmRevoke) {
                 $revokeUrl = route('admin.tokens.revoke', ['id' => $row['id']]);
 
                 return "<div class='flex items-center justify-end gap-2'>

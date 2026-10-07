@@ -11,7 +11,8 @@ final class AuditQueryService
 {
     public function __construct(
         private readonly AuditLogRepositoryInterface $auditLogs
-    ) {}
+    ) {
+    }
 
     public function getRecentLogs(int $limit = 50): array
     {
@@ -21,8 +22,8 @@ final class AuditQueryService
     public function getStats(array $logs): array
     {
         $total = count($logs);
-        $today = count(array_filter($logs, fn($l) => $l instanceof AuditLog && str_starts_with((string)$l->created_at, date('Y-m-d'))));
-        $uniqueUsers = count(array_unique(array_filter(array_map(fn($l) => $l instanceof AuditLog ? $l->user_id : null, $logs))));
+        $today = count(array_filter($logs, fn ($l) => $l instanceof AuditLog && str_starts_with((string)$l->created_at, date('Y-m-d'))));
+        $uniqueUsers = count(array_unique(array_filter(array_map(fn ($l) => $l instanceof AuditLog ? $l->user_id : null, $logs))));
 
         return [
             'total' => $total,

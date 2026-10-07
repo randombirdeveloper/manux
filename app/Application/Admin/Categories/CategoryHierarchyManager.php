@@ -57,9 +57,9 @@ final class CategoryHierarchyManager
                 return (int)$candidate->parent_id === (int)$category->parent_id;
             }
         );
-        usort($siblings, static fn(Category $left, Category $right): int => $left->order_position <=> $right->order_position);
+        usort($siblings, static fn (Category $left, Category $right): int => $left->order_position <=> $right->order_position);
 
-        $index = array_search($categoryId, array_map(static fn(Category $item): ?int => $item->id, $siblings), true);
+        $index = array_search($categoryId, array_map(static fn (Category $item): ?int => $item->id, $siblings), true);
         if (!is_int($index)) {
             return;
         }

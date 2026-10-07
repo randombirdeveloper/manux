@@ -67,25 +67,23 @@ class DesignRollbackService
         $release = $this->em->query('forum_design_releases')->where('id', $releaseId)->first();
 
         if (!$release) {
-            throw new NotFoundException(function_exists('__') ? (string)__('builder.release_not_found', [], 'Geri yüklenecek yayın bulunamadı.') : 'Geri yüklenecek yayın bulunamadı.');
+            throw new NotFoundException((string)__('builder.release_not_found'));
         }
 
         $tenantId = (string)$release['tenant_id'];
         $theme = (string)$release['theme'];
         $manifest = json_decode((string)$release['manifest_json'], true) ?: [];
 
-        if ($userId !== 1) {
-            $session = $_SESSION ?? [];
-            $isAdmin = !empty($session['is_admin'])
-                || !empty($session['user']['is_admin'])
-                || (($session['role'] ?? ($session['user']['role'] ?? '')) === 'admin');
-            $userRoleId = $this->getUserRoleId($userId);
-            if (!$isAdmin && $userRoleId !== 1 && $this->rbac !== null) {
-                if (!$this->rbac->roleHasPermission($userRoleId, 'theme.customize')) {
-                    throw new ForbiddenException(function_exists('__') ? (string)__('builder.customize_forbidden', [], 'Tasarım düzenleme yetkiniz bulunmamaktadır.') : 'Tasarım düzenleme yetkiniz bulunmamaktadır.');
+        $userRoleId = $this->getUserRoleId($userId);
+        if ($this->rbac !== null) {
+            $hasRootOrAdmin = $this->rbac->roleHasPermission($userRoleId, \App\Domain\Enums\SystemCapability::ROOT)
+                || $this->rbac->roleHasPermission($userRoleId, \App\Domain\Enums\SystemCapability::ADMIN_ACCESS);
+            if (!$hasRootOrAdmin) {
+                if (!$this->rbac->roleHasPermission($userRoleId, \App\Domain\Enums\SystemCapability::MANAGE_THEMES)) {
+                    throw new ForbiddenException((string)__('builder.customize_forbidden'));
                 }
-                if ($includeCategories && !$this->rbac->roleHasPermission($userRoleId, 'category.edit')) {
-                    throw new ForbiddenException(function_exists('__') ? (string)__('builder.category_rollback_forbidden', [], 'Kategori hiyerarşisini geri alma yetkiniz bulunmamaktadır.') : 'Kategori hiyerarşisini geri alma yetkiniz bulunmamaktadır.');
+                if ($includeCategories && !$this->rbac->roleHasPermission($userRoleId, \App\Domain\Enums\SystemCapability::CATEGORY_EDIT)) {
+                    throw new ForbiddenException((string)__('builder.category_rollback_forbidden'));
                 }
             }
         }

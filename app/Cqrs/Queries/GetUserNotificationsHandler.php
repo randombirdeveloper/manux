@@ -18,7 +18,9 @@ class GetUserNotificationsHandler implements QueryHandlerInterface
 
     public function handle(object $query): array
     {
-        if (!$query instanceof GetUserNotificationsQuery) { throw new \InvalidArgumentException('Expected instance of ' . GetUserNotificationsQuery::class); }
+        if (!$query instanceof GetUserNotificationsQuery) {
+            throw new \InvalidArgumentException('Expected instance of ' . GetUserNotificationsQuery::class);
+        }
 
         return $this->notifications->findUnreadByUser($query->userId, $query->limit);
     }

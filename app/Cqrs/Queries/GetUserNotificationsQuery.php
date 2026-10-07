@@ -11,5 +11,6 @@ class GetUserNotificationsQuery implements QueryInterface
     public function __construct(
         public int $userId,
         public int $limit = 50
-    ) {}
+    ) {
+    }
 }

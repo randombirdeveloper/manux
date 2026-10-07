@@ -4,19 +4,30 @@ declare(strict_types=1);
 
 namespace App\Core;
 
-abstract class ServiceProvider
-{
-    protected Container $container;
+use Framework\Contracts\Extension\ExtensionProviderInterface;
+use Framework\Contracts\Extension\RegistrationContext;
+use Framework\Contracts\Extension\RuntimeContext;
 
-    public function __construct(Container $container)
+abstract class ServiceProvider implements ExtensionProviderInterface
+{
+    protected ?Container $container = null;
+
+    public function __construct(?Container $container = null)
     {
         $this->container = $container;
     }
 
-    abstract public function register(): void;
-
-    public function boot(): void
+    public function register(?RegistrationContext $context = null): void
     {
+        if ($this->container === null && $context instanceof Container) {
+            $this->container = $context;
+        }
+    }
 
+    public function boot(?RuntimeContext $context = null): void
+    {
+        if ($this->container === null && $context instanceof Container) {
+            $this->container = $context;
+        }
     }
 }

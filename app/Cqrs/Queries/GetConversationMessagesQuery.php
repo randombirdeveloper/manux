@@ -12,5 +12,6 @@ class GetConversationMessagesQuery implements QueryInterface
         public int $conversationId,
         public int $limit = 50,
         public int $offset = 0
-    ) {}
+    ) {
+    }
 }

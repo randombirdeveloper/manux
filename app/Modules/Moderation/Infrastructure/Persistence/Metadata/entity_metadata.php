@@ -6,8 +6,8 @@ return [
     'App\\Domain\\Entities\\Report' => [
         "table" => 'reports',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -64,8 +64,8 @@ return [
     'App\\Domain\\Entities\\WarningReason' => [
         "table" => 'warning_reasons',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -102,8 +102,8 @@ return [
     'App\\Domain\\Entities\\ThreadAdultContent' => [
         "table" => 'thread_adult_contents',
         "primary_key" => 'thread_id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'thread_id' => [
                 'name' => 'thread_id',

@@ -161,7 +161,7 @@ class ThreadDetailPresenter
         $category = $this->categories?->find((int)$thread->category_id);
 
         $lastReadPostId = $this->trackReadPosition($userId, $id, $tenantIdStr, $posts);
-        $postIds = array_map(static fn(object $p): int => (int)($p->id ?? 0), $posts);
+        $postIds = array_map(static fn (object $p): int => (int)($p->id ?? 0), $posts);
         $reactionsMap = $this->reactions?->summariesForPosts($tenantId, $postIds, $userId > 0 ? $userId : null) ?? [];
 
         $authorsMap = $this->postAssembler->buildAuthorsMap($this->users, $posts, (int)$thread->user_id);

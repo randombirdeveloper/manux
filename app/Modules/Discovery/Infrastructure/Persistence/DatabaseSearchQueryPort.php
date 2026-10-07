@@ -232,7 +232,7 @@ final class DatabaseSearchQueryPort implements SearchQueryPortInterface
         int $threadPostsPerPage
     ): array {
         $anonFallback = (string)__('threads.anonymous_author');
-        $postIds = array_map(static fn(array $r): int => (int)$r['id'], $rows);
+        $postIds = array_map(static fn (array $r): int => (int)$r['id'], $rows);
         $seqNumbers = $this->snippetHelper->calculateBatchPostSequenceNumbers($this->connection, $threadId, $postIds);
         $results = [];
 

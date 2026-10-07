@@ -51,15 +51,15 @@ class AdminRoleController extends AbstractAdminController
         $rawGuestId = (int)$this->settingsSchemaManager->getSetting('default_guest_role_id', 0);
         $rawBannedId = (int)$this->settingsSchemaManager->getSetting('default_banned_role_id', 0);
 
-        $defaultMemberRoleId = (isset($rolesById[$rawMemberId]) && $rolesById[$rawMemberId] === 'member')
+        $defaultMemberRoleId = ($rawMemberId > 0 && isset($rolesById[$rawMemberId]))
             ? $rawMemberId
             : ($rolesBySlug['member'] ?? $rawMemberId);
 
-        $defaultGuestRoleId = (isset($rolesById[$rawGuestId]) && $rolesById[$rawGuestId] === 'guest')
+        $defaultGuestRoleId = ($rawGuestId > 0 && isset($rolesById[$rawGuestId]))
             ? $rawGuestId
             : ($rolesBySlug['guest'] ?? $rawGuestId);
 
-        $defaultBannedRoleId = (isset($rolesById[$rawBannedId]) && $rolesById[$rawBannedId] === 'banned')
+        $defaultBannedRoleId = ($rawBannedId > 0 && isset($rolesById[$rawBannedId]))
             ? $rawBannedId
             : ($rolesBySlug['banned'] ?? $rawBannedId);
 
@@ -80,7 +80,7 @@ class AdminRoleController extends AbstractAdminController
             'activeRoute' => 'roles',
             'rolesTable' => $rolesTable,
             'rolesCount' => count($roles),
-            'customRolesCount' => count(array_filter($roles, fn($r) => empty($r['is_system']))),
+            'customRolesCount' => count(array_filter($roles, fn ($r) => empty($r['is_system']))),
         ]);
     }
 

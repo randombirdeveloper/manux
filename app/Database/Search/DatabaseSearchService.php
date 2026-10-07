@@ -130,9 +130,16 @@ final class DatabaseSearchService
 
         $dataQuery = clone $baseQuery;
         $dataQuery->select(
-            't.id', 't.title', 't.slug', 't.user_id', 't.content', 't.created_at', 't.views',
+            't.id',
+            't.title',
+            't.slug',
+            't.user_id',
+            't.content',
+            't.created_at',
+            't.views',
             'u.username AS author_name',
-            'c.name AS category_name', 'c.slug AS category_slug'
+            'c.name AS category_name',
+            'c.slug AS category_slug'
         );
 
         if ($sort === 'newest') {

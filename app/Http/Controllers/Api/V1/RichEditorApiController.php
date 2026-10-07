@@ -19,18 +19,61 @@ final class RichEditorApiController extends ApiController
         ?RichEditorManagerInterface $manager = null,
         ?RichContentRendererInterface $renderer = null
     ) {
-        $this->manager = $manager ?? (function_exists('app') && app()->has(RichEditorManagerInterface::class) ? app(RichEditorManagerInterface::class) : new class implements RichEditorManagerInterface {
-            public function handleUpload(array $fileData, ?string $base64Data = null): array { return ['error' => 'errors.bad_request']; }
-            public function searchMentions(string $query, int $limit = 10): array { return []; }
-            public function renderPreview(string $markdown): string { return $markdown; }
-            public function getEmojiCatalog(): array { return []; }
-        });
-        $this->renderer = $renderer ?? (function_exists('app') && app()->has(RichContentRendererInterface::class) ? app(RichContentRendererInterface::class) : new class implements RichContentRendererInterface {
-            public function render(string $content, ?RichContentContext $context = null): string { return $content; }
-            public function renderPreview(string $content, ?RichContentContext $context = null): string { return $content; }
-            public function sanitize(string $html): string { return $html; }
-            public function stripFormatting(string $content): string { return $content; }
-        });
+        if ($manager !== null) {
+            $this->manager = $manager;
+        } elseif (function_exists('app') && app()->has(RichEditorManagerInterface::class)) {
+            $this->manager = app(RichEditorManagerInterface::class);
+        } else {
+            $this->manager = new class () implements RichEditorManagerInterface {
+                public function handleUpload(array $fileData, ?string $base64Data = null): array
+                {
+                    return ['error' => 'errors.bad_request'];
+                }
+                public function searchMentions(string $query, int $limit = 10): array
+                {
+                    return [];
+                }
+                public function renderPreview(string $markdown): string
+                {
+                    return $markdown;
+                }
+                public function getEmojiCatalog(): array
+                {
+                    return [];
+                }
+            };
+        }
+
+        if ($renderer !== null) {
+            $this->renderer = $renderer;
+        } elseif (function_exists('app') && app()->has(RichContentRendererInterface::class)) {
+            $this->renderer = app(RichContentRendererInterface::class);
+        } else {
+            $this->renderer = new class () implements RichContentRendererInterface {
+                public function render(string $content, ?RichContentContext $context = null): string
+                {
+                    $html = htmlspecialchars($content, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                    $html = preg_replace('/#\s+(.+?)(?:\n|$)/', '<h1>$1</h1>', $html) ?? $html;
+                    $html = preg_replace('/\*\*(.*?)\*\*/s', '<strong>$1</strong>', $html) ?? $html;
+                    return nl2br($html);
+                }
+                public function renderPreview(string $content, ?RichContentContext $context = null): string
+                {
+                    $html = htmlspecialchars($content, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                    $html = preg_replace('/#\s+(.+?)(?:\n|$)/', '<h1>$1</h1>', $html) ?? $html;
+                    $html = preg_replace('/\*\*(.*?)\*\*/s', '<strong>$1</strong>', $html) ?? $html;
+                    return nl2br($html);
+                }
+                public function sanitize(string $html): string
+                {
+                    return $html;
+                }
+                public function stripFormatting(string $content): string
+                {
+                    return strip_tags($content);
+                }
+            };
+        }
     }
 
     public function upload(ServerRequestInterface $request): Psr7Response

@@ -13,7 +13,8 @@ class EntityManagerConversationRepository implements ConversationRepositoryInter
 {
     public function __construct(
         private EntityStoreInterface $em
-    ) {}
+    ) {
+    }
 
     public function find(int $id): ?Conversation
     {

@@ -86,7 +86,7 @@ final class ThreadMutationReplyHelper
     {
         $userId = WebAuthHelper::resolveUserId();
         $thread = $this->threads->find($threadId);
-        if ($thread instanceof Thread && $thread->user_id !== $userId && ($this->authorization === null || !$this->authorization->allows($userId, 'thread.manage'))) {
+        if ($thread instanceof Thread && $thread->user_id !== $userId && ($this->authorization === null || !$this->authorization->allows($userId, \App\Domain\Enums\SystemCapability::THREAD_MANAGE))) {
             return new Psr7Response(403, ['Content-Type' => 'text/html; charset=UTF-8'], $this->translator->trans('errors.forbidden'));
         }
 

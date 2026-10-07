@@ -27,7 +27,7 @@ final class ThreadPostViewAssembler
             return [];
         }
 
-        $authorIds = array_values(array_unique(array_filter(array_map(static fn(object $p): int => (int)($p->user_id ?? 0), $posts))));
+        $authorIds = array_values(array_unique(array_filter(array_map(static fn (object $p): int => (int)($p->user_id ?? 0), $posts))));
         if (!in_array($threadUserId, $authorIds, true)) {
             $authorIds[] = $threadUserId;
         }
@@ -43,7 +43,7 @@ final class ThreadPostViewAssembler
 
     public function buildPostViews(array $posts, array $authorsMap, int $threadId, string $anonFallback): array
     {
-        $authorIds = array_values(array_unique(array_filter(array_map(static fn(object $p): int => (int)($p->user_id ?? 0), $posts))));
+        $authorIds = array_values(array_unique(array_filter(array_map(static fn (object $p): int => (int)($p->user_id ?? 0), $posts))));
         $viewerUserId = (int)(current_user_id() ?? 0);
         $roleId = (int)($_SESSION['role_id'] ?? 2);
         $hasBypass = in_array($roleId, [1, 2], true);

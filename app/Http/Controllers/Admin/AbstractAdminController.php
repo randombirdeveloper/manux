@@ -14,7 +14,8 @@ abstract class AbstractAdminController
     public function __construct(
         protected readonly AdminResponder $responder,
         protected readonly Translator $translator
-    ) {}
+    ) {
+    }
 
     protected function redirect(string $to, array|int $paramsOrStatus = [], int $status = 302): Psr7Response
     {
@@ -74,10 +75,34 @@ abstract class AbstractAdminController
         return in_array($val, $allowed, true) ? $val : $default;
     }
 
-    protected function getAuthenticatedUserId(Psr7Request $request, int $fallback = 1): int
+    protected function getAuthenticatedUserId(Psr7Request $request, int $fallback = 0): int
     {
-        $id = $request->getAttribute('user_id');
-        return is_numeric($id) && (int)$id > 0 ? (int)$id : $fallback;
+        $id = $request->getAttribute('user_id') ?? $request->getAttribute('auth_user_id');
+        if (is_numeric($id) && (int)$id > 0) {
+            return (int)$id;
+        }
+
+        if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+            @session_start();
+        }
+
+        $sessId = $_SESSION['user_id'] ?? $_SESSION['user']['id'] ?? $_SESSION['admin_user_id'] ?? null;
+        return is_numeric($sessId) && (int)$sessId > 0 ? (int)$sessId : $fallback;
+    }
+
+    protected function getAuthenticatedRoleId(Psr7Request $request, int $fallback = 0): int
+    {
+        $roleId = $request->getAttribute('role_id');
+        if (is_numeric($roleId) && (int)$roleId > 0) {
+            return (int)$roleId;
+        }
+
+        if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+            @session_start();
+        }
+
+        $sessRoleId = $_SESSION['role_id'] ?? $_SESSION['user']['role_id'] ?? null;
+        return is_numeric($sessRoleId) && (int)$sessRoleId > 0 ? (int)$sessRoleId : $fallback;
     }
 
     protected function errorJson(string $messageKey, int $status = 400, array $params = []): Psr7Response

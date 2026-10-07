@@ -12,7 +12,8 @@ final class UiShowcaseService
 {
     public function __construct(
         private readonly Translator $translator
-    ) {}
+    ) {
+    }
 
     public function buildDemoForm(): FormBuilder
     {

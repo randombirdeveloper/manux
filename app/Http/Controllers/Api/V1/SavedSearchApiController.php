@@ -9,6 +9,7 @@ use App\Domain\Repositories\CommunityFeatureRepositoryInterface;
 use App\Domain\Repositories\SavedSearchRepositoryInterface;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
+
 final class SavedSearchApiController extends ApiController
 {
     private SavedSearchRepositoryInterface $repo;
@@ -41,7 +42,7 @@ final class SavedSearchApiController extends ApiController
         }
 
         $searches = $this->repo->listUserSearches($userId, $tenantId);
-        $data = array_map(fn(SavedSearch $s) => [
+        $data = array_map(fn (SavedSearch $s) => [
             'id' => $s->id,
             'name' => $s->name,
             'criteria' => $s->getCriteria(),

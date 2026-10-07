@@ -119,9 +119,11 @@ final class TranslationSourceRegistry
 
         foreach ($manifests as $manifest) {
             $provider = $registry->getProvider($manifest->getId());
-            foreach ($provider->translations() as $translation) {
-                if ($translation instanceof TranslationSource) {
-                    $this->registerSource($translation);
+            if ($provider instanceof \Framework\Contracts\Extension\TranslationContributorInterface || method_exists($provider, 'translations')) {
+                foreach ($provider->translations() as $translation) {
+                    if ($translation instanceof TranslationSource) {
+                        $this->registerSource($translation);
+                    }
                 }
             }
         }

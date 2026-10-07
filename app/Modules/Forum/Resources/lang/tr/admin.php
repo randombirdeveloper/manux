@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'categories' =>
-    array (
+     [
       'compact_card' => 'Sıkıştırılmış / Küçük Kategori',
       'access_permission' => 'Erişim İzni',
       'allowed' => 'İzinli',
@@ -70,9 +70,9 @@ return array (
       'status_popular_help' => 'Kategori üst başlıktaki popüler kategoriler barında ve öne çıkan listelerde gösterilir',
       'new_category_subtitle' => 'Yeni forum kategorisi ekleyin, hiyerarşiyi ve erişim izinlerini düzenleyin',
       'edit_category_subtitle' => 'Kategori bilgilerini, ikonunu ve hiyerarşi izinlerini güncelleyin',
-    ),
+    ],
     'topics' =>
-    array (
+     [
       'add_sample_reply' => 'Örnek Cevap Ekle',
       'admin_saved_preview' => 'Yönetici düzenlemeleri kaydedildiğinde konu akışında görünüm bu şekilde olacaktır.',
       'admin_sim_title' => 'Yönetici Önizlemesi & Yanıt Simülasyonu',
@@ -127,9 +127,9 @@ return array (
       'wysiwyg_quote' => 'Alıntı',
       'wysiwyg_strikethrough' => 'Üstü Çizili',
       'wysiwyg_underline' => 'Altı Çizili',
-    ),
+    ],
     'tags' =>
-    array (
+     [
       'color' => 'Etiket Rengi',
       'confirm_delete' => 'Bu etiketi silmek istediğinize emin misiniz?',
       'create_tag' => 'Etiket Oluştur',
@@ -140,9 +140,9 @@ return array (
       'stat_inactive' => 'Pasif Etiket',
       'stat_total' => 'Toplam Etiket',
       'title' => 'Konu Etiketleri',
-    ),
+    ],
     'prefixes' =>
-    array (
+     [
       'active_prefixes' => 'Aktif Ön-Ekler',
       'add_subtitle' => 'Yeni bir ön ek başlığı, rozet rengi ve izin verilen rolleri belirleyin.',
       'allowed_categories' => 'Geçerli Kategoriler (Tümü için boş bırakın)',
@@ -163,7 +163,7 @@ return array (
       'edit_subtitle' => 'Ön eki düzenle: :title',
       'icon' => 'Ön-Ek İkonu',
       'icons' =>
-      array (
+       [
         'bell' => 'Bildirim',
         'bolt' => 'Yıldırım / Flaş',
         'bookmark' => 'Yer İmi',
@@ -196,7 +196,7 @@ return array (
         'thumbs_up' => 'Beğendim',
         'trophy' => 'Kazanım / Ödül',
         'wrench' => 'Bakım / Araç',
-      ),
+      ],
       'name' => 'Ön Ek Başlığı',
       'name_placeholder' => 'Örn: Duyuru, Çözüldü, Hata',
       'not_found' => 'Konu ön eki bulunamadı.',
@@ -206,9 +206,9 @@ return array (
       'subtitle' => 'Konu ön eklerini, rozet renklerini ve yetki kısıtlamalarını yönetin.',
       'text_color' => 'Rozet Metin Rengi',
       'title' => 'Konu Ön Ekleri',
-    ),
+    ],
     'post_revisions' =>
-    array (
+     [
       'confirm_revert' => 'Bu sürüme geri dönmek istediğinize emin misiniz?',
       'editor' => 'Düzenleyen',
       'new_content' => 'Yeni İçerik',
@@ -222,6 +222,6 @@ return array (
       'stat_total' => 'Gönderi Revizyonu',
       'title' => 'Gönderi Düzenleme Geçmişi ve Sürümler',
       'visual_diff' => 'Görsel Sürüm Farkı',
-    ),
-  ),
-);
+    ],
+  ],
+];

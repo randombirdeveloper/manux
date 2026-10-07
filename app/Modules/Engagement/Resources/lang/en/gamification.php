@@ -2,30 +2,30 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'streak' =>
-  array (
+   [
     'current' => 'Current Streak: :count days',
     'best' => 'Best Streak: :count days',
     'freeze_used' => 'Streak freeze used.',
-  ),
+  ],
   'quests' =>
-  array (
+   [
     'daily_title' => 'Daily Quests',
     'claim_reward' => 'Claim Reward',
     'completed' => 'Completed',
-  ),
+  ],
   'shop' =>
-  array (
+   [
     'title' => 'Reputation Shop',
     'buy' => 'Buy',
     'cost' => 'Points',
     'no_results' => 'No items found.',
     'insufficient_points' => 'Insufficient reputation points.',
     'purchased_success' => 'Item purchased successfully.',
-  ),
+  ],
   'leaderboard' =>
-  array (
+   [
     'title' => 'Leaderboard',
     'all_time' => 'All Time',
     'monthly' => 'This Month',
@@ -46,5 +46,5 @@ return array (
     'rank_1_badge' => '#1 Gold',
     'rank_2_badge' => '#2 Silver',
     'rank_3_badge' => '#3 Bronze',
-  ),
-);
+  ],
+];

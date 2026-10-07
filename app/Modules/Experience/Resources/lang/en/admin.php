@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'themes' =>
-    array (
+     [
       'activate' => 'Activate',
       'active_badge' => 'Active Theme',
       'author' => 'Author',
@@ -22,9 +22,9 @@ return array (
       'title' => 'Theme Management',
       'unnamed' => 'Unnamed Theme',
       'version' => 'Version',
-    ),
+    ],
     'ui_showcase' =>
-    array (
+     [
       'accent_color' => 'Theme Accent Color',
       'accordion_demo_1' => 'Accordion item content showcasing dynamic collapsible panels styled with Tailwind.',
       'accordion_demo_2' => 'Second group permission item content with clean OOP and Tailwind integration.',
@@ -83,6 +83,6 @@ return array (
       'username_help' => 'Standard text input with focus ring.',
       'volume_level' => 'Threshold Level (Range)',
       'warning_review' => 'Please review your security preferences.',
-    ),
-  ),
-);
+    ],
+  ],
+];

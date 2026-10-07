@@ -14,7 +14,8 @@ final class BanEnforcementService
         private readonly UserBanRepositoryInterface $banRepository,
         private readonly ModerationPermissionService $permissions,
         private readonly ?AuditLoggerInterface $auditLogger = null
-    ) {}
+    ) {
+    }
 
     public function isSiteBanned(int $userId): bool
     {

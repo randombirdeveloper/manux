@@ -56,7 +56,7 @@ final class CategoryModerationResolver
     {
         if ($hasGlobalScope) {
             $all = $this->categories?->findAll() ?? [];
-            return array_map(static fn(Category $c): int => (int)$c->id, $all);
+            return array_map(static fn (Category $c): int => (int)$c->id, $all);
         }
 
         $assignments = $this->categoryModerators->findByUser($userId);
@@ -75,7 +75,7 @@ final class CategoryModerationResolver
             }
         }
 
-        return array_values(array_unique(array_filter($result, static fn(int $id): bool => $id > 0)));
+        return array_values(array_unique(array_filter($result, static fn (int $id): bool => $id > 0)));
     }
 
     public function getCategoryAncestorIds(int $categoryId): array

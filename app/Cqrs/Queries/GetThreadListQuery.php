@@ -12,5 +12,6 @@ class GetThreadListQuery implements QueryInterface
         public ?int $category_id = null,
         public int $limit = 20,
         public int $offset = 0
-    ) {}
+    ) {
+    }
 }

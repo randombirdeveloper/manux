@@ -13,5 +13,6 @@ class CreateRoleCommand implements CommandInterface
         public string $code,
         public ?string $description = null,
         public bool $isSystem = false
-    ) {}
+    ) {
+    }
 }

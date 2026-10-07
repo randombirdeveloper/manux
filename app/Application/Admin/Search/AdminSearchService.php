@@ -18,7 +18,8 @@ final class AdminSearchService
         private readonly PostRepositoryInterface $posts,
         private readonly SearchManager $search,
         private readonly SpotlightSearchProviderInterface $liveSearchProvider
-    ) {}
+    ) {
+    }
 
     public function getTotalThreads(): int
     {
@@ -85,7 +86,7 @@ final class AdminSearchService
             return [];
         }
 
-        return array_map(static fn(array $item): array => [
+        return array_map(static fn (array $item): array => [
             'type' => (string)($item['type'] ?? 'module'),
             'type_label' => (string)($item['category'] ?? ''),
             'title' => (string)($item['title'] ?? ''),

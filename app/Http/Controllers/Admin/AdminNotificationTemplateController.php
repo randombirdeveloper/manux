@@ -35,16 +35,16 @@ class AdminNotificationTemplateController extends AbstractAdminController
             ->addStatCard($this->trans('admin.modules.notification_templates.stat_mail'), $stats['mail'], 'fa-at', 'purple')
             ->addStatCard($this->trans('admin.modules.notification_templates.stat_database'), $stats['database'], 'fa-inbox', 'emerald')
             ->addColumn('id', $this->trans('admin.common.id'), null, 'left')
-            ->addColumn('event_key', $this->trans('admin.modules.notification_templates.event_key'), function($val) {
+            ->addColumn('event_key', $this->trans('admin.modules.notification_templates.event_key'), function ($val) {
                 return "<span class='font-mono text-xs text-brand-400 bg-brand-600/15 px-2.5 py-1 rounded border border-brand-600/30 font-bold'>" . sanitize((string)$val) . "</span>";
             })
-            ->addColumn('channel', $this->trans('admin.modules.notification_templates.channel'), function($val) {
+            ->addColumn('channel', $this->trans('admin.modules.notification_templates.channel'), function ($val) {
                 return "<span class='text-white text-xs font-semibold'>" . sanitize((string)$val) . "</span>";
             }, 'center')
-            ->addColumn('subject', $this->trans('admin.modules.notification_templates.subject'), function($val) {
+            ->addColumn('subject', $this->trans('admin.modules.notification_templates.subject'), function ($val) {
                 return "<span class='text-dark-muted text-xs'>" . sanitize((string)$val) . "</span>";
             })
-            ->addColumn('actions', $this->trans('admin.common.actions'), function($val, $row) use ($editLabel, $deleteLabel, $confirmDel) {
+            ->addColumn('actions', $this->trans('admin.common.actions'), function ($val, $row) use ($editLabel, $deleteLabel, $confirmDel) {
                 $editUrl = route('admin.notification_templates.edit', ['id' => $row['id']]);
                 $delUrl = route('admin.notification_templates.delete', ['id' => $row['id']]);
 

@@ -13,7 +13,8 @@ class IndexThreadInSearchJob extends Job
         public int $threadId,
         public string $title,
         public string $content
-    ) {}
+    ) {
+    }
 
     public function handle(): void
     {

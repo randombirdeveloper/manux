@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Middlewares;
 
 use App\Application\Contracts\PrincipalAuthorizationInterface;
+use App\Domain\Enums\SystemCapability;
 use App\Exceptions\ExceptionHandler;
 use App\Exceptions\ForbiddenException;
 use App\Exceptions\UnauthorizedException;
@@ -31,9 +32,9 @@ class AdminAuthMiddleware implements MiddlewareInterface
         $path = '/' . trim($path, '/');
 
         $routeName = (string)($request->getAttribute('route_name') ?? '');
-        $isAdminRoute = ($routeName !== '' && (str_starts_with($routeName, 'admin.') || $routeName === 'admin'));
+        $isAdminRoute = ($routeName !== '' && (str_starts_with($routeName, \App\Domain\Enums\RouteScope::ADMIN->value . '.') || $routeName === \App\Domain\Enums\RouteScope::ADMIN->value));
 
-        $adminDir = function_exists('admin_dir') ? admin_dir() : (function_exists('admin_prefix') ? admin_prefix() : 'admin');
+        $adminDir = function_exists('admin_dir') ? admin_dir() : (function_exists('admin_prefix') ? admin_prefix() : \App\Domain\Enums\RouteScope::ADMIN->value);
         $adminBasePath = '/' . trim($adminDir, '/');
 
         $adminPrefixes = [$adminBasePath];
@@ -101,7 +102,7 @@ class AdminAuthMiddleware implements MiddlewareInterface
                     }
                 }
             }
-            $authKeywords = array_values(array_unique(array_filter($authKeywords)));
+            $authKeywords = array_values(array_unique($authKeywords));
 
             foreach ($adminPrefixes as $prefix) {
                 foreach ($authKeywords as $kw) {
@@ -140,8 +141,9 @@ class AdminAuthMiddleware implements MiddlewareInterface
                 }
             }
         }
-        $roleId = $this->authorization->roleId($userId);
-        $isAuthenticated = $userId > 0;
+        $tenantDbId = (int)($request->getAttribute('tenant_database_id') ?? 1);
+        $roleId = $this->authorization->roleId($userId, $tenantDbId);
+        $isAuthenticated = $userId > 0 && $roleId !== null;
 
         if (!$isAuthenticated) {
             $accept = $request->getHeaderLine('Accept');
@@ -159,34 +161,46 @@ class AdminAuthMiddleware implements MiddlewareInterface
                 return $exceptionHandler->handle($exception, $request);
             }
 
-            $loginTargetUrl = route('admin.login');
+            $adminPrefix = function_exists('admin_prefix') ? admin_prefix() : 'admin';
+            $isYonetim = $adminPrefix === 'yonetim' || str_contains($path, 'yonetim') || str_contains($path, 'giris');
+            $currentLocale = (string)($request->getAttribute('locale') ?? ($isYonetim ? 'tr' : (function_exists('current_locale') ? current_locale() : 'tr')));
+            $fallbackPath = function_exists('route_path') ? route_path('admin.login.post', [], $currentLocale) : null;
+            $fullLoginTargetUrl = function_exists('route') ? route('admin.login.post', [], $currentLocale) : ($fallbackPath ?? ('/' . $adminPrefix));
 
             $isHtmx = strtolower($request->getHeaderLine('HX-Request')) === 'true';
             if ($isHtmx) {
                 return new Psr7Response(200, [
-                    'HX-Redirect' => $loginTargetUrl,
+                    'HX-Redirect' => $fullLoginTargetUrl,
                     'Content-Type' => 'text/html; charset=UTF-8',
                 ], '');
             }
 
-            if (function_exists('redirect')) {
-                if ($routeName === '' && $adminDir !== 'admin' && (str_starts_with($path, $adminBasePath . '/') || $path === $adminBasePath)) {
-                    return redirect($loginTargetUrl);
-                }
-                $catalog = class_exists(\App\Core\Routing\RouteCatalog::class) ? \App\Core\Routing\RouteCatalog::getDefaultInstance() : null;
-                $hasRegisteredAdminLogin = $catalog !== null && $catalog->has('admin.login');
-                if ($hasRegisteredAdminLogin) {
-                    return redirect('admin.login');
-                }
-            }
-
             return new Psr7Response(302, [
-                'Location' => $loginTargetUrl,
+                'Location' => $fullLoginTargetUrl,
             ]);
         }
 
-        if ($userId === 1 || $roleId === 1) {
+        $tokenId = $request->getAttribute('auth_token_id');
+        $tokenScopes = (array)($request->getAttribute('auth_token_scopes') ?? []);
+        if (is_numeric($tokenId) && (int)$tokenId > 0) {
+            $scopeAllowsAdmin = in_array('*', $tokenScopes, true)
+                || in_array('system.admin_access', $tokenScopes, true)
+                || in_array('admin.*', $tokenScopes, true);
+            if (!$scopeAllowsAdmin) {
+                $exception = new ForbiddenException('Token scope does not permit admin access');
+                $exceptionHandler = function_exists('app') && app()->has(ExceptionHandler::class)
+                    ? app(ExceptionHandler::class)
+                    : new ExceptionHandler();
+                return $exceptionHandler->handle($exception, $request);
+            }
+        }
+
+        $isRoot = $this->authorization->hasCapability($userId, SystemCapability::ROOT, $tenantDbId)
+            || ($roleId !== null && $this->authorization->roleHasCapability($roleId, SystemCapability::ROOT));
+
+        if ($isRoot && empty($tokenId)) {
             $request = $request
+                ->withAttribute('auth_user_id', $userId)
                 ->withAttribute('user_id', $userId)
                 ->withAttribute('role_id', $roleId ?? 1)
                 ->withAttribute('granted_admin_access', true);
@@ -194,7 +208,7 @@ class AdminAuthMiddleware implements MiddlewareInterface
             return $handler->handle($request);
         }
 
-        if (!$this->authorization->allows($userId, 'system.admin_access')) {
+        if (!$this->authorization->allows($userId, SystemCapability::ADMIN_ACCESS, $tenantDbId)) {
             $exception = new ForbiddenException(__('errors.forbidden'));
             $exceptionHandler = function_exists('app') && app()->has(ExceptionHandler::class)
                 ? app(ExceptionHandler::class)
@@ -203,7 +217,7 @@ class AdminAuthMiddleware implements MiddlewareInterface
         }
 
         $routePermission = (string)($request->getAttribute('permission') ?? '');
-        if ($routePermission !== '' && !$this->authorization->allows($userId, $routePermission)) {
+        if ($routePermission !== '' && !$this->authorization->allows($userId, $routePermission, $tenantDbId)) {
             $exception = new ForbiddenException(__('errors.forbidden'));
             $exceptionHandler = function_exists('app') && app()->has(ExceptionHandler::class)
                 ? app(ExceptionHandler::class)
@@ -212,6 +226,7 @@ class AdminAuthMiddleware implements MiddlewareInterface
         }
 
         $request = $request
+            ->withAttribute('auth_user_id', $userId)
             ->withAttribute('user_id', $userId)
             ->withAttribute('role_id', $roleId)
             ->withAttribute('granted_admin_access', true);

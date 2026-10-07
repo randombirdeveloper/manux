@@ -21,4 +21,6 @@ interface BackupManagerInterface
     public function pruneOldBackups(int $retentionDays = 30): int;
 
     public function runScheduledBackupIfNeeded(): ?array;
+
+    public function verifySnapshot(string $filename): array;
 }

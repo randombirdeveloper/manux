@@ -25,8 +25,14 @@ class DatabaseFeedQueryPort implements FeedQueryPortInterface
             }, 'c')
             ->join('users', 't.user_id', '=', 'u.id', 'u')
             ->select(
-                't.id', 't.title', 't.slug', 't.created_at', 't.updated_at',
-                'c.name as category_name', 'c.slug as category_slug', 'u.username as author'
+                't.id',
+                't.title',
+                't.slug',
+                't.created_at',
+                't.updated_at',
+                'c.name as category_name',
+                'c.slug as category_slug',
+                'u.username as author'
             )
             ->selectSub(function (QueryBuilder $sub): void {
                 $sub->table('posts', 'p')
@@ -52,8 +58,14 @@ class DatabaseFeedQueryPort implements FeedQueryPortInterface
             }, 'c')
             ->join('users', 't.user_id', '=', 'u.id', 'u')
             ->select(
-                't.id', 't.title', 't.slug', 't.created_at', 't.updated_at',
-                'c.name as category_name', 'c.slug as category_slug', 'u.username as author'
+                't.id',
+                't.title',
+                't.slug',
+                't.created_at',
+                't.updated_at',
+                'c.name as category_name',
+                'c.slug as category_slug',
+                'u.username as author'
             )
             ->selectSub(function (QueryBuilder $sub): void {
                 $sub->table('posts', 'p')

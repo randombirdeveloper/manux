@@ -67,7 +67,7 @@ class DatabaseLocalizationPolicyRepository implements LocalizationPolicyReposito
                 $criteria['is_active'] = 1;
             }
             $results = $this->entityStore->findBy(RouteAlias::class, $criteria, ['id' => 'ASC']);
-            return array_filter($results, fn($item) => $item instanceof RouteAlias);
+            return array_filter($results, fn ($item) => $item instanceof RouteAlias);
         } catch (Throwable) {
             return [];
         }

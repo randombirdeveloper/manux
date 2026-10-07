@@ -10,5 +10,6 @@ class GetThreadDetailQuery implements QueryInterface
 {
     public function __construct(
         public int $threadId
-    ) {}
+    ) {
+    }
 }

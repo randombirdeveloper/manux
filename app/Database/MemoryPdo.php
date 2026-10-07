@@ -135,11 +135,29 @@ class MemoryPdo
         return $stmt;
     }
 
-    public function beginTransaction(): bool { $this->inTransaction = true; return true; }
-    public function commit(): bool { $this->inTransaction = false; return true; }
-    public function rollBack(): bool { $this->inTransaction = false; return true; }
-    public function inTransaction(): bool { return $this->inTransaction; }
-    public function lastInsertId(): string { return (string)$this->lastInsertId; }
+    public function beginTransaction(): bool
+    {
+        $this->inTransaction = true;
+        return true;
+    }
+    public function commit(): bool
+    {
+        $this->inTransaction = false;
+        return true;
+    }
+    public function rollBack(): bool
+    {
+        $this->inTransaction = false;
+        return true;
+    }
+    public function inTransaction(): bool
+    {
+        return $this->inTransaction;
+    }
+    public function lastInsertId(): string
+    {
+        return (string)$this->lastInsertId;
+    }
 
     public function incrementLastInsertId(): int
     {

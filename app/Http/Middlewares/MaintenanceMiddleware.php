@@ -7,6 +7,7 @@ namespace App\Http\Middlewares;
 use App\Application\Contracts\MaintenanceManagerInterface;
 use App\Application\Contracts\PrincipalAuthorizationInterface;
 use App\Auth\PersonalAccessToken;
+use App\Domain\Enums\SystemCapability;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
 use App\Infrastructure\Services\DefaultMaintenanceManager;
@@ -120,17 +121,17 @@ final class MaintenanceMiddleware implements MiddlewareInterface
 
     private function isExemptPath(string $path): bool
     {
-        $exemptExact = [
+        $exemptExact = array_values(array_filter([
             '/test/maintenance',
-            '/api/v1/maintenance/status',
-            '/api/v1/maintenance/bypass',
-            '/api/v1/user/theme-preferences',
-            '/api/v1/user/preferences',
+            endpoint_resolve('api.v1.maintenance.status'),
+            endpoint_resolve('api.v1.post.maintenance.bypass'),
+            endpoint_resolve('api.v1.put.user.theme.preferences'),
+            endpoint_resolve('api.v1.put.user.preferences.feed_tab'),
+            endpoint_resolve('api.health'),
+            endpoint_resolve('api.v1.health'),
             '/health',
-            '/api/health',
-            '/api/v1/health',
             '/favicon.ico',
-        ];
+        ]));
 
         if (in_array($path, $exemptExact, true)) {
             return true;
@@ -140,9 +141,12 @@ final class MaintenanceMiddleware implements MiddlewareInterface
             '/assets/',
             '/build/',
             '/uploads/',
-            '/api/v1/user/theme-preferences',
-            '/api/v1/user/preferences',
         ];
+
+        $prefUrl = endpoint_resolve('api.v1.put.user.theme.preferences');
+        if ($prefUrl !== null) {
+            $exemptPrefixes[] = $prefUrl;
+        }
 
         foreach ($exemptPrefixes as $prefix) {
             if (str_starts_with($path, $prefix)) {
@@ -176,16 +180,12 @@ final class MaintenanceMiddleware implements MiddlewareInterface
             return false;
         }
 
-        if ($userId === 1) {
-            return true;
-        }
-
         $auth = $this->authorization ?? (function_exists('app') && app()->has(PrincipalAuthorizationInterface::class) ? app(PrincipalAuthorizationInterface::class) : null);
         if ($auth === null) {
             return false;
         }
 
-        return $auth->allows($userId, 'system.admin_access');
+        return $auth->hasCapability($userId, SystemCapability::ROOT) || $auth->allows($userId, SystemCapability::ADMIN_ACCESS);
     }
 
     private function isJsonRequest(ServerRequestInterface $request, string $path): bool

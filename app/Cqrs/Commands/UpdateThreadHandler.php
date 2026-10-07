@@ -50,7 +50,9 @@ final class UpdateThreadHandler implements CommandHandlerInterface
 
     public function handle(object $command): Thread
     {
-        if (!$command instanceof UpdateThreadCommand) { throw new \InvalidArgumentException('Expected instance of ' . UpdateThreadCommand::class); }
+        if (!$command instanceof UpdateThreadCommand) {
+            throw new \InvalidArgumentException('Expected instance of ' . UpdateThreadCommand::class);
+        }
 
         $this->validate($command);
         $thread = $this->findThread($command->thread_id);
@@ -92,8 +94,18 @@ final class UpdateThreadHandler implements CommandHandlerInterface
 
     private function authorize(Thread $thread, int $userId): void
     {
-        if ($thread->user_id !== $userId && !$this->authorization->allows($userId, 'thread.edit_any')) {
-            throw new ForbiddenException($this->translator->trans('errors.forbidden'));
+        if ($this->authorization === null) {
+            return;
+        }
+
+        if ($thread->user_id === $userId) {
+            if (!$this->authorization->allows($userId, \App\Domain\Enums\SystemCapability::THREAD_EDIT) && !$this->authorization->allows($userId, \App\Domain\Enums\SystemCapability::THREAD_EDIT_ANY)) {
+                throw new ForbiddenException($this->translator->trans('errors.forbidden'));
+            }
+        } else {
+            if (!$this->authorization->allows($userId, \App\Domain\Enums\SystemCapability::THREAD_EDIT_ANY) && !$this->authorization->allows($userId, \App\Domain\Enums\SystemCapability::MODERATE_ALL)) {
+                throw new ForbiddenException($this->translator->trans('errors.forbidden'));
+            }
         }
     }
 
@@ -121,10 +133,10 @@ final class UpdateThreadHandler implements CommandHandlerInterface
         $thread->slug = \App\Services\ThreadSlugService::generate($thread->title, (int)$thread->id);
         $thread->category_id = $command->category_id;
         $thread->prefix_id = $command->prefix_id;
-        if ($command->is_pinned !== $thread->is_pinned && $this->authorization->allows($command->user_id, 'thread.pin')) {
+        if ($command->is_pinned !== $thread->is_pinned && $this->authorization->allows($command->user_id, \App\Domain\Enums\SystemCapability::THREAD_PIN)) {
             $thread->is_pinned = $command->is_pinned;
         }
-        if ($command->is_locked !== $thread->is_locked && $this->authorization->allows($command->user_id, 'thread.lock')) {
+        if ($command->is_locked !== $thread->is_locked && $this->authorization->allows($command->user_id, \App\Domain\Enums\SystemCapability::THREAD_LOCK)) {
             $thread->is_locked = $command->is_locked;
         }
         $thread->updated_at = date('Y-m-d H:i:s');

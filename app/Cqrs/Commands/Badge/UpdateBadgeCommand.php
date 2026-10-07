@@ -14,5 +14,6 @@ class UpdateBadgeCommand implements CommandInterface
         public string $description = '',
         public string $icon = 'award',
         public int $minReputation = 100
-    ) {}
+    ) {
+    }
 }

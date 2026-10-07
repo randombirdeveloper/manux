@@ -4,93 +4,210 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Authorization;
 
+use App\Application\Contracts\EntityStoreInterface;
 use App\Application\Contracts\PrincipalAuthorizationInterface;
 use App\Auth\Contracts\PermissionCheckerInterface;
-use App\Application\Contracts\EntityStoreInterface;
-use App\Domain\Entities\Role;
+use App\Contracts\Security\PermissionKeyInterface;
+use App\Domain\Entities\Tenant;
+use App\Domain\Entities\TenantMembership;
 use App\Domain\Entities\User;
+use App\Domain\Enums\SystemCapability;
+use App\Domain\Enums\TenantMembershipStatus;
+use App\Domain\Enums\UserStatus;
+use App\Security\PermissionRegistry;
+use App\Tenancy\TenantContext;
 
 final class EntityManagerPrincipalAuthorization implements PrincipalAuthorizationInterface
 {
+    private PermissionRegistry $registry;
+
     public function __construct(
         private readonly EntityStoreInterface $entityManager,
-        private readonly PermissionCheckerInterface $permissions
+        private readonly PermissionCheckerInterface $permissions,
+        ?PermissionRegistry $registry = null
     ) {
+        $this->registry = $registry ?? PermissionRegistry::getInstance();
     }
 
-    public function allows(int $userId, string $permission): bool
+    public function allows(int $userId, PermissionKeyInterface|SystemCapability|string $permission, ?int $tenantId = null): bool
     {
         if ($userId <= 0) {
             return false;
         }
 
-        if ($userId === 1) {
-            return true;
-        }
-
-        $roleId = $this->roleId($userId);
-        if ($roleId === 1) {
-            return true;
-        }
-
-        if ($roleId !== null && $this->permissions->roleHasPermission($roleId, $permission)) {
-            return true;
-        }
-
         $user = $this->entityManager->find(User::class, $userId);
-        if ($user instanceof User) {
-            if ($user->role === 'admin' || $user->role === 'super_admin' || $user->role_id === 1 || $user->role_id === 2) {
-                return true;
-            }
-            if (($user->role === 'moderator' || $user->role_id === 3) && in_array($permission, ['moderation.review', 'report.view', 'clubs.review', 'knowledge.review', 'knowledge.manage'], true)) {
-                return true;
-            }
-            $role = $this->entityManager->find(Role::class, (int)$user->role_id);
-            if ($role instanceof Role && in_array($role->code ?? $role->slug, ['super_admin', 'admin', 'administrator'], true)) {
-                return true;
-            }
-            if ($role instanceof Role && in_array($role->code ?? $role->slug, ['moderator'], true) && in_array($permission, ['moderation.review', 'report.view', 'clubs.review', 'knowledge.review', 'knowledge.manage'], true)) {
-                return true;
-            }
+        if (!$user instanceof User || !$this->isUserActive($user)) {
+            return false;
         }
 
-        $session = $_SESSION ?? [];
-        $sessionUserId = (int)($session['user_id'] ?? $session['user']['id'] ?? $session['admin_user_id'] ?? 0);
-        if ($sessionUserId === $userId) {
-            $isAdmin = !empty($session['is_admin'])
-                || !empty($session['user']['is_admin'])
-                || (($session['role'] ?? ($session['user']['role'] ?? '')) === 'admin');
-            if ($isAdmin) {
-                return true;
+        $permSlug = $this->registry->normalize($permission);
+        if ($permSlug === '') {
+            return false;
+        }
+
+        if ($user->role_id > 0 && $this->roleHasCapability((int)$user->role_id, SystemCapability::ROOT)) {
+            return true;
+        }
+
+        $roleId = $this->roleId($userId, $tenantId);
+        if ($roleId === null) {
+            return false;
+        }
+
+        if ($this->roleHasCapability($roleId, SystemCapability::ROOT)) {
+            return true;
+        }
+
+        if ($this->permissions->roleHasPermission($roleId, $permSlug)) {
+            return true;
+        }
+
+        $implying = $this->registry->getImplyingPermissions($permSlug);
+        if (!empty($implying)) {
+            foreach ($implying as $parentSlug) {
+                if ($this->permissions->roleHasPermission($roleId, $parentSlug)) {
+                    return true;
+                }
             }
         }
 
         return false;
     }
 
-    public function roleId(int $userId): ?int
+    public function hasCapability(int $userId, PermissionKeyInterface|SystemCapability|string $capability, ?int $tenantId = null): bool
+    {
+        if ($userId <= 0) {
+            return false;
+        }
+
+        $user = $this->entityManager->find(User::class, $userId);
+        if (!$user instanceof User || !$this->isUserActive($user)) {
+            return false;
+        }
+
+        if ($user->role_id > 0 && $this->roleHasCapability((int)$user->role_id, SystemCapability::ROOT)) {
+            return true;
+        }
+
+        $roleId = $this->roleId($userId, $tenantId);
+        if ($roleId === null) {
+            return false;
+        }
+
+        return $this->roleHasCapability($roleId, $capability);
+    }
+
+    public function roleHasCapability(int $roleId, PermissionKeyInterface|SystemCapability|string $capability): bool
+    {
+        if ($roleId <= 0) {
+            return false;
+        }
+
+        $capSlug = $this->registry->normalize($capability);
+        if ($capSlug === '') {
+            return false;
+        }
+
+        if ($capSlug === SystemCapability::ROOT->value) {
+            return $this->permissions->roleHasPermission($roleId, SystemCapability::ROOT->value);
+        }
+
+        if ($this->permissions->roleHasPermission($roleId, SystemCapability::ROOT->value)) {
+            return true;
+        }
+
+        return $this->permissions->roleHasPermission($roleId, $capSlug);
+    }
+
+    public function roleId(int $userId, ?int $tenantId = null): ?int
     {
         if ($userId < 1) {
             return null;
         }
 
         $user = $this->entityManager->find(User::class, $userId);
-        if ($user instanceof User) {
-            if ($user->role_id > 0 && $user->role_id !== Role::ROLE_MEMBER) {
-                return $user->role_id;
+        if (!$user instanceof User || !$this->isUserActive($user)) {
+            return null;
+        }
+
+        if ($user->role_id > 0 && $this->roleHasCapability((int)$user->role_id, SystemCapability::ROOT)) {
+            return (int)$user->role_id;
+        }
+
+        $targetTenantId = $tenantId ?? $this->resolveCurrentNumericTenantId();
+
+        $membership = $this->entityManager->findOneBy(TenantMembership::class, [
+            'tenant_id' => $targetTenantId,
+            'user_id' => $userId,
+        ]);
+
+        if ($membership instanceof TenantMembership) {
+            if ($membership->isActive() && $membership->role_id > 0) {
+                return (int)$membership->role_id;
             }
-            if ($user->role === 'super_admin') {
-                return 1;
-            }
-            if ($user->role === 'admin') {
-                return 2;
-            }
-            if ($user->role === 'moderator') {
-                return 3;
-            }
-            return $user->role_id > 0 ? $user->role_id : null;
+
+            return null;
+        }
+
+        if ($targetTenantId === 1 && $user->role_id > 0) {
+            return (int)$user->role_id;
         }
 
         return null;
+    }
+
+    public function roleCapabilities(int $roleId): array
+    {
+        if ($roleId <= 0) {
+            return [];
+        }
+
+        $capabilities = [];
+        foreach (SystemCapability::cases() as $cap) {
+            if ($this->roleHasCapability($roleId, $cap)) {
+                $capabilities[] = $cap->value;
+            }
+        }
+
+        return $capabilities;
+    }
+
+    public function userCapabilities(int $userId, ?int $tenantId = null): array
+    {
+        $roleId = $this->roleId($userId, $tenantId);
+        if ($roleId === null) {
+            return [];
+        }
+
+        return $this->roleCapabilities($roleId);
+    }
+
+    private function isUserActive(User $user): bool
+    {
+        if ($user->deleted_at !== null && $user->deleted_at !== '') {
+            return false;
+        }
+
+        if (!$user->is_active) {
+            return false;
+        }
+
+        $status = $user->getStatus();
+        return $status === UserStatus::ACTIVE;
+    }
+
+    private function resolveCurrentNumericTenantId(): int
+    {
+        $tenantSlug = TenantContext::getTenantId();
+        if ($tenantSlug === 'default' || $tenantSlug === '') {
+            return 1;
+        }
+
+        $tenant = $this->entityManager->findOneBy(Tenant::class, ['slug' => $tenantSlug]);
+        if ($tenant instanceof Tenant && $tenant->id !== null) {
+            return (int)$tenant->id;
+        }
+
+        return 1;
     }
 }

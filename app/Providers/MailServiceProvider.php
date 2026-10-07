@@ -26,8 +26,11 @@ use Psr\Log\LoggerInterface;
 
 final class MailServiceProvider extends ServiceProvider
 {
-    public function register(): void
+    public function register(?\Framework\Contracts\Extension\RegistrationContext $context = null): void
     {
+        if ($context instanceof \App\Core\Container) {
+            $this->container = $context;
+        }
         $this->container->singleton(MailerInterface::class, function (): MailerInterface {
             $config = (array) \App\Core\Config::get('mail', []);
             $driver = $config['driver'] ?? 'disabled';

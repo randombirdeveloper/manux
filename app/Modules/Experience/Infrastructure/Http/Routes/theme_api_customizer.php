@@ -2,255 +2,255 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'api.v1.get.theme.available' =>
-  array (
+   [
     'name' => 'api.v1.get.theme.available',
     'scope' => 'api',
     'methods' =>
-    array (
+     [
       0 => 'GET',
-    ),
+    ],
     'path' => '/api/v1/theme/available',
     'callback' =>
-    array (
+     [
       0 => 'App\\Http\\Controllers\\Api\\V1\\ThemeCustomizerApiController',
       1 => 'availableThemes',
-    ),
+    ],
     'authenticated' => false,
-    'permission' => NULL,
+    'permission' => null,
     'responses' =>
-    array (
+     [
       'success' =>
-      array (
+       [
         0 => 200,
-      ),
+      ],
       'errors' =>
-      array (
+       [
         0 => 400,
         1 => 404,
         2 => 422,
-      ),
-    ),
-  ),
+      ],
+    ],
+  ],
   'api.v1.get.theme.presets' =>
-  array (
+   [
     'name' => 'api.v1.get.theme.presets',
     'scope' => 'api',
     'methods' =>
-    array (
+     [
       0 => 'GET',
-    ),
+    ],
     'path' => '/api/v1/theme/presets',
     'callback' =>
-    array (
+     [
       0 => 'App\\Http\\Controllers\\Api\\V1\\ThemeEngineApiController',
       1 => 'presets',
-    ),
+    ],
     'authenticated' => false,
-    'permission' => NULL,
+    'permission' => null,
     'responses' =>
-    array (
+     [
       'success' =>
-      array (
+       [
         0 => 200,
-      ),
+      ],
       'errors' =>
-      array (
+       [
         0 => 400,
         1 => 404,
         2 => 422,
-      ),
-    ),
-  ),
+      ],
+    ],
+  ],
   'api.v1.get.theme.marketplace' =>
-  array (
+   [
     'name' => 'api.v1.get.theme.marketplace',
     'scope' => 'api',
     'methods' =>
-    array (
+     [
       0 => 'GET',
-    ),
+    ],
     'path' => '/api/v1/theme/marketplace',
     'callback' =>
-    array (
+     [
       0 => 'App\\Http\\Controllers\\Api\\V1\\ThemeMarketplaceApiController',
       1 => 'marketplace',
-    ),
+    ],
     'authenticated' => false,
-    'permission' => NULL,
+    'permission' => null,
     'responses' =>
-    array (
+     [
       'success' =>
-      array (
+       [
         0 => 200,
-      ),
+      ],
       'errors' =>
-      array (
+       [
         0 => 400,
         1 => 404,
         2 => 422,
-      ),
-    ),
-  ),
+      ],
+    ],
+  ],
   'api.v1.get.theme.customize' =>
-  array (
+   [
     'name' => 'api.v1.get.theme.customize',
     'scope' => 'api',
     'methods' =>
-    array (
+     [
       0 => 'GET',
-    ),
+    ],
     'path' => '/api/v1/theme/customize',
     'callback' =>
-    array (
+     [
       0 => 'App\\Http\\Controllers\\Api\\V1\\ThemeCustomizerApiController',
       1 => 'getCustomizations',
-    ),
+    ],
     'authenticated' => true,
     'permission' => 'theme.customize',
     'responses' =>
-    array (
+     [
       'success' =>
-      array (
+       [
         0 => 200,
-      ),
+      ],
       'errors' =>
-      array (
+       [
         0 => 400,
         1 => 404,
         2 => 422,
         3 => 401,
         4 => 403,
-      ),
-    ),
-  ),
+      ],
+    ],
+  ],
   'api.v1.post.theme.customize' =>
-  array (
+   [
     'name' => 'api.v1.post.theme.customize',
     'scope' => 'api',
     'methods' =>
-    array (
+     [
       0 => 'POST',
-    ),
+    ],
     'path' => '/api/v1/theme/customize',
     'callback' =>
-    array (
+     [
       0 => 'App\\Http\\Controllers\\Api\\V1\\ThemeCustomizerApiController',
       1 => 'saveCustomizations',
-    ),
+    ],
     'authenticated' => true,
     'permission' => 'theme.customize',
     'responses' =>
-    array (
+     [
       'success' =>
-      array (
+       [
         0 => 200,
-      ),
+      ],
       'errors' =>
-      array (
+       [
         0 => 400,
         1 => 404,
         2 => 422,
         3 => 401,
         4 => 403,
-      ),
-    ),
-  ),
+      ],
+    ],
+  ],
   'api.v1.post.theme.reset' =>
-  array (
+   [
     'name' => 'api.v1.post.theme.reset',
     'scope' => 'api',
     'methods' =>
-    array (
+     [
       0 => 'POST',
-    ),
+    ],
     'path' => '/api/v1/theme/reset',
     'callback' =>
-    array (
+     [
       0 => 'App\\Http\\Controllers\\Api\\V1\\ThemeCustomizerApiController',
       1 => 'reset',
-    ),
+    ],
     'authenticated' => true,
     'permission' => 'theme.customize',
     'responses' =>
-    array (
+     [
       'success' =>
-      array (
+       [
         0 => 200,
-      ),
+      ],
       'errors' =>
-      array (
+       [
         0 => 400,
         1 => 404,
         2 => 422,
         3 => 401,
         4 => 403,
-      ),
-    ),
-  ),
+      ],
+    ],
+  ],
   'api.v1.post.theme.presets.apply' =>
-  array (
+   [
     'name' => 'api.v1.post.theme.presets.apply',
     'scope' => 'api',
     'methods' =>
-    array (
+     [
       0 => 'POST',
-    ),
+    ],
     'path' => '/api/v1/theme/presets/apply',
     'callback' =>
-    array (
+     [
       0 => 'App\\Http\\Controllers\\Api\\V1\\ThemeEngineApiController',
       1 => 'applyPreset',
-    ),
+    ],
     'authenticated' => true,
     'permission' => 'theme.customize',
     'responses' =>
-    array (
+     [
       'success' =>
-      array (
+       [
         0 => 200,
-      ),
+      ],
       'errors' =>
-      array (
+       [
         0 => 400,
         1 => 404,
         2 => 422,
         3 => 401,
         4 => 403,
-      ),
-    ),
-  ),
+      ],
+    ],
+  ],
   'api.v1.post.theme.switch' =>
-  array (
+   [
     'name' => 'api.v1.post.theme.switch',
     'scope' => 'api',
     'methods' =>
-    array (
+     [
       0 => 'POST',
-    ),
+    ],
     'path' => '/api/v1/theme/switch',
     'callback' =>
-    array (
+     [
       0 => 'App\\Http\\Controllers\\Api\\V1\\ThemeEngineApiController',
       1 => 'switchTheme',
-    ),
+    ],
     'authenticated' => true,
     'permission' => 'theme.customize',
     'responses' =>
-    array (
+     [
       'success' =>
-      array (
+       [
         0 => 200,
-      ),
+      ],
       'errors' =>
-      array (
+       [
         0 => 400,
         1 => 404,
         2 => 422,
         3 => 401,
         4 => 403,
-      ),
-    ),
-  ),
-);
+      ],
+    ],
+  ],
+];

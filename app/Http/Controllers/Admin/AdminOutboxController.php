@@ -37,25 +37,25 @@ class AdminOutboxController extends AbstractAdminController
             ->addStatCard($this->trans('admin.modules.outbox.stat_processed'), $stats['processed'], 'fa-circle-check', 'emerald')
             ->addStatCard($this->trans('admin.modules.outbox.stat_pending'), $stats['pending'], 'fa-hourglass-half', 'amber')
             ->addColumn('id', $this->trans('admin.common.id'), null, 'left')
-            ->addColumn('event_type', $this->trans('admin.modules.outbox.event_type'), function($val) {
+            ->addColumn('event_type', $this->trans('admin.modules.outbox.event_type'), function ($val) {
                 return "<span class='font-mono text-xs text-brand-400 bg-brand-600/15 px-2.5 py-1 rounded border border-brand-600/30 font-bold'>" . sanitize((string)$val) . "</span>";
             })
-            ->addColumn('aggregate_type', $this->trans('admin.modules.outbox.aggregate_type'), function($val) {
+            ->addColumn('aggregate_type', $this->trans('admin.modules.outbox.aggregate_type'), function ($val) {
                 return "<span class='text-dark-muted text-xs'>" . sanitize((string)$val) . "</span>";
             })
-            ->addColumn('aggregate_id', $this->trans('admin.modules.outbox.aggregate_id'), function($val) {
+            ->addColumn('aggregate_id', $this->trans('admin.modules.outbox.aggregate_id'), function ($val) {
                 return "<span class='font-mono text-xs text-white'>" . sanitize((string)$val) . "</span>";
             }, 'center')
-            ->addColumn('processed', $this->trans('admin.modules.outbox.processed'), function($val) {
+            ->addColumn('processed', $this->trans('admin.modules.outbox.processed'), function ($val) {
                 $isProcessed = (bool)$val;
                 $class = $isProcessed ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-amber-500/15 text-amber-400 border-amber-500/30';
                 $label = $isProcessed ? __('admin.common.yes') : __('admin.common.no');
                 return "<span class='inline-flex items-center px-2.5 py-1 rounded text-xs font-semibold border {$class}'>" . sanitize((string)$label) . "</span>";
             }, 'center')
-            ->addColumn('occurred_on', $this->trans('admin.modules.outbox.occurred_on'), function($val) {
+            ->addColumn('occurred_on', $this->trans('admin.modules.outbox.occurred_on'), function ($val) {
                 return "<span class='text-dark-muted text-xs font-mono'>" . sanitize((string)$val) . "</span>";
             }, 'center')
-            ->addColumn('actions', $this->trans('admin.common.actions'), function($val, $row) use ($retryLabel, $confirmRetry) {
+            ->addColumn('actions', $this->trans('admin.common.actions'), function ($val, $row) use ($retryLabel, $confirmRetry) {
                 $retryUrl = route('admin.outbox.retry', ['id' => $row['id']]);
 
                 return "<div class='flex items-center justify-end gap-2'>

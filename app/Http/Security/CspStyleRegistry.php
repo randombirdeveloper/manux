@@ -26,6 +26,6 @@ final class CspStyleRegistry
 
     public static function toCspString(): string
     {
-        return implode(' ', array_map(static fn(string $h): string => "'{$h}'", self::$knownHashes));
+        return implode(' ', array_map(static fn (string $h): string => "'{$h}'", self::$knownHashes));
     }
 }

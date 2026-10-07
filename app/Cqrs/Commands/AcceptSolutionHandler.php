@@ -34,7 +34,9 @@ final class AcceptSolutionHandler implements CommandHandlerInterface
 
     public function handle(object $command): Post
     {
-        if (!$command instanceof AcceptSolutionCommand) { throw new \InvalidArgumentException('Expected instance of ' . AcceptSolutionCommand::class); }
+        if (!$command instanceof AcceptSolutionCommand) {
+            throw new \InvalidArgumentException('Expected instance of ' . AcceptSolutionCommand::class);
+        }
         $thread = $this->threads->find((int)$command->thread_id);
         $post = $this->posts->find((int)$command->post_id);
 

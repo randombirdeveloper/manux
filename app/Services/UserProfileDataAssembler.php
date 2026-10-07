@@ -151,7 +151,7 @@ final class UserProfileDataAssembler
                 $res['canBan'] = $modPerms->canBanUser($currentUserId, $profileUserId, 'site');
                 $res['canChangeRole'] = $modPerms->isSuperAdmin($currentUserId)
                     || (function_exists('app') && app()->has(\App\Application\Contracts\PrincipalAuthorizationInterface::class)
-                        && app(\App\Application\Contracts\PrincipalAuthorizationInterface::class)->allows($currentUserId, 'member.edit_role'));
+                        && app(\App\Application\Contracts\PrincipalAuthorizationInterface::class)->allows($currentUserId, \App\Domain\Enums\SystemCapability::MEMBER_EDIT_ROLE));
 
                 $banService = function_exists('app') && app()->has(\App\Application\Moderation\BanEnforcementService::class)
                     ? app(\App\Application\Moderation\BanEnforcementService::class) : null;
@@ -174,7 +174,7 @@ final class UserProfileDataAssembler
             return false;
         }
         try {
-            return (bool)app(\App\Auth\RbacEngine::class)->roleHasPermission((int)$user->role_id, 'profile.upload_cover');
+            return (bool)app(\App\Auth\RbacEngine::class)->roleHasPermission((int)$user->role_id, \App\Domain\Enums\SystemCapability::PROFILE_UPLOAD_COVER);
         } catch (Throwable) {
             return false;
         }

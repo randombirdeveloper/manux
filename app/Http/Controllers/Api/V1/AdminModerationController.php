@@ -49,7 +49,7 @@ final class AdminModerationController extends ApiController
         }
 
         $reports = $this->reportRepo->findBy($criteria, ['id' => 'DESC']);
-        $data = array_map(static fn(Report $r): array => [
+        $data = array_map(static fn (Report $r): array => [
             'id' => $r->id,
             'reporter_id' => $r->reporter_id,
             'target_type' => $r->target_type,
@@ -90,7 +90,7 @@ final class AdminModerationController extends ApiController
                 'last_action_at' => $report->last_action_at,
                 'created_at' => $report->created_at,
             ],
-            'actions' => array_map(static fn(ModerationAction $a): array => [
+            'actions' => array_map(static fn (ModerationAction $a): array => [
                 'id' => $a->id,
                 'moderator_id' => $a->moderator_id,
                 'action_type' => $a->action_type,
@@ -248,8 +248,9 @@ final class AdminModerationController extends ApiController
         if ($auth === null) {
             throw new \App\Exceptions\ForbiddenException(__('errors.forbidden'));
         }
-        $isSuper = $auth->roleId($userId) === 1 || $userId === 1;
-        if (!$isSuper && !$auth->allows($userId, 'system.admin_access') && !$auth->allows($userId, 'moderation.review') && !$auth->allows($userId, 'report.view')) {
+        $tenantDbId = (int)($request->getAttribute('tenant_database_id') ?? 1);
+        $isSuper = $auth->hasCapability($userId, \App\Domain\Enums\SystemCapability::ROOT, $tenantDbId);
+        if (!$isSuper && !$auth->allows($userId, \App\Domain\Enums\SystemCapability::ADMIN_ACCESS, $tenantDbId) && !$auth->allows($userId, \App\Domain\Enums\SystemCapability::REVIEW_MODERATION, $tenantDbId) && !$auth->allows($userId, \App\Domain\Enums\SystemCapability::MODERATION_VIEW, $tenantDbId)) {
             throw new \App\Exceptions\ForbiddenException(__('errors.forbidden'));
         }
         return $userId;

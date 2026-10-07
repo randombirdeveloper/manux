@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'admin_prefix' => '/admin',
   'admin_login' => '/giris',
   'admin_login_post' => '/giris',
@@ -177,4 +177,7 @@ return array (
   'media_presets_delete' => '/medya/presetler/sil',
   'media_presets_toggle' => '/medya/presetler/durum',
   'og_thread' => '/og/konu/{id}',
-);
+  'migration' => '/gecis-merkezi',
+  'migration_wizard' => '/gecis-merkezi/sihirbaz',
+  'migration_report' => '/gecis-merkezi/rapor/{uuid}',
+];

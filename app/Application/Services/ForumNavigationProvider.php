@@ -35,7 +35,7 @@ class ForumNavigationProvider
         foreach (self::$customContributions as $groupKey => $items) {
             self::$customContributions[$groupKey] = array_values(array_filter(
                 $items,
-                static fn(array $item): bool => ($item['owner'] ?? null) !== $owner
+                static fn (array $item): bool => ($item['owner'] ?? null) !== $owner
             ));
             if (empty(self::$customContributions[$groupKey])) {
                 unset(self::$customContributions[$groupKey]);

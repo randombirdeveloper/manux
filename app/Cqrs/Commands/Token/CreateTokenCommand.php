@@ -12,5 +12,6 @@ class CreateTokenCommand implements CommandInterface
         public int $userId,
         public string $name,
         public array $abilities = ['*']
-    ) {}
+    ) {
+    }
 }

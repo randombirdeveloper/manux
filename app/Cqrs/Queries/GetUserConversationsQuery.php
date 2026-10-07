@@ -12,5 +12,6 @@ class GetUserConversationsQuery implements QueryInterface
         public int $userId,
         public int $limit = 20,
         public int $offset = 0
-    ) {}
+    ) {
+    }
 }

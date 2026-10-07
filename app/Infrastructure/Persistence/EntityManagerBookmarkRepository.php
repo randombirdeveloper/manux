@@ -7,7 +7,6 @@ namespace App\Infrastructure\Persistence;
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Bookmark;
 use App\Domain\Repositories\BookmarkRepositoryInterface;
-
 use App\Tenancy\Contracts\TenantAwareRepositoryInterface;
 use App\Tenancy\TenantAwareRepositoryTrait;
 
@@ -17,7 +16,8 @@ class EntityManagerBookmarkRepository implements BookmarkRepositoryInterface, Te
 
     public function __construct(
         private EntityStoreInterface $em
-    ) {}
+    ) {
+    }
 
     public function find(int $id): ?object
     {

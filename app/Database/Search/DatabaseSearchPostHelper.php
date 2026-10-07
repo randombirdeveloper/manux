@@ -15,7 +15,7 @@ final class DatabaseSearchPostHelper
 {
     public function fetchBatchMatchingPosts(PDO|MemoryPdo|Connection $pdo, array $threadIds, string $likeQuery): array
     {
-        $cleanIds = array_values(array_filter(array_map('intval', $threadIds), static fn(int $id): bool => $id > 0));
+        $cleanIds = array_values(array_filter(array_map('intval', $threadIds), static fn (int $id): bool => $id > 0));
         if (empty($cleanIds)) {
             return [];
         }
@@ -77,7 +77,7 @@ final class DatabaseSearchPostHelper
 
     public function calculateBatchPostSequenceNumbers(PDO|MemoryPdo|Connection $pdo, int $threadId, array $postIds): array
     {
-        $cleanIds = array_values(array_filter(array_map('intval', $postIds), static fn(int $id): bool => $id > 0));
+        $cleanIds = array_values(array_filter(array_map('intval', $postIds), static fn (int $id): bool => $id > 0));
         if (empty($cleanIds)) {
             return [];
         }

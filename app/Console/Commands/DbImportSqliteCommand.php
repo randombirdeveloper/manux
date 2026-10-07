@@ -204,7 +204,7 @@ final class DbImportSqliteCommand implements CommandInterface
                 $targetConn,
                 $targetInspection,
                 500,
-                fn(string $table, int $imported, int $total) => $this->printLine("  [AKTARILDI] {$table}: {$imported} / {$total} kayıt aktarıldı.")
+                fn (string $table, int $imported, int $total) => $this->printLine("  [AKTARILDI] {$table}: {$imported} / {$total} kayıt aktarıldı.")
             );
 
             $targetInspection->setForeignKeyChecks(true);
@@ -217,8 +217,8 @@ final class DbImportSqliteCommand implements CommandInterface
                 $sourceConnection,
                 $targetConn,
                 $targetInspection,
-                fn(string $msg) => $this->printLine($msg),
-                fn(string $msg) => $this->printError($msg)
+                fn (string $msg) => $this->printLine($msg),
+                fn (string $msg) => $this->printError($msg)
             );
 
             if (!$validationPassed) {

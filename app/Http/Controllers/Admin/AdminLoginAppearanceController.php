@@ -129,7 +129,7 @@ class AdminLoginAppearanceController extends AbstractAdminController
 
         $config = $this->appearanceService->getConfig();
         if (in_array($url, $config->activePosters, true)) {
-            $newActive = array_values(array_filter($config->activePosters, fn(string $p): bool => $p !== $url));
+            $newActive = array_values(array_filter($config->activePosters, fn (string $p): bool => $p !== $url));
             $data = $config->toArray();
             $data['active_posters'] = $newActive;
             $this->appearanceService->updateConfig($data);

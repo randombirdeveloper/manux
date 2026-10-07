@@ -83,6 +83,14 @@ class LocaleMiddleware implements MiddlewareInterface
             return $firstSegment;
         }
 
+        $lowerPath = strtolower($trimmedPath);
+        if (str_contains($lowerPath, 'sifremi-unuttum') || str_contains($lowerPath, 'giris') || str_contains($lowerPath, 'yer-imleri') || str_contains($lowerPath, 'takip-edilenler') || str_starts_with($lowerPath, 'yonetim')) {
+            return 'tr';
+        }
+        if (str_contains($lowerPath, 'passwort-vergessen') || str_contains($lowerPath, 'anmelden')) {
+            return 'de';
+        }
+
         $queryParams = $request->getQueryParams();
         if (!empty($queryParams['lang']) && in_array($queryParams['lang'], $this->supportedLocales, true)) {
             return (string)$queryParams['lang'];

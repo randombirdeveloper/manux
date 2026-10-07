@@ -14,7 +14,8 @@ final class ModerationQueryService
     public function __construct(
         private readonly ReportRepositoryInterface $reports,
         private readonly UserRepositoryInterface $users
-    ) {}
+    ) {
+    }
 
     public function getReports(int $limit = 50): array
     {

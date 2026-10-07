@@ -24,7 +24,9 @@ final class RemovePostReactionHandler implements CommandHandlerInterface
 
     public function handle(object $command): bool
     {
-        if (!$command instanceof RemovePostReactionCommand) { throw new \InvalidArgumentException('Expected instance of ' . RemovePostReactionCommand::class); }
+        if (!$command instanceof RemovePostReactionCommand) {
+            throw new \InvalidArgumentException('Expected instance of ' . RemovePostReactionCommand::class);
+        }
 
         if (!ReactionType::isValid($command->reactionType)) {
             throw new ValidationException(['reaction_type' => __('reactions.errors.invalid_type')]);

@@ -56,7 +56,7 @@ class ThreadApiController extends ApiController
                     $participantIds = array_map('intval', $decoded);
                 }
             }
-            if ($thread->user_id !== $currentUserId && !in_array($currentUserId, $participantIds, true) && ($this->authorization !== null && !$this->authorization->allows($currentUserId, 'thread.manage'))) {
+            if ($thread->user_id !== $currentUserId && !in_array($currentUserId, $participantIds, true) && ($this->authorization !== null && !$this->authorization->allows($currentUserId, \App\Domain\Enums\SystemCapability::THREAD_MANAGE))) {
                 return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
             }
         }
@@ -76,7 +76,7 @@ class ThreadApiController extends ApiController
             $categoryId = 1;
         }
         $userId = $this->authenticatedUserId($request);
-        if ($userId > 0 && $this->authorization !== null && !$this->authorization->allows($userId, 'thread.create')) {
+        if ($userId > 0 && $this->authorization !== null && !$this->authorization->allows($userId, \App\Domain\Enums\SystemCapability::THREAD_CREATE)) {
             return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
         }
         $title = (string)($body['title'] ?? '');
@@ -87,7 +87,9 @@ class ThreadApiController extends ApiController
 
         $cmd = new CreateThreadCommand($categoryId, $userId, $title, $content, null, $prefixId, $isPrivate, $participants);
         $thread = $this->commandBus->dispatch($cmd);
-        if (!$thread instanceof Thread) { throw new \RuntimeException($this->translator->trans('messages.thread_not_found')); }
+        if (!$thread instanceof Thread) {
+            throw new \RuntimeException($this->translator->trans('messages.thread_not_found'));
+        }
 
         return $this->jsonResponse(['data' => ThreadResource::toArray($thread)], 201);
     }
@@ -118,7 +120,9 @@ class ThreadApiController extends ApiController
             (bool)($body['is_pinned'] ?? $thread->is_pinned),
             (bool)($body['is_locked'] ?? $thread->is_locked)
         ));
-        if (!$updated instanceof Thread) { throw new \RuntimeException($this->translator->trans('messages.thread_not_found')); }
+        if (!$updated instanceof Thread) {
+            throw new \RuntimeException($this->translator->trans('messages.thread_not_found'));
+        }
 
         return $this->jsonResponse(ThreadResource::toArray($updated));
     }
@@ -142,7 +146,7 @@ class ThreadApiController extends ApiController
         }
 
         $currentUserId = $this->authenticatedUserId($request);
-        if ($this->authorization !== null && !$this->authorization->allows($currentUserId, 'thread.lock')) {
+        if ($this->authorization !== null && !$this->authorization->allows($currentUserId, \App\Domain\Enums\SystemCapability::THREAD_LOCK)) {
             return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
         }
 
@@ -161,7 +165,7 @@ class ThreadApiController extends ApiController
         }
 
         $currentUserId = $this->authenticatedUserId($request);
-        if ($this->authorization !== null && !$this->authorization->allows($currentUserId, 'thread.pin')) {
+        if ($this->authorization !== null && !$this->authorization->allows($currentUserId, \App\Domain\Enums\SystemCapability::THREAD_PIN)) {
             return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
         }
 

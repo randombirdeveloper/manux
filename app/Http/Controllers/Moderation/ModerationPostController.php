@@ -51,7 +51,7 @@ final class ModerationPostController extends AbstractModerationController
         }
 
         $allCategories = $this->categories?->findAll() ?? [];
-        $moderatedCategories = array_filter($allCategories, static fn(Category $c): bool => in_array((int)$c->id, $allowedCategoryIds, true));
+        $moderatedCategories = array_filter($allCategories, static fn (Category $c): bool => in_array((int)$c->id, $allowedCategoryIds, true));
 
         $criteria = [];
         $filterStatus = $queryParams['status'] ?? 'active';
@@ -86,7 +86,7 @@ final class ModerationPostController extends AbstractModerationController
         }
 
         if ($filterStatus === 'soft_deleted') {
-            $posts = array_filter($posts, static fn(Post $p): bool => $p->deleted_at !== null && $p->deleted_at !== '');
+            $posts = array_filter($posts, static fn (Post $p): bool => $p->deleted_at !== null && $p->deleted_at !== '');
         }
 
         return $this->render('moderation/posts/index', [
@@ -236,7 +236,7 @@ final class ModerationPostController extends AbstractModerationController
         $body = $this->getRequestBody($request);
 
         $action = (string)($body['action'] ?? '');
-        $postIds = array_filter(array_map('intval', (array)($body['post_ids'] ?? [])), static fn(int $id): bool => $id > 0);
+        $postIds = array_filter(array_map('intval', (array)($body['post_ids'] ?? [])), static fn (int $id): bool => $id > 0);
 
         if (empty($postIds)) {
             $this->flashError($this->trans('moderation.no_selection'));

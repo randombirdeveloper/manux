@@ -12,16 +12,17 @@ final class OutboxCommandService
     public function __construct(
         private readonly OutboxRepositoryInterface $outbox,
         private readonly ?TransactionManagerInterface $transactionManager = null
-    ) {}
+    ) {
+    }
 
     public function retry(int $id): bool
     {
-        return $this->transactional(fn(): bool => $this->outbox->retry($id));
+        return $this->transactional(fn (): bool => $this->outbox->retry($id));
     }
 
     public function purge(): int
     {
-        return $this->transactional(fn(): int => $this->outbox->purgeProcessed());
+        return $this->transactional(fn (): int => $this->outbox->purgeProcessed());
     }
 
     private function transactional(callable $callback): mixed

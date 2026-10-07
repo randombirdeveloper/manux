@@ -19,14 +19,14 @@ class UserPolicy
 
     public function ban(User $admin, User $targetUser): bool
     {
-        return $this->rbac->roleHasPermission($admin->role_id, 'member.delete')
+        return $this->rbac->roleHasPermission($admin->role_id, \App\Domain\Enums\SystemCapability::MEMBER_DELETE)
             && $admin->id !== $targetUser->id
-            && !$this->rbac->roleHasPermission($targetUser->role_id, 'system.admin_access');
+            && !$this->rbac->roleHasPermission($targetUser->role_id, \App\Domain\Enums\SystemCapability::ADMIN_ACCESS);
     }
 
     public function editProfile(User $actor, User $targetUser): bool
     {
-        return $actor->id === $targetUser->id || $this->rbac->roleHasPermission($actor->role_id, 'member.edit');
+        return $actor->id === $targetUser->id || $this->rbac->roleHasPermission($actor->role_id, \App\Domain\Enums\SystemCapability::MEMBER_EDIT);
     }
 
     public function viewProfile(User $actor, User $targetUser): bool

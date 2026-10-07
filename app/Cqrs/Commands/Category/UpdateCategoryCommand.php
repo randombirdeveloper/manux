@@ -16,5 +16,6 @@ class UpdateCategoryCommand implements CommandInterface
         public int $sortOrder = 0,
         public string $color = '#3b82f6',
         public string $icon = 'folder'
-    ) {}
+    ) {
+    }
 }

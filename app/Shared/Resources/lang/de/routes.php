@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'admin_prefix' => '/admin',
   'admin_login' => '/anmelden',
   'admin_login_post' => '/anmelden',
@@ -177,4 +177,7 @@ return array (
   'media_presets_delete' => '/medien/vorlagen/loeschen',
   'media_presets_toggle' => '/medien/vorlagen/status',
   'og_thread' => '/og/thema/{id}',
-);
+  'migration' => '/migration',
+  'migration_wizard' => '/migration/assistent',
+  'migration_report' => '/migration/bericht/{uuid}',
+];

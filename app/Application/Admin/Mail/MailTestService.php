@@ -14,7 +14,8 @@ final class MailTestService
     public function __construct(
         private readonly MailerInterface $mailer,
         private readonly ?TemplatedMailSenderInterface $templatedMailSender = null
-    ) {}
+    ) {
+    }
 
     public function getMailConfig(): array
     {

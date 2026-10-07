@@ -2,30 +2,30 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'badges' =>
-  array (
+   [
     'pioneer' =>
-    array (
+     [
       'description' => 'İlk katkı sağlayan rozeti',
       'name' => 'Öncü',
-    ),
-  ),
+    ],
+  ],
   'categories' =>
-  array (
+   [
     'general' =>
-    array (
+     [
       'description' => 'Topluluk tartışmaları',
       'name' => 'Genel Tartışma',
-    ),
-  ),
+    ],
+  ],
   'errors' =>
-  array (
+   [
     'admin_password_required' => 'İlk seed işlemi için ADMIN_INITIAL_PASSWORD gereklidir.',
     'admin_role_missing' => 'İlk yönetici rolü bulunamadı.',
-  ),
+  ],
   'permissions' =>
-  array (
+   [
     'admin_access' => 'Yönetim paneline erişme',
     'admin_builder' => 'Sayfa oluşturucuyu yönetme',
     'admin_categories' => 'Kategorileri yönetme',
@@ -84,52 +84,52 @@ return array (
     'thread_lock' => 'Konuları kilitleme',
     'thread_pin' => 'Konuları sabitleme',
     'thread_view' => 'Konuları görüntüleme',
-  ),
+  ],
   'roles' =>
-  array (
+   [
     'administrator' =>
-    array (
+     [
       'description' => 'Sistem yönetimi ve moderasyon',
       'name' => 'Yönetici',
-    ),
+    ],
     'banned' =>
-    array (
+     [
       'description' => 'Yayınlama yetkisi kısıtlanmış hesap',
       'name' => 'Yasaklı',
-    ),
+    ],
     'guest' =>
-    array (
+     [
       'description' => 'Kimliği doğrulanmamış ziyaretçi',
       'name' => 'Misafir',
-    ),
+    ],
     'member' =>
-    array (
+     [
       'description' => 'Standart forum üyeliği',
       'name' => 'Üye',
-    ),
+    ],
     'moderator' =>
-    array (
+     [
       'description' => 'İçerik ve kategori moderasyonu',
       'name' => 'Moderatör',
-    ),
+    ],
     'super_admin' =>
-    array (
+     [
       'description' => 'Sınırsız sistem yönetimi',
       'name' => 'Süper Yönetici',
-    ),
-  ),
+    ],
+  ],
   'shop' =>
-  array (
+   [
     'colored_username' => 'Renkli Kullanıcı Adı',
     'hide_ads' => 'Reklamları Gizle',
     'profile_frame' => 'Profil Çerçevesi',
     'special_badge' => 'Özel Rozet',
-  ),
+  ],
   'tags' =>
-  array (
+   [
     'general' =>
-    array (
+     [
       'name' => 'Genel',
-    ),
-  ),
-);
+    ],
+  ],
+];

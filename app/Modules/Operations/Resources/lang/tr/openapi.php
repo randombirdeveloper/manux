@@ -2,6 +2,6 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'swagger_title' => 'OpenAPI Dokümantasyonu',
-);
+];

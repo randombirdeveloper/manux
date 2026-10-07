@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Adapters\AppBootCoordinator;
+
 final class CliBootstrap
 {
     public static function init(): Container
@@ -35,20 +37,8 @@ final class CliBootstrap
         }
 
         $container = new Container();
-        $providers = ConfigLoader::loadFile(Path::providersConfig());
-        if (is_array($providers)) {
-            foreach ($providers as $providerClass) {
-                if (is_string($providerClass) && class_exists($providerClass)) {
-                    $provider = new $providerClass($container);
-                    if ($provider instanceof ServiceProvider) {
-                        $provider->register();
-                        $provider->boot();
-                    }
-                }
-            }
-        }
 
-        $bootCoordinator = new \App\Adapters\AppBootCoordinator();
+        $bootCoordinator = new AppBootCoordinator($rootDir);
         $bootCoordinator->boot($container);
 
         return $container;

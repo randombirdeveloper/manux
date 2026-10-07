@@ -17,7 +17,8 @@ final class ContentAccessService implements ContentAccessConstraintInterface
     public function __construct(
         private readonly ThreadAdultContentRepositoryInterface $adultRepo,
         private readonly UserRepositoryInterface $users
-    ) {}
+    ) {
+    }
 
     public function isThreadAdult(int $threadId): bool
     {

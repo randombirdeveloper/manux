@@ -13,7 +13,8 @@ class EntityManagerPermissionRepository implements PermissionRepositoryInterface
 {
     public function __construct(
         private EntityStoreInterface $em
-    ) {}
+    ) {
+    }
 
     public function find(int $id): ?Permission
     {

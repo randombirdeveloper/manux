@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'common' =>
-  array (
+   [
     'actions' => 'Actions',
     'activate' => 'Activate',
     'active' => 'Active',
@@ -136,9 +136,9 @@ return array (
     'view_all' => 'View All',
     'warning' => 'Warning',
     'yes' => 'Yes',
-  ),
+  ],
   'bulk_dialogs' =>
-  array (
+   [
     'category_delete_cascade_help' => 'The category and all of its descendants will be permanently deleted.',
     'category_delete_confirm' => 'Delete Category',
     'category_delete_title' => 'Delete the ":name" Category',
@@ -171,9 +171,9 @@ return array (
     'whitelist' => 'Whitelist (Allow)',
     'blacklist' => 'Blacklist (Deny)',
     'administrator_role' => 'Administrators',
-  ),
+  ],
   'dashboard' =>
-  array (
+   [
     'active_threads' => 'Active Threads',
     'ago' => ':time ago',
     'architecture_discussion' => 'Architecture updates',
@@ -215,9 +215,9 @@ return array (
     'upload_theme' => 'Theme update',
     'view_all' => 'View All',
     'view_history' => 'View All',
-  ),
+  ],
   'error_page' =>
-  array (
+   [
     'appearance_mode' => 'Appearance Mode',
     'back_to_home' => 'Back to Home',
     'color_palette' => 'Color Palette',
@@ -241,14 +241,14 @@ return array (
     'timestamp' => 'Timestamp',
     'title' => 'System Error',
     'title_label' => 'Title',
-  ),
+  ],
   'footer' =>
-  array (
+   [
     'copyright' => 'All Rights Reserved.',
     'version' => 'Manux v2.5',
-  ),
+  ],
   'header' =>
-  array (
+   [
     'default_user_name' => 'Administrator',
     'english_flag_alt' => 'United States flag',
     'flag_alt' => 'Flag',
@@ -283,9 +283,9 @@ return array (
     'turkish_flag_alt' => 'Turkish flag',
     'user_menu' => 'User Menu',
     'view_site' => 'View Public Forum Site',
-  ),
+  ],
   'login' =>
-  array (
+   [
     'already_logged_in_desc' => 'You are already signed in. Redirecting in a few seconds.',
     'already_logged_in_title' => 'Already Signed In',
     'back_to_dashboard' => 'Back to Admin Panel',
@@ -317,18 +317,18 @@ return array (
     'username_or_email' => 'Username or Email',
     'username_placeholder' => 'Username or email address',
     'validation_required' => 'Please enter username/email and password.',
-  ),
+  ],
   'menu' =>
-  array (
+   [
     'announcements' => 'Announcements',
     'mail_test' => 'Mail Diagnostic',
     'maintenance' => 'Maintenance & Cache',
     'media' => 'Media Manager',
     'security' => 'Security Center',
     'system' => 'System & Telemetry',
-  ),
+  ],
   'nav' =>
-  array (
+   [
     'announcements' => 'Announcements',
     'appearance' => 'Appearance',
     'appearance_group' => 'Appearance & Templates',
@@ -366,9 +366,9 @@ return array (
     'topics' => 'Topics',
     'ui_showcase' => 'UI Framework Showcase',
     'webhooks_group' => 'Webhooks Management',
-  ),
+  ],
   'login_appearance' =>
-  array (
+   [
     'title' => 'Admin Login Appearance',
     'subtitle' => 'Customize the login page poster wall, card width, overlay opacity, and background mode.',
     'tab_appearance' => 'Appearance',
@@ -440,9 +440,9 @@ return array (
     'motion_toggle' => 'Pause Motion',
     'reset_local' => 'Reset to Site Defaults',
     'close' => 'Close',
-  ),
+  ],
   'popover' =>
-  array (
+   [
     'mark_all_read' => 'Mark all read',
     'no_messages' => 'No unread messages.',
     'no_notifications' => 'No new notifications.',
@@ -454,9 +454,9 @@ return array (
     'unread' => ':count Unread',
     'view_all_messages' => 'View All Messages',
     'view_all_notifications' => 'View All Notifications',
-  ),
+  ],
   'analytics' =>
-  array (
+   [
     'activity' => 'Community activity',
     'categories' => 'Category engagement',
     'conversion' => 'Contributor conversion',
@@ -469,9 +469,9 @@ return array (
     'threads' => 'Threads',
     'title' => 'Analytics Dashboard',
     'users' => 'Users',
-  ),
+  ],
   'routes' =>
-  array (
+   [
     'announcements' => 'announcements',
     'categories' => 'categories',
     'contact' => 'contact',
@@ -491,18 +491,18 @@ return array (
     'themes' => 'themes',
     'topics' => 'topics',
     'ui_showcase' => 'ui-showcase',
-  ),
+  ],
   'table' =>
-  array (
+   [
     'apply_filter' => 'Apply',
     'clear_filter' => 'Reset',
     'export_csv' => 'Export CSV',
     'export_json' => 'Export JSON',
     'filter_all' => 'All',
     'filter_by' => 'Filter by :column',
-  ),
+  ],
   'theme_widget' =>
-  array (
+   [
     'accent_palette' => 'Accent Color Palette',
     'amber_gold' => 'Amber Gold',
     'appearance_mode' => 'Appearance Mode',
@@ -523,9 +523,9 @@ return array (
     'session_only' => 'Use in Session Only',
     'solid_red' => 'Solid Red (Default)',
     'title' => 'Theme Customizer',
-  ),
+  ],
   'theme_editor' =>
-  array (
+   [
     'default_appearance_mode' => 'Default Appearance Mode',
     'default_accent_color' => 'Default Accent Color',
     'custom_hex' => 'Custom HEX',
@@ -571,9 +571,9 @@ return array (
     'accent_indigo' => 'Indigo',
     'accent_amber' => 'Amber',
     'accent_cyan' => 'Cyan',
-  ),
+  ],
   'localization' =>
-  array (
+   [
     'title' => 'Language, URL & Date Management',
     'subtitle' => 'Manage page path words, language prefixes, and date presentation formats with live preview.',
     'revision' => 'Revision #:rev',
@@ -601,6 +601,19 @@ return array (
     'date_mode_fixed' => 'Use fixed date language',
     'date_mode_numeric' => 'Language-independent numeric (ISO)',
     'fixed_date_locale' => 'Fixed Date Region',
+    'locales' => [
+      'en_gb' => 'English - UK (21 September 2026)',
+      'en_us' => 'English - US (September 21, 2026)',
+      'tr_tr' => 'Türkçe - TR (21 Eylül 2026)',
+      'de_de' => 'Deutsch - DE (21. September 2026)',
+    ],
+    'timezones' => [
+      'istanbul' => 'Europe/Istanbul (UTC+3)',
+      'utc' => 'UTC (Coordinated Universal Time)',
+      'london' => 'Europe/London (GMT/BST)',
+      'berlin' => 'Europe/Berlin (CET/CEST)',
+      'new_york' => 'America/New_York (EST/EDT)',
+    ],
     'date_style' => 'Date Length (With Month Name)',
     'style_long' => 'Long (21 September 2026 - Recommended)',
     'style_medium' => 'Medium (21 Sep 2026)',
@@ -639,7 +652,7 @@ return array (
     'audit_desc' => 'Saved policies are revisioned; changes are logged and previous versions can be restored.',
     'restore_revision' => 'Restore Revision',
     'sample' =>
-    array (
+     [
       'home' => 'Home Page',
       'category' => 'Category',
       'thread' => 'Thread',
@@ -649,7 +662,7 @@ return array (
       'datetime' => 'Date & Time',
       'midnight' => 'Midnight (00:00)',
       'dst_transition' => 'Daylight Saving Time Transition',
-    ),
-  ),
+    ],
+  ],
   'title' => 'Administration Panel',
-);
+];

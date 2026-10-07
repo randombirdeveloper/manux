@@ -75,8 +75,11 @@ use App\Validation\Validator;
 
 final class CqrsServiceProvider extends ServiceProvider
 {
-    public function register(): void
+    public function register(?\Framework\Contracts\Extension\RegistrationContext $context = null): void
     {
+        if ($context instanceof \App\Core\Container) {
+            $this->container = $context;
+        }
         $this->container->singleton(SessionAuthenticatorInterface::class, function () {
             return new PhpSessionAuthenticator();
         });

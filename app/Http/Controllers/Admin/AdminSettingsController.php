@@ -39,8 +39,9 @@ class AdminSettingsController extends AbstractAdminController
         $body = $this->getRequestBody($request);
         $settingsData = (isset($body['settings']) && is_array($body['settings'])) ? $body['settings'] : $body;
         $userId = $this->getAuthenticatedUserId($request);
+        $roleId = $this->getAuthenticatedRoleId($request);
 
-        if (!SuperAdminGuard::isSuperAdmin($userId)) {
+        if (!SuperAdminGuard::isSuperAdmin($userId, $roleId)) {
             $schema = $this->settingService->getSchema();
             return $this->responder->html('admin/settings/index', [
                 'pageTitle' => $this->trans('admin.modules.settings.title'),

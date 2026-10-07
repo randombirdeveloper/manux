@@ -37,5 +37,6 @@ return [
     'cron_instruction' => 'Arka plan işleri için hosting cPanel / sunucu cron görevinizi şu şekilde ekleyin:',
     'btn_go_to_admin' => 'Yönetim Paneline Git',
     'btn_go_to_home' => 'Forumu Görüntüle',
+    'btn_migrate_community' => 'Eski Forumu Taşı',
     'already_installed' => 'Manux Forum zaten kurulu.',
 ];

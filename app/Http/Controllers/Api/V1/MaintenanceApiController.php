@@ -40,13 +40,11 @@ class MaintenanceApiController extends ApiController
         $isExempt = ($clientIp !== '' && $this->maintenanceManager->isIpAllowed($clientIp));
 
         if (!$isExempt) {
-            $userId = (int)($_SESSION['user_id'] ?? $_SESSION['user']['id'] ?? $_SESSION['admin_user_id'] ?? 0);
+            $userId = (int)($request->getAttribute('auth_user_id') ?? ($_SESSION['user_id'] ?? $_SESSION['user']['id'] ?? $_SESSION['admin_user_id'] ?? 0));
             if ($userId > 0) {
-                if ($userId === 1) {
-                    $isExempt = true;
-                } elseif (function_exists('app') && app()->has(\App\Application\Contracts\PrincipalAuthorizationInterface::class)) {
+                if (function_exists('app') && app()->has(\App\Application\Contracts\PrincipalAuthorizationInterface::class)) {
                     $auth = app(\App\Application\Contracts\PrincipalAuthorizationInterface::class);
-                    $isExempt = $auth->allows($userId, 'system.admin_access');
+                    $isExempt = $auth->allows($userId, \App\Domain\Enums\SystemCapability::ADMIN_ACCESS) || $auth->hasCapability($userId, \App\Domain\Enums\SystemCapability::ROOT);
                 }
             }
         }

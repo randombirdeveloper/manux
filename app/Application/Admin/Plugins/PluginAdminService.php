@@ -4,75 +4,89 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\Plugins;
 
-use App\Adapters\AppExtensionStateStore;
 use App\Plugins\ConfigurablePluginInterface;
 use App\Plugins\PluginManager;
 use App\Services\Extension\ExtensionPackageInstaller;
+use Framework\Contracts\Extension\ExtensionScope;
+use Framework\Contracts\Extension\ExtensionStateRepositoryInterface;
 use Framework\Engine\ExtensionAutoloader;
 
 final class PluginAdminService
 {
-    private AppExtensionStateStore $stateStore;
+    private ExtensionStateRepositoryInterface $stateStore;
     private ExtensionPackageInstaller $installer;
 
     public function __construct(
-        private readonly PluginManager $pluginManager,
-        ?AppExtensionStateStore $stateStore = null,
+        private readonly ?PluginManager $pluginManager = null,
+        ?ExtensionStateRepositoryInterface $stateStore = null,
         ?ExtensionPackageInstaller $installer = null
     ) {
-        $this->stateStore = $stateStore ?? new AppExtensionStateStore();
+        $this->stateStore = $stateStore ?? $this->resolveStateStore();
         $this->installer = $installer ?? new ExtensionPackageInstaller();
+    }
+
+    private function resolveStateStore(): ExtensionStateRepositoryInterface
+    {
+        $container = \App\Core\Container::getInstance();
+        if ($container->has(ExtensionStateRepositoryInterface::class)) {
+            return $container->get(ExtensionStateRepositoryInterface::class);
+        }
+        return new \Framework\Adapter\State\InMemoryExtensionStateStore();
     }
 
     public function getPlugins(): array
     {
-        $loaded = $this->pluginManager->getLoadedPlugins();
         $plugins = [];
         $seenIds = [];
 
-        foreach ($loaded as $key => $p) {
-            $version = (is_object($p) && method_exists($p, 'getVersion')) ? (string)$p->getVersion() : '1.0.0';
-            $author = (is_object($p) && method_exists($p, 'getAuthor')) ? (string)$p->getAuthor() : 'Forum Team';
-            $name = (is_object($p) && method_exists($p, 'getName')) ? (string)$p->getName() : (string)$p;
-            $slug = (is_object($p) && method_exists($p, 'getSlug')) ? (string)$p->getSlug() : (is_string($key) ? $key : $name);
-            $status = ($this->pluginManager->isAttached($slug) && $this->pluginManager->isAttached($name)) ? 'active' : 'inactive';
-            $manifest = $this->pluginManager->getManifest($slug) ?? $this->pluginManager->getManifest($name);
-            $capabilities = $manifest !== null ? $manifest->getCapabilities() : [];
-            $capData = [];
-            foreach ($capabilities as $cap) {
-                $capData[] = [
-                    'value' => $cap->value,
-                    'label' => $cap->label(),
-                    'badge_color' => $cap->badgeColor(),
+        if ($this->pluginManager !== null) {
+            $loaded = $this->pluginManager->getLoadedPlugins();
+            foreach ($loaded as $key => $p) {
+                $version = (is_object($p) && method_exists($p, 'getVersion')) ? (string)$p->getVersion() : '1.0.0';
+                $author = (is_object($p) && method_exists($p, 'getAuthor')) ? (string)$p->getAuthor() : 'Forum Team';
+                $name = (is_object($p) && method_exists($p, 'getName')) ? (string)$p->getName() : (string)$p;
+                $slug = (is_object($p) && method_exists($p, 'getSlug')) ? (string)$p->getSlug() : (is_string($key) ? $key : $name);
+                $status = ($this->pluginManager->isAttached($slug) && $this->pluginManager->isAttached($name)) ? 'active' : 'inactive';
+                $manifest = $this->pluginManager->getManifest($slug) ?? $this->pluginManager->getManifest($name);
+                $capabilities = $manifest !== null ? $manifest->getCapabilities() : [];
+                $capData = [];
+                foreach ($capabilities as $cap) {
+                    $capData[] = [
+                        'value' => $cap->value,
+                        'label' => $cap->label(),
+                        'badge_color' => $cap->badgeColor(),
+                    ];
+                }
+                $settingsRoute = ($p instanceof ConfigurablePluginInterface) ? $p->getSettingsRouteName() : null;
+
+                $seenIds[$slug] = true;
+                $seenIds[$name] = true;
+
+                $plugins[] = [
+                    'id' => $slug,
+                    'name' => $name,
+                    'version' => $version,
+                    'author' => $author,
+                    'status' => $status,
+                    'settings_route' => $settingsRoute,
+                    'contract_version' => $manifest?->getContractVersion() ?? '1.0',
+                    'min_framework_version' => $manifest?->getMinFrameworkVersion() ?? '1.0.0',
+                    'capabilities' => $capData,
+                    'has_checksum' => $manifest?->getChecksum() !== null,
+                    'trust_status' => ($manifest?->getChecksum() !== null || $manifest?->getSignature() !== null) ? 'verified' : 'unverified',
+                    'type' => 'plugin',
                 ];
             }
-            $settingsRoute = ($p instanceof ConfigurablePluginInterface) ? $p->getSettingsRouteName() : null;
-
-            $seenIds[$slug] = true;
-            $seenIds[$name] = true;
-
-            $plugins[] = [
-                'id' => $slug,
-                'name' => $name,
-                'version' => $version,
-                'author' => $author,
-                'status' => $status,
-                'settings_route' => $settingsRoute,
-                'contract_version' => $manifest?->getContractVersion() ?? '1.0',
-                'min_framework_version' => $manifest?->getMinFrameworkVersion() ?? '1.0.0',
-                'capabilities' => $capData,
-                'has_checksum' => $manifest?->getChecksum() !== null,
-                'trust_status' => ($manifest?->getChecksum() !== null || $manifest?->getSignature() !== null) ? 'verified' : 'unverified',
-                'type' => 'plugin',
-            ];
         }
 
         $extensionDirs = [
             \App\Core\Path::base('extensions/official'),
             \App\Core\Path::base('plugins'),
+            \App\Core\Path::app('Plugins'),
         ];
 
-        $activeExtIds = $this->stateStore->getActiveExtensionIds();
+        $snapshot = $this->stateStore->read(ExtensionScope::global());
+        $activeExtIds = $snapshot->getActiveIds();
 
         foreach ($extensionDirs as $dir) {
             if (!is_dir($dir)) {
@@ -132,15 +146,25 @@ final class PluginAdminService
 
     public function enablePlugin(string $name): void
     {
-        $this->pluginManager->attachPlugin($name);
-        $this->stateStore->activate($name);
+        if ($this->pluginManager !== null) {
+            $this->pluginManager->attachPlugin($name);
+        }
+        $snapshot = $this->stateStore->read(ExtensionScope::global());
+        $overrides = $snapshot->getOverrides();
+        $overrides[$name] = true;
+        $this->stateStore->commit(ExtensionScope::global(), $snapshot->getRevision(), $overrides);
         ExtensionAutoloader::getInstance()->clearCache();
     }
 
     public function disablePlugin(string $name): void
     {
-        $this->pluginManager->detachPlugin($name);
-        $this->stateStore->deactivate($name);
+        if ($this->pluginManager !== null) {
+            $this->pluginManager->detachPlugin($name);
+        }
+        $snapshot = $this->stateStore->read(ExtensionScope::global());
+        $overrides = $snapshot->getOverrides();
+        $overrides[$name] = false;
+        $this->stateStore->commit(ExtensionScope::global(), $snapshot->getRevision(), $overrides);
         ExtensionAutoloader::getInstance()->clearCache();
     }
 
@@ -156,8 +180,10 @@ final class PluginAdminService
 
     public function uninstallPlugin(string $name, bool $purgeData = false): void
     {
-        $this->pluginManager->uninstallPlugin($name, $purgeData);
-        $this->stateStore->deactivate($name);
+        if ($this->pluginManager !== null) {
+            $this->pluginManager->uninstallPlugin($name, $purgeData);
+        }
+        $this->disablePlugin($name);
         $this->installer->uninstall($name, $purgeData);
         ExtensionAutoloader::getInstance()->clearCache();
     }

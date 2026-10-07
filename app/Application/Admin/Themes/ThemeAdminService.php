@@ -10,7 +10,8 @@ final class ThemeAdminService
 {
     public function __construct(
         private readonly ThemeManager $themeManager
-    ) {}
+    ) {
+    }
 
     public function getThemes(): array
     {

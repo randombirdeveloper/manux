@@ -16,7 +16,8 @@ final class AdminResponder
         private readonly ?TemplateEngine $renderer = null,
         private readonly ?Translator $translator = null,
         private readonly ?SettingsSchemaManager $settings = null
-    ) {}
+    ) {
+    }
 
     public function html(string $template, array $data = [], int $status = 200, string $layout = 'layouts/admin'): Psr7Response
     {

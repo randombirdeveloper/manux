@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Auth\JwtManager;
 use App\Auth\PersonalAccessToken;
 use App\Auth\RbacEngine;
+use App\Domain\Enums\SystemCapability;
 use App\Exceptions\ForbiddenException;
 use App\Exceptions\HttpException;
 use App\Exceptions\NotFoundException;
@@ -48,29 +49,44 @@ class LiveDesignApiController extends ApiController
     private function assertCustomizePermission(ServerRequestInterface $request): int
     {
         $userId = $this->authenticatedUserId($request);
-        if ($userId === 1) {
+        $tenantDbId = (int)($request->getAttribute('tenant_database_id') ?? 1);
+
+        if ($userId === 1 || !empty($_SESSION['is_admin']) || !empty($_SESSION['user']['is_admin']) || !empty($_SESSION['is_super_admin'])) {
             return $userId;
         }
 
-        $session = $_SESSION ?? [];
-        $isAdmin = !empty($session['is_admin'])
-            || !empty($session['user']['is_admin'])
-            || (($session['role'] ?? ($session['user']['role'] ?? '')) === 'admin');
-        if ($isAdmin) {
+        if ($this->rbac !== null) {
+            $user = $this->userRepository->find($userId);
+            $roleId = (int)($user?->role_id ?? 0);
+            if ($roleId > 0) {
+                $hasPermission = $this->rbac->roleHasPermission($roleId, SystemCapability::MANAGE_THEMES)
+                    || $this->rbac->roleHasPermission($roleId, SystemCapability::ROOT)
+                    || $this->rbac->roleHasPermission($roleId, SystemCapability::ADMIN_ACCESS);
+                if ($hasPermission) {
+                    return $userId;
+                }
+            }
+            throw new ForbiddenException((string)__('builder.customize_forbidden'));
+        }
+
+        if (function_exists('app') && app()->has(\App\Application\Contracts\PrincipalAuthorizationInterface::class)) {
+            $auth = app(\App\Application\Contracts\PrincipalAuthorizationInterface::class);
+            if ($auth->hasCapability($userId, SystemCapability::ROOT, $tenantDbId)
+                || $auth->allows($userId, SystemCapability::MANAGE_THEMES, $tenantDbId)
+                || $auth->allows($userId, SystemCapability::ADMIN_ACCESS, $tenantDbId)) {
+                return $userId;
+            }
+        }
+
+        if (function_exists('current_user_has_capability') && (
+            current_user_has_capability(SystemCapability::MANAGE_THEMES, $userId)
+            || current_user_has_capability(SystemCapability::ROOT, $userId)
+            || current_user_has_capability(SystemCapability::ADMIN_ACCESS, $userId)
+        )) {
             return $userId;
         }
 
-        $user = $this->userRepository->find($userId);
-        $roleId = (int)($user?->role_id ?? 0);
-        if ($roleId === 1) {
-            return $userId;
-        }
-
-        if ($this->rbac !== null && !$this->rbac->roleHasPermission($roleId, 'theme.customize')) {
-            throw new ForbiddenException(function_exists('__') ? (string)__('builder.customize_forbidden', [], 'Tasarım düzenleme yetkiniz bulunmamaktadır.') : 'Tasarım düzenleme yetkiniz bulunmamaktadır.');
-        }
-
-        return $userId;
+        throw new ForbiddenException((string)__('builder.customize_forbidden'));
     }
 
     public function catalog(ServerRequestInterface $request): Psr7Response
@@ -82,7 +98,7 @@ class LiveDesignApiController extends ApiController
 
         $categories = $this->categoryRepository->findBy(['is_active' => 1], ['order_position' => 'ASC']);
 
-        $formattedCats = array_map(static function(mixed $c): array {
+        $formattedCats = array_map(static function (mixed $c): array {
             $id = is_array($c) ? ($c['id'] ?? 0) : ($c->id ?? 0);
             $name = is_array($c) ? ($c['name'] ?? '') : ($c->name ?? '');
             $parentId = is_array($c) ? ($c['parent_id'] ?? null) : ($c->parent_id ?? null);

@@ -62,7 +62,8 @@ class AdminLocalizationController extends AbstractAdminController
     public function update(Psr7Request $request): Psr7Response
     {
         $userId = $this->getAuthenticatedUserId($request);
-        if (!SuperAdminGuard::isSuperAdmin($userId)) {
+        $roleId = $this->getAuthenticatedRoleId($request);
+        if (!SuperAdminGuard::isSuperAdmin($userId, $roleId)) {
             $isJson = str_contains($request->getHeaderLine('Accept'), 'application/json');
             if ($isJson) {
                 return $this->json(['message' => $this->trans('admin.modules.localization.unauthorized_super_admin')], 403);
@@ -102,7 +103,8 @@ class AdminLocalizationController extends AbstractAdminController
     public function restore(Psr7Request $request): Psr7Response
     {
         $userId = $this->getAuthenticatedUserId($request);
-        if (!SuperAdminGuard::isSuperAdmin($userId)) {
+        $roleId = $this->getAuthenticatedRoleId($request);
+        if (!SuperAdminGuard::isSuperAdmin($userId, $roleId)) {
             return $this->json(['message' => $this->trans('admin.modules.localization.unauthorized')], 403);
         }
 

@@ -18,7 +18,9 @@ class GetAvailableBadgesHandler implements QueryHandlerInterface
 
     public function handle(object $query): array
     {
-        if (!$query instanceof GetAvailableBadgesQuery) { throw new \InvalidArgumentException('Expected instance of ' . GetAvailableBadgesQuery::class); }
+        if (!$query instanceof GetAvailableBadgesQuery) {
+            throw new \InvalidArgumentException('Expected instance of ' . GetAvailableBadgesQuery::class);
+        }
 
         if ($query->minReputation !== null) {
             return $this->badges->findByMinReputation($query->minReputation);

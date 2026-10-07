@@ -34,7 +34,7 @@ class AdminBadgeController extends AbstractAdminController
         $confirmDel = sanitize($this->trans('admin.modules.badges.confirm_delete'));
 
         $totalBadges = count($badges);
-        $activeBadges = count(array_filter($badges, fn($b) => !empty($b->is_active)));
+        $activeBadges = count(array_filter($badges, fn ($b) => !empty($b->is_active)));
         $inactiveBadges = $totalBadges - $activeBadges;
 
         $tableBuilder = TableBuilder::create()
@@ -43,22 +43,22 @@ class AdminBadgeController extends AbstractAdminController
             ->addStatCard($this->trans('admin.modules.badges.active_badges'), $activeBadges, 'fa-check-circle', 'emerald')
             ->addStatCard($this->trans('admin.modules.badges.inactive_badges'), $inactiveBadges, 'fa-ban', 'purple')
             ->addColumn('id', $this->trans('admin.common.id'), null, 'left')
-            ->addColumn('name', $this->trans('admin.modules.badges.name'), function($val) {
+            ->addColumn('name', $this->trans('admin.modules.badges.name'), function ($val) {
                 return "<span class='text-white font-bold flex items-center gap-2'><i class='fa-solid fa-award text-amber-400'></i>" . sanitize((string)$val) . "</span>";
             })
-            ->addColumn('description', $this->trans('admin.modules.badges.description'), function($val) {
+            ->addColumn('description', $this->trans('admin.modules.badges.description'), function ($val) {
                 return "<span class='text-dark-muted text-xs'>" . sanitize((string)($val ?: '-')) . "</span>";
             })
-            ->addColumn('min_reputation', $this->trans('admin.modules.badges.min_reputation'), function($val) {
+            ->addColumn('min_reputation', $this->trans('admin.modules.badges.min_reputation'), function ($val) {
                 return "<span class='font-mono text-xs text-brand-400 bg-brand-600/15 px-2.5 py-1 rounded border border-brand-600/30 font-bold'>" . sanitize($this->trans('admin.modules.badges.reputation_points', ['points' => (string)$val])) . "</span>";
             }, 'center')
-            ->addColumn('status', $this->trans('admin.common.status'), function($val) {
+            ->addColumn('status', $this->trans('admin.common.status'), function ($val) {
                 if (!empty($val)) {
                     return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'><span class='w-1.5 h-1.5 rounded-full bg-emerald-400'></span>" . sanitize($this->trans('admin.common.active')) . "</span>";
                 }
                 return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-zinc-500/10 text-zinc-400 border border-zinc-500/20'><span class='w-1.5 h-1.5 rounded-full bg-zinc-400'></span>" . sanitize($this->trans('admin.common.inactive')) . "</span>";
             })
-            ->addColumn('actions', $this->trans('admin.common.actions'), function($val, $row) use ($editLabel, $deleteLabel, $confirmDel) {
+            ->addColumn('actions', $this->trans('admin.common.actions'), function ($val, $row) use ($editLabel, $deleteLabel, $confirmDel) {
                 $editUrl = route('admin.badges.edit', ['id' => $row['id']]);
                 $delUrl = route('admin.badges.delete', ['id' => $row['id']]);
 

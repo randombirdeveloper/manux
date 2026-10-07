@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'categories' =>
-    array (
+     [
       'compact_card' => 'Compact / Small Category',
       'access_permission' => 'Access Permission',
       'allowed' => 'Allowed',
@@ -70,9 +70,9 @@ return array (
       'status_popular_help' => 'Category will be featured in the header quick bar and popular lists',
       'new_category_subtitle' => 'Add a new forum category, configure hierarchy and access permissions',
       'edit_category_subtitle' => 'Update category info, icon and hierarchy permissions',
-    ),
+    ],
     'topics' =>
-    array (
+     [
       'add_sample_reply' => 'Add Sample Reply',
       'admin_saved_preview' => 'When admin edits are saved, the topic view in feed will look like this.',
       'admin_sim_title' => 'Admin Preview & Response Simulation',
@@ -127,9 +127,9 @@ return array (
       'wysiwyg_quote' => 'Quote',
       'wysiwyg_strikethrough' => 'Strikethrough',
       'wysiwyg_underline' => 'Underline',
-    ),
+    ],
     'tags' =>
-    array (
+     [
       'color' => 'Tag Color',
       'confirm_delete' => 'Are you sure you want to delete this tag?',
       'create_tag' => 'Create Tag',
@@ -140,9 +140,9 @@ return array (
       'stat_inactive' => 'Inactive Tags',
       'stat_total' => 'Total Tags',
       'title' => 'Topic Tags',
-    ),
+    ],
     'prefixes' =>
-    array (
+     [
       'active_prefixes' => 'Active Prefixes',
       'add_subtitle' => 'Define a new prefix title, color style, and permitted roles.',
       'allowed_categories' => 'Allowed Categories (Empty for all)',
@@ -163,7 +163,7 @@ return array (
       'edit_subtitle' => 'Modify prefix: :title',
       'icon' => 'Prefix Icon',
       'icons' =>
-      array (
+       [
         'bell' => 'Bell / Notification',
         'bolt' => 'Bolt / Flash',
         'bookmark' => 'Bookmark',
@@ -196,7 +196,7 @@ return array (
         'thumbs_up' => 'Thumbs Up',
         'trophy' => 'Trophy / Award',
         'wrench' => 'Wrench / Tools',
-      ),
+      ],
       'name' => 'Prefix Title',
       'name_placeholder' => 'e.g. Announcement, Solved, Bug',
       'not_found' => 'Topic prefix not found.',
@@ -206,9 +206,9 @@ return array (
       'subtitle' => 'Manage topic prefixes, visual badges, and permission restrictions.',
       'text_color' => 'Badge Text Color',
       'title' => 'Topic Prefixes',
-    ),
+    ],
     'post_revisions' =>
-    array (
+     [
       'confirm_revert' => 'Are you sure you want to revert to this revision?',
       'editor' => 'Edited By',
       'new_content' => 'New Content',
@@ -222,6 +222,6 @@ return array (
       'stat_total' => 'Post Revisions',
       'title' => 'Post Edit History & Revisions',
       'visual_diff' => 'Visual Revision Diff',
-    ),
-  ),
-);
+    ],
+  ],
+];

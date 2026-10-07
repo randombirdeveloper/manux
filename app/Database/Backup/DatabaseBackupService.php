@@ -45,7 +45,7 @@ final class DatabaseBackupService
                         if (!is_array($row)) {
                             continue;
                         }
-                        $cols = array_map(fn($col) => "`" . str_replace("`", "``", (string)$col) . "`", array_keys($row));
+                        $cols = array_map(fn ($col) => "`" . str_replace("`", "``", (string)$col) . "`", array_keys($row));
                         $vals = array_map(function ($val) use ($pdo) {
                             if ($val === null) {
                                 return "NULL";
@@ -83,7 +83,7 @@ final class DatabaseBackupService
                         if (!is_array($row)) {
                             continue;
                         }
-                        $cols = array_map(fn($col) => "`" . str_replace("`", "``", (string)$col) . "`", array_keys($row));
+                        $cols = array_map(fn ($col) => "`" . str_replace("`", "``", (string)$col) . "`", array_keys($row));
                         $vals = array_map(function ($val) use ($pdo) {
                             if ($val === null) {
                                 return "NULL";

@@ -7,7 +7,6 @@ namespace App\Infrastructure\Persistence;
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\ThreadSubscription;
 use App\Domain\Repositories\SubscriptionRepositoryInterface;
-
 use App\Tenancy\Contracts\TenantAwareRepositoryInterface;
 use App\Tenancy\TenantAwareRepositoryTrait;
 
@@ -17,7 +16,8 @@ class EntityManagerSubscriptionRepository implements SubscriptionRepositoryInter
 
     public function __construct(
         private EntityStoreInterface $em
-    ) {}
+    ) {
+    }
 
     public function find(int $id): ?object
     {
@@ -66,7 +66,7 @@ class EntityManagerSubscriptionRepository implements SubscriptionRepositoryInter
     public function subscribersOfThread(int $threadId): array
     {
         $subs = $this->findBy(['thread_id' => $threadId]);
-        return array_map(static fn(ThreadSubscription $s): int => $s->user_id, $subs);
+        return array_map(static fn (ThreadSubscription $s): int => $s->user_id, $subs);
     }
 
     public function count(array $criteria = []): int

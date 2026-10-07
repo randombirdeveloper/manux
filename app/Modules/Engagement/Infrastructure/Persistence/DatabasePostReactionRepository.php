@@ -82,7 +82,7 @@ class DatabasePostReactionRepository implements PostReactionRepositoryInterface,
 
     public function summariesForPosts(int $tenantId, array $postIds, ?int $currentUserId = null): array
     {
-        $cleanIds = array_values(array_filter(array_map('intval', $postIds), static fn(int $id): bool => $id > 0));
+        $cleanIds = array_values(array_filter(array_map('intval', $postIds), static fn (int $id): bool => $id > 0));
         if (empty($cleanIds)) {
             return [];
         }
@@ -172,8 +172,8 @@ class DatabasePostReactionRepository implements PostReactionRepositoryInterface,
         }
 
         $userIds = array_values(array_unique(array_filter(
-            array_map(static fn(PostReaction $r): int => (int)$r->user_id, $reactions),
-            static fn(int $id): bool => $id > 0
+            array_map(static fn (PostReaction $r): int => (int)$r->user_id, $reactions),
+            static fn (int $id): bool => $id > 0
         )));
 
         $userMap = [];

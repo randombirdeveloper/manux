@@ -10,6 +10,7 @@ use App\Domain\Repositories\BookmarkCollectionRepositoryInterface;
 use App\Domain\Repositories\CommunityFeatureRepositoryInterface;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
+
 final class BookmarkCollectionApiController extends ApiController
 {
     private BookmarkCollectionRepositoryInterface $repo;
@@ -42,7 +43,7 @@ final class BookmarkCollectionApiController extends ApiController
         }
 
         $collections = $this->repo->listCollections($userId, $tenantId);
-        $data = array_map(static fn(BookmarkCollection $c): array => [
+        $data = array_map(static fn (BookmarkCollection $c): array => [
             'id' => $c->id,
             'name' => $c->name,
             'created_at' => $c->created_at,

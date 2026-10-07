@@ -76,7 +76,8 @@ class MonitorCheckCommand implements CommandInterface
         ]) . PHP_EOL;
 
         foreach ($result['alerts'] as $alert) {
-            echo sprintf("  - [%s] %s (%s: %s, %s: %s)\n",
+            echo sprintf(
+                "  - [%s] %s (%s: %s, %s: %s)\n",
                 strtoupper((string)$alert['severity']),
                 (string)$alert['message'],
                 $this->translator->trans('cli.monitor_current_value'),

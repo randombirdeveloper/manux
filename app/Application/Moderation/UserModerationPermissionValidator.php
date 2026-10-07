@@ -10,6 +10,7 @@ use App\Domain\Entities\User;
 use App\Domain\Repositories\RoleRepositoryInterface;
 use App\Domain\Repositories\ThreadRepositoryInterface;
 use App\Domain\Repositories\UserRepositoryInterface;
+use App\Domain\Enums\SystemCapability;
 
 final class UserModerationPermissionValidator
 {
@@ -23,51 +24,29 @@ final class UserModerationPermissionValidator
 
     public function isSuperAdmin(int $userId): bool
     {
-        if ($userId === 1) {
-            return true;
-        }
-
-        $user = $this->users?->find($userId);
-        if (!$user instanceof User) {
+        if ($userId <= 0) {
             return false;
         }
 
-        if ($user->role === 'super_admin' || $user->role === 'admin') {
-            return true;
-        }
-
-        if ($user->role_id > 0) {
-            $role = $this->roles?->find((int)$user->role_id);
-            if ($role instanceof Role && ($role->code === 'super_admin' || $role->slug === 'super_admin' || $role->id === 1)) {
-                return true;
-            }
-        }
-
-        return false;
+        return $this->auth->hasCapability($userId, SystemCapability::ROOT);
     }
 
     public function isTargetProtected(int $targetUserId): bool
     {
-        $targetUser = $this->users?->find($targetUserId);
-        if (!$targetUser instanceof User) {
+        if ($targetUserId <= 0) {
             return false;
         }
 
-        if ($targetUser->role === 'super_admin' || $targetUser->role === 'admin' || $targetUser->role === 'administrator') {
+        if ($this->auth->hasCapability($targetUserId, SystemCapability::PROTECTED)
+            || $this->auth->hasCapability($targetUserId, SystemCapability::ROOT)) {
             return true;
         }
 
-        if ($targetUser->role === 'moderator') {
-            return true;
-        }
-
-        if ($targetUser->role_id > 0) {
-            $role = $this->roles?->find((int)$targetUser->role_id);
-            if ($role instanceof Role) {
-                $code = (string)($role->code ?? $role->slug);
-                if (in_array($code, ['super_admin', 'admin', 'administrator', 'moderator'], true)) {
-                    return true;
-                }
+        $user = $this->users?->find($targetUserId);
+        if ($user instanceof User) {
+            $roleId = (int)($user->role_id ?? 0);
+            if ($roleId > 0 && ($this->auth->roleHasCapability($roleId, SystemCapability::PROTECTED) || $this->auth->roleHasCapability($roleId, SystemCapability::ROOT))) {
+                return true;
             }
         }
 
@@ -94,7 +73,7 @@ final class UserModerationPermissionValidator
         }
 
         if ($scope === 'site') {
-            $hasSiteBanPerm = $this->auth->allows($moderatorId, 'moderation.ban_site') || $isSuperAdmin;
+            $hasSiteBanPerm = $this->auth->allows($moderatorId, SystemCapability::MODERATION_BAN_SITE) || $isSuperAdmin;
             if (!$hasSiteBanPerm) {
                 return false;
             }
@@ -111,7 +90,7 @@ final class UserModerationPermissionValidator
                 return false;
             }
 
-            $hasCatBanPerm = $this->auth->allows($moderatorId, 'moderation.ban_category') || $isSuperAdmin;
+            $hasCatBanPerm = $this->auth->allows($moderatorId, SystemCapability::MODERATION_BAN_CATEGORY) || $isSuperAdmin;
             if (!$hasCatBanPerm) {
                 return false;
             }
@@ -134,7 +113,7 @@ final class UserModerationPermissionValidator
             return false;
         }
 
-        return $this->auth->allows($moderatorId, 'moderation.warn_user') || $isSuperAdmin;
+        return $this->auth->allows($moderatorId, SystemCapability::MODERATION_WARN_USER) || $isSuperAdmin;
     }
 
     public function userHasContentInCategories(int $userId, array $categoryIds): bool
@@ -151,5 +130,19 @@ final class UserModerationPermissionValidator
         }
 
         return false;
+    }
+
+    public function canAssignRole(int $userId, int $roleId): bool
+    {
+        if ($this->isSuperAdmin($userId)) {
+            return true;
+        }
+
+        if ($this->auth->roleHasCapability($roleId, SystemCapability::ROOT)
+            || $this->auth->roleHasCapability($roleId, SystemCapability::PROTECTED)) {
+            return false;
+        }
+
+        return true;
     }
 }

@@ -56,10 +56,10 @@ class AdminTopicController extends AbstractAdminController
             ->addStatCard($this->trans('admin.modules.topics.stat_locked'), (int)($stats['lockedTopics'] ?? 0), 'fa-lock', 'amber')
             ->addStatCard($this->trans('admin.modules.topics.stat_replies'), (int)($stats['totalReplies'] ?? 0), 'fa-reply-all', 'purple')
             ->addColumn('id', $this->trans('admin.common.id'), null, 'left')
-            ->addColumn('title', $this->trans('admin.modules.topics.topic_title'), function($val) {
+            ->addColumn('title', $this->trans('admin.modules.topics.topic_title'), function ($val) {
                 return "<span class='text-white font-bold'>" . sanitize((string)$val) . "</span>";
             })
-            ->addColumn('author', $this->trans('admin.modules.topics.author'), function($val, $row) use ($usersMap) {
+            ->addColumn('author', $this->trans('admin.modules.topics.author'), function ($val, $row) use ($usersMap) {
                 $userId = (int)($row['user_id'] ?? 0);
                 $user = $usersMap[$userId] ?? null;
                 $name = $user !== null ? $user->username : $this->trans('admin.modules.topics.user_fallback', ['id' => $userId]);
@@ -76,12 +76,12 @@ class AdminTopicController extends AbstractAdminController
                 </div>";
             })
             ->addColumn('views', $this->trans('admin.modules.topics.views'), null, 'center')
-            ->addColumn('is_locked', $this->trans('admin.common.status'), function($val) use ($lockLabel, $openLabel) {
+            ->addColumn('is_locked', $this->trans('admin.common.status'), function ($val) use ($lockLabel, $openLabel) {
                 return $val
                     ? "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400 uppercase'>{$lockLabel}</span>"
                     : "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 uppercase'>{$openLabel}</span>";
             }, 'center')
-            ->addColumn('actions', $this->trans('admin.common.actions'), function($val, $row) use ($lockLabel, $unlockLabel, $deleteLabel, $editLabel, $confirmDelete) {
+            ->addColumn('actions', $this->trans('admin.common.actions'), function ($val, $row) use ($lockLabel, $unlockLabel, $deleteLabel, $editLabel, $confirmDelete) {
                 $isLocked = !empty($row['is_locked']);
                 $toggleRoute = $isLocked
                     ? route('admin.topics.unlock', ['id' => $row['id']])

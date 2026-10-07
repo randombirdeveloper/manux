@@ -49,27 +49,33 @@ class Worker
         $this->maxBackoffSeconds = max(1, $seconds);
         return $this;
     }
-
-    public function getMaxBackoffSeconds(): int { return $this->maxBackoffSeconds; }
-
+    public function getMaxBackoffSeconds(): int
+    {
+        return $this->maxBackoffSeconds;
+    }
     public function setDefaultTimeout(int $seconds): self
     {
         $this->defaultTimeoutSeconds = max(1, $seconds);
         return $this;
     }
-
-    public function getDefaultTimeout(): int { return $this->defaultTimeoutSeconds; }
-
+    public function getDefaultTimeout(): int
+    {
+        return $this->defaultTimeoutSeconds;
+    }
     public function setDeadLetterQueue(bool $enabled, string $queueName = 'dead_letter'): self
     {
         $this->deadLetterQueueEnabled = $enabled;
         $this->deadLetterQueue = $queueName;
         return $this;
     }
-
-    public function isDeadLetterQueueEnabled(): bool { return $this->deadLetterQueueEnabled; }
-
-    public function getDeadLetterQueue(): string { return $this->deadLetterQueue; }
+    public function isDeadLetterQueueEnabled(): bool
+    {
+        return $this->deadLetterQueueEnabled;
+    }
+    public function getDeadLetterQueue(): string
+    {
+        return $this->deadLetterQueue;
+    }
 
     public function work(string|array $queue = 'default', int $sleep = 1, int $maxJobs = 0, int $maxSeconds = 0, int $maxMemoryMegabytes = 0): void
     {

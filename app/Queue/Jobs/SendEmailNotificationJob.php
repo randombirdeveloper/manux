@@ -13,7 +13,8 @@ class SendEmailNotificationJob extends Job
         public string $toEmail,
         public string $subject,
         public string $bodyHtml
-    ) {}
+    ) {
+    }
 
     public function handle(): void
     {

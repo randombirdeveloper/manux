@@ -20,13 +20,17 @@ class PostPolicy
 
     public function update(User $user, Post $post): bool
     {
-        $permission = $user->id === $post->user_id ? 'post.edit' : 'post.edit_any';
+        $permission = $user->id === $post->user_id
+            ? \App\Domain\Enums\SystemCapability::POST_EDIT
+            : \App\Domain\Enums\SystemCapability::POST_EDIT_ANY;
         return $this->rbac->roleHasPermission($user->role_id, $permission);
     }
 
     public function delete(User $user, Post $post): bool
     {
-        $permission = $user->id === $post->user_id ? 'post.delete' : 'post.delete_any';
+        $permission = $user->id === $post->user_id
+            ? \App\Domain\Enums\SystemCapability::POST_DELETE
+            : \App\Domain\Enums\SystemCapability::POST_DELETE_ANY;
         return $this->rbac->roleHasPermission($user->role_id, $permission);
     }
 

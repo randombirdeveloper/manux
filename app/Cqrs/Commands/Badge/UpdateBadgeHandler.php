@@ -24,7 +24,9 @@ class UpdateBadgeHandler implements CommandHandlerInterface
 
     public function handle(object $command): Badge
     {
-        if (!$command instanceof UpdateBadgeCommand) { throw new \InvalidArgumentException('Expected instance of ' . UpdateBadgeCommand::class); }
+        if (!$command instanceof UpdateBadgeCommand) {
+            throw new \InvalidArgumentException('Expected instance of ' . UpdateBadgeCommand::class);
+        }
 
         $errors = $this->validator->validate([
             'name' => $command->name,

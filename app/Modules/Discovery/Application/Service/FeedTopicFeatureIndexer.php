@@ -100,8 +100,18 @@ class FeedTopicFeatureIndexer
                 }
             }, 'p')
             ->select(
-                't.id', 't.category_id', 't.user_id', 't.title', 't.slug', 't.content', 't.views', 't.is_locked', 't.is_pinned',
-                't.created_at', 't.updated_at', QueryBuilder::raw('COUNT(p.id) AS post_count')
+                't.id',
+                't.category_id',
+                't.user_id',
+                't.title',
+                't.slug',
+                't.content',
+                't.views',
+                't.is_locked',
+                't.is_pinned',
+                't.created_at',
+                't.updated_at',
+                QueryBuilder::raw('COUNT(p.id) AS post_count')
             )
             ->whereNull('t.deleted_at');
 
@@ -168,7 +178,7 @@ class FeedTopicFeatureIndexer
             $this->em->query('feed_topic_features')->upsert($data, $uniqueKeys, $updateColumns);
         }
 
-        $activeThreadIds = array_fill_keys(array_map(static fn(array $thread): int => (int)$thread['id'], $threads), true);
+        $activeThreadIds = array_fill_keys(array_map(static fn (array $thread): int => (int)$thread['id'], $threads), true);
         $existingThreadRows = $this->em->query('feed_topic_features')->select('thread_id')->where('tenant_id', $tenantId)->get();
         $orphanedIds = [];
         foreach ($existingThreadRows as $row) {
@@ -196,8 +206,18 @@ class FeedTopicFeatureIndexer
                 $j->on('p.thread_id', '=', 't.id')->whereNull('p.deleted_at');
             }, 'p')
             ->select(
-                't.id', 't.category_id', 't.user_id', 't.title', 't.slug', 't.content', 't.views', 't.is_locked', 't.is_pinned',
-                't.created_at', 't.updated_at', QueryBuilder::raw('COUNT(p.id) AS post_count')
+                't.id',
+                't.category_id',
+                't.user_id',
+                't.title',
+                't.slug',
+                't.content',
+                't.views',
+                't.is_locked',
+                't.is_pinned',
+                't.created_at',
+                't.updated_at',
+                QueryBuilder::raw('COUNT(p.id) AS post_count')
             )
             ->where('t.id', $threadId)
             ->whereNull('t.deleted_at')

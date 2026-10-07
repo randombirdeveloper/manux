@@ -117,7 +117,7 @@ final class SearchSnippetHelper
         }
 
         try {
-            $cleanIds = array_values(array_filter(array_map('intval', $postIds), static fn(int $id): bool => $id > 0));
+            $cleanIds = array_values(array_filter(array_map('intval', $postIds), static fn (int $id): bool => $id > 0));
             if (empty($cleanIds)) {
                 return [];
             }

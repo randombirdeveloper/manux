@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'themes' =>
-    array (
+     [
       'activate' => 'Aktivieren',
       'active_badge' => 'Aktives Theme',
       'author' => 'Autor',
@@ -22,9 +22,9 @@ return array (
       'title' => 'Theme-Verwaltung',
       'unnamed' => 'Unbenanntes Theme',
       'version' => 'Version',
-    ),
+    ],
     'ui_showcase' =>
-    array (
+     [
       'accent_color' => 'Theme-Akzentfarbe',
       'accordion_demo_1' => 'Akkordeon-Inhalt mit dynamischen, aufklappbaren Panels im Tailwind-Stil.',
       'accordion_demo_2' => 'Inhalt des zweiten Berechtigungselements mit sauberer OOP- und Tailwind-Integration.',
@@ -83,6 +83,6 @@ return array (
       'username_help' => 'Standard-Texteingabefeld mit Fokus-Effekt.',
       'volume_level' => 'Schwellenwert (Bereich)',
       'warning_review' => 'Bitte überprüfen Sie Ihre Sicherheitseinstellungen.',
-    ),
-  ),
-);
+    ],
+  ],
+];

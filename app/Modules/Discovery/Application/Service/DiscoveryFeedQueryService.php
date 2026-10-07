@@ -53,7 +53,7 @@ class DiscoveryFeedQueryService
             return true;
         }
 
-        return $this->rbac->roleHasPermission($userRoleId, 'feed.discover.view');
+        return $this->rbac->roleHasPermission($userRoleId, \App\Domain\Enums\SystemCapability::FEED_DISCOVER_VIEW);
     }
 
     public function getFeed(

@@ -24,7 +24,9 @@ class UpdateCategoryHandler implements CommandHandlerInterface
 
     public function handle(object $command): Category
     {
-        if (!$command instanceof UpdateCategoryCommand) { throw new \InvalidArgumentException('Expected instance of ' . UpdateCategoryCommand::class); }
+        if (!$command instanceof UpdateCategoryCommand) {
+            throw new \InvalidArgumentException('Expected instance of ' . UpdateCategoryCommand::class);
+        }
 
         $errors = $this->validator->validate([
             'name' => $command->name,
@@ -41,7 +43,9 @@ class UpdateCategoryHandler implements CommandHandlerInterface
             throw new NotFoundException(__('errors.not_found'));
         }
 
-        if (!$category instanceof Category) { throw new \RuntimeException('Expected instance of ' . Category::class); }
+        if (!$category instanceof Category) {
+            throw new \RuntimeException('Expected instance of ' . Category::class);
+        }
 
         $category->name = $command->name;
         $category->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $command->name), '-'));

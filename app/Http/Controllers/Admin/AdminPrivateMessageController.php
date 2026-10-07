@@ -37,11 +37,11 @@ class AdminPrivateMessageController extends AbstractAdminController
             ->addStatCard($this->trans('admin.modules.private_messages.stat_total'), $stats['total'], 'fa-envelope', 'brand')
             ->addStatCard($this->trans('admin.modules.private_messages.stat_read'), $stats['read'], 'fa-envelope-open', 'emerald')
             ->addStatCard($this->trans('admin.modules.private_messages.stat_unread'), $stats['unread'], 'fa-envelope-circle-check', 'purple')
-            ->addColumn('id', '#', fn($v) => "<span class='text-dark-muted font-mono text-xs'>#" . (int)$v . "</span>")
-            ->addColumn('sender', $this->trans('admin.modules.private_messages.sender'), fn($v) => "<span class='text-white font-medium text-xs'>" . sanitize((string)$v) . "</span>")
-            ->addColumn('body', $this->trans('admin.modules.private_messages.content'), fn($v) => "<span class='text-dark-muted text-xs truncate max-w-xs block'>" . sanitize((string)$v) . "</span>")
-            ->addColumn('created_at', $this->trans('admin.common.date'), fn($v) => "<span class='text-dark-muted font-mono text-xs'>" . sanitize((string)$v) . "</span>")
-            ->addColumn('actions', $this->trans('admin.common.actions'), function($val, $row) use ($inspectLabel) {
+            ->addColumn('id', '#', fn ($v) => "<span class='text-dark-muted font-mono text-xs'>#" . (int)$v . "</span>")
+            ->addColumn('sender', $this->trans('admin.modules.private_messages.sender'), fn ($v) => "<span class='text-white font-medium text-xs'>" . sanitize((string)$v) . "</span>")
+            ->addColumn('body', $this->trans('admin.modules.private_messages.content'), fn ($v) => "<span class='text-dark-muted text-xs truncate max-w-xs block'>" . sanitize((string)$v) . "</span>")
+            ->addColumn('created_at', $this->trans('admin.common.date'), fn ($v) => "<span class='text-dark-muted font-mono text-xs'>" . sanitize((string)$v) . "</span>")
+            ->addColumn('actions', $this->trans('admin.common.actions'), function ($val, $row) use ($inspectLabel) {
                 $url = route('admin.private_messages.view', ['id' => $row['id']]);
                 return "<a href='{$url}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white transition-all no-underline'>{$inspectLabel}</a>";
             }, 'right');

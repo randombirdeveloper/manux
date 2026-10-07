@@ -12,5 +12,6 @@ class SendMessageCommand implements CommandInterface
         public int $conversationId,
         public int $senderId,
         public string $message
-    ) {}
+    ) {
+    }
 }

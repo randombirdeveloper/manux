@@ -26,7 +26,8 @@ class AdminBackupController extends AbstractAdminController
     private function checkSuperAdmin(Psr7Request $request): ?Psr7Response
     {
         $userId = $this->getAuthenticatedUserId($request);
-        if (!SuperAdminGuard::isSuperAdmin($userId)) {
+        $roleId = $this->getAuthenticatedRoleId($request);
+        if (!SuperAdminGuard::isSuperAdmin($userId, $roleId)) {
             return new Psr7Response(403, ['Content-Type' => 'text/html; charset=UTF-8'], "<div class='p-6 text-rose-400 font-bold'>" . sanitize($this->trans('admin.modules.backups.superadmin_required')) . "</div>");
         }
         return null;
@@ -42,7 +43,7 @@ class AdminBackupController extends AbstractAdminController
         $files = $this->backupService->listBackups();
 
         $totalBackups = count($files);
-        $totalSizeBytes = array_sum(array_map(fn($f) => (int)($f['size'] ?? 0), $files));
+        $totalSizeBytes = array_sum(array_map(fn ($f) => (int)($f['size'] ?? 0), $files));
         $formattedTotalSize = $totalSizeBytes > 1048576 ? round($totalSizeBytes / 1048576, 2) . ' MB' : round($totalSizeBytes / 1024, 2) . ' KB';
         $latestBackup = !empty($files) ? ($files[0]['created_at'] ?? $this->trans('admin.common.active')) : $this->trans('admin.modules.backups.none');
 
@@ -51,16 +52,16 @@ class AdminBackupController extends AbstractAdminController
             ->addStatCard($this->trans('admin.modules.backups.total_backups'), $totalBackups, 'fa-database', 'brand')
             ->addStatCard($this->trans('admin.modules.backups.total_size'), $formattedTotalSize, 'fa-hard-drive', 'emerald')
             ->addStatCard($this->trans('admin.modules.backups.last_backup'), $latestBackup, 'fa-clock', 'purple')
-            ->addColumn('name', $this->trans('admin.modules.backups.file_name'), function($val) {
+            ->addColumn('name', $this->trans('admin.modules.backups.file_name'), function ($val) {
                 return "<span class='text-white font-mono text-xs font-bold'><i class='fa-solid fa-file-zipper text-brand-500 mr-2'></i>" . sanitize((string)$val) . "</span>";
             })
-            ->addColumn('size', $this->trans('admin.modules.backups.file_size'), function($val) {
+            ->addColumn('size', $this->trans('admin.modules.backups.file_size'), function ($val) {
                 return "<span class='text-dark-muted font-mono text-xs'>" . sanitize((string)($val['size_formatted'] ?? $val)) . "</span>";
             }, 'center')
-            ->addColumn('created_at', $this->trans('admin.common.date'), function($val) {
+            ->addColumn('created_at', $this->trans('admin.common.date'), function ($val) {
                 return "<span class='text-dark-muted font-mono text-xs'>" . sanitize((string)$val) . "</span>";
             }, 'center')
-            ->addColumn('actions', $this->trans('admin.common.actions'), function($val, $row) {
+            ->addColumn('actions', $this->trans('admin.common.actions'), function ($val, $row) {
                 $filename = (string)($row['filename'] ?? ($row['name'] ?? ''));
                 $delRoute = route('admin.backups.delete', ['file' => urlencode($filename)]);
                 $downRoute = route('admin.backups.download', ['file' => urlencode($filename)]);

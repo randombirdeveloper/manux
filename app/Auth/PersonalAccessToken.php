@@ -18,36 +18,86 @@ class PersonalAccessToken
             $this->tokens = $tokens;
         } elseif ($tokens instanceof EntityStoreInterface) {
             $repoClass = 'App\Infrastructure\Persistence\EntityManagerTokenRepository';
-            $this->tokens = class_exists($repoClass) ? new $repoClass($tokens) : new class implements TokenRepositoryInterface {
-                public function find(int $id): ?object { return null; }
-                public function findAll(): array { return []; }
-                public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array { return []; }
-                public function findOneBy(array $criteria): ?object { return null; }
-                public function save(object $entity): void {}
-                public function delete(object $entity): void {}
-                public function findByTokenHash(string $tokenHash): ?PersonalAccessTokenEntity { return null; }
-                public function findActiveByUser(int $userId): array { return []; }
-                public function revokeAllForUser(int $userId): int { return 0; }
+            $this->tokens = class_exists($repoClass) ? new $repoClass($tokens) : new class () implements TokenRepositoryInterface {
+                public function find(int $id): ?object
+                {
+                    return null;
+                }
+                public function findAll(): array
+                {
+                    return [];
+                }
+                public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array
+                {
+                    return [];
+                }
+                public function findOneBy(array $criteria): ?object
+                {
+                    return null;
+                }
+                public function save(object $entity): void
+                {
+                }
+                public function delete(object $entity): void
+                {
+                }
+                public function findByTokenHash(string $tokenHash): ?PersonalAccessTokenEntity
+                {
+                    return null;
+                }
+                public function findActiveByUser(int $userId): array
+                {
+                    return [];
+                }
+                public function revokeAllForUser(int $userId): int
+                {
+                    return 0;
+                }
             };
-        } elseif (function_exists('app') && app()->has(TokenRepositoryInterface::class)) {
-            $this->tokens = app(TokenRepositoryInterface::class);
+        } elseif (\App\Core\Container::getInstance()->has(TokenRepositoryInterface::class)) {
+            $this->tokens = \App\Core\Container::getInstance()->get(TokenRepositoryInterface::class);
         } else {
             $repoClass = 'App\Infrastructure\Persistence\EntityManagerTokenRepository';
             $emClass = 'App\Database\EntityManager';
             if (class_exists($repoClass) && class_exists($emClass)) {
-                $em = function_exists('app') && app()->has($emClass) ? app($emClass) : new $emClass();
+                $em = \App\Core\Container::getInstance()->has($emClass) ? \App\Core\Container::getInstance()->get($emClass) : new $emClass();
                 $this->tokens = new $repoClass($em);
             } else {
-                $this->tokens = new class implements TokenRepositoryInterface {
-                    public function find(int $id): ?object { return null; }
-                    public function findAll(): array { return []; }
-                    public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array { return []; }
-                    public function findOneBy(array $criteria): ?object { return null; }
-                    public function save(object $entity): void {}
-                    public function delete(object $entity): void {}
-                    public function findByTokenHash(string $tokenHash): ?PersonalAccessTokenEntity { return null; }
-                    public function findActiveByUser(int $userId): array { return []; }
-                    public function revokeAllForUser(int $userId): int { return 0; }
+                $this->tokens = new class () implements TokenRepositoryInterface {
+                    public function find(int $id): ?object
+                    {
+                        return null;
+                    }
+                    public function findAll(): array
+                    {
+                        return [];
+                    }
+                    public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array
+                    {
+                        return [];
+                    }
+                    public function findOneBy(array $criteria): ?object
+                    {
+                        return null;
+                    }
+                    public function save(object $entity): void
+                    {
+                    }
+                    public function delete(object $entity): void
+                    {
+                    }
+                    public function findByTokenHash(string $tokenHash): ?PersonalAccessTokenEntity
+                    {
+                        return null;
+                    }
+                    public function findActiveByUser(int $userId): array
+                    {
+                        return [];
+                    }
+                    public function revokeAllForUser(int $userId): int
+                    {
+                        return 0;
+                    }
                 };
             }
         }
@@ -72,10 +122,11 @@ class PersonalAccessToken
         return self::createToken($userId, 'default', $scopes)['plain_text_token'];
     }
 
-    public function issueToken(int $userId, string $name, array $scopes = ['*'], ?int $ttlSeconds = 2592000): string
+    public function issueToken(int $userId, string $name, array $scopes = ['*'], ?int $ttlSeconds = 2592000, ?int $tenantId = null): string
     {
         $tokenData = self::createToken($userId, $name, $scopes);
         $token = new PersonalAccessTokenEntity();
+        $token->tenant_id = $tenantId;
         $token->user_id = $userId;
         $token->name = $name;
         $token->token_hash = $tokenData['token_hash'];
@@ -127,6 +178,7 @@ class PersonalAccessToken
             'token_id' => $pat->id,
             'user_id' => $pat->user_id,
             'scopes' => $abilities,
+            'tenant_id' => $pat->tenant_id,
         ];
     }
 

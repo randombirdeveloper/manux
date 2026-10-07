@@ -21,8 +21,11 @@ use App\Infrastructure\OAuth\DefaultOAuthProviderResolver;
 
 class AuthServiceProvider extends ServiceProvider
 {
-    public function register(): void
+    public function register(?\Framework\Contracts\Extension\RegistrationContext $context = null): void
     {
+        if ($context instanceof \App\Core\Container) {
+            $this->container = $context;
+        }
         $this->container->singleton(RbacEngine::class, function () {
             return new RbacEngine(
                 $this->container->get(\App\Modules\IdentityAccess\Domain\Repository\RoleRepositoryInterface::class),

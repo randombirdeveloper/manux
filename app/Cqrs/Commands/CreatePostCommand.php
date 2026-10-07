@@ -13,5 +13,6 @@ class CreatePostCommand implements CommandInterface
         public int $user_id,
         public string $content,
         public ?string $guest_nickname = null
-    ) {}
+    ) {
+    }
 }

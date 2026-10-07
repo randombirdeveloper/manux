@@ -21,7 +21,9 @@ class CastVoteHandler implements CommandHandlerInterface
 
     public function handle(object $command): Vote
     {
-        if (!$command instanceof CastVoteCommand) { throw new \InvalidArgumentException('Expected instance of ' . CastVoteCommand::class); }
+        if (!$command instanceof CastVoteCommand) {
+            throw new \InvalidArgumentException('Expected instance of ' . CastVoteCommand::class);
+        }
 
         if (!in_array($command->value, [1, -1], true)) {
             throw new ValidationException(['value' => [__('validation.in')]]);

@@ -18,7 +18,9 @@ class GetThreadListHandler implements QueryHandlerInterface
 
     public function handle(object $query): array
     {
-        if (!$query instanceof GetThreadListQuery) { throw new \InvalidArgumentException('Expected instance of ' . GetThreadListQuery::class); }
+        if (!$query instanceof GetThreadListQuery) {
+            throw new \InvalidArgumentException('Expected instance of ' . GetThreadListQuery::class);
+        }
 
         $criteria = [];
         if ($query->category_id !== null) {

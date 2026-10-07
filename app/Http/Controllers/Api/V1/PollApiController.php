@@ -46,30 +46,9 @@ class PollApiController extends ApiController
     ) {
         parent::__construct();
 
-        $this->polls = $polls ?? (function_exists('app') && app()->has(PollRepositoryInterface::class) ? app(PollRepositoryInterface::class) : new class implements PollRepositoryInterface {
-            public function find(int $id): ?Poll { return null; }
-            public function findAll(): array { return []; }
-            public function findByThreadId(int $threadId): ?Poll { return null; }
-            public function findByThreadIdAndTenant(int $threadId, ?int $tenantId): ?Poll { return null; }
-            public function findWithTenant(int $id, ?int $tenantId): ?Poll { return null; }
-            public function save(Poll $poll): void {}
-            public function delete(Poll $poll): void {}
-        });
-
-        $this->options = $options ?? (function_exists('app') && app()->has(PollOptionRepositoryInterface::class) ? app(PollOptionRepositoryInterface::class) : new class implements PollOptionRepositoryInterface {
-            public function find(int $id): ?PollOption { return null; }
-            public function findByPollId(int $pollId): array { return []; }
-            public function save(PollOption $option): void {}
-            public function delete(PollOption $option): void {}
-        });
-
-        $this->votes = $votes ?? (function_exists('app') && app()->has(VoteRepositoryInterface::class) ? app(VoteRepositoryInterface::class) : new class implements VoteRepositoryInterface {
-            public function find(int $id): ?Vote { return null; }
-            public function findByUserAndTarget(int $userId, string $votableType, int $votableId): ?Vote { return null; }
-            public function sumByTarget(string $votableType, int $votableId): int { return 0; }
-            public function save(object $vote): void {}
-            public function delete(object $vote): void {}
-        });
+        $this->polls = $polls ?? (function_exists('app') && app()->has(PollRepositoryInterface::class) ? app(PollRepositoryInterface::class) : new \App\Modules\Forum\Infrastructure\Persistence\EntityManagerPollRepository());
+        $this->options = $options ?? (function_exists('app') && app()->has(PollOptionRepositoryInterface::class) ? app(PollOptionRepositoryInterface::class) : new \App\Modules\Forum\Infrastructure\Persistence\EntityManagerPollOptionRepository());
+        $this->votes = $votes ?? (function_exists('app') && app()->has(VoteRepositoryInterface::class) ? app(VoteRepositoryInterface::class) : new \App\Modules\Engagement\Infrastructure\Persistence\DatabaseVoteRepository());
 
         $this->translator = $translator ?? (function_exists('app') && app()->has(Translator::class) ? app(Translator::class) : new Translator());
         $this->streamProvider = $streamProvider ?? (function_exists('app') && app()->has(RealtimeStreamProviderInterface::class) ? app(RealtimeStreamProviderInterface::class) : null);

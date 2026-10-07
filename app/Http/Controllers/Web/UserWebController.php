@@ -113,7 +113,7 @@ class UserWebController
         $hasBypassPermission = false;
         if ($currentUserId > 0 && function_exists('app') && app()->has(\App\Application\Contracts\PrincipalAuthorizationInterface::class)) {
             $auth = app(\App\Application\Contracts\PrincipalAuthorizationInterface::class);
-            $hasBypassPermission = $auth->allows($currentUserId, 'profiles.view_private') || $auth->roleId($currentUserId) === 1 || $currentUserId === 1;
+            $hasBypassPermission = $auth->allows($currentUserId, \App\Domain\Enums\SystemCapability::PROFILES_VIEW_PRIVATE) || $auth->roleId($currentUserId) === 1 || $currentUserId === 1;
         }
 
         if (!$privacy->canViewProfile($isFriend, $isSelf, $hasBypassPermission)) {

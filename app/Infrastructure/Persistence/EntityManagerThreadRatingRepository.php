@@ -7,7 +7,6 @@ namespace App\Infrastructure\Persistence;
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\ThreadRating;
 use App\Modules\Forum\Domain\Repository\ThreadRatingRepositoryInterface;
-
 use App\Tenancy\Contracts\TenantAwareRepositoryInterface;
 use App\Tenancy\TenantAwareRepositoryTrait;
 

@@ -107,7 +107,7 @@ class CommandBus implements CommandBusInterface
             $pipeline = array_reduce(
                 array_reverse($this->middlewares),
                 function (callable $next, MiddlewareInterface $middleware): callable {
-                    return fn(object $cmd): mixed => $middleware->handle($cmd, $next);
+                    return fn (object $cmd): mixed => $middleware->handle($cmd, $next);
                 },
                 $coreHandler
             );
@@ -119,7 +119,7 @@ class CommandBus implements CommandBusInterface
 
         if ($this->transactionManager !== null) {
             $txMiddleware = new TransactionMiddleware($this->transactionManager);
-            return $txMiddleware->handle($command, fn($cmd): mixed => $auditMiddleware->handle($cmd, $coreHandler));
+            return $txMiddleware->handle($command, fn ($cmd): mixed => $auditMiddleware->handle($cmd, $coreHandler));
         }
 
         return $auditMiddleware->handle($command, $coreHandler);

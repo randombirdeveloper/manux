@@ -4,30 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http;
 
-use App\Application\Contracts\LoginSecurityInterface;
-use App\Core\Config;
 use App\Core\Container;
-use App\Http\Middlewares\CorsMiddleware;
-use App\Http\Middlewares\CsrfMiddleware;
-use App\Http\Middlewares\DebugToolbarMiddleware;
-use App\Http\Middlewares\DemoModeMiddleware;
-use App\Http\Middlewares\ErrorHandlingMiddleware;
-use App\Http\Middlewares\HtmxMiddleware;
-use App\Http\Middlewares\HttpCacheMiddleware;
-use App\Http\Middlewares\IdempotencyMiddleware;
-use App\Http\Middlewares\LocaleMiddleware;
-use App\Http\Middlewares\MaintenanceMiddleware;
-use App\Http\Middlewares\RateLimiterMiddleware;
-use App\Http\Middlewares\RememberLoginMiddleware;
-use App\Http\Middlewares\RequestIdMiddleware;
-use App\Http\Middlewares\RouteAliasMiddleware;
-use App\Http\Middlewares\SecurityHeadersMiddleware;
-use App\Http\Middlewares\SecuritySessionMiddleware;
-use App\Http\Middlewares\SeoContextMiddleware;
-use App\Http\Middlewares\TenantContextMiddleware;
-use App\Http\Middlewares\TracingMiddleware;
+use Framework\Contracts\Extension\CompiledRuntimeSnapshot;
+use Framework\Contracts\Extension\MiddlewareContribution;
+use Framework\Engine\ContributionAggregator;
+use Framework\Engine\Installer\MiddlewareSorter;
 use Psr\Http\Server\MiddlewareInterface;
-use Psr\SimpleCache\CacheInterface;
+use RuntimeException;
 
 final class PipelineFactory
 {
@@ -41,104 +24,94 @@ final class PipelineFactory
     public function create(?array $middlewareClasses = null): Pipeline
     {
         $pipeline = new Pipeline();
-        $classes = $middlewareClasses ?? (array)Config::get('middleware.global', $this->defaultMiddlewareStack());
 
-        $hasExplicitSession = in_array(SecuritySessionMiddleware::class, $classes, true);
-        foreach ($classes as $class) {
-            if (!$hasExplicitSession && $class === SecurityHeadersMiddleware::class) {
-                if ($this->container->has(LoginSecurityInterface::class)) {
-                    $pipeline->pipe(new SecuritySessionMiddleware($this->container->get(LoginSecurityInterface::class)));
-                }
-                if ($this->container->has(RememberLoginMiddleware::class)) {
-                    $pipeline->pipe($this->container->get(RememberLoginMiddleware::class));
-                }
-            }
-
-            $resolved = $this->resolveMiddleware($class);
-            if ($resolved instanceof MiddlewareInterface) {
+        if ($middlewareClasses !== null) {
+            foreach ($middlewareClasses as $item) {
+                $resolved = $this->resolveMiddleware($item);
                 $pipeline->pipe($resolved);
             }
+            return $pipeline;
+        }
+
+        $contributed = $this->getContributedMiddlewares();
+        foreach ($contributed as $middleware) {
+            $pipeline->pipe($middleware);
         }
 
         return $pipeline;
     }
 
-    private function resolveMiddleware(string $class): ?MiddlewareInterface
+    private function getContributedMiddlewares(): array
     {
-        if ($this->container->has($class)) {
-            $instance = $this->container->get($class);
+        if ($this->container->has(CompiledRuntimeSnapshot::class)) {
+            $snapshot = $this->container->get(CompiledRuntimeSnapshot::class);
+            if ($snapshot instanceof CompiledRuntimeSnapshot) {
+                $pipelineContributions = $snapshot->getMiddlewarePipeline();
+                $resolvedList = [];
+                foreach ($pipelineContributions as $item) {
+                    if ($item instanceof MiddlewareContribution) {
+                        $resolvedList[] = $this->resolveMiddleware($item->getServiceId());
+                    } elseif ($item instanceof MiddlewareInterface) {
+                        $resolvedList[] = $item;
+                    } elseif (is_string($item)) {
+                        $resolvedList[] = $this->resolveMiddleware($item);
+                    }
+                }
+                return $resolvedList;
+            }
+        }
+
+        if (!$this->container->has(ContributionAggregator::class)) {
+            return [];
+        }
+
+        $aggregator = $this->container->get(ContributionAggregator::class);
+        $raw = $aggregator->getAllMiddlewares();
+        if (empty($raw)) {
+            return [];
+        }
+
+        $sorter = new MiddlewareSorter();
+        $sorted = $sorter->sort($raw);
+
+        $resolved = [];
+        foreach ($sorted as $item) {
+            if ($item instanceof MiddlewareContribution) {
+                $resolved[] = $this->resolveMiddleware($item->getServiceId());
+            } elseif ($item instanceof MiddlewareInterface) {
+                $resolved[] = $item;
+            } elseif (is_string($item)) {
+                $resolved[] = $this->resolveMiddleware($item);
+            }
+        }
+
+        return $resolved;
+    }
+
+    private function resolveMiddleware(string|object $middleware): MiddlewareInterface
+    {
+        if ($middleware instanceof MiddlewareInterface) {
+            return $middleware;
+        }
+
+        if (!is_string($middleware)) {
+            throw new RuntimeException('Invalid middleware type provided.');
+        }
+
+        if ($this->container->has($middleware)) {
+            $instance = $this->container->get($middleware);
             if ($instance instanceof MiddlewareInterface) {
                 return $instance;
             }
         }
 
-        $instance = match ($class) {
-            ErrorHandlingMiddleware::class => new ErrorHandlingMiddleware($this->container),
-            CorsMiddleware::class => new CorsMiddleware(),
-            DebugToolbarMiddleware::class => new DebugToolbarMiddleware(),
-            RequestIdMiddleware::class => new RequestIdMiddleware(),
-            TracingMiddleware::class => new TracingMiddleware(),
-            TenantContextMiddleware::class => new TenantContextMiddleware(),
-            LocaleMiddleware::class => new LocaleMiddleware(),
-            RouteAliasMiddleware::class => new RouteAliasMiddleware(),
-            HttpCacheMiddleware::class => new HttpCacheMiddleware(),
-            HtmxMiddleware::class => new HtmxMiddleware(),
-            SecurityHeadersMiddleware::class => new SecurityHeadersMiddleware(),
-            SecuritySessionMiddleware::class => $this->container->has(LoginSecurityInterface::class)
-                ? new SecuritySessionMiddleware($this->container->get(LoginSecurityInterface::class))
-                : ($this->container->has(SecuritySessionMiddleware::class) ? $this->container->get(SecuritySessionMiddleware::class) : null),
-            RememberLoginMiddleware::class => $this->container->has(RememberLoginMiddleware::class)
-                ? $this->container->get(RememberLoginMiddleware::class)
-                : null,
-            DemoModeMiddleware::class => new DemoModeMiddleware(),
-            MaintenanceMiddleware::class => new MaintenanceMiddleware(),
-            CsrfMiddleware::class => new CsrfMiddleware(),
-            SeoContextMiddleware::class => new SeoContextMiddleware($this->container->has(\App\Seo\SeoContextFactory::class) ? $this->container->get(\App\Seo\SeoContextFactory::class) : null),
-            RateLimiterMiddleware::class => new RateLimiterMiddleware(
-                $this->container->has(\App\Cache\Cache::class) ? $this->container->get(\App\Cache\Cache::class) : null,
-                (int)Config::get('security.rate_limit.max_attempts', 60),
-                (int)Config::get('security.rate_limit.decay_seconds', 60),
-                'global'
-            ),
-            IdempotencyMiddleware::class => $this->createIdempotencyMiddleware(),
-            default => class_exists($class) ? new $class() : null,
-        };
+        if (class_exists($middleware)) {
+            $instance = new $middleware();
+            if ($instance instanceof MiddlewareInterface) {
+                return $instance;
+            }
+        }
 
-        return $instance instanceof MiddlewareInterface ? $instance : null;
-    }
-
-    private function createIdempotencyMiddleware(): IdempotencyMiddleware
-    {
-        $cache = $this->container->has(CacheInterface::class)
-            ? $this->container->get(CacheInterface::class)
-            : new \App\Cache\Cache();
-
-        $this->container->instance(CacheInterface::class, $cache);
-        return new IdempotencyMiddleware($cache);
-    }
-
-    private function defaultMiddlewareStack(): array
-    {
-        return [
-            ErrorHandlingMiddleware::class,
-            CorsMiddleware::class,
-            DebugToolbarMiddleware::class,
-            RequestIdMiddleware::class,
-            TracingMiddleware::class,
-            TenantContextMiddleware::class,
-            LocaleMiddleware::class,
-            RouteAliasMiddleware::class,
-            HttpCacheMiddleware::class,
-            HtmxMiddleware::class,
-            SecurityHeadersMiddleware::class,
-            SecuritySessionMiddleware::class,
-            RememberLoginMiddleware::class,
-            DemoModeMiddleware::class,
-            MaintenanceMiddleware::class,
-            CsrfMiddleware::class,
-            SeoContextMiddleware::class,
-            RateLimiterMiddleware::class,
-            IdempotencyMiddleware::class,
-        ];
+        throw new RuntimeException("Cannot resolve middleware '{$middleware}' to MiddlewareInterface.");
     }
 }

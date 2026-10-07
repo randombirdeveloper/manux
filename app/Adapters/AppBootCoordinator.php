@@ -4,46 +4,38 @@ declare(strict_types=1);
 
 namespace App\Adapters;
 
+use App\Adapters\Extension\AppBootCoordinatorFactory;
+use App\Adapters\Extension\AppInstallerRegistryFactory;
 use App\Core\Container;
+use App\Core\Path;
 use App\Http\Router;
-use Framework\Adapter\Source\LocalDirectoryExtensionSource;
+use Framework\Contracts\Extension\ExtensionRuntimeSnapshot;
+use Framework\Contracts\Extension\ExtensionScope;
+use Framework\Contracts\Extension\ExtensionStateRepositoryInterface;
+use Framework\Contracts\RouterInterface;
 use Framework\Engine\BootCoordinator;
-use Framework\Engine\ExtensionSnapshot;
-use Framework\Engine\Installer\RouteInstaller;
-use Framework\Engine\NativeProviderFactory;
+use Framework\Engine\Installer\ContributionInstallerRegistry;
 
 final class AppBootCoordinator
 {
     private BootCoordinator $coordinator;
-    private AppExtensionStateStore $stateStore;
-    private string $rootDir;
+    private ContributionInstallerRegistry $installerRegistry;
 
-    public function __construct(?string $rootDir = null, ?array $sourceDirs = null)
-    {
-        $this->rootDir = $rootDir ?? \App\Core\Path::base();
-        $this->stateStore = new AppExtensionStateStore();
+    public function __construct(
+        ?string $rootDir = null,
+        ?array $sourceDirs = null,
+        ?ExtensionStateRepositoryInterface $stateRepository = null,
+        ?ExtensionScope $scope = null,
+        ?Container $container = null,
+        ?RouterInterface $router = null
+    ) {
+        $baseDir = $rootDir ?? Path::base();
+        $targetContainer = $container ?? Container::getInstance();
+        $targetScope = $scope ?? ExtensionScope::global();
 
-        $providerFactory = new NativeProviderFactory();
-
-        $this->coordinator = new BootCoordinator($this->stateStore, null, null, null, $providerFactory);
-
-        $dirs = $sourceDirs;
-        if ($dirs === null && class_exists(\App\Core\Config::class)) {
-            $configDirs = \App\Core\Config::get('extensions.directories');
-            if (is_array($configDirs)) {
-                $dirs = $configDirs;
-            }
-        }
-
-        $dirs ??= [
-            $this->rootDir . '/app/Modules',
-            $this->rootDir . '/app/Plugins',
-            $this->rootDir . '/plugins',
-            $this->rootDir . '/extensions/official',
-            $this->rootDir . '/extensions',
-        ];
-
-        $this->coordinator->addSource(new LocalDirectoryExtensionSource($dirs));
+        $factory = new AppBootCoordinatorFactory($baseDir);
+        $this->coordinator = $factory->createCoordinator($targetContainer, $router, $stateRepository, $targetScope, $sourceDirs);
+        $this->installerRegistry = $this->coordinator->getInstallerRegistry() ?? (new AppInstallerRegistryFactory())->createRegistry($targetContainer, $router);
     }
 
     public function getCoordinator(): BootCoordinator
@@ -51,24 +43,13 @@ final class AppBootCoordinator
         return $this->coordinator;
     }
 
-    public function boot(Container $container, ?Router $router = null): ExtensionSnapshot
+    public function getInstallerRegistry(): ContributionInstallerRegistry
     {
-        $discovered = $this->coordinator->discover();
-        $this->stateStore->setDiscoveredExtensionIds(array_keys($discovered));
+        return $this->installerRegistry;
+    }
 
-        $snapshot = $this->coordinator->boot($container);
-
-        if ($router !== null) {
-            $installer = new RouteInstaller($router);
-            $aggregator = $this->coordinator->getContributionAggregator();
-            foreach ($snapshot->getActiveExtensionIds() as $extId) {
-                $extRoutes = $aggregator->getRoutes($extId);
-                if (!empty($extRoutes)) {
-                    $installer->install($extId, $extRoutes);
-                }
-            }
-        }
-
-        return $snapshot;
+    public function boot(Container $container, ?Router $router = null): ExtensionRuntimeSnapshot
+    {
+        return $this->coordinator->boot($container);
     }
 }

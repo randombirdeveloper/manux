@@ -56,7 +56,7 @@ final class ModerationThreadController extends AbstractModerationController
         }
 
         $allCategories = $this->categories?->findAll() ?? [];
-        $moderatedCategories = array_filter($allCategories, static fn(Category $c): bool => in_array((int)$c->id, $allowedCategoryIds, true));
+        $moderatedCategories = array_filter($allCategories, static fn (Category $c): bool => in_array((int)$c->id, $allowedCategoryIds, true));
 
         $criteria = [];
         $filterCategoryId = isset($queryParams['category_id']) && (int)$queryParams['category_id'] > 0 ? (int)$queryParams['category_id'] : null;
@@ -72,11 +72,11 @@ final class ModerationThreadController extends AbstractModerationController
         $threads = $this->threads->findBy($criteria, ['id' => 'DESC'], 100);
 
         if ($filterCategoryId === null && !$this->permissions->hasGlobalScope($userId)) {
-            $threads = array_filter($threads, static fn(Thread $t): bool => in_array((int)$t->category_id, $allowedCategoryIds, true));
+            $threads = array_filter($threads, static fn (Thread $t): bool => in_array((int)$t->category_id, $allowedCategoryIds, true));
         }
 
         if ($filterStatus === 'soft_deleted') {
-            $threads = array_filter($threads, static fn(Thread $t): bool => $t->deleted_at !== null && $t->deleted_at !== '');
+            $threads = array_filter($threads, static fn (Thread $t): bool => $t->deleted_at !== null && $t->deleted_at !== '');
         }
 
         $allPrefixes = $this->prefixes?->findAll() ?? [];
@@ -252,7 +252,7 @@ final class ModerationThreadController extends AbstractModerationController
         $body = $this->getRequestBody($request);
 
         $action = (string)($body['action'] ?? '');
-        $threadIds = array_filter(array_map('intval', (array)($body['thread_ids'] ?? [])), static fn(int $id): bool => $id > 0);
+        $threadIds = array_filter(array_map('intval', (array)($body['thread_ids'] ?? [])), static fn (int $id): bool => $id > 0);
 
         if (empty($threadIds)) {
             $this->flashError($this->trans('moderation.no_selection'));

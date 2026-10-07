@@ -69,60 +69,147 @@ class Psr7Request implements ServerRequestInterface
         return $instance;
     }
 
-    public function getProtocolVersion(): string { return '1.1'; }
-    public function withProtocolVersion(string $version): self { return $this; }
-    public function getHeaders(): array { return $this->headers; }
-    public function hasHeader(string $name): bool { return isset($this->headers[strtolower($name)]); }
-    public function getHeader(string $name): array { return $this->headers[strtolower($name)] ?? []; }
-    public function getHeaderLine(string $name): string { return implode(', ', $this->getHeader($name)); }
-    public function withHeader(string $name, $value): self { $this->headers[strtolower($name)] = (array)$value; return $this; }
-    public function withAddedHeader(string $name, $value): self { return $this; }
-    public function withoutHeader(string $name): self { unset($this->headers[strtolower($name)]); return $this; }
+    public function getProtocolVersion(): string
+    {
+        return '1.1';
+    }
+    public function withProtocolVersion(string $version): self
+    {
+        return $this;
+    }
+    public function getHeaders(): array
+    {
+        return $this->headers;
+    }
+    public function hasHeader(string $name): bool
+    {
+        return isset($this->headers[strtolower($name)]);
+    }
+    public function getHeader(string $name): array
+    {
+        return $this->headers[strtolower($name)] ?? [];
+    }
+    public function getHeaderLine(string $name): string
+    {
+        return implode(', ', $this->getHeader($name));
+    }
+    public function withHeader(string $name, $value): self
+    {
+        $this->headers[strtolower($name)] = (array)$value;
+        return $this;
+    }
+    public function withAddedHeader(string $name, $value): self
+    {
+        return $this;
+    }
+    public function withoutHeader(string $name): self
+    {
+        unset($this->headers[strtolower($name)]);
+        return $this;
+    }
     public function getBody(): StreamInterface
     {
-        return new class($this->rawBody) implements StreamInterface {
-            private string $contents;
-            public function __construct(string $contents) { $this->contents = $contents; }
-            public function __toString(): string { return $this->contents; }
-            public function close(): void {}
-            public function detach() { return null; }
-            public function getSize(): int { return strlen($this->contents); }
-            public function tell(): int { return 0; }
-            public function eof(): bool { return true; }
-            public function isSeekable(): bool { return false; }
-            public function seek(int $offset, int $whence = SEEK_SET): void {}
-            public function rewind(): void {}
-            public function isWritable(): bool { return false; }
-            public function write(string $string): int { return 0; }
-            public function isReadable(): bool { return true; }
-            public function read(int $length): string { return $this->contents; }
-            public function getContents(): string { return $this->contents; }
-            public function getMetadata(?string $key = null): mixed { return null; }
-        };
+        return new Psr7Stream($this->rawBody);
     }
-    public function withBody(StreamInterface $body): self { return $this; }
-    public function getRequestTarget(): string { return '/'; }
-    public function withRequestTarget(string $requestTarget): self { return $this; }
-    public function getMethod(): string { return $this->method; }
-    public function withMethod(string $method): self { $this->method = $method; return $this; }
-    public function getUri(): UriInterface { return new Psr7Uri($this->uri); }
-    public function withUri(UriInterface $uri, bool $preserveHost = false): self { return $this; }
-    public function getServerParams(): array { return $this->serverParams; }
-    public function withServerParams(array $serverParams): self { $new = clone $this; $new->serverParams = $serverParams; return $new; }
-    public function getCookieParams(): array { return $this->cookieParams !== null ? $this->cookieParams : $_COOKIE; }
-    public function withCookieParams(array $cookies): self { $new = clone $this; $new->cookieParams = $cookies; return $new; }
-    public function getQueryParams(): array { return $this->queryParams; }
-    public function withQueryParams(array $query): self { $this->queryParams = $query; return $this; }
-    public function getUploadedFiles(): array { return $this->uploadedFiles; }
-    public function withUploadedFiles(array $uploadedFiles): self { $new = clone $this; $new->uploadedFiles = $uploadedFiles; return $new; }
-    public function getParsedBody(): mixed { return $this->parsedBody; }
-    public function withParsedBody($data): self { $this->parsedBody = (array)$data; return $this; }
+    public function withBody(StreamInterface $body): self
+    {
+        return $this;
+    }
+    public function getRequestTarget(): string
+    {
+        return '/';
+    }
+    public function withRequestTarget(string $requestTarget): self
+    {
+        return $this;
+    }
+    public function getMethod(): string
+    {
+        return $this->method;
+    }
+    public function withMethod(string $method): self
+    {
+        $this->method = $method;
+        return $this;
+    }
+    public function getUri(): UriInterface
+    {
+        return new Psr7Uri($this->uri);
+    }
+    public function withUri(UriInterface $uri, bool $preserveHost = false): self
+    {
+        return $this;
+    }
+    public function getServerParams(): array
+    {
+        return $this->serverParams;
+    }
+    public function withServerParams(array $serverParams): self
+    {
+        $new = clone $this;
+        $new->serverParams = $serverParams;
+        return $new;
+    }
+    public function getCookieParams(): array
+    {
+        return $this->cookieParams !== null ? $this->cookieParams : $_COOKIE;
+    }
+    public function withCookieParams(array $cookies): self
+    {
+        $new = clone $this;
+        $new->cookieParams = $cookies;
+        return $new;
+    }
+    public function getQueryParams(): array
+    {
+        return $this->queryParams;
+    }
+    public function withQueryParams(array $query): self
+    {
+        $this->queryParams = $query;
+        return $this;
+    }
+    public function getUploadedFiles(): array
+    {
+        return $this->uploadedFiles;
+    }
+    public function withUploadedFiles(array $uploadedFiles): self
+    {
+        $new = clone $this;
+        $new->uploadedFiles = $uploadedFiles;
+        return $new;
+    }
+    public function getParsedBody(): mixed
+    {
+        return $this->parsedBody;
+    }
+    public function withParsedBody($data): self
+    {
+        $this->parsedBody = (array)$data;
+        return $this;
+    }
     private array $attributes = [];
 
-    public function getAttributes(): array { return $this->attributes; }
-    public function getAttribute(string $name, $default = null): mixed { return $this->attributes[$name] ?? $default; }
-    public function withAttribute(string $name, $value): self { $new = clone $this; $new->attributes[$name] = $value; return $new; }
-    public function withoutAttribute(string $name): self { $new = clone $this; unset($new->attributes[$name]); return $new; }
+    public function getAttributes(): array
+    {
+        return $this->attributes;
+    }
+    public function getAttribute(string $name, $default = null): mixed
+    {
+        return $this->attributes[$name] ?? $default;
+    }
+    public function withAttribute(string $name, $value): self
+    {
+        $new = clone $this;
+        $new->attributes[$name] = $value;
+        return $new;
+    }
+    public function withoutAttribute(string $name): self
+    {
+        $new = clone $this;
+        unset($new->attributes[$name]);
+        return $new;
+    }
 
     private static function normalizeUploadedFiles(array $files): array
     {

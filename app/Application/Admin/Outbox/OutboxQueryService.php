@@ -11,7 +11,8 @@ final class OutboxQueryService
 {
     public function __construct(
         private readonly OutboxRepositoryInterface $outbox
-    ) {}
+    ) {
+    }
 
     public function getMessages(int $limit = 100): array
     {
@@ -21,7 +22,7 @@ final class OutboxQueryService
     public function getStats(array $messages): array
     {
         $total = count($messages);
-        $processed = count(array_filter($messages, fn($m) => $m instanceof OutboxMessage && !empty($m->processed_at)));
+        $processed = count(array_filter($messages, fn ($m) => $m instanceof OutboxMessage && !empty($m->processed_at)));
         $pending = $total - $processed;
 
         return [

@@ -2,30 +2,30 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'badges' =>
-  array (
+   [
     'pioneer' =>
-    array (
+     [
       'description' => 'Abzeichen für frühe Mitwirkende',
       'name' => 'Pionier',
-    ),
-  ),
+    ],
+  ],
   'categories' =>
-  array (
+   [
     'general' =>
-    array (
+     [
       'description' => 'Diskussionen der Gemeinschaft',
       'name' => 'Allgemeine Diskussion',
-    ),
-  ),
+    ],
+  ],
   'errors' =>
-  array (
+   [
     'admin_password_required' => 'ADMIN_INITIAL_PASSWORD ist für das erste Seeding erforderlich.',
     'admin_role_missing' => 'Die anfängliche Administratorrolle fehlt.',
-  ),
+  ],
   'permissions' =>
-  array (
+   [
     'admin_access' => 'Administration aufrufen',
     'admin_builder' => 'Seitenerstellung verwalten',
     'admin_categories' => 'Kategorien verwalten',
@@ -84,52 +84,52 @@ return array (
     'thread_lock' => 'Themen sperren',
     'thread_pin' => 'Themen anheften',
     'thread_view' => 'Themen anzeigen',
-  ),
+  ],
   'roles' =>
-  array (
+   [
     'administrator' =>
-    array (
+     [
       'description' => 'Systemverwaltung und Moderation',
       'name' => 'Administrator',
-    ),
+    ],
     'banned' =>
-    array (
+     [
       'description' => 'Konto ohne Veröffentlichungsrechte',
       'name' => 'Gesperrt',
-    ),
+    ],
     'guest' =>
-    array (
+     [
       'description' => 'Nicht authentifizierter Besucher',
       'name' => 'Gast',
-    ),
+    ],
     'member' =>
-    array (
+     [
       'description' => 'Standardmäßige Forenmitgliedschaft',
       'name' => 'Mitglied',
-    ),
+    ],
     'moderator' =>
-    array (
+     [
       'description' => 'Moderation von Inhalten und Kategorien',
       'name' => 'Moderator',
-    ),
+    ],
     'super_admin' =>
-    array (
+     [
       'description' => 'Uneingeschränkte Systemverwaltung',
       'name' => 'Superadministrator',
-    ),
-  ),
+    ],
+  ],
   'shop' =>
-  array (
+   [
     'colored_username' => 'Farbiger Benutzername',
     'hide_ads' => 'Werbung ausblenden',
     'profile_frame' => 'Profilrahmen',
     'special_badge' => 'Besonderes Abzeichen',
-  ),
+  ],
   'tags' =>
-  array (
+   [
     'general' =>
-    array (
+     [
       'name' => 'Allgemein',
-    ),
-  ),
-);
+    ],
+  ],
+];

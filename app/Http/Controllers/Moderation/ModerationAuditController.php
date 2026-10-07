@@ -46,7 +46,7 @@ final class ModerationAuditController extends AbstractModerationController
             });
         }
 
-        $userIds = array_values(array_unique(array_filter(array_map(static fn(AuditLog $l): int => (int)$l->user_id, $logs), static fn(int $id): bool => $id > 0)));
+        $userIds = array_values(array_unique(array_filter(array_map(static fn (AuditLog $l): int => (int)$l->user_id, $logs), static fn (int $id): bool => $id > 0)));
         $usersMap = [];
         if (!empty($userIds) && $this->users !== null) {
             $userEntities = $this->users->findBy(['id' => $userIds]);

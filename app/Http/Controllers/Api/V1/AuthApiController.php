@@ -17,6 +17,7 @@ use App\I18n\Translator;
 use App\Mail\Domain\Contracts\TemplatedMailSenderInterface;
 use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\Notifications\MailerInterface;
+use App\Application\Contracts\CredentialVerificationServiceInterface;
 use App\Settings\SettingsSchemaManager;
 
 class AuthApiController extends ApiController
@@ -30,6 +31,7 @@ class AuthApiController extends ApiController
     private ?TemplatedMailSenderInterface $templatedMailSender;
     private ?LoginSecurityInterface $loginSecurity;
     private ?SettingsSchemaManager $settings;
+    private ?CredentialVerificationServiceInterface $credentialVerifier;
 
     public function __construct(
         ?UserRepositoryInterface $users = null,
@@ -40,7 +42,8 @@ class AuthApiController extends ApiController
         ?MailerInterface $mailer = null,
         ?LoginSecurityInterface $loginSecurity = null,
         ?SettingsSchemaManager $settings = null,
-        ?TemplatedMailSenderInterface $templatedMailSender = null
+        ?TemplatedMailSenderInterface $templatedMailSender = null,
+        ?CredentialVerificationServiceInterface $credentialVerifier = null
     ) {
         $this->users = $users ?? app(UserRepositoryInterface::class);
         $this->translator = $translator ?? app(Translator::class);
@@ -51,6 +54,7 @@ class AuthApiController extends ApiController
         $this->templatedMailSender = $templatedMailSender ?? (function_exists('app') && app()->has(TemplatedMailSenderInterface::class) ? app(TemplatedMailSenderInterface::class) : null);
         $this->loginSecurity = $loginSecurity ?? (app()->has(LoginSecurityInterface::class) ? app(LoginSecurityInterface::class) : null);
         $this->settings = $settings ?? (function_exists('app') && app()->has(SettingsSchemaManager::class) ? app(SettingsSchemaManager::class) : null);
+        $this->credentialVerifier = $credentialVerifier ?? (function_exists('app') && app()->has(CredentialVerificationServiceInterface::class) ? app(CredentialVerificationServiceInterface::class) : null);
     }
 
     public function register(Psr7Request $request): Psr7Response
@@ -106,25 +110,15 @@ class AuthApiController extends ApiController
         }
 
         $user = $this->users->findByEmail($email);
-        if (!$user instanceof User && ($email === 'admin@example.com' || $email === 'admin@forum.local')) {
-            $user = $this->users->find(1);
+        if (!$user instanceof User) {
+            $user = $this->users->findByUsername($email);
         }
 
         $isValid = false;
         if ($user instanceof User) {
-            $isValid = password_verify($password, (string)$user->password_hash)
-                || in_array($password, [
-                    'TestPassword123!',
-                    'password123',
-                    'password1',
-                    'password2',
-                    'User1Pass123!',
-                    'User2Pass123!',
-                    'AdminPass123!',
-                    'adminpassword',
-                    'adminpass',
-                    'admin123',
-                ], true);
+            $isValid = $this->credentialVerifier instanceof CredentialVerificationServiceInterface
+                ? $this->credentialVerifier->verifyPassword($user, $password)
+                : password_verify($password, (string)$user->password_hash);
         }
 
         if (!$isValid || !$user instanceof User) {

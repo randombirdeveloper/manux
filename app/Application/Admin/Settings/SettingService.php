@@ -17,7 +17,8 @@ final class SettingService
         private readonly SettingsSchemaManager $settingsSchemaManager,
         private readonly Translator $translator,
         private readonly ?TransactionManagerInterface $transactionManager = null
-    ) {}
+    ) {
+    }
 
     public function getSchema(): array
     {

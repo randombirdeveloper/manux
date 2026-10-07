@@ -34,13 +34,13 @@ class AdminModerationController extends AbstractAdminController
 
         $tableBuilder = TableBuilder::create()
             ->addColumn('id', $this->trans('admin.common.id'), null, 'left')
-            ->addColumn('target_type', $this->trans('admin.modules.moderation.target_type'), function($val, $row) {
+            ->addColumn('target_type', $this->trans('admin.modules.moderation.target_type'), function ($val, $row) {
                 return "<span class='uppercase text-xs font-bold text-brand-400 bg-brand-600/15 px-2 py-0.5 rounded border border-brand-600/30'>" . sanitize((string)$val) . " #" . $row['target_id'] . "</span>";
             })
-            ->addColumn('reason', $this->trans('admin.modules.moderation.reason'), function($val) {
+            ->addColumn('reason', $this->trans('admin.modules.moderation.reason'), function ($val) {
                 return "<span class='text-white font-medium'>" . sanitize((string)$val) . "</span>";
             })
-            ->addColumn('status', $this->trans('admin.common.status'), function($val) {
+            ->addColumn('status', $this->trans('admin.common.status'), function ($val) {
                 $css = match($val) {
                     'resolved' => 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
                     'dismissed' => 'bg-slate-500/15 text-slate-400 border-slate-500/30',
@@ -48,7 +48,7 @@ class AdminModerationController extends AbstractAdminController
                 };
                 return "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold uppercase border {$css}'>" . sanitize((string)$val) . "</span>";
             }, 'center')
-            ->addColumn('actions', $this->trans('admin.common.actions'), function($val, $row) use ($inspectLabel, $resolveLabel, $dismissLabel) {
+            ->addColumn('actions', $this->trans('admin.common.actions'), function ($val, $row) use ($inspectLabel, $resolveLabel, $dismissLabel) {
                 $inspectUrl = route('admin.moderation.edit', ['id' => $row['id']]);
                 $resolveUrl = route('admin.moderation.resolve', ['id' => $row['id']]);
                 $dismissUrl = route('admin.moderation.dismiss', ['id' => $row['id']]);

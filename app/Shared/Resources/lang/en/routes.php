@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'admin_prefix' => '/admin',
   'admin_login' => '/login',
   'admin_login_post' => '/login',
@@ -177,4 +177,7 @@ return array (
   'media_presets_delete' => '/media/presets/delete',
   'media_presets_toggle' => '/media/presets/toggle',
   'og_thread' => '/og/thread/{id}',
-);
+  'migration' => '/migration',
+  'migration_wizard' => '/migration/wizard',
+  'migration_report' => '/migration/report/{uuid}',
+];

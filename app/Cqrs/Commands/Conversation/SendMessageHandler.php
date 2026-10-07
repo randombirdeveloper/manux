@@ -31,7 +31,9 @@ class SendMessageHandler implements CommandHandlerInterface
 
     public function handle(object $command): ConversationMessage
     {
-        if (!$command instanceof SendMessageCommand) { throw new \InvalidArgumentException('Expected instance of ' . SendMessageCommand::class); }
+        if (!$command instanceof SendMessageCommand) {
+            throw new \InvalidArgumentException('Expected instance of ' . SendMessageCommand::class);
+        }
 
         $errors = $this->validator->validate([
             'message' => $command->message,

@@ -117,7 +117,7 @@ final class PollApiPresenter
         }
 
         if ($this->authorization !== null) {
-            return $this->authorization->allows($userId, 'thread.manage') || $this->authorization->allows($userId, 'thread.edit_any');
+            return $this->authorization->allows($userId, \App\Domain\Enums\SystemCapability::THREAD_MANAGE) || $this->authorization->allows($userId, \App\Domain\Enums\SystemCapability::THREAD_EDIT_ANY);
         }
 
         return false;

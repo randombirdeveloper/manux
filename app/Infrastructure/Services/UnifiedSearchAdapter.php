@@ -26,7 +26,6 @@ final class UnifiedSearchAdapter implements SearchQueryPortInterface
         $this->visibilityPolicy = $visibilityPolicy ?? new ContentVisibilityPolicy();
     }
 
-
     public function query(
         string $searchTerm,
         string $tenantId = 'default',

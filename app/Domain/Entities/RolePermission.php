@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 namespace App\Domain\Entities;
+
 class RolePermission
 {
     public ?int $id = null;

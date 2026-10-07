@@ -13,8 +13,11 @@ use Psr\SimpleCache\CacheInterface;
 
 final class CacheServiceProvider extends ServiceProvider
 {
-    public function register(): void
+    public function register(?\Framework\Contracts\Extension\RegistrationContext $context = null): void
     {
+        if ($context instanceof \App\Core\Container) {
+            $this->container = $context;
+        }
         $this->container->singleton(CacheInterface::class, function () {
             $driver = (string)(Config::get('cache.default', $_ENV['CACHE_DRIVER'] ?? 'file'));
             $l2 = match ($driver) {
@@ -28,8 +31,7 @@ final class CacheServiceProvider extends ServiceProvider
         $this->container->singleton(Cache::class, fn () => new Cache());
     }
 
-    public function boot(): void
+    public function boot(?\Framework\Contracts\Extension\RuntimeContext $context = null): void
     {
     }
 }
-

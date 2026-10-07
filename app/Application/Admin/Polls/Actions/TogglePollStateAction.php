@@ -100,7 +100,7 @@ final class TogglePollStateAction
         }
 
         if ($this->authorization !== null) {
-            if ($this->authorization->allows($userId, 'thread.manage') || $this->authorization->allows($userId, 'thread.edit_any')) {
+            if ($this->authorization->allows($userId, \App\Domain\Enums\SystemCapability::THREAD_MANAGE) || $this->authorization->allows($userId, \App\Domain\Enums\SystemCapability::THREAD_EDIT_ANY)) {
                 return;
             }
         }

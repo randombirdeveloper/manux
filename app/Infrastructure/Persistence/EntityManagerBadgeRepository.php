@@ -59,7 +59,7 @@ class EntityManagerBadgeRepository implements BadgeRepositoryInterface
     public function findByMinReputation(int $reputation): array
     {
         $all = $this->findAll();
-        return array_values(array_filter($all, static fn(Badge $b): bool => !empty($b->is_active) && $b->min_reputation <= $reputation));
+        return array_values(array_filter($all, static fn (Badge $b): bool => !empty($b->is_active) && $b->min_reputation <= $reputation));
     }
 
     public function findByUser(int $userId): array

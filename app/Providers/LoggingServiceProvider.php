@@ -13,8 +13,11 @@ use Psr\Log\LoggerInterface;
 
 final class LoggingServiceProvider extends ServiceProvider
 {
-    public function register(): void
+    public function register(?\Framework\Contracts\Extension\RegistrationContext $context = null): void
     {
+        if ($context instanceof \App\Core\Container) {
+            $this->container = $context;
+        }
         $this->container->singleton(Translator::class);
         $this->container->singleton(Logger::class);
         $this->container->singleton(LoggerInterface::class, fn () => $this->container->get(Logger::class));
@@ -25,7 +28,7 @@ final class LoggingServiceProvider extends ServiceProvider
         ));
     }
 
-    public function boot(): void
+    public function boot(?\Framework\Contracts\Extension\RuntimeContext $context = null): void
     {
     }
 }

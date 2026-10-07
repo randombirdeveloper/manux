@@ -39,7 +39,7 @@ final class RouteDefinition
         ?string $slug = null,
         ?string $prefixSlug = null,
         array $middlewares = [],
-        ?string $permission = null,
+        \App\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|\BackedEnum|string|null $permission = null,
         ?string $plugin = null,
         bool $authenticated = false,
         array $responses = [],
@@ -56,7 +56,11 @@ final class RouteDefinition
         $this->slug = $slug;
         $this->prefixSlug = $prefixSlug;
         $this->middlewares = $middlewares;
-        $this->permission = $permission;
+        $this->permission = $permission !== null && $permission !== ''
+            ? (class_exists(\App\Security\PermissionRegistry::class)
+                ? \App\Security\PermissionRegistry::getInstance()->normalize($permission)
+                : ($permission instanceof \App\Contracts\Security\PermissionKeyInterface ? $permission->key() : ($permission instanceof \BackedEnum ? (string)$permission->value : (string)$permission)))
+            : null;
         $this->plugin = $plugin;
         $this->authenticated = $authenticated;
         $this->responses = $responses;
@@ -76,7 +80,7 @@ final class RouteDefinition
 
         $activeTargets = array_filter(
             ['home', 'search', 'create', 'notifications', 'profile'],
-            fn(string $target): bool => $this->navigation[$target] === true
+            fn (string $target): bool => $this->navigation[$target] === true
         );
         if (count($activeTargets) > 1) {
             throw new \InvalidArgumentException(

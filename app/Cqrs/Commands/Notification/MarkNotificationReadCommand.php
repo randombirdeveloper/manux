@@ -11,5 +11,6 @@ class MarkNotificationReadCommand implements CommandInterface
     public function __construct(
         public int $notificationId,
         public int $userId
-    ) {}
+    ) {
+    }
 }

@@ -184,7 +184,7 @@ class EntityManagerUserFriendshipRepository implements UserFriendshipRepositoryI
         );
 
         $all = array_merge($asRequester, $asAddressee);
-        usort($all, static fn(UserFriendship $a, UserFriendship $b): int => strcmp($b->updated_at, $a->updated_at));
+        usort($all, static fn (UserFriendship $a, UserFriendship $b): int => strcmp($b->updated_at, $a->updated_at));
 
         $slice = array_slice($all, $offset, $limit);
 

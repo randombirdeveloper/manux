@@ -13,7 +13,8 @@ final class HoneypotService
     public function __construct(
         private readonly SettingsRepositoryInterface $settings,
         private readonly ?TransactionManagerInterface $transactionManager = null
-    ) {}
+    ) {
+    }
 
     public function getAttempts(): array
     {
@@ -33,8 +34,8 @@ final class HoneypotService
     public function getStats(array $attempts): array
     {
         $total = count($attempts);
-        $uniqueIps = count(array_unique(array_map(fn($a) => is_array($a) ? ($a['ip'] ?? $a['ip_address'] ?? '127.0.0.1') : '127.0.0.1', $attempts)));
-        $today = count(array_filter($attempts, fn($a) => is_array($a) && str_starts_with((string)($a['detected_at'] ?? ''), date('Y-m-d'))));
+        $uniqueIps = count(array_unique(array_map(fn ($a) => is_array($a) ? ($a['ip'] ?? $a['ip_address'] ?? '127.0.0.1') : '127.0.0.1', $attempts)));
+        $today = count(array_filter($attempts, fn ($a) => is_array($a) && str_starts_with((string)($a['detected_at'] ?? ''), date('Y-m-d'))));
 
         return [
             'total' => $total,

@@ -10,5 +10,6 @@ class GetAvailableBadgesQuery implements QueryInterface
 {
     public function __construct(
         public ?int $minReputation = null
-    ) {}
+    ) {
+    }
 }

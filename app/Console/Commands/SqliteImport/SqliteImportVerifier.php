@@ -34,7 +34,8 @@ final class SqliteImportVerifier
             }
 
             if ($sourceCnt > 0) {
-                $sortCol = in_array('id', array_keys($targetInspection->getTableColumns($table)), true) ? 'id' : null;
+                $columns = array_keys($targetInspection->getTableColumns($table));
+                $sortCol = in_array('id', $columns, true) ? 'id' : (isset($columns[0]) ? (string)$columns[0] : null);
                 $srcSample = $this->fetchSample($sourceConnection, $table, $sortCol);
                 $tgtSample = $this->fetchSample($targetConnection, $table, $sortCol);
 
@@ -79,10 +80,14 @@ final class SqliteImportVerifier
             }
             ksort($row);
             return array_map(
-                static fn($v) => is_numeric($v) ? (string)(float)$v : (string)$v,
+                static fn ($v) => is_numeric($v) ? (string)(float)$v : (string)$v,
                 $row
             );
         }, $sample);
+
+        usort($normalized, static function (array $a, array $b): int {
+            return strcmp((string)json_encode($a), (string)json_encode($b));
+        });
 
         return hash('sha256', (string)json_encode($normalized, JSON_INVALID_UTF8_SUBSTITUTE));
     }

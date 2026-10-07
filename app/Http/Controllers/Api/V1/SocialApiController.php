@@ -55,10 +55,6 @@ class SocialApiController extends ApiController
 
     public function relationship(ServerRequestInterface $request, int|string $id): Psr7Response
     {
-        if (function_exists('plugin_active') && !plugin_active('social_relations')) {
-            return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
-        }
-
         $currentUserId = $this->authenticatedUserId($request);
         $targetId = (int)$id;
 
@@ -106,23 +102,74 @@ class SocialApiController extends ApiController
         ]);
     }
 
-    public function follow(ServerRequestInterface $request, int|string $id): Psr7Response { return $this->followApi->follow($request, $id); }
-    public function unfollow(ServerRequestInterface $request, int|string $id): Psr7Response { return $this->followApi->unfollow($request, $id); }
-    public function followers(ServerRequestInterface $request, int|string $id): Psr7Response { return $this->followApi->followers($request, $id); }
-    public function following(ServerRequestInterface $request, int|string $id): Psr7Response { return $this->followApi->following($request, $id); }
-    public function sendFriendRequest(ServerRequestInterface $request, int|string $id): Psr7Response { return $this->friendshipApi->sendFriendRequest($request, $id); }
-    public function acceptFriendRequest(ServerRequestInterface $request, int|string $id): Psr7Response { return $this->friendshipApi->acceptFriendRequest($request, $id); }
-    public function rejectFriendRequest(ServerRequestInterface $request, int|string $id): Psr7Response { return $this->friendshipApi->rejectFriendRequest($request, $id); }
-    public function removeFriend(ServerRequestInterface $request, int|string $id): Psr7Response { return $this->friendshipApi->removeFriend($request, $id); }
-    public function friends(ServerRequestInterface $request, int|string $id): Psr7Response { return $this->friendshipApi->friends($request, $id); }
-    public function pendingRequests(ServerRequestInterface $request): Psr7Response { return $this->friendshipApi->pendingRequests($request); }
-    public function visitors(ServerRequestInterface $request, int|string $id): Psr7Response { return $this->visitorApi->visitors($request, $id); }
-    public function updateCover(ServerRequestInterface $request): Psr7Response { return $this->mediaApi->updateCover($request); }
-    public function uploadAvatar(ServerRequestInterface $request): Psr7Response { return $this->mediaApi->uploadAvatar($request); }
-    public function uploadCoverImage(ServerRequestInterface $request): Psr7Response { return $this->mediaApi->uploadCoverImage($request); }
-    public function selectPresetAvatar(ServerRequestInterface $request): Psr7Response { return $this->mediaApi->selectPresetAvatar($request); }
-    public function selectPresetCover(ServerRequestInterface $request): Psr7Response { return $this->mediaApi->selectPresetCover($request); }
-    public function presets(ServerRequestInterface $request): Psr7Response { return $this->mediaApi->presets($request); }
+    public function follow(ServerRequestInterface $request, int|string $id): Psr7Response
+    {
+        return $this->followApi->follow($request, $id);
+    }
+    public function unfollow(ServerRequestInterface $request, int|string $id): Psr7Response
+    {
+        return $this->followApi->unfollow($request, $id);
+    }
+    public function followers(ServerRequestInterface $request, int|string $id): Psr7Response
+    {
+        return $this->followApi->followers($request, $id);
+    }
+    public function following(ServerRequestInterface $request, int|string $id): Psr7Response
+    {
+        return $this->followApi->following($request, $id);
+    }
+    public function sendFriendRequest(ServerRequestInterface $request, int|string $id): Psr7Response
+    {
+        return $this->friendshipApi->sendFriendRequest($request, $id);
+    }
+    public function acceptFriendRequest(ServerRequestInterface $request, int|string $id): Psr7Response
+    {
+        return $this->friendshipApi->acceptFriendRequest($request, $id);
+    }
+    public function rejectFriendRequest(ServerRequestInterface $request, int|string $id): Psr7Response
+    {
+        return $this->friendshipApi->rejectFriendRequest($request, $id);
+    }
+    public function removeFriend(ServerRequestInterface $request, int|string $id): Psr7Response
+    {
+        return $this->friendshipApi->removeFriend($request, $id);
+    }
+    public function friends(ServerRequestInterface $request, int|string $id): Psr7Response
+    {
+        return $this->friendshipApi->friends($request, $id);
+    }
+    public function pendingRequests(ServerRequestInterface $request): Psr7Response
+    {
+        return $this->friendshipApi->pendingRequests($request);
+    }
+    public function visitors(ServerRequestInterface $request, int|string $id): Psr7Response
+    {
+        return $this->visitorApi->visitors($request, $id);
+    }
+    public function updateCover(ServerRequestInterface $request): Psr7Response
+    {
+        return $this->mediaApi->updateCover($request);
+    }
+    public function uploadAvatar(ServerRequestInterface $request): Psr7Response
+    {
+        return $this->mediaApi->uploadAvatar($request);
+    }
+    public function uploadCoverImage(ServerRequestInterface $request): Psr7Response
+    {
+        return $this->mediaApi->uploadCoverImage($request);
+    }
+    public function selectPresetAvatar(ServerRequestInterface $request): Psr7Response
+    {
+        return $this->mediaApi->selectPresetAvatar($request);
+    }
+    public function selectPresetCover(ServerRequestInterface $request): Psr7Response
+    {
+        return $this->mediaApi->selectPresetCover($request);
+    }
+    public function presets(ServerRequestInterface $request): Psr7Response
+    {
+        return $this->mediaApi->presets($request);
+    }
 
     public function getPrivacy(ServerRequestInterface $request): Psr7Response
     {
@@ -192,7 +239,7 @@ class SocialApiController extends ApiController
                 $isAdmin = false;
                 if (function_exists('app') && app()->has(\App\Application\Contracts\PrincipalAuthorizationInterface::class)) {
                     $auth = app(\App\Application\Contracts\PrincipalAuthorizationInterface::class);
-                    $isAdmin = $auth->allows($userId, 'system.admin_access') || $auth->roleId($userId) === 1 || $userId === 1;
+                    $isAdmin = $auth->allows($userId, \App\Domain\Enums\SystemCapability::ADMIN_ACCESS) || $auth->hasCapability($userId, \App\Domain\Enums\SystemCapability::ROOT);
                 }
                 if (!$isAdmin) {
                     return $this->jsonError($this->translator->trans('errors.birthday_locked', [], 'Birthday cannot be changed once set.'), 403);

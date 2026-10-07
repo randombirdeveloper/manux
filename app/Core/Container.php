@@ -4,31 +4,37 @@ declare(strict_types=1);
 
 namespace App\Core;
 
-use Exception;
-use Psr\Container\ContainerInterface;
-use Framework\Contracts\ScopedContainerInterface;
-use Framework\Contracts\ServiceBinderInterface;
+use App\Core\Container\ContainerDefinitionRegistry;
+use App\Core\Container\ContainerGraphValidator;
+use App\Core\Container\ContainerLifetimeStore;
+use App\Core\Container\ContainerResolver;
+use Closure;
+use Framework\Container\Exception\EntryNotFoundException;
+use Framework\Contracts\Extension\ContributionEnvelope;
 use Framework\Contracts\Extension\RegistrationContext;
 use Framework\Contracts\Extension\RuntimeContext;
+use Framework\Contracts\ScopedContainerInterface;
+use Framework\Contracts\ServiceBinderInterface;
+use Psr\Container\ContainerInterface;
 
 class Container implements ContainerInterface, ServiceBinderInterface, ScopedContainerInterface, RegistrationContext, RuntimeContext
 {
     private static ?Container $instance = null;
-    private ContainerAutowirer $autowirer;
-    private array $bindings = [];
-    private array $instances = [];
-    private array $singletons = [];
-    private array $scoped = [];
-    private array $scopedInstances = [];
-    private array $deferredProviders = [];
-    private array $resolving = [];
+    private ContainerDefinitionRegistry $registry;
+    private ContainerLifetimeStore $lifetimeStore;
+    private ContainerGraphValidator $validator;
+    private ContainerResolver $resolver;
 
     public function __construct()
     {
         self::$instance = $this;
-        $this->autowirer = new ContainerAutowirer();
-        $this->instances[self::class] = $this;
-        $this->instances[ContainerInterface::class] = $this;
+        $this->registry = new ContainerDefinitionRegistry();
+        $this->lifetimeStore = new ContainerLifetimeStore();
+        $this->validator = new ContainerGraphValidator();
+        $this->resolver = new ContainerResolver();
+
+        $this->lifetimeStore->set(self::class, $this);
+        $this->lifetimeStore->set(ContainerInterface::class, $this);
     }
 
     public static function getInstance(): Container
@@ -51,28 +57,25 @@ class Container implements ContainerInterface, ServiceBinderInterface, ScopedCon
 
     public function bind(string $abstract, mixed $concrete = null): void
     {
-        unset($this->instances[$abstract], $this->scopedInstances[$abstract]);
-        if ($concrete === null) {
-            $concrete = $abstract;
-        }
-        $this->bindings[$abstract] = $concrete;
+        $this->lifetimeStore->forget($abstract);
+        $this->registry->bind($abstract, $concrete);
     }
 
     public function singleton(string $abstract, mixed $concrete = null): void
     {
-        $this->bind($abstract, $concrete);
-        $this->singletons[$abstract] = true;
+        $this->lifetimeStore->forget($abstract);
+        $this->registry->singleton($abstract, $concrete);
     }
 
     public function scoped(string $abstract, mixed $concrete = null): void
     {
-        $this->bind($abstract, $concrete);
-        $this->scoped[$abstract] = true;
+        $this->lifetimeStore->forget($abstract);
+        $this->registry->scoped($abstract, $concrete);
     }
 
-    public function lazy(string $abstract, \Closure $factory): void
+    public function lazy(string $abstract, Closure $factory): void
     {
-        $this->bind($abstract, static function (Container $c) use ($factory): \Closure {
+        $this->bind($abstract, static function (Container $c) use ($factory): Closure {
             $resolved = null;
             return static function () use (&$resolved, $factory, $c): mixed {
                 if ($resolved === null) {
@@ -85,119 +88,84 @@ class Container implements ContainerInterface, ServiceBinderInterface, ScopedCon
 
     public function forgetScoped(): void
     {
-        $this->scopedInstances = [];
+        $this->lifetimeStore->forgetScoped();
     }
 
     public function getScoped(): array
     {
-        return $this->scoped;
+        return $this->registry->getScoped();
     }
 
     public function addDeferredProvider(string|object $provider, array $provides = []): void
     {
-        if (empty($provides)) {
-            if ($provider instanceof DeferredServiceProviderInterface) {
-                $provides = $provider->provides();
-            } elseif (is_string($provider) && is_subclass_of($provider, DeferredServiceProviderInterface::class)) {
-                $instance = new $provider();
-                $provides = $instance->provides();
-            }
-        }
-        foreach ($provides as $service) {
-            $this->deferredProviders[(string)$service] = $provider;
-        }
-    }
-
-    private function resolveDeferred(string $id): void
-    {
-        if (isset($this->deferredProviders[$id])) {
-            $provider = $this->deferredProviders[$id];
-            unset($this->deferredProviders[$id]);
-            if (is_string($provider)) {
-                $instance = new $provider();
-            } else {
-                $instance = $provider;
-            }
-            if ($instance instanceof DeferredServiceProviderInterface || method_exists($instance, 'register')) {
-                $instance->register($this);
-            }
-        }
+        $this->registry->addDeferredProvider($provider, $provides);
     }
 
     public function instance(string $abstract, mixed $instance): void
     {
-        $this->instances[$abstract] = $instance;
+        $this->lifetimeStore->set($abstract, $instance);
     }
 
     public function getBindings(): array
     {
-        return $this->bindings;
+        return $this->registry->getBindings();
     }
 
     public function getInstances(): array
     {
-        return $this->instances;
+        return $this->lifetimeStore->getInstances();
     }
 
     public function getSingletons(): array
     {
-        return $this->singletons;
+        return $this->registry->getSingletons();
     }
 
     public function make(string $concrete, array $parameters = []): object
     {
-        return $this->autowirer->build($concrete, $this);
+        return $this->resolver->build($concrete, $this);
     }
 
     public function get(string $id): mixed
     {
-        if (isset($this->instances[$id])) {
-            return $this->instances[$id];
+        if ($this->lifetimeStore->has($id)) {
+            return $this->lifetimeStore->get($id);
         }
 
-        if (isset($this->scopedInstances[$id])) {
-            return $this->scopedInstances[$id];
+        if ($this->lifetimeStore->hasScoped($id)) {
+            return $this->lifetimeStore->getScoped($id);
         }
 
         $this->resolveDeferred($id);
 
         if (!$this->has($id)) {
-            throw new \Framework\Container\Exception\EntryNotFoundException("No entry found for identifier: {$id}");
+            throw new EntryNotFoundException("No entry found for identifier: {$id}");
         }
 
-        if (isset($this->resolving[$id])) {
-            throw new Exception("Circular dependency detected: {$id}");
-        }
-
-        $this->resolving[$id] = true;
+        $this->validator->startResolving($id);
 
         try {
-            $concrete = $this->bindings[$id] ?? $id;
+            $concrete = $this->registry->getConcrete($id);
+            $object = $this->resolver->resolve($concrete, $this);
 
-            if ($concrete instanceof \Closure) {
-                $object = $concrete($this);
-            } else {
-                $object = $this->autowirer->build($concrete, $this);
-            }
-
-            if (isset($this->singletons[$id])) {
-                $this->instances[$id] = $object;
-            } elseif (isset($this->scoped[$id])) {
-                $this->scopedInstances[$id] = $object;
+            if ($this->registry->isSingleton($id)) {
+                $this->lifetimeStore->set($id, $object);
+            } elseif ($this->registry->isScoped($id)) {
+                $this->lifetimeStore->setScoped($id, $object);
             }
 
             return $object;
         } finally {
-            unset($this->resolving[$id]);
+            $this->validator->finishResolving($id);
         }
     }
 
     public function hasBindingOrInstance(string $id): bool
     {
-        return isset($this->bindings[$id])
-            || isset($this->instances[$id])
-            || isset($this->scopedInstances[$id])
-            || isset($this->deferredProviders[$id]);
+        return $this->registry->hasBinding($id)
+            || $this->lifetimeStore->has($id)
+            || $this->lifetimeStore->hasScoped($id)
+            || $this->registry->hasDeferred($id);
     }
 
     public function has(string $id): bool
@@ -207,7 +175,7 @@ class Container implements ContainerInterface, ServiceBinderInterface, ScopedCon
         }
 
         if (class_exists($id)) {
-            return $this->autowirer->canBuild($id, $this);
+            return $this->resolver->canBuild($id, $this);
         }
 
         return false;
@@ -221,21 +189,39 @@ class Container implements ContainerInterface, ServiceBinderInterface, ScopedCon
     public function compileCache(?string $cachePath = null): int
     {
         return ContainerCacheManager::compileCache(
-            $this->bindings,
-            $this->singletons,
-            $this->scoped,
+            $this->registry->getBindings(),
+            $this->registry->getSingletons(),
+            $this->registry->getScoped(),
             $cachePath
         );
     }
 
     public function loadCompiledCache(?string $cachePath = null): bool
     {
-        return ContainerCacheManager::loadCompiledCache(
-            $this->bindings,
-            $this->singletons,
-            $this->scoped,
+        $bindings = $this->registry->getBindings();
+        $singletons = $this->registry->getSingletons();
+        $scoped = $this->registry->getScoped();
+
+        $loaded = ContainerCacheManager::loadCompiledCache(
+            $bindings,
+            $singletons,
+            $scoped,
             $cachePath
         );
+
+        if ($loaded) {
+            foreach ($bindings as $k => $v) {
+                $this->registry->bind($k, $v);
+            }
+            foreach ($singletons as $k => $v) {
+                $this->registry->singleton($k, $v);
+            }
+            foreach ($scoped as $k => $v) {
+                $this->registry->scoped($k, $v);
+            }
+        }
+
+        return $loaded;
     }
 
     public static function clearCache(?string $cachePath = null): bool
@@ -263,6 +249,19 @@ class Container implements ContainerInterface, ServiceBinderInterface, ScopedCon
         return Path::base();
     }
 
+    public function resourcePath(string $relativePath): string
+    {
+        return Path::base($relativePath);
+    }
+
+    public function requireCapability(string $capability): void
+    {
+    }
+
+    public function addContribution(ContributionEnvelope $contribution): void
+    {
+    }
+
     public function getEnvironment(): string
     {
         return (string) ($_ENV['APP_ENV'] ?? getenv('APP_ENV') ?: 'production');
@@ -271,5 +270,20 @@ class Container implements ContainerInterface, ServiceBinderInterface, ScopedCon
     public function isDebug(): bool
     {
         return filter_var($_ENV['APP_DEBUG'] ?? getenv('APP_DEBUG') ?: false, FILTER_VALIDATE_BOOLEAN);
+    }
+
+    private function resolveDeferred(string $id): void
+    {
+        if ($this->registry->hasDeferred($id)) {
+            $provider = $this->registry->popDeferred($id);
+            if (is_string($provider)) {
+                $instance = new $provider();
+            } else {
+                $instance = $provider;
+            }
+            if ($instance instanceof DeferredServiceProviderInterface || method_exists($instance, 'register')) {
+                $instance->register($this);
+            }
+        }
     }
 }

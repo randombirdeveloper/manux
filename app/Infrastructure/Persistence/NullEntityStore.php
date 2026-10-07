@@ -149,18 +149,51 @@ final class NullEntityStore implements EntityStoreInterface
 
     public function query(string $table, ?string $alias = null): QueryBuilderInterface
     {
-        return new class implements QueryBuilderInterface {
-            public function select(string|Expression ...$columns): QueryBuilderInterface { return $this; }
-            public function distinct(): QueryBuilderInterface { return $this; }
-            public function where(string|Closure $column, mixed $operator = null, mixed $value = null): QueryBuilderInterface { return $this; }
-            public function whereIn(string $column, array|Closure|QueryBuilderInterface $values, string $boolean = 'AND', bool $not = false): QueryBuilderInterface { return $this; }
-            public function whereNull(string $column, string $boolean = 'AND', bool $not = false): QueryBuilderInterface { return $this; }
-            public function pluck(string $column, ?string $key = null): array { return []; }
-            public function get(): array { return []; }
-            public function first(): ?array { return null; }
-            public function count(string $columns = '*'): int { return 0; }
-            public function toSql(): string { return ''; }
-            public function getBindings(): array { return []; }
+        return new class () implements QueryBuilderInterface {
+            public function select(string|Expression ...$columns): QueryBuilderInterface
+            {
+                return $this;
+            }
+            public function distinct(): QueryBuilderInterface
+            {
+                return $this;
+            }
+            public function where(string|Closure $column, mixed $operator = null, mixed $value = null): QueryBuilderInterface
+            {
+                return $this;
+            }
+            public function whereIn(string $column, array|Closure|QueryBuilderInterface $values, string $boolean = 'AND', bool $not = false): QueryBuilderInterface
+            {
+                return $this;
+            }
+            public function whereNull(string $column, string $boolean = 'AND', bool $not = false): QueryBuilderInterface
+            {
+                return $this;
+            }
+            public function pluck(string $column, ?string $key = null): array
+            {
+                return [];
+            }
+            public function get(): array
+            {
+                return [];
+            }
+            public function first(): ?array
+            {
+                return null;
+            }
+            public function count(string $columns = '*'): int
+            {
+                return 0;
+            }
+            public function toSql(): string
+            {
+                return '';
+            }
+            public function getBindings(): array
+            {
+                return [];
+            }
         };
     }
 

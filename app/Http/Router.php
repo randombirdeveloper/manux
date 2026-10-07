@@ -5,11 +5,17 @@ declare(strict_types=1);
 namespace App\Http;
 
 use App\Core\Container;
+use App\Exceptions\ExceptionHandler;
+use App\Exceptions\HttpException;
 use App\Exceptions\RouteBindingException;
+use App\Http\Routing\RequestMetadataEnricher;
 use App\Http\Routing\RouteHandlerInvoker;
+use App\Http\Routing\RouteMatcher;
 use App\Http\Routing\RouteNotFoundHandler;
 use App\Http\Routing\RouteParameterBinder;
 use App\Http\Routing\RoutePathCompiler;
+use App\Http\Routing\RoutePolicyPipeline;
+use App\View\TemplateEngine;
 use Framework\Contracts\RouterInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -26,6 +32,9 @@ class Router implements RequestHandlerInterface, RouterInterface
     private RouteParameterBinder $parameterBinder;
     private RouteNotFoundHandler $notFoundHandler;
     private RouteHandlerInvoker $handlerInvoker;
+    private RouteMatcher $routeMatcher;
+    private RequestMetadataEnricher $metadataEnricher;
+    private RoutePolicyPipeline $policyPipeline;
 
     public static function clearReflectionCache(): void
     {
@@ -44,6 +53,9 @@ class Router implements RequestHandlerInterface, RouterInterface
         $this->parameterBinder = new RouteParameterBinder($this->container);
         $this->notFoundHandler = new RouteNotFoundHandler($this->container);
         $this->handlerInvoker = new RouteHandlerInvoker($this->container, $this->parameterBinder);
+        $this->routeMatcher = new RouteMatcher();
+        $this->metadataEnricher = new RequestMetadataEnricher();
+        $this->policyPipeline = new RoutePolicyPipeline($this->container, $this->handlerInvoker);
     }
 
     public function get(string $path, mixed $handler, array $middlewares = [], ?string $name = null, array $metadata = []): void
@@ -104,7 +116,7 @@ class Router implements RequestHandlerInterface, RouterInterface
         $allMiddlewares = array_merge($this->groupMiddlewares, $middlewares);
         $upperMethod = strtoupper($method);
 
-        $navigation = $this->normalizeNavigation((array)($metadata['navigation'] ?? []));
+        $navigation = $this->metadataEnricher->normalizeNavigation((array)($metadata['navigation'] ?? []));
 
         $route = [
             'name' => $name,
@@ -168,7 +180,7 @@ class Router implements RequestHandlerInterface, RouterInterface
 
     public function handle(ServerRequestInterface $request): ResponseInterface
     {
-        \App\View\TemplateEngine::clearShared();
+        TemplateEngine::clearShared();
 
         $uri = $request->getUri()->getPath();
         if (empty($uri) || $uri === '/') {
@@ -194,39 +206,21 @@ class Router implements RequestHandlerInterface, RouterInterface
                 $method = $override;
             }
         }
-        $matchedMethods = [];
 
-        if (isset($this->staticRoutes[$uri])) {
-            if (isset($this->staticRoutes[$uri][$method])) {
-                return $this->dispatchRoute($this->staticRoutes[$uri][$method], $request, $uri);
-            }
-            foreach ($this->staticRoutes[$uri] as $m => $route) {
-                $matchedMethods[] = $m;
-            }
+        $matchResult = $this->routeMatcher->match($method, $uri, $this->staticRoutes, $this->dynamicRoutes, $request);
+
+        if ($matchResult !== null && $matchResult['route'] !== null) {
+            return $this->dispatchRoute($matchResult['route'], $matchResult['request'], $uri);
         }
 
-        foreach ($this->dynamicRoutes as $route) {
-            if (preg_match($route['pattern'], $uri, $matches)) {
-                if ($route['method'] === $method) {
-                    foreach ($matches as $key => $value) {
-                        if (is_string($key)) {
-                            $request = $request->withAttribute($key, $value);
-                        }
-                    }
-                    return $this->dispatchRoute($route, $request, $uri);
-                }
-                $matchedMethods[] = $route['method'];
-            }
-        }
-
-        if (!empty($matchedMethods)) {
-            \App\View\TemplateEngine::share([
+        if ($matchResult !== null && !empty($matchResult['matched_methods'])) {
+            TemplateEngine::share([
                 'currentRouteName' => null,
                 'routeMetadata' => [],
-                'navigation' => $this->normalizeNavigation(),
+                'navigation' => $this->metadataEnricher->normalizeNavigation(),
             ]);
 
-            $allowed = implode(', ', array_unique($matchedMethods));
+            $allowed = implode(', ', array_unique($matchResult['matched_methods']));
             return $this->problemResponse(405, __('errors.method_not_allowed'), __('errors.method_not_allowed'), $uri, ['Allow' => $allowed]);
         }
 
@@ -236,40 +230,15 @@ class Router implements RequestHandlerInterface, RouterInterface
     private function dispatchRoute(array $route, ServerRequestInterface $request, string $uri): ResponseInterface
     {
         try {
-            $routeName = $route['name'] ?? null;
-            $metadata = (array)($route['metadata'] ?? []);
-            $navigation = $this->normalizeNavigation((array)($route['navigation'] ?? ($metadata['navigation'] ?? [])));
-
-            $request = $request->withAttribute('route_name', $routeName)->withAttribute('route_metadata', $metadata)->withAttribute('navigation', $navigation);
-            \App\View\TemplateEngine::share(['currentRouteName' => $routeName, 'routeMetadata' => $metadata, 'navigation' => $navigation]);
-
-            if (!empty($route['middlewares'])) {
-                $pipeline = new Pipeline();
-                foreach ($route['middlewares'] as $mw) {
-                    if (is_string($mw)) {
-                        if (str_contains($mw, ':')) {
-                            [$className, $param] = explode(':', $mw, 2);
-                            $instance = class_exists($className) ? new $className($param) : $this->container->get($mw);
-                        } else {
-                            $instance = $this->container->get($mw);
-                        }
-                    } else {
-                        $instance = $mw;
-                    }
-                    $pipeline->pipe($instance);
-                }
-                $pipeline->setFallbackHandler(new class($this, $route['handler']) implements RequestHandlerInterface {
-                    public function __construct(private Router $router, private mixed $handler) {}
-                    public function handle(ServerRequestInterface $request): ResponseInterface {
-                        return $this->router->dispatchHandler($this->handler, $request);
-                    }
-                });
-                return $pipeline->handle($request);
-            }
-
-            return $this->dispatchHandler($route['handler'], $request);
+            $enrichedRequest = $this->metadataEnricher->enrich($route, $request);
+            return $this->policyPipeline->dispatch($route, $enrichedRequest);
         } catch (RouteBindingException $exception) {
             return $this->problemResponse(400, __('errors.route_binding_failed'), $exception->getMessage(), $uri);
+        } catch (HttpException $exception) {
+            $handler = $this->container->has(ExceptionHandler::class)
+                ? $this->container->get(ExceptionHandler::class)
+                : new ExceptionHandler();
+            return $handler->handle($exception, $request);
         }
     }
 
@@ -281,15 +250,5 @@ class Router implements RequestHandlerInterface, RouterInterface
     private function problemResponse(int $status, string $title, string $detail, string $instance, array $headers = []): Psr7Response
     {
         return $this->notFoundHandler->problemResponse($status, $title, $detail, $instance, $headers);
-    }
-
-    private function normalizeNavigation(array $incoming = []): array
-    {
-        $default = ['home' => false, 'search' => false, 'create' => false, 'notifications' => false, 'profile' => false, 'thread' => false];
-        $merged = array_merge($default, $incoming);
-        foreach ($merged as $k => $v) {
-            $merged[$k] = (bool)$v;
-        }
-        return $merged;
     }
 }

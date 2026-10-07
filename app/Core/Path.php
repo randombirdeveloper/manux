@@ -59,6 +59,11 @@ final class Path
         return self::base('lang' . ($path === '' ? '' : '/' . ltrim($path, '/\\')));
     }
 
+    public static function resources(string $path = ''): string
+    {
+        return self::base('resources' . ($path === '' ? '' : '/' . ltrim($path, '/\\')));
+    }
+
     public static function module(string $module, string $path = ''): string
     {
         return self::app('Modules/' . $module . ($path === '' ? '' : '/' . ltrim($path, '/\\')));

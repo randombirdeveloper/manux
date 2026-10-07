@@ -91,6 +91,20 @@ final class MigrationDatabase
         return $this->database->lastInsertId($name);
     }
 
+    public function hasTable(string $tableName): bool
+    {
+        $driver = (string)$this->getAttribute(PDO::ATTR_DRIVER_NAME);
+        if ($driver === 'sqlite') {
+            $stmt = $this->database->prepare("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name = ?");
+            $stmt->execute([$tableName]);
+            return (int)$stmt->fetchColumn() > 0;
+        }
+
+        $stmt = $this->database->prepare("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?");
+        $stmt->execute([$tableName]);
+        return (int)$stmt->fetchColumn() > 0;
+    }
+
     public function getPdo(): PDO|MemoryPdo
     {
         return $this->database;

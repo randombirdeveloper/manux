@@ -40,7 +40,7 @@ class DatabaseNotificationQueryPort implements NotificationQueryPortInterface
             $safeOffset
         );
 
-        return array_map(static fn(NotificationEntity $n): array => [
+        return array_map(static fn (NotificationEntity $n): array => [
             'id' => $n->id,
             'user_id' => $n->user_id,
             'type' => $n->type,
@@ -81,7 +81,7 @@ class DatabaseNotificationQueryPort implements NotificationQueryPortInterface
             $offset
         );
 
-        $items = array_map(static fn(NotificationEntity $n): array => [
+        $items = array_map(static fn (NotificationEntity $n): array => [
             'id' => $n->id,
             'user_id' => $n->user_id,
             'type' => $n->type,

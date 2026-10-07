@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'themes' =>
-    array (
+     [
       'activate' => 'Aktif Et',
       'active_badge' => 'Aktif Tema',
       'author' => 'Tasarımcı',
@@ -22,9 +22,9 @@ return array (
       'title' => 'Tema Yönetimi',
       'unnamed' => 'İsimsiz Tema',
       'version' => 'Sürüm',
-    ),
+    ],
     'ui_showcase' =>
-    array (
+     [
       'accent_color' => 'Tema Vurgu Rengi',
       'accordion_demo_1' => 'Tailwind stili ile dinamik katlanabilir panelleri gösteren akordeon içeriği.',
       'accordion_demo_2' => 'Temiz OOP ve Tailwind entegrasyonuna sahip ikinci grup izin öğesi içeriği.',
@@ -83,6 +83,6 @@ return array (
       'username_help' => 'Odaklanma efektli standart metin girdisi.',
       'volume_level' => 'Eşik Seviyesi (Aralık)',
       'warning_review' => 'Lütfen güvenlik tercihlerinizi gözden geçirin.',
-    ),
-  ),
-);
+    ],
+  ],
+];

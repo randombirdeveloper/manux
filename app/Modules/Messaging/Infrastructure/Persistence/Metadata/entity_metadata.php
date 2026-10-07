@@ -6,8 +6,8 @@ return [
     'App\\Domain\\Entities\\Conversation' => [
         "table" => 'conversations',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -39,8 +39,8 @@ return [
     'App\\Domain\\Entities\\ConversationMessage' => [
         "table" => 'conversation_messages',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -82,8 +82,8 @@ return [
     'App\\Domain\\Entities\\DmConversation' => [
         "table" => 'dm_conversations',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -115,8 +115,8 @@ return [
     'App\\Domain\\Entities\\DmMessage' => [
         "table" => 'dm_messages',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -167,9 +167,9 @@ return [
     ],
     'App\\Domain\\Entities\\DmParticipant' => [
         "table" => 'dm_participants',
-        "primary_key" => NULL,
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "primary_key" => null,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'conversation_id' => [
                 'name' => 'conversation_id',
@@ -201,8 +201,8 @@ return [
     'App\\Domain\\Entities\\NotificationEntity' => [
         "table" => 'notifications',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -249,8 +249,8 @@ return [
     'App\\Domain\\Entities\\NotificationPreference' => [
         "table" => 'notification_preferences',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',

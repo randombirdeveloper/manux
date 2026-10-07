@@ -10,5 +10,6 @@ class GetPopularTagsQuery implements QueryInterface
 {
     public function __construct(
         public int $limit = 20
-    ) {}
+    ) {
+    }
 }

@@ -218,8 +218,8 @@ final class KnowledgeBaseApiController extends ApiController
         if ($auth === null) {
             throw new \App\Exceptions\ForbiddenException(__('errors.forbidden'));
         }
-        $isSuper = $auth->roleId($userId) === 1 || $userId === 1;
-        if (!$isSuper && !$auth->allows($userId, 'system.admin_access') && !$auth->allows($userId, 'knowledge.manage')) {
+        $isSuper = $auth->hasCapability($userId, \App\Domain\Enums\SystemCapability::ROOT);
+        if (!$isSuper && !$auth->allows($userId, \App\Domain\Enums\SystemCapability::ADMIN_ACCESS) && !$auth->allows($userId, \App\Domain\Enums\SystemCapability::KNOWLEDGE_MANAGE)) {
             throw new \App\Exceptions\ForbiddenException(__('errors.forbidden'));
         }
     }

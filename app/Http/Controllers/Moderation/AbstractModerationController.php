@@ -14,7 +14,8 @@ abstract class AbstractModerationController
     public function __construct(
         protected readonly ModerationResponder $responder,
         protected readonly Translator $translator
-    ) {}
+    ) {
+    }
 
     protected function getAuthenticatedUserId(Psr7Request $request): int
     {

@@ -79,7 +79,7 @@ final class AdminLoginAppearanceConfig
         $sakura = isset($data['sakura_enabled']) ? (bool)$data['sakura_enabled'] : true;
 
         $posters = isset($data['active_posters']) && is_array($data['active_posters'])
-            ? array_values(array_filter(array_map('strval', $data['active_posters']), fn(string $p): bool => $p !== ''))
+            ? array_values(array_filter(array_map('strval', $data['active_posters']), fn (string $p): bool => $p !== ''))
             : $fallbackPosters;
 
         if (count($posters) > self::MAX_ACTIVE_POSTERS) {

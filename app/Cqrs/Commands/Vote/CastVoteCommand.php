@@ -13,5 +13,6 @@ class CastVoteCommand implements CommandInterface
         public string $votableType,
         public int $votableId,
         public int $value
-    ) {}
+    ) {
+    }
 }

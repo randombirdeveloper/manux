@@ -10,5 +10,6 @@ class MarkAllNotificationsReadCommand implements CommandInterface
 {
     public function __construct(
         public int $userId
-    ) {}
+    ) {
+    }
 }

@@ -74,8 +74,8 @@ final class UpdatePollAction
             $newOptions = $this->validator->normalizeOptions($data['options']);
 
             if ($hasVotes) {
-                $existingTexts = array_map(static fn($o) => mb_strtolower(trim((string)$o->option_text), 'UTF-8'), $existingOptions);
-                $newTexts = array_map(static fn($o) => mb_strtolower(trim((string)$o), 'UTF-8'), $newOptions);
+                $existingTexts = array_map(static fn ($o) => mb_strtolower(trim((string)$o->option_text), 'UTF-8'), $existingOptions);
+                $newTexts = array_map(static fn ($o) => mb_strtolower(trim((string)$o), 'UTF-8'), $newOptions);
                 if ($existingTexts !== $newTexts) {
                     throw new HttpException(409, (string)__('polls.validation.cannot_edit_options_with_votes'));
                 }
@@ -186,7 +186,7 @@ final class UpdatePollAction
         }
 
         if ($this->authorization !== null) {
-            if ($this->authorization->allows($userId, 'thread.manage') || $this->authorization->allows($userId, 'thread.edit_any')) {
+            if ($this->authorization->allows($userId, \App\Domain\Enums\SystemCapability::THREAD_MANAGE) || $this->authorization->allows($userId, \App\Domain\Enums\SystemCapability::THREAD_EDIT_ANY)) {
                 return;
             }
         }

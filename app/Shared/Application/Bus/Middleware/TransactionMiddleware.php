@@ -15,6 +15,6 @@ final class TransactionMiddleware implements MiddlewareInterface
 
     public function handle(object $command, callable $next): mixed
     {
-        return $this->transactionManager->run(fn(): mixed => $next($command));
+        return $this->transactionManager->run(fn (): mixed => $next($command));
     }
 }

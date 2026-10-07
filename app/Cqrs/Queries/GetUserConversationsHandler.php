@@ -18,7 +18,9 @@ class GetUserConversationsHandler implements QueryHandlerInterface
 
     public function handle(object $query): array
     {
-        if (!$query instanceof GetUserConversationsQuery) { throw new \InvalidArgumentException('Expected instance of ' . GetUserConversationsQuery::class); }
+        if (!$query instanceof GetUserConversationsQuery) {
+            throw new \InvalidArgumentException('Expected instance of ' . GetUserConversationsQuery::class);
+        }
 
         return $this->conversations->findByUser($query->userId, $query->limit, $query->offset);
     }

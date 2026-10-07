@@ -10,5 +10,6 @@ class GetCategoryListQuery implements QueryInterface
 {
     public function __construct(
         public ?int $parentId = null
-    ) {}
+    ) {
+    }
 }

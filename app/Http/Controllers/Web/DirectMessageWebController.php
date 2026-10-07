@@ -82,7 +82,7 @@ final class DirectMessageWebController
 
         $totalUnread = array_reduce(
             $conversations,
-            static fn(int $carry, array $item): int => $carry + (int)($item['unread_count'] ?? 0),
+            static fn (int $carry, array $item): int => $carry + (int)($item['unread_count'] ?? 0),
             0
         );
 

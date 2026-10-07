@@ -51,7 +51,7 @@ final class TopicTemplateApiController extends ApiController
         }
 
         $templates = $this->repository->findActiveByCategory($categoryId, $tenantId);
-        $data = array_map(static fn(TopicTemplate $t): array => [
+        $data = array_map(static fn (TopicTemplate $t): array => [
             'id' => $t->id,
             'category_id' => $t->category_id,
             'title' => $t->title,

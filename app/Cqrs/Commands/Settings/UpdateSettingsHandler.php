@@ -22,7 +22,9 @@ class UpdateSettingsHandler implements CommandHandlerInterface
 
     public function handle(object $command): bool
     {
-        if (!$command instanceof UpdateSettingsCommand) { throw new \InvalidArgumentException('Expected instance of ' . UpdateSettingsCommand::class); }
+        if (!$command instanceof UpdateSettingsCommand) {
+            throw new \InvalidArgumentException('Expected instance of ' . UpdateSettingsCommand::class);
+        }
 
         $errors = $this->validator->validate([
             'key' => $command->key,

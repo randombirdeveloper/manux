@@ -33,7 +33,7 @@ final class ThreadDetailAccessHelper
             }
         }
 
-        $canManage = $authorization !== null && $authorization->allows($currentUserId, 'thread.manage');
+        $canManage = $authorization !== null && $authorization->allows($currentUserId, \App\Domain\Enums\SystemCapability::THREAD_MANAGE);
         return (int)$thread->user_id === $currentUserId || in_array($currentUserId, $participantIds, true) || $canManage;
     }
 
@@ -57,7 +57,7 @@ final class ThreadDetailAccessHelper
             $replyStatus = 'locked';
             $unauthorizedReason = $translator->trans('threads.locked_message');
         } elseif ($isGuest) {
-            $guestAllowed = (new RbacEngine())->guestHasPermission('post.create');
+            $guestAllowed = (new RbacEngine())->guestHasPermission(\App\Domain\Enums\SystemCapability::POST_CREATE);
             if ($guestAllowed) {
                 $canReply = true;
                 $replyStatus = 'guest_allowed';
@@ -65,7 +65,7 @@ final class ThreadDetailAccessHelper
                 $replyStatus = 'guest';
             }
         } else {
-            $allowsReply = $authorization === null || $authorization->allows($userId, 'post.create');
+            $allowsReply = $authorization === null || $authorization->allows($userId, \App\Domain\Enums\SystemCapability::POST_CREATE);
             if ($allowsReply) {
                 $canReply = true;
                 $replyStatus = 'authorized';
@@ -91,10 +91,10 @@ final class ThreadDetailAccessHelper
     public function resolvePostsPermissions(?int $userId, ?PrincipalAuthorizationInterface $authorization): array
     {
         $hasUser = $userId !== null && $userId > 0;
-        $canManageThreads = $authorization !== null && $hasUser && ($authorization->allows($userId, 'thread.manage') || $authorization->allows($userId, 'post.edit_any'));
-        $canDeleteAnyPost = $authorization !== null && $hasUser && ($authorization->allows($userId, 'post.delete_any') || $authorization->allows($userId, 'thread.manage'));
-        $canEditOwnPost = $authorization !== null && $hasUser ? $authorization->allows($userId, 'post.edit') : $hasUser;
-        $canDeleteOwnPost = $authorization !== null && $hasUser ? $authorization->allows($userId, 'post.delete') : $hasUser;
+        $canManageThreads = $authorization !== null && $hasUser && ($authorization->allows($userId, \App\Domain\Enums\SystemCapability::THREAD_MANAGE) || $authorization->allows($userId, \App\Domain\Enums\SystemCapability::POST_EDIT_ANY));
+        $canDeleteAnyPost = $authorization !== null && $hasUser && ($authorization->allows($userId, \App\Domain\Enums\SystemCapability::POST_DELETE_ANY) || $authorization->allows($userId, \App\Domain\Enums\SystemCapability::THREAD_MANAGE));
+        $canEditOwnPost = $authorization !== null && $hasUser ? $authorization->allows($userId, \App\Domain\Enums\SystemCapability::POST_EDIT) : $hasUser;
+        $canDeleteOwnPost = $authorization !== null && $hasUser ? $authorization->allows($userId, \App\Domain\Enums\SystemCapability::POST_DELETE) : $hasUser;
 
         return [
             'can_manage_threads' => $canManageThreads,

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 namespace App\Domain\Entities;
+
 class AuditLog
 {
     public ?int $id = null;

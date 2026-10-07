@@ -27,9 +27,8 @@ class MemoryInsertStatement extends MemoryPdoStatement
         $id = $this->pdo->incrementLastInsertId();
         $row['id'] = $id;
 
-        foreach ($this->cols as $col) {
-            $paramKey = $col;
-            $val = $params[$paramKey] ?? null;
+        foreach ($this->cols as $i => $col) {
+            $val = $params[$col] ?? $params[$i] ?? $params[':' . $col] ?? null;
             $row[$col] = $val;
         }
 

@@ -233,7 +233,7 @@ final class RoleBadgeDesign implements JsonSerializable
         $classes = preg_split('/\\s+/', trim($matches[2])) ?: [];
         $allowedClasses = array_filter(
             $classes,
-            static fn(string $className): bool => preg_match('~^[a-zA-Z0-9_:/\\[\\].%-]+$~', $className) === 1
+            static fn (string $className): bool => preg_match('~^[a-zA-Z0-9_:/\\[\\].%-]+$~', $className) === 1
         );
 
         return implode(' ', $allowedClasses);

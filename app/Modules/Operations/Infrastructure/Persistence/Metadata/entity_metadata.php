@@ -6,8 +6,8 @@ return array_merge([
     'App\\Domain\\Entities\\AuditLog' => [
         "table" => 'audit_logs',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -54,8 +54,8 @@ return array_merge([
     'App\\Domain\\Entities\\FailedJob' => [
         "table" => 'failed_jobs',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -87,8 +87,8 @@ return array_merge([
     'App\\Domain\\Entities\\OutboxMessage' => [
         "table" => 'outbox_messages',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -190,8 +190,8 @@ return array_merge([
     'App\\Domain\\Entities\\SystemSetting' => [
         "table" => 'system_settings',
         "primary_key" => 'key_name',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'key_name' => [
                 'name' => 'key_name',
@@ -213,8 +213,8 @@ return array_merge([
     'App\\Domain\\Entities\\Tenant' => [
         "table" => 'tenants',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -251,8 +251,8 @@ return array_merge([
     'App\\Domain\\Entities\\TenantMembership' => [
         "table" => 'tenant_memberships',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -289,8 +289,8 @@ return array_merge([
     'App\\Domain\\Entities\\Webhook' => [
         "table" => 'webhooks',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',

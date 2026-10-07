@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Auth\Contracts;
 
+use App\Contracts\Security\PermissionKeyInterface;
+
 interface PermissionCheckerInterface
 {
-    public function roleHasPermission(int $roleId, string $permissionSlug): bool;
+    public function roleHasPermission(int $roleId, PermissionKeyInterface|\BackedEnum|string $permissionSlug): bool;
 }

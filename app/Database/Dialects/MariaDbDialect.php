@@ -35,7 +35,7 @@ final class MariaDbDialect implements DialectInterface
     {
         $escapedTable = $this->escapeIdentifier($table);
         $escapedColumns = implode(', ', array_map([$this, 'escapeIdentifier'], $columns));
-        $placeholders = implode(', ', array_map(static fn(string $c): string => ':' . $c, $columns));
+        $placeholders = implode(', ', array_map(static fn (string $c): string => ':' . $c, $columns));
 
         $updateClauses = [];
         foreach ($updateColumns as $col) {
@@ -82,7 +82,7 @@ final class MariaDbDialect implements DialectInterface
     {
         $escapedTable = $this->escapeIdentifier($table);
         $escapedColumns = implode(', ', array_map([$this, 'escapeIdentifier'], $columns));
-        $placeholders = implode(', ', array_map(static fn(string $c): string => ':' . $c, $columns));
+        $placeholders = implode(', ', array_map(static fn (string $c): string => ':' . $c, $columns));
 
         return "INSERT IGNORE INTO {$escapedTable} ({$escapedColumns}) VALUES ({$placeholders})";
     }

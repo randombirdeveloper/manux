@@ -10,7 +10,8 @@ final class BackupAdminService
 {
     public function __construct(
         private readonly BackupManagerInterface $backupManager
-    ) {}
+    ) {
+    }
 
     public function listBackups(): array
     {

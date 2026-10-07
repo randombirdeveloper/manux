@@ -30,6 +30,7 @@ class PostReactionApiController extends ApiController
     private ?CommandBusInterface $commandBus;
     private ?PostRepositoryInterface $posts;
     private ?NotificationRepositoryInterface $notifications;
+    private ?\App\Application\Contracts\PrincipalAuthorizationInterface $auth;
 
     public function __construct(
         PostReactionRepositoryInterface $repository,
@@ -37,7 +38,8 @@ class PostReactionApiController extends ApiController
         ?CommandBusInterface $commandBus = null,
         ?RealtimeStreamProviderInterface $streamProvider = null,
         ?PostRepositoryInterface $posts = null,
-        ?NotificationRepositoryInterface $notifications = null
+        ?NotificationRepositoryInterface $notifications = null,
+        ?\App\Application\Contracts\PrincipalAuthorizationInterface $auth = null
     ) {
         $this->repository = $repository;
         $this->translator = $translator;
@@ -45,6 +47,7 @@ class PostReactionApiController extends ApiController
         $this->streamProvider = $streamProvider;
         $this->posts = $posts;
         $this->notifications = $notifications;
+        $this->auth = $auth;
     }
 
     public function add(Psr7Request $request, int|string $id, string $type): Psr7Response
@@ -67,6 +70,15 @@ class PostReactionApiController extends ApiController
         $tenantId = (int)$request->getAttribute('tenant_id', 1);
         if ($tenantId <= 0) {
             $tenantId = 1;
+        }
+
+        if ($this->auth !== null) {
+            $allowed = $this->auth->allows($userId, \App\Domain\Enums\SystemCapability::POST_REACT, $tenantId)
+                || $this->auth->allows($userId, \App\Domain\Enums\SystemCapability::POST_CREATE, $tenantId)
+                || $this->auth->hasCapability($userId, \App\Domain\Enums\SystemCapability::ROOT, $tenantId);
+            if (!$allowed) {
+                return $this->jsonError('errors.forbidden', 403);
+            }
         }
 
         try {
@@ -115,6 +127,15 @@ class PostReactionApiController extends ApiController
         $tenantId = (int)$request->getAttribute('tenant_id', 1);
         if ($tenantId <= 0) {
             $tenantId = 1;
+        }
+
+        if ($this->auth !== null) {
+            $allowed = $this->auth->allows($userId, \App\Domain\Enums\SystemCapability::POST_REACT, $tenantId)
+                || $this->auth->allows($userId, \App\Domain\Enums\SystemCapability::POST_CREATE, $tenantId)
+                || $this->auth->hasCapability($userId, \App\Domain\Enums\SystemCapability::ROOT, $tenantId);
+            if (!$allowed) {
+                return $this->jsonError('errors.forbidden', 403);
+            }
         }
 
         try {

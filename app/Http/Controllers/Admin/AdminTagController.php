@@ -33,7 +33,7 @@ class AdminTagController extends AbstractAdminController
         $confirmDel = sanitize($this->trans('admin.modules.tags.confirm_delete'));
 
         $totalTags = count($tags);
-        $activeTags = count(array_filter($tags, fn($t) => $t instanceof Tag && !empty($t->is_active)));
+        $activeTags = count(array_filter($tags, fn ($t) => $t instanceof Tag && !empty($t->is_active)));
         $inactiveTags = $totalTags - $activeTags;
 
         $tableBuilder = TableBuilder::create()
@@ -42,21 +42,21 @@ class AdminTagController extends AbstractAdminController
             ->addStatCard($this->trans('admin.modules.tags.stat_active'), $activeTags, 'fa-check-circle', 'emerald')
             ->addStatCard($this->trans('admin.modules.tags.stat_inactive'), $inactiveTags, 'fa-ban', 'purple')
             ->addColumn('id', $this->trans('admin.common.id'), null, 'left')
-            ->addColumn('name', $this->trans('admin.modules.tags.name'), function($val, $row) {
+            ->addColumn('name', $this->trans('admin.modules.tags.name'), function ($val, $row) {
                 $color = sanitize((string)($row['color'] ?? '#3b82f6'));
                 $displayName = str_starts_with((string)$val, 'seed.') ? $this->trans((string)$val) : (string)$val;
                 return "<span class='tag-color-preview inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold' data-tag-color='{$color}'><i class='fa-solid fa-tag text-[10px]'></i>" . sanitize($displayName) . "</span>";
             })
-            ->addColumn('slug', $this->trans('admin.modules.tags.slug'), function($val) {
+            ->addColumn('slug', $this->trans('admin.modules.tags.slug'), function ($val) {
                 return "<span class='font-mono text-xs text-dark-muted'>" . sanitize((string)$val) . "</span>";
             })
-            ->addColumn('status', $this->trans('admin.common.status'), function($val) {
+            ->addColumn('status', $this->trans('admin.common.status'), function ($val) {
                 if (!empty($val)) {
                     return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'><span class='w-1.5 h-1.5 rounded-full bg-emerald-400'></span>" . sanitize(__('admin.common.active')) . "</span>";
                 }
                 return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-500/10 text-purple-400 border border-purple-500/20'><span class='w-1.5 h-1.5 rounded-full bg-purple-400'></span>" . sanitize(__('admin.common.inactive')) . "</span>";
             })
-            ->addColumn('actions', $this->trans('admin.common.actions'), function($val, $row) use ($editLabel, $deleteLabel, $confirmDel) {
+            ->addColumn('actions', $this->trans('admin.common.actions'), function ($val, $row) use ($editLabel, $deleteLabel, $confirmDel) {
                 $editUrl = route('admin.tags.edit', ['id' => $row['id']]);
                 $delUrl = route('admin.tags.delete', ['id' => $row['id']]);
                 return "<div class='flex items-center justify-end gap-2'>

@@ -13,7 +13,8 @@ class EntityManagerPostRepository implements PostRepositoryInterface
 {
     public function __construct(
         private EntityStoreInterface $em
-    ) {}
+    ) {
+    }
 
     public function find(int $id): ?Post
     {
@@ -64,7 +65,7 @@ class EntityManagerPostRepository implements PostRepositoryInterface
 
     public function getReplyCountsForThreads(array $threadIds): array
     {
-        $cleanIds = array_values(array_filter(array_map('intval', $threadIds), static fn(int $id): bool => $id > 0));
+        $cleanIds = array_values(array_filter(array_map('intval', $threadIds), static fn (int $id): bool => $id > 0));
         if (empty($cleanIds)) {
             return [];
         }
@@ -80,7 +81,7 @@ class EntityManagerPostRepository implements PostRepositoryInterface
 
     public function getLastPostsForThreads(array $threadIds): array
     {
-        $cleanIds = array_values(array_filter(array_map('intval', $threadIds), static fn(int $id): bool => $id > 0));
+        $cleanIds = array_values(array_filter(array_map('intval', $threadIds), static fn (int $id): bool => $id > 0));
         if (empty($cleanIds)) {
             return [];
         }
@@ -90,7 +91,7 @@ class EntityManagerPostRepository implements PostRepositoryInterface
 
     public function getSolvedThreadIds(array $threadIds = []): array
     {
-        $cleanIds = array_values(array_filter(array_map('intval', $threadIds), static fn(int $id): bool => $id > 0));
+        $cleanIds = array_values(array_filter(array_map('intval', $threadIds), static fn (int $id): bool => $id > 0));
 
         $query = $this->em->query('posts')
             ->distinct()
@@ -103,6 +104,6 @@ class EntityManagerPostRepository implements PostRepositoryInterface
         }
 
         $rows = $query->pluck('thread_id');
-        return array_values(array_unique(array_map('intval', array_filter($rows, static fn($id): bool => $id !== null && (int)$id > 0))));
+        return array_values(array_unique(array_map('intval', array_filter($rows, static fn ($id): bool => $id !== null && (int)$id > 0))));
     }
 }

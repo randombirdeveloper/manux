@@ -33,7 +33,7 @@ class AdminPollController extends AbstractAdminController
         $confirmDel = sanitize($this->trans('admin.modules.polls.confirm_delete'));
 
         $totalPolls = count($polls);
-        $openPolls = count(array_filter($polls, fn($p) => $p instanceof Poll && empty($p->is_closed)));
+        $openPolls = count(array_filter($polls, fn ($p) => $p instanceof Poll && empty($p->is_closed)));
         $closedPolls = $totalPolls - $openPolls;
 
         $tableBuilder = TableBuilder::create()
@@ -41,19 +41,19 @@ class AdminPollController extends AbstractAdminController
             ->addStatCard($this->trans('admin.modules.polls.stat_open'), $openPolls, 'fa-chart-pie', 'emerald')
             ->addStatCard($this->trans('admin.modules.polls.stat_closed'), $closedPolls, 'fa-clock-rotate-left', 'amber')
             ->addColumn('id', $this->trans('admin.common.id'), null, 'left')
-            ->addColumn('question', $this->trans('admin.modules.polls.question'), function($val) {
+            ->addColumn('question', $this->trans('admin.modules.polls.question'), function ($val) {
                 return "<span class='text-white font-bold flex items-center gap-2'><i class='fa-solid fa-square-poll-vertical text-brand-500'></i>" . sanitize((string)$val) . "</span>";
             })
-            ->addColumn('status', $this->trans('admin.common.status'), function($val) {
+            ->addColumn('status', $this->trans('admin.common.status'), function ($val) {
                 $isClosed = (bool)$val;
                 $label = $isClosed ? __('admin.modules.polls.closed') : __('admin.modules.polls.open');
                 $class = $isClosed ? 'bg-zinc-700/40 text-zinc-400 border-zinc-600/40' : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
                 return "<span class='inline-flex items-center px-2.5 py-1 rounded text-xs font-semibold border {$class}'>" . sanitize((string)$label) . "</span>";
             }, 'center')
-            ->addColumn('expires_at', $this->trans('admin.modules.polls.expires_at'), function($val) {
+            ->addColumn('expires_at', $this->trans('admin.modules.polls.expires_at'), function ($val) {
                 return "<span class='text-dark-muted text-xs'>" . sanitize((string)($val ?: '-')) . "</span>";
             }, 'center')
-            ->addColumn('actions', $this->trans('admin.common.actions'), function($val, $row) use ($editLabel, $deleteLabel, $confirmDel) {
+            ->addColumn('actions', $this->trans('admin.common.actions'), function ($val, $row) use ($editLabel, $deleteLabel, $confirmDel) {
                 $editUrl = route('admin.polls.edit', ['id' => $row['id']]);
                 $delUrl = route('admin.polls.delete', ['id' => $row['id']]);
 

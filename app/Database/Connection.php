@@ -19,17 +19,23 @@ class Connection
     private array $statementCache = [];
     private int $statementCacheLimit = 50;
 
-    public static function setSharedInstance(?Connection $instance): void { self::$sharedInstance = $instance; }
-    public static function getSharedInstance(): ?Connection { return self::$sharedInstance; }
-    public function getConfig(): array { return $this->config; }
+    public static function setSharedInstance(?Connection $instance): void
+    {
+        self::$sharedInstance = $instance;
+    }
+    public static function getSharedInstance(): ?Connection
+    {
+        return self::$sharedInstance;
+    }
+    public function getConfig(): array
+    {
+        return $this->config;
+    }
 
     public function __construct(array|MemoryPdo|PDO $config = [])
     {
         if (Env::bool('DB_FALLBACK_SQLITE', false) || (isset($_ENV['DB_FALLBACK_SQLITE']) && strtolower((string)$_ENV['DB_FALLBACK_SQLITE']) === 'true')) {
-            throw new ConfigurationException(
-                'Automatic SQLite fallback via DB_FALLBACK_SQLITE has been removed. ' .
-                'MariaDB/MySQL is the primary database. Explicitly set DB_CONNECTION=sqlite and DB_SQLITE_DATABASE if SQLite is required.'
-            );
+            throw new ConfigurationException('Automatic SQLite fallback via DB_FALLBACK_SQLITE has been removed. MariaDB/MySQL is the primary database. Explicitly set DB_CONNECTION=sqlite and DB_SQLITE_DATABASE if SQLite is required.');
         }
 
         if ($config instanceof PDO || $config instanceof MemoryPdo) {
@@ -49,7 +55,6 @@ class Connection
                 $this->config = $config;
             }
         }
-
         $this->statementCacheLimit = (int)($this->config['statement_cache_size'] ?? Env::int('DB_STATEMENT_CACHE_SIZE', 50));
     }
 
@@ -67,9 +72,18 @@ class Connection
         return 'memory';
     }
 
-    public function isMariaDb(): bool { return in_array(strtolower($this->getDriver()), ['mariadb', 'mysql'], true) || $this->getPdoDriver() === 'mysql'; }
-    public function isMySql(): bool { return $this->isMariaDb(); }
-    public function isSqlite(): bool { return in_array(strtolower($this->getDriver()), ['sqlite', 'memory'], true) || $this->getPdoDriver() === 'sqlite'; }
+    public function isMariaDb(): bool
+    {
+        return in_array(strtolower($this->getDriver()), ['mariadb', 'mysql'], true) || $this->getPdoDriver() === 'mysql';
+    }
+    public function isMySql(): bool
+    {
+        return $this->isMariaDb();
+    }
+    public function isSqlite(): bool
+    {
+        return in_array(strtolower($this->getDriver()), ['sqlite', 'memory'], true) || $this->getPdoDriver() === 'sqlite';
+    }
 
     public function ping(): bool
     {
@@ -188,103 +202,33 @@ class Connection
         }
     }
 
-    private array $sqliteLockHandles = [];
-    private array $mariadbActiveLocks = [];
+    private ?ConnectionLockManager $lockManager = null;
 
     public function __destruct()
     {
         $this->releaseAllLocks();
     }
 
+    private function getLockManager(): ConnectionLockManager
+    {
+        if ($this->lockManager === null) {
+            $this->lockManager = new ConnectionLockManager($this);
+        }
+        return $this->lockManager;
+    }
+
     public function releaseAllLocks(): void
     {
-        foreach (array_keys($this->sqliteLockHandles) as $name) {
-            $this->releaseLock((string)$name);
-        }
-        foreach (array_keys($this->mariadbActiveLocks) as $name) {
-            $this->releaseLock((string)$name);
-        }
+        $this->lockManager?->releaseAllLocks();
     }
 
     public function acquireLock(string $name = 'migration_lock', int $timeout = 10): bool
     {
-        $dbName = (string)($this->config['database'] ?? '');
-        $scopedKey = $dbName !== '' ? $dbName . '_' . $name : $name;
-
-        if ($this->isSqlite()) {
-            if (isset($this->sqliteLockHandles[$name])) {
-                return true;
-            }
-            if ($dbName === ':memory:') {
-                $this->sqliteLockHandles[$name] = true;
-                return true;
-            }
-            $lockPath = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'forumm_lock_' . md5($scopedKey) . '.lock';
-            $handle = @fopen($lockPath, 'c+');
-            if ($handle === false) {
-                return false;
-            }
-
-            $endTime = microtime(true) + max(1, $timeout);
-            while (microtime(true) < $endTime) {
-                if (@flock($handle, LOCK_EX | LOCK_NB)) {
-                    $this->sqliteLockHandles[$name] = $handle;
-                    return true;
-                }
-                usleep(50000);
-            }
-
-            @fclose($handle);
-            return false;
-        }
-
-        try {
-            $lockName = substr(md5($scopedKey), 0, 64);
-            $stmt = $this->getPdo()->prepare("SELECT GET_LOCK(:name, :timeout) AS acquired");
-            if ($stmt !== false) {
-                $stmt->execute(['name' => $lockName, 'timeout' => $timeout]);
-                $row = $stmt->fetch();
-                $acquired = is_array($row) && (int)($row['acquired'] ?? 0) === 1;
-                if ($acquired) {
-                    $this->mariadbActiveLocks[$name] = $lockName;
-                }
-                return $acquired;
-            }
-            return false;
-        } catch (\Throwable) {
-            return false;
-        }
+        return $this->getLockManager()->acquireLock($name, $timeout);
     }
 
     public function releaseLock(string $name = 'migration_lock'): bool
     {
-        if ($this->isSqlite()) {
-            if (isset($this->sqliteLockHandles[$name])) {
-                $handle = $this->sqliteLockHandles[$name];
-                if (is_resource($handle)) {
-                    @flock($handle, LOCK_UN);
-                    @fclose($handle);
-                }
-                unset($this->sqliteLockHandles[$name]);
-                return true;
-            }
-            return true;
-        }
-
-        try {
-            $dbName = (string)($this->config['database'] ?? '');
-            $scopedKey = $dbName !== '' ? $dbName . '_' . $name : $name;
-            $lockName = $this->mariadbActiveLocks[$name] ?? substr(md5($scopedKey), 0, 64);
-            unset($this->mariadbActiveLocks[$name]);
-            $stmt = $this->getPdo()->prepare("SELECT RELEASE_LOCK(:name) AS released");
-            if ($stmt !== false) {
-                $stmt->execute(['name' => $lockName]);
-                $row = $stmt->fetch();
-                return is_array($row) && (int)($row['released'] ?? 0) === 1;
-            }
-            return false;
-        } catch (\Throwable) {
-            return false;
-        }
+        return $this->getLockManager()->releaseLock($name);
     }
 }

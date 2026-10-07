@@ -17,8 +17,11 @@ use App\Queue\QueueInterface;
 
 class QueueServiceProvider extends ServiceProvider
 {
-    public function register(): void
+    public function register(?\Framework\Contracts\Extension\RegistrationContext $context = null): void
     {
+        if ($context instanceof \App\Core\Container) {
+            $this->container = $context;
+        }
         $this->container->singleton(JobSerializerInterface::class, function () {
             $config = (array) Config::get('queue', []);
             return new PhpJobSerializer($config['allowed_jobs'] ?? []);
@@ -40,4 +43,3 @@ class QueueServiceProvider extends ServiceProvider
         });
     }
 }
-

@@ -2,30 +2,30 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'badges' =>
-  array (
+   [
     'pioneer' =>
-    array (
+     [
       'description' => 'Early contributor badge',
       'name' => 'Pioneer',
-    ),
-  ),
+    ],
+  ],
   'categories' =>
-  array (
+   [
     'general' =>
-    array (
+     [
       'description' => 'Community discussion',
       'name' => 'General Discussion',
-    ),
-  ),
+    ],
+  ],
   'errors' =>
-  array (
+   [
     'admin_password_required' => 'ADMIN_INITIAL_PASSWORD is required for the first seed.',
     'admin_role_missing' => 'The initial administrator role is missing.',
-  ),
+  ],
   'permissions' =>
-  array (
+   [
     'admin_access' => 'Access administration',
     'admin_builder' => 'Manage page builder',
     'admin_categories' => 'Manage categories',
@@ -84,52 +84,52 @@ return array (
     'thread_lock' => 'Lock threads',
     'thread_pin' => 'Pin threads',
     'thread_view' => 'View threads',
-  ),
+  ],
   'roles' =>
-  array (
+   [
     'administrator' =>
-    array (
+     [
       'description' => 'System administration and moderation',
       'name' => 'Administrator',
-    ),
+    ],
     'banned' =>
-    array (
+     [
       'description' => 'Restricted account without publishing rights',
       'name' => 'Banned',
-    ),
+    ],
     'guest' =>
-    array (
+     [
       'description' => 'Unauthenticated visitor',
       'name' => 'Guest',
-    ),
+    ],
     'member' =>
-    array (
+     [
       'description' => 'Standard forum membership',
       'name' => 'Member',
-    ),
+    ],
     'moderator' =>
-    array (
+     [
       'description' => 'Content and category moderation',
       'name' => 'Moderator',
-    ),
+    ],
     'super_admin' =>
-    array (
+     [
       'description' => 'Unrestricted system administration',
       'name' => 'Super Administrator',
-    ),
-  ),
+    ],
+  ],
   'shop' =>
-  array (
+   [
     'colored_username' => 'Colored Username',
     'hide_ads' => 'Hide Advertisements',
     'profile_frame' => 'Profile Frame',
     'special_badge' => 'Special Badge',
-  ),
+  ],
   'tags' =>
-  array (
+   [
     'general' =>
-    array (
+     [
       'name' => 'General',
-    ),
-  ),
-);
+    ],
+  ],
+];

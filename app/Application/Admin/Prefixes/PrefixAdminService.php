@@ -23,7 +23,8 @@ final class PrefixAdminService
         private readonly ThreadPrefixRepositoryInterface $prefixes,
         private readonly CategoryRepositoryInterface $categories,
         private readonly RoleRepositoryInterface $roles
-    ) {}
+    ) {
+    }
 
     public function getAll(): array
     {

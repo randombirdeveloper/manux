@@ -69,7 +69,7 @@ final class ProfileModerationApiController extends ApiController
         $warnings = $this->warningRepository !== null ? $this->warningRepository->findByUser($userId) : [];
         $activeBans = $this->banRepository !== null ? $this->banRepository->findActiveBansByUser($userId) : [];
 
-        $warningData = array_map(static fn($w): array => [
+        $warningData = array_map(static fn ($w): array => [
             'id' => is_object($w) ? ($w->id ?? null) : ($w['id'] ?? null),
             'moderator_id' => (int)(is_object($w) ? ($w->moderator_id ?? 0) : ($w['moderator_id'] ?? 0)),
             'reason_id' => isset($w->reason_id) ? (int)$w->reason_id : (isset($w['reason_id']) ? (int)$w['reason_id'] : null),
@@ -80,17 +80,17 @@ final class ProfileModerationApiController extends ApiController
             'created_at' => (string)(is_object($w) ? ($w->created_at ?? '') : ($w['created_at'] ?? '')),
         ], $warnings);
 
-        $banData = array_values(array_map(static fn(UserBan $b): array => [
+        $banData = array_values(array_map(static fn (UserBan $b): array => [
             'id' => $b->id, 'scope' => $b->scope ?? 'site', 'category_id' => $b->category_id,
             'reason' => $b->reason ?? '', 'banned_by' => (int)($b->banned_by ?? 0),
             'expires_at' => $b->expires_at, 'created_at' => $b->created_at ?? '', 'is_active' => $b->isActive(),
-        ], array_filter($activeBans, static fn($b): bool => $b instanceof UserBan)));
+        ], array_filter($activeBans, static fn ($b): bool => $b instanceof UserBan)));
 
         $canWarn = $this->permissions->canWarnUser($currentUserId, $userId);
         $canBan = $this->permissions->canBanUser($currentUserId, $userId, 'site');
         $canChangeRole = $this->permissions->isSuperAdmin($currentUserId)
             || (function_exists('app') && app()->has(\App\Application\Contracts\PrincipalAuthorizationInterface::class)
-                && app(\App\Application\Contracts\PrincipalAuthorizationInterface::class)->allows($currentUserId, 'member.edit_role'));
+                && app(\App\Application\Contracts\PrincipalAuthorizationInterface::class)->allows($currentUserId, \App\Domain\Enums\SystemCapability::MEMBER_EDIT_ROLE));
 
         return $this->jsonResponse([
             'user_id' => $userId, 'username' => $targetUser->username ?? '', 'role' => $targetUser->role ?? '',
@@ -214,7 +214,7 @@ final class ProfileModerationApiController extends ApiController
         $isSuperAdmin = $this->permissions->isSuperAdmin($currentUserId);
         $canChangeRole = $isSuperAdmin
             || (function_exists('app') && app()->has(\App\Application\Contracts\PrincipalAuthorizationInterface::class)
-                && app(\App\Application\Contracts\PrincipalAuthorizationInterface::class)->allows($currentUserId, 'member.edit_role'));
+                && app(\App\Application\Contracts\PrincipalAuthorizationInterface::class)->allows($currentUserId, \App\Domain\Enums\SystemCapability::MEMBER_EDIT_ROLE));
 
         if (!$canChangeRole || $currentUserId === $userId) {
             return $this->jsonError('moderation.access_denied', 403);
@@ -271,14 +271,17 @@ final class ProfileModerationApiController extends ApiController
             return $this->jsonResponse(['roles' => []]);
         }
 
-        $allRoles = $this->roles->findAll();
         $isSuperAdmin = $this->permissions->isSuperAdmin($currentUserId);
+        $allRoles = $this->roles->findAll();
         $rolesData = [];
         foreach ($allRoles as $role) {
+            $roleId = (int)$role->id;
             $code = (string)($role->code ?? $role->slug ?? '');
-            if ($code !== 'super_admin' || $isSuperAdmin) {
-                $rolesData[] = ['id' => (int)$role->id, 'name' => (string)($role->name ?? $role->title ?? $code), 'code' => $code];
+            $isSuperRole = $roleId === 1 || in_array($code, ['super_admin', 'admin', 'administrator'], true);
+            if ($isSuperRole && !$isSuperAdmin) {
+                continue;
             }
+            $rolesData[] = ['id' => $roleId, 'name' => (string)($role->name ?? $role->title ?? $code), 'code' => $code];
         }
 
         return $this->jsonResponse(['roles' => $rolesData]);

@@ -10,5 +10,6 @@ class DeleteThreadPrefixCommand implements CommandInterface
 {
     public function __construct(
         public int $id
-    ) {}
+    ) {
+    }
 }

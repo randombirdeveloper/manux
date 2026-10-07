@@ -37,5 +37,6 @@ return [
     'cron_instruction' => 'Richten Sie den Hosting-Cron-Job auf Ihrem Server ein:',
     'btn_go_to_admin' => 'Zum Admin-Bereich',
     'btn_go_to_home' => 'Zum Forum',
+    'btn_migrate_community' => 'Bestehendes Forum migrieren',
     'already_installed' => 'Manux Forum ist bereits installiert.',
 ];

@@ -7,11 +7,13 @@ namespace App\Infrastructure\Persistence;
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\AuditLog;
 use App\Domain\Repositories\AuditLogRepositoryInterface;
+
 class EntityManagerAuditLogRepository implements AuditLogRepositoryInterface
 {
     public function __construct(
         private EntityStoreInterface $em
-    ) {}
+    ) {
+    }
 
     public function find(int $id): ?AuditLog
     {

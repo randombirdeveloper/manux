@@ -7,7 +7,6 @@ namespace App\Infrastructure\Services;
 use App\Application\Contracts\BackupManagerInterface;
 use App\Database\Connection;
 use App\Settings\SettingsSchemaManager;
-use PDO;
 use ZipArchive;
 
 final class BackupManager implements BackupManagerInterface
@@ -31,9 +30,34 @@ final class BackupManager implements BackupManagerInterface
 
     public function createDatabaseBackup(bool $includeUploads = false): array
     {
-        $sqlPath = $this->createBackup();
-        $baseName = basename($sqlPath);
-        $size = filesize($sqlPath);
+        $timestamp = date('Y_m_d_His');
+        $sqlName = "database_{$timestamp}.sql";
+        $sqlPath = "{$this->backupDir}/{$sqlName}";
+
+        $backupService = new \App\Database\Backup\DatabaseBackupService($this->connection);
+        $backupService->exportSql($sqlPath);
+
+        $finalPath = $sqlPath;
+        if (class_exists(ZipArchive::class)) {
+            $zipName = "backup_{$timestamp}.zip";
+            $zipPath = "{$this->backupDir}/{$zipName}";
+            $zip = new ZipArchive();
+            if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true) {
+                $zip->addFile($sqlPath, 'database.sql');
+
+                if ($includeUploads) {
+                    $this->addDirectoryToZip($zip, \App\Core\Path::storage('uploads'), 'uploads');
+                    $this->addDirectoryToZip($zip, \App\Core\Path::storage('attachments'), 'attachments');
+                }
+
+                $zip->close();
+                @unlink($sqlPath);
+                $finalPath = $zipPath;
+            }
+        }
+
+        $baseName = basename($finalPath);
+        $size = filesize($finalPath) ?: 0;
 
         return [
             'file' => $baseName,
@@ -47,26 +71,8 @@ final class BackupManager implements BackupManagerInterface
 
     public function createBackup(): string
     {
-        $timestamp = date('Y_m_d_His');
-        $fileName = "backup_{$timestamp}.sql";
-        $filePath = "{$this->backupDir}/{$fileName}";
-
-        $backupService = new \App\Database\Backup\DatabaseBackupService($this->connection);
-        $backupService->exportSql($filePath);
-
-        if (class_exists(ZipArchive::class)) {
-            $zipName = "backup_{$timestamp}.zip";
-            $zipPath = "{$this->backupDir}/{$zipName}";
-            $zip = new ZipArchive();
-            if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true) {
-                $zip->addFile($filePath, $fileName);
-                $zip->close();
-                @unlink($filePath);
-                return $zipPath;
-            }
-        }
-
-        return $filePath;
+        $res = $this->createDatabaseBackup(false);
+        return $this->getBackupPath($res['filename']) ?? '';
     }
 
     public function listBackups(): array
@@ -80,7 +86,7 @@ final class BackupManager implements BackupManagerInterface
         foreach ($files as $file) {
             if (is_file($file)) {
                 $base = basename($file);
-                $size = filesize($file);
+                $size = filesize($file) ?: 0;
                 $mtime = filemtime($file);
                 $list[] = [
                     'filename' => $base,
@@ -91,9 +97,7 @@ final class BackupManager implements BackupManagerInterface
             }
         }
 
-        usort($list, function ($a, $b) {
-            return strcmp($b['created_at'], $a['created_at']);
-        });
+        usort($list, fn ($a, $b) => strcmp($b['created_at'], $a['created_at']));
 
         return $list;
     }
@@ -112,6 +116,38 @@ final class BackupManager implements BackupManagerInterface
             return unlink($path);
         }
         return false;
+    }
+
+    public function verifySnapshot(string $filename): array
+    {
+        $path = $this->getBackupPath($filename);
+        if ($path === null) {
+            return ['valid' => false, 'error' => 'File not found'];
+        }
+
+        if (str_ends_with($filename, '.zip') && class_exists(ZipArchive::class)) {
+            $zip = new ZipArchive();
+            $res = $zip->open($path, ZipArchive::CHECKCONS);
+            if ($res !== true) {
+                return ['valid' => false, 'error' => 'Corrupt or unreadable ZIP archive'];
+            }
+            $numFiles = $zip->numFiles;
+            $hasDb = $zip->locateName('database.sql') !== false;
+            $zip->close();
+            return [
+                'valid' => $hasDb,
+                'file_count' => $numFiles,
+                'has_database' => $hasDb,
+                'error' => $hasDb ? null : 'database.sql missing from archive',
+            ];
+        }
+
+        $size = filesize($path) ?: 0;
+        return [
+            'valid' => $size > 0,
+            'size_bytes' => $size,
+            'error' => $size > 0 ? null : 'Empty backup file',
+        ];
     }
 
     public function getScheduleSettings(): array
@@ -174,5 +210,27 @@ final class BackupManager implements BackupManagerInterface
         $this->pruneOldBackups((int)$settings['retention_days']);
 
         return $backupResult;
+    }
+
+    private function addDirectoryToZip(ZipArchive $zip, string $dirPath, string $zipPath): void
+    {
+        if (!is_dir($dirPath)) {
+            return;
+        }
+
+        $files = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($dirPath, \RecursiveDirectoryIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::SELF_FIRST
+        );
+
+        foreach ($files as $file) {
+            $filePath = $file->getRealPath();
+            $relativePath = substr($filePath, strlen($dirPath) + 1);
+            if ($file->isDir()) {
+                $zip->addEmptyDir("{$zipPath}/{$relativePath}");
+            } elseif ($file->isFile()) {
+                $zip->addFile($filePath, "{$zipPath}/{$relativePath}");
+            }
+        }
     }
 }

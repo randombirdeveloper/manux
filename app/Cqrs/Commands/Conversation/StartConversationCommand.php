@@ -13,5 +13,6 @@ class StartConversationCommand implements CommandInterface
         public int $recipientId,
         public string $title,
         public string $initialMessage
-    ) {}
+    ) {
+    }
 }

@@ -13,7 +13,8 @@ final class NotificationTemplateService
     public function __construct(
         private readonly SettingsRepositoryInterface $settings,
         private readonly ?TransactionManagerInterface $transactionManager = null
-    ) {}
+    ) {
+    }
 
     public function getAllTemplates(): array
     {
@@ -34,8 +35,8 @@ final class NotificationTemplateService
     public function getStats(array $templates): array
     {
         $total = count($templates);
-        $mail = count(array_filter($templates, fn($t) => is_array($t) && ($t['channel'] ?? '') === 'mail'));
-        $database = count(array_filter($templates, fn($t) => is_array($t) && ($t['channel'] ?? '') === 'database'));
+        $mail = count(array_filter($templates, fn ($t) => is_array($t) && ($t['channel'] ?? '') === 'mail'));
+        $database = count(array_filter($templates, fn ($t) => is_array($t) && ($t['channel'] ?? '') === 'database'));
 
         return [
             'total' => $total,

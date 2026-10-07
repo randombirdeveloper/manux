@@ -86,7 +86,7 @@ class Schema
             return;
         }
 
-        $escapedCols = array_map(fn($c) => "`{$c}`", $columns);
+        $escapedCols = array_map(fn ($c) => "`{$c}`", $columns);
         $sql = "CREATE INDEX IF NOT EXISTS `{$name}` ON `{$table}` (" . implode(', ', $escapedCols) . ")";
         $this->exec($sql);
     }

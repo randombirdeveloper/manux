@@ -11,7 +11,8 @@ final class WebhookQueryService
 {
     public function __construct(
         private readonly WebhookRepositoryInterface $webhooks
-    ) {}
+    ) {
+    }
 
     public function getAllWebhooks(): array
     {

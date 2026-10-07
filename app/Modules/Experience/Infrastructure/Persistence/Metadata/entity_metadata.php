@@ -6,8 +6,8 @@ return array_merge([
     'App\\Domain\\Entities\\LayoutRevision' => [
         "table" => 'layout_revisions',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -44,8 +44,8 @@ return array_merge([
     'App\\Domain\\Entities\\PageLayout' => [
         "table" => 'page_layouts',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -112,8 +112,8 @@ return array_merge([
     'App\\Domain\\Entities\\SiteSeoSetting' => [
         "table" => 'site_seo_settings',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -196,7 +196,7 @@ return array_merge([
         "table" => 'theme_customizations',
         "primary_key" => 'id',
         "version" => 'version',
-        "soft_delete" => NULL,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -254,7 +254,7 @@ return array_merge([
         "table" => 'translation_overrides',
         "primary_key" => 'id',
         "version" => 'version',
-        "soft_delete" => NULL,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -317,7 +317,7 @@ return array_merge([
         "table" => 'user_theme_preferences',
         "primary_key" => 'id',
         "version" => 'version',
-        "soft_delete" => NULL,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',

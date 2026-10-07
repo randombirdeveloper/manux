@@ -12,7 +12,8 @@ class EntityManagerTokenRepository implements TokenRepositoryInterface
 {
     public function __construct(
         private EntityStoreInterface $em
-    ) {}
+    ) {
+    }
 
     public function find(int $id): ?PersonalAccessTokenEntity
     {
@@ -54,7 +55,7 @@ class EntityManagerTokenRepository implements TokenRepositoryInterface
     public function findActiveByUser(int $userId): array
     {
         $tokens = $this->findBy(['user_id' => $userId], ['created_at' => 'DESC']);
-        return array_filter($tokens, static fn(PersonalAccessTokenEntity $t): bool => $t->revoked_at === null);
+        return array_filter($tokens, static fn (PersonalAccessTokenEntity $t): bool => $t->revoked_at === null);
     }
 
     public function revokeAllForUser(int $userId): int

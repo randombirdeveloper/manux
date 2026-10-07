@@ -44,8 +44,8 @@ class DefaultSimilarTopicFinder implements SimilarTopicFinderInterface
         try {
             $threads = $this->em->findBy(Thread::class, [], ['id' => 'DESC'], 200);
             $threadIds = array_values(array_filter(
-                array_map(static fn(Thread $t): int => (int)($t->id ?? 0), $threads),
-                static fn(int $id): bool => $id > 0
+                array_map(static fn (Thread $t): int => (int)($t->id ?? 0), $threads),
+                static fn (int $id): bool => $id > 0
             ));
 
             $replyCounts = !empty($threadIds)

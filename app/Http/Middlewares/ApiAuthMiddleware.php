@@ -25,8 +25,7 @@ class ApiAuthMiddleware implements MiddlewareInterface
         ?JwtManager $jwtManager = null,
         ?PersonalAccessToken $patManager = null,
         ?PrincipalAuthorizationInterface $authorization = null
-    )
-    {
+    ) {
         $this->jwtManager = $jwtManager ?? new JwtManager();
         $this->patManager = $patManager ?? new PersonalAccessToken();
         $container = Container::getInstance();
@@ -54,7 +53,8 @@ class ApiAuthMiddleware implements MiddlewareInterface
             if ($patUser !== null && $this->principalExists($patUserId)) {
                 $request = $request->withAttribute('auth_user_id', $patUserId)
                                    ->withAttribute('auth_token_id', (int)($patUser['token_id'] ?? 0))
-                                   ->withAttribute('auth_token_scopes', $patUser['scopes'] ?? []);
+                                   ->withAttribute('auth_token_scopes', $patUser['scopes'] ?? [])
+                                   ->withAttribute('auth_token_tenant_id', isset($patUser['tenant_id']) && is_numeric($patUser['tenant_id']) ? (int)$patUser['tenant_id'] : null);
                 return $handler->handle($request);
             }
         }

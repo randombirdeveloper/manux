@@ -16,7 +16,8 @@ final class TokenService
         private readonly TokenRepositoryInterface $tokens,
         private readonly UserRepositoryInterface $users,
         private readonly ?TransactionManagerInterface $transactionManager = null
-    ) {}
+    ) {
+    }
 
     public function getTokens(int $limit = 100): array
     {
@@ -26,8 +27,8 @@ final class TokenService
     public function getStats(array $tokens): array
     {
         $total = count($tokens);
-        $used = count(array_filter($tokens, fn($t) => $t instanceof PersonalAccessTokenEntity && !empty($t->last_used_at)));
-        $active = count(array_filter($tokens, fn($t) => $t instanceof PersonalAccessTokenEntity && (empty($t->expires_at) || strtotime((string)$t->expires_at) > time())));
+        $used = count(array_filter($tokens, fn ($t) => $t instanceof PersonalAccessTokenEntity && !empty($t->last_used_at)));
+        $active = count(array_filter($tokens, fn ($t) => $t instanceof PersonalAccessTokenEntity && (empty($t->expires_at) || strtotime((string)$t->expires_at) > time())));
 
         return [
             'total' => $total,

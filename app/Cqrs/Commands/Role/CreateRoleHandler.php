@@ -23,7 +23,9 @@ class CreateRoleHandler implements CommandHandlerInterface
 
     public function handle(object $command): Role
     {
-        if (!$command instanceof CreateRoleCommand) { throw new \InvalidArgumentException('Expected instance of ' . CreateRoleCommand::class); }
+        if (!$command instanceof CreateRoleCommand) {
+            throw new \InvalidArgumentException('Expected instance of ' . CreateRoleCommand::class);
+        }
 
         $errors = $this->validator->validate([
             'name' => $command->name,

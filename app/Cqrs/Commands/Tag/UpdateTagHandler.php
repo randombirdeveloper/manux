@@ -24,7 +24,9 @@ class UpdateTagHandler implements CommandHandlerInterface
 
     public function handle(object $command): Tag
     {
-        if (!$command instanceof UpdateTagCommand) { throw new \InvalidArgumentException('Expected instance of ' . UpdateTagCommand::class); }
+        if (!$command instanceof UpdateTagCommand) {
+            throw new \InvalidArgumentException('Expected instance of ' . UpdateTagCommand::class);
+        }
 
         $errors = $this->validator->validate([
             'name' => $command->name,
@@ -41,7 +43,9 @@ class UpdateTagHandler implements CommandHandlerInterface
             throw new NotFoundException(__('errors.not_found'));
         }
 
-        if (!$tag instanceof Tag) { throw new \RuntimeException('Expected instance of ' . Tag::class); }
+        if (!$tag instanceof Tag) {
+            throw new \RuntimeException('Expected instance of ' . Tag::class);
+        }
 
         $tag->name = $command->name;
         $tag->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $command->name), '-'));

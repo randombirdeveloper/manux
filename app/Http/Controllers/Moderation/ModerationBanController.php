@@ -36,7 +36,7 @@ final class ModerationBanController extends AbstractModerationController
         $userId = $this->getAuthenticatedUserId($request);
         $allowedCategoryIds = $this->permissions->getModeratedCategoryIds($userId);
         $allCategories = $this->categories?->findAll() ?? [];
-        $moderatedCategories = array_filter($allCategories, static fn(Category $c): bool => in_array((int)$c->id, $allowedCategoryIds, true));
+        $moderatedCategories = array_filter($allCategories, static fn (Category $c): bool => in_array((int)$c->id, $allowedCategoryIds, true));
 
         $activeBans = $this->banRepository?->findAllActive(100) ?? [];
 

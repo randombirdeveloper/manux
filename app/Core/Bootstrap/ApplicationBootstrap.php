@@ -8,10 +8,8 @@ use App\Adapters\AppBootCoordinator;
 use App\Console\Kernel as ConsoleKernel;
 use App\Core\App;
 use App\Core\Config;
-use App\Core\ConfigLoader;
 use App\Core\Container;
 use App\Core\Path;
-use App\Core\Routing\RouteFileLoader;
 use App\Core\Security\EnvironmentGuard;
 use App\Exceptions\GlobalErrorHandler;
 use App\Http\Pipeline;
@@ -28,18 +26,13 @@ final class ApplicationBootstrap
         self::initializeEnvironment($base);
         self::initializeCore();
 
-        $container = Container::getInstance();
-        $providers = self::registerProviders($container);
+        $container = new Container();
 
         $router = new Router($container);
         $container->instance(Router::class, $router);
 
-        self::loadRoutes($router);
-
         $bootCoordinator = new AppBootCoordinator($base);
         $bootCoordinator->boot($container, $router);
-
-        self::bootProviders($providers);
 
         $pipelineFactory = new PipelineFactory($container);
         $pipeline = $pipelineFactory->create();
@@ -54,13 +47,10 @@ final class ApplicationBootstrap
         self::initializeEnvironment($base);
         self::initializeCore();
 
-        $container = Container::getInstance();
-        $providers = self::registerProviders($container);
+        $container = new Container();
 
         $bootCoordinator = new AppBootCoordinator($base);
         $bootCoordinator->boot($container);
-
-        self::bootProviders($providers);
 
         return new ConsoleKernel($container);
     }
@@ -84,10 +74,11 @@ final class ApplicationBootstrap
                         [$key, $val] = explode('=', $line, 2);
                         $val = trim($val, "\"' ");
                         $k = trim($key);
-                        $existing = getenv($k);
-                        if ($existing !== false) {
+                        if (isset($_ENV[$k])) {
+                            putenv($k . '=' . (string)$_ENV[$k]);
+                        } elseif (($existing = getenv($k)) !== false) {
                             $_ENV[$k] = $existing;
-                        } elseif (!isset($_ENV[$k])) {
+                        } else {
                             $_ENV[$k] = $val;
                             putenv($k . '=' . $val);
                         }
@@ -106,43 +97,6 @@ final class ApplicationBootstrap
             GlobalErrorHandler::register();
             Config::load(Path::config());
             self::$bootstrapped = true;
-        }
-    }
-
-    private static function registerProviders(Container $container): array
-    {
-        $providers = (array)ConfigLoader::loadFile(Path::providersConfig());
-        $instantiated = [];
-
-        foreach ($providers as $providerClass) {
-            if (class_exists($providerClass)) {
-                $provider = new $providerClass($container);
-                if (method_exists($provider, 'register')) {
-                    $provider->register();
-                }
-                $instantiated[] = $provider;
-            }
-        }
-
-        return $instantiated;
-    }
-
-    private static function bootProviders(array $providers): void
-    {
-        foreach ($providers as $provider) {
-            if (method_exists($provider, 'boot')) {
-                $provider->boot();
-            }
-        }
-    }
-
-    private static function loadRoutes(Router $router): void
-    {
-        if (file_exists(Path::webRoutes())) {
-            RouteFileLoader::loadForRouter($router, Path::webRoutes());
-        }
-        if (file_exists(Path::apiRoutes())) {
-            RouteFileLoader::loadForRouter($router, Path::apiRoutes());
         }
     }
 

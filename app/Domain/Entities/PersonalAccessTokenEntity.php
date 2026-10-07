@@ -7,6 +7,7 @@ namespace App\Domain\Entities;
 class PersonalAccessTokenEntity
 {
     public ?int $id = null;
+    public ?int $tenant_id = null;
     public int $user_id = 0;
     public string $name = '';
     public string $token_hash = '';

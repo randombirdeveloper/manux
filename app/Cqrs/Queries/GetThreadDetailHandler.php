@@ -36,7 +36,9 @@ class GetThreadDetailHandler implements QueryHandlerInterface
 
     public function handle(object $query): ?array
     {
-        if (!$query instanceof GetThreadDetailQuery) { throw new \InvalidArgumentException('Expected instance of ' . GetThreadDetailQuery::class); }
+        if (!$query instanceof GetThreadDetailQuery) {
+            throw new \InvalidArgumentException('Expected instance of ' . GetThreadDetailQuery::class);
+        }
 
         $thread = $this->storage->find($query->threadId);
         if (!$thread instanceof Thread) {

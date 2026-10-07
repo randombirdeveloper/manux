@@ -145,7 +145,7 @@ class ConversationApiController extends ApiController
         }
 
         $currentUserId = $this->authenticatedUserId($request);
-        if ($conversation->creator_id !== $currentUserId && !$this->authorization->allows($currentUserId, 'pm.view_all')) {
+        if ($conversation->creator_id !== $currentUserId && !$this->authorization->allows($currentUserId, \App\Domain\Enums\SystemCapability::PM_VIEW_ALL)) {
             return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
         }
 
@@ -170,7 +170,7 @@ class ConversationApiController extends ApiController
         }
 
         $currentUserId = $this->authenticatedUserId($request);
-        if ($conversation->creator_id !== $currentUserId && !$this->authorization->allows($currentUserId, 'pm.view_all')) {
+        if ($conversation->creator_id !== $currentUserId && !$this->authorization->allows($currentUserId, \App\Domain\Enums\SystemCapability::PM_VIEW_ALL)) {
             return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
         }
 

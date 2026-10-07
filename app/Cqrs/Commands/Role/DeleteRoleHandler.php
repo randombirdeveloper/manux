@@ -21,7 +21,9 @@ class DeleteRoleHandler implements CommandHandlerInterface
 
     public function handle(object $command): bool
     {
-        if (!$command instanceof DeleteRoleCommand) { throw new \InvalidArgumentException('Expected instance of ' . DeleteRoleCommand::class); }
+        if (!$command instanceof DeleteRoleCommand) {
+            throw new \InvalidArgumentException('Expected instance of ' . DeleteRoleCommand::class);
+        }
 
         $role = $this->roles->find($command->id);
         if ($role === null) {

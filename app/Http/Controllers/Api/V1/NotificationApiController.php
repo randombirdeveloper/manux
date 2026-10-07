@@ -46,11 +46,11 @@ class NotificationApiController extends ApiController
         $notifications = $this->notifications->findBy($criteria, ['id' => 'DESC'], 50);
 
         if ($unreadOnly) {
-            $notifications = array_filter($notifications, static fn(NotificationEntity $n) => $n->read_at === null && empty($n->is_read));
+            $notifications = array_filter($notifications, static fn (NotificationEntity $n) => $n->read_at === null && empty($n->is_read));
         }
 
         if ($sourceFilter !== null) {
-            $notifications = array_filter($notifications, static function(NotificationEntity $n) use ($sourceFilter) {
+            $notifications = array_filter($notifications, static function (NotificationEntity $n) use ($sourceFilter) {
                 $data = json_decode($n->data, true) ?? [];
                 $sourceType = $data['source_type'] ?? ($data['source'] ?? 'user');
                 return strtolower((string)$sourceType) === strtolower($sourceFilter);

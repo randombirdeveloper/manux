@@ -16,7 +16,8 @@ class DeliverWebhookJob extends Job
         public string $targetUrl,
         public array $eventData,
         public string $secret
-    ) {}
+    ) {
+    }
 
     public function handle(): void
     {

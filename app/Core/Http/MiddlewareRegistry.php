@@ -111,9 +111,11 @@ final class MiddlewareRegistry
 
         foreach ($manifests as $manifest) {
             $provider = $registry->getProvider($manifest->getId());
-            foreach ($provider->middlewares() as $middleware) {
-                if ($middleware instanceof MiddlewareDefinition) {
-                    $this->register($middleware);
+            if ($provider instanceof \Framework\Contracts\Extension\MiddlewareContributorInterface || method_exists($provider, 'middlewares')) {
+                foreach ($provider->middlewares() as $middleware) {
+                    if ($middleware instanceof MiddlewareDefinition) {
+                        $this->register($middleware);
+                    }
                 }
             }
         }

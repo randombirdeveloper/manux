@@ -16,7 +16,8 @@ final class DashboardQueryService
         private readonly ThreadRepositoryInterface $threads,
         private readonly PostRepositoryInterface $posts,
         private readonly ReportRepositoryInterface $reports
-    ) {}
+    ) {
+    }
 
     public function getMetrics(): array
     {

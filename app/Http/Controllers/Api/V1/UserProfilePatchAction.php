@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Application\Contracts\CredentialVerificationServiceInterface;
 use App\Domain\Entities\User;
 use App\Domain\Repositories\UserRepositoryInterface;
 use App\I18n\Translator;
@@ -13,7 +14,8 @@ final class UserProfilePatchAction
 {
     public function __construct(
         private readonly UserRepositoryInterface $userRepo,
-        private readonly Translator $translator
+        private readonly Translator $translator,
+        private readonly ?CredentialVerificationServiceInterface $credentialVerifier = null
     ) {
     }
 
@@ -35,7 +37,12 @@ final class UserProfilePatchAction
             $newUsername = trim((string)$data['username']);
             if ($newUsername !== $user->username) {
                 $currentPassword = (string)($data['current_password'] ?? '');
-                if ($currentPassword === '' || !password_verify($currentPassword, $user->password_hash)) {
+                $verifier = $this->credentialVerifier ?? (function_exists('app') && app()->has(CredentialVerificationServiceInterface::class) ? app(CredentialVerificationServiceInterface::class) : null);
+                $isPasswordValid = $currentPassword !== '' && ($verifier instanceof CredentialVerificationServiceInterface
+                    ? $verifier->verifyPassword($user, $currentPassword)
+                    : password_verify($currentPassword, $user->password_hash));
+
+                if (!$isPasswordValid) {
                     return [
                         'error' => $this->translator->trans('members.invalid_current_password'),
                         'status' => 422,

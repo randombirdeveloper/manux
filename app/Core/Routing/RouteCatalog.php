@@ -148,7 +148,7 @@ final class RouteCatalog
     public function forScope(RouteScope $scope): array
     {
         $this->ensureLoaded();
-        return array_filter($this->routes, static fn(RouteDefinition $r): bool => $r->getScope() === $scope);
+        return array_filter($this->routes, static fn (RouteDefinition $r): bool => $r->getScope() === $scope);
     }
 
     public function isPluginActive(string $plugin): bool
@@ -225,11 +225,13 @@ final class RouteCatalog
 
         foreach ($manifests as $manifest) {
             $provider = $registry->getProvider($manifest->getId());
-            foreach ($provider->routes() as $route) {
-                if ($route instanceof RouteDefinition) {
-                    $this->register($route);
-                } elseif (is_array($route)) {
-                    $this->register(RouteDefinition::fromArray($route));
+            if ($provider instanceof \Framework\Contracts\Extension\RouteContributorInterface || method_exists($provider, 'routes')) {
+                foreach ($provider->routes() as $route) {
+                    if ($route instanceof RouteDefinition) {
+                        $this->register($route);
+                    } elseif (is_array($route)) {
+                        $this->register(RouteDefinition::fromArray($route));
+                    }
                 }
             }
         }

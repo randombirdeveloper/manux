@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'notification_templates' =>
-    array (
+     [
       'body_template' => 'Nachrichtentext',
       'channel' => 'Kanal (E-Mail/Datenbank)',
       'channel_mail' => 'E-Mail (SMTP)',
@@ -21,9 +21,9 @@ return array (
       'stat_total' => 'Benachrichtigungsvorlagen',
       'subject' => 'Betreffzeile',
       'title' => 'Benachrichtigungsvorlagen',
-    ),
+    ],
     'private_messages' =>
-    array (
+     [
       'content' => 'Auszug',
       'receiver' => 'Empfänger',
       'sender' => 'Absender',
@@ -32,6 +32,6 @@ return array (
       'stat_total' => 'Gesamte private Nachrichten',
       'stat_unread' => 'Ungelesene Nachrichten',
       'title' => 'Private Nachrichten - Überwachungsprotokoll',
-    ),
-  ),
-);
+    ],
+  ],
+];

@@ -31,8 +31,8 @@ final class DmConversationQueryHelper
 
             $convs = $this->fetchFilteredConversations($em, $cids, $limit, $tenantId);
             $selectedCids = array_values(array_filter(
-                array_map(static fn(DmConversation $c): int => (int)$c->id, $convs),
-                static fn(int $id): bool => $id > 0
+                array_map(static fn (DmConversation $c): int => (int)$c->id, $convs),
+                static fn (int $id): bool => $id > 0
             ));
 
             $otherUserByConv = $this->buildOtherUsersMap($em, $selectedCids, $userId);
@@ -47,7 +47,7 @@ final class DmConversationQueryHelper
     public function findOrCreateConversation(EntityStoreInterface $em, int $user1, int $user2, int $tenantId = 0): int
     {
         $p1List = $em->findBy(DmParticipant::class, ['user_id' => $user1]);
-        $cids1 = array_map(static fn(DmParticipant $p): int => (int)$p->conversation_id, $p1List);
+        $cids1 = array_map(static fn (DmParticipant $p): int => (int)$p->conversation_id, $p1List);
 
         if (!empty($cids1)) {
             $p2List = $em->findBy(DmParticipant::class, [
@@ -56,8 +56,8 @@ final class DmConversationQueryHelper
             ]);
             if (!empty($p2List)) {
                 $candidateCids = array_values(array_unique(array_filter(
-                    array_map(static fn(DmParticipant $p): int => (int)$p->conversation_id, $p2List),
-                    static fn(int $id): bool => $id > 0
+                    array_map(static fn (DmParticipant $p): int => (int)$p->conversation_id, $p2List),
+                    static fn (int $id): bool => $id > 0
                 )));
                 if (!empty($candidateCids)) {
                     $conversations = $em->findBy(DmConversation::class, ['id' => $candidateCids]);
@@ -129,8 +129,8 @@ final class DmConversationQueryHelper
     {
         $parts = $em->findBy(DmParticipant::class, ['user_id' => $userId]);
         return array_values(array_unique(array_filter(
-            array_map(static fn(DmParticipant $p): int => (int)$p->conversation_id, $parts),
-            static fn(int $id): bool => $id > 0
+            array_map(static fn (DmParticipant $p): int => (int)$p->conversation_id, $parts),
+            static fn (int $id): bool => $id > 0
         )));
     }
 
@@ -140,10 +140,10 @@ final class DmConversationQueryHelper
         $convs = $em->findBy(DmConversation::class, ['id' => $cids], ['updated_at' => 'DESC'], $safeLimit);
 
         if ($tenantId > 0) {
-            return array_values(array_filter($convs, static fn(DmConversation $c): bool => (int)($c->tenant_id ?? 0) === $tenantId));
+            return array_values(array_filter($convs, static fn (DmConversation $c): bool => (int)($c->tenant_id ?? 0) === $tenantId));
         }
 
-        return array_values(array_filter($convs, static fn(DmConversation $c): bool => (int)($c->tenant_id ?? 0) === 0));
+        return array_values(array_filter($convs, static fn (DmConversation $c): bool => (int)($c->tenant_id ?? 0) === 0));
     }
 
     private function buildOtherUsersMap(EntityStoreInterface $em, array $selectedCids, int $userId): array
@@ -158,8 +158,8 @@ final class DmConversationQueryHelper
         ]);
 
         $otherUids = array_values(array_unique(array_filter(
-            array_map(static fn(DmParticipant $p): int => (int)$p->user_id, $otherParts),
-            static fn(int $id): bool => $id > 0
+            array_map(static fn (DmParticipant $p): int => (int)$p->user_id, $otherParts),
+            static fn (int $id): bool => $id > 0
         )));
 
         $users = !empty($otherUids) ? $em->findBy(User::class, ['id' => $otherUids]) : [];

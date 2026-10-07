@@ -19,7 +19,9 @@ class ToggleBookmarkHandler implements CommandHandlerInterface
 
     public function handle(object $command): bool
     {
-        if (!$command instanceof ToggleBookmarkCommand) { throw new \InvalidArgumentException('Expected instance of ' . ToggleBookmarkCommand::class); }
+        if (!$command instanceof ToggleBookmarkCommand) {
+            throw new \InvalidArgumentException('Expected instance of ' . ToggleBookmarkCommand::class);
+        }
 
         $existing = $this->bookmarks->findOneBy([
             'user_id' => $command->userId,

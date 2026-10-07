@@ -108,7 +108,7 @@ class SqlCompiler
         $groups = '';
         $groupList = $builder->getGroups();
         if (!empty($groupList)) {
-            $escapedGroups = array_map(fn($g) => self::escapeColumn($g), $groupList);
+            $escapedGroups = array_map(fn ($g) => self::escapeColumn($g), $groupList);
             $groups = ' GROUP BY ' . implode(', ', $escapedGroups);
         }
 

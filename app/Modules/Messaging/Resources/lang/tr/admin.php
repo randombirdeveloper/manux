@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'notification_templates' =>
-    array (
+     [
       'body_template' => 'Gövde Şablonu',
       'channel' => 'Kanal (E-posta/Veritabanı)',
       'channel_mail' => 'E-posta (SMTP)',
@@ -21,9 +21,9 @@ return array (
       'stat_total' => 'Bildirim Şablonları',
       'subject' => 'Konu Başlığı',
       'title' => 'Bildirim Şablonları',
-    ),
+    ],
     'private_messages' =>
-    array (
+     [
       'content' => 'Mesaj Özeti',
       'receiver' => 'Alıcı',
       'sender' => 'Gönderen',
@@ -32,6 +32,6 @@ return array (
       'stat_total' => 'Toplam Özel Mesaj',
       'stat_unread' => 'Okunmamış Mesajlar',
       'title' => 'Özel Mesaj Denetim Kaydı',
-    ),
-  ),
-);
+    ],
+  ],
+];

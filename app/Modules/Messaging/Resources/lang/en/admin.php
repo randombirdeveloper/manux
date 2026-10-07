@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'notification_templates' =>
-    array (
+     [
       'body_template' => 'Body Template',
       'channel' => 'Channel (Mail/Database)',
       'channel_mail' => 'Email (SMTP)',
@@ -21,9 +21,9 @@ return array (
       'stat_total' => 'Notification Templates',
       'subject' => 'Subject Line',
       'title' => 'Notification Templates',
-    ),
+    ],
     'private_messages' =>
-    array (
+     [
       'content' => 'Message Excerpt',
       'receiver' => 'Receiver',
       'sender' => 'Sender',
@@ -32,6 +32,6 @@ return array (
       'stat_total' => 'Total Private Messages',
       'stat_unread' => 'Unread Messages',
       'title' => 'Private Messages Inspection Log',
-    ),
-  ),
-);
+    ],
+  ],
+];

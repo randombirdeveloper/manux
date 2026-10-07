@@ -17,10 +17,15 @@ use Psr\Http\Message\ServerRequestInterface;
 
 abstract class ApiController
 {
+    protected ?PersonalAccessToken $patManager = null;
+    protected ?JwtManager $jwtManager = null;
+
     public function __construct(
-        protected readonly ?PersonalAccessToken $patManager = null,
-        protected readonly ?JwtManager $jwtManager = null
+        ?PersonalAccessToken $patManager = null,
+        ?JwtManager $jwtManager = null
     ) {
+        $this->patManager = $patManager;
+        $this->jwtManager = $jwtManager;
     }
 
     protected function authenticatedUserId(ServerRequestInterface $request): int
@@ -35,30 +40,24 @@ abstract class ApiController
 
     protected function currentUserId(ServerRequestInterface $request): int
     {
-        $userId = (int)($request->getAttribute('auth_user_id') ?? ($request->getAttribute('user_id') ?? 0));
-        if ($userId <= 0) {
-            $authHeader = $request->getHeaderLine('Authorization');
-            if (!empty($authHeader) && str_starts_with($authHeader, 'Bearer ')) {
-                $token = trim(substr($authHeader, 7));
-                if ($this->patManager !== null) {
-                    $patUser = $this->patManager->verifyToken($token);
-                    if ($patUser !== null) {
-                        $userId = (int)($patUser['user_id'] ?? 0);
-                    }
-                }
-                if ($userId <= 0 && $this->jwtManager !== null) {
-                    $payload = $this->jwtManager->validateToken($token);
-                    if ($payload !== null) {
-                        $userId = (int)($payload['sub'] ?? 0);
-                    }
-                }
-            }
-        }
-        if ($userId <= 0) {
-            $userId = (int)($_SESSION['user_id'] ?? ($_SESSION['user']['id'] ?? ($_SESSION['admin_user_id'] ?? 0)));
+        $userId = $request->getAttribute('auth_user_id') ?? $request->getAttribute('user_id');
+        if (is_numeric($userId) && (int)$userId > 0) {
+            return (int)$userId;
         }
 
-        return max(0, $userId);
+        $principal = $request->getAttribute('principal');
+        if ($principal instanceof \App\Auth\RequestPrincipal && $principal->isAuthenticated()) {
+            return $principal->getUserId();
+        }
+
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            $sessId = $_SESSION['user_id'] ?? $_SESSION['user']['id'] ?? $_SESSION['admin_user_id'] ?? null;
+            if (is_numeric($sessId) && (int)$sessId > 0) {
+                return (int)$sessId;
+            }
+        }
+
+        return 0;
     }
 
     protected function jsonResponse(array $data = [], int $statusCode = 200, array $headers = []): Psr7Response

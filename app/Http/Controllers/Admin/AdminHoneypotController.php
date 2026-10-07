@@ -31,16 +31,16 @@ class AdminHoneypotController extends AbstractAdminController
             ->addStatCard($this->trans('admin.modules.honeypot.stat_ips'), $stats['unique_ips'], 'fa-network-wired', 'amber')
             ->addStatCard($this->trans('admin.modules.honeypot.stat_today'), $stats['today'], 'fa-calendar-check', 'emerald')
             ->addColumn('id', $this->trans('admin.common.id'), null, 'left')
-            ->addColumn('ip_address', $this->trans('admin.modules.honeypot.ip_address'), function($val) {
+            ->addColumn('ip_address', $this->trans('admin.modules.honeypot.ip_address'), function ($val) {
                 return "<span class='font-mono text-xs font-bold text-rose-400'><i class='fa-solid fa-bug mr-1.5'></i>" . sanitize((string)$val) . "</span>";
             })
-            ->addColumn('trapped_field', $this->trans('admin.modules.honeypot.trapped_field'), function($val) {
+            ->addColumn('trapped_field', $this->trans('admin.modules.honeypot.trapped_field'), function ($val) {
                 return "<span class='font-mono text-xs text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20'>" . sanitize((string)$val) . "</span>";
             }, 'center')
-            ->addColumn('user_agent', $this->trans('admin.modules.honeypot.user_agent'), function($val) {
+            ->addColumn('user_agent', $this->trans('admin.modules.honeypot.user_agent'), function ($val) {
                 return "<span class='text-dark-muted text-xs truncate max-w-xs inline-block'>" . sanitize((string)$val) . "</span>";
             })
-            ->addColumn('detected_at', $this->trans('admin.modules.honeypot.detected_at'), function($val) {
+            ->addColumn('detected_at', $this->trans('admin.modules.honeypot.detected_at'), function ($val) {
                 return "<span class='text-dark-muted text-xs font-mono'>" . sanitize((string)$val) . "</span>";
             }, 'center');
 

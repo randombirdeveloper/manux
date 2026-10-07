@@ -27,7 +27,7 @@ final class Psr7UploadedFile implements UploadedFileInterface
             throw new RuntimeException((string)__('errors.storage_write_failed'));
         }
 
-        return new class($this->path) implements StreamInterface {
+        return new class ($this->path) implements StreamInterface {
             private mixed $resource;
 
             public function __construct(string $path)

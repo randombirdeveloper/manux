@@ -69,12 +69,12 @@ final class CategoryCommandService
 
     public function reorder(array $orderIds, array $parentMap): bool
     {
-        return $this->transactional(fn(): bool => $this->hierarchy->reorder($orderIds, $parentMap));
+        return $this->transactional(fn (): bool => $this->hierarchy->reorder($orderIds, $parentMap));
     }
 
     public function move(int $categoryId, string $direction): void
     {
-        $this->transactional(fn() => $this->hierarchy->move($categoryId, $direction));
+        $this->transactional(fn () => $this->hierarchy->move($categoryId, $direction));
     }
 
     public function bulk(string $action, array $ids, array $parameters): void
@@ -183,7 +183,7 @@ final class CategoryCommandService
 
     private function normalizeSlug(string $source): string
     {
-        $characters = ['İ'=>'i', 'I'=>'i', 'ı'=>'i', 'Ğ'=>'g', 'ğ'=>'g', 'Ü'=>'u', 'ü'=>'u', 'Ş'=>'s', 'ş'=>'s', 'Ö'=>'o', 'ö'=>'o', 'Ç'=>'c', 'ç'=>'c'];
+        $characters = ['İ' => 'i', 'I' => 'i', 'ı' => 'i', 'Ğ' => 'g', 'ğ' => 'g', 'Ü' => 'u', 'ü' => 'u', 'Ş' => 's', 'ş' => 's', 'Ö' => 'o', 'ö' => 'o', 'Ç' => 'c', 'ç' => 'c'];
         $normalized = strtr($source, $characters);
         return strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $normalized), '-'));
     }

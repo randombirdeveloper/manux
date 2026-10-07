@@ -108,8 +108,8 @@ class ClubApiController extends ApiController
         if ($auth === null) {
             return $this->jsonResponse(['error' => __('errors.forbidden')], 403);
         }
-        $isSuper = $auth->roleId($userId) === 1 || $userId === 1;
-        if (!$isSuper && !$auth->allows($userId, 'system.admin_access') && !$auth->allows($userId, 'clubs.review')) {
+        $isSuper = $auth->hasCapability($userId, \App\Domain\Enums\SystemCapability::ROOT);
+        if (!$isSuper && !$auth->allows($userId, \App\Domain\Enums\SystemCapability::ADMIN_ACCESS) && !$auth->allows($userId, \App\Domain\Enums\SystemCapability::CLUBS_REVIEW)) {
             return $this->jsonResponse(['error' => __('errors.forbidden')], 403);
         }
 

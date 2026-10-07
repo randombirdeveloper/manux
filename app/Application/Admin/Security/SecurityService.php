@@ -10,7 +10,8 @@ final class SecurityService
 {
     public function __construct(
         private readonly FirewallManagerInterface $firewallManager
-    ) {}
+    ) {
+    }
 
     public function getBannedIps(): array
     {

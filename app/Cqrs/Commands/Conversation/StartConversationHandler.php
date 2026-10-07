@@ -35,7 +35,9 @@ class StartConversationHandler implements CommandHandlerInterface
 
     public function handle(object $command): Conversation
     {
-        if (!$command instanceof StartConversationCommand) { throw new \InvalidArgumentException('Expected instance of ' . StartConversationCommand::class); }
+        if (!$command instanceof StartConversationCommand) {
+            throw new \InvalidArgumentException('Expected instance of ' . StartConversationCommand::class);
+        }
 
         $errors = $this->validator->validate([
             'title' => $command->title,

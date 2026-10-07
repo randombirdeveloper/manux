@@ -25,7 +25,9 @@ class CreateThreadPrefixHandler implements CommandHandlerInterface
 
     public function handle(object $command): ThreadPrefix
     {
-        if (!$command instanceof CreateThreadPrefixCommand) { throw new \InvalidArgumentException('Expected instance of ' . CreateThreadPrefixCommand::class); }
+        if (!$command instanceof CreateThreadPrefixCommand) {
+            throw new \InvalidArgumentException('Expected instance of ' . CreateThreadPrefixCommand::class);
+        }
 
         $errors = $this->validator->validate([
             'name' => $command->name,

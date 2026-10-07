@@ -35,9 +35,9 @@ class AdminPrefixController extends AbstractAdminController
         $confirmDel = sanitize($this->trans('admin.modules.prefixes.confirm_delete'));
 
         $totalPrefixes = count($prefixes);
-        $activePrefixes = count(array_filter($prefixes, fn($p) => $p instanceof ThreadPrefix && !empty($p->is_active)));
-        $autoPinPrefixes = count(array_filter($prefixes, fn($p) => $p instanceof ThreadPrefix && !empty($p->auto_pin)));
-        $autoLockPrefixes = count(array_filter($prefixes, fn($p) => $p instanceof ThreadPrefix && !empty($p->auto_lock)));
+        $activePrefixes = count(array_filter($prefixes, fn ($p) => $p instanceof ThreadPrefix && !empty($p->is_active)));
+        $autoPinPrefixes = count(array_filter($prefixes, fn ($p) => $p instanceof ThreadPrefix && !empty($p->auto_pin)));
+        $autoLockPrefixes = count(array_filter($prefixes, fn ($p) => $p instanceof ThreadPrefix && !empty($p->auto_lock)));
 
         $tableBuilder = TableBuilder::create()
             ->enableBulkActions(route('admin.prefixes.bulk'))
@@ -46,18 +46,18 @@ class AdminPrefixController extends AbstractAdminController
             ->addStatCard($this->trans('admin.modules.prefixes.auto_pinned'), $autoPinPrefixes, 'fa-thumbtack', 'purple')
             ->addStatCard($this->trans('admin.modules.prefixes.auto_locked'), $autoLockPrefixes, 'fa-lock', 'amber')
             ->addColumn('id', $this->trans('admin.common.id'), null, 'left')
-            ->addColumn('name', $this->trans('admin.modules.prefixes.name'), function($val, $row) {
+            ->addColumn('name', $this->trans('admin.modules.prefixes.name'), function ($val, $row) {
                 $iconHtml = !empty($row['icon']) ? "<i class='fa-solid " . sanitize((string)$row['icon']) . " mr-1.5'></i>" : "";
                 $bg = sanitize((string)$row['bg_color']);
                 $text = sanitize((string)$row['text_color']);
                 return "<span class='inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold' data-dynamic-bg='{$bg}' data-dynamic-text='{$text}'>{$iconHtml}" . sanitize((string)$val) . "</span>";
             })
-            ->addColumn('status', $this->trans('admin.common.status'), function($val) {
+            ->addColumn('status', $this->trans('admin.common.status'), function ($val) {
                 return $val
                     ? "<span class='px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'>" . sanitize($this->trans('admin.common.active')) . "</span>"
                     : "<span class='px-2 py-0.5 rounded text-[11px] font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20'>" . sanitize($this->trans('admin.common.inactive')) . "</span>";
             }, 'center')
-            ->addColumn('auto_action', $this->trans('admin.modules.prefixes.auto_action'), function($val, $row) {
+            ->addColumn('auto_action', $this->trans('admin.modules.prefixes.auto_action'), function ($val, $row) {
                 $actions = [];
                 if (!empty($row['auto_lock'])) {
                     $actions[] = "<span class='text-amber-400 text-xs font-mono'><i class='fa-solid fa-lock mr-1'></i>Lock</span>";
@@ -67,7 +67,7 @@ class AdminPrefixController extends AbstractAdminController
                 }
                 return !empty($actions) ? implode(' ', $actions) : "<span class='text-dark-muted text-xs'>-</span>";
             }, 'center')
-            ->addColumn('actions', $this->trans('admin.common.actions'), function($val, $row) use ($editLabel, $deleteLabel, $confirmDel) {
+            ->addColumn('actions', $this->trans('admin.common.actions'), function ($val, $row) use ($editLabel, $deleteLabel, $confirmDel) {
                 $editUrl = route('admin.prefixes.edit', ['id' => $row['id']]);
                 $delUrl = route('admin.prefixes.delete', ['id' => $row['id']]);
 

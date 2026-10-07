@@ -168,8 +168,8 @@ final class ZeroDowntimeMigrationGateway
             if ($cols === []) {
                 return;
             }
-            $quotedCols = implode(', ', array_map(fn($c) => $this->quoteIdentifier($pdo, $c), $cols));
-            $placeholders = implode(', ', array_map(fn($c) => ':' . $c, $cols));
+            $quotedCols = implode(', ', array_map(fn ($c) => $this->quoteIdentifier($pdo, $c), $cols));
+            $placeholders = implode(', ', array_map(fn ($c) => ':' . $c, $cols));
             $sql = "INSERT INTO {$quotedTable} ({$quotedCols}) VALUES ({$placeholders})";
             $stmt = $pdo->prepare($sql);
             if ($stmt !== false) {
@@ -187,7 +187,7 @@ final class ZeroDowntimeMigrationGateway
             if ($cols === []) {
                 return;
             }
-            $setClauses = implode(', ', array_map(fn($c) => $this->quoteIdentifier($pdo, $c) . ' = :' . $c, $cols));
+            $setClauses = implode(', ', array_map(fn ($c) => $this->quoteIdentifier($pdo, $c) . ' = :' . $c, $cols));
             $whereClauses = [];
             foreach (array_keys($record->primaryKey) as $pk) {
                 $whereClauses[] = $this->quoteIdentifier($pdo, $pk) . ' = :pk_' . $pk;

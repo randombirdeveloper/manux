@@ -74,8 +74,9 @@ final class ManifestAuditCommand implements CommandInterface
                 $basePath = $manifest->getBasePath();
                 $resources = $manifest->getResources();
 
-                if (isset($resources['routes']) && is_array($resources['routes'])) {
-                    foreach ($resources['routes'] as $routeRel) {
+                foreach ($resources->getRoutes() as $entry) {
+                    $routeRel = is_array($entry) ? ($entry['path'] ?? '') : (string)$entry;
+                    if ($routeRel !== '') {
                         $fullPath = $basePath . DIRECTORY_SEPARATOR . $routeRel;
                         if (!file_exists($fullPath)) {
                             $errors[] = $id . ': missing route file: ' . $routeRel;
@@ -83,8 +84,9 @@ final class ManifestAuditCommand implements CommandInterface
                     }
                 }
 
-                if (isset($resources['views']) && is_array($resources['views'])) {
-                    foreach ($resources['views'] as $viewRel) {
+                foreach ($resources->getViews() as $entry) {
+                    $viewRel = is_array($entry) ? ($entry['path'] ?? '') : (string)$entry;
+                    if ($viewRel !== '') {
                         $fullPath = $basePath . DIRECTORY_SEPARATOR . $viewRel;
                         if (!is_dir($fullPath) && !file_exists($fullPath)) {
                             $errors[] = $id . ': missing view path: ' . $viewRel;

@@ -80,9 +80,12 @@ class Pipeline implements RequestHandlerInterface
             $nextRunner = $runner;
 
             $runner = static function (ServerRequestInterface $req) use ($middleware, $nextRunner): ResponseInterface {
-                $handler = new class($nextRunner) implements RequestHandlerInterface {
-                    public function __construct(private \Closure $next) {}
-                    public function handle(ServerRequestInterface $request): ResponseInterface {
+                $handler = new class ($nextRunner) implements RequestHandlerInterface {
+                    public function __construct(private \Closure $next)
+                    {
+                    }
+                    public function handle(ServerRequestInterface $request): ResponseInterface
+                    {
                         return ($this->next)($request);
                     }
                 };
@@ -128,9 +131,12 @@ class Pipeline implements RequestHandlerInterface
 
         $middleware = $this->middlewares[$index];
 
-        $next = new class($this, $index + 1) implements RequestHandlerInterface {
-            public function __construct(private Pipeline $pipeline, private int $nextIndex) {}
-            public function handle(ServerRequestInterface $req): ResponseInterface {
+        $next = new class ($this, $index + 1) implements RequestHandlerInterface {
+            public function __construct(private Pipeline $pipeline, private int $nextIndex)
+            {
+            }
+            public function handle(ServerRequestInterface $req): ResponseInterface
+            {
                 return $this->pipeline->handleAt($req, $this->nextIndex);
             }
         };

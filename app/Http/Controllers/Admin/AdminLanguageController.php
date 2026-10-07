@@ -35,26 +35,26 @@ class AdminLanguageController extends AbstractAdminController
         $page = max(1, (int)($queryParams['page'] ?? 1));
 
         $totalLangs = count($languages);
-        $defaultLangName = current(array_filter($languages, fn($l) => !empty($l['is_default'])))['name'] ?? 'Türkçe';
+        $defaultLangName = current(array_filter($languages, fn ($l) => !empty($l['is_default'])))['name'] ?? 'Türkçe';
 
         $tableBuilder = TableBuilder::create()
             ->addStatCard($this->trans('admin.modules.languages.total_languages'), $totalLangs, 'fa-language', 'brand')
             ->addStatCard($this->trans('admin.modules.languages.default_language'), $defaultLangName, 'fa-circle-check', 'emerald')
             ->addStatCard($this->trans('admin.modules.languages.translation_package'), $this->trans('admin.modules.languages.fully_compatible'), 'fa-square-check', 'purple')
-            ->addColumn('code', $this->trans('admin.modules.languages.code'), function($val, $row) use ($flagAlt) {
+            ->addColumn('code', $this->trans('admin.modules.languages.code'), function ($val, $row) use ($flagAlt) {
                 $country = $row['country'] ?? 'tr';
                 $flagUrl = "https://flagcdn.com/w40/{$country}.png";
                 return "<span class='inline-flex items-center gap-2 font-mono text-xs text-brand-400 bg-brand-600/10 px-2.5 py-1 rounded border border-brand-600/20'><img src='{$flagUrl}' alt='{$flagAlt}' class='w-4 h-3 object-cover rounded-sm shadow-sm' /> " . strtoupper((string)$val) . "</span>";
             })
-            ->addColumn('name', $this->trans('admin.modules.languages.name'), function($val) {
+            ->addColumn('name', $this->trans('admin.modules.languages.name'), function ($val) {
                 return "<span class='text-white font-bold'>" . sanitize((string)$val) . "</span>";
             })
-            ->addColumn('is_default', $this->trans('admin.modules.languages.is_default'), function($val) use ($defaultBadge) {
+            ->addColumn('is_default', $this->trans('admin.modules.languages.is_default'), function ($val) use ($defaultBadge) {
                 return $val
                     ? "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 uppercase'>{$defaultBadge}</span>"
                     : "<span class='text-dark-muted'>-</span>";
             }, 'center')
-            ->addColumn('actions', $this->trans('admin.common.actions'), function($val, $row) use ($editKeysLabel, $setDefaultLabel) {
+            ->addColumn('actions', $this->trans('admin.common.actions'), function ($val, $row) use ($editKeysLabel, $setDefaultLabel) {
                 $editUrl = route('admin.languages.edit', ['id' => $row['code']]);
                 $setDefaultUrl = route('admin.languages.default', ['id' => $row['code']]);
 

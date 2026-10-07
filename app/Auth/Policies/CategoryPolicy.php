@@ -20,16 +20,16 @@ class CategoryPolicy
 
     public function create(User $user, Category $category): bool
     {
-        return $this->rbac->roleHasPermission($user->role_id, 'category.create');
+        return $this->rbac->roleHasPermission($user->role_id, \App\Domain\Enums\SystemCapability::CATEGORY_CREATE);
     }
 
     public function update(User $user, Category $category): bool
     {
-        return $this->rbac->roleHasPermission($user->role_id, 'category.edit');
+        return $this->rbac->roleHasPermission($user->role_id, \App\Domain\Enums\SystemCapability::CATEGORY_EDIT);
     }
 
     public function delete(User $user, Category $category): bool
     {
-        return $this->rbac->roleHasPermission($user->role_id, 'category.delete');
+        return $this->rbac->roleHasPermission($user->role_id, \App\Domain\Enums\SystemCapability::CATEGORY_DELETE);
     }
 }

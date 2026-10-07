@@ -21,5 +21,6 @@ class UpdateThreadPrefixCommand implements CommandInterface
         public int $orderNum = 0,
         public array $categoryIds = [],
         public array $roleIds = []
-    ) {}
+    ) {
+    }
 }

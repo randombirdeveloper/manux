@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'categories' =>
-    array (
+     [
       'compact_card' => 'Kompakte Karte',
       'access_permission' => 'Zugriffsberechtigung',
       'allowed' => 'Erlaubt',
@@ -70,9 +70,9 @@ return array (
       'status_popular_help' => 'Kategorie wird in der Kopfzeilenleiste und in beliebten Listen hervorgehoben',
       'new_category_subtitle' => 'Fügen Sie eine neue Forumkategorie hinzu, konfigurieren Sie Hierarchie und Zugriffsrechte',
       'edit_category_subtitle' => 'Aktualisieren Sie Kategorieinformationen, Icon und Hierarchie-Zugriffsrechte',
-    ),
+    ],
     'topics' =>
-    array (
+     [
       'add_sample_reply' => 'Beispiel-Antwort hinzufügen',
       'admin_saved_preview' => 'Wenn Admin-Bearbeitungen gespeichert werden, sieht die Themenansicht so aus.',
       'admin_sim_title' => 'Admin-Vorschau & Antwortsimulation',
@@ -127,9 +127,9 @@ return array (
       'wysiwyg_quote' => 'Zitat',
       'wysiwyg_strikethrough' => 'Durchgestrichen',
       'wysiwyg_underline' => 'Unterstrichen',
-    ),
+    ],
     'tags' =>
-    array (
+     [
       'color' => 'Farbe',
       'confirm_delete' => 'Möchten Sie dieses Tag wirklich löschen?',
       'create_tag' => 'Tag Erstellen',
@@ -140,9 +140,9 @@ return array (
       'stat_inactive' => 'Inaktive Tags',
       'stat_total' => 'Gesamte Tags',
       'title' => 'Themen-Tags',
-    ),
+    ],
     'prefixes' =>
-    array (
+     [
       'active_prefixes' => 'Aktive Präfixe',
       'add_subtitle' => 'Neuen Präfixtitel, Farbstil und erlaubte Rollen definieren.',
       'allowed_categories' => 'Gültige Kategorien (Leer lassen für alle)',
@@ -163,7 +163,7 @@ return array (
       'edit_subtitle' => 'Präfix bearbeiten: :title',
       'icon' => 'FontAwesome Icon-Klasse',
       'icons' =>
-      array (
+       [
         'bell' => 'Bildirim',
         'bolt' => 'Yıldırım / Flaş',
         'bookmark' => 'Yer İmi',
@@ -196,7 +196,7 @@ return array (
         'thumbs_up' => 'Beğendim',
         'trophy' => 'Kazanım / Ödül',
         'wrench' => 'Bakım / Araç',
-      ),
+      ],
       'name' => 'Präfixtitel',
       'name_placeholder' => 'z. B. Ankündigung, Gelöst, Fehler',
       'not_found' => 'Themenpräfix nicht gefunden.',
@@ -206,9 +206,9 @@ return array (
       'subtitle' => 'Themenpräfixe, Badge-Farben und Berechtigungseinschränkungen verwalten.',
       'text_color' => 'Badge-Textfarbe',
       'title' => 'Themen-Präfixe',
-    ),
+    ],
     'post_revisions' =>
-    array (
+     [
       'confirm_revert' => 'Möchten Sie wirklich auf diese Revision zurücksetzen?',
       'editor' => 'Bearbeitet von',
       'new_content' => 'Neuer Inhalt',
@@ -222,6 +222,6 @@ return array (
       'stat_total' => 'Beitragsrevisionen',
       'title' => 'Beitragsbearbeitungsverlauf & Revisionen',
       'visual_diff' => 'Visueller Revisionsvergleich',
-    ),
-  ),
-);
+    ],
+  ],
+];

@@ -52,7 +52,7 @@ final class CommunityRecapService
             }
 
             $threads = $qb->orderBy('views', 'DESC')->limit(10)->get();
-            $topThreads = array_map(static fn(array $t): array => [
+            $topThreads = array_map(static fn (array $t): array => [
                 'id' => (int)$t['id'],
                 'title' => (string)$t['title'],
                 'slug' => (string)($t['slug'] ?? ''),
@@ -97,7 +97,7 @@ final class CommunityRecapService
                 ->limit(5)
                 ->get();
 
-            $topContributors = array_map(static fn(array $c): array => [
+            $topContributors = array_map(static fn (array $c): array => [
                 'user_id' => (int)$c['id'],
                 'username' => (string)$c['username'],
                 'post_count' => (int)($c['post_count'] ?? 0),

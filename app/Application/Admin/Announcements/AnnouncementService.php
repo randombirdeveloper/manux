@@ -10,7 +10,8 @@ final class AnnouncementService
 {
     public function __construct(
         private readonly AnnouncementRepositoryInterface $announcementRepo
-    ) {}
+    ) {
+    }
 
     public function getAll(): array
     {

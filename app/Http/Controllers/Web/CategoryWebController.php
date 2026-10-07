@@ -97,7 +97,7 @@ class CategoryWebController
 
         if (!$category->is_active) {
             $currentUserId = current_user_id() ?? 0;
-            $canManage = $this->authorization !== null && $currentUserId > 0 && $this->authorization->allows($currentUserId, 'category.manage');
+            $canManage = $this->authorization !== null && $currentUserId > 0 && $this->authorization->allows($currentUserId, \App\Domain\Enums\SystemCapability::CATEGORY_MANAGE);
             if (!$canManage) {
                 $html = $this->view->render('errors/403', [
                     'pageTitle' => $this->translator->trans('errors.forbidden'),
@@ -116,7 +116,7 @@ class CategoryWebController
 
         $criteria = ['category_id' => (int)$category->id];
         $currentUserId = current_user_id() ?? 0;
-        $canManage = $this->authorization !== null && $currentUserId > 0 && $this->authorization->allows($currentUserId, 'thread.manage');
+        $canManage = $this->authorization !== null && $currentUserId > 0 && $this->authorization->allows($currentUserId, \App\Domain\Enums\SystemCapability::THREAD_MANAGE);
         if (!$canManage) {
             $criteria['is_private'] = 0;
         }
@@ -128,7 +128,7 @@ class CategoryWebController
         $pinnedCriteria['is_pinned'] = 1;
         $pinnedThreads = $this->threads->findBy($pinnedCriteria, ['created_at' => 'DESC'], 50);
         if (!$canManage) {
-            $pinnedThreads = array_values(array_filter($pinnedThreads, static fn($t): bool => !(bool)($t->is_private ?? false)));
+            $pinnedThreads = array_values(array_filter($pinnedThreads, static fn ($t): bool => !(bool)($t->is_private ?? false)));
         }
 
         $normalCriteria = $criteria;
@@ -137,7 +137,7 @@ class CategoryWebController
         $totalPages = max(1, (int)ceil($totalThreads / $perPage));
         $threads = $this->threads->findBy($normalCriteria, ['created_at' => 'DESC'], $perPage, $offset);
         if (!$canManage) {
-            $threads = array_values(array_filter($threads, static fn($t): bool => !(bool)($t->is_private ?? false)));
+            $threads = array_values(array_filter($threads, static fn ($t): bool => !(bool)($t->is_private ?? false)));
         }
 
         $prefixes = $this->prefixes !== null ? $this->prefixes->findAll() : [];
@@ -158,7 +158,7 @@ class CategoryWebController
 
         $subcategories = $this->categories->findBy(['parent_id' => (int)$category->id, 'is_active' => 1]);
 
-        $canCreateThread = $currentUserId > 0 && ($this->authorization === null || $this->authorization->allows($currentUserId, 'thread.create'));
+        $canCreateThread = $currentUserId > 0 && ($this->authorization === null || $this->authorization->allows($currentUserId, \App\Domain\Enums\SystemCapability::THREAD_CREATE));
 
         $contextData = [
             'category' => $category,

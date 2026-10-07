@@ -79,7 +79,11 @@ class CsrfMiddleware implements MiddlewareInterface
             }
         }
 
-        if (in_array($normalizedPath, ['/api/v1/telemetry/web-vitals', '/api/v1/maintenance/bypass'], true)) {
+        $exemptEndpoints = [
+            function_exists('endpoint_resolve') ? endpoint_resolve('api.v1.telemetry.web_vitals') : '/api/v1/telemetry/web-vitals',
+            function_exists('endpoint_resolve') ? endpoint_resolve('api.v1.maintenance.bypass') : '/api/v1/maintenance/bypass',
+        ];
+        if (in_array($normalizedPath, $exemptEndpoints, true)) {
             $isBearerApi = true;
         }
 

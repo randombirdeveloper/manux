@@ -20,6 +20,8 @@ final class ManuxExtension extends AbstractExtension
             new TwigFunction('trans', [$this, 'trans']),
             new TwigFunction('__', [$this, 'trans']),
             new TwigFunction('route', [$this, 'route']),
+            new TwigFunction('endpoint_url', [$this, 'endpointUrl']),
+            new TwigFunction('universal', [$this, 'universal']),
             new TwigFunction('asset', [$this, 'asset']),
             new TwigFunction('theme_asset', [$this, 'themeAsset']),
             new TwigFunction('csrf_token', [$this, 'csrfToken']),
@@ -71,6 +73,22 @@ final class ManuxExtension extends AbstractExtension
             return route($name, $params, $locale);
         }
         return '/' . ltrim($name, '/');
+    }
+
+    public function endpointUrl(string $key, array $params = []): string
+    {
+        if (function_exists('endpoint_url')) {
+            return endpoint_url($key, $params);
+        }
+        return '/' . ltrim($key, '/');
+    }
+
+    public function universal(string $key, array $replace = []): mixed
+    {
+        if (function_exists('universal')) {
+            return universal($key, $replace);
+        }
+        return $key;
     }
 
     public function asset(string $path): string

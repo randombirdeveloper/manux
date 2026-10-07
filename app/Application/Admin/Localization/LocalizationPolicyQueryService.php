@@ -20,7 +20,8 @@ final class LocalizationPolicyQueryService
         private readonly ?LocalizationPolicyRepositoryInterface $policyRepository = null,
         private readonly ?RouteCatalog $catalog = null,
         private readonly ?DateTimeFormatterInterface $dateFormatter = null
-    ) {}
+    ) {
+    }
 
     public function getDateFormatter(): ?DateTimeFormatterInterface
     {
@@ -68,7 +69,9 @@ final class LocalizationPolicyQueryService
         $currentArray = $currentPolicy->toArray();
         $draftArray = $draftPolicy->toArray();
         foreach ($draftArray as $k => $v) {
-            if ($k === 'updated_at' || $k === 'revision') continue;
+            if ($k === 'updated_at' || $k === 'revision') {
+                continue;
+            }
             if (($currentArray[$k] ?? null) !== $v) {
                 $changes[$k] = [
                     'old' => $currentArray[$k] ?? null,

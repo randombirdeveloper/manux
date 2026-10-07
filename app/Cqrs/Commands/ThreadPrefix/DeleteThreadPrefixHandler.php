@@ -21,7 +21,9 @@ class DeleteThreadPrefixHandler implements CommandHandlerInterface
 
     public function handle(object $command): bool
     {
-        if (!$command instanceof DeleteThreadPrefixCommand) { throw new \InvalidArgumentException('Expected instance of ' . DeleteThreadPrefixCommand::class); }
+        if (!$command instanceof DeleteThreadPrefixCommand) {
+            throw new \InvalidArgumentException('Expected instance of ' . DeleteThreadPrefixCommand::class);
+        }
 
         $prefix = $this->prefixes->find($command->id);
         if (!$prefix instanceof ThreadPrefix) {

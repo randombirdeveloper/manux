@@ -91,26 +91,23 @@ class DesignPublishService
 
     private function validatePermissions(array $draft, int $userId, Connection|PDO|MemoryPdo $conn): void
     {
-        if ($userId === 1) {
-            return;
-        }
-        $session = $_SESSION ?? [];
-        if (!empty($session['is_admin']) || !empty($session['user']['is_admin']) || (($session['role'] ?? ($session['user']['role'] ?? '')) === 'admin')) {
-            return;
-        }
         $userRoleId = $this->getUserRoleId($userId, $conn);
-        if ($userRoleId === 1 || $this->rbac === null) {
-            return;
-        }
+        if ($this->rbac !== null) {
+            $hasRootOrAdmin = $this->rbac->roleHasPermission($userRoleId, \App\Domain\Enums\SystemCapability::ROOT)
+                || $this->rbac->roleHasPermission($userRoleId, \App\Domain\Enums\SystemCapability::ADMIN_ACCESS);
+            if ($hasRootOrAdmin) {
+                return;
+            }
 
-        if (!$this->rbac->roleHasPermission($userRoleId, 'theme.customize') ||
-            !$this->rbac->roleHasPermission($userRoleId, 'theme.pagebuilder.publish')) {
-            throw new ForbiddenException(function_exists('__') ? (string)__('builder.publish_no_permission_title', [], 'Bu tasarımı yayınlama yetkiniz bulunmamaktadır.') : 'Bu tasarımı yayınlama yetkiniz bulunmamaktadır.');
-        }
+            if (!$this->rbac->roleHasPermission($userRoleId, \App\Domain\Enums\SystemCapability::MANAGE_THEMES) ||
+                !$this->rbac->roleHasPermission($userRoleId, \App\Domain\Enums\SystemCapability::PAGEBUILDER_PUBLISH)) {
+                throw new ForbiddenException((string)__('builder.publish_no_permission_title'));
+            }
 
-        if (!empty($draft['category_mutations']) || !empty($draft['resource_mutations']['category'])) {
-            if (!$this->rbac->roleHasPermission($userRoleId, 'category.edit')) {
-                throw new ForbiddenException(function_exists('__') ? (string)__('builder.category_publish_forbidden', [], 'Kategori hiyerarşisini yayınlama yetkiniz bulunmamaktadır.') : 'Kategori hiyerarşisini yayınlama yetkiniz bulunmamaktadır.');
+            if (!empty($draft['category_mutations']) || !empty($draft['resource_mutations']['category'])) {
+                if (!$this->rbac->roleHasPermission($userRoleId, \App\Domain\Enums\SystemCapability::CATEGORY_EDIT)) {
+                    throw new ForbiddenException((string)__('builder.category_publish_forbidden'));
+                }
             }
         }
     }
@@ -153,8 +150,12 @@ class DesignPublishService
     }
 
     private function executePublish(
-        Connection $conn, array $draft, int $draftId, int $userId,
-        ?string $idempotencyKey, ?string $note
+        Connection $conn,
+        array $draft,
+        int $draftId,
+        int $userId,
+        ?string $idempotencyKey,
+        ?string $note
     ): array {
         $tenantId = (string)$draft['tenant_id'];
         $theme = (string)$draft['theme'];
@@ -177,9 +178,18 @@ class DesignPublishService
         $catTreeVersion = $this->getCurrentCategoryTreeVersion($conn, $tenantId);
 
         $releaseId = $this->recordRelease(
-            $conn, $tenantId, $theme, $nextReleaseVersion, $userId,
-            $manifest, $catTreeVersion, $idempotencyKey, $note,
-            $resourceMutations, $snapshots, $now
+            $conn,
+            $tenantId,
+            $theme,
+            $nextReleaseVersion,
+            $userId,
+            $manifest,
+            $catTreeVersion,
+            $idempotencyKey,
+            $note,
+            $resourceMutations,
+            $snapshots,
+            $now
         );
 
         (new QueryBuilder($conn))->table('forum_design_state')->where('tenant_id', $tenantId)->where('theme', $theme)->update([
@@ -229,9 +239,18 @@ class DesignPublishService
     }
 
     private function recordRelease(
-        Connection $conn, string $tenantId, string $theme, int $nextReleaseVersion, int $userId,
-        array $manifest, int $catTreeVersion, ?string $idempotencyKey, ?string $note,
-        array $resourceMutations, array $snapshots, string $now
+        Connection $conn,
+        string $tenantId,
+        string $theme,
+        int $nextReleaseVersion,
+        int $userId,
+        array $manifest,
+        int $catTreeVersion,
+        ?string $idempotencyKey,
+        ?string $note,
+        array $resourceMutations,
+        array $snapshots,
+        string $now
     ): int {
         return (int)(new QueryBuilder($conn))->table('forum_design_releases')->insertGetId([
             'tenant_id' => $tenantId, 'theme' => $theme, 'release_version' => $nextReleaseVersion, 'publisher_id' => $userId,

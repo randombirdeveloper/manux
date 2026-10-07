@@ -143,14 +143,14 @@ class DefaultMaintenanceManager implements MaintenanceManagerInterface
     public function updateMaintenanceConfig(array $config): void
     {
         $mapping = [
-            'mode' => fn($v) => !empty($v) ? '1' : '0',
-            'title' => fn($v) => trim((string)$v),
-            'start_at' => fn($v) => $v ? trim((string)$v) : '',
-            'estimated_end_at' => fn($v) => $v ? trim((string)$v) : '',
-            'allowed_ips' => fn($v) => trim((string)$v),
-            'overlay_opacity' => fn($v) => (string)max(0.0, min(1.0, (float)$v)),
-            'animation_speed' => fn($v) => in_array((string)$v, ['slow', 'normal', 'fast', 'off'], true) ? (string)$v : 'normal',
-            'sakura_enabled' => fn($v) => !empty($v) ? '1' : '0',
+            'mode' => fn ($v) => !empty($v) ? '1' : '0',
+            'title' => fn ($v) => trim((string)$v),
+            'start_at' => fn ($v) => $v ? trim((string)$v) : '',
+            'estimated_end_at' => fn ($v) => $v ? trim((string)$v) : '',
+            'allowed_ips' => fn ($v) => trim((string)$v),
+            'overlay_opacity' => fn ($v) => (string)max(0.0, min(1.0, (float)$v)),
+            'animation_speed' => fn ($v) => in_array((string)$v, ['slow', 'normal', 'fast', 'off'], true) ? (string)$v : 'normal',
+            'sakura_enabled' => fn ($v) => !empty($v) ? '1' : '0',
         ];
 
         foreach ($mapping as $key => $transformer) {
@@ -191,7 +191,7 @@ class DefaultMaintenanceManager implements MaintenanceManagerInterface
             return [];
         }
 
-        $posters = array_map(fn($f) => '/assets/maintenance/posters/' . basename($f), $files);
+        $posters = array_map(fn ($f) => '/assets/maintenance/posters/' . basename($f), $files);
         sort($posters, SORT_NATURAL);
         return $posters;
     }
@@ -232,7 +232,7 @@ class DefaultMaintenanceManager implements MaintenanceManagerInterface
             @unlink($path);
         }
 
-        $filtered = array_values(array_filter($this->getPosters(), fn($p) => basename($p) !== $clean));
+        $filtered = array_values(array_filter($this->getPosters(), fn ($p) => basename($p) !== $clean));
         $this->settings->updateSetting('maintenance_posters', json_encode($filtered));
         return true;
     }

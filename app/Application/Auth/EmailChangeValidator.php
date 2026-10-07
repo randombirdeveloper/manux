@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\Auth;
 
+use App\Application\Contracts\CredentialVerificationServiceInterface;
 use App\Domain\Entities\PendingEmailChange;
 use App\Domain\Entities\User;
 use App\Domain\Repositories\PendingEmailChangeRepositoryInterface;
@@ -11,6 +12,11 @@ use App\Domain\Repositories\UserRepositoryInterface;
 
 final class EmailChangeValidator
 {
+    public function __construct(
+        private readonly ?CredentialVerificationServiceInterface $credentialVerifier = null
+    ) {
+    }
+
     public function validateRequest(
         User $user,
         string $newEmail,
@@ -27,7 +33,12 @@ final class EmailChangeValidator
             return $notifier->trans('members.email_same_as_current', [], $locale);
         }
 
-        if (!password_verify($currentPassword, $user->password_hash)) {
+        $verifier = $this->credentialVerifier ?? (function_exists('app') && app()->has(CredentialVerificationServiceInterface::class) ? app(CredentialVerificationServiceInterface::class) : null);
+        $isPasswordValid = $currentPassword !== '' && ($verifier instanceof CredentialVerificationServiceInterface
+            ? $verifier->verifyPassword($user, $currentPassword)
+            : password_verify($currentPassword, $user->password_hash));
+
+        if (!$isPasswordValid) {
             return $notifier->trans('members.invalid_current_password', [], $locale);
         }
 
@@ -60,10 +71,6 @@ final class EmailChangeValidator
             return ['status' => 'invalid', 'pending' => null, 'user' => null];
         }
 
-        return [
-            'status' => 'valid',
-            'pending' => $pending,
-            'user' => $user,
-        ];
+        return ['status' => 'valid', 'pending' => $pending, 'user' => $user];
     }
 }

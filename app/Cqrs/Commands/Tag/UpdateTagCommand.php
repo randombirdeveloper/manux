@@ -13,5 +13,6 @@ class UpdateTagCommand implements CommandInterface
         public string $name,
         public string $color = '#3b82f6',
         public string $icon = 'tag'
-    ) {}
+    ) {
+    }
 }

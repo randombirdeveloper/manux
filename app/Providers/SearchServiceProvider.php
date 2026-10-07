@@ -18,8 +18,11 @@ use App\Search\SearchManager;
 
 class SearchServiceProvider extends ServiceProvider
 {
-    public function register(): void
+    public function register(?\Framework\Contracts\Extension\RegistrationContext $context = null): void
     {
+        if ($context instanceof \App\Core\Container) {
+            $this->container = $context;
+        }
         $this->container->singleton(SearchFallbackInterface::class, function () {
             return new DatabaseSearchFallback($this->container->get(Connection::class));
         });

@@ -1,29 +1,56 @@
 {
     "id": "experience",
+    "name": "Experience",
     "type": "module",
-    "version": "1.0.0",
-    "contractVersion": "1.0",
+    "version": "2.0.0",
+    "contractVersion": "3.0",
     "provider": "App\\Modules\\Experience\\ExperienceServiceProvider",
+    "activation": {
+        "mode": "default",
+        "mutable": true
+    },
     "dependencies": {
         "required": [
             "identity_access"
         ],
-        "optional": [
-            "forum"
-        ]
+        "optional": [],
+        "conflicts": []
     },
     "autoload": {
         "psr-4": {
             "App\\Modules\\Experience\\": ""
         }
     },
+    "capabilities": [
+        "database",
+        "routes",
+        "views",
+        "translations"
+    ],
     "resources": {
         "routes": [
-            "Infrastructure/Http/Routes/web.php",
-            "Infrastructure/Http/Routes/api.php"
+            {
+                "path": "Infrastructure/Http/Routes/web.php",
+                "scope": "web"
+            },
+            {
+                "path": "Infrastructure/Http/Routes/api.php",
+                "scope": "api"
+            }
         ],
         "translations": [
-            "Resources/lang"
+            {
+                "path": "Resources/lang",
+                "namespace": "experience"
+            }
         ]
+    },
+    "contributions": [],
+    "migration": {
+        "features": [
+            "branding",
+            "settings"
+        ],
+        "consumer": "App\\Modules\\Experience\\Application\\Service\\ExperienceMigrationConsumer"
     }
 }

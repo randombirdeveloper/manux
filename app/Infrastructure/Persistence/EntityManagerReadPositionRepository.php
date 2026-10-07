@@ -12,7 +12,8 @@ class EntityManagerReadPositionRepository implements ReadPositionRepositoryInter
 {
     public function __construct(
         private EntityStoreInterface $em
-    ) {}
+    ) {
+    }
 
     public function find(int $id): ?object
     {

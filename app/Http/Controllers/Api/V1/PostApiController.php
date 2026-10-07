@@ -39,9 +39,15 @@ class PostApiController extends ApiController
         $this->translator = $translator ?? app(Translator::class);
         $this->authorization = $authorization ?? app(PrincipalAuthorizationInterface::class);
         $diffClass = implode('\\', ['App', 'Infrastructure', 'Services', 'DiffRenderer']);
-        $this->diffRenderer = $diffRenderer ?? (function_exists('app') && app()->has(DiffRendererInterface::class) ? app(DiffRendererInterface::class) : (class_exists($diffClass) ? new $diffClass() : new class implements DiffRendererInterface {
-            public function renderLineDiff(string $oldText, string $newText): string { return htmlspecialchars($newText); }
-            public function renderWordDiff(string $oldText, string $newText): string { return htmlspecialchars($newText); }
+        $this->diffRenderer = $diffRenderer ?? (function_exists('app') && app()->has(DiffRendererInterface::class) ? app(DiffRendererInterface::class) : (class_exists($diffClass) ? new $diffClass() : new class () implements DiffRendererInterface {
+            public function renderLineDiff(string $oldText, string $newText): string
+            {
+                return htmlspecialchars($newText);
+            }
+            public function renderWordDiff(string $oldText, string $newText): string
+            {
+                return htmlspecialchars($newText);
+            }
         }));
         $this->threads = $threads ?? app(ThreadRepositoryInterface::class);
         $this->revisions = $revisions ?? app(PostRevisionRepositoryInterface::class);
@@ -59,7 +65,7 @@ class PostApiController extends ApiController
                     $participantIds = array_map('intval', $decoded);
                 }
             }
-            if ($thread->user_id !== $currentUserId && !in_array($currentUserId, $participantIds, true) && !$this->authorization->allows($currentUserId, 'thread.manage')) {
+            if ($thread->user_id !== $currentUserId && !in_array($currentUserId, $participantIds, true) && !$this->authorization->allows($currentUserId, \App\Domain\Enums\SystemCapability::THREAD_MANAGE)) {
                 return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
             }
         }
@@ -103,7 +109,7 @@ class PostApiController extends ApiController
         }
         $content = trim((string)($body['content'] ?? ''));
         $userId = $this->authenticatedUserId($request);
-        if ($userId > 0 && !$this->authorization->allows($userId, 'post.create')) {
+        if ($userId > 0 && !$this->authorization->allows($userId, \App\Domain\Enums\SystemCapability::POST_CREATE)) {
             return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
         }
 
@@ -116,7 +122,7 @@ class PostApiController extends ApiController
             return $this->jsonError($this->translator->trans('errors.not_found'), 404);
         }
 
-        if (!empty($thread->is_locked) && !$this->authorization->allows($userId, 'thread.manage')) {
+        if (!empty($thread->is_locked) && !$this->authorization->allows($userId, \App\Domain\Enums\SystemCapability::THREAD_MANAGE)) {
             return $this->jsonError($this->translator->trans('errors.thread_locked'), 403);
         }
 
@@ -128,7 +134,7 @@ class PostApiController extends ApiController
                     $participantIds = array_map('intval', $decoded);
                 }
             }
-            if ($thread->user_id !== $userId && !in_array($userId, $participantIds, true) && !$this->authorization->allows($userId, 'thread.manage')) {
+            if ($thread->user_id !== $userId && !in_array($userId, $participantIds, true) && !$this->authorization->allows($userId, \App\Domain\Enums\SystemCapability::THREAD_MANAGE)) {
                 return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
             }
         }
@@ -161,7 +167,7 @@ class PostApiController extends ApiController
         }
 
         $currentUserId = $this->authenticatedUserId($request);
-        if ($post->user_id !== $currentUserId && !$this->authorization->allows($currentUserId, 'post.edit_any')) {
+        if ($post->user_id !== $currentUserId && !$this->authorization->allows($currentUserId, \App\Domain\Enums\SystemCapability::POST_EDIT_ANY)) {
             return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
         }
 
@@ -266,7 +272,7 @@ class PostApiController extends ApiController
         }
 
         $currentUserId = $this->authenticatedUserId($request);
-        if ($post->user_id !== $currentUserId && !$this->authorization->allows($currentUserId, 'post.delete_any')) {
+        if ($post->user_id !== $currentUserId && !$this->authorization->allows($currentUserId, \App\Domain\Enums\SystemCapability::POST_DELETE_ANY)) {
             return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
         }
 

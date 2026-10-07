@@ -35,7 +35,7 @@ final class InstallStepFormRenderer
 
         return <<<HTML
         <h2 class="text-lg font-bold text-white mb-4"><i class="fa-solid fa-server mr-2 text-indigo-400"></i>PHP >= {$reqVer}</h2>
-        
+
         <div class="mb-6 p-4 rounded-xl bg-slate-900/60 border border-slate-700/50 flex items-center justify-between">
             <div class="text-sm font-medium text-white">PHP Version (>= {$reqVer})</div>
             <div class="flex items-center gap-2 text-sm font-mono">
@@ -78,7 +78,7 @@ HTML;
 
         return <<<HTML
         <h2 class="text-lg font-bold text-white mb-4"><i class="fa-solid fa-database mr-2 text-indigo-400"></i>Database Connection</h2>
-        
+
         <form method="POST" action="/install/step/2" class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="sm:col-span-2">
@@ -129,7 +129,7 @@ HTML;
 
         return <<<HTML
         <h2 class="text-lg font-bold text-white mb-4"><i class="fa-solid fa-user-shield mr-2 text-indigo-400"></i>Site & Super Admin Account</h2>
-        
+
         <form method="POST" action="/install/step/3" class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -190,7 +190,7 @@ HTML;
 
         return <<<HTML
         <h2 class="text-lg font-bold text-white mb-4"><i class="fa-solid fa-rocket mr-2 text-indigo-400"></i>Ready to Install</h2>
-        
+
         <div class="space-y-3 mb-6">
             <div class="p-3 rounded-xl bg-slate-900/50 border border-slate-700/50 flex justify-between text-xs">
                 <span class="text-slate-400">Database</span>
@@ -225,6 +225,8 @@ HTML;
         $cronInstruction = sanitize(__('installer.cron_instruction'));
         $goAdmin = sanitize(__('installer.btn_go_to_admin'));
         $goHome = sanitize(__('installer.btn_go_to_home'));
+        $migrateLabel = sanitize(__('installer.btn_migrate_community'));
+        $migrationUrl = route('admin.migration.wizard');
         $adminUrl = route('admin.login.post');
         $homeUrl = route('home');
         $cronCmd = "* * * * * cd {$baseDir} && php bin/console hosting:cron >> /dev/null 2>&1";
@@ -242,11 +244,15 @@ HTML;
                 <pre class="text-xs font-mono text-slate-300 bg-slate-950 p-3 rounded-lg overflow-x-auto select-all">{$cronCmd}</pre>
             </div>
 
-            <div class="flex items-center justify-center gap-4">
-                <a href="{$homeUrl}" class="px-5 py-2.5 rounded-xl border border-slate-700 text-slate-300 text-sm hover:bg-slate-800 transition-all">
+            <div class="flex items-center justify-center gap-3">
+                <a href="{$homeUrl}" class="px-4 py-2.5 rounded-xl border border-slate-700 text-slate-300 text-xs hover:bg-slate-800 transition-all">
                     {$goHome}
                 </a>
-                <a href="{$adminUrl}" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition-all shadow-lg shadow-indigo-600/30">
+                <a href="{$migrationUrl}" class="px-4 py-2.5 rounded-xl border border-indigo-500/40 bg-indigo-500/10 text-indigo-300 text-xs hover:bg-indigo-500/20 transition-all">
+                    <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>
+                    <span>{$migrateLabel}</span>
+                </a>
+                <a href="{$adminUrl}" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition-all shadow-lg shadow-indigo-600/30">
                     {$goAdmin}
                 </a>
             </div>

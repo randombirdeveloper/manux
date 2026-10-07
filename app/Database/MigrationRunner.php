@@ -61,10 +61,24 @@ class MigrationRunner
                 $ran[] = $name;
             }
 
+            try {
+                if ($migrationDatabase->hasTable('permissions') && $migrationDatabase->hasTable('role_permissions')) {
+                    (new \App\Security\PermissionSynchronizer())->sync($this->connection);
+                }
+            } catch (\Throwable $e) {
+                $err = $e->getMessage();
+                error_log($err);
+            }
+
             return $ran;
         } finally {
             $this->connection->releaseLock('migration_runner_lock');
         }
+    }
+
+    public function getConnection(): Connection
+    {
+        return $this->connection;
     }
 
     public function rollback(): array
@@ -120,17 +134,6 @@ class MigrationRunner
     private function ensureMigrationsTable(PDO|MemoryPdo $pdo): void
     {
         $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-
-        if ($driver !== 'sqlite') {
-            try {
-                $check = $pdo->query("SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'migrations' LIMIT 1");
-                if ($check !== false && $check->fetchColumn() !== false) {
-                    return;
-                }
-            } catch (\Throwable $e) {
-                error_log('[migration.runner] ensureMigrationsTable check: ' . $e->getMessage());
-            }
-        }
 
         if ($driver === 'sqlite') {
             $sql = "CREATE TABLE IF NOT EXISTS migrations (

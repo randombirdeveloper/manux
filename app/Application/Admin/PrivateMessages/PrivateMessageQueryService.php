@@ -14,7 +14,8 @@ final class PrivateMessageQueryService
     public function __construct(
         private readonly ConversationMessageRepositoryInterface $messages,
         private readonly UserRepositoryInterface $users
-    ) {}
+    ) {
+    }
 
     public function getPaginatedMessages(int $page, int $perPage): array
     {
@@ -62,7 +63,7 @@ final class PrivateMessageQueryService
     public function getStats(array $rawMessages): array
     {
         $total = count($rawMessages);
-        $read = count(array_filter($rawMessages, fn($m) => $m instanceof ConversationMessage && !empty($m->read_at)));
+        $read = count(array_filter($rawMessages, fn ($m) => $m instanceof ConversationMessage && !empty($m->read_at)));
         $unread = $total - $read;
 
         return [

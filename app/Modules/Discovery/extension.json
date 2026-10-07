@@ -1,31 +1,50 @@
 {
     "id": "discovery",
+    "name": "Discovery",
     "type": "module",
-    "version": "1.0.0",
-    "contractVersion": "1.0",
+    "version": "2.0.0",
+    "contractVersion": "3.0",
     "provider": "App\\Modules\\Discovery\\DiscoveryServiceProvider",
+    "activation": {
+        "mode": "default",
+        "mutable": true
+    },
     "dependencies": {
         "required": [
-            "identity_access",
-            "forum"
+            "identity_access"
         ],
-        "optional": [
-            "experience",
-            "engagement"
-        ]
+        "optional": [],
+        "conflicts": []
     },
     "autoload": {
         "psr-4": {
             "App\\Modules\\Discovery\\": ""
         }
     },
+    "capabilities": [
+        "database",
+        "routes",
+        "views",
+        "translations",
+        "search"
+    ],
     "resources": {
         "routes": [
-            "Infrastructure/Http/Routes/web.php",
-            "Infrastructure/Http/Routes/api.php"
+            {
+                "path": "Infrastructure/Http/Routes/web.php",
+                "scope": "web"
+            },
+            {
+                "path": "Infrastructure/Http/Routes/api.php",
+                "scope": "api"
+            }
         ],
         "translations": [
-            "Resources/lang"
+            {
+                "path": "Resources/lang",
+                "namespace": "discovery"
+            }
         ]
-    }
+    },
+    "contributions": []
 }

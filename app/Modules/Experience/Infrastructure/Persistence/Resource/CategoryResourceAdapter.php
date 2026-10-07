@@ -280,8 +280,12 @@ class CategoryResourceAdapter implements ResourceAdapterInterface
 
     private function resolveConnection(): Connection
     {
-        if ($this->connection !== null) { return $this->connection; }
-        if (function_exists('app') && app()->has(Connection::class)) { return app(Connection::class); }
+        if ($this->connection !== null) {
+            return $this->connection;
+        }
+        if (function_exists('app') && app()->has(Connection::class)) {
+            return app(Connection::class);
+        }
         return Connection::getSharedInstance() ?? new Connection();
     }
 }

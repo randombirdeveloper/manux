@@ -54,7 +54,7 @@ class QueryMutator
         }
 
         $cols = array_keys($firstRow);
-        $escapedCols = array_map(fn($c) => SqlCompiler::escapeIdentifier((string)$c), $cols);
+        $escapedCols = array_map(fn ($c) => SqlCompiler::escapeIdentifier((string)$c), $cols);
 
         $rowPlaceholders = [];
         $params = [];
@@ -172,16 +172,16 @@ class QueryMutator
         $placesList = implode(', ', $placeholders);
 
         if ($driver === 'sqlite') {
-            $escapedKeys = implode(', ', array_map(fn($k) => SqlCompiler::escapeIdentifier((string)$k), $uniqueKeys));
+            $escapedKeys = implode(', ', array_map(fn ($k) => SqlCompiler::escapeIdentifier((string)$k), $uniqueKeys));
             if (!empty($updateColumns)) {
-                $setParts = array_map(fn($c) => SqlCompiler::escapeIdentifier((string)$c) . ' = excluded.' . SqlCompiler::escapeIdentifier((string)$c), $updateColumns);
+                $setParts = array_map(fn ($c) => SqlCompiler::escapeIdentifier((string)$c) . ' = excluded.' . SqlCompiler::escapeIdentifier((string)$c), $updateColumns);
                 $sql = "INSERT INTO {$safeTable} ({$colsList}) VALUES ({$placesList}) ON CONFLICT({$escapedKeys}) DO UPDATE SET " . implode(', ', $setParts);
             } else {
                 $sql = "INSERT INTO {$safeTable} ({$colsList}) VALUES ({$placesList}) ON CONFLICT({$escapedKeys}) DO NOTHING";
             }
         } else {
             if (!empty($updateColumns)) {
-                $setParts = array_map(fn($c) => SqlCompiler::escapeIdentifier((string)$c) . ' = VALUES(' . SqlCompiler::escapeIdentifier((string)$c) . ')', $updateColumns);
+                $setParts = array_map(fn ($c) => SqlCompiler::escapeIdentifier((string)$c) . ' = VALUES(' . SqlCompiler::escapeIdentifier((string)$c) . ')', $updateColumns);
                 $sql = "INSERT INTO {$safeTable} ({$colsList}) VALUES ({$placesList}) ON DUPLICATE KEY UPDATE " . implode(', ', $setParts);
             } else {
                 $sql = "INSERT IGNORE INTO {$safeTable} ({$colsList}) VALUES ({$placesList})";

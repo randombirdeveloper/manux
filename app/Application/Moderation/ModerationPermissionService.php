@@ -52,7 +52,7 @@ class ModerationPermissionService
             return true;
         }
 
-        return $this->auth->allows($userId, 'moderation.panel_access');
+        return $this->auth->allows($userId, \App\Domain\Enums\SystemCapability::MODERATION_PANEL_ACCESS);
     }
 
     public function hasGlobalScope(int $userId): bool
@@ -61,7 +61,7 @@ class ModerationPermissionService
             return true;
         }
 
-        return $this->auth->allows($userId, 'moderation.global');
+        return $this->auth->allows($userId, \App\Domain\Enums\SystemCapability::MODERATION_GLOBAL);
     }
 
     public function canModerateCategory(int $userId, int $categoryId): bool
@@ -76,7 +76,7 @@ class ModerationPermissionService
 
     public function canMoveThread(int $userId, int $sourceCategoryId, int $targetCategoryId): bool
     {
-        if (!$this->auth->allows($userId, 'moderation.move_thread') && !$this->isSuperAdmin($userId)) {
+        if (!$this->auth->allows($userId, \App\Domain\Enums\SystemCapability::MODERATION_MOVE_THREAD) && !$this->isSuperAdmin($userId)) {
             return false;
         }
 
@@ -124,8 +124,8 @@ class ModerationPermissionService
 
     public function canManageThreadPrefix(int $userId, int $categoryId, ?int $prefixId): bool
     {
-        $hasPermission = $this->auth->allows($userId, 'moderation.edit_thread')
-            || $this->auth->allows($userId, 'moderation.global')
+        $hasPermission = $this->auth->allows($userId, \App\Domain\Enums\SystemCapability::MODERATION_EDIT_THREAD)
+            || $this->auth->allows($userId, \App\Domain\Enums\SystemCapability::MODERATION_GLOBAL)
             || $this->isSuperAdmin($userId);
 
         if (!$hasPermission) {
@@ -153,7 +153,7 @@ class ModerationPermissionService
             $categoryId,
             $this->hasGlobalScope($moderatorId),
             $this->getModeratedCategoryIds($moderatorId),
-            fn(int $modId, int $catId): bool => $this->canModerateCategory($modId, $catId)
+            fn (int $modId, int $catId): bool => $this->canModerateCategory($modId, $catId)
         );
     }
 
@@ -213,14 +213,14 @@ class ModerationPermissionService
             return false;
         }
 
-        $permSlug = match ($actionType) {
-            'delete_thread' => 'moderation.delete_thread',
-            'move_thread' => 'moderation.move_thread',
-            'edit_thread' => 'moderation.edit_thread',
-            default => '',
+        $perm = match ($actionType) {
+            'delete_thread' => \App\Domain\Enums\SystemCapability::MODERATION_DELETE_THREAD,
+            'move_thread' => \App\Domain\Enums\SystemCapability::MODERATION_MOVE_THREAD,
+            'edit_thread' => \App\Domain\Enums\SystemCapability::MODERATION_EDIT_THREAD,
+            default => null,
         };
 
-        return $permSlug !== '' && ($this->auth->allows($moderatorId, $permSlug) || $this->isSuperAdmin($moderatorId));
+        return $perm !== null && ($this->auth->allows($moderatorId, $perm) || $this->isSuperAdmin($moderatorId));
     }
 
     private function validatePostAction(int $moderatorId, int $postId, string $actionType): bool
@@ -242,12 +242,17 @@ class ModerationPermissionService
             return false;
         }
 
-        $permSlug = match ($actionType) {
-            'delete_post' => 'moderation.delete_post',
-            'edit_post' => 'moderation.edit_post',
-            default => '',
+        $perm = match ($actionType) {
+            'delete_post' => \App\Domain\Enums\SystemCapability::MODERATION_DELETE_POST,
+            'edit_post' => \App\Domain\Enums\SystemCapability::MODERATION_EDIT_POST,
+            default => null,
         };
 
-        return $permSlug !== '' && ($this->auth->allows($moderatorId, $permSlug) || $this->isSuperAdmin($moderatorId));
+        return $perm !== null && ($this->auth->allows($moderatorId, $perm) || $this->isSuperAdmin($moderatorId));
+    }
+
+    public function canAssignRole(int $userId, int $roleId): bool
+    {
+        return $this->userValidator->canAssignRole($userId, $roleId);
     }
 }

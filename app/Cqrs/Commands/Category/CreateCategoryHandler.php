@@ -23,7 +23,9 @@ class CreateCategoryHandler implements CommandHandlerInterface
 
     public function handle(object $command): Category
     {
-        if (!$command instanceof CreateCategoryCommand) { throw new \InvalidArgumentException('Expected instance of ' . CreateCategoryCommand::class); }
+        if (!$command instanceof CreateCategoryCommand) {
+            throw new \InvalidArgumentException('Expected instance of ' . CreateCategoryCommand::class);
+        }
 
         $errors = $this->validator->validate([
             'name' => $command->name,

@@ -23,6 +23,7 @@ $entityAliases = [
     \App\Domain\Entities\RolePermission::class => 'App\\Modules\\IdentityAccess\\Domain\\Entity\\RolePermission',
     \App\Domain\Entities\PersonalAccessTokenEntity::class => 'App\\Modules\\IdentityAccess\\Domain\\Entity\\PersonalAccessToken',
     \App\Domain\Entities\OAuthIdentity::class => 'App\\Modules\\IdentityAccess\\Domain\\Entity\\OAuthIdentity',
+    \App\Domain\Entities\LegacyUserPassword::class => 'App\\Modules\\IdentityAccess\\Domain\\Entity\\LegacyUserPassword',
 
     \App\Domain\Entities\Vote::class => 'App\\Modules\\Engagement\\Domain\\Entity\\Vote',
     \App\Domain\Entities\Bookmark::class => 'App\\Modules\\Engagement\\Domain\\Entity\\Bookmark',

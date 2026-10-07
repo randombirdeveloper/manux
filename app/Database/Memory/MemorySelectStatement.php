@@ -56,8 +56,11 @@ class MemorySelectStatement extends MemoryPdoStatement
                     return in_array($rowVal, $strValArray, true);
                 } else {
                     $valStr = (string)$val;
-                    $cleanVal = trim($valStr, '%');
-                    return $rowVal === $valStr || ($cleanVal !== '' && str_contains(strtolower($rowVal), strtolower($cleanVal)));
+                    if (str_contains($this->sql, ' LIKE ') || str_contains($this->sql, ' like ')) {
+                        $cleanVal = trim($valStr, '%');
+                        return $rowVal === $valStr || ($cleanVal !== '' && str_contains(strtolower($rowVal), strtolower($cleanVal)));
+                    }
+                    return $rowVal === $valStr;
                 }
             } else {
                 $cleanVal = is_string($val) ? trim($val, '%') : '';

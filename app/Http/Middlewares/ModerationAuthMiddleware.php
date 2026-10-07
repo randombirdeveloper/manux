@@ -73,7 +73,10 @@ final class ModerationAuthMiddleware implements MiddlewareInterface
             return $exceptionHandler->handle($exception, $request);
         }
 
-        $request = $request->withAttribute('moderation_user_id', $userId);
+        $request = $request
+            ->withAttribute('moderation_user_id', $userId)
+            ->withAttribute('auth_user_id', $userId)
+            ->withAttribute('user_id', $userId);
         return $handler->handle($request);
     }
 

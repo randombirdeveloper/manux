@@ -15,7 +15,8 @@ final class WebhookCommandService
         private readonly WebhookRepositoryInterface $webhooks,
         private readonly WebhookDispatcher $dispatcher,
         private readonly ?TransactionManagerInterface $transactionManager = null
-    ) {}
+    ) {
+    }
 
     public function createWebhook(
         string $name,
