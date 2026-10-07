@@ -66,17 +66,17 @@
         "bytes": 30317
     },
     "../../app/Plugins/RichEditorPlugin/Resources/assets/js/rich-editor.js": {
-        "file": "assets/rich_editor-js-rich-editor-DaSfzFiT.js",
+        "file": "assets/rich_editor-js-rich-editor-BddLnUNh.js",
         "name": "rich_editor-js-rich-editor",
         "src": "../../app/Plugins/RichEditorPlugin/Resources/assets/js/rich-editor.js",
         "isEntry": true,
         "imports": [
-            "_rolldown-runtime-8BhlS34s.js",
-            "_vendor-tiptap-BToE4gIE.js"
+            "_vendor-syntax-highlighting-CMyh9rKv.js",
+            "_vendor-tiptap-CLwLFphk.js"
         ],
-        "integrity": "sha384-5svo+Wwrk/9wdqv4mDGsCMwqYjMdbcg9UERfuetVIQCKcLK95HBoFTUtKuKWCbW9",
-        "sha256": "0a3c00a47a0372bbeb4125a8cc86b5509164ce7b40b17f02c50c769e514a7488",
-        "bytes": 195720
+        "integrity": "sha384-axVeQOtlScuibp+XFU0NXYbxPuA3yR2lINzAU/XcIdcNYy+6ySHdpAhXDgyq94yZ",
+        "sha256": "3aac666dd052ffd1f64cd809e31f611a69560952dd1688b1f87c6dc1132c57df",
+        "bytes": 315008
     },
     "../../app/Plugins/SpoilerPlugin/Resources/assets/css/spoiler.css": {
         "file": "assets/spoiler-css-spoiler-9WPRIQDi.css",
@@ -143,6 +143,13 @@
         "sha256": "13191e155f0760a2213b59c739a89d2a096b98af27bdd1de9edfd4e17ede44a1",
         "bytes": 8561
     },
+    "_vendor-prosemirror-YeN6C1oA.js": {
+        "file": "assets/vendor-prosemirror-YeN6C1oA.js",
+        "name": "vendor-prosemirror",
+        "integrity": "sha384-6anHKPnkTAxORQuTaQrjKBOKeDAAdZXBHB7TL3r2sEJi/n+U7eP4vdMwJRDii7XI",
+        "sha256": "0ec64b50492021cf78b83c3e63e0cfd90c514ef36ba31e3de3d1ae90954ccb29",
+        "bytes": 251759
+    },
     "_vendor-sortable-CllJZNM4.js": {
         "file": "assets/vendor-sortable-CllJZNM4.js",
         "name": "vendor-sortable",
@@ -153,27 +160,39 @@
         "sha256": "4afe964846768de2b18f45fb082d9efd93840c2624111e1c24c7498d3aa06438",
         "bytes": 45671
     },
-    "_vendor-tiptap-BToE4gIE.js": {
-        "file": "assets/vendor-tiptap-BToE4gIE.js",
+    "_vendor-syntax-highlighting-CMyh9rKv.js": {
+        "file": "assets/vendor-syntax-highlighting-CMyh9rKv.js",
+        "name": "vendor-syntax-highlighting",
+        "imports": [
+            "_rolldown-runtime-8BhlS34s.js",
+            "_vendor-prosemirror-YeN6C1oA.js"
+        ],
+        "integrity": "sha384-pmDvcAsxCamnWbDXPXwtLlGXelWtzXDY+grn7lQOJB1z+QqNxDd2pyGx1WR4tHgd",
+        "sha256": "970d0c7f0ff5d2f884be17490a90d2f08c37a1d8e32972c47f10e6d1e267a381",
+        "bytes": 282805
+    },
+    "_vendor-tiptap-CLwLFphk.js": {
+        "file": "assets/vendor-tiptap-CLwLFphk.js",
         "name": "vendor-tiptap",
         "imports": [
-            "_rolldown-runtime-8BhlS34s.js"
+            "_vendor-syntax-highlighting-CMyh9rKv.js",
+            "_vendor-prosemirror-YeN6C1oA.js"
         ],
-        "integrity": "sha384-vW+35APeOdIRBnlyDCSh53PddfOAne1n1Gly6OpSljfD4AYFznbj739mZAnKaBbQ",
-        "sha256": "3334689b0fa84be67108bbb407ae80c7c784e159e09a500bd585be94d505ae58",
-        "bytes": 543986
+        "integrity": "sha384-3AJQVRNCYfy6MOEfUnRSQXuW82HHbNMtBUGgPcJxxzMc0BuU9BP/TQarZWt7b10Y",
+        "sha256": "3860383fdacce18f827ca808367240bae03de906befa31307dee8fa608348de3",
+        "bytes": 173482
     },
     "assets/css/admin.css": {
-        "file": "assets/admin-style-BI1ivsoq.css",
+        "file": "assets/admin-style-BZa9JfHK.css",
         "name": "admin-style",
         "names": [
             "admin-style.css"
         ],
         "src": "assets/css/admin.css",
         "isEntry": true,
-        "integrity": "sha384-VQa2LA/X5QpDRsmkehvUsz+VIyfoPCjJhG8E9zspG3AIgXZ0ODNJ0n/rZo6b4zTd",
-        "sha256": "a7c830fc1d5390600a91de5024f0425294734b311ec69fe92c8853d238c2dc64",
-        "bytes": 140534
+        "integrity": "sha384-m6SZz3YGlJXNPCsGms+FnoIMyU2VYsb2yVgM9CZ9FQX5r/Mtt5Wz5LByLQrjsgWk",
+        "sha256": "af2cb9c7e34132ea8cce114e0b21b1db42bb3b0402b0596e99dbd3493e511e7a",
+        "bytes": 140681
     },
     "assets/css/admin/login.css": {
         "file": "assets/admin-login-style-WvDpEXgx.css",
@@ -296,16 +315,16 @@
         "bytes": 76551
     },
     "assets/css/style.css": {
-        "file": "assets/style-sbFVL5n2.css",
+        "file": "assets/style-BhdRdCGs.css",
         "name": "style",
         "names": [
             "style.css"
         ],
         "src": "assets/css/style.css",
         "isEntry": true,
-        "integrity": "sha384-hRSu8tjOI1QvgLxtdHwxLaUKFBg7EDmJwU06EJVWWwjaQlwq6htBzEspQbjJW0Bi",
-        "sha256": "454b81cd71ae1c122b8e708ea43bf726f9483a196ee2067778395dbb84f05aec",
-        "bytes": 420390
+        "integrity": "sha384-pSQnKVfV97FgLCRvlAhZIAPGFZdTRlO04LAIK9n1oIsju1mNGYwKJ+Plp16hQbL6",
+        "sha256": "6f3a76749d55c0300b25303f83910a3581c45b9c7edd52f091b1e85b5dc1e671",
+        "bytes": 420919
     },
     "assets/js/auth.js": {
         "file": "assets/auth-BzljewJA.js",

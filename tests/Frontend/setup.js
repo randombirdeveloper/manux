@@ -42,9 +42,37 @@ if (typeof window !== 'undefined') {
     });
   } catch {}
 
-  if (typeof window.scrollTo !== 'function') {
+  try {
+    if (window._virtualConsole) {
+      window._virtualConsole.removeAllListeners('jsdomError');
+      window._virtualConsole.on('jsdomError', (e) => {
+        if (e?.type === 'not implemented' || (typeof e?.message === 'string' && e.message.includes('Not implemented'))) {
+          return;
+        }
+        console.error(e?.stack, e?.detail);
+      });
+    }
+  } catch {}
+
+  try {
+    if (typeof window.location?.reload === 'function') {
+      window.location.reload = vi.fn();
+    }
+  } catch {}
+
+  const originalConsoleError = console.error;
+  console.error = (...args) => {
+    const first = args[0];
+    const msg = first instanceof Error ? first.message : String(first || '');
+    if (msg.includes('Not implemented: navigation') || msg.includes('Not implemented: location.reload') || msg.includes('Not implemented: window.scrollTo')) {
+      return;
+    }
+    originalConsoleError(...args);
+  };
+
+  try {
     window.scrollTo = vi.fn();
-  }
+  } catch {}
 
   if (typeof window.ResizeObserver !== 'function') {
     window.ResizeObserver = class {

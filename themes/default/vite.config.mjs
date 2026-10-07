@@ -58,7 +58,13 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('node_modules')) {
-            if (id.includes('@tiptap') || id.includes('prosemirror')) {
+            if (id.includes('lowlight') || id.includes('highlight.js')) {
+              return 'vendor-syntax-highlighting';
+            }
+            if (id.includes('prosemirror')) {
+              return 'vendor-prosemirror';
+            }
+            if (id.includes('@tiptap')) {
               return 'vendor-tiptap';
             }
             if (id.includes('sortablejs')) {

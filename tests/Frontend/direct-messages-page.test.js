@@ -67,10 +67,12 @@ describe('direct messages page', () => {
       </div>
     `;
 
-    global.EventSource = vi.fn().mockImplementation(() => ({
-      addEventListener: vi.fn(),
-      close: vi.fn(),
-    }));
+    global.EventSource = vi.fn().mockImplementation(function () {
+      return {
+        addEventListener: vi.fn(),
+        close: vi.fn(),
+      };
+    });
 
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,

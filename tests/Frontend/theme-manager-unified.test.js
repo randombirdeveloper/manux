@@ -289,26 +289,31 @@ describe('Unified ThemeManager & Transition Optimization', () => {
     });
 
     it('shows translated error notification once on save failure without breaking local UI', async () => {
-        vi.useFakeTimers();
-        createEnvironment({ userId: '5' });
-        window.fetch = vi.fn().mockRejectedValue(new Error('Network error'));
-        window.eval(scriptSource);
+        const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+        try {
+            vi.useFakeTimers();
+            createEnvironment({ userId: '5' });
+            window.fetch = vi.fn().mockRejectedValue(new Error('Network error'));
+            window.eval(scriptSource);
 
-        window.ThemeManager.apply({ mode: 'light' });
-        await vi.advanceTimersByTimeAsync(500);
+            window.ThemeManager.apply({ mode: 'light' });
+            await vi.advanceTimersByTimeAsync(500);
 
-        expect(window.Swal.fire).toHaveBeenCalledTimes(1);
-        expect(window.Swal.fire).toHaveBeenCalledWith(expect.objectContaining({
-            title: 'Ayarlar kaydedilemedi',
-            icon: 'error',
-        }));
+            expect(window.Swal.fire).toHaveBeenCalledTimes(1);
+            expect(window.Swal.fire).toHaveBeenCalledWith(expect.objectContaining({
+                title: 'Ayarlar kaydedilemedi',
+                icon: 'error',
+            }));
 
-        expect(root.dataset.theme).toBe('light');
-        expect(window.ThemeManager.getState().mode).toBe('light');
+            expect(root.dataset.theme).toBe('light');
+            expect(window.ThemeManager.getState().mode).toBe('light');
 
-        window.ThemeManager.apply({ accent: 'indigo' });
-        await vi.advanceTimersByTimeAsync(500);
-        expect(window.Swal.fire).toHaveBeenCalledTimes(1);
+            window.ThemeManager.apply({ accent: 'indigo' });
+            await vi.advanceTimersByTimeAsync(500);
+            expect(window.Swal.fire).toHaveBeenCalledTimes(1);
+        } finally {
+            consoleSpy.mockRestore();
+        }
     });
 
     it('synchronizes control states after HTMX swap without reinitializing the theme engine', () => {

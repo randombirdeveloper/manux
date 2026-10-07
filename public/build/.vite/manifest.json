@@ -48,13 +48,13 @@
     "isEntry": true
   },
   "../../app/Plugins/RichEditorPlugin/Resources/assets/js/rich-editor.js": {
-    "file": "assets/rich_editor-js-rich-editor-DaSfzFiT.js",
+    "file": "assets/rich_editor-js-rich-editor-BddLnUNh.js",
     "name": "rich_editor-js-rich-editor",
     "src": "../../app/Plugins/RichEditorPlugin/Resources/assets/js/rich-editor.js",
     "isEntry": true,
     "imports": [
-      "_rolldown-runtime-8BhlS34s.js",
-      "_vendor-tiptap-BToE4gIE.js"
+      "_vendor-syntax-highlighting-CMyh9rKv.js",
+      "_vendor-tiptap-CLwLFphk.js"
     ]
   },
   "../../app/Plugins/SpoilerPlugin/Resources/assets/css/spoiler.css": {
@@ -101,6 +101,10 @@
       "_rolldown-runtime-8BhlS34s.js"
     ]
   },
+  "_vendor-prosemirror-YeN6C1oA.js": {
+    "file": "assets/vendor-prosemirror-YeN6C1oA.js",
+    "name": "vendor-prosemirror"
+  },
   "_vendor-sortable-CllJZNM4.js": {
     "file": "assets/vendor-sortable-CllJZNM4.js",
     "name": "vendor-sortable",
@@ -108,15 +112,24 @@
       "_rolldown-runtime-8BhlS34s.js"
     ]
   },
-  "_vendor-tiptap-BToE4gIE.js": {
-    "file": "assets/vendor-tiptap-BToE4gIE.js",
+  "_vendor-syntax-highlighting-CMyh9rKv.js": {
+    "file": "assets/vendor-syntax-highlighting-CMyh9rKv.js",
+    "name": "vendor-syntax-highlighting",
+    "imports": [
+      "_rolldown-runtime-8BhlS34s.js",
+      "_vendor-prosemirror-YeN6C1oA.js"
+    ]
+  },
+  "_vendor-tiptap-CLwLFphk.js": {
+    "file": "assets/vendor-tiptap-CLwLFphk.js",
     "name": "vendor-tiptap",
     "imports": [
-      "_rolldown-runtime-8BhlS34s.js"
+      "_vendor-syntax-highlighting-CMyh9rKv.js",
+      "_vendor-prosemirror-YeN6C1oA.js"
     ]
   },
   "assets/css/admin.css": {
-    "file": "assets/admin-style-BI1ivsoq.css",
+    "file": "assets/admin-style-BZa9JfHK.css",
     "name": "admin-style",
     "names": [
       "admin-style.css"
@@ -215,7 +228,7 @@
     "isEntry": true
   },
   "assets/css/style.css": {
-    "file": "assets/style-sbFVL5n2.css",
+    "file": "assets/style-BhdRdCGs.css",
     "name": "style",
     "names": [
       "style.css"
