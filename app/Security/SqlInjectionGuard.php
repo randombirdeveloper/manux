@@ -8,7 +8,6 @@ use InvalidArgumentException;
 
 class SqlInjectionGuard
 {
-
     public static function inspect(mixed $input): void
     {
         if (is_array($input)) {

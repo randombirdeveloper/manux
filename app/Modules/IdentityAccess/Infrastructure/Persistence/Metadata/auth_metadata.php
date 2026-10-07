@@ -6,8 +6,8 @@ return [
     'App\\Domain\\Entities\\FirewallBan' => [
         "table" => 'firewall_bans',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -34,8 +34,8 @@ return [
     'App\\Domain\\Entities\\OAuthIdentity' => [
         "table" => 'oauth_identities',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -76,9 +76,9 @@ return [
     ],
     'App\\Domain\\Entities\\PasswordReset' => [
         "table" => 'password_resets',
-        "primary_key" => NULL,
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "primary_key" => null,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'email' => [
                 'name' => 'email',
@@ -100,8 +100,8 @@ return [
     'App\\Domain\\Entities\\Permission' => [
         "table" => 'permissions',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -138,8 +138,8 @@ return [
     'App\\Domain\\Entities\\PersonalAccessTokenEntity' => [
         "table" => 'personal_access_tokens',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -191,8 +191,8 @@ return [
     'App\\Domain\\Entities\\Role' => [
         "table" => 'roles',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -259,8 +259,8 @@ return [
     'App\\Domain\\Entities\\RolePermission' => [
         "table" => 'role_permissions',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -282,8 +282,8 @@ return [
     'App\\Domain\\Entities\\SecurityLoginAttempt' => [
         "table" => 'security_login_attempts',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -330,8 +330,8 @@ return [
     'App\\Domain\\Entities\\TwoFactorRecoveryCode' => [
         "table" => 'two_factor_recovery_codes',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -355,6 +355,125 @@ return [
             ],
             'created_at' => [
                 'name' => 'created_at',
+                'type' => 'string',
+                'nullable' => false,
+            ],
+        ],
+    ],
+    'App\\Domain\\Entities\\RoleTranslation' => [
+        "table" => 'role_translations',
+        "primary_key" => 'id',
+        "version" => null,
+        "soft_delete" => null,
+        "columns" => [
+            'id' => [
+                'name' => 'id',
+                'type' => 'int',
+                'nullable' => true,
+            ],
+            'role_id' => [
+                'name' => 'role_id',
+                'type' => 'int',
+                'nullable' => false,
+            ],
+            'locale' => [
+                'name' => 'locale',
+                'type' => 'string',
+                'nullable' => false,
+            ],
+            'name' => [
+                'name' => 'name',
+                'type' => 'string',
+                'nullable' => false,
+            ],
+            'description' => [
+                'name' => 'description',
+                'type' => 'string',
+                'nullable' => true,
+            ],
+            'badge_text' => [
+                'name' => 'badge_text',
+                'type' => 'string',
+                'nullable' => true,
+            ],
+            'created_at' => [
+                'name' => 'created_at',
+                'type' => 'string',
+                'nullable' => false,
+            ],
+            'updated_at' => [
+                'name' => 'updated_at',
+                'type' => 'string',
+                'nullable' => false,
+            ],
+        ],
+    ],
+    'App\\Domain\\Entities\\RoleInheritance' => [
+        "table" => 'role_inheritances',
+        "primary_key" => 'id',
+        "version" => null,
+        "soft_delete" => null,
+        "columns" => [
+            'id' => [
+                'name' => 'id',
+                'type' => 'int',
+                'nullable' => true,
+            ],
+            'parent_role_id' => [
+                'name' => 'parent_role_id',
+                'type' => 'int',
+                'nullable' => false,
+            ],
+            'child_role_id' => [
+                'name' => 'child_role_id',
+                'type' => 'int',
+                'nullable' => false,
+            ],
+        ],
+    ],
+    'App\\Domain\\Entities\\LegacyUserPassword' => [
+        "table" => 'legacy_user_passwords',
+        "primary_key" => 'id',
+        "version" => null,
+        "soft_delete" => null,
+        "columns" => [
+            'id' => [
+                'name' => 'id',
+                'type' => 'int',
+                'nullable' => true,
+            ],
+            'user_id' => [
+                'name' => 'user_id',
+                'type' => 'int',
+                'nullable' => false,
+            ],
+            'scheme' => [
+                'name' => 'scheme',
+                'type' => 'string',
+                'nullable' => false,
+            ],
+            'hash' => [
+                'name' => 'hash',
+                'type' => 'string',
+                'nullable' => false,
+            ],
+            'salt' => [
+                'name' => 'salt',
+                'type' => 'string',
+                'nullable' => true,
+            ],
+            'extra' => [
+                'name' => 'extra',
+                'type' => 'string',
+                'nullable' => true,
+            ],
+            'created_at' => [
+                'name' => 'created_at',
+                'type' => 'string',
+                'nullable' => false,
+            ],
+            'updated_at' => [
+                'name' => 'updated_at',
                 'type' => 'string',
                 'nullable' => false,
             ],

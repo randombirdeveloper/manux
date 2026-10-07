@@ -24,6 +24,17 @@ final class IdentityAccessServiceProvider implements FeatureProviderInterface
     public function register(RegistrationContext $context): void
     {
         IdentityAccessRepositoryRegistrar::register($context);
+
+        $context->singleton(\App\Application\Contracts\CredentialVerificationServiceInterface::class, function () use ($context) {
+            return new \App\Modules\IdentityAccess\Application\Service\CredentialVerificationService(
+                $context->get(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class),
+                $context->get(\App\Modules\IdentityAccess\Domain\Repository\LegacyPasswordRepositoryInterface::class)
+            );
+        });
+
+        $context->singleton(\App\Modules\IdentityAccess\Application\Service\CredentialVerificationService::class, function () use ($context) {
+            return $context->get(\App\Application\Contracts\CredentialVerificationServiceInterface::class);
+        });
     }
 
     public function boot(RuntimeContext $context): void

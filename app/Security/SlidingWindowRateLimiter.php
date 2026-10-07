@@ -27,7 +27,7 @@ class SlidingWindowRateLimiter
         }
 
         $cutoff = $now - $decaySeconds;
-        $validTimestamps = array_filter($timestamps, fn($ts) => is_numeric($ts) && (int)$ts > $cutoff);
+        $validTimestamps = array_filter($timestamps, fn ($ts) => is_numeric($ts) && (int)$ts > $cutoff);
 
         return count($validTimestamps);
     }
@@ -43,7 +43,7 @@ class SlidingWindowRateLimiter
         }
 
         $cutoff = $now - $decaySeconds;
-        $validTimestamps = array_values(array_filter($timestamps, fn($ts) => is_numeric($ts) && (int)$ts > $cutoff));
+        $validTimestamps = array_values(array_filter($timestamps, fn ($ts) => is_numeric($ts) && (int)$ts > $cutoff));
         $validTimestamps[] = $now;
 
         $this->cache->set($cacheKey, $validTimestamps, $decaySeconds);
@@ -73,7 +73,7 @@ class SlidingWindowRateLimiter
         }
 
         $cutoff = $now - $decaySeconds;
-        $validTimestamps = array_filter($timestamps, fn($ts) => is_numeric($ts) && (int)$ts > $cutoff);
+        $validTimestamps = array_filter($timestamps, fn ($ts) => is_numeric($ts) && (int)$ts > $cutoff);
 
         $currentAttempts = count($validTimestamps);
         $allowed = $currentAttempts < $maxAttempts;

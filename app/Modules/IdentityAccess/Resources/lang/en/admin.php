@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'members' =>
-    array (
+     [
       'ban' => 'Ban User',
       'banned' => 'Banned',
       'confirm_delete' => 'Are you sure you want to delete this member?',
@@ -23,9 +23,9 @@ return array (
       'title' => 'Member Management',
       'unban' => 'Unban',
       'username' => 'Username',
-    ),
+    ],
     'roles' =>
-    array (
+     [
       'admin' => 'Administrator',
       'all_groups' => 'All Groups',
       'badge_css' => 'Badge Custom CSS Style',
@@ -129,7 +129,7 @@ return array (
       'permission_help_toggle' => 'Click tabs once to view group; double click to toggle all permissions in group.',
       'permissions_for' => 'Permissions for :role',
       'presets' =>
-      array (
+       [
         'brand_indigo' => 'Brand Indigo',
         'crimson_royal' => 'Crimson Royal',
         'cyberpunk_neon' => 'Cyberpunk Neon',
@@ -137,7 +137,7 @@ return array (
         'emerald_vip' => 'Emerald VIP',
         'golden_champion' => 'Golden Champion',
         'sunset_orange' => 'Sunset Orange',
-      ),
+      ],
       'max_dm_conversations' => 'Max Direct Conversations',
       'max_dm_messages' => 'Max Direct Messages',
       'role_description' => 'Description',
@@ -158,9 +158,9 @@ return array (
       'users_count' => 'Users Count',
       'validation_name_required' => 'Please provide a valid role name.',
       'vip_member' => 'VIP Member',
-    ),
+    ],
     'tokens' =>
-    array (
+     [
       'abilities' => 'Token Abilities / Scopes',
       'confirm_revoke' => 'Are you sure you want to revoke this access token immediately?',
       'expires_at' => 'Expires At',
@@ -172,6 +172,6 @@ return array (
       'stat_used' => 'Used Tokens',
       'title' => 'Personal Access Tokens',
       'user' => 'User',
-    ),
-  ),
-);
+    ],
+  ],
+];

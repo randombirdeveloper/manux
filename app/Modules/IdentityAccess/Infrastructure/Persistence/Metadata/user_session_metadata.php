@@ -6,8 +6,8 @@ return [
     'App\\Domain\\Entities\\UserSecuritySession' => [
         "table" => 'user_security_sessions',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -74,8 +74,8 @@ return [
     'App\\Domain\\Entities\\UserTwoFactorAuth' => [
         "table" => 'user_two_factor_auth',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',

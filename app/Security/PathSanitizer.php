@@ -8,7 +8,6 @@ use InvalidArgumentException;
 
 class PathSanitizer
 {
-
     public static function sanitizePath(string $path, ?string $baseDir = null): string
     {
 

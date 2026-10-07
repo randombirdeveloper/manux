@@ -25,11 +25,8 @@ return new class extends Migration {
         assert($pdo instanceof \PDO || $pdo instanceof \App\Database\MemoryPdo || $pdo instanceof \App\Database\MigrationDatabase);
         $tableDefinitions = $this->getTableDefinitions();
 
-        
-        
         $this->preValidateAll($pdo, $tableDefinitions);
 
-        
         $isSqlite = $this->driver($pdo) === 'sqlite';
         $castExpr = $isSqlite ? "CAST(`status` AS TEXT)" : "CAST(`status` AS CHAR)";
 
@@ -90,7 +87,6 @@ return new class extends Migration {
         }
     }
 
-    
     private function preValidateAll(object $pdo, array $tableDefinitions): void
     {
         assert($pdo instanceof \PDO || $pdo instanceof \App\Database\MemoryPdo || $pdo instanceof \App\Database\MigrationDatabase);
@@ -99,7 +95,6 @@ return new class extends Migration {
                 continue;
             }
 
-            
             $enumClass = $def['enum'];
             $validInts = $enumClass::values();
             $forwardMap = $this->buildForwardMap($def);
@@ -134,10 +129,9 @@ return new class extends Migration {
         }
     }
 
-    
     private function buildForwardMap(array $def): array
     {
-        
+
         $enumClass = $def['enum'];
         $map = $enumClass::legacyStringMap();
 
@@ -150,10 +144,9 @@ return new class extends Migration {
         return $map;
     }
 
-    
     private function buildReverseMap(array $def): array
     {
-        
+
         $enumClass = $def['enum'];
         $map = $enumClass::intToLegacyStringMap();
 
@@ -166,7 +159,6 @@ return new class extends Migration {
         return $map;
     }
 
-    
     private function getTableDefinitions(): array
     {
         return [
@@ -235,7 +227,7 @@ return new class extends Migration {
                 'default_str' => 'saved',
                 'length' => 32,
                 'skip_alter' => false,
-                
+
                 'extra_forward' => [],
             ],
             'user_warnings' => [

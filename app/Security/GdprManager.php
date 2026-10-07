@@ -35,13 +35,13 @@ class GdprManager
                 'email' => $user->email,
                 'created_at' => $user->created_at,
             ],
-            'threads' => array_map(fn(Thread $t) => [
+            'threads' => array_map(fn (Thread $t) => [
                 'id' => $t->id,
                 'title' => $t->title,
                 'content' => $t->content,
                 'created_at' => $t->created_at,
             ], $threads),
-            'posts' => array_map(fn(Post $p) => [
+            'posts' => array_map(fn (Post $p) => [
                 'id' => $p->id,
                 'thread_id' => $p->thread_id,
                 'content' => $p->content,

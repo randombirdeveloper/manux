@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'members' =>
-    array (
+     [
       'ban' => 'Benutzer sperren',
       'banned' => 'Gesperrt',
       'confirm_delete' => 'Möchten Sie dieses Mitglied wirklich löschen?',
@@ -23,9 +23,9 @@ return array (
       'title' => 'Mitglieder-Verwaltung',
       'unban' => 'Entsperren',
       'username' => 'Benutzername',
-    ),
+    ],
     'roles' =>
-    array (
+     [
       'admin' => 'Administrator',
       'all_groups' => 'Alle Gruppen',
       'badge_css' => 'Abzeichen Benutzerdefinierter CSS-Stil',
@@ -129,7 +129,7 @@ return array (
       'permission_help_toggle' => 'Klicken Sie einmal auf die Registerkarte, um die Gruppe anzuzeigen; doppelklicken Sie, um alle Berechtigungen der Gruppe umzuschalten.',
       'permissions_for' => 'Berechtigungen für :role',
       'presets' =>
-      array (
+       [
         'brand_indigo' => 'Brand Indigo',
         'crimson_royal' => 'Crimson Royal',
         'cyberpunk_neon' => 'Cyberpunk Neon',
@@ -137,7 +137,7 @@ return array (
         'emerald_vip' => 'Emerald VIP',
         'golden_champion' => 'Golden Champion',
         'sunset_orange' => 'Sunset Orange',
-      ),
+      ],
       'max_dm_conversations' => 'Max. Direktunterhaltungen',
       'max_dm_messages' => 'Max. Direktnachrichten',
       'role_description' => 'Beschreibung',
@@ -158,9 +158,9 @@ return array (
       'users_count' => 'Benutzeranzahl',
       'validation_name_required' => 'Bitte geben Sie einen gültigen Rollennamen ein.',
       'vip_member' => 'VIP-Mitglied',
-    ),
+    ],
     'tokens' =>
-    array (
+     [
       'abilities' => 'Berechtigungsbereiche',
       'confirm_revoke' => 'Möchten Sie dieses Zugriffstoken wirklich sofort widerrufen?',
       'expires_at' => 'Gültig bis',
@@ -172,6 +172,6 @@ return array (
       'stat_used' => 'Verwendete Token',
       'title' => 'Persönliche Zugriffstoken',
       'user' => 'Benutzer',
-    ),
-  ),
-);
+    ],
+  ],
+];

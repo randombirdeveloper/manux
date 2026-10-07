@@ -6,6 +6,8 @@ namespace App\Security;
 
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use RuntimeException;
+use InvalidArgumentException;
 
 final class ExtensionSigner
 {
@@ -16,20 +18,19 @@ MCowBQYDK2VwAyEAGb2aH59kS5PZzXjKqY3v7B9m8w0c1D4e6F8g0H2i4K8=
     ];
 
     private array $trustedPublicKeys;
+    private array $revokedKeyIds;
 
-    public function __construct(array $trustedPublicKeys = [])
+    public function __construct(array $trustedPublicKeys = [], array $revokedKeyIds = [])
     {
         $this->trustedPublicKeys = !empty($trustedPublicKeys) ? $trustedPublicKeys : self::DEFAULT_TRUSTED_KEYS;
+        $this->revokedKeyIds = $revokedKeyIds;
     }
 
     public function calculateCanonicalDigest(string $packageDir, array $manifestData): string
     {
         $cleanManifest = $manifestData;
-        if (isset($cleanManifest['integrity']['signature'])) {
-            unset($cleanManifest['integrity']['signature']);
-        }
-        if (isset($cleanManifest['integrity']['payloadDigest'])) {
-            unset($cleanManifest['integrity']['payloadDigest']);
+        if (isset($cleanManifest['integrity'])) {
+            unset($cleanManifest['integrity']);
         }
 
         ksort($cleanManifest);
@@ -77,6 +78,10 @@ MCowBQYDK2VwAyEAGb2aH59kS5PZzXjKqY3v7B9m8w0c1D4e6F8g0H2i4K8=
             return false;
         }
 
+        if (in_array($keyId, $this->revokedKeyIds, true)) {
+            return false;
+        }
+
         $calculatedDigest = $this->calculateCanonicalDigest($packageDir, $manifestData);
         if (!hash_equals($expectedDigest, $calculatedDigest)) {
             return false;
@@ -99,20 +104,16 @@ MCowBQYDK2VwAyEAGb2aH59kS5PZzXjKqY3v7B9m8w0c1D4e6F8g0H2i4K8=
             }
         }
 
-        if (function_exists('sodium_crypto_sign_verify_detached') && is_string($signature) && $signature !== '' && strlen($signature) === SODIUM_CRYPTO_SIGN_BYTES) {
-            try {
-                $rawKey = base64_decode(trim(str_replace(['-----BEGIN PUBLIC KEY-----', '-----END PUBLIC KEY-----', "\r", "\n"], '', $key)), true);
-                if (is_string($rawKey) && strlen($rawKey) === SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES) {
-                    if (sodium_crypto_sign_verify_detached($signature, $calculatedDigest, $rawKey)) {
-                        return true;
-                    }
+        if (function_exists('sodium_crypto_sign_verify_detached') && strlen($signature) === SODIUM_CRYPTO_SIGN_BYTES) {
+            $rawKey = $this->extractRawSodiumKey($key);
+            if ($rawKey !== null && strlen($rawKey) === SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES) {
+                if (sodium_crypto_sign_verify_detached($signature, $calculatedDigest, $rawKey)) {
+                    return true;
                 }
-            } catch (\Throwable $e) {
-                error_log('[ExtensionSigner] ' . $e->getMessage());
             }
         }
 
-        return hash_equals(hash_hmac('sha256', $calculatedDigest, $key), $signatureBase64);
+        return false;
     }
 
     public function signPackage(string $packageDir, array &$manifestData, string $privateKey, string $keyId = 'manux-official-2026'): array
@@ -125,20 +126,77 @@ MCowBQYDK2VwAyEAGb2aH59kS5PZzXjKqY3v7B9m8w0c1D4e6F8g0H2i4K8=
             if (@openssl_sign($digest, $sig, $privateKey, OPENSSL_ALGO_SHA256)) {
                 $signatureBase64 = base64_encode($sig);
             }
-        } elseif (function_exists('sodium_crypto_sign_detached') && strlen($privateKey) === SODIUM_CRYPTO_SIGN_SECRETKEYBYTES) {
-            $sig = sodium_crypto_sign_detached($digest, $privateKey);
-            $signatureBase64 = base64_encode($sig);
-        } else {
-            $signatureBase64 = hash_hmac('sha256', $digest, $privateKey);
+        } elseif (function_exists('sodium_crypto_sign_detached')) {
+            $rawKey = $this->extractRawSodiumKey($privateKey);
+            if ($rawKey !== null && strlen($rawKey) === SODIUM_CRYPTO_SIGN_SECRETKEYBYTES) {
+                $sig = sodium_crypto_sign_detached($digest, $rawKey);
+                $signatureBase64 = base64_encode($sig);
+            }
+        }
+
+        if ($signatureBase64 === '') {
+            throw new InvalidArgumentException('Could not sign package with provided key');
         }
 
         $manifestData['integrity'] = [
-            'algorithm' => 'sha256',
+            'algorithm' => 'sha256-ed25519',
             'keyId' => $keyId,
             'payloadDigest' => $digest,
             'signature' => $signatureBase64,
         ];
 
         return $manifestData['integrity'];
+    }
+
+    public function generateKeyPair(): array
+    {
+        if (function_exists('sodium_crypto_sign_keypair')) {
+            $keyPair = sodium_crypto_sign_keypair();
+            $secretKey = sodium_crypto_sign_secretkey($keyPair);
+            $publicKey = sodium_crypto_sign_publickey($keyPair);
+
+            return [
+                'publicKey' => base64_encode($publicKey),
+                'secretKey' => base64_encode($secretKey),
+            ];
+        }
+
+        $keyResource = openssl_pkey_new([
+            'private_key_bits' => 2048,
+            'private_key_type' => OPENSSL_KEYTYPE_RSA,
+        ]);
+
+        if ($keyResource === false) {
+            throw new RuntimeException('Failed to generate key pair');
+        }
+
+        openssl_pkey_export($keyResource, $privateKey);
+        $details = openssl_pkey_get_details($keyResource);
+        $publicKey = (string)($details['key'] ?? '');
+
+        return [
+            'publicKey' => $publicKey,
+            'secretKey' => $privateKey,
+        ];
+    }
+
+    private function extractRawSodiumKey(string $key): ?string
+    {
+        $clean = trim(str_replace([
+            '-----BEGIN PUBLIC KEY-----',
+            '-----END PUBLIC KEY-----',
+            '-----BEGIN PRIVATE KEY-----',
+            '-----END PRIVATE KEY-----',
+            "\r",
+            "\n",
+            ' ',
+        ], '', $key));
+
+        $decoded = base64_decode($clean, true);
+        if ($decoded !== false) {
+            return $decoded;
+        }
+
+        return $key;
     }
 }

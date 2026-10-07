@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'members' =>
-    array (
+     [
       'ban' => 'Hesabı Yasakla (Ban)',
       'banned' => 'Yasaklı',
       'confirm_delete' => 'Bu üyeyi silmek istediğinizden emin misiniz?',
@@ -23,9 +23,9 @@ return array (
       'title' => 'Üye Yönetimi',
       'unban' => 'Yasağı Kaldır',
       'username' => 'Kullanıcı Adı',
-    ),
+    ],
     'roles' =>
-    array (
+     [
       'admin' => 'Yöneticiler',
       'all_groups' => 'Tüm Gruplar',
       'badge_css' => 'Rozet Özel CSS Stili',
@@ -129,7 +129,7 @@ return array (
       'permission_help_toggle' => 'Sekmelere tek tıklayarak grubu görüntüleyebilir, çift tıklayarak grubun tüm izinlerini seçip kaldırabilirsiniz.',
       'permissions_for' => ':role Rolü İzinleri',
       'presets' =>
-      array (
+       [
         'brand_indigo' => 'Brand Indigo',
         'crimson_royal' => 'Crimson Royal',
         'cyberpunk_neon' => 'Cyberpunk Neon',
@@ -137,7 +137,7 @@ return array (
         'emerald_vip' => 'Emerald VIP',
         'golden_champion' => 'Golden Champion',
         'sunset_orange' => 'Sunset Orange',
-      ),
+      ],
       'max_dm_conversations' => 'Maksimum Direkt Sohbet',
       'max_dm_messages' => 'Maksimum Direkt Mesaj',
       'role_description' => 'Açıklama',
@@ -158,9 +158,9 @@ return array (
       'users_count' => 'Kullanıcı Sayısı',
       'validation_name_required' => 'Lütfen geçerli bir rol adı giriniz.',
       'vip_member' => 'VIP Üyeler',
-    ),
+    ],
     'tokens' =>
-    array (
+     [
       'abilities' => 'Yetki Kapsamları',
       'confirm_revoke' => 'Bu erişim tokenını derhal iptal etmek istediğinize emin misiniz?',
       'expires_at' => 'Bitiş Tarihi',
@@ -172,6 +172,6 @@ return array (
       'stat_used' => 'Kullanılmış Jetonlar',
       'title' => 'Kişisel Erişim Tokenları',
       'user' => 'Kullanıcı',
-    ),
-  ),
-);
+    ],
+  ],
+];

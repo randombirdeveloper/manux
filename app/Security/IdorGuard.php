@@ -8,7 +8,6 @@ use App\Exceptions\ForbiddenException;
 
 class IdorGuard
 {
-
     public static function checkOwnership(int $resourceOwnerId, int $currentUserId, bool $isAdmin = false, string $resourceName = 'Resource'): void
     {
         if ($currentUserId <= 0) {

@@ -98,5 +98,17 @@ final class IdentityAccessRepositoryRegistrar
         $context->singleton(\App\Domain\Repositories\TokenRepositoryInterface::class, function () use ($context) {
             return new \App\Infrastructure\Persistence\EntityManagerTokenRepository($context->get(EntityStoreInterface::class));
         });
+
+        $context->singleton(\App\Modules\IdentityAccess\Domain\Repository\RoleTranslationRepositoryInterface::class, function () use ($context) {
+            return new DatabaseRoleTranslationRepository($context->get(EntityStoreInterface::class));
+        });
+
+        $context->singleton(\App\Modules\IdentityAccess\Domain\Repository\RoleInheritanceRepositoryInterface::class, function () use ($context) {
+            return new DatabaseRoleInheritanceRepository($context->get(EntityStoreInterface::class));
+        });
+
+        $context->singleton(\App\Modules\IdentityAccess\Domain\Repository\LegacyPasswordRepositoryInterface::class, function () use ($context) {
+            return new DatabaseLegacyPasswordRepository($context->get(EntityStoreInterface::class));
+        });
     }
 }

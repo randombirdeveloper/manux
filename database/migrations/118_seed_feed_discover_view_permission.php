@@ -26,7 +26,6 @@ return new class extends Migration {
                 $permId = (int)$existing;
             }
 
-            
             if ($slug === 'feed.discover.view') {
                 $roleStmt = $pdo->prepare("SELECT id FROM roles WHERE code IN ('admin', 'moderator', 'member', 'vip') OR slug IN ('admin', 'moderator', 'member', 'vip')");
                 $roleStmt->execute();
@@ -43,7 +42,6 @@ return new class extends Migration {
                 }
             }
 
-            
             if ($slug === 'theme.pagebuilder.publish') {
                 $roleStmt = $pdo->prepare("SELECT id FROM roles WHERE code IN ('admin', 'super_admin') OR slug IN ('admin', 'super_admin')");
                 $roleStmt->execute();

@@ -8,10 +8,11 @@ use App\I18n\Translator;
 
 final class SessionManager
 {
-
     private static array $activeSessions = [];
 
-    public function __construct(private ?Translator $translator = null) {}
+    public function __construct(private ?Translator $translator = null)
+    {
+    }
 
     public function getTranslator(): ?Translator
     {
