@@ -26,6 +26,8 @@ final class UrlLocalizationScanner
         '.system_generated',
         'tests/Fixtures/snapshots',
         'scratch',
+        'test-results',
+        'playwright-report',
     ];
 
     private const EXCLUDED_FILES = [

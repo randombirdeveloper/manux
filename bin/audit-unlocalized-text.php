@@ -31,6 +31,8 @@ final class UnlocalizedTextAuditor
         'public/test',
         '.system_generated',
         'scratch',
+        'test-results',
+        'playwright-report',
     ];
 
     private const EXCLUDED_FILES = [
