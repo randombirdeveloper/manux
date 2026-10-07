@@ -43,12 +43,25 @@ function parseCssTokens(cssContent) {
   return tokens;
 }
 
+function readCssWithImports(filePath) {
+  let content = fs.readFileSync(filePath, 'utf8');
+  const importRegex = /@import\s+(?:url\(['"]?|['"])([^'")]+)['"]?\)?;?/g;
+  let match;
+  while ((match = importRegex.exec(content)) !== null) {
+    const importPath = path.resolve(path.dirname(filePath), match[1]);
+    if (fs.existsSync(importPath)) {
+      content += '\n' + fs.readFileSync(importPath, 'utf8');
+    }
+  }
+  return content;
+}
+
 function buildTokens() {
   if (!fs.existsSync(tokensCssPath)) {
     throw new Error(`Tokens CSS file not found at: ${tokensCssPath}`);
   }
 
-  const cssContent = fs.readFileSync(tokensCssPath, 'utf8');
+  const cssContent = readCssWithImports(tokensCssPath);
   const tokens = parseCssTokens(cssContent);
 
   fs.writeFileSync(outputJsonPath, JSON.stringify(tokens, null, 2), 'utf8');

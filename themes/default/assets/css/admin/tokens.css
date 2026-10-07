@@ -29,6 +29,10 @@
     --admin-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     --admin-text-main: var(--admin-text);
     --admin-text-muted: var(--admin-muted);
+    --focus-ring: 0 0 0 3px var(--brand-ring);
+    --focus-visible-outline: 2px solid var(--brand-primary);
+    --focus-visible-offset: 2px;
+    --touch-target-min: 44px;
 }
 
 .sr-only {
