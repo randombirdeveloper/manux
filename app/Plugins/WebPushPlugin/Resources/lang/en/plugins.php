@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'web_push' =>
-  array (
+   [
     'author' => 'Mobile Core Team',
     'default_body' => 'New notification',
     'default_title' => 'Forum Alert',
@@ -18,5 +18,5 @@ return array (
     'subscribed' => 'Push notifications enabled successfully.',
     'unsubscribed' => 'Push notifications disabled.',
     'vapid_public_key' => 'VAPID Public Key',
-  ),
-);
+  ],
+];

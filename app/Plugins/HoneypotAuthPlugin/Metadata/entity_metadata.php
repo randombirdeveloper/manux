@@ -6,8 +6,8 @@ return [
     'App\\Plugins\\HoneypotAuthPlugin\\Entities\\HoneypotLoginAttempt' => [
         "table" => 'honeypot_login_attempts',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',

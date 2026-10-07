@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'newsletter' =>
-  array (
+   [
     'active_subscribers' => 'Aktive Abonnenten',
     'admin_subtitle' => 'Kampagnen verfassen, Zielgruppen auswählen und Zustellungsmetriken überwachen.',
     'admin_title' => 'Massen-E-Mail & Newsletter-Versand',
@@ -34,5 +34,5 @@ return array (
     'tagline' => 'Bleiben Sie über Neuigkeiten und Ankündigungen informiert.',
     'subscribe_failed' => 'Abonnement konnte nicht verarbeitet werden.',
     'network_error' => 'Ein Netzwerkfehler ist aufgetreten.',
-  ),
-);
+  ],
+];

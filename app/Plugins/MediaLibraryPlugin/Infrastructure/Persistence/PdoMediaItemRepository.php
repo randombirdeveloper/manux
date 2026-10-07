@@ -135,7 +135,7 @@ class PdoMediaItemRepository implements MediaItemRepositoryInterface
 
         $rows = $builder->offset($offset)->limit($perPage)->get();
 
-        return array_map(fn(array $row): MediaItem => $this->hydrate($row), is_array($rows) ? $rows : []);
+        return array_map(fn (array $row): MediaItem => $this->hydrate($row), is_array($rows) ? $rows : []);
     }
 
     public function count(string $tenantId = 'default', array $filters = []): int

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'announcement' =>
-  array (
+   [
     'author' => 'Forum Core Team',
     'description' => 'Geplante Benachrichtigungen und Hinweisbanner für die Community.',
     'name' => 'Ankündigungsbanner',
-  ),
-);
+  ],
+];

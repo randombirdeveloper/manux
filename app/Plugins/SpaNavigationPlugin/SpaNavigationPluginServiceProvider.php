@@ -68,9 +68,9 @@ final class SpaNavigationPluginServiceProvider implements FeatureProviderInterfa
     {
         $viewDir = \App\Core\Path::plugin('SpaNavigationPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('spa_navigation', 'plugin.spa_navigation', $viewDir, array (
+            return [new ViewSource('spa_navigation', 'plugin.spa_navigation', $viewDir, [
   0 => 'admin/spa/index',
-))];
+])];
         }
 
         return [];

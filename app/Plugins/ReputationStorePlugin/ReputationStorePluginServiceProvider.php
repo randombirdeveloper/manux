@@ -68,9 +68,9 @@ final class ReputationStorePluginServiceProvider implements FeatureProviderInter
     {
         $viewDir = \App\Core\Path::plugin('ReputationStorePlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('reputation_store', 'plugin.reputation_store', $viewDir, array (
+            return [new ViewSource('reputation_store', 'plugin.reputation_store', $viewDir, [
   0 => 'admin/reputation-store/index',
-))];
+])];
         }
 
         return [];

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'blocks' =>
-    array (
+     [
       'hide_profile' => 'Engellenen Kişiden Profili Gizle',
       'hide_profile_help' => 'Etkinleştirildiğinde, engellenen kullanıcı engelleyen kişinin profilini göremez.',
       'hide_replies' => 'Engellenen Kişiden Yanıtları Gizle',
@@ -18,6 +18,6 @@ return array (
       'role_limits_title' => 'Rol Başına Maksimum Engelleme Sınırları',
       'subtitle' => 'Üye gizliliği ve kullanıcı engelleme kısıtlamalarını yapılandırın.',
       'title' => 'Kullanıcı Engelleme Politikaları',
-    ),
-  ),
-);
+    ],
+  ],
+];

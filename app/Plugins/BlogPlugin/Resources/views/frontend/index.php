@@ -51,16 +51,14 @@ $buildUrl = static function (array $overrides = []) use ($search, $scope, $sort,
 };
 
 $userRoleId = (int)($_SESSION['role_id'] ?? ($_SESSION['user']['role_id'] ?? 0));
-$isAdmin = !empty($_SESSION['is_admin'])
-    || !empty($_SESSION['user']['is_admin'])
-    || (($_SESSION['role'] ?? ($_SESSION['user']['role'] ?? '')) === 'admin')
-    || ($userRoleId === 1);
+$currentUserId = (int)(current_user_id() ?? 0);
+$isAdmin = function_exists('current_user_has_capability') && (
+    current_user_has_capability(\App\Domain\Enums\SystemCapability::ADMIN_ACCESS, $currentUserId)
+    || current_user_has_capability(\App\Domain\Enums\SystemCapability::ROOT, $currentUserId)
+);
 
 $rbac = function_exists('app') && app()->has(\App\Auth\RbacEngine::class) ? app(\App\Auth\RbacEngine::class) : null;
-$canCreateBlog = $isAdmin || ($rbac !== null && $userRoleId > 0 && (
-    $rbac->roleHasPermission($userRoleId, 'blog.posts.create')
-    || $rbac->roleHasPermission($userRoleId, 'blog.create')
-));
+$canCreateBlog = $isAdmin || ($rbac !== null && $userRoleId > 0 && $rbac->roleHasPermission($userRoleId, \App\Plugins\BlogPlugin\BlogPermission::CREATE));
 $createBlogUrl = route('blog.author.create');
 
 $breadcrumbs = [
@@ -310,9 +308,14 @@ ob_start();
             <div class="blog-widget__popular-list">
                 <?php foreach ($popularPosts as $pop): ?>
                     <?php
-                    $popRev = $pop->getLiveRevision() ?? $pop->getCurrentRevision();
-                    if ($popRev === null) continue;
-                    $popUrl = route('blog.show', ['slug' => $pop->getSlug()]);
+                    if (!is_object($pop)) {
+                        continue;
+                    }
+                    $popRev = method_exists($pop, 'getLiveRevision') ? ($pop->getLiveRevision() ?? $pop->getCurrentRevision()) : null;
+                    if ($popRev === null) {
+                        continue;
+                    }
+                    $popUrl = method_exists($pop, 'getSlug') ? route('blog.show', ['slug' => $pop->getSlug()]) : '#';
                     ?>
                     <a href="<?= sanitize($popUrl) ?>" class="blog-widget__pop-item">
                         <span class="blog-widget__pop-title"><?= sanitize($popRev->getTitle()) ?></span>
@@ -449,7 +452,7 @@ $renderedWidgets = ob_get_clean();
 
         <?php
         $isFirstPageUnfiltered = ($activeCategory === null && $activeTag === null && $activeAuthor === null && $search === '' && $currentPage === 1 && empty($dateFrom) && empty($dateTo));
-        ?>
+?>
         <?php if ($isFirstPageUnfiltered && $totalCount > 1): ?>
             <div class="blog-hero-slot<?= $layoutMode === 'sidebar' ? ' hidden' : '' ?>" id="blog-hero-slot"<?= $layoutMode === 'sidebar' ? ' hidden' : '' ?>>
                 <?= \App\View\Components\ComponentRegistry::getInstance()->get('blog_slider')?->render() ?? '' ?>
@@ -460,7 +463,7 @@ $renderedWidgets = ob_get_clean();
             <main class="blog-main-content">
                 <?php if (empty($posts)): ?>
                     <?php
-                    $actions = [];
+            $actions = [];
                     if ($hasActiveFilters) {
                         $actions[] = [
                             'label' => __('blog.common.clear_filters'),
@@ -490,12 +493,17 @@ $renderedWidgets = ob_get_clean();
                     <div class="blog-cards-grid<?= $isSinglePost ? ' blog-cards-grid--single' : '' ?>">
                         <?php foreach ($posts as $post): ?>
                             <?php
-                            $rev = $post->getLiveRevision() ?? $post->getCurrentRevision();
-                            if ($rev === null) continue;
-                            $postUrl = route('blog.show', ['slug' => $post->getSlug()]);
+                            if (!is_object($post)) {
+                                continue;
+                            }
+                            $rev = method_exists($post, 'getLiveRevision') ? ($post->getLiveRevision() ?? $post->getCurrentRevision()) : null;
+                            if ($rev === null) {
+                                continue;
+                            }
+                            $postUrl = method_exists($post, 'getSlug') ? route('blog.show', ['slug' => $post->getSlug()]) : '#';
                             $cover = $rev->getCoverImagePath();
-                            $author = $post->getAuthorData();
-                            $categoriesList = $post->getCategories();
+                            $author = method_exists($post, 'getAuthorData') ? $post->getAuthorData() : null;
+                            $categoriesList = method_exists($post, 'getCategories') ? $post->getCategories() : [];
                             ?>
                             <article class="blog-card<?= $isSinglePost ? ' blog-card--featured' : '' ?>" data-post-id="<?= $post->getId() ?>">
                                 <a href="<?= sanitize($postUrl) ?>" class="blog-card__cover-link" tabindex="-1" data-load-text="<?= sanitize(__('blog.common.load_image')) ?>" data-retry-text="<?= sanitize(__('blog.common.retry')) ?>" data-loading-text="<?= sanitize(__('blog.common.image_loading')) ?>">

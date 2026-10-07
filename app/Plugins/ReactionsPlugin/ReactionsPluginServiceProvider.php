@@ -20,7 +20,7 @@ final class ReactionsPluginServiceProvider implements FeatureProviderInterface
 
     public function register(RegistrationContext $context): void
     {
-        }
+    }
 
     public function routes(): array
     {

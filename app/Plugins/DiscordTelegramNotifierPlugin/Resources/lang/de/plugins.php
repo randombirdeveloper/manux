@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'bot_notifier' =>
-  array (
+   [
     'author' => 'Integrations-Team',
     'description' => 'Überträgt neue Themen, dringende Berichte und Systemwarnungen an Discord und Telegram.',
     'discord_enabled' => 'Discord-Embed-Warnungen aktivieren',
@@ -25,5 +25,5 @@ return array (
     'test_sent' => 'Test-Bot-Benachrichtigung erfolgreich gesendet.',
     'title' => 'Chatbot-Benachrichtigungsmanager',
     'trigger_conditions' => 'Auslösebedingungen',
-  ),
-);
+  ],
+];

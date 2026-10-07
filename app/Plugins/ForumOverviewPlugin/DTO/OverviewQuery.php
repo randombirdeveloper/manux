@@ -15,7 +15,8 @@ final class OverviewQuery
         public readonly array $categoryFilterIds = [],
         public readonly int $popularityPeriodDays = 30,
         public readonly int $onlineWindowMinutes = 15
-    ) {}
+    ) {
+    }
 
     public function getLimit(string $block, int $default = 5): int
     {

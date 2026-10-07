@@ -69,9 +69,9 @@ final class AttachmentPluginServiceProvider implements FeatureProviderInterface
     {
         $viewDir = \App\Core\Path::plugin('AttachmentPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('attachment', 'plugin.attachment', $viewDir, array (
+            return [new ViewSource('attachment', 'plugin.attachment', $viewDir, [
   0 => 'admin/attachments/settings',
-))];
+])];
         }
 
         return [];

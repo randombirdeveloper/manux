@@ -41,15 +41,23 @@ if (empty($visibleTabs) && !empty($settings->enabledTabs)) {
 $activeTab = in_array($settings->defaultTab, $visibleTabs, true) ? $settings->defaultTab : ($visibleTabs[0] ?? 'recent_topics');
 $activePaneId = $overviewId . '-panel-' . $activeTab;
 $collapseStorageKey = 'overview:' . $tenantKey . ':' . $safeInstanceKey . ':collapsed';
-$autoRefreshAttrs = '';
+$autoRefreshUrl = '';
+$interval = 0;
 if ($settings->autoRefreshEnabled && $settings->autoRefreshIntervalSeconds >= 30) {
     $interval = $settings->autoRefreshIntervalSeconds;
     $fragmentUrl = route('forum_overview.fragment', [], $locale);
-    $autoRefreshAttrs = ' hx-get="' . htmlspecialchars($fragmentUrl . '?tab=' . rawurlencode($activeTab)) . '" hx-trigger="every ' . $interval . 's" hx-target="#' . htmlspecialchars($activePaneId) . '" hx-swap="innerHTML"';
+    $autoRefreshUrl = $fragmentUrl . '?tab=' . rawurlencode($activeTab);
 }
 ?>
 <section class="overview-shell" id="<?= htmlspecialchars($overviewId) ?>" data-overview-root data-overview-density="<?= htmlspecialchars($settings->density->value) ?>">
-    <div class="overview-poller hidden" aria-hidden="true"<?= $autoRefreshAttrs ?>></div>
+    <div class="overview-poller hidden" aria-hidden="true"
+        <?php if ($autoRefreshUrl !== ''): ?>
+            hx-get="<?= htmlspecialchars($autoRefreshUrl) ?>"
+            hx-trigger="every <?= (int)$interval ?>s"
+            hx-target="#<?= htmlspecialchars($activePaneId) ?>"
+            hx-swap="innerHTML"
+        <?php endif; ?>
+    ></div>
     <?php if ($settings->showTitle): ?>
         <div class="overview-header">
             <h2 class="overview-header__title">
@@ -61,10 +69,10 @@ if ($settings->autoRefreshEnabled && $settings->autoRefreshIntervalSeconds >= 30
             <div class="overview-header__actions">
                 <?php
                 $createTopicUrl = route('threads.create', [], $locale);
-                $newTopicUrl = $isMember
-                    ? $createTopicUrl
-                    : route('login', [], $locale) . '?return_to=' . urlencode($createTopicUrl);
-                ?>
+        $newTopicUrl = $isMember
+            ? $createTopicUrl
+            : route('login', [], $locale) . '?return_to=' . urlencode($createTopicUrl);
+        ?>
                 <a href="<?= htmlspecialchars($newTopicUrl) ?>" class="btn btn--primary btn--sm overview-new-topic-btn">
                     <i class="fa-solid fa-plus"></i>
                     <span><?= htmlspecialchars(ltrim((string)__('plugins.forum_overview.new_topic', [], $locale), '+ ')) ?></span>
@@ -79,27 +87,27 @@ if ($settings->autoRefreshEnabled && $settings->autoRefreshIntervalSeconds >= 30
     <div class="overview-body" id="<?= htmlspecialchars($overviewId . '-body') ?>">
         <?php if ($settings->mode->value === 'columns'): ?>
             <?= $templateEngine->render('plugin.forum_overview::public/columns', [
-                'settings' => $settings,
-                'snapshot' => $snapshot,
-                'avatarProvider' => $avatarProvider,
-                'tenantKey' => $tenantKey,
-                'locale' => $locale,
-                'templateEngine' => $templateEngine,
-                'overviewId' => $overviewId,
-                'visibleTabs' => $visibleTabs,
-                'activeTab' => $activeTab,
+        'settings' => $settings,
+        'snapshot' => $snapshot,
+        'avatarProvider' => $avatarProvider,
+        'tenantKey' => $tenantKey,
+        'locale' => $locale,
+        'templateEngine' => $templateEngine,
+        'overviewId' => $overviewId,
+        'visibleTabs' => $visibleTabs,
+        'activeTab' => $activeTab,
             ]) ?>
         <?php else: ?>
             <?= $templateEngine->render('plugin.forum_overview::public/tabs', [
-                'settings' => $settings,
-                'snapshot' => $snapshot,
-                'avatarProvider' => $avatarProvider,
-                'tenantKey' => $tenantKey,
-                'locale' => $locale,
-                'templateEngine' => $templateEngine,
-                'overviewId' => $overviewId,
-                'visibleTabs' => $visibleTabs,
-                'activeTab' => $activeTab,
+        'settings' => $settings,
+        'snapshot' => $snapshot,
+        'avatarProvider' => $avatarProvider,
+        'tenantKey' => $tenantKey,
+        'locale' => $locale,
+        'templateEngine' => $templateEngine,
+        'overviewId' => $overviewId,
+        'visibleTabs' => $visibleTabs,
+        'activeTab' => $activeTab,
             ]) ?>
         <?php endif; ?>
     </div>

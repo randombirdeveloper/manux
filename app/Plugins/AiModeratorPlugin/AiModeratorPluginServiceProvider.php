@@ -68,8 +68,8 @@ final class AiModeratorPluginServiceProvider implements FeatureProviderInterface
     {
         $viewDir = \App\Core\Path::plugin('AiModeratorPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('ai_moderator', 'plugin.ai_moderator', $viewDir, array (
-))];
+            return [new ViewSource('ai_moderator', 'plugin.ai_moderator', $viewDir, [
+])];
         }
 
         return [];

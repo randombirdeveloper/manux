@@ -38,5 +38,6 @@ class ProviderEntryDTO
         public ?string $mangadexId = null,
         public ?string $mangaupdatesId = null,
         public ?array $extraMeta = null
-    ) {}
+    ) {
+    }
 }

@@ -73,7 +73,7 @@ $isOwner = (bool)($isOwner ?? false);
             $statuses = $currentType === 'anime'
                 ? ['watching', 'completed', 'paused', 'dropped', 'plan_to_watch']
                 : ['reading', 'completed', 'paused', 'dropped', 'plan_to_read'];
-            ?>
+?>
             <?php foreach ($statuses as $st): ?>
                 <a href="?type=<?= $currentType ?>&status=<?= $st ?>" class="media-btn <?= $currentStatus === $st ? 'media-btn--primary' : 'media-btn--secondary' ?> media-btn--sm">
                     <?= sanitize(\App\Plugins\MediaLibraryPlugin\Domain\Enums\MediaLibraryStatus::tryFrom($st)?->label() ?? $st) ?>

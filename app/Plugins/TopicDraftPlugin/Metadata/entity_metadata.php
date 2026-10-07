@@ -6,8 +6,8 @@ return [
     'App\\Plugins\\TopicDraftPlugin\\Entities\\TopicDraft' => [
         "table" => 'thread_drafts',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',

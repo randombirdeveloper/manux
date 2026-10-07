@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'ai_moderator' =>
-  array (
+   [
     'analysis_flagged' => 'Inhalt wurde zur manuellen Überprüfung markiert.',
     'analysis_passed' => 'Inhalt hat die KI-Sicherheitsbewertung bestanden.',
     'author' => 'KI-Labor',
@@ -16,5 +16,5 @@ return array (
     'spam_threshold' => 'Spam-Schwellenwert (%)',
     'title' => 'KI Moderations- & Filterzentrum',
     'toxicity_threshold' => 'Toxizitäts-Schwellenwert (%)',
-  ),
-);
+  ],
+];

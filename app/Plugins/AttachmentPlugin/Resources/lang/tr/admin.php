@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'media' =>
-    array (
+     [
       'clean_orphans' => 'Yetim Dosyaları Temizle',
       'clean_success' => ':count adet yetim dosya silindi.',
       'confirm_delete' => 'Bu dosyayı kalıcı olarak silmek istediğinize emin misiniz?',
@@ -46,6 +46,6 @@ return array (
       'slug_placeholder' => 'ornek_kod',
       'name_placeholder' => 'Karakter Adı',
       'title_placeholder' => 'Banner / Seri Başlığı',
-    ),
-  ),
-);
+    ],
+  ],
+];

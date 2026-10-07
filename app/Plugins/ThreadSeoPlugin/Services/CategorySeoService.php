@@ -79,7 +79,7 @@ class CategorySeoService implements CategorySeoWriterInterface
         $ogImage = (string)($seo['og_image'] ?? '');
         $robots = (string)($seo['robots_control'] ?? 'index, follow');
 
-        $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+        $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
         $titleInput = \App\View\Form\ThemeInputRenderer::text('seo_meta_title', $title, [
             'id' => 'inputSeoMetaTitle',
             'placeholder' => __('plugins.thread_seo.meta_title_placeholder'),

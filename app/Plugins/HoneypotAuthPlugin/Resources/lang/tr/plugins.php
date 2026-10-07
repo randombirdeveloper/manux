@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'honeypot' =>
-  array (
+   [
     'author' => 'Manux Güvenlik Laboratuvarı',
     'name' => 'Honeypot Kimlik Doğrulama İzleyicisi',
-  ),
-);
+  ],
+];

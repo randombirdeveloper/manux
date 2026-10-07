@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'spa_navigation' =>
-  array (
+   [
     'admin_subtitle' => 'Kesintisiz tek sayfa uygulama (SPA) geçişlerini yapılandırın.',
     'admin_title' => 'SPA Geçiş Motoru Ayarları',
     'admin_enable_toggle' => 'Yönetim Paneli SPA Geçişlerini Etkinleştir',
@@ -16,5 +16,5 @@ return array (
     'name' => 'HTMX / Turbo SPA Sayfa Geçişleri',
     'settings_header' => 'SPA Geçiş Motoru ve Davranış Ayarları',
     'toggle_help' => 'Etkinleştirildiğinde, forum sayfa tıklamaları tam yenileme olmadan dinamik gövde takası yapar.',
-  ),
-);
+  ],
+];

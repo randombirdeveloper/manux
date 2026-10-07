@@ -21,7 +21,7 @@ final class SocialRelationsPluginServiceProvider implements FeatureProviderInter
 
     public function register(RegistrationContext $context): void
     {
-        }
+    }
 
     public function routes(): array
     {

@@ -2,13 +2,14 @@
     "id": "poll",
     "type": "plugin",
     "version": "1.1.0",
-    "contractVersion": "1.0",
+    "contractVersion": "3.0",
     "provider": "App\\Plugins\\PollPlugin\\PollPluginServiceProvider",
     "dependencies": {
         "required": [
             "forum"
         ],
-        "optional": []
+        "optional": [],
+        "conflicts": []
     },
     "autoload": {
         "psr-4": {
@@ -39,5 +40,17 @@
         "admin_routes",
         "database"
     ],
-    "minFrameworkVersion": "1.0.0"
+    "minFrameworkVersion": "1.0.0",
+    "name": "Poll",
+    "activation": {
+        "mode": "opt_in",
+        "mutable": true
+    },
+    "requires": {
+        "framework": "^2.0",
+        "php": ">=8.3",
+        "extensions": [],
+        "packages": []
+    },
+    "contributions": []
 }

@@ -59,6 +59,6 @@ enum OverviewBlock: string
 
     public static function allValues(): array
     {
-        return array_map(static fn(self $b): string => $b->value, self::cases());
+        return array_map(static fn (self $b): string => $b->value, self::cases());
     }
 }

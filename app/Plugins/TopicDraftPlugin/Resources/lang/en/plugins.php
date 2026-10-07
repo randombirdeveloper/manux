@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'topic_draft' =>
-  array (
+   [
     'admin_subtitle' => 'Configure auto-save frequency and storage backend.',
     'admin_title' => 'Topic Draft System Settings',
     'author' => 'Productivity Lab',
@@ -19,5 +19,5 @@ return array (
     'storage_driver' => 'Draft Storage Backend',
     'storage_driver_help' => 'Choose between server-side Database persistence or client-side LocalStorage.',
     'storage_local_storage' => 'LocalStorage (Client Browser Only)',
-  ),
-);
+  ],
+];

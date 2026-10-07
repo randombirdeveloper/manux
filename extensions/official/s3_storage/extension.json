@@ -1,35 +1,45 @@
 {
-  "id": "s3_storage",
-  "name": "S3 Compatible Object Storage",
-  "type": "plugin",
-  "version": "1.0.0",
-  "contractVersion": "2.0",
-  "provider": "Manux\\Extension\\S3Storage\\S3StorageProvider",
-  "autoload": {
-    "psr-4": {
-      "Manux\\Extension\\S3Storage\\": "src/"
+    "id": "s3_storage",
+    "name": "S3 Compatible Object Storage",
+    "type": "plugin",
+    "version": "1.0.0",
+    "contractVersion": "3.0",
+    "provider": "Manux\\Extension\\S3Storage\\S3StorageProvider",
+    "activation": {
+        "mode": "opt_in",
+        "mutable": true
+    },
+    "dependencies": {
+        "required": [],
+        "optional": [],
+        "conflicts": []
+    },
+    "autoload": {
+        "psr-4": {
+            "Manux\\Extension\\S3Storage\\": "src/"
+        }
+    },
+    "capabilities": [
+        "routes",
+        "translations"
+    ],
+    "resources": {
+        "config": {
+            "path": "config/s3.php"
+        },
+        "translations": [
+            {
+                "path": "resources/lang",
+                "namespace": "s3"
+            }
+        ],
+        "routes": []
+    },
+    "contributions": [],
+    "integrity": {
+        "algorithm": "sha256",
+        "payloadDigest": "",
+        "keyId": "manux-official-2026",
+        "signature": ""
     }
-  },
-  "requires": {
-    "framework": ">=2.2.0",
-    "php": ">=8.3",
-    "extensions": ["curl", "openssl"],
-    "packages": []
-  },
-  "dependencies": {
-    "required": [],
-    "optional": [],
-    "conflicts": []
-  },
-  "resources": {
-    "config": "config/s3.php",
-    "translations": ["resources/lang"],
-    "routes": []
-  },
-  "integrity": {
-    "algorithm": "sha256",
-    "payloadDigest": "",
-    "keyId": "manux-official-2026",
-    "signature": ""
-  }
 }

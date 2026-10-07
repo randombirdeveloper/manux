@@ -53,16 +53,16 @@ class AdminNewsletterController
 
         $tableBuilder = TableBuilder::create()
             ->addColumn('id', $this->translator->trans('admin.common.id'), null, 'left')
-            ->addColumn('subject', $this->translator->trans('plugins.newsletter.subject'), function($val) {
+            ->addColumn('subject', $this->translator->trans('plugins.newsletter.subject'), function ($val) {
                 return "<span class='text-white font-bold'>" . htmlspecialchars((string)$val) . "</span>";
             })
-            ->addColumn('audience', $this->translator->trans('plugins.newsletter.audience'), function($val) {
+            ->addColumn('audience', $this->translator->trans('plugins.newsletter.audience'), function ($val) {
                 return "<span class='font-mono text-xs text-brand-400 bg-brand-600/10 px-2 py-0.5 rounded'>" . htmlspecialchars((string)$val) . "</span>";
             }, 'center')
-            ->addColumn('sent', $this->translator->trans('plugins.newsletter.sent_count'), function($val, $row) {
+            ->addColumn('sent', $this->translator->trans('plugins.newsletter.sent_count'), function ($val, $row) {
                 return "<span class='font-mono text-xs text-emerald-400'>" . (int)($row['sent_count'] ?? 0) . " / " . (int)($row['total_recipients'] ?? 0) . "</span>";
             }, 'center')
-            ->addColumn('date', $this->translator->trans('admin.common.date'), function($val) {
+            ->addColumn('date', $this->translator->trans('admin.common.date'), function ($val) {
                 return "<span class='text-dark-muted text-xs font-mono'>" . htmlspecialchars((string)$val) . "</span>";
             }, 'center');
 

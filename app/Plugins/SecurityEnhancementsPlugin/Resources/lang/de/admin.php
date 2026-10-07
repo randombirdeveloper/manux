@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'security_center' =>
-    array (
+     [
       'ban_ip' => 'IP / CIDR sperren',
       'banned_at' => 'Gesperrt am',
       'confirm_unban' => 'Möchten Sie die Sperre für diese IP-Adresse wirklich aufheben?',
@@ -27,6 +27,6 @@ return array (
       'status_warning' => 'Warnung',
       'title' => 'Sicherheits- & Firewall-Zentrum',
       'unban_ip' => 'Sperre aufheben',
-    ),
-  ),
-);
+    ],
+  ],
+];

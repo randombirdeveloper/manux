@@ -68,9 +68,9 @@ final class AntiSpamPluginServiceProvider implements FeatureProviderInterface
     {
         $viewDir = \App\Core\Path::plugin('AntiSpamPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('anti_spam', 'plugin.anti_spam', $viewDir, array (
+            return [new ViewSource('anti_spam', 'plugin.anti_spam', $viewDir, [
   0 => 'admin/antispam/index',
-))];
+])];
         }
 
         return [];

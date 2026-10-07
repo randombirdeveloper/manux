@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'media' =>
-    array (
+     [
       'clean_orphans' => 'Verwaiste Dateien bereinigen',
       'clean_success' => ':count verwaiste Dateien gelöscht.',
       'confirm_delete' => 'Möchten Sie diese Datei wirklich dauerhaft löschen?',
@@ -46,6 +46,6 @@ return array (
       'slug_placeholder' => 'beispiel_slug',
       'name_placeholder' => 'Charaktername',
       'title_placeholder' => 'Banner / Serientitel',
-    ),
-  ),
-);
+    ],
+  ],
+];

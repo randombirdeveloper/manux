@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'site_seo' =>
-  array (
+   [
     'admin_subtitle' => 'Site geneli OpenGraph, Twitter Kartları, robotlar ve JSON-LD yapısal verilerini yapılandırın.',
     'admin_title' => 'Site SEO ve Meta Yönetimi',
     'author' => 'SEO Ekibi',
@@ -28,5 +28,5 @@ return array (
     'structured_data' => 'Yapısal Veri (JSON-LD)',
     'structured_data_placeholder' => 'JSON-LD web sitesi şeması',
     'updated_success' => 'Site SEO ayarları başarıyla güncellendi.',
-  ),
-);
+  ],
+];

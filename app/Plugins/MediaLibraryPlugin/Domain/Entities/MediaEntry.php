@@ -27,7 +27,8 @@ class MediaEntry
         private int $rewatchCount,
         private string $createdAt,
         private string $updatedAt
-    ) {}
+    ) {
+    }
 
     public function getId(): ?int
     {

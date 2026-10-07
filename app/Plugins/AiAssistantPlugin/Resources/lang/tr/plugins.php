@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'ai_assistant' =>
-  array (
+   [
     'api_key' => 'API anahtarı',
     'api_key_saved' => 'Bir anahtar zaten kayıtlı',
     'author' => 'AI Platform Ekibi',
@@ -26,5 +26,5 @@ return array (
     'summary_prompt' => 'Bu forum tartışmasını doğru ve kısa biçimde özetle:\\n\\n:content',
     'summary_title' => 'AI tartışma özeti',
     'tag_prompt' => 'Yalnızca bu listedeki eşleşen etiketleri virgülle ayırarak döndür: :tags. İçerik: :content',
-  ),
-);
+  ],
+];

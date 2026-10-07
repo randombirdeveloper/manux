@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'oauth' =>
-  array (
+   [
     'admin_title' => ':provider OAuth Configuration',
     'api_credentials' => 'OAuth 2.0 Client Credentials',
     'author' => 'Identity Lab',
@@ -22,5 +22,5 @@ return array (
     'redirect_uri' => 'Authorized Redirect URI',
     'redirect_uri_help' => 'Add this exact URL to your provider developer console.',
     'settings_subtitle' => 'Configure API client credentials and callback URLs for :provider.',
-  ),
-);
+  ],
+];

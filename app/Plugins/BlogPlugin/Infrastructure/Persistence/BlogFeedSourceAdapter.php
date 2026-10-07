@@ -78,11 +78,22 @@ class BlogFeedSourceAdapter implements FeedSourceInterface
             ->leftJoin('blog_revision_categories', 'rc.revision_id', '=', 'r.id', 'rc')
             ->leftJoin('blog_categories', 'c.id', '=', 'rc.category_id', 'c')
             ->select(
-                'p.id', 'p.tenant_id', 'p.author_id', 'p.slug', 'p.reading_time', 'p.view_count',
-                'p.created_at', 'p.published_at',
-                'r.title', 'r.excerpt', 'r.cover_image_path',
-                'u.username as author_name', 'u.avatar as author_avatar',
-                'c.id as category_id', 'c.name as category_name', 'c.slug as category_slug'
+                'p.id',
+                'p.tenant_id',
+                'p.author_id',
+                'p.slug',
+                'p.reading_time',
+                'p.view_count',
+                'p.created_at',
+                'p.published_at',
+                'r.title',
+                'r.excerpt',
+                'r.cover_image_path',
+                'u.username as author_name',
+                'u.avatar as author_avatar',
+                'c.id as category_id',
+                'c.name as category_name',
+                'c.slug as category_slug'
             )
             ->where('p.status', 'published')
             ->where('r.status', 'approved')

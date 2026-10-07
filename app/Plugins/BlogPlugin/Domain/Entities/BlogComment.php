@@ -26,7 +26,8 @@ class BlogComment
         private string $createdAt,
         private string $updatedAt,
         private bool $isAnonymous = false
-    ) {}
+    ) {
+    }
 
     public function getId(): ?int
     {

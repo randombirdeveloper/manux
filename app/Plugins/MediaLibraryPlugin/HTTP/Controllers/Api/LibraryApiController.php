@@ -19,7 +19,8 @@ class LibraryApiController
         private LibraryService $libraryService,
         private MediaEntryRepositoryInterface $entryRepo,
         private MediaPolicyService $policyService
-    ) {}
+    ) {
+    }
 
     public function index(Psr7Request $request): Psr7Response
     {
@@ -36,7 +37,7 @@ class LibraryApiController
         $total = $this->libraryService->countUserLibrary($userId, $tenantId, $filters);
 
         return $this->json([
-            'entries' => array_map(fn($e) => $this->formatEntry($e), $entries),
+            'entries' => array_map(fn ($e) => $this->formatEntry($e), $entries),
             'total' => $total,
             'page' => max(1, (int)($filters['page'] ?? 1)),
         ]);

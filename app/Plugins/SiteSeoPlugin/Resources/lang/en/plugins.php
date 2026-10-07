@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'site_seo' =>
-  array (
+   [
     'admin_subtitle' => 'Configure global OpenGraph, Twitter Cards, robots, and JSON-LD structured data.',
     'admin_title' => 'Site SEO & Meta Management',
     'author' => 'SEO Team',
@@ -28,5 +28,5 @@ return array (
     'structured_data' => 'Structured Data (JSON-LD)',
     'structured_data_placeholder' => 'JSON-LD website schema',
     'updated_success' => 'Site SEO settings updated successfully.',
-  ),
-);
+  ],
+];

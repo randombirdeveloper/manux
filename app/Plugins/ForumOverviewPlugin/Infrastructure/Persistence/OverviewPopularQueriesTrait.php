@@ -69,8 +69,17 @@ trait OverviewPopularQueriesTrait
                 }
 
                 $builder->groupBy(
-                    't.id', 't.title', 't.slug', 't.views', 't.created_at', 't.user_id',
-                    'u.username', 'c.id', 'c.name', 'c.slug', 'c.icon'
+                    't.id',
+                    't.title',
+                    't.slug',
+                    't.views',
+                    't.created_at',
+                    't.user_id',
+                    'u.username',
+                    'c.id',
+                    'c.name',
+                    'c.slug',
+                    'c.icon'
                 );
 
                 $rows = $builder->orderBy('reply_count', 'desc')

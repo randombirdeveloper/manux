@@ -28,7 +28,7 @@ abstract class AbstractHttpAiProvider implements AiProviderInterface
         $response = $this->complete($prompt);
         $suggested = array_map('trim', explode(',', mb_strtolower($response)));
 
-        return array_values(array_filter($availableTags, static fn(string $tag): bool => in_array(mb_strtolower($tag), $suggested, true)));
+        return array_values(array_filter($availableTags, static fn (string $tag): bool => in_array(mb_strtolower($tag), $suggested, true)));
     }
 
     protected function requireValue(string $key): string

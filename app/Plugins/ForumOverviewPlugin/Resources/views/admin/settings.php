@@ -291,7 +291,8 @@ declare(strict_types=1);
                     </label>
                     <select name="category_filter_ids[]" multiple class="w-full h-32 px-3 py-2 rounded-xl bg-dark-bg border border-dark-border text-white text-xs outline-none focus:border-brand-500">
                         <?php foreach ($categories as $cat): ?>
-                            <?php $cid = (int)($cat->id ?? $cat['id'] ?? 0); $cname = localized_value($cat->name ?? ($cat['name'] ?? '')); ?>
+                            <?php $cid = (int)($cat->id ?? $cat['id'] ?? 0);
+                            $cname = localized_value($cat->name ?? ($cat['name'] ?? '')); ?>
                             <option value="<?= $cid ?>" <?= in_array($cid, $settings->categoryFilterIds, true) ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($cname) ?>
                             </option>

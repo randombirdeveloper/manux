@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'reputation_conceal' =>
-  array (
+   [
     'admin_subtitle' => 'Standard-Punktegrenzen und Verbergungsregeln konfigurieren.',
     'admin_title' => 'Inhaltsverbergungs-Einstellungen',
     'author' => 'Inhalts-Labor',
@@ -16,5 +16,5 @@ return array (
     'name' => 'Punktebasiertes Verbergen von Inhalten',
     'rules_title' => 'Verbergungsregeln & Grenzwerte',
     'unlocked_badge' => 'Exklusiver Inhalt freigeschaltet',
-  ),
-);
+  ],
+];

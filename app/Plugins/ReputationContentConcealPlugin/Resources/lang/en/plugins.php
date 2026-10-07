@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'reputation_conceal' =>
-  array (
+   [
     'admin_subtitle' => 'Configure default score thresholds and hide rules.',
     'admin_title' => 'Content Conceal Settings',
     'author' => 'Content Lab',
@@ -16,5 +16,5 @@ return array (
     'name' => 'Reputation-Based Content Conceal',
     'rules_title' => 'Conceal Rules & Thresholds',
     'unlocked_badge' => 'Exclusive Content Unlocked',
-  ),
-);
+  ],
+];

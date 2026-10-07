@@ -28,7 +28,8 @@ class BlogAuthorController
         private readonly BlogSettingsService $settingsService,
         private readonly BlogMediaService $mediaService,
         private readonly TemplateEngine $view
-    ) {}
+    ) {
+    }
 
     public function myPosts(Psr7Request $request): Psr7Response
     {
@@ -167,7 +168,7 @@ class BlogAuthorController
 
         $tagsInput = (string)($body['tags'] ?? '');
         $tagEntities = $this->tagService->parseAndSync($tagsInput, $tenantId);
-        $tagIds = array_map(fn($t) => $t->getId(), $tagEntities);
+        $tagIds = array_map(fn ($t) => $t->getId(), $tagEntities);
 
         if ($postId !== null) {
             $existingPost = $this->postRepo->findById($postId);

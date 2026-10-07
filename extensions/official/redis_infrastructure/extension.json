@@ -1,35 +1,45 @@
 {
-  "id": "redis_infrastructure",
-  "name": "Redis Infrastructure",
-  "type": "plugin",
-  "version": "1.0.0",
-  "contractVersion": "2.0",
-  "provider": "Manux\\Extension\\RedisInfrastructure\\RedisInfrastructureProvider",
-  "autoload": {
-    "psr-4": {
-      "Manux\\Extension\\RedisInfrastructure\\": "src/"
+    "id": "redis_infrastructure",
+    "name": "Redis Infrastructure",
+    "type": "plugin",
+    "version": "1.0.0",
+    "contractVersion": "3.0",
+    "provider": "Manux\\Extension\\RedisInfrastructure\\RedisInfrastructureProvider",
+    "activation": {
+        "mode": "opt_in",
+        "mutable": true
+    },
+    "dependencies": {
+        "required": [],
+        "optional": [],
+        "conflicts": []
+    },
+    "autoload": {
+        "psr-4": {
+            "Manux\\Extension\\RedisInfrastructure\\": "src/"
+        }
+    },
+    "capabilities": [
+        "routes",
+        "translations"
+    ],
+    "resources": {
+        "config": {
+            "path": "config/redis.php"
+        },
+        "translations": [
+            {
+                "path": "resources/lang",
+                "namespace": "redis"
+            }
+        ],
+        "routes": []
+    },
+    "contributions": [],
+    "integrity": {
+        "algorithm": "sha256",
+        "payloadDigest": "",
+        "keyId": "manux-official-2026",
+        "signature": ""
     }
-  },
-  "requires": {
-    "framework": ">=2.2.0",
-    "php": ">=8.3",
-    "extensions": ["redis"],
-    "packages": []
-  },
-  "dependencies": {
-    "required": [],
-    "optional": [],
-    "conflicts": []
-  },
-  "resources": {
-    "config": "config/redis.php",
-    "translations": ["resources/lang"],
-    "routes": []
-  },
-  "integrity": {
-    "algorithm": "sha256",
-    "payloadDigest": "",
-    "keyId": "manux-official-2026",
-    "signature": ""
-  }
 }

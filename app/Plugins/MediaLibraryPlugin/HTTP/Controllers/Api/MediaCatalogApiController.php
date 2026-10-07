@@ -17,7 +17,8 @@ class MediaCatalogApiController
     public function __construct(
         private MediaCatalogSyncService $syncService,
         private MediaItemRepositoryInterface $itemRepo
-    ) {}
+    ) {
+    }
 
     public function search(Psr7Request $request): Psr7Response
     {

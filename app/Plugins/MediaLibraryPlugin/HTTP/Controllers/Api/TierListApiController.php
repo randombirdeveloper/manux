@@ -19,7 +19,8 @@ class TierListApiController
         private TierListService $tierListService,
         private MediaTierListRepositoryInterface $tierListRepo,
         private MediaPolicyService $policyService
-    ) {}
+    ) {
+    }
 
     public function index(Psr7Request $request): Psr7Response
     {
@@ -32,7 +33,7 @@ class TierListApiController
         $lists = $this->tierListRepo->getUserTierLists((int)$user['id'], $tenantId, true);
 
         return $this->json([
-            'tier_lists' => array_map(fn($t) => $this->formatTierList($t), $lists),
+            'tier_lists' => array_map(fn ($t) => $this->formatTierList($t), $lists),
         ]);
     }
 

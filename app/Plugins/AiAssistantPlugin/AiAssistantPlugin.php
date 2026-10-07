@@ -118,7 +118,7 @@ final class AiAssistantPlugin implements PluginInterface
             return new AiAssistantController($container->get(CommandBus::class));
         });
 
-        $container->singleton(AdminAiSettingsController::class, fn() => new AdminAiSettingsController(
+        $container->singleton(AdminAiSettingsController::class, fn () => new AdminAiSettingsController(
             $settings,
             $container->get(AdminResponder::class),
             $container->get(Translator::class)

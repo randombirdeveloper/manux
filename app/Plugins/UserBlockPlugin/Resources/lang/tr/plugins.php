@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'user_block' =>
-  array (
+   [
     'author' => 'Gizlilik Laboratuvarı',
     'blocked_success' => 'Kullanıcı başarıyla engellendi.',
     'cannot_block_self' => 'Kendinizi engelleyemezsiniz.',
@@ -13,5 +13,5 @@ return array (
     'name' => 'Kullanıcı Engelleme Sistemi',
     'not_found' => 'Engelleme kaydı bulunamadı.',
     'unblocked_success' => 'Kullanıcı engeli başarıyla kaldırıldı.',
-  ),
-);
+  ],
+];

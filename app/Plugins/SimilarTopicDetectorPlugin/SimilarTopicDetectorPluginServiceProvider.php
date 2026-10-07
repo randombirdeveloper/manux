@@ -68,8 +68,8 @@ final class SimilarTopicDetectorPluginServiceProvider implements FeatureProvider
     {
         $viewDir = \App\Core\Path::plugin('SimilarTopicDetectorPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('similar_topics', 'plugin.similar_topics', $viewDir, array (
-))];
+            return [new ViewSource('similar_topics', 'plugin.similar_topics', $viewDir, [
+])];
         }
 
         return [];

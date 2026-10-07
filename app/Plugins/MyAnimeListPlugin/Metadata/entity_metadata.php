@@ -6,8 +6,8 @@ return [
     'App\\Plugins\\MyAnimeListPlugin\\Entities\\MalProfile' => [
         "table" => 'mal_user_profiles',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',

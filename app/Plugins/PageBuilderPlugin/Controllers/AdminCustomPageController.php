@@ -39,7 +39,7 @@ class AdminCustomPageController
         $confirmDel = htmlspecialchars($this->translator->trans('plugins.page_builder.confirm_delete'));
 
         $totalPages = count($pages);
-        $publishedPages = count(array_filter($pages, fn($p) => $p instanceof CustomPage && !empty($p->is_published)));
+        $publishedPages = count(array_filter($pages, fn ($p) => $p instanceof CustomPage && !empty($p->is_published)));
         $draftPages = $totalPages - $publishedPages;
 
         $tableBuilder = TableBuilder::create()
@@ -48,15 +48,15 @@ class AdminCustomPageController
             ->addStatCard($this->translator->trans('plugins.page_builder.stat_published_pages'), $publishedPages, 'fa-circle-check', 'emerald')
             ->addStatCard($this->translator->trans('plugins.page_builder.stat_draft_pages'), $draftPages, 'fa-file-pen', 'amber')
             ->addColumn('id', $this->translator->trans('admin.common.id'), null, 'left')
-            ->addColumn('title', $this->translator->trans('plugins.page_builder.page_title'), function($val, $row) {
+            ->addColumn('title', $this->translator->trans('plugins.page_builder.page_title'), function ($val, $row) {
                 return "<span class='text-white font-bold'>" . htmlspecialchars((string)$val) . "</span><br><span class='text-[11px] text-dark-muted font-mono'>/pages/" . htmlspecialchars((string)$row['slug']) . "</span>";
             })
-            ->addColumn('status', $this->translator->trans('admin.common.status'), function($val) {
+            ->addColumn('status', $this->translator->trans('admin.common.status'), function ($val) {
                 return $val
                     ? "<span class='px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'>" . htmlspecialchars($this->translator->trans('admin.common.active')) . "</span>"
                     : "<span class='px-2 py-0.5 rounded text-[11px] font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20'>" . htmlspecialchars($this->translator->trans('admin.common.inactive')) . "</span>";
             }, 'center')
-            ->addColumn('actions', $this->translator->trans('admin.common.actions'), function($val, $row) use ($editLabel, $deleteLabel, $viewLabel, $confirmDel) {
+            ->addColumn('actions', $this->translator->trans('admin.common.actions'), function ($val, $row) use ($editLabel, $deleteLabel, $viewLabel, $confirmDel) {
                 $editUrl = route('admin.custom_pages.edit', ['id' => $row['id']]);
                 $delUrl = route('admin.custom_pages.delete', ['id' => $row['id']]);
                 $viewUrl = route('custom_pages.show', ['slug' => (string)$row['slug']]);

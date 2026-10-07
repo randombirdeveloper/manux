@@ -112,3 +112,15 @@ export function ensureRegionLoadButtons(changedRegionId = '', loadImagesConcurre
         if (regionBar.dataset.loading !== '1') regionBar.classList.remove('hidden');
     });
 }
+
+export function initMediaRegions(changedRegionId = '', loadImagesConcurrently = null) {
+    ensureRegionLoadButtons(changedRegionId, loadImagesConcurrently);
+}
+
+export function restoreRegionMedia(regionId = '') {
+    const images = getBlockedImages(regionId);
+    images.forEach(img => {
+        img.removeAttribute('data-data-saver-adapted');
+        img.removeAttribute('data-saver-region-id');
+    });
+}

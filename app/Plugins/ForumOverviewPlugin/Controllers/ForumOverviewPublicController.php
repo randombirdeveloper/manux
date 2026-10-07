@@ -16,7 +16,8 @@ final class ForumOverviewPublicController
     public function __construct(
         private readonly OverviewDataService $dataService,
         private readonly TemplateEngine $templateEngine = new TemplateEngine()
-    ) {}
+    ) {
+    }
 
     public function fragment(Psr7Request $request): Psr7Response
     {

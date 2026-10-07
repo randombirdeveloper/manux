@@ -6,8 +6,8 @@ return [
     'App\\Plugins\\ReputationStorePlugin\\Entities\\DailyQuest' => [
         "table" => 'daily_quests',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -49,8 +49,8 @@ return [
     'App\\Plugins\\ReputationStorePlugin\\Entities\\ReputationPurchase' => [
         "table" => 'reputation_purchases',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -97,8 +97,8 @@ return [
     'App\\Plugins\\ReputationStorePlugin\\Entities\\ReputationShopItem' => [
         "table" => 'reputation_shop_items',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -140,8 +140,8 @@ return [
     'App\\Plugins\\ReputationStorePlugin\\Entities\\UserQuestProgress' => [
         "table" => 'user_quest_progress',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -183,8 +183,8 @@ return [
     'App\\Plugins\\ReputationStorePlugin\\Entities\\UserStreak' => [
         "table" => 'user_streaks',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',

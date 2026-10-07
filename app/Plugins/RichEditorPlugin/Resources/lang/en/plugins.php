@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'rich_editor' =>
-  array (
+   [
     'align' => 'Text Alignment',
     'align_center' => 'Align Center',
     'align_justify' => 'Justify',
@@ -88,5 +88,5 @@ return array (
     'words_short' => 'w',
     'write' => 'Write',
     'youtube_video' => 'YouTube Video',
-  ),
-);
+  ],
+];

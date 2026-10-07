@@ -68,9 +68,9 @@ final class OAuthPluginsServiceProvider implements FeatureProviderInterface
     {
         $viewDir = \App\Core\Path::plugin('OAuthPlugins', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('oauth_google', 'plugin.oauth_google', $viewDir, array (
+            return [new ViewSource('oauth_google', 'plugin.oauth_google', $viewDir, [
   0 => 'admin/oauth/settings',
-))];
+])];
         }
 
         return [];

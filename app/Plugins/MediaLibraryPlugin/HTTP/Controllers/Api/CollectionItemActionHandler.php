@@ -17,7 +17,8 @@ class CollectionItemActionHandler
         private CollectionService $collectionService,
         private MediaCustomListRepositoryInterface $listRepo,
         private MediaPolicyService $policyService
-    ) {}
+    ) {
+    }
 
     public function addItem(Psr7Request $request): Psr7Response
     {

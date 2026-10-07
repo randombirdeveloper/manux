@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'two_factor' =>
-  array (
+   [
     'author' => 'Security Lab',
     'confirm_and_activate' => 'Confirm & Activate',
     'description' => 'Isolated 2FA TOTP authentication and emergency recovery codes plugin.',
@@ -18,5 +18,5 @@ return array (
     'secret_key' => 'Secret Key',
     'setup_subtitle' => 'Secure your account with Google Authenticator or compatible app.',
     'setup_title' => 'Two-Factor Authentication Setup',
-  ),
-);
+  ],
+];

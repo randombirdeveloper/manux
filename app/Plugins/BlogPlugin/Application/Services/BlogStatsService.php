@@ -21,7 +21,8 @@ class BlogStatsService
         private readonly ?BlogCategoryRepositoryInterface $categoryRepo = null,
         private readonly ?BlogTagRepositoryInterface $tagRepo = null,
         private readonly ?HybridCacheManager $cache = null
-    ) {}
+    ) {
+    }
 
     public function recordPostView(int $postId, string $ipAddress, string $tenantId = 'default'): bool
     {
@@ -225,7 +226,7 @@ class BlogStatsService
 
     private function fetchUsersData(array $userIds): array
     {
-        $userIds = array_values(array_filter(array_map('intval', $userIds), fn($id) => $id > 0));
+        $userIds = array_values(array_filter(array_map('intval', $userIds), fn ($id) => $id > 0));
         if (empty($userIds)) {
             return [];
         }

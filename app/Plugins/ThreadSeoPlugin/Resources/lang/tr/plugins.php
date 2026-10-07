@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'thread_seo' =>
-  array (
+   [
     'author' => 'SEO Ekibi',
     'description' => 'Forum konuları için arama motoru meta verilerini otomatik olarak optimize eder.',
     'category_canonical_url' => 'Kanonik URL',
@@ -28,5 +28,5 @@ return array (
     'meta_title_placeholder' => 'Özel SEO başlığı',
     'name' => 'Konu SEO ve Meta Etiketleri',
     'section_title' => 'Arama Motoru Optimizasyonu (SEO)',
-  ),
-);
+  ],
+];

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'webhooks' =>
-    array (
+     [
       'confirm_delete' => 'Bu webhook kaydını silmek istediğinize emin misiniz?',
       'create_webhook' => 'Yeni Webhook Ekle',
       'edit_webhook' => 'Webhook Düzenle',
@@ -21,9 +21,9 @@ return array (
       'test_success' => 'Test webhook paketi başarıyla gönderildi.',
       'test_webhook' => 'Test İsteği Gönder',
       'title' => 'Giden Webhooklar',
-    ),
+    ],
     'webhook_deliveries' =>
-    array (
+     [
       'delivered_at' => 'Teslim Zamanı',
       'duration_ms' => 'Süre (ms)',
       'event' => 'Olay',
@@ -33,6 +33,6 @@ return array (
       'status_code' => 'Durum Kodu',
       'target_url' => 'Hedef URL',
       'title' => 'Webhook Teslimat Kayıtları',
-    ),
-  ),
-);
+    ],
+  ],
+];

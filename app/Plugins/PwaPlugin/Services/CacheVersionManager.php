@@ -25,7 +25,7 @@ final class CacheVersionManager
             'precache_urls' => [
                 '/',
                 '/manifest.json',
-                '/api/v1/pwa/cache-manifest',
+                endpoint_resolve('api.v1.pwa.cache_manifest'),
             ],
             'strategies' => [
                 [

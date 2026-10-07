@@ -26,7 +26,8 @@ class BlogPostService
         private readonly BlogSlugHistoryRepositoryInterface $slugHistoryRepo,
         private readonly BlogSlugService $slugService,
         private readonly ?EventDispatcher $dispatcher = null
-    ) {}
+    ) {
+    }
 
     public function createPost(array $data, int $authorId, string $tenantId = 'default'): BlogPost
     {

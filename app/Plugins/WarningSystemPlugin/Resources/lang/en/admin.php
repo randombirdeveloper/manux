@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'warnings' =>
-    array (
+     [
       'add_reason' => 'Add New Infraction Reason',
       'confirm_delete_reason' => 'Are you sure you want to delete this warning reason?',
       'days' => 'days',
@@ -19,6 +19,6 @@ return array (
       'reason_title' => 'Reason Title',
       'subtitle' => 'Manage infraction rules, points thresholds, and disciplinary records.',
       'title' => 'Warning & Discipline System',
-    ),
-  ),
-);
+    ],
+  ],
+];

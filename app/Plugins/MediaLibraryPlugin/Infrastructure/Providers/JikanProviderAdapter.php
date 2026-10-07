@@ -20,7 +20,8 @@ class JikanProviderAdapter implements MediaProviderInterface
 
     public function __construct(
         private ProviderHttpClient $client
-    ) {}
+    ) {
+    }
 
     public function getProvider(): MediaSourceProvider
     {

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'honeypot' =>
-  array (
+   [
     'author' => 'Manux Sicherheitslabor',
     'name' => 'Honeypot-Authentifizierungsmonitor',
-  ),
-);
+  ],
+];

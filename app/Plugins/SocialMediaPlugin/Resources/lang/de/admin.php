@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'social' =>
-    array (
+     [
       'active_links' => 'Aktive Social Links',
       'add' => 'Soziale Plattform hinzufügen',
       'add_link' => 'Neuen Link hinzufügen',
@@ -37,6 +37,6 @@ return array (
       'subtitle' => 'Konfigurieren Sie externe Social-Media-Links für Header und Footer.',
       'title' => 'Soziale Medien Links',
       'url' => 'Profil-URL',
-    ),
-  ),
-);
+    ],
+  ],
+];

@@ -1,0 +1,22 @@
+{
+    "id": "platform_queue",
+    "name": "Platform Queue",
+    "type": "platform",
+    "version": "2.0.0",
+    "contractVersion": "3.0",
+    "provider": "App\\Providers\\QueueServiceProvider",
+    "activation": {
+        "mode": "always",
+        "mutable": false
+    },
+    "dependencies": {
+        "required": [],
+        "optional": [],
+        "conflicts": []
+    },
+    "capabilities": [
+        "queue"
+    ],
+    "resources": [],
+    "contributions": []
+}

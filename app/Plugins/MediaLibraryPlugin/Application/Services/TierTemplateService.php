@@ -13,7 +13,8 @@ class TierTemplateService
 {
     public function __construct(
         private MediaTierTemplateRepositoryInterface $templateRepo
-    ) {}
+    ) {
+    }
 
     public function create(
         int $userId,

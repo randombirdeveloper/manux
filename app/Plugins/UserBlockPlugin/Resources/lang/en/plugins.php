@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'user_block' =>
-  array (
+   [
     'author' => 'Privacy Lab',
     'blocked_success' => 'User blocked successfully.',
     'cannot_block_self' => 'You cannot block yourself.',
@@ -13,5 +13,5 @@ return array (
     'name' => 'User Blocking System',
     'not_found' => 'Block record not found.',
     'unblocked_success' => 'User unblocked successfully.',
-  ),
-);
+  ],
+];

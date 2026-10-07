@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'bot_notifier' =>
-  array (
+   [
     'author' => 'Entegrasyon Ekibi',
     'description' => 'Yeni konuları, acil raporları ve sistem uyarılarını Discord ve Telegram kanallarına fırlatır.',
     'discord_enabled' => 'Discord Embed Uyarılarını Etkinleştir',
@@ -25,5 +25,5 @@ return array (
     'test_sent' => 'Test bot bildirimi başarıyla gönderildi.',
     'title' => 'Sohbet Botu Bildirim Yöneticisi',
     'trigger_conditions' => 'Tetikleyici Koşulları',
-  ),
-);
+  ],
+];

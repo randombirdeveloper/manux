@@ -116,7 +116,10 @@ $popularPosts = $popularPosts ?? [];
             <?php else: ?>
                 <ul class="admin-list">
                     <?php foreach ($popularPosts as $pop): ?>
-                        <?php $rev = $pop->getLiveRevision() ?? $pop->getCurrentRevision(); if (!$rev) continue; ?>
+                        <?php $rev = $pop->getLiveRevision() ?? $pop->getCurrentRevision();
+                        if (!$rev) {
+                            continue;
+                        } ?>
                         <li class="admin-list__item flex items-center justify-between py-2 border-b border-white/5">
                             <span class="font-medium"><?= sanitize($rev->getTitle()) ?></span>
                             <span class="badge badge--primary"><?= $pop->getViewCount() ?> <?= sanitize(__('blog.common.views')) ?></span>

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'direct_message' =>
-  array (
+   [
     'author' => 'Echtzeit-Team',
     'cannot_message_self' => 'Sie können sich selbst keine Nachricht senden.',
     'chat_title' => 'Nachrichten',
@@ -18,5 +18,5 @@ return array (
     'type_message' => 'Nachricht eingeben...',
     'unauthorized' => 'Sie sind nicht berechtigt, auf diese Unterhaltung zuzugreifen.',
     'user_blocked' => 'Aufgrund von Blockiereinstellungen können Sie diesem Benutzer keine Nachrichten senden.',
-  ),
-);
+  ],
+];

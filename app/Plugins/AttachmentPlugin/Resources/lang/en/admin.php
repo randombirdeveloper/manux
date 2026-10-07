@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'media' =>
-    array (
+     [
       'clean_orphans' => 'Clean Orphan Files',
       'clean_success' => ':count orphan files deleted.',
       'confirm_delete' => 'Are you sure you want to delete this file?',
@@ -46,6 +46,6 @@ return array (
       'slug_placeholder' => 'example_slug',
       'name_placeholder' => 'Character Name',
       'title_placeholder' => 'Banner / Series Title',
-    ),
-  ),
-);
+    ],
+  ],
+];

@@ -68,8 +68,8 @@ final class MentionPluginServiceProvider implements FeatureProviderInterface
     {
         $viewDir = \App\Core\Path::plugin('MentionPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('mention', 'plugin.mention', $viewDir, array (
-))];
+            return [new ViewSource('mention', 'plugin.mention', $viewDir, [
+])];
         }
 
         return [];

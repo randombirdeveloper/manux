@@ -6,8 +6,8 @@ return [
     'App\\Plugins\\AttachmentPlugin\\Entities\\Attachment' => [
         "table" => 'attachments',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'spa_navigation' =>
-  array (
+   [
     'admin_subtitle' => 'Nahtlose Seitenübergänge für Single-Page-Anwendungen konfigurieren.',
     'admin_title' => 'SPA-Navigations-Engine-Einstellungen',
     'admin_enable_toggle' => 'Admin-Panel-SPA-Navigation aktivieren',
@@ -16,5 +16,5 @@ return array (
     'name' => 'HTMX / Turbo SPA Seitenübergänge',
     'settings_header' => 'SPA-Navigations-Engine & Übergangseinstellungen',
     'toggle_help' => 'Wenn aktiviert, tauschen Klicks Inhalte dynamisch aus, ohne die gesamte Seite neu zu laden.',
-  ),
-);
+  ],
+];

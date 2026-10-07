@@ -151,7 +151,7 @@ class PdoMediaEntryRepository implements MediaEntryRepositoryInterface
 
         $rows = $builder->get();
 
-        return array_map(fn(array $row): MediaEntry => $this->hydrateWithItem($row), is_array($rows) ? $rows : []);
+        return array_map(fn (array $row): MediaEntry => $this->hydrateWithItem($row), is_array($rows) ? $rows : []);
     }
 
     public function countUserLibrary(int $userId, string $tenantId = 'default', array $filters = []): int

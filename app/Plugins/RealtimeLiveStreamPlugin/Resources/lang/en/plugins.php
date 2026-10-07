@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'realtime_stream' =>
-  array (
+   [
     'author' => 'Realtime Lab',
     'connected' => 'Live channel connected.',
     'description' => 'Server-Sent Events streaming, live typing indicators, and instant post updates.',
@@ -13,5 +13,5 @@ return array (
     'new_reply_arrived' => 'A new reply has been posted.',
     'typing' => 'Typing...',
     'user_typing' => ':username is typing a reply...',
-  ),
-);
+  ],
+];

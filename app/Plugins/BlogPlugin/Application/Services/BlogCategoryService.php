@@ -13,7 +13,8 @@ class BlogCategoryService
     public function __construct(
         private readonly BlogCategoryRepositoryInterface $categoryRepo,
         private readonly BlogSlugService $slugService
-    ) {}
+    ) {
+    }
 
     public function getTree(string $tenantId = 'default'): array
     {

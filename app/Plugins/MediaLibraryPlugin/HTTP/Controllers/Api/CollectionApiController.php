@@ -41,7 +41,7 @@ class CollectionApiController
         $lists = $this->listRepo->getUserLists((int)$user['id'], $tenantId, true);
 
         return $this->json([
-            'lists' => array_map(fn($l) => $this->formatListSummary($l), $lists),
+            'lists' => array_map(fn ($l) => $this->formatListSummary($l), $lists),
         ]);
     }
 
@@ -88,7 +88,7 @@ class CollectionApiController
 
         return $this->json([
             'list' => $this->formatListSummary($list),
-            'items' => array_map(fn($item) => [
+            'items' => array_map(fn ($item) => [
                 'id' => $item->getId(),
                 'media_item_id' => $item->getMediaItemId(),
                 'position' => $item->getPosition(),

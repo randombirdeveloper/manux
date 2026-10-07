@@ -68,8 +68,8 @@ final class WebPushPluginServiceProvider implements FeatureProviderInterface
     {
         $viewDir = \App\Core\Path::plugin('WebPushPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('web_push', 'plugin.web_push', $viewDir, array (
-))];
+            return [new ViewSource('web_push', 'plugin.web_push', $viewDir, [
+])];
         }
 
         return [];

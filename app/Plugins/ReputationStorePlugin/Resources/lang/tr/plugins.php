@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'reputation_store' =>
-  array (
+   [
     'author' => 'Oyunlaştırma Laboratuvarı',
     'description' => 'Günlük görevler, itibar mağazası ve seri ödülleri.',
     'name' => 'İtibar Mağazası ve Günlük Görevler',
@@ -28,5 +28,5 @@ return array (
     'shop_items' => 'Mağaza Ögeleri',
     'target_field' => 'Hedef Sayı',
     'username_style' => 'Kullanıcı Adı Stili',
-  ),
-);
+  ],
+];

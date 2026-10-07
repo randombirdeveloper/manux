@@ -68,8 +68,8 @@ final class PwaPluginServiceProvider implements FeatureProviderInterface
     {
         $viewDir = \App\Core\Path::plugin('PwaPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('pwa', 'plugin.pwa', $viewDir, array (
-))];
+            return [new ViewSource('pwa', 'plugin.pwa', $viewDir, [
+])];
         }
 
         return [];

@@ -6,8 +6,8 @@ return [
     'App\\Plugins\\UserBlockPlugin\\Entities\\UserBlock' => [
         "table" => 'user_blocks',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',

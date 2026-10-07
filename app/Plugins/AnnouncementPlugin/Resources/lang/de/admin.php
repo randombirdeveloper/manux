@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'announcements' =>
-    array (
+     [
       'active' => 'Aktiv',
       'active_help' => 'Wird Website-Besuchern und Mitgliedern angezeigt.',
       'active_label' => 'Ankündigung aktiv',
@@ -37,6 +37,6 @@ return array (
       'type_info' => 'Information',
       'type_success' => 'Erfolg',
       'type_warning' => 'Warnung',
-    ),
-  ),
-);
+    ],
+  ],
+];

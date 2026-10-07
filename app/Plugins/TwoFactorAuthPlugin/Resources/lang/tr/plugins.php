@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'two_factor' =>
-  array (
+   [
     'author' => 'Güvenlik Laboratuvarı',
     'confirm_and_activate' => 'Onayla ve Etkinleştir',
     'description' => 'Ayrık 2FA TOTP kimlik doğrulama ve acil kurtarma kodları eklentisi.',
@@ -18,5 +18,5 @@ return array (
     'secret_key' => 'Gizli Anahtar',
     'setup_subtitle' => 'Hesabınızı Google Authenticator veya uyumlu bir uygulama ile güvenceye alın.',
     'setup_title' => 'İki Adımlı Doğrulama Kurulumu',
-  ),
-);
+  ],
+];

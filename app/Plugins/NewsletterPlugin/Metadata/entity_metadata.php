@@ -6,8 +6,8 @@ return [
     'App\\Plugins\\NewsletterPlugin\\Entities\\NewsletterCampaign' => [
         "table" => 'newsletter_campaigns',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -59,8 +59,8 @@ return [
     'App\\Plugins\\NewsletterPlugin\\Entities\\NewsletterSubscriber' => [
         "table" => 'newsletter_subscribers',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',

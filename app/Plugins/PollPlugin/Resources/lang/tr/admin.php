@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'polls' =>
-    array (
+     [
       'add_option' => 'Seçenek Ekle',
       'closed' => 'Kapalı',
       'confirm_close' => 'Bu anketi kapatmak istediğinize emin misiniz?',
@@ -23,6 +23,6 @@ return array (
       'stat_total' => 'Toplam Anket',
       'title' => 'Anketler & Oylamalar',
       'votes_count' => 'Toplam Oy',
-    ),
-  ),
-);
+    ],
+  ],
+];

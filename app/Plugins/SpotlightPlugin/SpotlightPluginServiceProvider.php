@@ -68,8 +68,8 @@ final class SpotlightPluginServiceProvider implements FeatureProviderInterface
     {
         $viewDir = \App\Core\Path::plugin('SpotlightPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('spotlight', 'plugin.spotlight', $viewDir, array (
-))];
+            return [new ViewSource('spotlight', 'plugin.spotlight', $viewDir, [
+])];
         }
 
         return [];

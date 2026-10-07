@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'mail_test' =>
-    array (
+     [
       'driver' => 'Sürücü',
       'encryption' => 'Şifreleme',
       'from_address' => 'Gönderen Adresi',
@@ -21,6 +21,6 @@ return array (
       'test_failed' => 'Test e-postası gönderilemedi.',
       'test_success' => 'Test e-postası başarıyla gönderildi.',
       'title' => 'E-Posta & SMTP Tanı Aracı',
-    ),
-  ),
-);
+    ],
+  ],
+];

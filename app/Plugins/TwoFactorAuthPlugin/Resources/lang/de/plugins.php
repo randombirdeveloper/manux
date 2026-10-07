@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'two_factor' =>
-  array (
+   [
     'author' => 'Sicherheitslabor',
     'confirm_and_activate' => 'Bestätigen und Aktivieren',
     'description' => 'Isolierte 2FA TOTP-Authentifizierung und Notfall-Wiederherstellungscodes.',
@@ -18,5 +18,5 @@ return array (
     'secret_key' => 'Geheimschlüssel',
     'setup_subtitle' => 'Sichern Sie Ihr Konto mit Google Authenticator oder einer kompatiblen App.',
     'setup_title' => '2FA-Einrichtung',
-  ),
-);
+  ],
+];

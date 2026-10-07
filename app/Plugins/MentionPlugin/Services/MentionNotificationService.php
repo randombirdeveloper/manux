@@ -27,16 +27,41 @@ final class MentionNotificationService
         } elseif (function_exists('app') && app()->has(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class)) {
             $this->users = app(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class);
         } else {
-            $this->users = new class implements UserRepositoryInterface {
-                public function find(int $id): ?User { return null; }
-                public function findAll(): array { return []; }
-                public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array { return []; }
-                public function findOneBy(array $criteria): ?User { return null; }
-                public function count(array $criteria = []): int { return 0; }
-                public function save(object $user): void {}
-                public function delete(object $user): void {}
-                public function findByUsername(string $username): ?User { return null; }
-                public function findByEmail(string $email): ?User { return null; }
+            $this->users = new class () implements UserRepositoryInterface {
+                public function find(int $id): ?User
+                {
+                    return null;
+                }
+                public function findAll(): array
+                {
+                    return [];
+                }
+                public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array
+                {
+                    return [];
+                }
+                public function findOneBy(array $criteria): ?User
+                {
+                    return null;
+                }
+                public function count(array $criteria = []): int
+                {
+                    return 0;
+                }
+                public function save(object $user): void
+                {
+                }
+                public function delete(object $user): void
+                {
+                }
+                public function findByUsername(string $username): ?User
+                {
+                    return null;
+                }
+                public function findByEmail(string $email): ?User
+                {
+                    return null;
+                }
             };
         }
         $this->parser = $parser ?? new MentionParser();

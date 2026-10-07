@@ -16,7 +16,8 @@ class CollectionService
     public function __construct(
         private MediaCustomListRepositoryInterface $listRepo,
         private MediaItemRepositoryInterface $itemRepo
-    ) {}
+    ) {
+    }
 
     public function create(
         int $userId,

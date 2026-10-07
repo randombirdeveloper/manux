@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'ai_moderator' =>
-  array (
+   [
     'analysis_flagged' => 'Content flagged for manual moderator review.',
     'analysis_passed' => 'Content passed AI safety evaluation.',
     'author' => 'AI Labs',
@@ -16,5 +16,5 @@ return array (
     'spam_threshold' => 'Spam Score Threshold (%)',
     'title' => 'AI Smart Moderation & Filter Center',
     'toxicity_threshold' => 'Toxicity Score Threshold (%)',
-  ),
-);
+  ],
+];

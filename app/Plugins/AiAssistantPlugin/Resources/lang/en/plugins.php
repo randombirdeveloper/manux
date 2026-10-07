@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'ai_assistant' =>
-  array (
+   [
     'api_key' => 'API key',
     'api_key_saved' => 'A key is already stored',
     'author' => 'AI Platform Team',
@@ -26,5 +26,5 @@ return array (
     'summary_prompt' => 'Summarize this forum discussion accurately and concisely:\\n\\n:content',
     'summary_title' => 'AI discussion summary',
     'tag_prompt' => 'Return only comma-separated matching tags from this list: :tags. Content: :content',
-  ),
-);
+  ],
+];

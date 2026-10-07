@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'mal' =>
-  array (
+   [
     'admin_subtitle' => 'Configure MAL API credentials, sync schedule, and visual slot attachments.',
     'admin_title' => 'MyAnimeList Integration Settings',
     'anime' => 'Anime',
@@ -28,5 +28,5 @@ return array (
     'sync_help' => 'Interval between automated profile refreshes.',
     'synced_success' => 'MyAnimeList statistics synchronized successfully.',
     'view_on_mal' => 'View MAL Profile',
-  ),
-);
+  ],
+];

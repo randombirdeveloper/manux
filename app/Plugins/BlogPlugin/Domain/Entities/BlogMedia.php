@@ -19,7 +19,8 @@ class BlogMedia
         private BlogMediaRole $role,
         private string $checksum,
         private string $createdAt
-    ) {}
+    ) {
+    }
 
     public function getId(): ?int
     {

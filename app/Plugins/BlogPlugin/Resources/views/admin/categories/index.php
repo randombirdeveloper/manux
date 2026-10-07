@@ -25,7 +25,7 @@ $categories = $categories ?? [];
                         <?php
                         $renderCategoryTree = function (array $cats, int $level = 0) use (&$renderCategoryTree, $categories): void {
                             foreach ($cats as $cat):
-                        ?>
+                                ?>
                                 <li class="p-3 rounded-lg border border-white/10 bg-white/5 flex items-center justify-between tree-level-<?= min($level, 5) ?>">
                                     <div class="flex items-center gap-2">
                                         <span class="w-3 h-3 rounded-full blog-cat-dot" data-dynamic-bg="<?= sanitize($cat->getColor()) ?>" data-bg-color="<?= sanitize($cat->getColor()) ?>"></span>
@@ -49,8 +49,8 @@ $categories = $categories ?? [];
                         <?php
                             endforeach;
                         };
-                        $renderCategoryTree($tree, 0);
-                        ?>
+$renderCategoryTree($tree, 0);
+?>
                     </ul>
                 <?php endif; ?>
             </div>

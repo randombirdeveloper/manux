@@ -1,0 +1,22 @@
+{
+    "id": "platform_search",
+    "name": "Platform Search",
+    "type": "platform",
+    "version": "2.0.0",
+    "contractVersion": "3.0",
+    "provider": "App\\Providers\\SearchServiceProvider",
+    "activation": {
+        "mode": "always",
+        "mutable": false
+    },
+    "dependencies": {
+        "required": [],
+        "optional": [],
+        "conflicts": []
+    },
+    "capabilities": [
+        "search"
+    ],
+    "resources": [],
+    "contributions": []
+}

@@ -12,5 +12,6 @@ class BlogPostPublishedEvent
     public function __construct(
         public readonly BlogPost $post,
         public readonly BlogPostRevision $revision
-    ) {}
+    ) {
+    }
 }

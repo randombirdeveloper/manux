@@ -2,13 +2,14 @@
     "id": "anilist",
     "type": "plugin",
     "version": "1.0.0",
-    "contractVersion": "1.0",
+    "contractVersion": "3.0",
     "provider": "App\\Plugins\\AniListPlugin\\AniListPluginServiceProvider",
     "dependencies": {
         "required": [],
         "optional": [
             "media-library"
-        ]
+        ],
+        "conflicts": []
     },
     "autoload": {
         "psr-4": {
@@ -28,5 +29,17 @@
     "capabilities": [
         "network"
     ],
-    "minFrameworkVersion": "1.0.0"
+    "minFrameworkVersion": "1.0.0",
+    "name": "Anilist",
+    "activation": {
+        "mode": "opt_in",
+        "mutable": true
+    },
+    "requires": {
+        "framework": "^2.0",
+        "php": ">=8.3",
+        "extensions": [],
+        "packages": []
+    },
+    "contributions": []
 }

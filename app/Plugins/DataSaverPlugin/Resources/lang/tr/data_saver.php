@@ -31,4 +31,3 @@ return [
     'media_label' => 'Görsel',
     'offline_save_error' => 'Konu çevrimdışı kaydedilemedi.',
 ];
-

@@ -14,7 +14,8 @@ class BlogMediaService
     public function __construct(
         private readonly BlogMediaRepositoryInterface $mediaRepo,
         private readonly BlogMediaStorage $storage
-    ) {}
+    ) {
+    }
 
     public function upload(
         array $file,

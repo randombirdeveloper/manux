@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'page_builder' =>
-  array (
+   [
     'add_subtitle' => 'Neue CMS-Seite mit Inhalten und Metadaten erstellen.',
     'author' => 'CMS-Team',
     'confirm_delete' => 'Möchten Sie diese Seite wirklich löschen?',
@@ -25,5 +25,5 @@ return array (
     'stat_total_pages' => 'Eigene Seiten gesamt',
     'subtitle' => 'CMS-Seiten und Komponenten-Layouts verwalten.',
     'title' => 'Eigene Seiten',
-  ),
-);
+  ],
+];

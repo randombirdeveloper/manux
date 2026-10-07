@@ -68,8 +68,8 @@ final class DirectMessagePluginServiceProvider implements FeatureProviderInterfa
     {
         $viewDir = \App\Core\Path::plugin('DirectMessagePlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('direct_message', 'plugin.direct_message', $viewDir, array (
-))];
+            return [new ViewSource('direct_message', 'plugin.direct_message', $viewDir, [
+])];
         }
 
         return [];

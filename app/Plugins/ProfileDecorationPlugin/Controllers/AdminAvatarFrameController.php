@@ -52,24 +52,24 @@ class AdminAvatarFrameController
 
         $tableBuilder = TableBuilder::create()
             ->addColumn('id', $this->translator->trans('admin.common.id'), null, 'left')
-            ->addColumn('preview', $this->translator->trans('plugins.profile_decoration.preview'), function($val, $row) {
+            ->addColumn('preview', $this->translator->trans('plugins.profile_decoration.preview'), function ($val, $row) {
                 $asset = htmlspecialchars((string)$row['asset_path'], ENT_QUOTES, 'UTF-8');
                 return "<div class='w-10 h-10 rounded-full border border-dark-border bg-dark-bg relative flex items-center justify-center overflow-hidden'>
                     <img src='{$asset}' alt='Frame' class='w-full h-full object-contain'>
                 </div>";
             }, 'center')
-            ->addColumn('name', $this->translator->trans('plugins.profile_decoration.frame_name'), function($val) {
+            ->addColumn('name', $this->translator->trans('plugins.profile_decoration.frame_name'), function ($val) {
                 return "<span class='text-white font-bold'>" . htmlspecialchars((string)$val) . "</span>";
             })
-            ->addColumn('min_reputation', $this->translator->trans('plugins.profile_decoration.required_reputation'), function($val) {
+            ->addColumn('min_reputation', $this->translator->trans('plugins.profile_decoration.required_reputation'), function ($val) {
                 return "<span class='font-mono text-xs text-brand-400 bg-brand-600/10 px-2 py-0.5 rounded'>{$val} RP</span>";
             }, 'center')
-            ->addColumn('status', $this->translator->trans('admin.common.status'), function($val) {
+            ->addColumn('status', $this->translator->trans('admin.common.status'), function ($val) {
                 return $val
                     ? "<span class='px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'>" . htmlspecialchars($this->translator->trans('admin.common.active')) . "</span>"
                     : "<span class='px-2 py-0.5 rounded text-[11px] font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20'>" . htmlspecialchars($this->translator->trans('admin.common.inactive')) . "</span>";
             }, 'center')
-            ->addColumn('actions', $this->translator->trans('admin.common.actions'), function($val, $row) use ($editLabel, $deleteLabel, $confirmDel) {
+            ->addColumn('actions', $this->translator->trans('admin.common.actions'), function ($val, $row) use ($editLabel, $deleteLabel, $confirmDel) {
                 $editUrl = route('admin.avatar_frames.edit', ['id' => $row['id']]);
                 $delUrl = route('admin.avatar_frames.delete', ['id' => $row['id']]);
 

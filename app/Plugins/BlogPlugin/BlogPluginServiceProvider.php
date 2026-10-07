@@ -54,9 +54,15 @@ use App\Plugins\BlogPlugin\Infrastructure\Persistence\PdoBlogTagRepository;
 use App\Plugins\BlogPlugin\Infrastructure\Storage\BlogMediaStorage;
 use App\View\Editor\MarkdownEditorFormatter;
 use App\View\TemplateEngine;
+use Framework\Contracts\Extension\PermissionContributorInterface;
 
-final class BlogPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface
+final class BlogPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface, PermissionContributorInterface
 {
+    public function permissions(): iterable
+    {
+        return BlogPermission::cases();
+    }
+
     public function migrations(): array
     {
         return [

@@ -40,7 +40,8 @@ class MediaItem
         private ?array $extraMeta,
         private string $createdAt,
         private string $updatedAt
-    ) {}
+    ) {
+    }
 
     public function getId(): ?int
     {

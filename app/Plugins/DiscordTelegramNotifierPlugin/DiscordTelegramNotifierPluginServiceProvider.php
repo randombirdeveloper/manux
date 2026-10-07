@@ -68,9 +68,9 @@ final class DiscordTelegramNotifierPluginServiceProvider implements FeatureProvi
     {
         $viewDir = \App\Core\Path::plugin('DiscordTelegramNotifierPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('bot_notifier', 'plugin.bot_notifier', $viewDir, array (
+            return [new ViewSource('bot_notifier', 'plugin.bot_notifier', $viewDir, [
   0 => 'admin/bot-notifications/index',
-))];
+])];
         }
 
         return [];

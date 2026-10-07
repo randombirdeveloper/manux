@@ -71,21 +71,25 @@ class BlogPlugin implements PluginInterface, ConfigurablePluginInterface
     {
         self::$attached = true;
 
+        if (class_exists(\App\Security\PermissionRegistry::class)) {
+            \App\Security\PermissionRegistry::getInstance()->registerEnum(BlogPermission::class, 'blog');
+        }
+
         PermissionCatalogService::registerGroup('blog', [
-            'title' => function_exists('__') ? __('permissions.groups.blog') : 'Blog Management',
+            'title' => (string)__('permissions.groups.blog'),
             'permissions' => [
-                'blog.view' => function_exists('__') ? __('permissions.blog.view') : 'View Blog Posts',
-                'blog.create' => function_exists('__') ? __('permissions.blog.create') : 'Create Blog Posts',
-                'blog.edit' => function_exists('__') ? __('permissions.blog.edit') : 'Edit Own Blog Posts',
-                'blog.edit_any' => function_exists('__') ? __('permissions.blog.edit_any') : 'Edit Any Blog Post',
-                'blog.publish' => function_exists('__') ? __('permissions.blog.publish') : 'Publish and Review Blog Posts',
-                'blog.delete' => function_exists('__') ? __('permissions.blog.delete') : 'Delete Own Blog Posts',
-                'blog.delete_any' => function_exists('__') ? __('permissions.blog.delete_any') : 'Delete Any Blog Post',
-                'blog.comment' => function_exists('__') ? __('permissions.blog.comment') : 'Post Comments on Blog',
-                'blog.moderate_comments' => function_exists('__') ? __('permissions.blog.moderate_comments') : 'Moderate Blog Comments',
-                'blog.manage_categories' => function_exists('__') ? __('permissions.blog.manage_categories') : 'Manage Blog Categories',
-                'blog.manage_tags' => function_exists('__') ? __('permissions.blog.manage_tags') : 'Manage Blog Tags',
-                'blog.manage_settings' => function_exists('__') ? __('permissions.blog.manage_settings') : 'Manage Blog Settings',
+                'blog.view' => (string)__('permissions.blog.view'),
+                'blog.create' => (string)__('permissions.blog.create'),
+                'blog.edit' => (string)__('permissions.blog.edit'),
+                'blog.edit_any' => (string)__('permissions.blog.edit_any'),
+                'blog.publish' => (string)__('permissions.blog.publish'),
+                'blog.delete' => (string)__('permissions.blog.delete'),
+                'blog.delete_any' => (string)__('permissions.blog.delete_any'),
+                'blog.comment' => (string)__('permissions.blog.comment'),
+                'blog.moderate_comments' => (string)__('permissions.blog.moderate_comments'),
+                'blog.manage_categories' => (string)__('permissions.blog.manage_categories'),
+                'blog.manage_tags' => (string)__('permissions.blog.manage_tags'),
+                'blog.manage_settings' => (string)__('permissions.blog.manage_settings'),
             ],
         ], 'blog');
 
@@ -150,14 +154,14 @@ class BlogPlugin implements PluginInterface, ConfigurablePluginInterface
             }
             $locale = (string)($context['locale'] ?? 'tr');
             $userRoleId = (int)($_SESSION['role_id'] ?? ($_SESSION['user']['role_id'] ?? 0));
-            $isAdmin = !empty($_SESSION['is_admin'])
-                || !empty($_SESSION['user']['is_admin'])
-                || (($_SESSION['role'] ?? ($_SESSION['user']['role'] ?? '')) === 'admin')
-                || ($userRoleId === 1);
+            $isAdmin = function_exists('current_user_has_capability') && (
+                current_user_has_capability(\App\Domain\Enums\SystemCapability::ADMIN_ACCESS, $userId)
+                || current_user_has_capability(\App\Domain\Enums\SystemCapability::ROOT, $userId)
+            );
 
             $rbac = function_exists('app') && app()->has(\App\Auth\RbacEngine::class) ? app(\App\Auth\RbacEngine::class) : null;
-            $canCreate = $isAdmin || ($rbac !== null && $userRoleId > 0 && $rbac->roleHasPermission($userRoleId, 'blog.posts.create'));
-            $canEditOwn = $isAdmin || ($rbac !== null && $userRoleId > 0 && $rbac->roleHasPermission($userRoleId, 'blog.posts.edit_own'));
+            $canCreate = $isAdmin || ($rbac !== null && $userRoleId > 0 && $rbac->roleHasPermission($userRoleId, BlogPermission::CREATE));
+            $canEditOwn = $isAdmin || ($rbac !== null && $userRoleId > 0 && $rbac->roleHasPermission($userRoleId, BlogPermission::EDIT));
 
             if ($canCreate || $canEditOwn) {
                 $myPostsUrl = function_exists('route') ? route('blog.author.my_posts', [], $locale) : '/blog/author/my-posts';
@@ -220,6 +224,9 @@ class BlogPlugin implements PluginInterface, ConfigurablePluginInterface
         \App\Events\Hook::removeHooksByOwner('blog');
         ComponentRegistry::getInstance()->unregisterOwner('blog');
         PermissionCatalogService::unregisterOwner('blog');
+        if (class_exists(\App\Security\PermissionRegistry::class)) {
+            \App\Security\PermissionRegistry::getInstance()->unregisterOwner('blog');
+        }
 
         if (function_exists('app') && app()->has(HybridCacheManager::class)) {
             app(HybridCacheManager::class)->flushTags(['blog_popular', 'blog']);

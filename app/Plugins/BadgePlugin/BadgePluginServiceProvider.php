@@ -68,11 +68,11 @@ final class BadgePluginServiceProvider implements FeatureProviderInterface
     {
         $viewDir = \App\Core\Path::plugin('BadgePlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('badge', 'plugin.badge', $viewDir, array (
+            return [new ViewSource('badge', 'plugin.badge', $viewDir, [
   0 => 'admin/badges/index',
   1 => 'admin/badges/add',
   2 => 'admin/badges/edit',
-))];
+])];
         }
 
         return [];

@@ -68,9 +68,9 @@ final class TopicDraftPluginServiceProvider implements FeatureProviderInterface
     {
         $viewDir = \App\Core\Path::plugin('TopicDraftPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('topic_draft', 'plugin.topic_draft', $viewDir, array (
+            return [new ViewSource('topic_draft', 'plugin.topic_draft', $viewDir, [
   0 => 'admin/drafts/settings',
-))];
+])];
         }
 
         return [];

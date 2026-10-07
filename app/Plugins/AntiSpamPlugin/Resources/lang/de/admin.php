@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'antispam' =>
-    array (
+     [
       'abuse_detection_help' => 'Analysiert auffällige Browser-Header, Seriennachrichten und Spam-Schlüsselwörter.',
       'abuse_threshold' => 'Schwellenwert für Missbrauchswert (0-100)',
       'captcha_driver' => 'Captcha-Verifizierungsmodul',
@@ -21,6 +21,6 @@ return array (
       'recaptcha_site_key' => 'Google reCAPTCHA Site-Key',
       'subtitle' => 'Mehrschichtige Abwehr, Anfrageratenbegrenzungen und Captcha-Generatoren konfigurieren.',
       'title' => 'Anti-Spam & Schutz-Suite',
-    ),
-  ),
-);
+    ],
+  ],
+];

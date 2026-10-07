@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'blocks' =>
-    array (
+     [
       'hide_profile' => 'Profil vor blockiertem Benutzer verbergen',
       'hide_profile_help' => 'Wenn aktiviert, können blockierte Benutzer das Profil des Blockierenden nicht sehen.',
       'hide_replies' => 'Antworten vor blockiertem Benutzer verbergen',
@@ -18,6 +18,6 @@ return array (
       'role_limits_title' => 'Maximale Blockierlimits pro Rolle',
       'subtitle' => 'Privatsphäre und Benutzerblockierungseinschränkungen konfigurieren.',
       'title' => 'Benutzer-Blockierungsrichtlinien',
-    ),
-  ),
-);
+    ],
+  ],
+];

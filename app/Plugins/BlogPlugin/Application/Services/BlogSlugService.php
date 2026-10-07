@@ -12,7 +12,8 @@ class BlogSlugService
     public function __construct(
         private readonly BlogPostRepositoryInterface $postRepo,
         private readonly BlogSlugHistoryRepositoryInterface $slugHistoryRepo
-    ) {}
+    ) {
+    }
 
     public function generateUniqueSlug(string $title, ?int $ignorePostId = null, string $tenantId = 'default'): string
     {

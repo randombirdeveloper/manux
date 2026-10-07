@@ -44,6 +44,20 @@ class MailTesterPlugin implements PluginInterface
     public function boot(Container $container): void
     {
         self::$attached = true;
+        if ($container->has(Router::class)) {
+            $router = $container->get(Router::class);
+            $this->registerRoutes($router);
+        }
+    }
+
+    public function registerRoutes(Router $router): void
+    {
+        if (!self::$attached) {
+            return;
+        }
+
+        $router->get('/admin/mail-test', [\App\Http\Controllers\Admin\AdminMailTestController::class, 'index']);
+        $router->post('/admin/mail-test/send', [\App\Http\Controllers\Admin\AdminMailTestController::class, 'send']);
     }
 
     public function detach(): void

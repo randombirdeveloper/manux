@@ -1,0 +1,35 @@
+{
+    "id": "platform_infrastructure",
+    "name": "Platform Infrastructure",
+    "type": "platform",
+    "version": "2.0.0",
+    "contractVersion": "3.0",
+    "provider": "App\\Providers\\InfrastructureServiceProvider",
+    "activation": {
+        "mode": "always",
+        "mutable": false
+    },
+    "dependencies": {
+        "required": [],
+        "optional": [],
+        "conflicts": []
+    },
+    "resources": {
+        "routes": [],
+        "translations": [],
+        "views": [],
+        "assets": []
+    },
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    }
+}

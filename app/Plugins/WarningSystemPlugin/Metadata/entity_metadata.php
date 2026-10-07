@@ -6,8 +6,8 @@ return [
     'App\\Plugins\\WarningSystemPlugin\\Entities\\UserWarning' => [
         "table" => 'user_warnings',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -59,8 +59,8 @@ return [
     'App\\Plugins\\WarningSystemPlugin\\Entities\\WarningReason' => [
         "table" => 'warning_reasons',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',

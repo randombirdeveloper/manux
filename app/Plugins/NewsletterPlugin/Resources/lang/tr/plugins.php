@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'newsletter' =>
-  array (
+   [
     'active_subscribers' => 'Aktif Abone',
     'admin_subtitle' => 'Kampanya hazırlayın, hedef kitle seçin ve gönderim istatistiklerini izleyin.',
     'admin_title' => 'Toplu E-posta ve Bülten Göndericisi',
@@ -34,5 +34,5 @@ return array (
     'tagline' => 'En son gelişmelerden ve duyurulardan haberdar olun.',
     'subscribe_failed' => 'Abonelik işlemi gerçekleştirilemedi.',
     'network_error' => 'Bağlantı hatası oluştu.',
-  ),
-);
+  ],
+];

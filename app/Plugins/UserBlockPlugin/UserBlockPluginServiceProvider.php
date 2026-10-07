@@ -93,9 +93,9 @@ final class UserBlockPluginServiceProvider implements FeatureProviderInterface
     {
         $viewDir = \App\Core\Path::plugin('UserBlockPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('user_block', 'plugin.user_block', $viewDir, array (
+            return [new ViewSource('user_block', 'plugin.user_block', $viewDir, [
   0 => 'admin/blocks/settings',
-))];
+])];
         }
 
         return [];

@@ -6,8 +6,8 @@ return [
     'App\\Plugins\\AiAssistantPlugin\\Entities\\AiSummary' => [
         "table" => 'ai_summaries',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',
@@ -54,8 +54,8 @@ return [
     'App\\Domain\\Entities\\AiSummary' => [
         "table" => 'ai_summaries',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'mail_test' =>
-    array (
+     [
       'driver' => 'Driver',
       'encryption' => 'Encryption',
       'from_address' => 'From Address',
@@ -21,6 +21,6 @@ return array (
       'test_failed' => 'Failed to send test email.',
       'test_success' => 'Test email sent successfully.',
       'title' => 'Mail & SMTP Diagnostics',
-    ),
-  ),
-);
+    ],
+  ],
+];

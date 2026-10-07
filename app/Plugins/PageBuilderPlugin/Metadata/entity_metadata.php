@@ -6,8 +6,8 @@ return [
     'App\\Plugins\\PageBuilderPlugin\\Entities\\CustomPage' => [
         "table" => 'custom_pages',
         "primary_key" => 'id',
-        "version" => NULL,
-        "soft_delete" => NULL,
+        "version" => null,
+        "soft_delete" => null,
         "columns" => [
             'id' => [
                 'name' => 'id',

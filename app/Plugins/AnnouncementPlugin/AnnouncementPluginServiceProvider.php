@@ -68,9 +68,9 @@ final class AnnouncementPluginServiceProvider implements FeatureProviderInterfac
     {
         $viewDir = \App\Core\Path::plugin('AnnouncementPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('announcement', 'plugin.announcement', $viewDir, array (
+            return [new ViewSource('announcement', 'plugin.announcement', $viewDir, [
   0 => 'admin/announcements/index',
-))];
+])];
         }
 
         return [];

@@ -68,10 +68,10 @@ final class ProfileDecorationPluginServiceProvider implements FeatureProviderInt
     {
         $viewDir = \App\Core\Path::plugin('ProfileDecorationPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('profile_decoration', 'plugin.profile_decoration', $viewDir, array (
+            return [new ViewSource('profile_decoration', 'plugin.profile_decoration', $viewDir, [
   0 => 'admin/avatar_frames/index',
   1 => 'admin/avatar_frames/edit',
-))];
+])];
         }
 
         return [];

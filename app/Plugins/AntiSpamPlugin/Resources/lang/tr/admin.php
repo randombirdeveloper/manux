@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'antispam' =>
-    array (
+     [
       'abuse_detection_help' => 'Şüpheli tarayıcı başlıklarını, seri mesaj modellerini ve spam anahtar kelimelerini analiz eder.',
       'abuse_threshold' => 'Kötüye Kullanım Eşik Puanı (0-100)',
       'captcha_driver' => 'Doğrulama Motoru (Captcha)',
@@ -21,6 +21,6 @@ return array (
       'recaptcha_site_key' => 'Google reCAPTCHA Site Anahtarı',
       'subtitle' => 'Çok katmanlı spam filtrelerini, istek sınırlamalarını ve doğrulama motorunu yapılandırın.',
       'title' => 'Anti-Spam & Kötüye Kullanım Koruması',
-    ),
-  ),
-);
+    ],
+  ],
+];

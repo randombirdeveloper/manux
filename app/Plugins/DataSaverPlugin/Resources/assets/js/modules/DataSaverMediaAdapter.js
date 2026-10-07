@@ -128,6 +128,10 @@ export function getBlockedCount() {
     return document.querySelectorAll('.data-saver-image-card, [data-saver-avatar-deferred]').length;
 }
 
+export function setBlockedCount(count) {
+    updateBlockedCounter(count);
+}
+
 export function updateBlockedCounter(count) {
     if (typeof document === 'undefined') return;
     const counters = document.querySelectorAll('[data-saver-blocked-counter]');
@@ -140,6 +144,10 @@ export function updateBlockedCounter(count) {
             counter.classList.add('hidden');
         }
     });
+}
+
+export function updateBlockedMediaCounter(count) {
+    updateBlockedCounter(count);
 }
 
 function escapeHtml(str) {
@@ -238,8 +246,8 @@ export function adaptMediaElements(scope, force = false, options = {}) {
     const root = (scope && typeof scope.querySelectorAll === 'function') ? scope : document;
     const isHigh = options.effectiveLevel === 'high';
     const i18n = (typeof window !== 'undefined' && window.DataSaverI18n) || {};
-    const defaultLoadText = i18n.image_load_tooltip || 'Load Image';
-    const defaultMediaLabel = i18n.media_label || 'Image';
+    const defaultLoadText = i18n.image_load_tooltip || '';
+    const defaultMediaLabel = i18n.media_label || '';
 
     const targets = root.querySelectorAll('.post-content img, .postbit-content img, [data-post-content] img, .user-content-typography img, .blog-article__content img, img.blog-card__cover, img.blog-article__cover, img[data-cover-img], .blog-card__cover-link img, .blog-article__cover-wrap img, img[data-src], img.hero-card__avatar, .hero-card img, img.user-avatar-img, img[data-avatar-img], [data-user-avatar] img, .blog-card__author-avatar, .blog-hero-slide__author-avatar, .blog-article__author-avatar, .blog-comment__avatar, .blog-card__author img, .blog-article__author img, .blog-comment__avatar-wrap img, [data-media-type="avatar"], .data-saver-media, .lang-btn__flag, .language-selection-btn__flag');
     targets.forEach(img => {

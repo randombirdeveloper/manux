@@ -51,7 +51,7 @@ $version = $revision ? $revision->getVersion() : 1;
                     <div class="blog-editor-main">
                         <?php
                         $blogMultiLangTabs = \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('blog_editor_content_tabs', ['revision' => $revision ?? null]);
-                        ?>
+?>
                         <?php if ($blogMultiLangTabs !== ''): ?>
                             <?= $blogMultiLangTabs ?>
                         <?php else: ?>

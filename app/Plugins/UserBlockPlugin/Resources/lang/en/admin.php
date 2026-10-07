@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'blocks' =>
-    array (
+     [
       'hide_profile' => 'Hide Profile from Blocked User',
       'hide_profile_help' => 'When enabled, blocked users cannot view the blocker\'s profile.',
       'hide_replies' => 'Hide Replies from Blocked User',
@@ -18,6 +18,6 @@ return array (
       'role_limits_title' => 'Maximum Block Quotas per Role',
       'subtitle' => 'Configure member privacy and user block restrictions.',
       'title' => 'User Blocking Policies',
-    ),
-  ),
-);
+    ],
+  ],
+];

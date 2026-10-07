@@ -1,0 +1,22 @@
+{
+    "id": "platform_cache",
+    "name": "Platform Cache",
+    "type": "platform",
+    "version": "2.0.0",
+    "contractVersion": "3.0",
+    "provider": "App\\Providers\\CacheServiceProvider",
+    "activation": {
+        "mode": "always",
+        "mutable": false
+    },
+    "dependencies": {
+        "required": [],
+        "optional": [],
+        "conflicts": []
+    },
+    "capabilities": [
+        "cache"
+    ],
+    "resources": [],
+    "contributions": []
+}

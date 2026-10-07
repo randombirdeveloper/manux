@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'topic_draft' =>
-  array (
+   [
     'admin_subtitle' => 'Intervall für automatisches Speichern und Speicherort konfigurieren.',
     'admin_title' => 'Entwurfssystem-Einstellungen',
     'author' => 'Produktivitäts-Labor',
@@ -19,5 +19,5 @@ return array (
     'storage_driver' => 'Entwurfs-Speicherort',
     'storage_driver_help' => 'Wählen Sie zwischen serverseitiger Datenbank oder browserinternem LocalStorage.',
     'storage_local_storage' => 'LocalStorage (Nur lokaler Browser)',
-  ),
-);
+  ],
+];

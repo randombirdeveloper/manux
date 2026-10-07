@@ -15,7 +15,8 @@ class MediaCustomListItem
         private int $position,
         private ?string $notes,
         private string $createdAt
-    ) {}
+    ) {
+    }
 
     public function getId(): ?int
     {

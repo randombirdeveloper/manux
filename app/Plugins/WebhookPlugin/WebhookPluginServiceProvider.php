@@ -68,12 +68,12 @@ final class WebhookPluginServiceProvider implements FeatureProviderInterface
     {
         $viewDir = \App\Core\Path::plugin('WebhookPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('webhook', 'plugin.webhook', $viewDir, array (
+            return [new ViewSource('webhook', 'plugin.webhook', $viewDir, [
   0 => 'admin/webhooks/index',
   1 => 'admin/webhooks/add',
   2 => 'admin/webhooks/edit',
   3 => 'admin/webhook-deliveries/index',
-))];
+])];
         }
 
         return [];

@@ -172,7 +172,7 @@ class PdoMediaCustomListRepository implements MediaCustomListRepositoryInterface
 
         $rows = $builder->orderBy('updated_at', 'desc')->orderBy('id', 'desc')->get();
 
-        return array_map(fn(array $row): MediaCustomList => $this->hydrate($row), is_array($rows) ? $rows : []);
+        return array_map(fn (array $row): MediaCustomList => $this->hydrate($row), is_array($rows) ? $rows : []);
     }
 
     public function addItem(MediaCustomListItem $item): int

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'security_center' =>
-    array (
+     [
       'ban_ip' => 'IP / CIDR Engelle',
       'banned_at' => 'Engellenme Zamanı',
       'confirm_unban' => 'Bu IP adresinin engelini kaldırmak istediğinize emin misiniz?',
@@ -27,6 +27,6 @@ return array (
       'status_warning' => 'Uyarı',
       'title' => 'Güvenlik & Güvenlik Duvarı',
       'unban_ip' => 'Engeli Kaldır',
-    ),
-  ),
-);
+    ],
+  ],
+];

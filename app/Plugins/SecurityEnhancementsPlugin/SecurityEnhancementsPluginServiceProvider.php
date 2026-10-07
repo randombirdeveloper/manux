@@ -68,8 +68,8 @@ final class SecurityEnhancementsPluginServiceProvider implements FeatureProvider
     {
         $viewDir = \App\Core\Path::plugin('SecurityEnhancementsPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('security_enhancements', 'plugin.security_enhancements', $viewDir, array (
-))];
+            return [new ViewSource('security_enhancements', 'plugin.security_enhancements', $viewDir, [
+])];
         }
 
         return [];

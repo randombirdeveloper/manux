@@ -96,7 +96,7 @@ final class NewsletterDispatcher
             if ($this->templatedMailSender !== null) {
                 try {
                     $unsubToken = $this->generateUnsubscribeToken((int)($recipient['id'] ?? 0), $email);
-                    $unsubUrl = function_exists('url') ? url('/api/v1/newsletter/unsubscribe/' . rawurlencode($unsubToken)) : '';
+                    $unsubUrl = endpoint_url('api.v1.newsletter.unsubscribe', ['token' => $unsubToken]);
                     $sent = $this->templatedMailSender->send('newsletter', $email, [
                         'title' => $subject,
                         'content' => $content,

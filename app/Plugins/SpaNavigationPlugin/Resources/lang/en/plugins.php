@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'spa_navigation' =>
-  array (
+   [
     'admin_subtitle' => 'Configure seamless single-page application navigation transitions.',
     'admin_title' => 'SPA Navigation Engine Settings',
     'admin_enable_toggle' => 'Enable Admin Panel SPA Navigation',
@@ -16,5 +16,5 @@ return array (
     'name' => 'HTMX / Turbo SPA Transitions',
     'settings_header' => 'SPA Navigation Engine & Transition Settings',
     'toggle_help' => 'When enabled, forum page clicks dynamically swap body content without full reloads.',
-  ),
-);
+  ],
+];

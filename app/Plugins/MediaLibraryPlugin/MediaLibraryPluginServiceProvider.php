@@ -58,9 +58,15 @@ use App\Plugins\MediaLibraryPlugin\Infrastructure\Providers\MangaDexProviderAdap
 use App\Plugins\MediaLibraryPlugin\Infrastructure\Providers\MangaUpdatesProviderAdapter;
 use App\Settings\SettingsSchemaManager;
 use App\View\TemplateEngine;
+use Framework\Contracts\Extension\PermissionContributorInterface;
 
-final class MediaLibraryPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface
+final class MediaLibraryPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface, PermissionContributorInterface
 {
+    public function permissions(): iterable
+    {
+        return MediaLibraryPermission::cases();
+    }
+
     public function migrations(): array
     {
         return [

@@ -15,7 +15,8 @@ class LibraryService
     public function __construct(
         private MediaEntryRepositoryInterface $entryRepo,
         private MediaItemRepositoryInterface $itemRepo
-    ) {}
+    ) {
+    }
 
     public function addToLibrary(int $userId, int $mediaItemId, MediaLibraryStatus $status, string $tenantId = 'default'): MediaEntry
     {

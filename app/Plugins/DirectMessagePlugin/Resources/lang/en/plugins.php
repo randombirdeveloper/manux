@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'direct_message' =>
-  array (
+   [
     'author' => 'Realtime Team',
     'cannot_message_self' => 'You cannot send a message to yourself.',
     'chat_title' => 'Messages',
@@ -18,5 +18,5 @@ return array (
     'type_message' => 'Type a message...',
     'unauthorized' => 'You are not authorized to access this conversation.',
     'user_blocked' => 'You cannot send messages to this user because of block settings.',
-  ),
-);
+  ],
+];

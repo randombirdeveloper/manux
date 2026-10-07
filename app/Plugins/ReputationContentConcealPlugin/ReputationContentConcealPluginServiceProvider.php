@@ -68,9 +68,9 @@ final class ReputationContentConcealPluginServiceProvider implements FeatureProv
     {
         $viewDir = \App\Core\Path::plugin('ReputationContentConcealPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('reputation_conceal', 'plugin.reputation_conceal', $viewDir, array (
+            return [new ViewSource('reputation_conceal', 'plugin.reputation_conceal', $viewDir, [
   0 => 'admin/conceal/settings',
-))];
+])];
         }
 
         return [];

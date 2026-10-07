@@ -25,7 +25,8 @@ class MediaTierTemplate
         private int $usageCount,
         private string $createdAt,
         private string $updatedAt
-    ) {}
+    ) {
+    }
 
     public function getId(): ?int
     {

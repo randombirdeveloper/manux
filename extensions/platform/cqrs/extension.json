@@ -1,0 +1,23 @@
+{
+    "id": "platform_cqrs",
+    "name": "Platform CQRS",
+    "type": "platform",
+    "version": "2.0.0",
+    "contractVersion": "3.0",
+    "provider": "App\\Providers\\CqrsServiceProvider",
+    "activation": {
+        "mode": "always",
+        "mutable": false
+    },
+    "dependencies": {
+        "required": [],
+        "optional": [],
+        "conflicts": []
+    },
+    "capabilities": [
+        "cqrs",
+        "events"
+    ],
+    "resources": [],
+    "contributions": []
+}

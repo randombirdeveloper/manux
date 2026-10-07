@@ -22,7 +22,8 @@ class MediaCustomList
         private int $entriesCount,
         private string $createdAt,
         private string $updatedAt
-    ) {}
+    ) {
+    }
 
     public function getId(): ?int
     {

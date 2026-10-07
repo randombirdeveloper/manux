@@ -21,7 +21,7 @@ final class DiscoveryFeedPluginServiceProvider implements FeatureProviderInterfa
 
     public function register(RegistrationContext $context): void
     {
-        }
+    }
 
     public function routes(): array
     {

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'web_push' =>
-  array (
+   [
     'author' => 'Mobiles Kern-Team',
     'default_body' => 'Neue Benachrichtigung',
     'default_title' => 'Forum-Hinweis',
@@ -18,5 +18,5 @@ return array (
     'subscribed' => 'Push-Benachrichtigungen erfolgreich aktiviert.',
     'unsubscribed' => 'Push-Benachrichtigungen deaktiviert.',
     'vapid_public_key' => 'Öffentlicher VAPID-Schlüssel',
-  ),
-);
+  ],
+];

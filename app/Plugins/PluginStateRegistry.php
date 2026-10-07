@@ -130,7 +130,7 @@ class PluginStateRegistry
         $slugNorm = $this->normalizePluginIdentifier($slug);
         $nameNorm = $this->normalizePluginIdentifier($name);
 
-        $this->disabledPlugins = array_values(array_filter($this->disabledPlugins, function($item) use ($nameOrSlug, $searchNorm, $slug, $slugNorm, $name, $nameNorm) {
+        $this->disabledPlugins = array_values(array_filter($this->disabledPlugins, function ($item) use ($nameOrSlug, $searchNorm, $slug, $slugNorm, $name, $nameNorm) {
             $normItem = $this->normalizePluginIdentifier($item);
             return $item !== $nameOrSlug && $normItem !== $searchNorm && $item !== $slug && $normItem !== $slugNorm && $item !== $name && $normItem !== $nameNorm;
         }));

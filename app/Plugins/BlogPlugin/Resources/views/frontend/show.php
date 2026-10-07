@@ -282,19 +282,19 @@ $displayCommentsCount = (int)($totalCommentsCount ?? count($comments));
                                             : ($c->getUserId() ? ($c->getAuthorData()['username'] ?? __('blog.common.anonymous_author')) : ($c->getGuestName() ?: __('blog.common.guest')));
                                         $authorAvatar = $isAnonymous ? '' : ($c->getUserId() ? ($c->getAuthorData()['avatar'] ?? '') : '');
                                         $clampedDepth = min(2, $depth);
-                                ?>
+                                        ?>
                                         <div class="blog-comment blog-comment--depth-<?= $clampedDepth ?><?= $isAnonymous ? ' blog-comment--anonymous' : '' ?>" id="comment-<?= $c->getId() ?>">
                                             <div class="blog-comment__avatar-wrap">
                                                 <?php if ($isAnonymous): ?>
                                                     <div class="blog-comment__avatar blog-comment__avatar--anonymous"><i class="fa-solid fa-user-secret" aria-hidden="true"></i></div>
                                                 <?php elseif (function_exists('load_partial')): ?>
                                                     <?php load_partial('avatar', [
-                                                        'username' => $authorName,
-                                                        'avatarUrl' => $authorAvatar,
-                                                        'size' => 36,
-                                                        'loading' => 'lazy',
-                                                        'class' => 'rounded-full inline-flex',
-                                                    ]); ?>
+                                                                'username' => $authorName,
+                                                                'avatarUrl' => $authorAvatar,
+                                                                'size' => 36,
+                                                                'loading' => 'lazy',
+                                                                'class' => 'rounded-full inline-flex',
+                                                            ]); ?>
                                                 <?php elseif ($authorAvatar): ?>
                                                     <img src="<?= sanitize($authorAvatar) ?>" alt="<?= sanitize($authorName) ?>" class="blog-comment__avatar" />
                                                 <?php else: ?>
@@ -316,11 +316,11 @@ $displayCommentsCount = (int)($totalCommentsCount ?? count($comments));
 
                                                 <div class="blog-comment__text">
                                                     <?php
-                                                    $commentRaw = nl2br(sanitize($c->getContent()));
-                                                    $commentRendered = class_exists(\App\Events\Hook::class)
-                                                        ? (string)\App\Events\Hook::applyFilters('blog.comment.content.filter', $commentRaw, ['comment_id' => $c->getId(), 'user_id' => $c->getUserId(), 'tenant_id' => $c->getTenantId()])
-                                                        : $commentRaw;
-                                                    ?>
+                                                            $commentRaw = nl2br(sanitize($c->getContent()));
+                                        $commentRendered = class_exists(\App\Events\Hook::class)
+                                            ? (string)\App\Events\Hook::applyFilters('blog.comment.content.filter', $commentRaw, ['comment_id' => $c->getId(), 'user_id' => $c->getUserId(), 'tenant_id' => $c->getTenantId()])
+                                            : $commentRaw;
+                                        ?>
                                                     <?= $commentRendered ?>
                                                 </div>
 
@@ -342,8 +342,8 @@ $displayCommentsCount = (int)($totalCommentsCount ?? count($comments));
                                 <?php
                                     endforeach;
                                 };
-                                $renderCommentTree($comments, 0);
-                                ?>
+$renderCommentTree($comments, 0);
+?>
                             <?php endif; ?>
                         </div>
                     </section>

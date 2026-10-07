@@ -18,7 +18,8 @@ class BlogCommentService
         private readonly BlogCommentRepositoryInterface $commentRepo,
         private readonly BlogPostRepositoryInterface $postRepo,
         private readonly ?EventDispatcher $dispatcher = null
-    ) {}
+    ) {
+    }
 
     public function getTreeForPost(int $postId, string $tenantId = 'default', bool $isModerator = false): array
     {

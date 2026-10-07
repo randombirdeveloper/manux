@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'realtime_stream' =>
-  array (
+   [
     'author' => 'Gerçek Zamanlı Lab',
     'connected' => 'Canlı kanal bağlandı.',
     'description' => 'Server-Sent Events akışı, canlı yazıyor göstergesi ve anlık gönderi güncellemeleri.',
@@ -13,5 +13,5 @@ return array (
     'new_reply_arrived' => 'Yeni bir yanıt gönderildi.',
     'typing' => 'Yazıyor...',
     'user_typing' => ':username yanıt yazıyor...',
-  ),
-);
+  ],
+];

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'bot_notifier' =>
-  array (
+   [
     'author' => 'Integration Team',
     'description' => 'Broadcasts new topics, urgent reports, and system alerts to Discord and Telegram.',
     'discord_enabled' => 'Enable Discord Embed Alerts',
@@ -25,5 +25,5 @@ return array (
     'test_sent' => 'Test bot notification dispatched successfully.',
     'title' => 'Chatbot Notification Manager',
     'trigger_conditions' => 'Trigger Conditions',
-  ),
-);
+  ],
+];

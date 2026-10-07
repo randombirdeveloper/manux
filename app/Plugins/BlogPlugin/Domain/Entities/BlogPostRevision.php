@@ -32,7 +32,8 @@ class BlogPostRevision
         private string $updatedAt,
         private ?string $reviewedAt = null,
         private bool $isAiGenerated = false
-    ) {}
+    ) {
+    }
 
     public function getId(): ?int
     {

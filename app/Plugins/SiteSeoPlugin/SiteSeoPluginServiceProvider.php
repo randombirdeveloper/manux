@@ -75,9 +75,9 @@ final class SiteSeoPluginServiceProvider implements FeatureProviderInterface, Mi
     {
         $viewDir = \App\Core\Path::plugin('SiteSeoPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('site_seo', 'plugin.site_seo', $viewDir, array (
+            return [new ViewSource('site_seo', 'plugin.site_seo', $viewDir, [
   0 => 'admin/plugins/site_seo',
-))];
+])];
         }
 
         return [];

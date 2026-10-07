@@ -1,35 +1,45 @@
 {
-  "id": "meilisearch_search",
-  "name": "Meilisearch Search",
-  "type": "plugin",
-  "version": "1.0.0",
-  "contractVersion": "2.0",
-  "provider": "Manux\\Extension\\MeilisearchSearch\\MeilisearchSearchProvider",
-  "autoload": {
-    "psr-4": {
-      "Manux\\Extension\\MeilisearchSearch\\": "src/"
+    "id": "meilisearch_search",
+    "name": "Meilisearch Search",
+    "type": "plugin",
+    "version": "1.0.0",
+    "contractVersion": "3.0",
+    "provider": "Manux\\Extension\\MeilisearchSearch\\MeilisearchSearchProvider",
+    "activation": {
+        "mode": "opt_in",
+        "mutable": true
+    },
+    "dependencies": {
+        "required": [],
+        "optional": [],
+        "conflicts": []
+    },
+    "autoload": {
+        "psr-4": {
+            "Manux\\Extension\\MeilisearchSearch\\": "src/"
+        }
+    },
+    "capabilities": [
+        "routes",
+        "translations"
+    ],
+    "resources": {
+        "config": {
+            "path": "config/meilisearch.php"
+        },
+        "translations": [
+            {
+                "path": "resources/lang",
+                "namespace": "meilisearch"
+            }
+        ],
+        "routes": []
+    },
+    "contributions": [],
+    "integrity": {
+        "algorithm": "sha256",
+        "payloadDigest": "",
+        "keyId": "manux-official-2026",
+        "signature": ""
     }
-  },
-  "requires": {
-    "framework": ">=2.2.0",
-    "php": ">=8.3",
-    "extensions": ["curl"],
-    "packages": []
-  },
-  "dependencies": {
-    "required": [],
-    "optional": [],
-    "conflicts": []
-  },
-  "resources": {
-    "config": "config/meilisearch.php",
-    "translations": ["resources/lang"],
-    "routes": []
-  },
-  "integrity": {
-    "algorithm": "sha256",
-    "payloadDigest": "",
-    "keyId": "manux-official-2026",
-    "signature": ""
-  }
 }

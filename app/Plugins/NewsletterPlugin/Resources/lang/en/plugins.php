@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'newsletter' =>
-  array (
+   [
     'active_subscribers' => 'Active Subscribers',
     'admin_subtitle' => 'Compose announcements, target specific audiences, and review campaign delivery metrics.',
     'admin_title' => 'Newsletter & Bulk Email Dispatcher',
@@ -34,5 +34,5 @@ return array (
     'tagline' => 'Stay updated with our latest news and announcements.',
     'subscribe_failed' => 'Subscription could not be processed.',
     'network_error' => 'A network error occurred.',
-  ),
-);
+  ],
+];

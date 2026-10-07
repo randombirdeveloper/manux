@@ -20,7 +20,8 @@ class BlogCategory
         private int $displayOrder,
         private string $createdAt,
         private string $updatedAt
-    ) {}
+    ) {
+    }
 
     public function getId(): ?int
     {

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'badges' =>
-    array (
+     [
       'active_badges' => 'Aktive Abzeichen',
       'confirm_delete' => 'Möchten Sie dieses Abzeichen wirklich löschen?',
       'create_badge' => 'Abzeichen Erstellen',
@@ -18,6 +18,6 @@ return array (
       'reputation_points' => ':points RP',
       'title' => 'Abzeichen & Belohnungen',
       'total_badges' => 'Abzeichen insgesamt',
-    ),
-  ),
-);
+    ],
+  ],
+];

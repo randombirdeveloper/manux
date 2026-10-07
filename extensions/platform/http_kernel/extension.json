@@ -1,0 +1,180 @@
+{
+    "id": "platform_http_kernel",
+    "name": "Platform HTTP Kernel",
+    "type": "platform",
+    "version": "2.0.0",
+    "contractVersion": "3.0",
+    "provider": "App\\Providers\\HttpKernelServiceProvider",
+    "activation": {
+        "mode": "always",
+        "mutable": false
+    },
+    "dependencies": {
+        "required": [],
+        "optional": [],
+        "conflicts": []
+    },
+    "resources": {
+        "routes": [],
+        "translations": [],
+        "views": [],
+        "assets": []
+    },
+    "contributions": {
+        "commands": [],
+        "middlewares": [
+            {
+                "alias": "core.error_handling",
+                "service": "App\\Http\\Middlewares\\ErrorHandlingMiddleware",
+                "stage": "early",
+                "priority": 1000,
+                "before": [],
+                "after": []
+            },
+            {
+                "alias": "core.cors",
+                "service": "App\\Http\\Middlewares\\CorsMiddleware",
+                "stage": "early",
+                "priority": 900,
+                "before": [],
+                "after": []
+            },
+            {
+                "alias": "core.debug_toolbar",
+                "service": "App\\Http\\Middlewares\\DebugToolbarMiddleware",
+                "stage": "early",
+                "priority": 850,
+                "before": [],
+                "after": []
+            },
+            {
+                "alias": "core.request_id",
+                "service": "App\\Http\\Middlewares\\RequestIdMiddleware",
+                "stage": "early",
+                "priority": 800,
+                "before": [],
+                "after": []
+            },
+            {
+                "alias": "core.tracing",
+                "service": "App\\Http\\Middlewares\\TracingMiddleware",
+                "stage": "early",
+                "priority": 750,
+                "before": [],
+                "after": []
+            },
+            {
+                "alias": "routing.tenant",
+                "service": "App\\Http\\Middlewares\\TenantContextMiddleware",
+                "stage": "routing",
+                "priority": 700,
+                "before": [],
+                "after": []
+            },
+            {
+                "alias": "routing.locale",
+                "service": "App\\Http\\Middlewares\\LocaleMiddleware",
+                "stage": "routing",
+                "priority": 650,
+                "before": [],
+                "after": []
+            },
+            {
+                "alias": "routing.alias",
+                "service": "App\\Http\\Middlewares\\RouteAliasMiddleware",
+                "stage": "routing",
+                "priority": 600,
+                "before": [],
+                "after": []
+            },
+            {
+                "alias": "routing.cache",
+                "service": "App\\Http\\Middlewares\\HttpCacheMiddleware",
+                "stage": "routing",
+                "priority": 550,
+                "before": [],
+                "after": []
+            },
+            {
+                "alias": "routing.htmx",
+                "service": "App\\Http\\Middlewares\\HtmxMiddleware",
+                "stage": "routing",
+                "priority": 500,
+                "before": [],
+                "after": []
+            },
+            {
+                "alias": "security.headers",
+                "service": "App\\Http\\Middlewares\\SecurityHeadersMiddleware",
+                "stage": "security",
+                "priority": 450,
+                "before": [],
+                "after": []
+            },
+            {
+                "alias": "security.session",
+                "service": "App\\Http\\Middlewares\\SecuritySessionMiddleware",
+                "stage": "security",
+                "priority": 400,
+                "before": [],
+                "after": []
+            },
+            {
+                "alias": "security.remember_login",
+                "service": "App\\Http\\Middlewares\\RememberLoginMiddleware",
+                "stage": "security",
+                "priority": 350,
+                "before": [],
+                "after": []
+            },
+            {
+                "alias": "security.demo_mode",
+                "service": "App\\Http\\Middlewares\\DemoModeMiddleware",
+                "stage": "security",
+                "priority": 300,
+                "before": [],
+                "after": []
+            },
+            {
+                "alias": "security.maintenance",
+                "service": "App\\Http\\Middlewares\\MaintenanceMiddleware",
+                "stage": "security",
+                "priority": 250,
+                "before": [],
+                "after": []
+            },
+            {
+                "alias": "security.csrf",
+                "service": "App\\Http\\Middlewares\\CsrfMiddleware",
+                "stage": "security",
+                "priority": 200,
+                "before": [],
+                "after": []
+            },
+            {
+                "alias": "security.rate_limit",
+                "service": "App\\Http\\Middlewares\\RateLimiterMiddleware",
+                "stage": "security",
+                "priority": 150,
+                "before": [],
+                "after": []
+            },
+            {
+                "alias": "security.idempotency",
+                "service": "App\\Http\\Middlewares\\IdempotencyMiddleware",
+                "stage": "security",
+                "priority": 100,
+                "before": [],
+                "after": []
+            }
+        ],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    }
+}

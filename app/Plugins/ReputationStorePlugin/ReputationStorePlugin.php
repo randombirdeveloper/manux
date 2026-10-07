@@ -64,7 +64,7 @@ final class ReputationStorePlugin implements PluginInterface
         $container->singleton(ReputationStoreController::class, function () use ($container) {
             return new ReputationStoreController($container->get(ReputationStoreService::class));
         });
-        $container->singleton(AdminReputationStoreController::class, fn() => new AdminReputationStoreController(
+        $container->singleton(AdminReputationStoreController::class, fn () => new AdminReputationStoreController(
             $container->get(ReputationStoreService::class),
             $container->get(AdminResponder::class),
             $container->get(Translator::class)

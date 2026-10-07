@@ -14,7 +14,8 @@ class MediaProviderCache
         private array $payload,
         private string $expiresAt,
         private string $createdAt
-    ) {}
+    ) {
+    }
 
     public function getId(): ?int
     {

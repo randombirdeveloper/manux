@@ -125,7 +125,7 @@ class PdoMediaTierListRepository implements MediaTierListRepositoryInterface
 
         $rows = $builder->orderBy('updated_at', 'desc')->orderBy('id', 'desc')->get();
 
-        return array_map(fn(array $row): MediaTierList => $this->hydrate($row), is_array($rows) ? $rows : []);
+        return array_map(fn (array $row): MediaTierList => $this->hydrate($row), is_array($rows) ? $rows : []);
     }
 
     public function getPublicTierLists(string $tenantId = 'default', int $page = 1, int $perPage = 20): array
@@ -141,7 +141,7 @@ class PdoMediaTierListRepository implements MediaTierListRepositoryInterface
             ->limit($perPage)
             ->get();
 
-        return array_map(fn(array $row): MediaTierList => $this->hydrate($row), is_array($rows) ? $rows : []);
+        return array_map(fn (array $row): MediaTierList => $this->hydrate($row), is_array($rows) ? $rows : []);
     }
 
     public function countPublicTierLists(string $tenantId = 'default'): int

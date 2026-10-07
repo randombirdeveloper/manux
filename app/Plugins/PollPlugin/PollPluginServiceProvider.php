@@ -72,11 +72,11 @@ final class PollPluginServiceProvider implements FeatureProviderInterface
     {
         $viewDir = \App\Core\Path::plugin('PollPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('poll', 'plugin.poll', $viewDir, array (
+            return [new ViewSource('poll', 'plugin.poll', $viewDir, [
   0 => 'admin/polls/index',
   1 => 'admin/polls/add',
   2 => 'admin/polls/edit',
-))];
+])];
         }
 
         return [];

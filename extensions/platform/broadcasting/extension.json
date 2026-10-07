@@ -1,0 +1,22 @@
+{
+    "id": "platform_broadcasting",
+    "name": "Platform Broadcasting",
+    "type": "platform",
+    "version": "2.0.0",
+    "contractVersion": "3.0",
+    "provider": "App\\Providers\\BroadcastServiceProvider",
+    "activation": {
+        "mode": "always",
+        "mutable": false
+    },
+    "dependencies": {
+        "required": [],
+        "optional": [],
+        "conflicts": []
+    },
+    "capabilities": [
+        "broadcasting"
+    ],
+    "resources": [],
+    "contributions": []
+}

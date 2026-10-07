@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'polls' =>
-    array (
+     [
       'add_option' => 'Option hinzufügen',
       'closed' => 'Geschlossen',
       'confirm_close' => 'Möchten Sie diese Umfrage wirklich schließen?',
@@ -23,6 +23,6 @@ return array (
       'stat_total' => 'Gesamte Umfragen',
       'title' => 'Umfragen & Abstimmungen',
       'votes_count' => 'Gesamtstimmen',
-    ),
-  ),
-);
+    ],
+  ],
+];

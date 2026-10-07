@@ -100,7 +100,7 @@ final class LoginSecurityService implements LoginSecurityInterface
         $this->repository->upsertSession($userId, $sessionHash, $ipAddress, $userAgent, $country, $city);
 
         $active = $this->sessions($userId);
-        foreach (array_slice(array_filter($active, static fn(array $session): bool => $session['revoked_at'] === null), $this->maxSessions) as $session) {
+        foreach (array_slice(array_filter($active, static fn (array $session): bool => $session['revoked_at'] === null), $this->maxSessions) as $session) {
             $this->revokeSession($userId, (string)$session['session_hash']);
         }
     }

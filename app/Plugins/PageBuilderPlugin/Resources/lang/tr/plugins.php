@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'page_builder' =>
-  array (
+   [
     'add_subtitle' => 'İçerik ve meta verileriyle yeni bir sayfa oluşturun.',
     'author' => 'İçerik Ekibi',
     'confirm_delete' => 'Bu sayfayı silmek istediğinizden emin misiniz?',
@@ -25,5 +25,5 @@ return array (
     'stat_total_pages' => 'Toplam Özel Sayfa',
     'subtitle' => 'CMS sayfalarını ve bileşen düzenlerini yönetin.',
     'title' => 'Özel Sayfalar',
-  ),
-);
+  ],
+];

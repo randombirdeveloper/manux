@@ -68,9 +68,9 @@ final class AnalyticsDashboardPluginServiceProvider implements FeatureProviderIn
     {
         $viewDir = \App\Core\Path::plugin('AnalyticsDashboardPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('analytics_dashboard', 'plugin.analytics_dashboard', $viewDir, array (
+            return [new ViewSource('analytics_dashboard', 'plugin.analytics_dashboard', $viewDir, [
   0 => 'admin/analytics/index',
-))];
+])];
         }
 
         return [];

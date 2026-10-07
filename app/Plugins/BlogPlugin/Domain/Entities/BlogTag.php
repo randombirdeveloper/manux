@@ -19,7 +19,8 @@ class BlogTag
         private BlogTagStyle $style,
         private string $createdAt,
         private string $updatedAt
-    ) {}
+    ) {
+    }
 
     public function getId(): ?int
     {

@@ -11,5 +11,6 @@ class ProviderSearchResult
         public ?int $totalCount,
         public int $currentPage,
         public bool $hasMore
-    ) {}
+    ) {
+    }
 }

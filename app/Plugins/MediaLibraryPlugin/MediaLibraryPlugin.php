@@ -68,6 +68,10 @@ class MediaLibraryPlugin implements PluginInterface, ConfigurablePluginInterface
 
         self::$attached = true;
 
+        if (class_exists(\App\Security\PermissionRegistry::class)) {
+            \App\Security\PermissionRegistry::getInstance()->registerEnum(MediaLibraryPermission::class, 'media_library');
+        }
+
         StyleLoader::getInstance()
             ->register('media_library_css', '/themes/default/assets/css/media-library.css', 'css')
             ->register('tier_editor_css', '/themes/default/assets/css/tier-editor.css', 'css')
@@ -108,6 +112,9 @@ class MediaLibraryPlugin implements PluginInterface, ConfigurablePluginInterface
     public function detach(): void
     {
         self::$attached = false;
+        if (class_exists(\App\Security\PermissionRegistry::class)) {
+            \App\Security\PermissionRegistry::getInstance()->unregisterOwner('media_library');
+        }
     }
 
     public static function isAttached(): bool

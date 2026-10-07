@@ -31,4 +31,3 @@ return [
     'media_label' => 'Image',
     'offline_save_error' => 'Could not save thread for offline reading.',
 ];
-

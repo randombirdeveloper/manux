@@ -20,10 +20,10 @@ final class ReputationStoreController extends ApiController
         $data = $this->service->dashboard($this->authenticatedUserId($request));
         return $this->jsonResponse([
             'reputation' => $data['user']->reputation,
-            'quests' => array_map(static fn(object $quest): array => get_object_vars($quest), $data['quests']),
-            'items' => array_map(static fn(object $item): array => get_object_vars($item), $data['items']),
+            'quests' => array_map(static fn (object $quest): array => get_object_vars($quest), $data['quests']),
+            'items' => array_map(static fn (object $item): array => get_object_vars($item), $data['items']),
             'streak' => get_object_vars($data['streak']),
-            'purchases' => array_map(static fn(object $purchase): array => get_object_vars($purchase), $data['purchases']),
+            'purchases' => array_map(static fn (object $purchase): array => get_object_vars($purchase), $data['purchases']),
         ]);
     }
 

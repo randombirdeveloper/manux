@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'page_builder' =>
-  array (
+   [
     'add_subtitle' => 'Build a new custom page with content and metadata.',
     'author' => 'CMS Team',
     'confirm_delete' => 'Are you sure you want to delete this custom page?',
@@ -25,5 +25,5 @@ return array (
     'stat_total_pages' => 'Total Custom Pages',
     'subtitle' => 'Manage custom CMS pages and modular layouts.',
     'title' => 'Custom Pages',
-  ),
-);
+  ],
+];

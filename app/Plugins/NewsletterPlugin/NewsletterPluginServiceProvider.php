@@ -68,9 +68,9 @@ final class NewsletterPluginServiceProvider implements FeatureProviderInterface
     {
         $viewDir = \App\Core\Path::plugin('NewsletterPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('newsletter', 'plugin.newsletter', $viewDir, array (
+            return [new ViewSource('newsletter', 'plugin.newsletter', $viewDir, [
   0 => 'admin/newsletter/index',
-))];
+])];
         }
 
         return [];

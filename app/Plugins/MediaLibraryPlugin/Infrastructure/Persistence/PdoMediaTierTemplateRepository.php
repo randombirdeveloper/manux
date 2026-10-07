@@ -149,7 +149,7 @@ class PdoMediaTierTemplateRepository implements MediaTierTemplateRepositoryInter
 
         $rows = $builder->offset($offset)->limit($perPage)->get();
 
-        return array_map(fn(array $row): MediaTierTemplate => $this->hydrate($row), is_array($rows) ? $rows : []);
+        return array_map(fn (array $row): MediaTierTemplate => $this->hydrate($row), is_array($rows) ? $rows : []);
     }
 
     public function countCatalog(?string $tenantId = 'default', array $filters = []): int
@@ -173,7 +173,7 @@ class PdoMediaTierTemplateRepository implements MediaTierTemplateRepositoryInter
             ->limit($perPage)
             ->get();
 
-        return array_map(fn(array $row): MediaTierTemplate => $this->hydrate($row), is_array($rows) ? $rows : []);
+        return array_map(fn (array $row): MediaTierTemplate => $this->hydrate($row), is_array($rows) ? $rows : []);
     }
 
     public function countPendingApproval(): int

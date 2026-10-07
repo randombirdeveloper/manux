@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'spotlight' =>
-  array (
+   [
     'author' => 'Core-Team',
     'description' => 'Tastatur-Befehlspalette für sofortige Navigation im Administrationsbereich.',
     'name' => 'Admin Spotlight-Suche',
-  ),
-);
+  ],
+];

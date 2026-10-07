@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'warnings' =>
-    array (
+     [
       'add_reason' => 'Yeni İhlal Nedeni Ekle',
       'confirm_delete_reason' => 'Bu uyarı nedenini silmek istediğinizden emin misiniz?',
       'days' => 'gün',
@@ -19,6 +19,6 @@ return array (
       'reason_title' => 'İhlal Başlığı',
       'subtitle' => 'İhlal kurallarını, ceza puanı eşiklerini ve disiplin kayıtlarını yönetin.',
       'title' => 'Uyarı ve Disiplin Sistemi',
-    ),
-  ),
-);
+    ],
+  ],
+];

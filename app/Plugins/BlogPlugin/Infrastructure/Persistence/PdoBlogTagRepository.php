@@ -47,7 +47,7 @@ class PdoBlogTagRepository implements BlogTagRepositoryInterface
 
     public function findByIds(array $ids): array
     {
-        $cleanIds = array_values(array_filter(array_map('intval', $ids), fn($id) => $id > 0));
+        $cleanIds = array_values(array_filter(array_map('intval', $ids), fn ($id) => $id > 0));
         if (empty($cleanIds)) {
             return [];
         }

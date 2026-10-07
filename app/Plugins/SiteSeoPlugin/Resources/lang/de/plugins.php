@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'site_seo' =>
-  array (
+   [
     'admin_subtitle' => 'Konfigurieren Sie OpenGraph, Twitter-Karten, Robots und strukturierte JSON-LD-Daten.',
     'admin_title' => 'Website-SEO-Verwaltung',
     'author' => 'SEO-Team',
@@ -28,5 +28,5 @@ return array (
     'structured_data' => 'Strukturierte Daten (JSON-LD)',
     'structured_data_placeholder' => 'JSON-LD-Websiteschema',
     'updated_success' => 'Website-SEO-Einstellungen wurden erfolgreich aktualisiert.',
-  ),
-);
+  ],
+];

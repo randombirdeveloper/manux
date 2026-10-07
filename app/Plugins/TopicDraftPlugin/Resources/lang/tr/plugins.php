@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'topic_draft' =>
-  array (
+   [
     'admin_subtitle' => 'Otomatik kaydetme sıklığını ve depolama motorunu yapılandırın.',
     'admin_title' => 'Taslak Sistemi Ayarları',
     'author' => 'Verimlilik Laboratuvarı',
@@ -19,5 +19,5 @@ return array (
     'storage_driver' => 'Taslak Depolama Alanı',
     'storage_driver_help' => 'Cihazlar arası eşitlenen Veritabanı veya tarayıcı içi LocalStorage arasında seçim yapın.',
     'storage_local_storage' => 'LocalStorage (Yalnızca Mevcut Tarayıcı)',
-  ),
-);
+  ],
+];

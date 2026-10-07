@@ -11,7 +11,6 @@ use App\Core\Features\FeatureManifest;
 use App\Core\Features\FeatureProviderInterface;
 use App\Core\Features\FeatureType;
 use App\Core\I18n\TranslationSource;
-
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Repositories\BookmarkCollectionRepositoryInterface;
 use App\Infrastructure\Persistence\DatabaseBookmarkCollectionRepository;

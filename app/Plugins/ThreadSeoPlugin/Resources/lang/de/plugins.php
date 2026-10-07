@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'thread_seo' =>
-  array (
+   [
     'author' => 'SEO-Team',
     'description' => 'Optimiert automatisch Suchmaschinen-Metadaten für Forenthemen.',
     'category_canonical_url' => 'Kanonische URL',
@@ -28,5 +28,5 @@ return array (
     'meta_title_placeholder' => 'Benutzerdefinierter SEO-Titel',
     'name' => 'Themen-SEO & Meta-Tags',
     'section_title' => 'Suchmaschinenoptimierung (SEO)',
-  ),
-);
+  ],
+];

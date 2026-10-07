@@ -41,11 +41,11 @@ export class RichEditorInstance {
     this.charsCountEl = container.querySelector('[data-count-chars]');
     this.tabs = container.querySelectorAll('[data-rich-editor-tab]');
 
-    this.previewUrl = container.dataset.previewUrl || '/api/v1/markdown/preview';
-    this.uploadUrl = container.dataset.uploadUrl || '/api/v1/attachments';
-    this.importUrl = container.dataset.importUrl || '/api/v1/attachments/import';
-    this.mentionUrl = container.dataset.mentionUrl || '/api/v1/users/mention-search';
-    this.emojiUrl = container.dataset.emojiUrl || '/api/v1/emojis';
+    this.previewUrl = container.dataset.previewUrl || window.__appConfig?.api?.markdownPreview || '';
+    this.uploadUrl = container.dataset.uploadUrl || window.__appConfig?.api?.attachments || '';
+    this.importUrl = container.dataset.importUrl || window.__appConfig?.api?.attachmentsImport || '';
+    this.mentionUrl = container.dataset.mentionUrl || window.__appConfig?.api?.mentionSearch || '';
+    this.emojiUrl = container.dataset.emojiUrl || window.__appConfig?.api?.emojis || '';
 
     this.labels = this.parseLabels();
     this.currentMode = container.dataset.activeTab || 'visual';

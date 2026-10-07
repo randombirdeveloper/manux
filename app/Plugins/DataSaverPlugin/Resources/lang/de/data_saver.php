@@ -31,4 +31,3 @@ return [
     'media_label' => 'Bild',
     'offline_save_error' => 'Thema konnte nicht für Offline-Lesen gespeichert werden.',
 ];
-

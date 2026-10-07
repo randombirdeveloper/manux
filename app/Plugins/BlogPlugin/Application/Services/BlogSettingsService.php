@@ -22,7 +22,8 @@ class BlogSettingsService
 
     public function __construct(
         private readonly BlogSettingsRepositoryInterface $settingsRepo
-    ) {}
+    ) {
+    }
 
     public function get(string $key, mixed $default = null, string $tenantId = 'default'): mixed
     {

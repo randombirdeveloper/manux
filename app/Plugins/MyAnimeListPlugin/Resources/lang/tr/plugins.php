@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'mal' =>
-  array (
+   [
     'admin_subtitle' => 'MAL API anahtarlarını, senkronizasyon sıklığını ve arayüz slotlarını yapılandırın.',
     'admin_title' => 'MyAnimeList Entegrasyon Ayarları',
     'anime' => 'Anime',
@@ -28,5 +28,5 @@ return array (
     'sync_help' => 'Profil verilerinin ne sıklıkla güncelleneceğini belirler.',
     'synced_success' => 'MyAnimeList verileri başarıyla eşitlendi.',
     'view_on_mal' => 'MAL Profilini Gör',
-  ),
-);
+  ],
+];

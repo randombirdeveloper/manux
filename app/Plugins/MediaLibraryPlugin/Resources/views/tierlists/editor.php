@@ -56,15 +56,15 @@ $coverImagePath = $tierList ? $tierList->getCoverImagePath() : null;
                 <option value=""><?= sanitize(__('media.common.none')) ?></option>
                 <?php
                 $allMediaItems = [];
-                foreach ($populatedTiers['rows'] as $row) {
-                    foreach ($row['populated_items'] ?? [] as $item) {
-                        $allMediaItems[$item->getId()] = $item->getTitleRomaji();
-                    }
-                }
-                foreach ($populatedTiers['pool'] as $item) {
-                    $allMediaItems[$item->getId()] = $item->getTitleRomaji();
-                }
-                ?>
+foreach ($populatedTiers['rows'] as $row) {
+    foreach ($row['populated_items'] ?? [] as $item) {
+        $allMediaItems[$item->getId()] = $item->getTitleRomaji();
+    }
+}
+foreach ($populatedTiers['pool'] as $item) {
+    $allMediaItems[$item->getId()] = $item->getTitleRomaji();
+}
+?>
                 <?php foreach ($allMediaItems as $itemId => $itemTitle): ?>
                     <option value="<?= $itemId ?>" <?= $coverEntryId === $itemId ? 'selected' : '' ?>><?= sanitize($itemTitle) ?></option>
                 <?php endforeach; ?>

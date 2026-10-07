@@ -45,21 +45,21 @@ class AdminWarningController
 
         $reasonsTable = TableBuilder::create()
             ->addColumn('id', $this->translator->trans('admin.common.id'), null, 'left')
-            ->addColumn('title', $this->translator->trans('admin.modules.warnings.reason_title'), function($val) {
+            ->addColumn('title', $this->translator->trans('admin.modules.warnings.reason_title'), function ($val) {
                 return "<span class='text-white font-bold'>" . htmlspecialchars((string)$val) . "</span>";
             })
-            ->addColumn('points', $this->translator->trans('admin.modules.warnings.points'), function($val) {
+            ->addColumn('points', $this->translator->trans('admin.modules.warnings.points'), function ($val) {
                 return "<span class='font-mono text-xs text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20 font-bold'>+{$val}%</span>";
             }, 'center')
-            ->addColumn('duration_days', $this->translator->trans('admin.modules.warnings.duration_days'), function($val) {
+            ->addColumn('duration_days', $this->translator->trans('admin.modules.warnings.duration_days'), function ($val) {
                 return "<span class='font-mono text-xs text-dark-muted'>{$val} " . htmlspecialchars($this->translator->trans('admin.modules.warnings.days')) . "</span>";
             }, 'center')
-            ->addColumn('status', $this->translator->trans('admin.common.status'), function($val) {
+            ->addColumn('status', $this->translator->trans('admin.common.status'), function ($val) {
                 return $val
                     ? "<span class='px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'>" . htmlspecialchars($this->translator->trans('admin.common.active')) . "</span>"
                     : "<span class='px-2 py-0.5 rounded text-[11px] font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20'>" . htmlspecialchars($this->translator->trans('admin.common.inactive')) . "</span>";
             }, 'center')
-            ->addColumn('actions', $this->translator->trans('admin.common.actions'), function($val, $row) use ($editLabel, $deleteLabel, $confirmDel) {
+            ->addColumn('actions', $this->translator->trans('admin.common.actions'), function ($val, $row) use ($editLabel, $deleteLabel, $confirmDel) {
                 $editUrl = route('admin.warnings.reasons.edit', ['id' => $row['id']]);
                 $delUrl = route('admin.warnings.reasons.delete', ['id' => $row['id']]);
 

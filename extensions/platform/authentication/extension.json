@@ -1,0 +1,22 @@
+{
+    "id": "platform_authentication",
+    "name": "Platform Authentication",
+    "type": "platform",
+    "version": "2.0.0",
+    "contractVersion": "3.0",
+    "provider": "App\\Providers\\AuthServiceProvider",
+    "activation": {
+        "mode": "always",
+        "mutable": false
+    },
+    "dependencies": {
+        "required": [],
+        "optional": [],
+        "conflicts": []
+    },
+    "capabilities": [
+        "authentication"
+    ],
+    "resources": [],
+    "contributions": []
+}

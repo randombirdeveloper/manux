@@ -68,10 +68,10 @@ final class WarningSystemPluginServiceProvider implements FeatureProviderInterfa
     {
         $viewDir = \App\Core\Path::plugin('WarningSystemPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('warning_system', 'plugin.warning_system', $viewDir, array (
+            return [new ViewSource('warning_system', 'plugin.warning_system', $viewDir, [
   0 => 'admin/warnings/index',
   1 => 'admin/warnings/edit_reason',
-))];
+])];
         }
 
         return [];

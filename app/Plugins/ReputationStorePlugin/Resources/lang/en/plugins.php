@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'reputation_store' =>
-  array (
+   [
     'author' => 'Gamification Lab',
     'description' => 'Daily quests, reputation shop, and streak rewards.',
     'name' => 'Reputation Store & Daily Quests',
@@ -28,5 +28,5 @@ return array (
     'shop_items' => 'Shop Items',
     'target_field' => 'Target Count',
     'username_style' => 'Username Style',
-  ),
-);
+  ],
+];

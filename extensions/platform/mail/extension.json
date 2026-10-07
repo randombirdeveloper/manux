@@ -1,0 +1,22 @@
+{
+    "id": "platform_mail",
+    "name": "Platform Mail",
+    "type": "platform",
+    "version": "2.0.0",
+    "contractVersion": "3.0",
+    "provider": "App\\Providers\\MailServiceProvider",
+    "activation": {
+        "mode": "always",
+        "mutable": false
+    },
+    "dependencies": {
+        "required": [],
+        "optional": [],
+        "conflicts": []
+    },
+    "capabilities": [
+        "mail"
+    ],
+    "resources": [],
+    "contributions": []
+}

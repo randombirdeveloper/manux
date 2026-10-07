@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'social' =>
-    array (
+     [
       'active_links' => 'Aktif Sosyal Bağlantılar',
       'add' => 'Sosyal Platform Ekle',
       'add_link' => 'Yeni Bağlantı Ekle',
@@ -37,6 +37,6 @@ return array (
       'subtitle' => 'Forum üst ve alt bilgisi için harici sosyal medya bağlantılarını yapılandırın.',
       'title' => 'Sosyal Medya Bağlantıları',
       'url' => 'Profil URL',
-    ),
-  ),
-);
+    ],
+  ],
+];

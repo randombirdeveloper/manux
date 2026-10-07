@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'honeypot' =>
-    array (
+     [
       'clear_logs' => 'Kayıtları Temizle',
       'confirm_clear' => 'Tüm bot kayıtlarını temizlemek istediğinize emin misiniz?',
       'detected_at' => 'Tespit Zamanı',
@@ -17,6 +17,6 @@ return array (
       'title' => 'Honeypot Bot Girişimleri',
       'trapped_field' => 'Tuzak Alan',
       'user_agent' => 'Tarayıcı / User Agent',
-    ),
-  ),
-);
+    ],
+  ],
+];

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'badges' =>
-    array (
+     [
       'active_badges' => 'Aktif Rozetler',
       'confirm_delete' => 'Bu rozeti silmek istediğinize emin misiniz?',
       'create_badge' => 'Rozet Oluştur',
@@ -18,6 +18,6 @@ return array (
       'reputation_points' => ':points RP',
       'title' => 'Rozetler ve Ödüller',
       'total_badges' => 'Toplam Rozetler',
-    ),
-  ),
-);
+    ],
+  ],
+];

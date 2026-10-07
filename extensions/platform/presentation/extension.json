@@ -1,0 +1,38 @@
+{
+    "id": "platform_presentation",
+    "name": "Platform Presentation",
+    "type": "platform",
+    "version": "2.0.0",
+    "contractVersion": "3.0",
+    "provider": "App\\Providers\\PresentationServiceProvider",
+    "activation": {
+        "mode": "always",
+        "mutable": false
+    },
+    "dependencies": {
+        "required": [],
+        "optional": [],
+        "conflicts": []
+    },
+    "capabilities": [
+        "views",
+        "translations",
+        "components",
+        "assets"
+    ],
+    "resources": {
+        "views": [
+            {
+                "path": "themes/default/views",
+                "namespace": "theme"
+            }
+        ],
+        "translations": [
+            {
+                "path": "lang",
+                "namespace": "messages"
+            }
+        ]
+    },
+    "contributions": []
+}

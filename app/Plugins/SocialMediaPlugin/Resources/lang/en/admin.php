@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'social' =>
-    array (
+     [
       'active_links' => 'Active Social Links',
       'add' => 'Add Social Platform',
       'add_link' => 'Add New Link',
@@ -37,6 +37,6 @@ return array (
       'subtitle' => 'Configure external social media links for forum header & footer.',
       'title' => 'Social Media Links',
       'url' => 'Profile URL',
-    ),
-  ),
-);
+    ],
+  ],
+];

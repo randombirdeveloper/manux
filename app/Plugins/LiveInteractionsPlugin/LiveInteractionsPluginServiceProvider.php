@@ -68,8 +68,8 @@ final class LiveInteractionsPluginServiceProvider implements FeatureProviderInte
     {
         $viewDir = \App\Core\Path::plugin('LiveInteractionsPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('live_interactions', 'plugin.live_interactions', $viewDir, array (
-))];
+            return [new ViewSource('live_interactions', 'plugin.live_interactions', $viewDir, [
+])];
         }
 
         return [];

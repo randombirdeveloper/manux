@@ -10,7 +10,8 @@ final class OverviewSnapshot
         public readonly string $tenantKey,
         public readonly array $data,
         public readonly string $generatedAt
-    ) {}
+    ) {
+    }
 
     public function get(string $block): array
     {

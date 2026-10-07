@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'honeypot' =>
-    array (
+     [
       'clear_logs' => 'Protokolle leeren',
       'confirm_clear' => 'Möchten Sie alle Bot-Protokolle wirklich leeren?',
       'detected_at' => 'Erkannt am',
@@ -17,6 +17,6 @@ return array (
       'title' => 'Honeypot-Bot-Aktivität',
       'trapped_field' => 'Fallen-Feld',
       'user_agent' => 'User-Agent',
-    ),
-  ),
-);
+    ],
+  ],
+];

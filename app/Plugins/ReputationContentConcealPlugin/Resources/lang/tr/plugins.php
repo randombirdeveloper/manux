@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'reputation_conceal' =>
-  array (
+   [
     'admin_subtitle' => 'Varsayılan puan eşiklerini ve gizleme kurallarını yapılandırın.',
     'admin_title' => 'İçerik Gizleme Ayarları',
     'author' => 'İçerik Laboratuvarı',
@@ -16,5 +16,5 @@ return array (
     'name' => 'Puana Dayalı İçerik Gizleme',
     'rules_title' => 'Gizleme Kuralları ve Puan Eşikleri',
     'unlocked_badge' => 'Özel İçerik Kilidi Açıldı',
-  ),
-);
+  ],
+];

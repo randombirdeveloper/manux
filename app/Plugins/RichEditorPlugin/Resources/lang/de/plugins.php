@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'rich_editor' =>
-  array (
+   [
     'align' => 'Textausrichtung',
     'align_center' => 'Zentriert',
     'align_justify' => 'Blocksatz',
@@ -88,5 +88,5 @@ return array (
     'words_short' => 'w',
     'write' => 'Schreiben',
     'youtube_video' => 'YouTube-Video',
-  ),
-);
+  ],
+];

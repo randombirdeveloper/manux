@@ -68,8 +68,8 @@ final class RealtimeLiveStreamPluginServiceProvider implements FeatureProviderIn
     {
         $viewDir = \App\Core\Path::plugin('RealtimeLiveStreamPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('realtime_stream', 'plugin.realtime_stream', $viewDir, array (
-))];
+            return [new ViewSource('realtime_stream', 'plugin.realtime_stream', $viewDir, [
+])];
         }
 
         return [];

@@ -75,9 +75,9 @@ final class AiAssistantPluginServiceProvider implements FeatureProviderInterface
     {
         $viewDir = \App\Core\Path::plugin('AiAssistantPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('ai_assistant', 'plugin.ai_assistant', $viewDir, array (
+            return [new ViewSource('ai_assistant', 'plugin.ai_assistant', $viewDir, [
   0 => 'admin/ai-assistant/settings',
-))];
+])];
         }
 
         return [];

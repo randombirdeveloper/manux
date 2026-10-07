@@ -61,7 +61,7 @@ final class ThreadPollHeaderActionComponent extends AbstractComponent
 
         if (function_exists('app') && app()->has(PrincipalAuthorizationInterface::class)) {
             $auth = app(PrincipalAuthorizationInterface::class);
-            $isAdminOrMod = $auth->allows($userId, 'thread.manage') || $auth->allows($userId, 'thread.edit_any');
+            $isAdminOrMod = $auth->allows($userId, \App\Domain\Enums\SystemCapability::THREAD_MANAGE) || $auth->allows($userId, \App\Domain\Enums\SystemCapability::THREAD_EDIT_ANY);
         }
 
         if (!$isOwner && !$isAdminOrMod) {

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'web_push' =>
-  array (
+   [
     'author' => 'Mobil Çekirdek Ekibi',
     'default_body' => 'Yeni bildirim',
     'default_title' => 'Forum Uyarısı',
@@ -18,5 +18,5 @@ return array (
     'subscribed' => 'Anlık bildirimler başarıyla etkinleştirildi.',
     'unsubscribed' => 'Anlık bildirimler devre dışı bırakıldı.',
     'vapid_public_key' => 'VAPID Genel Anahtarı',
-  ),
-);
+  ],
+];

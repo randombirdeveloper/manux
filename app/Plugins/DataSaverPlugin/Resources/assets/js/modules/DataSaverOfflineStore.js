@@ -108,7 +108,9 @@ export async function saveThreadForOffline(threadId) {
             return;
         }
 
-        const res = await fetch(`/api/v1/threads/${threadId}/offline?page=1`, {
+        const offlineTpl = window.__appConfig?.api?.threadOfflineTemplate || '';
+        if (!offlineTpl) return;
+        const res = await fetch(offlineTpl.replace(':id', String(threadId)) + '?page=1', {
             headers: { 'Accept': 'application/json' }
         });
         if (!res.ok) throw new Error('API request failed');
@@ -129,10 +131,10 @@ export async function saveThreadForOffline(threadId) {
             tx.onerror = () => reject(tx.error);
         });
 
-        const successMsg = i18n.offline_saved_success || 'Thread saved for offline reading.';
+        const successMsg = i18n.offline_saved_success || '';
         notifyDataSaver(successMsg, 'success');
     } catch (_) {
-        const errorMsg = i18n.offline_save_error || 'Could not save thread for offline reading.';
+        const errorMsg = i18n.offline_save_error || '';
         notifyDataSaver(errorMsg, 'error');
     }
 }

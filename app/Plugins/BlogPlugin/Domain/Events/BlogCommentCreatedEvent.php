@@ -10,5 +10,6 @@ class BlogCommentCreatedEvent
 {
     public function __construct(
         public readonly BlogComment $comment
-    ) {}
+    ) {
+    }
 }

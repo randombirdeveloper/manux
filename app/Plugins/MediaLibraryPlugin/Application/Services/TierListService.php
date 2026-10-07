@@ -15,7 +15,8 @@ class TierListService
     public function __construct(
         private MediaTierListRepositoryInterface $tierListRepo,
         private MediaTierTemplateRepositoryInterface $templateRepo
-    ) {}
+    ) {
+    }
 
     public function create(
         int $userId,

@@ -14,7 +14,8 @@ class BlogSlugHistory
         private string $newSlug,
         private string $entityType,
         private string $createdAt
-    ) {}
+    ) {
+    }
 
     public function getId(): ?int
     {

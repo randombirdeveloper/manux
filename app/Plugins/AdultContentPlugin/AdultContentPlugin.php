@@ -40,7 +40,7 @@ final class AdultContentPlugin implements PluginInterface
 
     public function boot(\App\Core\Container $container): void
     {
-        \App\Events\Hook::addFilter('content_access.guard_active', static fn(bool $active): bool => true, 10, 'adult_content');
+        \App\Events\Hook::addFilter('content_access.guard_active', static fn (bool $active): bool => true, 10, 'adult_content');
     }
 
     public function detach(): void

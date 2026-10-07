@@ -31,7 +31,8 @@ class BlogPost
         private string $updatedAt,
         private ?string $publishedAt = null,
         private ?string $deletedAt = null
-    ) {}
+    ) {
+    }
 
     public function getId(): ?int
     {

@@ -80,9 +80,9 @@ final class MyAnimeListPluginServiceProvider implements FeatureProviderInterface
     {
         $viewDir = \App\Core\Path::plugin('MyAnimeListPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('my_anime_list', 'plugin.my_anime_list', $viewDir, array (
+            return [new ViewSource('my_anime_list', 'plugin.my_anime_list', $viewDir, [
   0 => 'admin/mal/index',
-))];
+])];
         }
 
         return [];

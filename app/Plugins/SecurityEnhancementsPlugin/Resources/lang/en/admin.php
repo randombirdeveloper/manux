@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'security_center' =>
-    array (
+     [
       'ban_ip' => 'Ban IP / CIDR',
       'banned_at' => 'Banned At',
       'confirm_unban' => 'Are you sure you want to unban this IP address?',
@@ -27,6 +27,6 @@ return array (
       'status_warning' => 'Warning',
       'title' => 'Security & Firewall Center',
       'unban_ip' => 'Unban IP',
-    ),
-  ),
-);
+    ],
+  ],
+];

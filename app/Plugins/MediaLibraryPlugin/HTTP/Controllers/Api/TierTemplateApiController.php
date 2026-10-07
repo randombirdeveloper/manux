@@ -18,7 +18,8 @@ class TierTemplateApiController
         private TierTemplateService $templateService,
         private MediaTierTemplateRepositoryInterface $templateRepo,
         private MediaPolicyService $policyService
-    ) {}
+    ) {
+    }
 
     public function index(Psr7Request $request): Psr7Response
     {
@@ -31,7 +32,7 @@ class TierTemplateApiController
         $total = $this->templateRepo->countCatalog($tenantId, $params);
 
         return $this->json([
-            'templates' => array_map(fn($t) => $this->formatTemplate($t), $templates),
+            'templates' => array_map(fn ($t) => $this->formatTemplate($t), $templates),
             'total' => $total,
             'page' => $page,
         ]);

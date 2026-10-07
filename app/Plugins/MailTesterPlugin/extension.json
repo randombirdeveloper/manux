@@ -2,13 +2,14 @@
     "id": "mail-tester",
     "type": "plugin",
     "version": "1.0.0",
-    "contractVersion": "1.0",
+    "contractVersion": "3.0",
     "provider": "App\\Plugins\\MailTesterPlugin\\MailTesterPluginServiceProvider",
     "dependencies": {
         "required": [
             "identity_access"
         ],
-        "optional": []
+        "optional": [],
+        "conflicts": []
     },
     "autoload": {
         "psr-4": {
@@ -32,5 +33,17 @@
         "ai",
         "network"
     ],
-    "minFrameworkVersion": "1.0.0"
+    "minFrameworkVersion": "1.0.0",
+    "name": "Mail Tester",
+    "activation": {
+        "mode": "opt_in",
+        "mutable": true
+    },
+    "requires": {
+        "framework": "^2.0",
+        "php": ">=8.3",
+        "extensions": [],
+        "packages": []
+    },
+    "contributions": []
 }

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'honeypot' =>
-    array (
+     [
       'clear_logs' => 'Clear Bot Logs',
       'confirm_clear' => 'Are you sure you want to clear all honeypot trap logs?',
       'detected_at' => 'Detected At',
@@ -17,6 +17,6 @@ return array (
       'title' => 'Honeypot Bot Activity',
       'trapped_field' => 'Trapped Form Field',
       'user_agent' => 'User Agent',
-    ),
-  ),
-);
+    ],
+  ],
+];

@@ -75,10 +75,10 @@ final class HoneypotAuthPluginServiceProvider implements FeatureProviderInterfac
     {
         $viewDir = \App\Core\Path::plugin('HoneypotAuthPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('honeypot', 'plugin.honeypot', $viewDir, array (
+            return [new ViewSource('honeypot', 'plugin.honeypot', $viewDir, [
   0 => 'admin/honeypot/index',
   1 => 'admin/login/honeypot',
-))];
+])];
         }
 
         return [];

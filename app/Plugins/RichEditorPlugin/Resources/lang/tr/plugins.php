@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'rich_editor' =>
-  array (
+   [
     'align' => 'Metin Hizalama',
     'align_center' => 'Ortala',
     'align_justify' => 'İki Yana Yasla',
@@ -88,5 +88,5 @@ return array (
     'words_short' => 'w',
     'write' => 'Yaz',
     'youtube_video' => 'YouTube Videosu',
-  ),
-);
+  ],
+];

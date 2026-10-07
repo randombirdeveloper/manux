@@ -68,12 +68,12 @@ final class PageBuilderPluginServiceProvider implements FeatureProviderInterface
     {
         $viewDir = \App\Core\Path::plugin('PageBuilderPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('page_builder', 'plugin.page_builder', $viewDir, array (
+            return [new ViewSource('page_builder', 'plugin.page_builder', $viewDir, [
   0 => 'admin/custom_pages/index',
   1 => 'admin/custom_pages/add',
   2 => 'admin/custom_pages/edit',
   3 => 'pages/show',
-))];
+])];
         }
 
         return [];

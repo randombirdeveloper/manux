@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'mal' =>
-  array (
+   [
     'admin_subtitle' => 'Konfigurieren Sie MAL-API-Schlüssel, Synchronisationszeiten und Slot-Einbindungen.',
     'admin_title' => 'MyAnimeList-Integrationseinstellungen',
     'anime' => 'Anime',
@@ -28,5 +28,5 @@ return array (
     'sync_help' => 'Intervall für die automatische Profilaktualisierung.',
     'synced_success' => 'MyAnimeList-Daten erfolgreich synchronisiert.',
     'view_on_mal' => 'MAL-Profil ansehen',
-  ),
-);
+  ],
+];

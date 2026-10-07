@@ -13,7 +13,8 @@ class BlogSetting
         private string $settingValue,
         private string $createdAt,
         private string $updatedAt
-    ) {}
+    ) {
+    }
 
     public function getId(): ?int
     {

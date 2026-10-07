@@ -13,7 +13,9 @@ export class PollActionHandler {
     if (!conf.isConfirmed) return;
 
     const token = PollDomUtils.getCsrfToken();
-    const res = await fetch(`/api/v1/threads/${threadId}/poll/close`, {
+    const closeUrl = btn.getAttribute('data-close-url') || window.__appConfig?.api?.pollCloseTemplate?.replace(':id', String(threadId)) || '';
+    if (!closeUrl) return;
+    const res = await fetch(closeUrl, {
       method: 'POST',
       headers: {
         'Accept': 'application/json',
@@ -43,7 +45,9 @@ export class PollActionHandler {
     if (!conf.isConfirmed) return;
 
     const token = PollDomUtils.getCsrfToken();
-    const res = await fetch(`/api/v1/threads/${threadId}/poll/reopen`, {
+    const reopenUrl = btn.getAttribute('data-reopen-url') || window.__appConfig?.api?.pollReopenTemplate?.replace(':id', String(threadId)) || '';
+    if (!reopenUrl) return;
+    const res = await fetch(reopenUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -74,7 +78,9 @@ export class PollActionHandler {
     if (!conf.isConfirmed) return;
 
     const token = PollDomUtils.getCsrfToken();
-    const res = await fetch(`/api/v1/threads/${threadId}/poll`, {
+    const deleteUrl = btn.getAttribute('data-delete-url') || window.__appConfig?.api?.pollDeleteTemplate?.replace(':id', String(threadId)) || '';
+    if (!deleteUrl) return;
+    const res = await fetch(deleteUrl, {
       method: 'DELETE',
       headers: {
         'Accept': 'application/json',

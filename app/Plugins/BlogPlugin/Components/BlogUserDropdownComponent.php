@@ -48,8 +48,8 @@ final class BlogUserDropdownComponent extends AbstractComponent
         $userRoleId = (int)($_SESSION['role_id'] ?? ($_SESSION['user']['role_id'] ?? 0));
 
         $rbac = function_exists('app') && app()->has(\App\Auth\RbacEngine::class) ? app(\App\Auth\RbacEngine::class) : null;
-        $canCreateBlog = $isAdmin || ($rbac !== null && $userRoleId > 0 && $rbac->roleHasPermission($userRoleId, 'blog.posts.create'));
-        $canEditOwnBlog = $isAdmin || ($rbac !== null && $userRoleId > 0 && $rbac->roleHasPermission($userRoleId, 'blog.posts.edit_own'));
+        $canCreateBlog = $isAdmin || ($rbac !== null && $userRoleId > 0 && $rbac->roleHasPermission($userRoleId, \App\Plugins\BlogPlugin\BlogPermission::CREATE));
+        $canEditOwnBlog = $isAdmin || ($rbac !== null && $userRoleId > 0 && $rbac->roleHasPermission($userRoleId, \App\Plugins\BlogPlugin\BlogPermission::EDIT));
 
         if (!$canCreateBlog && !$canEditOwnBlog) {
             return '';

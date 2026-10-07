@@ -14,7 +14,8 @@ class BlogTagService
     public function __construct(
         private readonly BlogTagRepositoryInterface $tagRepo,
         private readonly BlogSlugService $slugService
-    ) {}
+    ) {
+    }
 
     public function getAll(string $tenantId = 'default'): array
     {

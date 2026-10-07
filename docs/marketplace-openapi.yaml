@@ -1,0 +1,306 @@
+openapi: 3.0.3
+info:
+  title: Manux Extension Marketplace API
+  description: Public and Publisher API for the Manux Extension Marketplace Ecosystem.
+  version: 1.0.0
+servers:
+  - url: https://marketplace.manux.org
+    description: Production Marketplace API
+  - url: http://localhost:8082
+    description: Local Development Server
+
+paths:
+  /v1/auth/register:
+    post:
+      summary: Register a new marketplace user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, username, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                username:
+                  type: string
+                password:
+                  type: string
+                  format: password
+      responses:
+        '201':
+          description: User registered successfully
+        '400':
+          $ref: '#/components/responses/ProblemDetails'
+
+  /v1/auth/login:
+    post:
+      summary: Authenticate user credentials
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Authentication successful
+        '401':
+          $ref: '#/components/responses/ProblemDetails'
+
+  /v1/tokens:
+    post:
+      summary: Generate a scoped API token
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, scopes]
+              properties:
+                name:
+                  type: string
+                scopes:
+                  type: array
+                  items:
+                    type: string
+                ttl_seconds:
+                  type: integer
+      responses:
+        '201':
+          description: Token created
+        '401':
+          $ref: '#/components/responses/ProblemDetails'
+
+  /v1/tokens/{id}:
+    delete:
+      summary: Immediately revoke an API token
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Token revoked
+        '404':
+          $ref: '#/components/responses/ProblemDetails'
+
+  /v1/catalog/extensions:
+    get:
+      summary: Search and filter extensions catalog
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+        - name: cursor
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Paginated catalog results
+
+  /v1/catalog/extensions/{slug}:
+    get:
+      summary: Get extension details, capabilities, and trust metadata
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Extension details
+        '404':
+          $ref: '#/components/responses/ProblemDetails'
+
+  /v1/catalog/extensions/{slug}/versions:
+    get:
+      summary: Get published versions and changelog
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Extension versions list
+
+  /v1/packages/{slug}/{version}:
+    get:
+      summary: Get signed package metadata, digest, and download URL
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: version
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Package metadata
+        '404':
+          $ref: '#/components/responses/ProblemDetails'
+
+  /v1/advisories:
+    get:
+      summary: Get security advisories for installed extensions
+      parameters:
+        - name: extension
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Security advisories list
+
+  /v1/publisher/extensions:
+    post:
+      summary: Register a new extension for publisher organization
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [slug, name, description, repository_url]
+              properties:
+                slug:
+                  type: string
+                name:
+                  type: string
+                description:
+                  type: string
+                category:
+                  type: string
+                repository_url:
+                  type: string
+      responses:
+        '201':
+          description: Extension registered
+
+  /v1/moderation/submissions/{id}/approve:
+    post:
+      summary: Approve submission and publish version
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Submission approved
+
+  /v1/moderation/submissions/{id}/reject:
+    post:
+      summary: Reject submission with reason
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason:
+                  type: string
+      responses:
+        '200':
+          description: Submission rejected
+
+  /v1/moderation/versions/{id}/yank:
+    post:
+      summary: Yank compromised or flawed extension version
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason:
+                  type: string
+      responses:
+        '200':
+          description: Version yanked
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+  responses:
+    ProblemDetails:
+      description: RFC 7807 Problem Details
+      content:
+        application/problem+json:
+          schema:
+            type: object
+            required: [type, title, status, detail]
+            properties:
+              type:
+                type: string
+              title:
+                type: string
+              status:
+                type: integer
+              detail:
+                type: string
+              instance:
+                type: string
+              invalid_params:
+                type: array
+                items:
+                  type: object

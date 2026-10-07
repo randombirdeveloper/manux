@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'ai_assistant' =>
-  array (
+   [
     'api_key' => 'API-Schlüssel',
     'api_key_saved' => 'Ein Schlüssel ist bereits gespeichert',
     'author' => 'KI-Plattformteam',
@@ -26,5 +26,5 @@ return array (
     'summary_prompt' => 'Fasse diese Forumsdiskussion korrekt und knapp zusammen:\\n\\n:content',
     'summary_title' => 'KI-Diskussionszusammenfassung',
     'tag_prompt' => 'Gib nur passende Tags aus dieser Liste kommasepariert zurück: :tags. Inhalt: :content',
-  ),
-);
+  ],
+];

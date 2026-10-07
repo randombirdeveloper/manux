@@ -1,0 +1,22 @@
+{
+    "id": "platform_database",
+    "name": "Platform Database",
+    "type": "platform",
+    "version": "2.0.0",
+    "contractVersion": "3.0",
+    "provider": "App\\Providers\\DatabaseServiceProvider",
+    "activation": {
+        "mode": "always",
+        "mutable": false
+    },
+    "dependencies": {
+        "required": [],
+        "optional": [],
+        "conflicts": []
+    },
+    "capabilities": [
+        "database"
+    ],
+    "resources": [],
+    "contributions": []
+}

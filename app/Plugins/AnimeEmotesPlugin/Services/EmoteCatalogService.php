@@ -110,7 +110,7 @@ final class EmoteCatalogService
             return null;
         }
 
-        usort($escapedCodes, static fn(string $a, string $b): int => strlen($b) <=> strlen($a));
+        usort($escapedCodes, static fn (string $a, string $b): int => strlen($b) <=> strlen($a));
 
         return '/(?<!\w):(' . implode('|', $escapedCodes) . '):(?!\w)/i';
     }

@@ -68,8 +68,8 @@ final class RichEditorPluginServiceProvider implements FeatureProviderInterface
     {
         $viewDir = \App\Core\Path::plugin('RichEditorPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('rich_editor', 'plugin.rich_editor', $viewDir, array (
-))];
+            return [new ViewSource('rich_editor', 'plugin.rich_editor', $viewDir, [
+])];
         }
 
         return [];

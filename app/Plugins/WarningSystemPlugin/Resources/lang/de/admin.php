@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'warnings' =>
-    array (
+     [
       'add_reason' => 'Neuen Verstoßgrund hinzufügen',
       'confirm_delete_reason' => 'Möchten Sie diesen Verstoßgrund wirklich löschen?',
       'days' => 'Tage',
@@ -19,6 +19,6 @@ return array (
       'reason_title' => 'Titel des Verstoßes',
       'subtitle' => 'Regelverstöße, Strafpunktegrenzen und Sanktionen verwalten.',
       'title' => 'Verwarnungs- & Disziplinierungssystem',
-    ),
-  ),
-);
+    ],
+  ],
+];

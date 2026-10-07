@@ -68,9 +68,9 @@ final class MailTesterPluginServiceProvider implements FeatureProviderInterface
     {
         $viewDir = \App\Core\Path::plugin('MailTesterPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('mail-tester', 'plugin.mail-tester', $viewDir, array (
+            return [new ViewSource('mail-tester', 'plugin.mail-tester', $viewDir, [
   0 => 'admin/mail-test/index',
-))];
+])];
         }
 
         return [];

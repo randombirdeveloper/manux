@@ -68,11 +68,11 @@ final class SocialMediaPluginServiceProvider implements FeatureProviderInterface
     {
         $viewDir = \App\Core\Path::plugin('SocialMediaPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('social_media', 'plugin.social_media', $viewDir, array (
+            return [new ViewSource('social_media', 'plugin.social_media', $viewDir, [
   0 => 'admin/social/index',
   1 => 'admin/social/add',
   2 => 'admin/social/edit',
-))];
+])];
         }
 
         return [];

@@ -82,9 +82,9 @@ final class TwoFactorAuthPluginServiceProvider implements FeatureProviderInterfa
     {
         $viewDir = \App\Core\Path::plugin('TwoFactorAuthPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('two-factor-auth', 'plugin.two-factor-auth', $viewDir, array (
+            return [new ViewSource('two-factor-auth', 'plugin.two-factor-auth', $viewDir, [
   0 => 'auth/2fa_setup',
-))];
+])];
         }
 
         return [];

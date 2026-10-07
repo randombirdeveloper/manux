@@ -161,7 +161,10 @@
     }
 
     function fetchCatalog() {
-        fetch('/api/v1/emotes/catalog')
+        const catalogEndpoint = popoverEl?.dataset?.catalogUrl || window.__appConfig?.api?.emotesCatalog || '';
+        if (!catalogEndpoint) return;
+
+        fetch(catalogEndpoint)
             .then(function (res) {
                 return res.json();
             })
@@ -171,8 +174,11 @@
                 renderEmotes();
             })
             .catch(function () {
-                const body = popoverEl.querySelector('.anime-picker-body');
-                body.innerHTML = '<div class="anime-picker-empty">Emojiler yüklenirken hata oluştu.</div>';
+                const body = popoverEl ? popoverEl.querySelector('.anime-picker-body') : null;
+                if (body) {
+                    const errorText = popoverEl.dataset.errorText || '';
+                    body.innerHTML = '<div class="anime-picker-empty">' + errorText + '</div>';
+                }
             });
     }
 

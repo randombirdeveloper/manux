@@ -45,7 +45,7 @@ class PdoBlogPostRevisionRepository implements BlogPostRevisionRepositoryInterfa
 
     public function findByIds(array $ids): array
     {
-        $cleanIds = array_values(array_filter(array_map('intval', $ids), static fn(int $id): bool => $id > 0));
+        $cleanIds = array_values(array_filter(array_map('intval', $ids), static fn (int $id): bool => $id > 0));
         if (empty($cleanIds)) {
             return [];
         }
@@ -209,7 +209,7 @@ class PdoBlogPostRevisionRepository implements BlogPostRevisionRepositoryInterfa
         if (empty($ids)) {
             return;
         }
-        $rows = array_map(static fn($id) => ['revision_id' => $revisionId, $column => (int)$id], $ids);
+        $rows = array_map(static fn ($id) => ['revision_id' => $revisionId, $column => (int)$id], $ids);
         (new QueryBuilder($this->connection))->table($table)->batchInsert($rows);
     }
 

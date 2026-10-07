@@ -77,6 +77,9 @@ final class BlogPopularPostsComponent extends AbstractComponent
             . '<div class="blog-widget__popular-list">';
 
         foreach ($popularPosts as $pop) {
+            if (!$pop instanceof \App\Plugins\BlogPlugin\Domain\Entities\BlogPost) {
+                continue;
+            }
             $popRev = $pop->getLiveRevision() ?? $pop->getCurrentRevision();
             if ($popRev === null) {
                 continue;
@@ -97,11 +100,11 @@ final class BlogPopularPostsComponent extends AbstractComponent
     private function resolvePopularPosts(string $period, int $limit): array
     {
         if ($this->statsService !== null) {
-            return $this->statsService->getPopularPosts($period, $limit);
+            return $this->statsService->getPopularPosts('default', $limit, $period);
         }
         $container = Container::getInstance();
         if ($container->has(BlogStatsService::class)) {
-            return $container->get(BlogStatsService::class)->getPopularPosts($period, $limit);
+            return $container->get(BlogStatsService::class)->getPopularPosts('default', $limit, $period);
         }
         if ($this->postRepo !== null) {
             return $this->postRepo->getPopular('default', $limit);

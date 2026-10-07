@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'polls' =>
-    array (
+     [
       'add_option' => 'Add Option',
       'closed' => 'Closed',
       'confirm_close' => 'Are you sure you want to close this poll?',
@@ -23,6 +23,6 @@ return array (
       'stat_total' => 'Total Polls',
       'title' => 'Polls & Surveys',
       'votes_count' => 'Total Votes',
-    ),
-  ),
-);
+    ],
+  ],
+];

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'oauth' =>
-  array (
+   [
     'admin_title' => ':provider OAuth Yapılandırması',
     'api_credentials' => 'OAuth 2.0 İstemci Kimlik Bilgileri',
     'author' => 'Kimlik Laboratuvarı',
@@ -22,5 +22,5 @@ return array (
     'redirect_uri' => 'Yetkili Yönlendirme Bağlantısı (Redirect URI)',
     'redirect_uri_help' => 'Bu adresi ilgili platformun geliştirici konsoluna ekleyin.',
     'settings_subtitle' => ':provider için API kimlik bilgilerini ve yönlendirme bağlantılarını yapılandırın.',
-  ),
-);
+  ],
+];

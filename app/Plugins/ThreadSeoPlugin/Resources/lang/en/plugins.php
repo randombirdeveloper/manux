@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'thread_seo' =>
-  array (
+   [
     'author' => 'SEO Team',
     'description' => 'Automatically optimizes search engine metadata for forum threads.',
     'category_canonical_url' => 'Canonical URL',
@@ -28,5 +28,5 @@ return array (
     'meta_title_placeholder' => 'Custom SEO title',
     'name' => 'Thread SEO & Meta Tags',
     'section_title' => 'Search Engine Optimization (SEO)',
-  ),
-);
+  ],
+];

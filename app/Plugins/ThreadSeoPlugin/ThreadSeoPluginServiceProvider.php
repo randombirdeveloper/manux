@@ -76,8 +76,8 @@ final class ThreadSeoPluginServiceProvider implements FeatureProviderInterface, 
     {
         $viewDir = \App\Core\Path::plugin('ThreadSeoPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('thread_seo', 'plugin.thread_seo', $viewDir, array (
-))];
+            return [new ViewSource('thread_seo', 'plugin.thread_seo', $viewDir, [
+])];
         }
 
         return [];

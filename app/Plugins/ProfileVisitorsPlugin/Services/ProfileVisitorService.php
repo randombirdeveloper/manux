@@ -19,7 +19,8 @@ final class ProfileVisitorService
         private readonly ProfileVisitorRepositoryInterface $visitorRepo,
         private readonly ?UserPrivacySettingRepositoryInterface $privacyRepo = null,
         private readonly ?SettingsSchemaManager $settings = null
-    ) {}
+    ) {
+    }
 
     public function recordVisit(int $profileUserId, int $visitorUserId, bool $isAccessGranted = true): void
     {

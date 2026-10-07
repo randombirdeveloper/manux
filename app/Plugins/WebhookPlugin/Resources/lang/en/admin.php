@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   'modules' =>
-  array (
+   [
     'webhooks' =>
-    array (
+     [
       'confirm_delete' => 'Are you sure you want to delete this webhook?',
       'create_webhook' => 'Create Webhook',
       'edit_webhook' => 'Edit Webhook',
@@ -21,9 +21,9 @@ return array (
       'test_success' => 'Test webhook payload dispatched successfully.',
       'test_webhook' => 'Send Test Payload',
       'title' => 'Outgoing Webhooks',
-    ),
+    ],
     'webhook_deliveries' =>
-    array (
+     [
       'delivered_at' => 'Delivered At',
       'duration_ms' => 'Duration (ms)',
       'event' => 'Event',
@@ -33,6 +33,6 @@ return array (
       'status_code' => 'Status Code',
       'target_url' => 'Target URL',
       'title' => 'Webhook Deliveries',
-    ),
-  ),
-);
+    ],
+  ],
+];
