@@ -7,11 +7,14 @@ namespace Framework\Engine\Installer;
 use Framework\Contracts\Extension\ContributionInstallerInterface;
 use Framework\Contracts\Extension\RouteContribution;
 use Framework\Contracts\RouterInterface;
+use InvalidArgumentException;
 
 final class RouteInstaller implements ContributionInstallerInterface
 {
     private RouterInterface $router;
     private array $installedRoutes = [];
+    private array $registeredEndpoints = [];
+    private array $registeredNames = [];
 
     public function __construct(RouterInterface $router)
     {
@@ -26,116 +29,89 @@ final class RouteInstaller implements ContributionInstallerInterface
                 $handler = $route->getHandler();
                 $middlewares = $route->getMiddlewares();
                 $name = $route->getName();
-                $metadata = $route->getLocalizedMetadata();
+                $metadata = array_merge($route->getLocalizedMetadata(), [
+                    'owner' => $route->getOwner() !== '' ? $route->getOwner() : $extensionId,
+                    'scope' => $route->getScope(),
+                    'authentication' => $route->getAuthentication(),
+                    'permission' => $route->getPermission(),
+                    'tenant' => $route->getTenant(),
+                    'csrf' => $route->getCsrf(),
+                    'rateLimitProfile' => $route->getRateLimitProfile(),
+                    'cacheProfile' => $route->getCacheProfile(),
+                    'seoProfile' => $route->getSeoProfile(),
+                    'assetHandles' => $route->getAssetHandles(),
+                    'navigation' => $route->getNavigation(),
+                ]);
+
+                if ($name !== null && $name !== '') {
+                    if (isset($this->registeredNames[$name]) && $this->registeredNames[$name] !== $extensionId) {
+                        throw new InvalidArgumentException("Route name collision detected: '{$name}' is already registered by '{$this->registeredNames[$name]}'");
+                    }
+                    $this->registeredNames[$name] = $extensionId;
+                }
+
                 foreach ($route->getMethods() as $m) {
                     $method = strtoupper((string)$m);
+                    $endpointKey = "{$method}:{$path}";
+                    if (isset($this->registeredEndpoints[$endpointKey]) && $this->registeredEndpoints[$endpointKey] !== $extensionId) {
+                        throw new InvalidArgumentException("Route endpoint collision detected: '{$endpointKey}' is already registered by '{$this->registeredEndpoints[$endpointKey]}'");
+                    }
+                    $this->registeredEndpoints[$endpointKey] = $extensionId;
+
                     $this->router->addRoute($method, $path, $handler, $middlewares, $name, $metadata);
                     $this->installedRoutes[$extensionId][] = [
                         'method' => $method,
                         'path' => $path,
+                        'name' => $name,
                     ];
                 }
-            } elseif (is_array($route)) {
-                if (isset($route['method'], $route['path'], $route['handler'])) {
-                    $method = strtoupper((string)$route['method']);
-                    $path = (string)$route['path'];
-                    $handler = $route['handler'];
+            } elseif (is_object($route) && method_exists($route, 'getMethods')) {
+                $path = method_exists($route, 'getPath') ? (string)$route->getPath() : (method_exists($route, 'getHref') ? (string)$route->getHref() : '');
+                $handler = method_exists($route, 'getCallback') ? $route->getCallback() : (method_exists($route, 'getHandler') ? $route->getHandler() : null);
+                $methods = (array)$route->getMethods();
+                $middlewares = method_exists($route, 'getMiddlewares') ? (array)$route->getMiddlewares() : [];
+                $name = method_exists($route, 'getName') ? (string)$route->getName() : null;
+                $metadata = method_exists($route, 'getNavigation') ? ['navigation' => $route->getNavigation()] : [];
 
-                    $this->router->addRoute($method, $path, $handler);
+                if ($name !== null && $name !== '') {
+                    $this->registeredNames[$name] = $extensionId;
+                }
+
+                foreach ($methods as $m) {
+                    $method = strtoupper((string)$m);
+                    $endpointKey = "{$method}:{$path}";
+                    $this->registeredEndpoints[$endpointKey] = $extensionId;
+
+                    $this->router->addRoute($method, $path, $handler, $middlewares, $name, $metadata);
                     $this->installedRoutes[$extensionId][] = [
                         'method' => $method,
                         'path' => $path,
+                        'name' => $name,
                     ];
-                } elseif (isset($route['methods'], $route['callback'])) {
-                    $paths = [];
-                    $rawPath = (string)($route['path'] ?? '');
-                    $prefixHref = (string)($route['prefix_href'] ?? '');
-                    $childHref = (string)($route['href'] ?? '');
-                    $prefixSlug = (string)($route['prefix_slug'] ?? '');
-                    $slug = (string)($route['slug'] ?? '');
-
-                    if (($prefixHref !== '' || $childHref !== '') && function_exists('__')) {
-                        $locales = function_exists('supported_locales') ? (array)supported_locales() : (function_exists('config') ? (array)config('localization.locales', config('app.supported_locales', [])) : []);
-                        foreach ($locales as $loc) {
-                            $p = $prefixHref !== '' ? (string)__($prefixHref, [], $loc) : '';
-                            if ($p === $prefixHref || str_starts_with($p, 'routes.')) {
-                                $p = $prefixSlug;
-                            }
-                            $c = $childHref !== '' ? (string)__($childHref, [], $loc) : '';
-                            if ($c === $childHref || str_starts_with($c, 'routes.')) {
-                                $c = $slug;
-                            }
-                            $full = '/' . trim(trim($p, '/') . '/' . trim($c, '/'), '/');
-                            $paths[$full === '//' ? '/' : $full] = true;
-                        }
-                    } elseif ($prefixSlug !== '' || $slug !== '') {
-                        $full = '/' . trim(trim($prefixSlug, '/') . '/' . trim($slug, '/'), '/');
-                        $paths[$full === '//' ? '/' : $full] = true;
-                    } elseif ($rawPath !== '') {
-                        $paths[$rawPath] = true;
-                    } else {
-                        $paths['/'] = true;
-                    }
-
-                    $handler = $route['callback'];
-                    $middlewares = (array)($route['middlewares'] ?? []);
-                    $name = $route['name'] ?? null;
-                    $metadata = isset($route['navigation']) ? ['navigation' => $route['navigation']] : [];
-                    foreach ((array)$route['methods'] as $m) {
-                        $method = strtoupper((string)$m);
-                        foreach (array_keys($paths) as $path) {
-                            $this->router->addRoute($method, $path, $handler, $middlewares, $name, $metadata);
-                            $this->installedRoutes[$extensionId][] = [
-                                'method' => $method,
-                                'path' => $path,
-                            ];
-                        }
-                    }
                 }
-            } elseif (is_object($route) && method_exists($route, 'getMethods') && method_exists($route, 'getCallback')) {
-                $paths = [];
-                $rawPath = method_exists($route, 'getPath') ? (string)($route->getPath() ?? '') : '';
-                $prefixHref = method_exists($route, 'getPrefixHref') ? (string)($route->getPrefixHref() ?? '') : '';
-                $childHref = method_exists($route, 'getHref') ? (string)($route->getHref() ?? '') : '';
-                $prefixSlug = method_exists($route, 'getPrefixSlug') ? (string)($route->getPrefixSlug() ?? '') : '';
-                $slug = method_exists($route, 'getSlug') ? (string)($route->getSlug() ?? '') : '';
+            } elseif (is_array($route) && isset($route['path'], $route['handler'])) {
+                $path = (string)$route['path'];
+                $handler = $route['handler'];
+                $methods = isset($route['methods']) ? (array)$route['methods'] : [strtoupper((string)($route['method'] ?? 'GET'))];
+                $middlewares = (array)($route['middlewares'] ?? []);
+                $name = isset($route['name']) ? (string)$route['name'] : null;
+                $metadata = (array)($route['metadata'] ?? []);
 
-                if (($prefixHref !== '' || $childHref !== '') && function_exists('__')) {
-                    $locales = function_exists('supported_locales') ? (array)supported_locales() : (function_exists('config') ? (array)config('localization.locales', config('app.supported_locales', [])) : []);
-                    foreach ($locales as $loc) {
-                        $p = $prefixHref !== '' ? (string)__($prefixHref, [], $loc) : '';
-                        if ($p === $prefixHref || str_starts_with($p, 'routes.')) {
-                            $p = $prefixSlug;
-                        }
-                        $c = $childHref !== '' ? (string)__($childHref, [], $loc) : '';
-                        if ($c === $childHref || str_starts_with($c, 'routes.')) {
-                            $c = $slug;
-                        }
-                        $full = '/' . trim(trim($p, '/') . '/' . trim($c, '/'), '/');
-                        $paths[$full === '//' ? '/' : $full] = true;
-                    }
-                } elseif ($prefixSlug !== '' || $slug !== '') {
-                    $full = '/' . trim(trim($prefixSlug, '/') . '/' . trim($slug, '/'), '/');
-                    $paths[$full === '//' ? '/' : $full] = true;
-                } elseif ($rawPath !== '') {
-                    $paths[$rawPath] = true;
-                } else {
-                    $paths['/'] = true;
+                if ($name !== null && $name !== '') {
+                    $this->registeredNames[$name] = $extensionId;
                 }
 
-                $handler = $route->getCallback();
-                $middlewares = method_exists($route, 'getMiddlewares') ? (array)$route->getMiddlewares() : [];
-                $name = method_exists($route, 'getName') ? $route->getName() : null;
-                $metadata = method_exists($route, 'getNavigation') ? ['navigation' => $route->getNavigation()] : [];
-                foreach ($route->getMethods() as $m) {
+                foreach ($methods as $m) {
                     $method = strtoupper((string)$m);
-                    foreach (array_keys($paths) as $path) {
-                        $this->router->addRoute($method, $path, $handler, $middlewares, $name, $metadata);
-                        $this->installedRoutes[$extensionId][] = [
-                            'method' => $method,
-                            'path' => $path,
-                        ];
-                    }
+                    $endpointKey = "{$method}:{$path}";
+                    $this->registeredEndpoints[$endpointKey] = $extensionId;
+
+                    $this->router->addRoute($method, $path, $handler, $middlewares, $name, $metadata);
+                    $this->installedRoutes[$extensionId][] = [
+                        'method' => $method,
+                        'path' => $path,
+                        'name' => $name,
+                    ];
                 }
             }
         }
@@ -146,6 +122,10 @@ final class RouteInstaller implements ContributionInstallerInterface
         if (isset($this->installedRoutes[$extensionId])) {
             foreach ($this->installedRoutes[$extensionId] as $installed) {
                 $this->router->removeRoute($installed['method'], $installed['path']);
+                unset($this->registeredEndpoints["{$installed['method']}:{$installed['path']}"]);
+                if (!empty($installed['name'])) {
+                    unset($this->registeredNames[$installed['name']]);
+                }
             }
             unset($this->installedRoutes[$extensionId]);
         }

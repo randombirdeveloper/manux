@@ -4,171 +4,246 @@ declare(strict_types=1);
 
 namespace Framework\Engine;
 
-use Framework\Contracts\ConfigInterface;
+use Framework\Contracts\Extension\CompiledRuntimeSnapshot;
+use Framework\Contracts\Extension\ContributionCatalog;
 use Framework\Contracts\Extension\ExtensionManifest;
 use Framework\Contracts\Extension\ExtensionProviderInterface;
+use Framework\Contracts\Extension\ExtensionRuntimeSnapshot;
+use Framework\Contracts\Extension\ExtensionScope;
 use Framework\Contracts\Extension\ExtensionSourceInterface;
+use Framework\Contracts\Extension\ExtensionStateRepositoryInterface;
 use Framework\Contracts\Extension\ExtensionStateStoreInterface;
 use Framework\Contracts\Extension\ProviderFactoryInterface;
 use Framework\Contracts\ServiceBinderInterface;
-use InvalidArgumentException;
+use Framework\Engine\Installer\ContributionInstallerRegistry;
+use Framework\Engine\Installer\MiddlewareSorter;
 use Psr\Container\ContainerInterface;
 
 final class BootCoordinator
 {
-    private const ERROR_PROVIDER_INSTANCE = 'Could not create provider instance for class: ';
-
-    private array $sources = [];
-    private ExtensionStateStoreInterface $stateStore;
-    private ManifestValidator $validator;
-    private DependencyResolver $resolver;
+    private ManifestDiscoveryService $discoveryService;
+    private BootPlanService $planService;
+    private ExtensionStateResolver $stateResolver;
+    private SnapshotCacheService $cacheService;
     private ContributionAggregator $aggregator;
-    private ProviderFactoryInterface $providerFactory;
-    private ?ExtensionSnapshot $currentSnapshot = null;
+    private ExtensionProviderRegistrar $providerRegistrar;
+    private ?ContributionInstallerRegistry $installerRegistry = null;
+    private ?ExtensionRuntimeSnapshot $currentSnapshot = null;
+    private ?CompiledRuntimeSnapshot $currentCompiledSnapshot = null;
     private array $discoveredManifests = [];
-    private array $instantiatedProviders = [];
+    private array $bootedProviders = [];
+    private ExtensionScope $scope;
+    private MiddlewareSorter $middlewareSorter;
 
     public function __construct(
-        ExtensionStateStoreInterface $stateStore,
-        ?ManifestValidator $validator = null,
-        ?DependencyResolver $resolver = null,
-        ?ContributionAggregator $aggregator = null,
-        ?ProviderFactoryInterface $providerFactory = null
+        ExtensionStateRepositoryInterface|ExtensionStateStoreInterface $stateRepository,
+        ?ManifestDiscoveryService $discoveryService = null,
+        ?BootPlanService $planService = null,
+        ?SnapshotCacheService $cacheService = null,
+        ContributionAggregator|ProviderFactoryInterface|null $aggregator = null,
+        ProviderFactoryInterface|ContributionAggregator|null $providerFactory = null,
+        ?ContributionInstallerRegistry $installerRegistry = null,
+        ?ExtensionScope $scope = null
     ) {
-        $this->stateStore = $stateStore;
-        $this->validator = $validator ?? new ManifestValidator($providerFactory);
-        $this->resolver = $resolver ?? new DependencyResolver();
-        $this->aggregator = $aggregator ?? new ContributionAggregator();
-        $this->providerFactory = $providerFactory ?? new NativeProviderFactory();
+        $actualAggregator = null;
+        $actualProviderFactory = null;
+        if ($aggregator instanceof ContributionAggregator) {
+            $actualAggregator = $aggregator;
+        } elseif ($aggregator instanceof ProviderFactoryInterface) {
+            $actualProviderFactory = $aggregator;
+        }
+        if ($providerFactory instanceof ProviderFactoryInterface) {
+            $actualProviderFactory = $providerFactory;
+        } elseif ($providerFactory instanceof ContributionAggregator) {
+            $actualAggregator = $providerFactory;
+        }
+
+        $this->discoveryService = $discoveryService ?? new ManifestDiscoveryService();
+        $this->planService = $planService ?? new BootPlanService();
+        $this->stateResolver = new ExtensionStateResolver($stateRepository);
+        $this->cacheService = $cacheService ?? new SnapshotCacheService();
+        $this->aggregator = $actualAggregator ?? new ContributionAggregator();
+        $this->providerRegistrar = new ExtensionProviderRegistrar($actualProviderFactory);
+        $this->installerRegistry = $installerRegistry;
+        $this->scope = $scope ?? ExtensionScope::global();
+        $this->middlewareSorter = new MiddlewareSorter();
     }
 
     public function addSource(ExtensionSourceInterface $source): self
     {
-        $this->sources[] = $source;
+        $this->discoveryService->addSource($source);
         return $this;
+    }
+
+    public function setScope(ExtensionScope $scope): self
+    {
+        $this->scope = $scope;
+        return $this;
+    }
+
+    public function getScope(): ExtensionScope
+    {
+        return $this->scope;
     }
 
     public function setProviderFactory(ProviderFactoryInterface $providerFactory): self
     {
-        $this->providerFactory = $providerFactory;
+        $this->providerRegistrar->setProviderFactory($providerFactory);
         return $this;
     }
 
     public function getProviderFactory(): ProviderFactoryInterface
     {
-        return $this->providerFactory;
+        return $this->providerRegistrar->getProviderFactory();
     }
 
-    public function boot(ContainerInterface $container): ExtensionSnapshot
+    public function setInstallerRegistry(ContributionInstallerRegistry $installerRegistry): self
+    {
+        $this->installerRegistry = $installerRegistry;
+        return $this;
+    }
+
+    public function getInstallerRegistry(): ?ContributionInstallerRegistry
+    {
+        return $this->installerRegistry;
+    }
+
+    public function discover(): array
+    {
+        $this->discoveredManifests = $this->discoveryService->discover();
+        return $this->discoveredManifests;
+    }
+
+    public function boot(ContainerInterface $container): ExtensionRuntimeSnapshot
     {
         $this->discover();
 
-        $activeIds = $this->stateStore->getActiveExtensionIds();
-        $sortedManifests = $this->resolver->resolve($this->discoveredManifests, $activeIds);
+        $alwaysManifests = $this->planService->getAlwaysActiveManifests($this->discoveredManifests);
+        foreach ($alwaysManifests as $manifest) {
+            if ($manifest instanceof ExtensionManifest) {
+                $this->providerRegistrar->registerManifest($manifest, $container);
+            }
+        }
 
-        $this->aggregator->reset();
-        $this->instantiatedProviders = [];
+        $stateSnapshot = $this->stateResolver->resolve($this->discoveredManifests, $this->scope);
+        $activeIds = $stateSnapshot->getActiveIds();
+        $sortedManifests = $this->planService->createPlan($this->discoveredManifests, $activeIds);
 
         foreach ($sortedManifests as $manifest) {
-            if (!$manifest instanceof ExtensionManifest) {
-                continue;
+            if ($manifest instanceof ExtensionManifest) {
+                $this->providerRegistrar->registerManifest($manifest, $container);
             }
-            $configRes = $manifest->getConfigResource();
-            if ($configRes !== null) {
-                $configPath = rtrim($manifest->getBasePath(), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . ltrim($configRes, '/\\');
-                $extConfig = $this->loadConfigFile($configPath);
-                if ($extConfig !== [] && $container->has(ConfigInterface::class)) {
-                    $configService = $container->get(ConfigInterface::class);
-                    if ($configService instanceof ConfigInterface) {
-                        $configService->set('extensions.' . $manifest->getId(), $extConfig);
-                    }
+        }
+
+        $this->aggregator->reset();
+        $instantiated = $this->providerRegistrar->getInstantiatedProviders();
+        foreach ($sortedManifests as $manifest) {
+            if ($manifest instanceof ExtensionManifest) {
+                $this->aggregator->collectManifest($manifest);
+                $provider = $instantiated[$manifest->getId()] ?? null;
+                if ($provider instanceof ExtensionProviderInterface) {
+                    $this->aggregator->collect($manifest->getId(), $provider);
                 }
             }
         }
 
+        $activeIdsList = [];
+        $manifestMap = [];
         foreach ($sortedManifests as $manifest) {
-            if (!$manifest instanceof ExtensionManifest) {
-                continue;
+            if ($manifest instanceof ExtensionManifest) {
+                $activeIdsList[] = $manifest->getId();
+                $manifestMap[$manifest->getId()] = $manifest;
             }
-            $provider = $this->resolveProvider($manifest->getProviderClass(), $container);
-            $this->instantiatedProviders[$manifest->getId()] = $provider;
-            $regContext = new ExtensionRegistrationContext($container, $manifest->getId(), $manifest->getBasePath());
-            $provider->register($regContext);
-            $this->aggregator->collect($manifest->getId(), $provider);
+        }
+
+        if ($this->installerRegistry !== null) {
+            $this->installerRegistry->installFromAggregator($this->aggregator, $activeIdsList);
         }
 
         foreach ($sortedManifests as $manifest) {
             if (!$manifest instanceof ExtensionManifest) {
                 continue;
             }
-            $provider = $this->instantiatedProviders[$manifest->getId()] ?? null;
+            $extId = $manifest->getId();
+            if (isset($this->bootedProviders[$extId])) {
+                continue;
+            }
+            $provider = $instantiated[$extId] ?? null;
             if ($provider instanceof ExtensionProviderInterface) {
                 $runtimeContext = new ExtensionRuntimeContext(
                     $container,
-                    $manifest->getId(),
+                    $extId,
                     $manifest->getBasePath(),
                     (string)($_ENV['APP_ENV'] ?? getenv('APP_ENV') ?: 'production'),
                     (bool)($_ENV['APP_DEBUG'] ?? getenv('APP_DEBUG') ?: false)
                 );
                 $provider->boot($runtimeContext);
+                $this->bootedProviders[$extId] = true;
             }
         }
 
-        $activeIdsList = [];
-        foreach ($sortedManifests as $manifest) {
-            if ($manifest instanceof ExtensionManifest) {
-                $activeIdsList[] = $manifest->getId();
-            }
-        }
+        $fingerprint = $this->computeCatalogFingerprint($this->discoveredManifests, $stateSnapshot->getRevision());
 
-        $this->currentSnapshot = new ExtensionSnapshot(
-            $this->stateStore->getRevision(),
+        $this->currentSnapshot = new ExtensionRuntimeSnapshot(
+            $stateSnapshot->getRevision(),
             $activeIdsList,
-            $sortedManifests
+            $sortedManifests,
+            time(),
+            $fingerprint,
+            $this->scope
+        );
+
+        $sortedMiddlewares = [];
+        try {
+            $sortedMiddlewares = $this->middlewareSorter->sort($this->aggregator->getAllMiddlewares());
+        } catch (\Throwable) {
+            $sortedMiddlewares = $this->aggregator->getAllMiddlewares();
+        }
+
+        $this->currentCompiledSnapshot = new CompiledRuntimeSnapshot(
+            $stateSnapshot->getRevision(),
+            $activeIdsList,
+            $manifestMap,
+            new ContributionCatalog(),
+            $this->aggregator->getRoutes(),
+            $sortedMiddlewares,
+            $this->aggregator->getViews(),
+            $this->aggregator->getTranslations(),
+            $this->aggregator->getAssets(),
+            $this->aggregator->getCommands(),
+            $this->aggregator->getListeners(),
+            $this->aggregator->getSeo(),
+            $this->aggregator->getSitemaps(),
+            [],
+            $fingerprint,
+            time(),
+            $this->scope
         );
 
         if ($container instanceof ServiceBinderInterface) {
-            $container->instance(ExtensionSnapshot::class, $this->currentSnapshot);
+            $container->instance(ExtensionRuntimeSnapshot::class, $this->currentSnapshot);
+            $container->instance(CompiledRuntimeSnapshot::class, $this->currentCompiledSnapshot);
+            $container->instance(ExtensionSnapshot::class, new ExtensionSnapshot($this->currentSnapshot->getRevision(), $this->currentSnapshot->getActiveIds(), $this->currentSnapshot->getManifests()));
             $container->instance(ContributionAggregator::class, $this->aggregator);
+            if ($this->installerRegistry !== null) {
+                $container->instance(ContributionInstallerRegistry::class, $this->installerRegistry);
+            }
         }
+
+        $appRelease = (string)($_ENV['APP_RELEASE'] ?? getenv('APP_RELEASE') ?: '1.0.0');
+        $this->cacheService->saveSnapshot($this->currentSnapshot, $fingerprint, $appRelease);
 
         return $this->currentSnapshot;
     }
 
-    public function discover(): array
-    {
-        $this->discoveredManifests = [];
-        $existingIds = [];
-        $autoloader = ExtensionAutoloader::getInstance();
-
-        foreach ($this->sources as $source) {
-            if (!$source instanceof ExtensionSourceInterface) {
-                continue;
-            }
-            foreach ($source->discover() as $manifest) {
-                if (!$manifest instanceof ExtensionManifest) {
-                    continue;
-                }
-                $autoload = $manifest->getAutoload();
-                if (isset($autoload['psr-4']) && is_array($autoload['psr-4'])) {
-                    foreach ($autoload['psr-4'] as $prefix => $path) {
-                        $autoloader->addPsr4((string)$prefix, (string)$path, $manifest->getBasePath());
-                    }
-                }
-                $this->validator->validate($manifest, $existingIds);
-                $existingIds[] = $manifest->getId();
-                $this->discoveredManifests[$manifest->getId()] = $manifest;
-            }
-        }
-
-        $autoloader->persistCache();
-
-        return $this->discoveredManifests;
-    }
-
-    public function getCurrentSnapshot(): ?ExtensionSnapshot
+    public function getCurrentSnapshot(): ?ExtensionRuntimeSnapshot
     {
         return $this->currentSnapshot;
+    }
+
+    public function getCompiledSnapshot(): ?CompiledRuntimeSnapshot
+    {
+        return $this->currentCompiledSnapshot;
     }
 
     public function getContributionAggregator(): ContributionAggregator
@@ -181,50 +256,16 @@ final class BootCoordinator
         return $this->discoveredManifests;
     }
 
-    private function resolveProvider(string $providerClass, ContainerInterface $container): ExtensionProviderInterface
+    private function computeCatalogFingerprint(array $manifests, int $revision): string
     {
-        if ($this->providerFactory->supports($providerClass)) {
-            return $this->providerFactory->create($providerClass, $container);
-        }
-
-        if ($container->has($providerClass)) {
-            $instance = $container->get($providerClass);
-            if ($instance instanceof ExtensionProviderInterface) {
-                return $instance;
+        $hashes = [];
+        foreach ($manifests as $manifest) {
+            if ($manifest instanceof ExtensionManifest) {
+                $hashes[] = $manifest->getId() . ':' . $manifest->getVersion() . ':' . $manifest->getContractVersion();
             }
         }
+        sort($hashes);
 
-        if (!class_exists($providerClass)) {
-            throw new InvalidArgumentException(self::ERROR_PROVIDER_INSTANCE . $providerClass);
-        }
-
-        $instance = new $providerClass();
-        if (!$instance instanceof ExtensionProviderInterface) {
-            throw new InvalidArgumentException(self::ERROR_PROVIDER_INSTANCE . $providerClass);
-        }
-
-        return $instance;
-    }
-
-    private function loadConfigFile(string $path): array
-    {
-        if (!is_file($path)) {
-            return [];
-        }
-
-        if (str_ends_with($path, '.json')) {
-            $raw = file_get_contents($path);
-            if (is_string($raw)) {
-                $decoded = json_decode($raw, true);
-                return is_array($decoded) ? $decoded : [];
-            }
-            return [];
-        }
-
-        $loaded = (static function (string $file): mixed {
-            return require $file;
-        })($path);
-
-        return is_array($loaded) ? $loaded : [];
+        return hash('sha256', implode('|', $hashes) . ':' . $revision . ':' . $this->scope->getKey());
     }
 }

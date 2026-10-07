@@ -6,14 +6,17 @@ namespace Framework\Adapter\Cache;
 
 use Framework\Contracts\Extension\ExtensionManifest;
 use Framework\Contracts\Extension\ExtensionType;
+use Framework\Engine\ManifestHydrator;
 
 final class ExtensionCacheManager
 {
     private string $cachePath;
+    private ManifestHydrator $hydrator;
 
-    public function __construct(string $cachePath)
+    public function __construct(string $cachePath, ?ManifestHydrator $hydrator = null)
     {
         $this->cachePath = $cachePath;
+        $this->hydrator = $hydrator ?? new ManifestHydrator();
     }
 
     public function isCached(string $fingerprint): bool
@@ -37,25 +40,7 @@ final class ExtensionCacheManager
             return [];
         }
 
-        $manifests = [];
-        foreach ($data['manifests'] as $item) {
-            if (!is_array($item)) {
-                continue;
-            }
-            $manifests[] = new ExtensionManifest(
-                (string)($item['id'] ?? ''),
-                ExtensionType::tryFrom((string)($item['type'] ?? 'module')) ?? ExtensionType::MODULE,
-                (string)($item['version'] ?? '1.0.0'),
-                (string)($item['contractVersion'] ?? '1.0'),
-                (string)($item['provider'] ?? ''),
-                (array)($item['dependencies'] ?? []),
-                (array)($item['autoload'] ?? []),
-                (array)($item['resources'] ?? []),
-                (string)($item['basePath'] ?? '')
-            );
-        }
-
-        return $manifests;
+        return $this->hydrator->hydrateCollection($data['manifests']);
     }
 
     public function writeCache(array $manifests, string $fingerprint): void

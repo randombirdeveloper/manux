@@ -7,44 +7,75 @@ namespace Framework\Contracts\Extension;
 final class ExtensionManifest
 {
     private string $id;
+    private string $name;
     private ExtensionType $type;
     private string $version;
     private string $contractVersion;
     private string $providerClass;
+    private bool $sharedProvider;
+    private array $activation;
     private array $dependencies;
     private array $autoload;
-    private array $resources;
-    private string $basePath;
-    private string $name;
+    private ManifestResources $resources;
+    private ManifestContributions $contributions;
+    private array $admin;
+    private array $capabilities;
     private array $requires;
     private array $integrity;
+    private array $migration;
+    private string $basePath;
 
     public function __construct(
         string $id,
-        ExtensionType $type,
-        string $version,
-        string $contractVersion,
-        string $providerClass,
-        array $dependencies = [],
+        string|ExtensionType $name,
+        ExtensionType|string $type = ExtensionType::MODULE,
+        string $version = '1.0.0',
+        string $contractVersion = '3.0',
+        string|array $providerClass = '',
+        array|ManifestResources $activation = ['mode' => 'default', 'mutable' => true],
+        array|ManifestContributions $dependencies = [],
+        ?ManifestResources $resources = null,
+        ?ManifestContributions $contributions = null,
         array $autoload = [],
-        array $resources = [],
-        string $basePath = '',
-        string $name = '',
+        array $admin = [],
+        array $capabilities = [],
         array $requires = [],
-        array $integrity = []
+        array $integrity = [],
+        string $basePath = '',
+        bool $sharedProvider = false,
+        array $migration = []
     ) {
-        $this->id = $id;
-        $this->type = $type;
-        $this->version = $version;
-        $this->contractVersion = $contractVersion;
-        $this->providerClass = $providerClass;
-        $this->dependencies = $dependencies;
+        if ($name instanceof ExtensionType) {
+            $this->id = $id;
+            $this->name = $id;
+            $this->type = $name;
+            $this->version = is_string($type) ? $type : '1.0.0';
+            $this->contractVersion = $version;
+            $this->providerClass = is_string($contractVersion) ? $contractVersion : (is_string($providerClass) ? $providerClass : '');
+            $this->activation = ['mode' => 'default', 'mutable' => true];
+            $this->dependencies = is_array($providerClass) ? $providerClass : (is_array($activation) && !isset($activation['mode']) ? $activation : (is_array($dependencies) ? $dependencies : []));
+            $this->resources = $resources ?? new ManifestResources();
+            $this->contributions = $contributions ?? new ManifestContributions();
+        } else {
+            $this->id = $id;
+            $this->name = $name !== '' ? $name : $id;
+            $this->type = $type instanceof ExtensionType ? $type : (ExtensionType::tryFrom((string)$type) ?? ExtensionType::MODULE);
+            $this->version = $version;
+            $this->contractVersion = $contractVersion;
+            $this->providerClass = is_string($providerClass) ? $providerClass : '';
+            $this->activation = is_array($activation) ? $activation : ['mode' => 'default', 'mutable' => true];
+            $this->dependencies = is_array($dependencies) ? $dependencies : [];
+            $this->resources = $resources instanceof ManifestResources ? $resources : ($activation instanceof ManifestResources ? $activation : new ManifestResources());
+            $this->contributions = $contributions instanceof ManifestContributions ? $contributions : ($dependencies instanceof ManifestContributions ? $dependencies : new ManifestContributions());
+        }
         $this->autoload = $autoload;
-        $this->resources = $resources;
-        $this->basePath = $basePath;
-        $this->name = $name !== '' ? $name : $id;
+        $this->admin = $admin;
+        $this->capabilities = $capabilities;
         $this->requires = $requires;
         $this->integrity = $integrity;
+        $this->basePath = $basePath;
+        $this->sharedProvider = $sharedProvider;
+        $this->migration = $migration;
     }
 
     public function getId(): string
@@ -77,6 +108,35 @@ final class ExtensionManifest
         return $this->providerClass;
     }
 
+    public function isSharedProvider(): bool
+    {
+        return $this->sharedProvider;
+    }
+
+    public function getActivation(): array
+    {
+        return $this->activation;
+    }
+
+    public function getActivationPolicy(): ActivationPolicy
+    {
+        $mode = (string)($this->activation['mode'] ?? 'opt_in');
+        return ActivationPolicy::fromString($mode);
+    }
+
+    public function getActivationMode(): string
+    {
+        return (string)($this->activation['mode'] ?? 'opt_in');
+    }
+
+    public function isMutable(): bool
+    {
+        if ($this->getActivationMode() === 'always') {
+            return false;
+        }
+        return (bool)($this->activation['mutable'] ?? true);
+    }
+
     public function getDependencies(): array
     {
         return $this->dependencies;
@@ -97,6 +157,48 @@ final class ExtensionManifest
         return (array)($this->dependencies['conflicts'] ?? []);
     }
 
+    public function getAutoload(): array
+    {
+        return $this->autoload;
+    }
+
+    public function getResources(): ManifestResources
+    {
+        return $this->resources;
+    }
+
+    public function getContributions(): ManifestContributions
+    {
+        return $this->contributions;
+    }
+
+    public function getConfigResource(): ?string
+    {
+        return $this->resources->getConfigPath();
+    }
+
+    public function getAdmin(): array
+    {
+        return $this->admin;
+    }
+
+    public function getSettingsRoute(): ?string
+    {
+        return isset($this->admin['settingsRoute']) && is_string($this->admin['settingsRoute'])
+            ? $this->admin['settingsRoute']
+            : null;
+    }
+
+    public function getCapabilities(): array
+    {
+        return $this->capabilities;
+    }
+
+    public function hasCapability(string $capability): bool
+    {
+        return in_array($capability, $this->capabilities, true);
+    }
+
     public function getRequires(): array
     {
         return $this->requires;
@@ -107,24 +209,38 @@ final class ExtensionManifest
         return $this->integrity;
     }
 
-    public function getAutoload(): array
+    public function getMigration(): array
     {
-        return $this->autoload;
+        return $this->migration;
     }
 
-    public function getResources(): array
+    public function hasMigration(): bool
     {
-        return $this->resources;
+        return !empty($this->migration);
     }
 
-    public function getConfigResource(): ?string
+    public function getMigrationFeatures(): array
     {
-        return isset($this->resources['config']) && is_string($this->resources['config']) ? $this->resources['config'] : null;
+        return (array)($this->migration['features'] ?? []);
+    }
+
+    public function getMigrationConsumer(): ?string
+    {
+        return isset($this->migration['consumer']) && is_string($this->migration['consumer'])
+            ? $this->migration['consumer']
+            : null;
     }
 
     public function getBasePath(): string
     {
         return $this->basePath;
+    }
+
+    public function withBasePath(string $basePath): self
+    {
+        $clone = clone $this;
+        $clone->basePath = $basePath;
+        return $clone;
     }
 
     public function toArray(): array
@@ -136,13 +252,18 @@ final class ExtensionManifest
             'version' => $this->version,
             'contractVersion' => $this->contractVersion,
             'provider' => $this->providerClass,
+            'sharedProvider' => $this->sharedProvider,
+            'activation' => $this->activation,
+            'capabilities' => $this->capabilities,
             'dependencies' => $this->dependencies,
             'requires' => $this->requires,
             'autoload' => $this->autoload,
-            'resources' => $this->resources,
+            'resources' => $this->resources->toArray(),
+            'contributions' => $this->contributions->toArray(),
+            'admin' => $this->admin,
             'integrity' => $this->integrity,
+            'migration' => $this->migration,
             'basePath' => $this->basePath,
         ];
     }
 }
-

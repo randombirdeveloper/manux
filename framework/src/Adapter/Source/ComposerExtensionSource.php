@@ -6,12 +6,18 @@ namespace Framework\Adapter\Source;
 
 use Composer\InstalledVersions;
 use Framework\Constants\ExtensionConstant;
-use Framework\Contracts\Extension\ExtensionManifest;
 use Framework\Contracts\Extension\ExtensionSourceInterface;
-use Framework\Contracts\Extension\ExtensionType;
+use Framework\Engine\ManifestHydrator;
 
 final class ComposerExtensionSource implements ExtensionSourceInterface
 {
+    private ManifestHydrator $hydrator;
+
+    public function __construct(?ManifestHydrator $hydrator = null)
+    {
+        $this->hydrator = $hydrator ?? new ManifestHydrator();
+    }
+
     public function discover(): iterable
     {
         $manifests = [];
@@ -41,27 +47,7 @@ final class ComposerExtensionSource implements ExtensionSourceInterface
                 continue;
             }
 
-            $id = (string)($data[ExtensionConstant::KEY_ID] ?? '');
-            $typeString = (string)($data[ExtensionConstant::KEY_TYPE] ?? ExtensionConstant::TYPE_PLUGIN);
-            $type = ExtensionType::tryFrom($typeString) ?? ExtensionType::PLUGIN;
-            $version = (string)($data[ExtensionConstant::KEY_VERSION] ?? '1.0.0');
-            $contractVersion = (string)($data[ExtensionConstant::KEY_CONTRACT_VERSION] ?? '1.0');
-            $providerClass = (string)($data[ExtensionConstant::KEY_PROVIDER] ?? '');
-            $dependencies = (array)($data[ExtensionConstant::KEY_DEPENDENCIES] ?? []);
-            $autoload = (array)($data[ExtensionConstant::KEY_AUTOLOAD] ?? []);
-            $resources = (array)($data[ExtensionConstant::KEY_RESOURCES] ?? []);
-
-            $manifests[] = new ExtensionManifest(
-                $id,
-                $type,
-                $version,
-                $contractVersion,
-                $providerClass,
-                $dependencies,
-                $autoload,
-                $resources,
-                $path
-            );
+            $manifests[] = $this->hydrator->hydrate($data, $path);
         }
 
         return $manifests;

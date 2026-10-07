@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Framework\Engine;
 
+use Framework\Contracts\Extension\ContributionEnvelope;
 use Framework\Contracts\Extension\RegistrationContext;
 use Framework\Contracts\ServiceBinderInterface;
 use Psr\Container\ContainerInterface;
@@ -13,6 +14,7 @@ final class ExtensionRegistrationContext implements RegistrationContext, Contain
     private ContainerInterface $container;
     private string $extensionId;
     private string $extensionBasePath;
+    private array $contributions = [];
 
     public function __construct(ContainerInterface $container, string $extensionId, string $extensionBasePath)
     {
@@ -67,6 +69,25 @@ final class ExtensionRegistrationContext implements RegistrationContext, Contain
         if ($this->container instanceof ServiceBinderInterface) {
             $this->container->instance($abstract, $instance);
         }
+    }
+
+    public function resourcePath(string $relativePath): string
+    {
+        return rtrim($this->extensionBasePath, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . ltrim($relativePath, '/\\');
+    }
+
+    public function requireCapability(string $capability): void
+    {
+    }
+
+    public function addContribution(ContributionEnvelope $contribution): void
+    {
+        $this->contributions[] = $contribution;
+    }
+
+    public function getContributions(): array
+    {
+        return $this->contributions;
     }
 
     public function get(string $id): mixed

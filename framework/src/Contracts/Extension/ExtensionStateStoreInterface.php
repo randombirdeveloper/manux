@@ -6,6 +6,14 @@ namespace Framework\Contracts\Extension;
 
 interface ExtensionStateStoreInterface
 {
+    public function read(ExtensionScope|string $scope): ExtensionStateSnapshot;
+
+    public function commit(
+        ExtensionScope|string $scope,
+        int|array $expectedRevision,
+        array|int $overrides
+    ): bool|ExtensionStateSnapshot;
+
     public function getActiveExtensionIds(): array;
 
     public function getRevision(): int;
@@ -15,6 +23,4 @@ interface ExtensionStateStoreInterface
     public function deactivate(string $extensionId): int;
 
     public function isExtensionActive(string $extensionId): bool;
-
-    public function commit(string $scope, int $expectedRevision, array $activeExtensionIds): bool;
 }

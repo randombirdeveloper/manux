@@ -5,17 +5,18 @@ declare(strict_types=1);
 namespace Framework\Adapter\Source;
 
 use Framework\Constants\ExtensionConstant;
-use Framework\Contracts\Extension\ExtensionManifest;
 use Framework\Contracts\Extension\ExtensionSourceInterface;
-use Framework\Contracts\Extension\ExtensionType;
+use Framework\Engine\ManifestHydrator;
 
 final class LocalDirectoryExtensionSource implements ExtensionSourceInterface
 {
     private array $directories;
+    private ManifestHydrator $hydrator;
 
-    public function __construct(array $directories)
+    public function __construct(array $directories, ?ManifestHydrator $hydrator = null)
     {
         $this->directories = $directories;
+        $this->hydrator = $hydrator ?? new ManifestHydrator();
     }
 
     public function discover(): iterable
@@ -56,7 +57,7 @@ final class LocalDirectoryExtensionSource implements ExtensionSourceInterface
                     continue;
                 }
 
-                $manifests[] = $this->createManifestFromData($data, $packageDir);
+                $manifests[] = $this->hydrator->hydrate($data, $packageDir);
             }
         }
 
@@ -87,36 +88,5 @@ final class LocalDirectoryExtensionSource implements ExtensionSourceInterface
             }
         }
         return hash('xxh128', implode('|', $hashes));
-    }
-
-    private function createManifestFromData(array $data, string $packageDir): ExtensionManifest
-    {
-        $id = (string)($data[ExtensionConstant::KEY_ID] ?? '');
-        $typeString = (string)($data[ExtensionConstant::KEY_TYPE] ?? ExtensionConstant::TYPE_MODULE);
-        $type = ExtensionType::tryFrom($typeString) ?? ExtensionType::MODULE;
-        $version = (string)($data[ExtensionConstant::KEY_VERSION] ?? '1.0.0');
-        $contractVersion = (string)($data[ExtensionConstant::KEY_CONTRACT_VERSION] ?? '1.0');
-        $providerClass = (string)($data[ExtensionConstant::KEY_PROVIDER] ?? '');
-        $dependencies = (array)($data[ExtensionConstant::KEY_DEPENDENCIES] ?? []);
-        $autoload = (array)($data[ExtensionConstant::KEY_AUTOLOAD] ?? []);
-        $resources = (array)($data[ExtensionConstant::KEY_RESOURCES] ?? []);
-        $name = (string)($data['name'] ?? $id);
-        $requires = (array)($data['requires'] ?? []);
-        $integrity = (array)($data['integrity'] ?? []);
-
-        return new ExtensionManifest(
-            $id,
-            $type,
-            $version,
-            $contractVersion,
-            $providerClass,
-            $dependencies,
-            $autoload,
-            $resources,
-            $packageDir,
-            $name,
-            $requires,
-            $integrity
-        );
     }
 }
