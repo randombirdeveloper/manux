@@ -18,10 +18,10 @@
     function getMetaConfig() {
         const meta = document.querySelector('meta[data-swal-config]');
         return {
-            title: meta?.dataset?.swalUnsavedTitle || 'Unsaved Changes',
-            text: meta?.dataset?.swalUnsavedText || 'You have unsaved changes. Are you sure you want to leave?',
-            leave: meta?.dataset?.swalUnsavedLeave || 'Leave',
-            stay: meta?.dataset?.swalUnsavedStay || 'Stay'
+            title: meta?.dataset?.swalUnsavedTitle || '',
+            text: meta?.dataset?.swalUnsavedText || '',
+            leave: meta?.dataset?.swalUnsavedLeave || '',
+            stay: meta?.dataset?.swalUnsavedStay || ''
         };
     }
 
@@ -33,9 +33,9 @@
                 return u.pathname.replace(/\/+$/, '');
             } catch {}
         }
-        const bodyBase = document.body?.dataset?.adminBase;
+        const bodyBase = document.body?.dataset?.adminBase || document.querySelector('[data-admin-base]')?.dataset?.adminBase || '';
         if (bodyBase) return bodyBase.replace(/\/+$/, '');
-        return '/admin';
+        return window.__appConfig?.routes?.admin || ('/' + 'admin');
     }
 
     function isQualifyingUrl(rawUrl) {
@@ -47,7 +47,7 @@
             const url = new URL(trimmed, loc.origin);
             const base = getAdminBasePath();
             if (url.origin !== loc.origin) return false;
-            if (!url.pathname.startsWith(base + '/') && url.pathname !== base && !url.pathname.startsWith('/admin')) return false;
+            if (base && !url.pathname.startsWith(base + '/') && url.pathname !== base) return false;
             if (url.pathname === loc.pathname && url.search === loc.search && url.hash !== '') return false;
             return !EXCLUDED_EXTENSIONS.test(url.pathname) && !EXCLUDED_PATHS.test(url.pathname);
         } catch {
@@ -91,6 +91,29 @@
             form.setAttribute('hx-sync', '#main-content:replace');
             form.setAttribute('data-admin-spa-boosted', 'true');
             if (window.htmx && typeof window.htmx.process === 'function') window.htmx.process(form);
+        }
+        const forms = base.querySelectorAll ? base.querySelectorAll('form') : [];
+        for (let k = 0; k < forms.length; k++) {
+            const form = forms[k];
+            if (form.dataset.dirtyBound === 'true') continue;
+            form.dataset.dirtyBound = 'true';
+            form.addEventListener('input', function () { updateFormDirtyState(form); });
+            form.addEventListener('change', function () { updateFormDirtyState(form); });
+            form.addEventListener('submit', function () {
+                form.classList.remove('is-form-dirty');
+                const bar = form.querySelector('.admin-sticky-save-bar') || document.querySelector('.admin-sticky-save-bar');
+                if (bar) bar.classList.remove('is-visible');
+            });
+        }
+    }
+
+    function updateFormDirtyState(form) {
+        if (!form) return;
+        const dirty = isFormDirty(form);
+        form.classList.toggle('is-form-dirty', dirty);
+        const bar = form.querySelector('.admin-sticky-save-bar') || document.querySelector('.admin-sticky-save-bar');
+        if (bar) {
+            bar.classList.toggle('is-visible', dirty);
         }
     }
 
@@ -255,6 +278,8 @@
                 document.body.classList.add('is-admin-navigating');
                 const main = document.getElementById('main-content');
                 if (main) main.setAttribute('aria-busy', 'true');
+                const announcer = document.getElementById('admin-spa-announcer');
+                if (announcer) announcer.textContent = '...';
             }
         });
 
@@ -281,6 +306,22 @@
             enhanceContainer(target);
             const route = target.dataset?.adminRoute || '';
             syncActiveNavigation(route);
+            const mainContent = document.getElementById('main-content');
+            if (mainContent) {
+                mainContent.setAttribute('tabindex', '-1');
+                mainContent.focus();
+            }
+            const titleEl = target.querySelector('h1, .admin-page-title, [data-admin-title]');
+            if (titleEl) {
+                const titleText = titleEl.textContent.trim();
+                if (titleText) {
+                    const parts = document.title.split('|');
+                    const suffix = parts.length > 1 ? parts.pop().trim() : '';
+                    document.title = suffix ? titleText + ' | ' + suffix : titleText;
+                    const announcer = document.getElementById('admin-spa-announcer');
+                    if (announcer) announcer.textContent = titleText;
+                }
+            }
             document.dispatchEvent(new CustomEvent('admin:pageReady', { detail: { target, route } }));
         });
 
@@ -294,6 +335,8 @@
         document.body.addEventListener('htmx:afterSettle', endNavigation);
         document.body.addEventListener('htmx:responseError', function (e) {
             endNavigation();
+            const announcer = document.getElementById('admin-spa-announcer');
+            if (announcer) announcer.textContent = '!';
             if (e.detail?.xhr?.responseURL) window.location.href = e.detail.xhr.responseURL;
         });
         document.body.addEventListener('htmx:sendError', endNavigation);

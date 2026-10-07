@@ -33,6 +33,7 @@ $activeRouteName = (string)($activeRoute ?? '');
         <div id="admin-spa-progress-bar" class="admin-spa-progress-bar" aria-hidden="true"></div>
     <?php endif; ?>
     <a href="#main-content" class="skip-link sr-only focus:not-sr-only"><?= sanitize(__('admin.header.skip_to_content')) ?></a>
+    <div id="admin-spa-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
     <div id="sidebar-overlay" class="hidden"></div>
     <div id="mybb-nav-wrapper" class="hidden">
         <?php \App\Core\FileLoader::include($mybbHeaderPartial, get_defined_vars()); ?>

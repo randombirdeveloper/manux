@@ -314,10 +314,10 @@
             "bytes": 6150
         },
         "js/admin-spa-navigation.js": {
-            "file": "dist/js/admin-spa-navigation.c3873fbe8dd8.js",
-            "integrity": "sha384-LLWraCpWPB8lIv6MI+YpCQ/mAJVl5bmiDNFRJCREG+u53MANBBYleCPa9sBLu5it",
-            "sha256": "c3873fbe8dd8563837124dab005db438c62f372b56023e9cdea99cf2c407539f",
-            "bytes": 16395
+            "file": "dist/js/admin-spa-navigation.7bfc0cd40c42.js",
+            "integrity": "sha384-NSQ1tOudkLypZ4hzA9iP1nkIFnDT3CxtIOSrX/zVTq3Dl+CBI+W4rZ4aS8pAbBfK",
+            "sha256": "7bfc0cd40c42e5116cf5eda4fa14f5c2eab6382099b8cbe62b52ecf7a1f26717",
+            "bytes": 18673
         },
         "js/admin-table-export.js": {
             "file": "dist/js/admin-table-export.75f979e875b3.js",
