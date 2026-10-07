@@ -22,7 +22,7 @@ class CqrsCategoryCommandHandlerTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->catRepo = new class implements CategoryRepositoryInterface {
+        $this->catRepo = new class () implements CategoryRepositoryInterface {
             public array $items = [];
             private int $autoId = 1;
 

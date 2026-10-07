@@ -34,12 +34,12 @@ final class ForumStatsConsistencyTest extends TestCase
         $this->connection = new Connection();
         $this->em = new EntityManager($this->connection);
 
-        $this->container->singleton(EntityStoreInterface::class, fn() => $this->em);
-        $this->container->singleton(EntityManager::class, fn() => $this->em);
-        $this->container->singleton(Connection::class, fn() => $this->connection);
+        $this->container->singleton(EntityStoreInterface::class, fn () => $this->em);
+        $this->container->singleton(EntityManager::class, fn () => $this->em);
+        $this->container->singleton(Connection::class, fn () => $this->connection);
 
         $translator = new Translator('en', __DIR__ . '/../../lang');
-        $this->container->singleton(Translator::class, fn() => $translator);
+        $this->container->singleton(Translator::class, fn () => $translator);
     }
 
     public function testGetGlobalStatsReturnsExpectedKeysAndTypes(): void

@@ -17,7 +17,7 @@ final class HttpPreloadMiddlewareTest extends TestCase
 {
     private function createHandler(int $status, array $headers, string $body): RequestHandlerInterface
     {
-        return new class($status, $headers, $body) implements RequestHandlerInterface {
+        return new class ($status, $headers, $body) implements RequestHandlerInterface {
             public function __construct(
                 private readonly int $status,
                 private readonly array $headers,

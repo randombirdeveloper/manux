@@ -13,7 +13,7 @@ final class RouterOptimizationTest extends TestCase
     public function testStaticRouteMatchesWithoutRegex(): void
     {
         $router = new Router();
-        $router->get('/health', static fn(): array => ['status' => 'healthy']);
+        $router->get('/health', static fn (): array => ['status' => 'healthy']);
 
         $response = $router->handle(new Psr7Request('GET', '/health'));
         $payload = json_decode((string)$response->getBody(), true);
@@ -25,7 +25,7 @@ final class RouterOptimizationTest extends TestCase
     public function testDynamicRouteWithPrecompiledRegexMatches(): void
     {
         $router = new Router();
-        $router->get('/users/{username}', static fn(Psr7Request $request, string $username): array => ['user' => $username]);
+        $router->get('/users/{username}', static fn (Psr7Request $request, string $username): array => ['user' => $username]);
 
         $response = $router->handle(new Psr7Request('GET', '/users/alice'));
         $payload = json_decode((string)$response->getBody(), true);
@@ -37,8 +37,8 @@ final class RouterOptimizationTest extends TestCase
     public function testStaticRouteTakesPrecedenceOverDynamicPattern(): void
     {
         $router = new Router();
-        $router->get('/users/settings', static fn(): array => ['page' => 'static_settings']);
-        $router->get('/users/{username}', static fn(Psr7Request $request, string $username): array => ['user' => $username]);
+        $router->get('/users/settings', static fn (): array => ['page' => 'static_settings']);
+        $router->get('/users/{username}', static fn (Psr7Request $request, string $username): array => ['user' => $username]);
 
         $response = $router->handle(new Psr7Request('GET', '/users/settings'));
         $payload = json_decode((string)$response->getBody(), true);
@@ -50,7 +50,7 @@ final class RouterOptimizationTest extends TestCase
     public function testStaticRouteMethodNotAllowedReturns405(): void
     {
         $router = new Router();
-        $router->get('/status', static fn(): array => ['ok' => true]);
+        $router->get('/status', static fn (): array => ['ok' => true]);
 
         $response = $router->handle(new Psr7Request('DELETE', '/status'));
 
@@ -64,7 +64,7 @@ final class RouterOptimizationTest extends TestCase
         self::assertSame(0, Router::getReflectionCacheSize());
 
         $router = new Router();
-        $target = new class {
+        $target = new class () {
             public function ping(Psr7Request $request): array
             {
                 return ['pong' => true];
@@ -90,17 +90,23 @@ final class RouterOptimizationTest extends TestCase
         $holder = new \stdClass();
         $holder->log = [];
 
-        $mwTrue = new class($holder) implements \Psr\Http\Server\MiddlewareInterface {
-            public function __construct(private \stdClass $store) {}
-            public function process(\Psr\Http\Message\ServerRequestInterface $request, \Psr\Http\Server\RequestHandlerInterface $handler): \Psr\Http\Message\ResponseInterface {
+        $mwTrue = new class ($holder) implements \Psr\Http\Server\MiddlewareInterface {
+            public function __construct(private \stdClass $store)
+            {
+            }
+            public function process(\Psr\Http\Message\ServerRequestInterface $request, \Psr\Http\Server\RequestHandlerInterface $handler): \Psr\Http\Message\ResponseInterface
+            {
                 $this->store->log[] = 'true_ran';
                 return $handler->handle($request);
             }
         };
 
-        $mwFalse = new class($holder) implements \Psr\Http\Server\MiddlewareInterface {
-            public function __construct(private \stdClass $store) {}
-            public function process(\Psr\Http\Message\ServerRequestInterface $request, \Psr\Http\Server\RequestHandlerInterface $handler): \Psr\Http\Message\ResponseInterface {
+        $mwFalse = new class ($holder) implements \Psr\Http\Server\MiddlewareInterface {
+            public function __construct(private \stdClass $store)
+            {
+            }
+            public function process(\Psr\Http\Message\ServerRequestInterface $request, \Psr\Http\Server\RequestHandlerInterface $handler): \Psr\Http\Message\ResponseInterface
+            {
                 $this->store->log[] = 'false_ran';
                 return $handler->handle($request);
             }
@@ -108,8 +114,9 @@ final class RouterOptimizationTest extends TestCase
 
         $pipeline->when(true, $mwTrue);
         $pipeline->when(false, $mwFalse);
-        $pipeline->setFallbackHandler(new class implements \Psr\Http\Server\RequestHandlerInterface {
-            public function handle(\Psr\Http\Message\ServerRequestInterface $request): \Psr\Http\Message\ResponseInterface {
+        $pipeline->setFallbackHandler(new class () implements \Psr\Http\Server\RequestHandlerInterface {
+            public function handle(\Psr\Http\Message\ServerRequestInterface $request): \Psr\Http\Message\ResponseInterface
+            {
                 return new \App\Http\Psr7Response(200, [], 'ok');
             }
         });
@@ -125,15 +132,17 @@ final class RouterOptimizationTest extends TestCase
         \App\Http\Pipeline::enableProfiling(true);
 
         $pipeline = new \App\Http\Pipeline();
-        $mw = new class implements \Psr\Http\Server\MiddlewareInterface {
-            public function process(\Psr\Http\Message\ServerRequestInterface $request, \Psr\Http\Server\RequestHandlerInterface $handler): \Psr\Http\Message\ResponseInterface {
+        $mw = new class () implements \Psr\Http\Server\MiddlewareInterface {
+            public function process(\Psr\Http\Message\ServerRequestInterface $request, \Psr\Http\Server\RequestHandlerInterface $handler): \Psr\Http\Message\ResponseInterface
+            {
                 return $handler->handle($request)->withHeader('X-Custom', 'Profiled');
             }
         };
 
         $pipeline->pipe($mw);
-        $pipeline->setFallbackHandler(new class implements \Psr\Http\Server\RequestHandlerInterface {
-            public function handle(\Psr\Http\Message\ServerRequestInterface $request): \Psr\Http\Message\ResponseInterface {
+        $pipeline->setFallbackHandler(new class () implements \Psr\Http\Server\RequestHandlerInterface {
+            public function handle(\Psr\Http\Message\ServerRequestInterface $request): \Psr\Http\Message\ResponseInterface
+            {
                 return new \App\Http\Psr7Response(200, [], 'fallback_result');
             }
         });

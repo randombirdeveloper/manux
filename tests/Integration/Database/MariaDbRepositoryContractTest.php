@@ -189,6 +189,25 @@ final class MariaDbRepositoryContractTest extends TestCase
         self::assertSame(1, $failedJobs->purge());
     }
 
+    private array $createdDatabases = [];
+
+    protected function tearDown(): void
+    {
+        foreach ($this->createdDatabases as $dbName) {
+            try {
+                $host = (string)($_ENV['DB_HOST'] ?? getenv('DB_HOST') ?: '127.0.0.1');
+                $port = (string)($_ENV['DB_PORT'] ?? getenv('DB_PORT') ?: '3306');
+                $user = (string)($_ENV['DB_USERNAME'] ?? getenv('DB_USERNAME') ?: 'forum_user');
+                $pass = (string)($_ENV['DB_PASSWORD'] ?? getenv('DB_PASSWORD') ?: 'forum_secret');
+                $serverPdo = new PDO("mysql:host={$host};port={$port};charset=utf8mb4", $user, $pass, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+                $serverPdo->exec("DROP DATABASE IF EXISTS `{$dbName}`");
+            } catch (\Throwable) {
+            }
+        }
+        $this->createdDatabases = [];
+        parent::tearDown();
+    }
+
     private function connection(): Connection
     {
         $dsn = (string)($_ENV['TEST_MARIADB_DSN'] ?? getenv('TEST_MARIADB_DSN') ?: '');
@@ -212,13 +231,21 @@ final class MariaDbRepositoryContractTest extends TestCase
         }
 
         try {
+            $dbName = 'manux_test_repo_' . bin2hex(random_bytes(4));
+            $this->createdDatabases[] = $dbName;
+            $serverPdo = new PDO("mysql:host={$host};port={$port};charset=utf8mb4", $user, $pass, [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_TIMEOUT => 2,
+            ]);
+            $serverPdo->exec("CREATE DATABASE IF NOT EXISTS `{$dbName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+
             return new Connection(new PDO(
-                "mysql:host={$host};port={$port};dbname=manux_test_direct;charset=utf8mb4",
+                "mysql:host={$host};port={$port};dbname={$dbName};charset=utf8mb4",
                 $user,
                 $pass,
                 [
                     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                    PDO::ATTR_TIMEOUT => 1,
+                    PDO::ATTR_TIMEOUT => 2,
                 ]
             ));
         } catch (\Throwable $e) {

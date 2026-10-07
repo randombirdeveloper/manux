@@ -255,7 +255,7 @@ class AdminRoutingAndAuthRedirectionIntegrationTest extends TestCase
                 ['Origin' => 'http://localhost', 'Host' => 'localhost']
             ))->withParsedBody([
                 'username' => 'admin',
-                'password' => 'adminpass',
+                'password' => (string)($_ENV['ADMIN_INITIAL_PASSWORD'] ?? 'admin123'),
                 '_token' => $csrfToken,
             ]);
             $loginResponse = $app->handle($loginRequest);

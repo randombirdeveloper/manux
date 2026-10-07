@@ -20,7 +20,7 @@ class CqrsTokenCommandHandlerTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->tokenRepo = new class implements TokenRepositoryInterface {
+        $this->tokenRepo = new class () implements TokenRepositoryInterface {
             public array $items = [];
             private int $autoId = 1;
 
@@ -72,7 +72,7 @@ class CqrsTokenCommandHandlerTest extends TestCase
 
             public function findActiveByUser(int $userId): array
             {
-                return array_values(array_filter($this->items, fn(PersonalAccessTokenEntity $t) => $t->user_id === $userId && $t->revoked_at === null));
+                return array_values(array_filter($this->items, fn (PersonalAccessTokenEntity $t) => $t->user_id === $userId && $t->revoked_at === null));
             }
 
             public function revokeAllForUser(int $userId): int

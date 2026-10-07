@@ -56,9 +56,12 @@ final class RouteAliasMiddlewareTest extends TestCase
 
     private function createDummyHandler(string $body = 'ok', int $status = 200): RequestHandlerInterface
     {
-        return new class($body, $status) implements RequestHandlerInterface {
-            public function __construct(private string $body, private int $status) {}
-            public function handle(ServerRequestInterface $request): ResponseInterface {
+        return new class ($body, $status) implements RequestHandlerInterface {
+            public function __construct(private string $body, private int $status)
+            {
+            }
+            public function handle(ServerRequestInterface $request): ResponseInterface
+            {
                 $response = new Psr7Response($this->status);
                 $response->getBody()->write($this->body);
                 return $response;

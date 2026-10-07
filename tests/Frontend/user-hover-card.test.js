@@ -555,5 +555,3 @@ describe('user-hover-card', () => {
         expect(card.getAttribute('aria-hidden')).toBe('true');
     });
 });
-
-

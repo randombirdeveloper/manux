@@ -89,8 +89,9 @@ class GlobalErrorHandlerRefactorTest extends TestCase
         $middleware = new ErrorHandlingMiddleware($container);
 
         $req = new Psr7Request('GET', '/api/v1/broken');
-        $failingHandler = new class implements RequestHandlerInterface {
-            public function handle(\Psr\Http\Message\ServerRequestInterface $request): \Psr\Http\Message\ResponseInterface {
+        $failingHandler = new class () implements RequestHandlerInterface {
+            public function handle(\Psr\Http\Message\ServerRequestInterface $request): \Psr\Http\Message\ResponseInterface
+            {
                 throw new \RuntimeException('Database connection lost');
             }
         };
@@ -106,8 +107,9 @@ class GlobalErrorHandlerRefactorTest extends TestCase
         $container = new Container();
         $pipeline = new Pipeline();
 
-        $pipeline->pipe(new class implements \Psr\Http\Server\MiddlewareInterface {
-            public function process(\Psr\Http\Message\ServerRequestInterface $request, RequestHandlerInterface $handler): \Psr\Http\Message\ResponseInterface {
+        $pipeline->pipe(new class () implements \Psr\Http\Server\MiddlewareInterface {
+            public function process(\Psr\Http\Message\ServerRequestInterface $request, RequestHandlerInterface $handler): \Psr\Http\Message\ResponseInterface
+            {
                 throw new NotFoundException('Thread does not exist');
             }
         });

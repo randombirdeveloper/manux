@@ -14,7 +14,7 @@ final class HttpMethodOverrideTest extends TestCase
     public function testPostFormCanExplicitlyOverrideToDelete(): void
     {
         $router = new Router();
-        $router->delete('/resource/42', static fn(): Psr7Response => new Psr7Response(204));
+        $router->delete('/resource/42', static fn (): Psr7Response => new Psr7Response(204));
         $request = (new Psr7Request('POST', '/resource/42'))->withParsedBody(['_method' => 'DELETE']);
 
         $response = $router->handle($request);
@@ -25,7 +25,7 @@ final class HttpMethodOverrideTest extends TestCase
     public function testUnsupportedOverrideDoesNotChangeRequestMethod(): void
     {
         $router = new Router();
-        $router->post('/resource/42', static fn(): Psr7Response => new Psr7Response(202));
+        $router->post('/resource/42', static fn (): Psr7Response => new Psr7Response(202));
         $request = (new Psr7Request('POST', '/resource/42'))->withParsedBody(['_method' => 'TRACE']);
 
         $response = $router->handle($request);

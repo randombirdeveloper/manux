@@ -31,7 +31,7 @@ final class SignedUrlMiddlewareTest extends TestCase
         $request = (new Psr7Request('GET', '/attachments/private/document.pdf'))
             ->withQueryParams($queryParams);
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public bool $executed = false;
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
@@ -54,7 +54,7 @@ final class SignedUrlMiddlewareTest extends TestCase
         $request = (new Psr7Request('GET', '/attachments/private/document.pdf'))
             ->withQueryParams($queryParams);
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, [], 'should_not_be_reached');
@@ -74,7 +74,7 @@ final class SignedUrlMiddlewareTest extends TestCase
         $request = (new Psr7Request('GET', '/attachments/private/another_secret.pdf'))
             ->withQueryParams($queryParams);
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, [], 'should_not_be_reached');
@@ -95,7 +95,7 @@ final class SignedUrlMiddlewareTest extends TestCase
         $request = (new Psr7Request('GET', '/attachments/private/document.pdf'))
             ->withQueryParams($queryParams);
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, [], 'should_not_be_reached');
@@ -111,7 +111,7 @@ final class SignedUrlMiddlewareTest extends TestCase
     {
         $request = new Psr7Request('GET', '/attachments/private/document.pdf');
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, [], 'should_not_be_reached');

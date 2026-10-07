@@ -146,6 +146,21 @@ paths:
           $ref: "#/components/responses/Problem"
         '422':
           $ref: "#/components/responses/Problem"
+  /api/v1/auth/guest-nickname:
+    post:
+      operationId: api.v1.post.auth.guest_nickname
+      summary: "Api v1 post auth guest nickname"
+      tags:
+        - "Api"
+      security:
+        []
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
   /api/v1/auth/login:
     post:
       operationId: api.v1.post.auth.login
@@ -1872,6 +1887,234 @@ paths:
         '404':
           $ref: "#/components/responses/Problem"
         '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/migration/analyze:
+    post:
+      operationId: api.v1.post.migration.analyze
+      summary: "Api v1 post migration analyze"
+      tags:
+        - "Api"
+      security:
+        - BearerAuth: []
+      x-required-permission: migration.manage
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '500':
+          $ref: "#/components/responses/Problem"
+  /api/v1/migration/runs:
+    post:
+      operationId: api.v1.post.migration.runs
+      summary: "Api v1 post migration runs"
+      tags:
+        - "Api"
+      security:
+        - BearerAuth: []
+      x-required-permission: migration.manage
+      responses:
+        '201':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '500':
+          $ref: "#/components/responses/Problem"
+  /api/v1/migration/runs/{uuid}/cutover:
+    post:
+      operationId: api.v1.post.migration.runs.uuid.cutover
+      summary: "Api v1 post migration runs uuid cutover"
+      tags:
+        - "Api"
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        - BearerAuth: []
+      x-required-permission: migration.manage
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '500':
+          $ref: "#/components/responses/Problem"
+  /api/v1/migration/runs/{uuid}/rollback:
+    post:
+      operationId: api.v1.post.migration.runs.uuid.rollback
+      summary: "Api v1 post migration runs uuid rollback"
+      tags:
+        - "Api"
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        - BearerAuth: []
+      x-required-permission: migration.manage
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '500':
+          $ref: "#/components/responses/Problem"
+  /api/v1/migration/runs/{uuid}/selection:
+    post:
+      operationId: api.v1.post.migration.runs.uuid.selection
+      summary: "Api v1 post migration runs uuid selection"
+      tags:
+        - "Api"
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        - BearerAuth: []
+      x-required-permission: migration.manage
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '500':
+          $ref: "#/components/responses/Problem"
+  /api/v1/migration/runs/{uuid}/start:
+    post:
+      operationId: api.v1.post.migration.runs.uuid.start
+      summary: "Api v1 post migration runs uuid start"
+      tags:
+        - "Api"
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        - BearerAuth: []
+      x-required-permission: migration.manage
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '500':
+          $ref: "#/components/responses/Problem"
+  /api/v1/migration/runs/{uuid}/status:
+    get:
+      operationId: api.v1.get.migration.runs.uuid.status
+      summary: "Api v1 get migration runs uuid status"
+      tags:
+        - "Api"
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        - BearerAuth: []
+      x-required-permission: migration.manage
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '500':
+          $ref: "#/components/responses/Problem"
+  /api/v1/migration/runs/{uuid}/validate:
+    post:
+      operationId: api.v1.post.migration.runs.uuid.validate
+      summary: "Api v1 post migration runs uuid validate"
+      tags:
+        - "Api"
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        - BearerAuth: []
+      x-required-permission: migration.manage
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '500':
           $ref: "#/components/responses/Problem"
   /api/v1/moderation/ai/check:
     post:

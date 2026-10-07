@@ -27,7 +27,7 @@ class CqrsConversationCommandHandlerTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->convRepo = new class implements ConversationRepositoryInterface {
+        $this->convRepo = new class () implements ConversationRepositoryInterface {
             public array $items = [];
             private int $autoId = 1;
 
@@ -69,7 +69,7 @@ class CqrsConversationCommandHandlerTest extends TestCase
 
             public function findByUser(int $userId, int $limit = 20, int $offset = 0): array
             {
-                return array_values(array_filter($this->items, fn(Conversation $c) => $c->creator_id === $userId));
+                return array_values(array_filter($this->items, fn (Conversation $c) => $c->creator_id === $userId));
             }
 
             public function findByParticipants(int $userOneId, int $userTwoId): ?Conversation
@@ -78,7 +78,7 @@ class CqrsConversationCommandHandlerTest extends TestCase
             }
         };
 
-        $this->userRepo = new class implements UserRepositoryInterface {
+        $this->userRepo = new class () implements UserRepositoryInterface {
             public array $users = [];
 
             public function find(int $id): ?User
@@ -134,31 +134,52 @@ class CqrsConversationCommandHandlerTest extends TestCase
         $user->username = 'alice';
         $this->userRepo->save($user);
 
-        $this->msgRepo = new class implements ConversationMessageRepositoryInterface {
+        $this->msgRepo = new class () implements ConversationMessageRepositoryInterface {
             public array $messages = [];
             private int $autoId = 1;
-            public function find(int $id): ?ConversationMessage { return $this->messages[$id] ?? null; }
-            public function findAll(): array { return array_values($this->messages); }
-            public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array {
+            public function find(int $id): ?ConversationMessage
+            {
+                return $this->messages[$id] ?? null;
+            }
+            public function findAll(): array
+            {
+                return array_values($this->messages);
+            }
+            public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array
+            {
                 $res = [];
                 foreach ($this->messages as $m) {
                     $match = true;
                     foreach ($criteria as $k => $v) {
-                        if (($m->{$k} ?? null) !== $v) { $match = false; break; }
+                        if (($m->{$k} ?? null) !== $v) {
+                            $match = false;
+                            break;
+                        }
                     }
-                    if ($match) $res[] = $m;
+                    if ($match) {
+                        $res[] = $m;
+                    }
                 }
                 return $res;
             }
-            public function findOneBy(array $criteria): ?ConversationMessage { return $this->findBy($criteria)[0] ?? null; }
-            public function save(ConversationMessage $message): void {
-                if (empty($message->id)) { $message->id = $this->autoId++; }
+            public function findOneBy(array $criteria): ?ConversationMessage
+            {
+                return $this->findBy($criteria)[0] ?? null;
+            }
+            public function save(ConversationMessage $message): void
+            {
+                if (empty($message->id)) {
+                    $message->id = $this->autoId++;
+                }
                 $this->messages[$message->id] = $message;
             }
-            public function findByConversation(int $conversationId, int $limit = 50, int $offset = 0): array {
+            public function findByConversation(int $conversationId, int $limit = 50, int $offset = 0): array
+            {
                 return $this->findBy(['conversation_id' => $conversationId]);
             }
-            public function markAsRead(int $conversationId, int $userId): void {}
+            public function markAsRead(int $conversationId, int $userId): void
+            {
+            }
         };
     }
 

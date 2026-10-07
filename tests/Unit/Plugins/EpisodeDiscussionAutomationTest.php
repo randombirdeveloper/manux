@@ -21,11 +21,12 @@ final class EpisodeDiscussionAutomationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->memoryRepo = new class implements EpisodeReleaseRepositoryInterface {
+        $this->memoryRepo = new class () implements EpisodeReleaseRepositoryInterface {
             public array $releases = [];
             public int $autoIncrement = 1;
 
-            public function getPendingReleases(int $beforeTimestamp, string $tenantId = 'default'): array {
+            public function getPendingReleases(int $beforeTimestamp, string $tenantId = 'default'): array
+            {
                 $pending = [];
                 foreach ($this->releases as $r) {
                     if ($r['tenant_id'] === $tenantId && $r['status'] === 'pending' && $r['airing_at'] <= $beforeTimestamp) {
@@ -35,7 +36,8 @@ final class EpisodeDiscussionAutomationTest extends TestCase
                 return $pending;
             }
 
-            public function isReleaseTracked(string $sourceKey, string $releaseId, string $tenantId = 'default'): bool {
+            public function isReleaseTracked(string $sourceKey, string $releaseId, string $tenantId = 'default'): bool
+            {
                 foreach ($this->releases as $r) {
                     if ($r['tenant_id'] === $tenantId && $r['source_key'] === $sourceKey && $r['release_id'] === $releaseId) {
                         return true;
@@ -44,7 +46,8 @@ final class EpisodeDiscussionAutomationTest extends TestCase
                 return false;
             }
 
-            public function isThreadCreated(int $mediaId, float $episodeNumber, string $tenantId = 'default'): bool {
+            public function isThreadCreated(int $mediaId, float $episodeNumber, string $tenantId = 'default'): bool
+            {
                 foreach ($this->releases as $r) {
                     if ($r['tenant_id'] === $tenantId && $r['media_id'] === $mediaId && (float)$r['episode_number'] === $episodeNumber && !empty($r['thread_id'])) {
                         return true;
@@ -53,7 +56,8 @@ final class EpisodeDiscussionAutomationTest extends TestCase
                 return false;
             }
 
-            public function saveRelease(array $releaseData): bool {
+            public function saveRelease(array $releaseData): bool
+            {
                 $releaseData['id'] = $this->autoIncrement++;
                 $releaseData['status'] = $releaseData['status'] ?? 'pending';
                 $releaseData['thread_id'] = $releaseData['thread_id'] ?? null;
@@ -61,7 +65,8 @@ final class EpisodeDiscussionAutomationTest extends TestCase
                 return true;
             }
 
-            public function markPublished(int $id, int $threadId): bool {
+            public function markPublished(int $id, int $threadId): bool
+            {
                 if (isset($this->releases[$id])) {
                     $this->releases[$id]['status'] = 'published';
                     $this->releases[$id]['thread_id'] = $threadId;
@@ -70,7 +75,8 @@ final class EpisodeDiscussionAutomationTest extends TestCase
                 return false;
             }
 
-            public function markSkipped(int $id, string $reason): bool {
+            public function markSkipped(int $id, string $reason): bool
+            {
                 if (isset($this->releases[$id])) {
                     $this->releases[$id]['status'] = 'skipped';
                     $this->releases[$id]['error_message'] = $reason;
@@ -79,7 +85,8 @@ final class EpisodeDiscussionAutomationTest extends TestCase
                 return false;
             }
 
-            public function markFailed(int $id, string $errorMessage): bool {
+            public function markFailed(int $id, string $errorMessage): bool
+            {
                 if (isset($this->releases[$id])) {
                     $this->releases[$id]['status'] = 'failed';
                     $this->releases[$id]['error_message'] = $errorMessage;
@@ -92,7 +99,7 @@ final class EpisodeDiscussionAutomationTest extends TestCase
 
     public function testAniListAiringSourceNormalizesGraphQLReleases(): void
     {
-        $httpClient = new class implements HttpClientInterface {
+        $httpClient = new class () implements HttpClientInterface {
             public function request(string $method, string $url, array $headers = [], string $body = '', int $timeoutSeconds = 10): HttpResponse
             {
                 $bodyJson = json_encode([
@@ -131,9 +138,13 @@ final class EpisodeDiscussionAutomationTest extends TestCase
 
     public function testAutomationServicePollsAndProcessesDueReleasesIdempotently(): void
     {
-        $mockSource = new class implements ReleaseSourceInterface {
-            public function getSourceKey(): string { return 'mock_source'; }
-            public function fetchLatestReleases(array $seriesConfig = []): array {
+        $mockSource = new class () implements ReleaseSourceInterface {
+            public function getSourceKey(): string
+            {
+                return 'mock_source';
+            }
+            public function fetchLatestReleases(array $seriesConfig = []): array
+            {
                 return [
                     [
                         'source_key' => 'mock_source',
@@ -153,7 +164,10 @@ final class EpisodeDiscussionAutomationTest extends TestCase
                     ],
                 ];
             }
-            public function fetchAiringSchedule(string $season, int $year): array { return $this->fetchLatestReleases(); }
+            public function fetchAiringSchedule(string $season, int $year): array
+            {
+                return $this->fetchLatestReleases();
+            }
         };
 
         $service = new EpisodeDiscussionAutomationService($this->memoryRepo);

@@ -19,7 +19,7 @@ final class ApiDeprecationMiddlewareTest extends TestCase
         $middleware = new ApiDeprecationMiddleware();
         $request = new Psr7Request('GET', 'http://example.com/api/v1/threads');
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, [], json_encode(['data' => []]) ?: '');
@@ -39,7 +39,7 @@ final class ApiDeprecationMiddlewareTest extends TestCase
         $middleware = new ApiDeprecationMiddleware();
         $request = new Psr7Request('GET', 'http://example.com/api/v2/threads');
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, [], json_encode(['data' => []]) ?: '');
@@ -58,7 +58,7 @@ final class ApiDeprecationMiddlewareTest extends TestCase
         $middleware = new ApiDeprecationMiddleware();
         $request = new Psr7Request('GET', 'http://example.com/api/v3/threads');
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, [], json_encode(['data' => []]) ?: '');
@@ -77,7 +77,7 @@ final class ApiDeprecationMiddlewareTest extends TestCase
         $middleware = new ApiDeprecationMiddleware();
         $request = new Psr7Request('GET', 'http://example.com/threads/show/123');
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, [], 'OK');

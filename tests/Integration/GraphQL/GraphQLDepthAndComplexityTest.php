@@ -16,7 +16,7 @@ final class GraphQLDepthAndComplexityTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->executor = new class implements GraphQLExecutorInterface {
+        $this->executor = new class () implements GraphQLExecutorInterface {
             public function execute(string $query, array $variables, ServerRequestInterface $request): array
             {
                 return ['status' => 'ok'];
@@ -55,7 +55,7 @@ final class GraphQLDepthAndComplexityTest extends TestCase
     {
         $controller = new GraphQLController($this->executor, true);
 
-        $fields = array_map(fn(int $i): string => "field{$i}", range(1, 120));
+        $fields = array_map(fn (int $i): string => "field{$i}", range(1, 120));
         $complexQuery = '{ ' . implode(' ', $fields) . ' }';
         $request = new Psr7Request('POST', route_path('graphql'), [], (string)json_encode(['query' => $complexQuery]));
         $response = $controller->handle($request);

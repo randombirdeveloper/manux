@@ -35,16 +35,16 @@ final class DirectMessageRecipientSearchTest extends TestCase
         $connection = new Connection(['driver' => 'sqlite', 'database' => ':memory:']);
         (new MigrationRunner($connection))->runUp();
         $this->em = new EntityManager($connection);
-        $this->container->singleton(EntityStoreInterface::class, fn() => $this->em);
+        $this->container->singleton(EntityStoreInterface::class, fn () => $this->em);
 
         $streamProvider = new DefaultRealtimeStreamProvider($this->em);
-        $this->container->singleton(RealtimeStreamProviderInterface::class, fn() => $streamProvider);
+        $this->container->singleton(RealtimeStreamProviderInterface::class, fn () => $streamProvider);
 
         $userRepo = new EntityManagerUserRepository($this->em);
-        $this->container->singleton(UserRepositoryInterface::class, fn() => $userRepo);
+        $this->container->singleton(UserRepositoryInterface::class, fn () => $userRepo);
 
         $manager = new DefaultDirectMessageManager($connection, $streamProvider, $this->em);
-        $this->container->singleton(DirectMessageManagerInterface::class, fn() => $manager);
+        $this->container->singleton(DirectMessageManagerInterface::class, fn () => $manager);
 
         $this->controller = new DmChatApiController($manager);
     }

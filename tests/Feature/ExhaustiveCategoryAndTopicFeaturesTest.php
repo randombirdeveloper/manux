@@ -292,7 +292,7 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
         $catId = (int)$cat->id;
 
         $accesses = $this->em->findBy(\App\Domain\Entities\CategoryRoleAccess::class, ['category_id' => $catId]);
-        $roles = array_map(fn($a) => $a->role, $accesses);
+        $roles = array_map(fn ($a) => $a->role, $accesses);
         $this->assertCount(2, $roles);
         $this->assertContains('admin', $roles);
         $this->assertContains('moderator', $roles);
@@ -362,7 +362,7 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
         $controller->bulkAction($reqRoles);
 
         $accesses = $this->em->findBy(\App\Domain\Entities\CategoryRoleAccess::class, ['category_id' => $childId]);
-        $roles = array_map(fn($a) => $a->role, $accesses);
+        $roles = array_map(fn ($a) => $a->role, $accesses);
         $this->assertCount(2, $roles);
         $this->assertContains('moderator', $roles);
         $this->assertContains('member', $roles);

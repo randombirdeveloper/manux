@@ -1,0 +1,45 @@
+{
+    "$schema": "./schema/release-manifest.schema.json",
+    "name": "Manux Enterprise Forum Framework",
+    "version": "3.0.0",
+    "releaseChannel": "stable",
+    "extensionContractVersion": "3.0",
+    "marketplaceApiVersion": "v1",
+    "databaseSchemaVersion": 173,
+    "platform": {
+        "minPhp": "8.3",
+        "supportedPhpMatrix": [
+            "8.3",
+            "8.4",
+            "8.5"
+        ],
+        "supportedDatabases": [
+            "sqlite",
+            "mariadb"
+        ],
+        "supportedCaches": [
+            "array",
+            "file",
+            "redis"
+        ]
+    },
+    "themes": {
+        "default": "3.0.0",
+        "light": "3.0.0",
+        "zenith": "3.0.0"
+    },
+    "officialExtensions": {
+        "graphql_api": "1.0.0",
+        "meilisearch_search": "1.0.0",
+        "mercure_realtime": "1.0.0",
+        "redis_infrastructure": "1.0.0",
+        "s3_storage": "1.0.0"
+    },
+    "artifacts": {
+        "archivePrefix": "manux-v",
+        "archiveFormat": "zip",
+        "sbomFormat": "cyclonedx-json",
+        "hashAlgorithm": "sha256",
+        "signatureAlgorithm": "ed25519"
+    }
+}

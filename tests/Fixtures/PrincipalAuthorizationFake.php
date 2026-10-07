@@ -14,14 +14,36 @@ final class PrincipalAuthorizationFake implements PrincipalAuthorizationInterfac
     ) {
     }
 
-    public function allows(int $userId, string $permission): bool
+    public function allows(int $userId, \App\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|string $permission, ?int $tenantId = null): bool
     {
-        return in_array($permission, $this->permissions[$userId] ?? [], true);
+        $permStr = $permission instanceof \App\Contracts\Security\PermissionKeyInterface ? $permission->key() : ($permission instanceof \BackedEnum ? (string)$permission->value : $permission);
+        return in_array($permStr, $this->permissions[$userId] ?? [], true);
     }
 
-    public function roleId(int $userId): ?int
+    public function roleId(int $userId, ?int $tenantId = null): ?int
     {
         $roleId = (int)($this->roles[$userId] ?? 0);
         return $roleId > 0 ? $roleId : null;
+    }
+
+    public function hasCapability(int $userId, \App\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|string $capability, ?int $tenantId = null): bool
+    {
+        return $this->allows($userId, $capability, $tenantId);
+    }
+
+    public function roleHasCapability(int $roleId, \App\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|string $capability): bool
+    {
+        $capStr = $capability instanceof \App\Contracts\Security\PermissionKeyInterface ? $capability->key() : ($capability instanceof \BackedEnum ? (string)$capability->value : $capability);
+        return in_array($capStr, $this->permissions[$roleId] ?? [], true);
+    }
+
+    public function roleCapabilities(int $roleId): array
+    {
+        return $this->permissions[$roleId] ?? [];
+    }
+
+    public function userCapabilities(int $userId, ?int $tenantId = null): array
+    {
+        return $this->permissions[$userId] ?? [];
     }
 }

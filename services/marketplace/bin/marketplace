@@ -1,0 +1,63 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+require_once dirname(__DIR__, 2) . '/vendor/autoload.php';
+
+use Marketplace\Application\MarketplaceAuthService;
+use Marketplace\Application\MarketplaceCatalogService;
+use Marketplace\Database\Migrations\CreateMarketplaceTables;
+use Marketplace\Infrastructure\MarketplaceDatabase;
+use Marketplace\Verification\ExtensionVerificationPipeline;
+
+$pdo = MarketplaceDatabase::getConnection();
+$command = $argv[1] ?? 'help';
+
+switch ($command) {
+    case 'migrate':
+        $migration = new CreateMarketplaceTables();
+        $migration->up($pdo);
+        echo "Marketplace database migrations applied successfully.\n";
+        break;
+
+    case 'migrate:rollback':
+        $migration = new CreateMarketplaceTables();
+        $migration->down($pdo);
+        echo "Marketplace database migrations rolled back.\n";
+        break;
+
+    case 'user:create':
+        $email = $argv[2] ?? null;
+        $username = $argv[3] ?? null;
+        $password = $argv[4] ?? null;
+        if (!$email || !$username || !$password) {
+            fwrite(STDERR, "Usage: php bin/marketplace user:create <email> <username> <password>\n");
+            exit(1);
+        }
+        $auth = new MarketplaceAuthService($pdo);
+        $user = $auth->register($email, $username, $password);
+        echo "Marketplace user created: {$user['username']} (ID: {$user['id']})\n";
+        break;
+
+    case 'verify':
+        $zipPath = $argv[2] ?? null;
+        if (!$zipPath || !file_exists($zipPath)) {
+            fwrite(STDERR, "Usage: php bin/marketplace verify <path/to/package.zip>\n");
+            exit(1);
+        }
+        $pipeline = new ExtensionVerificationPipeline();
+        $result = $pipeline->runPipeline($zipPath);
+        echo json_encode($result, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n";
+        exit($result['passed'] ? 0 : 1);
+
+    case 'help':
+    default:
+        echo "Manux Marketplace Service CLI\n";
+        echo "Commands:\n";
+        echo "  migrate                Apply database migrations\n";
+        echo "  migrate:rollback       Roll back database migrations\n";
+        echo "  user:create <e> <u> <p> Create a publisher user\n";
+        echo "  verify <package.zip>   Run verification pipeline on a zip package\n";
+        break;
+}

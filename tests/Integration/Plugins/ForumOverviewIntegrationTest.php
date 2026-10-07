@@ -296,6 +296,7 @@ final class ForumOverviewIntegrationTest extends TestCase
 
     public function testAdminControllerOperations(): void
     {
+        (new ForumOverviewPlugin())->attach();
         $responder = new AdminResponder(new TemplateEngine(), new Translator('en', 'en'));
         $controller = new AdminForumOverviewController(
             $this->dataService,

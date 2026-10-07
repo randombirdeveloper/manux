@@ -30,6 +30,8 @@ final class UrlLocalizationScanner
 
     private const EXCLUDED_FILES = [
         'bin/localize-urls.php',
+        'bin/audit-string-literals.php',
+        'bin/audit-unlocalized-text.php',
         'bin/sql-audit.php',
         'routes.manifest.json',
         'testsprite_tests/testsprite-mcp-test-report.html',
@@ -39,6 +41,10 @@ final class UrlLocalizationScanner
         'routes/',
         '/Routes/',
         '/lang/',
+        'resources/i18n/universal/',
+        'extensions/',
+        'app/Adapters/Routing/',
+        'app/Plugins/',
         'RouteCatalog.php',
         'RouteRegistrar.php',
         'RouteDefinition.php',

@@ -30,17 +30,13 @@ final class ModularPluginAttachDetachTest extends TestCase
         $this->container = new Container();
         Container::setInstance($this->container);
 
-        $providers = \App\Core\FileLoader::load('config.providers');
-        foreach ($providers as $providerClass) {
-            $provider = new $providerClass($this->container);
-            $provider->register();
-            $provider->boot();
-        }
+        $coordinator = new \App\Adapters\AppBootCoordinator();
+        $coordinator->boot($this->container);
 
         $this->pluginManager = new PluginManager($this->container);
         $this->pluginManager->reset();
 
-        $this->container->singleton(PluginManager::class, fn(): PluginManager => $this->pluginManager);
+        $this->container->singleton(PluginManager::class, fn (): PluginManager => $this->pluginManager);
     }
 
     protected function tearDown(): void

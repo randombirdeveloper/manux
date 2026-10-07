@@ -63,7 +63,7 @@ class NotificationPreferencesAndBroadcastChannelTest extends TestCase
 
     public function testBroadcastChannelSend(): void
     {
-        $driver = new class implements \App\Application\Contracts\BroadcastPublisherInterface {
+        $driver = new class () implements \App\Application\Contracts\BroadcastPublisherInterface {
             public function publish(string $topic, array $data): bool
             {
                 return $topic === 'user.42.notifications' && $data['title'] === 'System Alert';

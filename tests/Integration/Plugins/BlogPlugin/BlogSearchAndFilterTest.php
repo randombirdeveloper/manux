@@ -45,10 +45,10 @@ final class BlogSearchAndFilterTest extends TestCase
         $categoryGo = $this->catService->createCategory(['name' => 'Go Backend', 'color' => '#00add8']);
 
         $tagsPhp = $this->tagService->parseAndSync('architecture, framework');
-        $tagIdsPhp = array_map(fn($t) => $t->getId(), $tagsPhp);
+        $tagIdsPhp = array_map(fn ($t) => $t->getId(), $tagsPhp);
 
         $tagsGo = $this->tagService->parseAndSync('concurrency, microservices');
-        $tagIdsGo = array_map(fn($t) => $t->getId(), $tagsGo);
+        $tagIdsGo = array_map(fn ($t) => $t->getId(), $tagsGo);
 
         $post1 = $this->postService->createPost([
             'title' => 'Mastering PHP Generics and Typing',

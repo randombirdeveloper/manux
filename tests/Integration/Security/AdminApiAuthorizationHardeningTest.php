@@ -48,7 +48,7 @@ final class AdminApiAuthorizationHardeningTest extends TestCase
     public function testRegularMemberIsDeniedAccessToAdminModerationReports(): void
     {
         $auth = new PrincipalAuthorizationFake([10 => 4], [10 => []]);
-        Container::getInstance()->singleton(PrincipalAuthorizationInterface::class, fn() => $auth);
+        Container::getInstance()->singleton(PrincipalAuthorizationInterface::class, fn () => $auth);
 
         $controller = new AdminModerationController($this->reportRepo, $this->actionRepo);
         $request = (new Psr7Request('GET', '/api/v1/admin/moderation/reports'))
@@ -62,7 +62,7 @@ final class AdminApiAuthorizationHardeningTest extends TestCase
     public function testModeratorIsGrantedAccessToAdminModerationReports(): void
     {
         $auth = new PrincipalAuthorizationFake([20 => 2], [20 => ['moderation.review']]);
-        Container::getInstance()->singleton(PrincipalAuthorizationInterface::class, fn() => $auth);
+        Container::getInstance()->singleton(PrincipalAuthorizationInterface::class, fn () => $auth);
 
         $user = new User();
         $user->id = 20;
@@ -96,7 +96,7 @@ final class AdminApiAuthorizationHardeningTest extends TestCase
     public function testRegularMemberCannotReviewClubs(): void
     {
         $auth = new PrincipalAuthorizationFake([30 => 4], [30 => []]);
-        Container::getInstance()->singleton(PrincipalAuthorizationInterface::class, fn() => $auth);
+        Container::getInstance()->singleton(PrincipalAuthorizationInterface::class, fn () => $auth);
 
         $controller = new ClubApiController(new ClubService($this->em));
         $request = (new Psr7Request('POST', '/api/v1/admin/clubs/1/review'))
@@ -111,7 +111,7 @@ final class AdminApiAuthorizationHardeningTest extends TestCase
     public function testRegularMemberCannotAccessKnowledgeBaseAdminQueue(): void
     {
         $auth = new PrincipalAuthorizationFake([40 => 4], [40 => []]);
-        Container::getInstance()->singleton(PrincipalAuthorizationInterface::class, fn() => $auth);
+        Container::getInstance()->singleton(PrincipalAuthorizationInterface::class, fn () => $auth);
 
         $controller = new KnowledgeBaseApiController(new KnowledgeBaseService());
         $request = (new Psr7Request('GET', '/api/v1/admin/knowledge/queue'))

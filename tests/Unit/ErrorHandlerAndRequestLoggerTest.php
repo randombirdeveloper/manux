@@ -21,7 +21,7 @@ class ErrorHandlerAndRequestLoggerTest extends TestCase
         $middleware = new RequestLoggerMiddleware($logger);
 
         $req = new Psr7Request('GET', route_path('api.v1.post.threads'));
-        $next = fn(Psr7Request $r) => new Psr7Response(200, [], json_encode(['data' => []]));
+        $next = fn (Psr7Request $r) => new Psr7Response(200, [], json_encode(['data' => []]));
 
         $res = $middleware->process($req, $next);
 

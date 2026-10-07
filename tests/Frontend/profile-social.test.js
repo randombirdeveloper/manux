@@ -37,8 +37,8 @@ describe('profile social interactions', () => {
                         <button type="button" class="profile-banner-filter-btn btn--outline" data-category="anime">Anime</button>
                         <button type="button" class="profile-banner-filter-btn btn--outline" data-category="manga">Manga</button>
                         <div id="profile-banner-presets-container">
-                            <button type="button" class="profile-banner-preset-btn" data-category="anime" data-preset-slug="naruto_valley" data-title="Naruto Valley"></button>
-                            <button type="button" class="profile-banner-preset-btn" data-category="manga" data-preset-slug="berserk_eclipse" data-title="Berserk Eclipse"></button>
+                            <button type="button" class="profile-banner-preset-btn" data-category="anime" data-preset-slug="naruto_valley" data-title="Naruto Valley" data-preset-url="/api/v1/social/cover/preset"></button>
+                            <button type="button" class="profile-banner-preset-btn" data-category="manga" data-preset-slug="berserk_eclipse" data-title="Berserk Eclipse" data-preset-url="/api/v1/social/cover/preset"></button>
                         </div>
                     </div>
                     <div id="profile-cover-tab-gradients" class="profile-cover-tab-pane hidden">

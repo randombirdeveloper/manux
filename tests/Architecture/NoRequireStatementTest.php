@@ -56,7 +56,7 @@ final class NoRequireStatementTest extends TestCase
     {
         $baseDir = dirname(__DIR__, 2);
         $testsDir = $baseDir . '/tests';
-        $violations = $this->findRequireTokens($testsDir, ['tests/bootstrap.php']);
+        $violations = $this->findRequireTokens($testsDir, ['tests/bootstrap.php', 'tests/prepare-database.php', 'tests/parallel-runner.php']);
 
         self::assertSame([], $violations, 'Direct require/include calls found in tests/ directory. Use FileLoader::load(), FileLoader::requireOnce(), or FileLoader::include().');
     }

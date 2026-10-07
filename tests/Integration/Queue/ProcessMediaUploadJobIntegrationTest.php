@@ -18,7 +18,7 @@ final class ProcessMediaUploadJobIntegrationTest extends TestCase
     protected function setUp(): void
     {
         $this->container = Container::getInstance();
-        $this->container->singleton(ImageProcessor::class, fn() => new ImageProcessor());
+        $this->container->singleton(ImageProcessor::class, fn () => new ImageProcessor());
 
         $this->tempDir = sys_get_temp_dir() . '/forumm_job_test_' . bin2hex(random_bytes(4));
         mkdir($this->tempDir, 0777, true);
@@ -63,19 +63,35 @@ final class ProcessMediaUploadJobIntegrationTest extends TestCase
         $pngData = (string)base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
 
         $uploadedFiles = [];
-        $fakeFilesystem = new class($pngData, $uploadedFiles) implements FilesystemInterface {
-            public function __construct(private string $initialData, public array &$uploadedFiles) {}
-            public function put(string $path, string $content): bool {
+        $fakeFilesystem = new class ($pngData, $uploadedFiles) implements FilesystemInterface {
+            public function __construct(private string $initialData, public array &$uploadedFiles)
+            {
+            }
+            public function put(string $path, string $content): bool
+            {
                 $this->uploadedFiles[$path] = $content;
                 return true;
             }
-            public function get(string $path): ?string {
+            public function get(string $path): ?string
+            {
                 return $path === 'remote/avatar.png' ? $this->initialData : null;
             }
-            public function delete(string $path): bool { return true; }
-            public function exists(string $path): bool { return true; }
-            public function url(string $path): string { return '/' . $path; }
-            public function temporaryUrl(string $path, int $expiresInSeconds = 3600): string { return '/' . $path; }
+            public function delete(string $path): bool
+            {
+                return true;
+            }
+            public function exists(string $path): bool
+            {
+                return true;
+            }
+            public function url(string $path): string
+            {
+                return '/' . $path;
+            }
+            public function temporaryUrl(string $path, int $expiresInSeconds = 3600): string
+            {
+                return '/' . $path;
+            }
         };
 
         $this->container->instance(FilesystemInterface::class, $fakeFilesystem);

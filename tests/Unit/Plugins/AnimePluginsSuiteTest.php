@@ -41,7 +41,7 @@ final class AnimePluginsSuiteTest extends TestCase
         self::assertSame('anilist', $plugin->getSlug());
         self::assertSame('AniListPlugin', $plugin->getName());
 
-        $mockHttp = new class implements HttpClientInterface {
+        $mockHttp = new class () implements HttpClientInterface {
             public function request(string $method, string $url, array $headers = [], string $body = '', int $timeoutSeconds = 10): HttpResponse
             {
                 return new HttpResponse(200, '{"data":{"Page":{"media":[{"id":1,"title":{"romaji":"Attack on Titan"}}]}}}');
@@ -60,7 +60,7 @@ final class AnimePluginsSuiteTest extends TestCase
         $plugin = new KitsuPlugin();
         self::assertSame('kitsu', $plugin->getSlug());
 
-        $mockHttp = new class implements HttpClientInterface {
+        $mockHttp = new class () implements HttpClientInterface {
             public function request(string $method, string $url, array $headers = [], string $body = '', int $timeoutSeconds = 10): HttpResponse
             {
                 if (str_contains($url, '/users?filter')) {
@@ -148,7 +148,7 @@ final class AnimePluginsSuiteTest extends TestCase
         $plugin = new SceneFinderPlugin();
         self::assertSame('scene-finder', $plugin->getSlug());
 
-        $mockHttp = new class implements HttpClientInterface {
+        $mockHttp = new class () implements HttpClientInterface {
             public function request(string $method, string $url, array $headers = [], string $body = '', int $timeoutSeconds = 10): HttpResponse
             {
                 return new HttpResponse(200, '{"result":[{"anilist":1,"filename":"eva01.mp4","episode":1,"from":120.5,"to":124.0,"similarity":0.98}]}');
@@ -167,9 +167,15 @@ final class AnimePluginsSuiteTest extends TestCase
         $plugin = new MediaDiscoveryPlugin();
         self::assertSame('media-discovery', $plugin->getSlug());
 
-        $mockCatalog = new class implements MediaCatalogPort {
-            public function findById(int $mediaId): ?array { return null; }
-            public function getSeriesSummary(int $mediaId): ?array { return null; }
+        $mockCatalog = new class () implements MediaCatalogPort {
+            public function findById(int $mediaId): ?array
+            {
+                return null;
+            }
+            public function getSeriesSummary(int $mediaId): ?array
+            {
+                return null;
+            }
             public function search(string $query, ?string $type = null, int $limit = 20): array
             {
                 return [
@@ -207,25 +213,80 @@ final class AnimePluginsSuiteTest extends TestCase
     public function testMediaCatalogPortAndUserProgressPortServices(): void
     {
         $item = new MediaItem(
-            7, 'default', MediaType::ANIME, MediaFormat::TV, MediaStatus::FINISHED,
-            null, 2023, 'Frieren: Beyond Journey\'s End', 'Frieren: Beyond Journey\'s End',
-            null, 'Elf mage adventure.', null, null, 28, null, null, 24, 9.1,
-            1000, false, 52991, null, null, null, 154587, null,
-            '2024-01-01 00:00:00', '2024-01-01 00:00:00'
+            7,
+            'default',
+            MediaType::ANIME,
+            MediaFormat::TV,
+            MediaStatus::FINISHED,
+            null,
+            2023,
+            'Frieren: Beyond Journey\'s End',
+            'Frieren: Beyond Journey\'s End',
+            null,
+            'Elf mage adventure.',
+            null,
+            null,
+            28,
+            null,
+            null,
+            24,
+            9.1,
+            1000,
+            false,
+            52991,
+            null,
+            null,
+            null,
+            154587,
+            null,
+            '2024-01-01 00:00:00',
+            '2024-01-01 00:00:00'
         );
 
-        $mockItemRepo = new class($item) implements MediaItemRepositoryInterface {
-            public function __construct(private MediaItem $item) {}
-            public function findById(int $id): ?MediaItem { return $id === 7 ? $this->item : null; }
-            public function findByMalId(int $malId, string $type): ?MediaItem { return null; }
-            public function findByKitsuId(string $kitsuId, string $type): ?MediaItem { return null; }
-            public function findByMangadexId(string $mangadexId): ?MediaItem { return null; }
-            public function findByMangaupdatesId(string $mangaupdatesId): ?MediaItem { return null; }
-            public function save(MediaItem $item): int { return 1; }
-            public function update(MediaItem $item): bool { return true; }
-            public function delete(int $id): bool { return true; }
-            public function paginate(string $tenantId = 'default', int $page = 1, int $perPage = 20, array $filters = []): array { return [$this->item]; }
-            public function count(string $tenantId = 'default', array $filters = []): int { return 1; }
+        $mockItemRepo = new class ($item) implements MediaItemRepositoryInterface {
+            public function __construct(private MediaItem $item)
+            {
+            }
+            public function findById(int $id): ?MediaItem
+            {
+                return $id === 7 ? $this->item : null;
+            }
+            public function findByMalId(int $malId, string $type): ?MediaItem
+            {
+                return null;
+            }
+            public function findByKitsuId(string $kitsuId, string $type): ?MediaItem
+            {
+                return null;
+            }
+            public function findByMangadexId(string $mangadexId): ?MediaItem
+            {
+                return null;
+            }
+            public function findByMangaupdatesId(string $mangaupdatesId): ?MediaItem
+            {
+                return null;
+            }
+            public function save(MediaItem $item): int
+            {
+                return 1;
+            }
+            public function update(MediaItem $item): bool
+            {
+                return true;
+            }
+            public function delete(int $id): bool
+            {
+                return true;
+            }
+            public function paginate(string $tenantId = 'default', int $page = 1, int $perPage = 20, array $filters = []): array
+            {
+                return [$this->item];
+            }
+            public function count(string $tenantId = 'default', array $filters = []): int
+            {
+                return 1;
+            }
         };
 
         $catalogService = new MediaCatalogPortService($mockItemRepo);
@@ -238,21 +299,62 @@ final class AnimePluginsSuiteTest extends TestCase
         self::assertSame('Frieren: Beyond Journey\'s End', $searchResult[0]['title']);
 
         $entry = new MediaEntry(
-            1, 'default', 42, 7, MediaLibraryStatus::WATCHING, 9.0, 20, 0.0, 0,
-            '2024-01-01', null, null, false, 0,
-            '2024-01-01 00:00:00', '2024-01-01 00:00:00'
+            1,
+            'default',
+            42,
+            7,
+            MediaLibraryStatus::WATCHING,
+            9.0,
+            20,
+            0.0,
+            0,
+            '2024-01-01',
+            null,
+            null,
+            false,
+            0,
+            '2024-01-01 00:00:00',
+            '2024-01-01 00:00:00'
         );
 
-        $mockEntryRepo = new class($entry) implements MediaEntryRepositoryInterface {
-            public function __construct(private MediaEntry $entry) {}
-            public function findById(int $id): ?MediaEntry { return $this->entry; }
-            public function findByUserAndMedia(int $userId, int $mediaItemId, string $tenantId = 'default'): ?MediaEntry { return ($userId === 42 && $mediaItemId === 7) ? $this->entry : null; }
-            public function save(MediaEntry $entry): int { $this->entry = $entry; return 1; }
-            public function update(MediaEntry $entry): bool { $this->entry = $entry; return true; }
-            public function delete(int $id): bool { return true; }
-            public function getUserLibrary(int $userId, string $tenantId = 'default', array $filters = []): array { return [$this->entry]; }
-            public function countUserLibrary(int $userId, string $tenantId = 'default', array $filters = []): int { return 1; }
-            public function getUserStatistics(int $userId, string $tenantId = 'default'): array { return []; }
+        $mockEntryRepo = new class ($entry) implements MediaEntryRepositoryInterface {
+            public function __construct(private MediaEntry $entry)
+            {
+            }
+            public function findById(int $id): ?MediaEntry
+            {
+                return $this->entry;
+            }
+            public function findByUserAndMedia(int $userId, int $mediaItemId, string $tenantId = 'default'): ?MediaEntry
+            {
+                return ($userId === 42 && $mediaItemId === 7) ? $this->entry : null;
+            }
+            public function save(MediaEntry $entry): int
+            {
+                $this->entry = $entry;
+                return 1;
+            }
+            public function update(MediaEntry $entry): bool
+            {
+                $this->entry = $entry;
+                return true;
+            }
+            public function delete(int $id): bool
+            {
+                return true;
+            }
+            public function getUserLibrary(int $userId, string $tenantId = 'default', array $filters = []): array
+            {
+                return [$this->entry];
+            }
+            public function countUserLibrary(int $userId, string $tenantId = 'default', array $filters = []): int
+            {
+                return 1;
+            }
+            public function getUserStatistics(int $userId, string $tenantId = 'default'): array
+            {
+                return [];
+            }
         };
 
         $progressService = new UserProgressPortService($mockEntryRepo);

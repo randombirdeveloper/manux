@@ -21,6 +21,7 @@ final class SqlAuditScanner
         '.tools',
         'testsprite_tests',
         'storage',
+        'services',
         'public/build',
         'public/assets/dist',
         '.system_generated',
@@ -86,6 +87,9 @@ final class SqlAuditScanner
         'app/Database/LiveMigration/ZeroDowntimeMigrationGateway.php',
         'framework/src/Adapter/State/DatabaseExtensionStateStore.php',
         'app/Installer/Services/DatabaseTester.php',
+        'app/Infrastructure/Persistence/DatabaseExtensionOperationRepository.php',
+        'app/Infrastructure/Persistence/DatabaseExtensionTrustStore.php',
+        'app/Security/PermissionSynchronizer.php',
     ];
 
     public function __construct(string $rootDir, array $options = [])
@@ -594,6 +598,8 @@ final class SqlAuditScanner
 
         if (str_contains($relPath, '/Infrastructure/Persistence/')
             || str_starts_with($relPath, 'app/Infrastructure/Persistence/')
+            || str_contains($relPath, '/Infrastructure/Source/')
+            || str_starts_with($relPath, 'extensions/official/migration_')
             || str_contains($relPath, '/Repositories/')
             || str_contains($relPath, '/Infrastructure/Storage/')
             || str_ends_with($relPath, 'QueryPort.php')

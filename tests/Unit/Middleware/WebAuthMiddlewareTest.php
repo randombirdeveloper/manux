@@ -22,7 +22,7 @@ class WebAuthMiddlewareTest extends TestCase
             @session_start();
         }
         unset($_SESSION['user_id']);
-        $this->middleware = new WebAuthMiddleware();
+        $this->middleware = new WebAuthMiddleware(new \Tests\Support\FakeAuthorization(true));
     }
 
     protected function tearDown(): void
@@ -33,7 +33,7 @@ class WebAuthMiddlewareTest extends TestCase
     public function testUnauthenticatedUserRedirectedToLogin(): void
     {
         $request = new Psr7Request('GET', route_path('threads.create'));
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, [], 'OK');
@@ -55,7 +55,7 @@ class WebAuthMiddlewareTest extends TestCase
         $request = new Psr7Request('GET', route_path('threads.create'));
         $capturedUserId = null;
 
-        $handler = new class($capturedUserId) implements RequestHandlerInterface {
+        $handler = new class ($capturedUserId) implements RequestHandlerInterface {
             public function __construct(private mixed &$userId)
             {
             }
@@ -78,7 +78,7 @@ class WebAuthMiddlewareTest extends TestCase
         $request = (new Psr7Request('GET', route_path('threads.create')))
             ->withHeader('HX-Request', 'true');
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, [], 'OK');
@@ -97,7 +97,7 @@ class WebAuthMiddlewareTest extends TestCase
         $request = (new Psr7Request('GET', route_path('threads.create')))
             ->withHeader('Accept', 'application/json');
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, [], 'OK');

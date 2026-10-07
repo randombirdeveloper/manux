@@ -18,7 +18,7 @@ describe('Blog Comment Form Validation & Status Cards', () => {
                   data-msg-required="Bu alan zorunludur."
                   data-msg-email="Gecerli bir e-posta adresi giriniz."
                   data-msg-min-length="Bu alan en az :min karakter olmalidir.">
-                
+
                 <div class="blog-comment-form-error hidden" data-form-error aria-live="assertive">
                     <div class="status-card status-card--danger">
                         <div class="status-card__message"></div>

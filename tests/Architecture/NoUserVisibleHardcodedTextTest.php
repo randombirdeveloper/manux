@@ -22,7 +22,7 @@ final class NoUserVisibleHardcodedTextTest extends TestCase
         $violations = [];
         $templateFiles = array_merge(
             $this->files(dirname(__DIR__, 2) . '/themes', ['php', 'html']),
-            array_filter($this->files(dirname(__DIR__, 2) . '/app', ['php']), static fn(string $f): bool => str_contains($f, '/Resources/views/'))
+            array_filter($this->files(dirname(__DIR__, 2) . '/app', ['php']), static fn (string $f): bool => str_contains($f, '/Resources/views/'))
         );
         foreach ($templateFiles as $file) {
             $contents = (string)file_get_contents($file);

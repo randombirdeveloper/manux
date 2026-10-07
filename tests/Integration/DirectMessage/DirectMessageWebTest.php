@@ -37,13 +37,13 @@ final class DirectMessageWebTest extends TestCase
         $connection = new Connection(['driver' => 'sqlite', 'database' => ':memory:']);
         (new MigrationRunner($connection))->runUp();
         $this->em = new EntityManager($connection);
-        $this->container->singleton(EntityStoreInterface::class, fn() => $this->em);
+        $this->container->singleton(EntityStoreInterface::class, fn () => $this->em);
 
         $streamProvider = new DefaultRealtimeStreamProvider($this->em);
-        $this->container->singleton(RealtimeStreamProviderInterface::class, fn() => $streamProvider);
+        $this->container->singleton(RealtimeStreamProviderInterface::class, fn () => $streamProvider);
 
         $this->manager = new DefaultDirectMessageManager($connection, $streamProvider, $this->em);
-        $this->container->singleton(DirectMessageManagerInterface::class, fn() => $this->manager);
+        $this->container->singleton(DirectMessageManagerInterface::class, fn () => $this->manager);
 
         $_SESSION = [];
     }

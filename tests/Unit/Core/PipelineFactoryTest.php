@@ -31,7 +31,7 @@ final class PipelineFactoryTest extends TestCase
         $container = new Container();
         $factory = new PipelineFactory($container);
 
-        $customMiddleware = new class implements MiddlewareInterface {
+        $customMiddleware = new class () implements MiddlewareInterface {
             public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
             {
                 $response = new Psr7Response(200);

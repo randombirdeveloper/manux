@@ -122,6 +122,8 @@ class ControllersDoubleStitchTest extends TestCase
 
     public function testAdminPluginControllerRender(): void
     {
+        $container = \App\Core\Container::getInstance();
+        (new \App\Providers\InfrastructureServiceProvider($container))->register();
         $controller = app(AdminPluginController::class);
         $request = new Psr7Request('GET', route_path('admin.plugins.store'));
         $response = $controller->index($request);
@@ -216,7 +218,7 @@ class ControllersDoubleStitchTest extends TestCase
     public function testAdminSearchControllerLiveSearch(): void
     {
         $translator = new Translator();
-        $provider = new class implements SpotlightSearchProviderInterface {
+        $provider = new class () implements SpotlightSearchProviderInterface {
             public function search(string $query): array
             {
                 return [];

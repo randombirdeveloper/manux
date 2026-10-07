@@ -51,7 +51,7 @@ final class QaModeCategoryTest extends TestCase
         $this->store->save($post1);
 
         $posts = $this->store->findBy(Post::class, ['thread_id' => 1]);
-        $hasSolution = array_reduce($posts, fn(bool $c, Post $p) => $c || $p->is_solution, false);
+        $hasSolution = array_reduce($posts, fn (bool $c, Post $p) => $c || $p->is_solution, false);
         self::assertFalse($hasSolution);
 
         $post2 = new Post();
@@ -61,7 +61,7 @@ final class QaModeCategoryTest extends TestCase
         $this->store->save($post2);
 
         $postsUpdated = $this->store->findBy(Post::class, ['thread_id' => 1]);
-        $hasSolutionUpdated = array_reduce($postsUpdated, fn(bool $c, Post $p) => $c || $p->is_solution, false);
+        $hasSolutionUpdated = array_reduce($postsUpdated, fn (bool $c, Post $p) => $c || $p->is_solution, false);
         self::assertTrue($hasSolutionUpdated);
     }
 }

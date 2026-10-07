@@ -13,7 +13,7 @@ class ConsoleCliPaletteTest extends TestCase
     public function testDbSchemaInspectCommandExecution(): void
     {
         ob_start();
-        $inspector = new class implements SchemaDriftInspectorInterface {
+        $inspector = new class () implements SchemaDriftInspectorInterface {
             public function inspect(): array
             {
                 return [];

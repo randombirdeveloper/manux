@@ -51,7 +51,7 @@ final class SeoMetadataResolverTest extends TestCase
 
     public function testContributorsModifyMetadataInPriorityOrder(): void
     {
-        $contributorLow = new class implements SeoMetadataContributorInterface {
+        $contributorLow = new class () implements SeoMetadataContributorInterface {
             public function contribute(SeoPageContext $context, SeoMetadata $metadata): void
             {
                 $metadata->title = 'Low Priority Title';
@@ -64,7 +64,7 @@ final class SeoMetadataResolverTest extends TestCase
             }
         };
 
-        $contributorHigh = new class implements SeoMetadataContributorInterface {
+        $contributorHigh = new class () implements SeoMetadataContributorInterface {
             public function contribute(SeoPageContext $context, SeoMetadata $metadata): void
             {
                 $metadata->title = 'High Priority Title';
@@ -98,7 +98,7 @@ final class SeoMetadataResolverTest extends TestCase
 
     public function testPaginatedPageAppendsPageNumberToTitle(): void
     {
-        $contributor = new class implements SeoMetadataContributorInterface {
+        $contributor = new class () implements SeoMetadataContributorInterface {
             public function contribute(SeoPageContext $context, SeoMetadata $metadata): void
             {
                 $metadata->title = 'Genel Tartışma';

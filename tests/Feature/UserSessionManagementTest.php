@@ -32,7 +32,7 @@ final class UserSessionManagementTest extends TestCase
 
         $this->sessionService = new UserSessionService(new \App\Modules\IdentityAccess\Infrastructure\Persistence\DatabaseUserSessionRepository($this->connection));
 
-        $view = new class extends TemplateEngine {
+        $view = new class () extends TemplateEngine {
             public function __construct()
             {
             }

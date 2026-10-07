@@ -19,7 +19,7 @@ final class DiscoverySceneAndLoreTest extends TestCase
 {
     public function testTraceMoeClientParsesResultsAndHandlesRateLimits(): void
     {
-        $mockHttpClient = new class implements HttpClientInterface {
+        $mockHttpClient = new class () implements HttpClientInterface {
             public int $mockStatusCode = 200;
 
             public function request(string $method, string $url, array $headers = [], string $body = '', int $timeoutSeconds = 10): HttpResponse
@@ -82,7 +82,7 @@ final class DiscoverySceneAndLoreTest extends TestCase
 
     public function testTagRecommendationEngineFiltersAndScoresMatches(): void
     {
-        $mockCatalogPort = new class implements MediaCatalogPort {
+        $mockCatalogPort = new class () implements MediaCatalogPort {
             public function findById(int $mediaId): ?array
             {
                 return null;
@@ -151,7 +151,7 @@ final class DiscoverySceneAndLoreTest extends TestCase
 
     public function testLoreArchiveServiceWorkflowAndCardRendering(): void
     {
-        $repo = new class implements LoreEntryRepositoryInterface {
+        $repo = new class () implements LoreEntryRepositoryInterface {
             public array $entries = [];
             public array $revisions = [];
             private int $entrySeq = 1;

@@ -29,7 +29,7 @@ final class DebugCliCommandsTest extends TestCase
     public function testDebugRoutesCommandExecutesSuccessfully(): void
     {
         $router = new Router();
-        $router->get('/test-route', static fn(): array => []);
+        $router->get('/test-route', static fn (): array => []);
 
         $cmd = new DebugRoutesCommand($router);
 
@@ -44,7 +44,7 @@ final class DebugCliCommandsTest extends TestCase
     public function testDebugContainerCommandListsBindings(): void
     {
         $container = new Container();
-        $container->bind('sample_service', static fn(): string => 'hello');
+        $container->bind('sample_service', static fn (): string => 'hello');
 
         $cmd = new DebugContainerCommand($container);
 
@@ -126,7 +126,7 @@ final class DebugCliCommandsTest extends TestCase
 
     public function testDoctorCommandExecutesSuccessfully(): void
     {
-        $probe = new class implements ReadinessProbeInterface {
+        $probe = new class () implements ReadinessProbeInterface {
             public function checks(): array
             {
                 return ['database' => true, 'redis' => true, 'storage' => true];
@@ -150,7 +150,7 @@ final class DebugCliCommandsTest extends TestCase
 
     public function testDoctorCommandReturnsErrorOnFailure(): void
     {
-        $probe = new class implements ReadinessProbeInterface {
+        $probe = new class () implements ReadinessProbeInterface {
             public function checks(): array
             {
                 return ['database' => false, 'redis' => false, 'storage' => false];

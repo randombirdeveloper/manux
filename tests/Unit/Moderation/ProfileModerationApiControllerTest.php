@@ -62,7 +62,7 @@ final class ProfileModerationApiControllerTest extends TestCase
             null
         );
 
-        $this->translator->method('trans')->willReturnCallback(static fn(string $key): string => $key);
+        $this->translator->method('trans')->willReturnCallback(static fn (string $key): string => $key);
 
         $this->controller = new ProfileModerationApiController(
             $this->permissions,
@@ -149,7 +149,7 @@ final class ProfileModerationApiControllerTest extends TestCase
         $this->permissions->method('canWarnUser')->with(1, 2)->willReturn(true);
         $this->permissions->method('isTargetProtected')->with(2)->willReturn(false);
 
-        $this->warningRepository->method('save')->willReturnCallback(static function(object $w): void {
+        $this->warningRepository->method('save')->willReturnCallback(static function (object $w): void {
             if ($w instanceof UserWarning && $w->id === null) {
                 $w->id = 10;
             }
@@ -189,7 +189,7 @@ final class ProfileModerationApiControllerTest extends TestCase
         $this->users->method('find')->with(2)->willReturn($targetUser);
 
         $this->banRepository->method('findActiveSiteBan')->with(2)->willReturn(null);
-        $this->banRepository->method('save')->willReturnCallback(static function(UserBan $b): void {
+        $this->banRepository->method('save')->willReturnCallback(static function (UserBan $b): void {
             if ($b->id === null) {
                 $b->id = 55;
             }

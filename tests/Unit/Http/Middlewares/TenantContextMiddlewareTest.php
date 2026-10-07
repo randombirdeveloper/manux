@@ -26,7 +26,7 @@ final class TenantContextMiddlewareTest extends TestCase
     {
         $request = new Psr7Request('GET', 'http://example.com/api/v1/threads');
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public ?string $capturedTenant = null;
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
@@ -45,7 +45,7 @@ final class TenantContextMiddlewareTest extends TestCase
         $request = (new Psr7Request('GET', 'http://example.com/api/v1/threads'))
             ->withHeader('X-Tenant-ID', 'tenant_alpha');
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public ?string $capturedTenant = null;
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
@@ -65,7 +65,7 @@ final class TenantContextMiddlewareTest extends TestCase
             ->withHeader('X-Tenant-ID', 'malicious_spoofed_tenant')
             ->withAttribute('auth_claims', ['tenant_id' => 'verified_jwt_tenant']);
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public ?string $capturedTenant = null;
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
@@ -84,7 +84,7 @@ final class TenantContextMiddlewareTest extends TestCase
         $headers = ['Host' => 'tenant-corp.example.com'];
         $request = new Psr7Request('GET', 'http://tenant-corp.example.com/api/v1/threads', $headers);
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public ?string $capturedTenant = null;
             public function handle(ServerRequestInterface $request): ResponseInterface
             {

@@ -22,7 +22,7 @@ final class Phase3FeaturesTest extends TestCase
     {
         $middleware = new ApiVersionMiddleware();
         $request = new Psr7Request('GET', route_path('api.v1.post.threads'));
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200);
@@ -41,7 +41,7 @@ final class Phase3FeaturesTest extends TestCase
     {
         $middleware = new ApiVersionMiddleware();
         $request = new Psr7Request('GET', '/api/v3/threads');
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200);

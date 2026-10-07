@@ -41,13 +41,13 @@ class FeedSourceRegistryIntegrationTest extends TestCase
 
         $this->em = new EntityManager($this->connection);
         $this->container = new Container();
-        $this->container->singleton(Connection::class, fn() => $this->connection);
-        $this->container->singleton(EntityManager::class, fn() => $this->em);
-        $this->container->singleton(FeedCandidateInterleaver::class, fn() => new FeedCandidateInterleaver());
-        $this->container->singleton(FeedExcerptService::class, fn() => new FeedExcerptService());
-        $this->container->singleton(FeedCursorService::class, fn() => new FeedCursorService());
-        $this->container->singleton(FeedScoringEngine::class, fn() => new FeedScoringEngine());
-        $this->container->singleton(FeedPreferenceService::class, fn() => new FeedPreferenceService($this->em));
+        $this->container->singleton(Connection::class, fn () => $this->connection);
+        $this->container->singleton(EntityManager::class, fn () => $this->em);
+        $this->container->singleton(FeedCandidateInterleaver::class, fn () => new FeedCandidateInterleaver());
+        $this->container->singleton(FeedExcerptService::class, fn () => new FeedExcerptService());
+        $this->container->singleton(FeedCursorService::class, fn () => new FeedCursorService());
+        $this->container->singleton(FeedScoringEngine::class, fn () => new FeedScoringEngine());
+        $this->container->singleton(FeedPreferenceService::class, fn () => new FeedPreferenceService($this->em));
 
         $this->regContext = new ExtensionRegistrationContext($this->container, 'discovery', __DIR__);
         $this->runContext = new ExtensionRuntimeContext($this->container, 'discovery', __DIR__);

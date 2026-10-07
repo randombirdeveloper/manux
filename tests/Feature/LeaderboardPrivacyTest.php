@@ -52,7 +52,7 @@ final class LeaderboardPrivacyTest extends TestCase
 
     public function testLeaderboardControllerRendersView(): void
     {
-        $view = new class extends TemplateEngine {
+        $view = new class () extends TemplateEngine {
             public function __construct()
             {
             }

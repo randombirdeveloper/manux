@@ -34,7 +34,7 @@ final class CspSecurityHeaderTest extends TestCase
         $_ENV['APP_DEBUG'] = 'false';
         $middleware = new SecurityHeadersMiddleware();
         $request = new Psr7Request('GET', '/admin/dashboard');
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(\Psr\Http\Message\ServerRequestInterface $request): \Psr\Http\Message\ResponseInterface
             {
                 return new Psr7Response(200);
@@ -55,7 +55,7 @@ final class CspSecurityHeaderTest extends TestCase
         $_ENV['APP_DEBUG'] = 'true';
         $middleware = new SecurityHeadersMiddleware();
         $request = new Psr7Request('GET', '/admin/dashboard');
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(\Psr\Http\Message\ServerRequestInterface $request): \Psr\Http\Message\ResponseInterface
             {
                 return new Psr7Response(200);
@@ -86,7 +86,7 @@ final class CspSecurityHeaderTest extends TestCase
         $request = new Psr7Request('GET', '/threads/sample');
         $capturedNonce = null;
 
-        $handler = new class($capturedNonce) implements RequestHandlerInterface {
+        $handler = new class ($capturedNonce) implements RequestHandlerInterface {
             public ?string $captured = null;
             public function handle(\Psr\Http\Message\ServerRequestInterface $request): \Psr\Http\Message\ResponseInterface
             {

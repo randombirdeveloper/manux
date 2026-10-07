@@ -115,7 +115,7 @@ class CorePipelineSecurityTest extends TestCase
         $cache->clear();
         $limiter = new RateLimiterMiddleware($cache, 2, 60);
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, [], 'OK');

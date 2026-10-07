@@ -119,7 +119,7 @@ describe('Poll Frontend Lifecycle', () => {
 
     it('submits vote and updates results display', async () => {
         document.body.innerHTML = `
-            <div class="poll-card" data-poll-card data-poll-id="4" data-thread-id="10" data-is-multiple="0" data-max-choices="1">
+            <div class="poll-card" data-poll-card data-poll-id="4" data-thread-id="10" data-is-multiple="0" data-max-choices="1" data-vote-url="/api/v1/polls/4/vote" data-poll-url="/api/v1/polls/4">
                 <form data-poll-vote-form>
                     <label>
                         <input type="radio" name="poll_option" value="101" data-poll-option-choice checked />

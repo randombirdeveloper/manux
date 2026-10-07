@@ -14,7 +14,7 @@ final class RelatedTopicsSuggesterTest extends TestCase
 {
     public function testSuggestFiltersCurrentThreadAndRespectsLimit(): void
     {
-        $mockFinder = new class implements SimilarTopicFinderInterface {
+        $mockFinder = new class () implements SimilarTopicFinderInterface {
             public function findSimilar(string $title, int $limit = 5): array
             {
                 return [
@@ -41,7 +41,7 @@ final class RelatedTopicsSuggesterTest extends TestCase
 
     public function testSuggestReturnsEmptyOnEmptyTitle(): void
     {
-        $mockFinder = new class implements SimilarTopicFinderInterface {
+        $mockFinder = new class () implements SimilarTopicFinderInterface {
             public function findSimilar(string $title, int $limit = 5): array
             {
                 return [['id' => 1]];

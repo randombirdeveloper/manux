@@ -13,6 +13,7 @@ use App\Domain\Entities\Thread;
 use App\Http\Psr7Request;
 use App\Seo\RobotsController;
 use App\Seo\SitemapGenerator;
+
 \App\Core\FileLoader::requireOnce('database.seeder');
 use Database\Seeders\DatabaseSeeder;
 

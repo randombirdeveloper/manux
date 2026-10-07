@@ -25,7 +25,7 @@ final class ExtensionDiscoveryTest extends TestCase
 
         self::assertGreaterThanOrEqual(58, count($manifests));
 
-        $ids = array_map(fn($m) => $m->getId(), $manifests);
+        $ids = array_map(fn ($m) => $m->getId(), $manifests);
         self::assertContains('forum', $ids);
         self::assertContains('identity_access', $ids);
         self::assertContains('engagement', $ids);
@@ -46,7 +46,7 @@ final class ExtensionDiscoveryTest extends TestCase
         ]);
 
         $manifests = iterator_to_array($source->discover());
-        $activeIds = array_map(fn($m) => $m->getId(), $manifests);
+        $activeIds = array_map(fn ($m) => $m->getId(), $manifests);
 
         $resolver = new DependencyResolver();
         $resolved = $resolver->resolve($manifests, $activeIds);
@@ -54,7 +54,7 @@ final class ExtensionDiscoveryTest extends TestCase
         self::assertGreaterThanOrEqual(58, count($resolved));
         self::assertCount(count($manifests), $resolved);
 
-        $resolvedIds = array_map(fn($m) => $m->getId(), $resolved);
+        $resolvedIds = array_map(fn ($m) => $m->getId(), $resolved);
         self::assertContains('forum', $resolvedIds);
         self::assertContains('identity_access', $resolvedIds);
     }

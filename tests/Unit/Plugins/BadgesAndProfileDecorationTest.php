@@ -44,13 +44,31 @@ final class BadgesAndProfileDecorationTest extends TestCase
 
     public function testBadgeRuleEvaluatorWithPortAndContext(): void
     {
-        $progressPort = new class implements UserProgressPort {
-            public function getUserProgress(int $userId, int $mediaId, string $tenantId = 'default'): ?array { return null; }
-            public function isUserAtOrBeyondEpisode(int $userId, int $mediaId, float $episodeNumber, string $tenantId = 'default'): bool { return true; }
-            public function isUserAtOrBeyondChapter(int $userId, int $mediaId, float $chapterNumber, string $tenantId = 'default'): bool { return true; }
-            public function updateUserProgress(int $userId, int $mediaId, int $progress = 0, float|int|null $progressChapters = 0.0, int|string|null $progressVolumes = 0, ?float $score = null, ?string $status = null, ?string $notes = null, string $tenantId = 'default'): bool { return true; }
-            public function getWatchedEpisodesCount(int $userId, string $tenantId = 'default'): int { return 120; }
-            public function getReadChaptersCount(int $userId, string $tenantId = 'default'): int { return 450; }
+        $progressPort = new class () implements UserProgressPort {
+            public function getUserProgress(int $userId, int $mediaId, string $tenantId = 'default'): ?array
+            {
+                return null;
+            }
+            public function isUserAtOrBeyondEpisode(int $userId, int $mediaId, float $episodeNumber, string $tenantId = 'default'): bool
+            {
+                return true;
+            }
+            public function isUserAtOrBeyondChapter(int $userId, int $mediaId, float $chapterNumber, string $tenantId = 'default'): bool
+            {
+                return true;
+            }
+            public function updateUserProgress(int $userId, int $mediaId, int $progress = 0, float|int|null $progressChapters = 0.0, int|string|null $progressVolumes = 0, ?float $score = null, ?string $status = null, ?string $notes = null, string $tenantId = 'default'): bool
+            {
+                return true;
+            }
+            public function getWatchedEpisodesCount(int $userId, string $tenantId = 'default'): int
+            {
+                return 120;
+            }
+            public function getReadChaptersCount(int $userId, string $tenantId = 'default'): int
+            {
+                return 450;
+            }
         };
 
         $evaluator = new BadgeRuleEvaluator($progressPort);
@@ -131,28 +149,41 @@ final class BadgesAndProfileDecorationTest extends TestCase
 
     public function testDecorationServiceFrameAuthorizationAndThemeEquipping(): void
     {
-        $mockRepo = new class implements ProfileDecorationRepositoryInterface {
+        $mockRepo = new class () implements ProfileDecorationRepositoryInterface {
             public array $frames = [];
             public array $equippedFrames = [];
             public array $banners = [];
 
-            public function findAllFrames(): array { return array_values($this->frames); }
-            public function findActiveFrames(): array { return array_values($this->frames); }
-            public function findFrameById(int $id): ?AvatarFrame { return $this->frames[$id] ?? null; }
-            public function equipFrame(int $userId, ?int $frameId): bool {
+            public function findAllFrames(): array
+            {
+                return array_values($this->frames);
+            }
+            public function findActiveFrames(): array
+            {
+                return array_values($this->frames);
+            }
+            public function findFrameById(int $id): ?AvatarFrame
+            {
+                return $this->frames[$id] ?? null;
+            }
+            public function equipFrame(int $userId, ?int $frameId): bool
+            {
                 $this->equippedFrames[$userId] = $frameId;
                 return true;
             }
-            public function setBanner(int $userId, string $bannerUrl): bool {
+            public function setBanner(int $userId, string $bannerUrl): bool
+            {
                 $this->banners[$userId] = $bannerUrl;
                 return true;
             }
-            public function saveFrame(AvatarFrame $frame): void {
+            public function saveFrame(AvatarFrame $frame): void
+            {
                 if ($frame->id !== null) {
                     $this->frames[$frame->id] = $frame;
                 }
             }
-            public function deleteFrame(AvatarFrame $frame): void {
+            public function deleteFrame(AvatarFrame $frame): void
+            {
                 if ($frame->id !== null) {
                     unset($this->frames[$frame->id]);
                 }

@@ -17,7 +17,7 @@ final class TextPresenterTest extends TestCase
         $container = new Container();
         Container::setInstance($container);
         $translator = new Translator('en', __DIR__ . '/../../lang');
-        $container->singleton(Translator::class, fn() => $translator);
+        $container->singleton(Translator::class, fn () => $translator);
     }
 
     public function testNormalizeTitleAvoidsDoubleEncoding(): void
@@ -70,7 +70,7 @@ final class TextPresenterTest extends TestCase
 
     public function testAbstractComponentSanitizeUsesTextPresenter(): void
     {
-        $dummy = new class extends AbstractComponent {
+        $dummy = new class () extends AbstractComponent {
             public function getName(): string
             {
                 return 'dummy';

@@ -63,8 +63,8 @@ final class ReadPositionTest extends TestCase
 
     public function testReadPositionDoesNotRegressBackwards(): void
     {
-        $userId = 101;
-        $threadId = 202;
+        $userId = 102;
+        $threadId = 203;
         $tenantId = 'default';
 
         $this->repository->setReadPosition($userId, $threadId, 50, $tenantId);
@@ -79,8 +79,8 @@ final class ReadPositionTest extends TestCase
 
     public function testReadPositionTenantIsolation(): void
     {
-        $userId = 101;
-        $threadId = 202;
+        $userId = 103;
+        $threadId = 204;
 
         $this->repository->setReadPosition($userId, $threadId, 42, 'tenant_alpha');
         $this->repository->setReadPosition($userId, $threadId, 99, 'tenant_beta');

@@ -27,7 +27,7 @@ final class AlertManagerTest extends TestCase
     public function testAddAndRetrieveRules(): void
     {
         $manager = new AlertManager();
-        $rule = new AlertRule('custom_check', 'warning', fn() => ['triggered' => false, 'message' => 'ok']);
+        $rule = new AlertRule('custom_check', 'warning', fn () => ['triggered' => false, 'message' => 'ok']);
 
         $manager->addRule($rule);
 
@@ -40,7 +40,7 @@ final class AlertManagerTest extends TestCase
     public function testFiringAndResolutionLifecycle(): void
     {
         $manager = new AlertManager();
-        $stateTracker = new class {
+        $stateTracker = new class () {
             public bool $triggered = false;
         };
         $dispatched = [];
@@ -92,8 +92,10 @@ final class AlertManagerTest extends TestCase
     {
         $capturedLogs = [];
         $logger = new Logger();
-        $logger->addHandler(new class($capturedLogs) implements \App\Logging\handlers\HandlerInterface {
-            public function __construct(public array &$logs) {}
+        $logger->addHandler(new class ($capturedLogs) implements \App\Logging\handlers\HandlerInterface {
+            public function __construct(public array &$logs)
+            {
+            }
             public function handle(string $level, string $message, array $context = []): void
             {
                 $this->logs[] = compact('level', 'message', 'context');
@@ -133,7 +135,7 @@ final class AlertManagerTest extends TestCase
         $manager->addRule(new AlertRule(
             'service_down',
             'critical',
-            fn(): array => ['triggered' => true, 'message' => 'Service is down']
+            fn (): array => ['triggered' => true, 'message' => 'Service is down']
         ));
 
         $manager->check();

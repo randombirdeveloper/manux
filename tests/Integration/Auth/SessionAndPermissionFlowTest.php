@@ -25,24 +25,46 @@ class SessionAndPermissionFlowTest extends TestCase
         }
         unset($_SESSION['user_id'], $_SESSION['guest_nickname']);
 
-        $this->router = new Router();
+        $app = \App\Core\FileLoader::load('bootstrap.app');
+        $this->router = $app->getRouter();
         $this->entityManager = new EntityManager();
 
-        $authMock = new class implements PrincipalAuthorizationInterface {
-            public function allows(int $userId, string $permission, ?string $scope = null): bool
+        $authMock = new class () implements PrincipalAuthorizationInterface {
+            public function allows(int $userId, \App\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|string $permission, ?int $tenantId = null): bool
             {
                 if ($userId === 1) {
                     return true;
                 }
-                if ($userId === 2 && $permission === 'thread.create') {
+                $permStr = $permission instanceof \App\Contracts\Security\PermissionKeyInterface ? $permission->key() : ($permission instanceof \BackedEnum ? (string)$permission->value : $permission);
+                if ($userId === 2 && $permStr === 'thread.create') {
                     return false;
                 }
                 return false;
             }
 
-            public function roleId(int $userId): ?int
+            public function hasCapability(int $userId, \App\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|string $capability, ?int $tenantId = null): bool
+            {
+                return $this->allows($userId, $capability, $tenantId);
+            }
+
+            public function roleHasCapability(int $roleId, \App\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|string $capability): bool
+            {
+                return $roleId === 1;
+            }
+
+            public function roleId(int $userId, ?int $tenantId = null): ?int
             {
                 return $userId === 1 ? 1 : 2;
+            }
+
+            public function roleCapabilities(int $roleId): array
+            {
+                return $roleId === 1 ? ['*'] : [];
+            }
+
+            public function userCapabilities(int $userId, ?int $tenantId = null): array
+            {
+                return $userId === 1 ? ['*'] : [];
             }
 
             public function roleSlug(int $userId): ?string
@@ -53,11 +75,6 @@ class SessionAndPermissionFlowTest extends TestCase
 
         $container = Container::getInstance();
         $container->instance(PrincipalAuthorizationInterface::class, $authMock);
-
-        $registrar = new RouteRegistrar($this->router, null, $authMock);
-        $registrar->registerWebRoutes();
-
-        \App\Core\FileLoader::load('routes.api', ['router' => $this->router]);
     }
 
     protected function tearDown(): void

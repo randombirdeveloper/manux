@@ -126,12 +126,17 @@ final class AnimePluginsDiscoveryAndLifecycleTest extends TestCase
 
     public function testContentBlockRegistryIgnoresCodeBlocks(): void
     {
-        $contributor = new class implements ContentBlockContributorInterface {
-            public function getContentBlockTypes(): array { return ['versus']; }
-            public function renderContentBlock(string $type, array $attributes, string $content, ?int $userId = null): string {
+        $contributor = new class () implements ContentBlockContributorInterface {
+            public function getContentBlockTypes(): array
+            {
+                return ['versus'];
+            }
+            public function renderContentBlock(string $type, array $attributes, string $content, ?int $userId = null): string
+            {
                 return '<div class="rendered-versus">Versus # ' . ($attributes['id'] ?? '') . '</div>';
             }
-            public function renderContentBlockPlaceholder(string $type, array $attributes = []): string {
+            public function renderContentBlockPlaceholder(string $type, array $attributes = []): string
+            {
                 return '<div class="placeholder-versus">Placeholder</div>';
             }
         };

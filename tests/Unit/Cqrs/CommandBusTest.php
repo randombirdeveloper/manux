@@ -37,7 +37,7 @@ final class CommandBusTest extends TestCase
     public function testDispatchExecutesCallableHandler(): void
     {
         $executed = false;
-        $command = new class implements CommandInterface {
+        $command = new class () implements CommandInterface {
             public int $user_id = 7;
             public string $ip_address = '192.168.1.5';
         };
@@ -60,12 +60,12 @@ final class CommandBusTest extends TestCase
 
     public function testDispatchExecutesObjectHandlerInstance(): void
     {
-        $command = new class implements CommandInterface {
+        $command = new class () implements CommandInterface {
             public int $user_id = 12;
             public string $val = 'test';
         };
 
-        $handler = new class implements CommandHandlerInterface {
+        $handler = new class () implements CommandHandlerInterface {
             public function handle(object $command): string
             {
                 return 'object_handler_result';
@@ -80,11 +80,11 @@ final class CommandBusTest extends TestCase
 
     public function testDispatchResolvesContainerHandlerClass(): void
     {
-        $command = new class implements CommandInterface {
+        $command = new class () implements CommandInterface {
             public int $user_id = 15;
         };
 
-        $handler = new class implements CommandHandlerInterface {
+        $handler = new class () implements CommandHandlerInterface {
             public function handle(object $command): string
             {
                 return 'container_resolved';
@@ -92,7 +92,7 @@ final class CommandBusTest extends TestCase
         };
 
         $handlerClass = $handler::class;
-        $this->container->singleton($handlerClass, fn() => $handler);
+        $this->container->singleton($handlerClass, fn () => $handler);
         $this->bus->register($command::class, $handlerClass);
 
         $result = $this->bus->dispatch($command);
@@ -101,7 +101,7 @@ final class CommandBusTest extends TestCase
 
     public function testHandlerExceptionRollsBackTransaction(): void
     {
-        $command = new class implements CommandInterface {
+        $command = new class () implements CommandInterface {
             public int $user_id = 1;
         };
 
@@ -127,7 +127,7 @@ final class CommandBusTest extends TestCase
 
     public function testAuditLogFailureDoesNotAbortMainCommand(): void
     {
-        $failingStore = new class extends FakeEntityStore {
+        $failingStore = new class () extends FakeEntityStore {
             public function save(object $entity): void
             {
                 if ($entity instanceof AuditLog) {
@@ -137,7 +137,7 @@ final class CommandBusTest extends TestCase
             }
         };
 
-        $logger = new class extends Logger {
+        $logger = new class () extends Logger {
             public bool $warningLogged = false;
             public function warning(\Stringable|string $message, array $context = []): void
             {
@@ -148,11 +148,11 @@ final class CommandBusTest extends TestCase
         $failingAuditRepo = new \App\Infrastructure\Persistence\EntityManagerAuditLogRepository($failingStore);
         $bus = new CommandBus($this->container, $failingAuditRepo, $logger);
 
-        $command = new class implements CommandInterface {
+        $command = new class () implements CommandInterface {
             public int $user_id = 3;
         };
 
-        $bus->register($command::class, fn(): string => 'command_completed_despite_audit_failure');
+        $bus->register($command::class, fn (): string => 'command_completed_despite_audit_failure');
 
         $result = $bus->dispatch($command);
 

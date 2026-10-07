@@ -19,7 +19,7 @@ final class AdminSessionFlagCannotBypassPermissionTest extends TestCase
     {
         $_SESSION = ['admin_authenticated' => true];
         $middleware = new AdminAuthMiddleware(new PrincipalAuthorizationFake());
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200);

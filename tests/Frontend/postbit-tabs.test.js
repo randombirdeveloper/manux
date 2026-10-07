@@ -184,4 +184,3 @@ describe('Postbit Tabs and Stat Interaction', () => {
     expect(form.getAttribute('data-swal-confirm-btn')).toBe('Evet, Çözüm Seç');
   });
 });
-

@@ -12,8 +12,8 @@ class ApiVersioningAndRoutingTest extends TestCase
 {
     public function testApiV2VersioningRouteResolution(): void
     {
-        $router = new Router();
-        \App\Core\FileLoader::load('routes.api', ['router' => $router]);
+        $app = \App\Core\FileLoader::load('bootstrap.app');
+        $router = $app->getRouter();
 
         $req = new Psr7Request('GET', route_path('api.v2.get.version'));
         $res = $router->handle($req);

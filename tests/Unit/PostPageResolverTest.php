@@ -39,14 +39,14 @@ final class PostPageResolverTest extends TestCase
 
     public function testResolvePerPageFromSettings(): void
     {
-        $settingsWithCustom = new class {
+        $settingsWithCustom = new class () {
             public function get(string $key): mixed
             {
                 return $key === 'threads_per_page' ? 15 : null;
             }
         };
 
-        $settingsWithInvalid = new class {
+        $settingsWithInvalid = new class () {
             public function get(string $key): mixed
             {
                 return $key === 'threads_per_page' ? 'invalid' : null;
@@ -61,7 +61,7 @@ final class PostPageResolverTest extends TestCase
 
     public function testResolvePageForPostWithMockRepository(): void
     {
-        $mockPosts = new class {
+        $mockPosts = new class () {
             public function count(array $criteria = []): int
             {
                 $postIdCriteria = $criteria['id'] ?? [];
@@ -73,7 +73,7 @@ final class PostPageResolverTest extends TestCase
             }
         };
 
-        $settings = new class {
+        $settings = new class () {
             public function get(string $key): mixed
             {
                 return 10;

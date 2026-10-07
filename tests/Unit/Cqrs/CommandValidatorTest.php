@@ -13,7 +13,7 @@ final class CommandValidatorTest extends TestCase
 {
     public function testValidCommandPassesValidation(): void
     {
-        $command = new class implements CommandInterface {
+        $command = new class () implements CommandInterface {
             public string $title = 'Valid Thread Title';
             public string $email = 'user@example.com';
             public int $count = 5;
@@ -31,7 +31,7 @@ final class CommandValidatorTest extends TestCase
 
     public function testInvalidCommandThrowsValidationException(): void
     {
-        $command = new class implements CommandInterface {
+        $command = new class () implements CommandInterface {
             public string $title = 'ab';
             public string $email = 'not-an-email';
         };

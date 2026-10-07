@@ -28,7 +28,7 @@ final class AnimeEmotesPluginTest extends TestCase
         Hook::clearHooks();
         ThemeHookEngine::getInstance()->clear();
 
-        $this->fakeRepo = new class implements AnimeEmoteRepositoryInterface {
+        $this->fakeRepo = new class () implements AnimeEmoteRepositoryInterface {
             private array $emotes = [];
             private array $categories = [];
 
@@ -72,22 +72,64 @@ final class AnimeEmotesPluginTest extends TestCase
                 );
             }
 
-            public function findActiveByTenant(string $tenantId): array { return $this->emotes; }
-            public function findById(int $id, string $tenantId = 'default'): ?AnimeEmote { return $this->emotes[0] ?? null; }
-            public function findByCode(string $tenantId, string $code): ?AnimeEmote {
-                foreach ($this->emotes as $e) { if ($e->code === $code) return $e; }
+            public function findActiveByTenant(string $tenantId): array
+            {
+                return $this->emotes;
+            }
+            public function findById(int $id, string $tenantId = 'default'): ?AnimeEmote
+            {
+                return $this->emotes[0] ?? null;
+            }
+            public function findByCode(string $tenantId, string $code): ?AnimeEmote
+            {
+                foreach ($this->emotes as $e) {
+                    if ($e->code === $code) {
+                        return $e;
+                    }
+                }
                 return null;
             }
-            public function findByCategory(string $tenantId, int $categoryId): array { return $this->emotes; }
-            public function findAll(string $tenantId = 'default', int $limit = 100, int $offset = 0): array { return $this->emotes; }
-            public function countAll(string $tenantId = 'default'): int { return count($this->emotes); }
-            public function save(AnimeEmote $emote): AnimeEmote { $this->emotes[] = $emote; return $emote; }
-            public function delete(int $id, string $tenantId = 'default'): bool { return true; }
-            public function findAllCategories(string $tenantId = 'default'): array { return $this->categories; }
-            public function findCategoryById(int $id, string $tenantId = 'default'): ?AnimeEmoteCategory { return $this->categories[0] ?? null; }
-            public function saveCategory(AnimeEmoteCategory $category): AnimeEmoteCategory { return $category; }
-            public function deleteCategory(int $id, string $tenantId = 'default'): bool { return true; }
-            public function updateOrder(int $id, int $orderNum, string $tenantId = 'default'): bool { return true; }
+            public function findByCategory(string $tenantId, int $categoryId): array
+            {
+                return $this->emotes;
+            }
+            public function findAll(string $tenantId = 'default', int $limit = 100, int $offset = 0): array
+            {
+                return $this->emotes;
+            }
+            public function countAll(string $tenantId = 'default'): int
+            {
+                return count($this->emotes);
+            }
+            public function save(AnimeEmote $emote): AnimeEmote
+            {
+                $this->emotes[] = $emote;
+                return $emote;
+            }
+            public function delete(int $id, string $tenantId = 'default'): bool
+            {
+                return true;
+            }
+            public function findAllCategories(string $tenantId = 'default'): array
+            {
+                return $this->categories;
+            }
+            public function findCategoryById(int $id, string $tenantId = 'default'): ?AnimeEmoteCategory
+            {
+                return $this->categories[0] ?? null;
+            }
+            public function saveCategory(AnimeEmoteCategory $category): AnimeEmoteCategory
+            {
+                return $category;
+            }
+            public function deleteCategory(int $id, string $tenantId = 'default'): bool
+            {
+                return true;
+            }
+            public function updateOrder(int $id, int $orderNum, string $tenantId = 'default'): bool
+            {
+                return true;
+            }
         };
 
         $cacheDir = sys_get_temp_dir() . '/test_emotes_cache_' . uniqid();

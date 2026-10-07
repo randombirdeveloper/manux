@@ -19,7 +19,7 @@ class RememberLoginServiceTest extends TestCase
         parent::setUp();
         $this->storage = [];
 
-        $this->repository = new class($this->storage) implements RememberLoginTokenRepositoryInterface {
+        $this->repository = new class ($this->storage) implements RememberLoginTokenRepositoryInterface {
             public function __construct(private array &$storage)
             {
             }

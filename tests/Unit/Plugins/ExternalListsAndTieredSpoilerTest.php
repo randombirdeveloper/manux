@@ -17,7 +17,7 @@ final class ExternalListsAndTieredSpoilerTest extends TestCase
 {
     public function testMalApiClientCalculatesStatsAndPreservesOnFailure(): void
     {
-        $httpClient = new class implements HttpClientInterface {
+        $httpClient = new class () implements HttpClientInterface {
             public int $callCount = 0;
             public function request(string $method, string $url, array $headers = [], string $body = '', int $timeoutSeconds = 10): HttpResponse
             {
@@ -57,7 +57,7 @@ final class ExternalListsAndTieredSpoilerTest extends TestCase
 
     public function testAniListApiClientParsesRateLimitHeaders(): void
     {
-        $httpClient = new class implements HttpClientInterface {
+        $httpClient = new class () implements HttpClientInterface {
             public function request(string $method, string $url, array $headers = [], string $body = '', int $timeoutSeconds = 10): HttpResponse
             {
                 $responseHeaders = [
@@ -92,7 +92,7 @@ final class ExternalListsAndTieredSpoilerTest extends TestCase
 
     public function testKitsuApiClientSendsCorrectHeadersAndParsesResponse(): void
     {
-        $httpClient = new class implements HttpClientInterface {
+        $httpClient = new class () implements HttpClientInterface {
             public array $capturedHeaders = [];
             public function request(string $method, string $url, array $headers = [], string $body = '', int $timeoutSeconds = 10): HttpResponse
             {
@@ -116,23 +116,37 @@ final class ExternalListsAndTieredSpoilerTest extends TestCase
 
     public function testTieredSpoilerProgressAccessVerification(): void
     {
-        $mockProgressPort = new class implements UserProgressPort {
-            public function getUserProgress(int $userId, int $mediaId, string $tenantId = 'default'): ?array { return null; }
-            public function updateUserProgress(int $userId, int $mediaId, int $progress = 0, float|int|null $progressChapters = 0.0, int|string|null $progressVolumes = 0, ?float $score = null, ?string $status = null, ?string $notes = null, string $tenantId = 'default'): bool { return true; }
-            public function isUserAtOrBeyondEpisode(int $userId, int $mediaId, float $episodeNumber, string $tenantId = 'default'): bool {
+        $mockProgressPort = new class () implements UserProgressPort {
+            public function getUserProgress(int $userId, int $mediaId, string $tenantId = 'default'): ?array
+            {
+                return null;
+            }
+            public function updateUserProgress(int $userId, int $mediaId, int $progress = 0, float|int|null $progressChapters = 0.0, int|string|null $progressVolumes = 0, ?float $score = null, ?string $status = null, ?string $notes = null, string $tenantId = 'default'): bool
+            {
+                return true;
+            }
+            public function isUserAtOrBeyondEpisode(int $userId, int $mediaId, float $episodeNumber, string $tenantId = 'default'): bool
+            {
                 if ($userId === 101 && $mediaId === 50) {
                     return $episodeNumber <= 12.0;
                 }
                 return false;
             }
-            public function isUserAtOrBeyondChapter(int $userId, int $mediaId, float $chapterNumber, string $tenantId = 'default'): bool {
+            public function isUserAtOrBeyondChapter(int $userId, int $mediaId, float $chapterNumber, string $tenantId = 'default'): bool
+            {
                 if ($userId === 101 && $mediaId === 50) {
                     return $chapterNumber <= 105.5;
                 }
                 return false;
             }
-            public function getWatchedEpisodesCount(int $userId, string $tenantId = 'default'): int { return 0; }
-            public function getReadChaptersCount(int $userId, string $tenantId = 'default'): int { return 0; }
+            public function getWatchedEpisodesCount(int $userId, string $tenantId = 'default'): int
+            {
+                return 0;
+            }
+            public function getReadChaptersCount(int $userId, string $tenantId = 'default'): int
+            {
+                return 0;
+            }
         };
 
         $parser = new SpoilerParser($mockProgressPort);

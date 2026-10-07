@@ -26,14 +26,14 @@ final class WebhookTargetValidatorTest extends TestCase
     #[DataProvider('rejectedTargets')]
     public function testValidatorRejectsUnsafeTargets(string $url): void
     {
-        $validator = new WebhookTargetValidator(static fn(string $host): array => ['93.184.216.34']);
+        $validator = new WebhookTargetValidator(static fn (string $host): array => ['93.184.216.34']);
         $this->expectException(InvalidArgumentException::class);
         $validator->validate($url);
     }
 
     public function testValidatorReturnsPinnedPublicAddress(): void
     {
-        $validator = new WebhookTargetValidator(static fn(string $host): array => ['93.184.216.34']);
+        $validator = new WebhookTargetValidator(static fn (string $host): array => ['93.184.216.34']);
         $target = $validator->validate('https://example.com/hook');
 
         self::assertSame('example.com', $target['host']);
@@ -42,7 +42,7 @@ final class WebhookTargetValidatorTest extends TestCase
 
     public function testValidatorRejectsPrivateResolvedAddress(): void
     {
-        $validator = new WebhookTargetValidator(static fn(string $host): array => ['10.0.0.8']);
+        $validator = new WebhookTargetValidator(static fn (string $host): array => ['10.0.0.8']);
         $this->expectException(InvalidArgumentException::class);
         $validator->validate('https://example.com/hook');
     }

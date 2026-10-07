@@ -689,6 +689,21 @@
         "tr": "http://localhost:8080/admin/members/update/{id}",
         "de": "http://localhost:8080/admin/members/update/{id}"
     },
+    "admin.migration": {
+        "en": "http://localhost:8080/admin/migration",
+        "tr": "http://localhost:8080/admin/gecis-merkezi",
+        "de": "http://localhost:8080/admin/migration"
+    },
+    "admin.migration.report": {
+        "en": "http://localhost:8080/admin/migration/report/{uuid}",
+        "tr": "http://localhost:8080/admin/gecis-merkezi/rapor/{uuid}",
+        "de": "http://localhost:8080/admin/migration/bericht/{uuid}"
+    },
+    "admin.migration.wizard": {
+        "en": "http://localhost:8080/admin/migration/wizard",
+        "tr": "http://localhost:8080/admin/gecis-merkezi/sihirbaz",
+        "de": "http://localhost:8080/admin/migration/assistent"
+    },
     "admin.moderation": {
         "en": "http://localhost:8080/admin/moderation",
         "tr": "http://localhost:8080/admin/moderation",
@@ -1559,6 +1574,11 @@
         "tr": "http://localhost:8080/api/v1/forum-design/releases",
         "de": "http://localhost:8080/api/v1/forum-design/releases"
     },
+    "api.v1.get.migration.runs.uuid.status": {
+        "en": "http://localhost:8080/api/v1/migration/runs/{uuid}/status",
+        "tr": "http://localhost:8080/api/v1/migration/runs/{uuid}/status",
+        "de": "http://localhost:8080/api/v1/migration/runs/{uuid}/status"
+    },
     "api.v1.get.notifications": {
         "en": "http://localhost:8080/api/v1/notifications",
         "tr": "http://localhost:8080/api/v1/notifications",
@@ -1904,6 +1924,11 @@
         "tr": "http://localhost:8080/api/v1/auth/forgot-password",
         "de": "http://localhost:8080/api/v1/auth/forgot-password"
     },
+    "api.v1.post.auth.guest_nickname": {
+        "en": "http://localhost:8080/api/v1/auth/guest-nickname",
+        "tr": "http://localhost:8080/api/v1/auth/guest-nickname",
+        "de": "http://localhost:8080/api/v1/auth/guest-nickname"
+    },
     "api.v1.post.auth.login": {
         "en": "http://localhost:8080/api/v1/auth/login",
         "tr": "http://localhost:8080/api/v1/auth/login",
@@ -2033,6 +2058,41 @@
         "en": "http://localhost:8080/api/v1/markdown/preview",
         "tr": "http://localhost:8080/api/v1/markdown/preview",
         "de": "http://localhost:8080/api/v1/markdown/preview"
+    },
+    "api.v1.post.migration.analyze": {
+        "en": "http://localhost:8080/api/v1/migration/analyze",
+        "tr": "http://localhost:8080/api/v1/migration/analyze",
+        "de": "http://localhost:8080/api/v1/migration/analyze"
+    },
+    "api.v1.post.migration.runs": {
+        "en": "http://localhost:8080/api/v1/migration/runs",
+        "tr": "http://localhost:8080/api/v1/migration/runs",
+        "de": "http://localhost:8080/api/v1/migration/runs"
+    },
+    "api.v1.post.migration.runs.uuid.cutover": {
+        "en": "http://localhost:8080/api/v1/migration/runs/{uuid}/cutover",
+        "tr": "http://localhost:8080/api/v1/migration/runs/{uuid}/cutover",
+        "de": "http://localhost:8080/api/v1/migration/runs/{uuid}/cutover"
+    },
+    "api.v1.post.migration.runs.uuid.rollback": {
+        "en": "http://localhost:8080/api/v1/migration/runs/{uuid}/rollback",
+        "tr": "http://localhost:8080/api/v1/migration/runs/{uuid}/rollback",
+        "de": "http://localhost:8080/api/v1/migration/runs/{uuid}/rollback"
+    },
+    "api.v1.post.migration.runs.uuid.selection": {
+        "en": "http://localhost:8080/api/v1/migration/runs/{uuid}/selection",
+        "tr": "http://localhost:8080/api/v1/migration/runs/{uuid}/selection",
+        "de": "http://localhost:8080/api/v1/migration/runs/{uuid}/selection"
+    },
+    "api.v1.post.migration.runs.uuid.start": {
+        "en": "http://localhost:8080/api/v1/migration/runs/{uuid}/start",
+        "tr": "http://localhost:8080/api/v1/migration/runs/{uuid}/start",
+        "de": "http://localhost:8080/api/v1/migration/runs/{uuid}/start"
+    },
+    "api.v1.post.migration.runs.uuid.validate": {
+        "en": "http://localhost:8080/api/v1/migration/runs/{uuid}/validate",
+        "tr": "http://localhost:8080/api/v1/migration/runs/{uuid}/validate",
+        "de": "http://localhost:8080/api/v1/migration/runs/{uuid}/validate"
     },
     "api.v1.post.notifications.id.read": {
         "en": "http://localhost:8080/api/v1/notifications/{id}/read",

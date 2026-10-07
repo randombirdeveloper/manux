@@ -1,0 +1,80 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "ManuxReleaseManifest",
+    "type": "object",
+    "required": [
+        "name",
+        "version",
+        "releaseChannel",
+        "extensionContractVersion",
+        "marketplaceApiVersion",
+        "databaseSchemaVersion",
+        "platform",
+        "themes",
+        "officialExtensions",
+        "artifacts"
+    ],
+    "properties": {
+        "name": {
+            "type": "string"
+        },
+        "version": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[a-zA-Z0-9.]+)?$"
+        },
+        "releaseChannel": {
+            "type": "string",
+            "enum": ["stable", "rc", "beta", "alpha"]
+        },
+        "extensionContractVersion": {
+            "type": "string"
+        },
+        "marketplaceApiVersion": {
+            "type": "string"
+        },
+        "databaseSchemaVersion": {
+            "type": "integer",
+            "minimum": 1
+        },
+        "platform": {
+            "type": "object",
+            "required": ["minPhp", "supportedPhpMatrix", "supportedDatabases", "supportedCaches"],
+            "properties": {
+                "minPhp": {
+                    "type": "string"
+                },
+                "supportedPhpMatrix": {
+                    "type": "array",
+                    "items": { "type": "string" }
+                },
+                "supportedDatabases": {
+                    "type": "array",
+                    "items": { "type": "string" }
+                },
+                "supportedCaches": {
+                    "type": "array",
+                    "items": { "type": "string" }
+                }
+            }
+        },
+        "themes": {
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+        },
+        "officialExtensions": {
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+        },
+        "artifacts": {
+            "type": "object",
+            "required": ["archivePrefix", "archiveFormat", "sbomFormat", "hashAlgorithm", "signatureAlgorithm"],
+            "properties": {
+                "archivePrefix": { "type": "string" },
+                "archiveFormat": { "type": "string" },
+                "sbomFormat": { "type": "string" },
+                "hashAlgorithm": { "type": "string" },
+                "signatureAlgorithm": { "type": "string" }
+            }
+        }
+    }
+}

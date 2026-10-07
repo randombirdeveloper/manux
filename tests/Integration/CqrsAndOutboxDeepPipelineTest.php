@@ -22,7 +22,8 @@ class DummyCqrsCommand implements CommandInterface
         public int $user_id = 1,
         public string $title = 'Test Command',
         public string $ip_address = '192.168.1.100'
-    ) {}
+    ) {
+    }
 }
 
 class DummyCqrsCommandHandler implements CommandHandlerInterface

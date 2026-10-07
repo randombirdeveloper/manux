@@ -27,7 +27,7 @@ final class ExperienceApiControllersTest extends TestCase
     {
         parent::setUp();
 
-        $this->prefRepo = new class implements UserThemePreferenceRepositoryInterface {
+        $this->prefRepo = new class () implements UserThemePreferenceRepositoryInterface {
             public array $saved = [];
 
             public function getPreferences(int $userId, string $tenantId = 'default', string $themeName = 'default'): array
@@ -48,7 +48,7 @@ final class ExperienceApiControllersTest extends TestCase
             }
         };
 
-        $this->transRepo = new class implements TranslationOverrideRepositoryInterface {
+        $this->transRepo = new class () implements TranslationOverrideRepositoryInterface {
             public array $overrides = [];
 
             public function getOverrides(string $locale, string $themeName = 'default', string $tenantId = 'default'): array

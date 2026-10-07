@@ -7,6 +7,7 @@ namespace Tests\Integration;
 use App\Infrastructure\Documentation\OpenApiGenerator;
 use App\I18n\Translator;
 use PHPUnit\Framework\TestCase;
+
 class OpenApiDocumentationTest extends TestCase
 {
     public function testOpenApiYamlFileExistsAndIsValidYaml(): void

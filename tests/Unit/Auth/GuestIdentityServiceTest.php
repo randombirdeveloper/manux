@@ -21,7 +21,7 @@ class GuestIdentityServiceTest extends TestCase
         }
         unset($_SESSION['guest_nickname']);
 
-        $userRepo = new class implements UserRepositoryInterface {
+        $userRepo = new class () implements UserRepositoryInterface {
             public function find(int $id): ?User
             {
                 return null;

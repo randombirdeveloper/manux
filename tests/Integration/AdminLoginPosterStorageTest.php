@@ -38,11 +38,15 @@ final class AdminLoginPosterStorageTest extends TestCase
 
     private function cleanDir(string $dir): void
     {
-        if (!is_dir($dir)) return;
+        if (!is_dir($dir)) {
+            return;
+        }
         $files = glob($dir . '/*');
         if ($files !== false) {
             foreach ($files as $f) {
-                if (is_file($f)) unlink($f);
+                if (is_file($f)) {
+                    unlink($f);
+                }
             }
         }
         @rmdir($dir);

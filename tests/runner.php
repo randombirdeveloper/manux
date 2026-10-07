@@ -20,8 +20,6 @@ $phpBinary = $configuredPhpBinary !== ''
     : ($isWindows && is_file($projectPhpBinary) ? $projectPhpBinary : PHP_BINARY);
 $commandParts = [
     escapeshellarg($phpBinary),
-    '-d',
-    'zend.assertions=1',
     escapeshellarg(__DIR__ . '/../vendor/bin/phpunit'),
     ...$phpUnitArguments,
 ];

@@ -174,8 +174,9 @@ class SecurityHardeningTest extends TestCase
     public function testRateLimiterMiddlewareThrottlesRequests(): void
     {
         $limiter = new RateLimiterMiddleware(null, 2, 60, 'test_unit_isolated_' . uniqid());
-        $handler = new class implements RequestHandlerInterface {
-            public function handle(ServerRequestInterface $request): ResponseInterface {
+        $handler = new class () implements RequestHandlerInterface {
+            public function handle(ServerRequestInterface $request): ResponseInterface
+            {
                 return new Psr7Response(200, [], 'OK');
             }
         };

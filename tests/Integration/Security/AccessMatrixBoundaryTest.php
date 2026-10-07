@@ -198,7 +198,7 @@ final class AccessMatrixBoundaryTest extends TestCase
         $thread->is_pinned = false;
         $thread->is_locked = false;
         $this->threadRepo->save($thread);
-
+        $this->auth->allow((int)$owner->id, 'thread.edit');
         $this->auth->deny((int)$owner->id, 'thread.pin');
         $this->auth->deny((int)$owner->id, 'thread.lock');
 

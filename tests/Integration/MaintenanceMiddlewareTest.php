@@ -31,7 +31,7 @@ final class MaintenanceMiddlewareTest extends TestCase
         $this->settings = new SettingsSchemaManager();
         $this->manager = new DefaultMaintenanceManager(null, $this->settings);
 
-        $this->dummyHandler = new class implements RequestHandlerInterface {
+        $this->dummyHandler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, ['Content-Type' => 'text/html'], 'OK');

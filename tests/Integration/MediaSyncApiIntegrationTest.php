@@ -35,7 +35,7 @@ final class MediaSyncApiIntegrationTest extends TestCase
         $repo = new \App\Plugins\MediaLibraryPlugin\Infrastructure\Persistence\MediaSyncRepository($this->connection);
         $this->syncHub = new MediaSyncHubService($repo, $progressPortMock);
 
-        $dummyProvider = new class implements ExternalListProviderInterface {
+        $dummyProvider = new class () implements ExternalListProviderInterface {
             public function getProviderKey(): string
             {
                 return 'anilist';

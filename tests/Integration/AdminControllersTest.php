@@ -20,6 +20,7 @@ use App\I18n\Translator;
 use App\Http\Psr7Request;
 use App\Search\SearchManager;
 use App\View\TemplateEngine;
+
 \App\Core\FileLoader::requireOnce('database.seeder');
 use Database\Seeders\DatabaseSeeder;
 
@@ -91,7 +92,7 @@ final class AdminControllersTest extends TestCase
     private function createSearchController(SearchManager $searchManager): AdminSearchController
     {
         $translator = new Translator();
-        $provider = new class implements SpotlightSearchProviderInterface {
+        $provider = new class () implements SpotlightSearchProviderInterface {
             public function search(string $query): array
             {
                 return [['type' => 'module', 'category' => '', 'title' => '', 'url' => '', 'icon' => 'fa-link']];

@@ -22,7 +22,7 @@ class CqrsBadgeCommandHandlerTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->badgeRepo = new class implements BadgeRepositoryInterface {
+        $this->badgeRepo = new class () implements BadgeRepositoryInterface {
             public array $items = [];
             private int $autoId = 1;
 
@@ -63,12 +63,12 @@ class CqrsBadgeCommandHandlerTest extends TestCase
 
             public function findActive(): array
             {
-                return array_values(array_filter($this->items, fn(Badge $b) => !empty($b->is_active)));
+                return array_values(array_filter($this->items, fn (Badge $b) => !empty($b->is_active)));
             }
 
             public function findByMinReputation(int $reputation): array
             {
-                return array_values(array_filter($this->items, fn(Badge $b) => $b->min_reputation <= $reputation));
+                return array_values(array_filter($this->items, fn (Badge $b) => $b->min_reputation <= $reputation));
             }
 
             public function findByUser(int $userId): array

@@ -12,6 +12,7 @@ use App\Domain\Entities\Category;
 use App\Domain\Entities\Post;
 use App\Domain\Entities\Thread;
 use App\Domain\Entities\User;
+
 \App\Core\FileLoader::requireOnce('database.seeder');
 use Database\Seeders\DatabaseSeeder;
 

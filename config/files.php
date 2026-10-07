@@ -160,6 +160,9 @@ return [
     'routes.engagement.web' => 'app/Modules/Engagement/Infrastructure/Http/Routes/web.php',
     'routes.engagement.api' => 'app/Modules/Engagement/Infrastructure/Http/Routes/api.php',
 
+    'routes.migration.web' => 'app/Modules/Migration/Infrastructure/Http/Routes/web.php',
+    'routes.migration.api' => 'app/Modules/Migration/Infrastructure/Http/Routes/api.php',
+
     'plugin.blog.routes.web' => 'app/Plugins/BlogPlugin/Infrastructure/Http/Routes/web.php',
     'plugin.blog.routes.web_public' => 'app/Plugins/BlogPlugin/Infrastructure/Http/Routes/web_public.php',
     'plugin.blog.routes.web_admin' => 'app/Plugins/BlogPlugin/Infrastructure/Http/Routes/web_admin.php',
@@ -186,6 +189,7 @@ return [
     'metadata.identity_access.user_session' => 'app/Modules/IdentityAccess/Infrastructure/Persistence/Metadata/user_session_metadata.php',
     'metadata.identity_access.social' => 'app/Modules/IdentityAccess/Infrastructure/Persistence/Metadata/social_metadata.php',
     'metadata.identity_access.email_change' => 'app/Modules/IdentityAccess/Infrastructure/Persistence/Metadata/email_change_metadata.php',
+    'metadata.migration' => 'app/Modules/Migration/Infrastructure/Persistence/Metadata/migration_metadata.php',
 
     'plugin.badge.views.badge_list' => 'app/Plugins/BadgePlugin/Resources/views/components/badge_list.php',
     'plugin.direct_message.views.chat_popover' => 'app/Plugins/DirectMessagePlugin/Resources/views/components/chat_popover.php',

@@ -19,13 +19,13 @@ class GuestIdentityMiddlewareTest extends TestCase
 {
     private function createRbac(bool $guestAllowed): RbacEngine
     {
-        return new class($guestAllowed) extends RbacEngine {
+        return new class ($guestAllowed) extends RbacEngine {
             public function __construct(private readonly bool $guestAllowed)
             {
                 parent::__construct();
             }
 
-            public function guestHasPermission(string $permission): bool
+            public function guestHasPermission(\App\Contracts\Security\PermissionKeyInterface|\BackedEnum|string $permission): bool
             {
                 return $this->guestAllowed;
             }
@@ -58,7 +58,7 @@ class GuestIdentityMiddlewareTest extends TestCase
         $request = new Psr7Request('GET', route_path('threads.create'));
         $capturedUserId = null;
 
-        $handler = new class($capturedUserId) implements RequestHandlerInterface {
+        $handler = new class ($capturedUserId) implements RequestHandlerInterface {
             public function __construct(private mixed &$userId)
             {
             }
@@ -85,7 +85,7 @@ class GuestIdentityMiddlewareTest extends TestCase
         );
 
         $request = new Psr7Request('GET', route_path('threads.create'));
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, [], 'OK');
@@ -109,7 +109,7 @@ class GuestIdentityMiddlewareTest extends TestCase
         $request = new Psr7Request('GET', route_path('threads.create'));
         $isGuest = false;
 
-        $handler = new class($isGuest) implements RequestHandlerInterface {
+        $handler = new class ($isGuest) implements RequestHandlerInterface {
             public function __construct(private bool &$guest)
             {
             }
@@ -139,7 +139,7 @@ class GuestIdentityMiddlewareTest extends TestCase
             ->withHeader('Accept', 'application/json')
             ->withParsedBody(['title' => 'Sample', 'content' => 'Sample content']);
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, [], 'OK');
@@ -168,7 +168,7 @@ class GuestIdentityMiddlewareTest extends TestCase
             ]);
 
         $capturedNickname = null;
-        $handler = new class($capturedNickname) implements RequestHandlerInterface {
+        $handler = new class ($capturedNickname) implements RequestHandlerInterface {
             public function __construct(private mixed &$nickname)
             {
             }

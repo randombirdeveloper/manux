@@ -47,8 +47,8 @@ class ArrayMultilingualRouteTest extends TestCase
             session_start();
         }
         $_SESSION = ['admin_authenticated' => true, 'user_id' => $user?->id, 'role_id' => $role?->id];
-        $router = new Router();
-        \App\Core\FileLoader::load('routes.web', ['router' => $router]);
+        $app = \App\Core\FileLoader::load('bootstrap.app');
+        $router = $app->getRouter();
 
         $resEng = $router->handle(new Psr7Request('GET', route_path('admin.settings.store')));
         $resTr = $router->handle(new Psr7Request('GET', route_path('admin.settings.store', [], 'tr')));

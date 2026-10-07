@@ -135,6 +135,8 @@ final class UpdateThreadHandlerTest extends TestCase
         $post->content = 'Old content';
         $this->store->save($post);
 
+        $this->auth->allow(15, 'thread.edit');
+
         $command = new UpdateThreadCommand(
             7,
             15,

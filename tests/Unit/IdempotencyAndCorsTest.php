@@ -49,8 +49,9 @@ class IdempotencyAndCorsTest extends TestCase
         $cors = new CorsMiddleware();
         $request = new Psr7Request('OPTIONS', route_path('api.v1.post.threads'));
 
-        $dummyHandler = new class implements RequestHandlerInterface {
-            public function handle(ServerRequestInterface $r): ResponseInterface {
+        $dummyHandler = new class () implements RequestHandlerInterface {
+            public function handle(ServerRequestInterface $r): ResponseInterface
+            {
                 return new Psr7Response();
             }
         };
@@ -66,8 +67,9 @@ class IdempotencyAndCorsTest extends TestCase
         $cors = new CorsMiddleware();
         $request = (new Psr7Request('GET', '/api/v1/threads'))->withHeader('Origin', 'https://frontend.example.com');
 
-        $dummyHandler = new class implements RequestHandlerInterface {
-            public function handle(ServerRequestInterface $r): ResponseInterface {
+        $dummyHandler = new class () implements RequestHandlerInterface {
+            public function handle(ServerRequestInterface $r): ResponseInterface
+            {
                 return new Psr7Response(200, [], 'ok');
             }
         };

@@ -61,16 +61,20 @@ class UserSettingsIntegrationTest extends TestCase
         $this->users[55] = $user;
 
         $this->userRepo = $this->createMock(UserRepositoryInterface::class);
-        $this->userRepo->method('find')->willReturnCallback(fn($id) => $this->users[$id] ?? null);
+        $this->userRepo->method('find')->willReturnCallback(fn ($id) => $this->users[$id] ?? null);
         $this->userRepo->method('findByUsername')->willReturnCallback(function ($username) {
             foreach ($this->users as $u) {
-                if ($u->username === $username) return $u;
+                if ($u->username === $username) {
+                    return $u;
+                }
             }
             return null;
         });
         $this->userRepo->method('findByEmail')->willReturnCallback(function ($email) {
             foreach ($this->users as $u) {
-                if (strtolower($u->email) === strtolower($email)) return $u;
+                if (strtolower($u->email) === strtolower($email)) {
+                    return $u;
+                }
             }
             return null;
         });
@@ -79,7 +83,7 @@ class UserSettingsIntegrationTest extends TestCase
             return true;
         });
 
-        $this->pendingRepo = new class($this->pendingRecords) implements PendingEmailChangeRepositoryInterface {
+        $this->pendingRepo = new class ($this->pendingRecords) implements PendingEmailChangeRepositoryInterface {
             public function __construct(private array &$records)
             {
             }

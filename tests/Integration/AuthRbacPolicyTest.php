@@ -15,6 +15,7 @@ use App\Database\EntityManager;
 use App\Database\MigrationRunner;
 use App\Domain\Entities\Thread;
 use App\Domain\Entities\User;
+
 \App\Core\FileLoader::requireOnce('database.seeder');
 use Database\Seeders\DatabaseSeeder;
 

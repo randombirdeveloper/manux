@@ -37,20 +37,20 @@ final class DmPrivacyEnforcementTest extends TestCase
 
         $this->connection = new Connection(['driver' => 'sqlite', 'database' => ':memory:']);
         $this->em = new EntityManager($this->connection);
-        $this->container->singleton(EntityStoreInterface::class, fn() => $this->em);
+        $this->container->singleton(EntityStoreInterface::class, fn () => $this->em);
 
         $runner = new MigrationRunner($this->connection);
         $runner->runUp();
 
         $this->privacyRepo = new PdoUserPrivacySettingRepository($this->connection);
         $this->friendshipRepo = new PdoUserFriendshipRepository($this->connection);
-        $this->container->singleton(UserPrivacySettingRepositoryInterface::class, fn() => $this->privacyRepo);
-        $this->container->singleton(UserFriendshipRepositoryInterface::class, fn() => $this->friendshipRepo);
-        $this->container->singleton(PdoUserPrivacySettingRepository::class, fn() => $this->privacyRepo);
-        $this->container->singleton(PdoUserFriendshipRepository::class, fn() => $this->friendshipRepo);
+        $this->container->singleton(UserPrivacySettingRepositoryInterface::class, fn () => $this->privacyRepo);
+        $this->container->singleton(UserFriendshipRepositoryInterface::class, fn () => $this->friendshipRepo);
+        $this->container->singleton(PdoUserPrivacySettingRepository::class, fn () => $this->privacyRepo);
+        $this->container->singleton(PdoUserFriendshipRepository::class, fn () => $this->friendshipRepo);
 
         $this->manager = new DefaultDirectMessageManager($this->connection, null, $this->em);
-        $this->container->singleton(DirectMessageManagerInterface::class, fn() => $this->manager);
+        $this->container->singleton(DirectMessageManagerInterface::class, fn () => $this->manager);
 
         $this->controller = new DmChatApiController($this->manager);
 

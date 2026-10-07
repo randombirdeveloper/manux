@@ -49,7 +49,7 @@ final class SessionFingerprintSecurityTest extends TestCase
         $request = (new Psr7Request('GET', '/forum'))
             ->withHeader('User-Agent', $ua);
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, [], 'OK');
@@ -78,7 +78,7 @@ final class SessionFingerprintSecurityTest extends TestCase
         $request = (new Psr7Request('GET', '/forum'))
             ->withHeader('User-Agent', $hijackerUa);
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, [], 'OK');

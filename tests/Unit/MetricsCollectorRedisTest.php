@@ -91,7 +91,7 @@ final class MetricsCollectorRedisTest extends TestCase
 
     public function testRedisIntegration(): void
     {
-        $redisMock = new class {
+        $redisMock = new class () {
             public array $hIncrCalls = [];
             public array $hSetCalls = [];
 

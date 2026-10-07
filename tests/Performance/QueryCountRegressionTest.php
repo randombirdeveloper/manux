@@ -141,24 +141,30 @@ final class QueryCountRegressionTest extends TestCase
         }
 
         $queryCount = 0;
-        $countingConn = new class($conn->getPdo(), $queryCount) extends \App\Database\Connection {
-            public function __construct(private \PDO $innerPdo, private int &$count) {
+        $countingConn = new class ($conn->getPdo(), $queryCount) extends \App\Database\Connection {
+            public function __construct(private \PDO $innerPdo, private int &$count)
+            {
                 parent::__construct(['driver' => 'sqlite', 'database' => ':memory:']);
             }
-            public function getPdo(): \PDO {
-                return new class($this->innerPdo, $this->count) extends \PDO {
-                    public function __construct(private \PDO $p, private int &$c) {
+            public function getPdo(): \PDO
+            {
+                return new class ($this->innerPdo, $this->count) extends \PDO {
+                    public function __construct(private \PDO $p, private int &$c)
+                    {
                         parent::__construct('sqlite::memory:');
                     }
-                    public function prepare(string $query, array $options = []): \PDOStatement {
+                    public function prepare(string $query, array $options = []): \PDOStatement
+                    {
                         $this->c++;
                         return $this->p->prepare($query, $options);
                     }
-                    public function query(string $query, ?int $fetchMode = null, mixed ...$fetchModeArgs): \PDOStatement {
+                    public function query(string $query, ?int $fetchMode = null, mixed ...$fetchModeArgs): \PDOStatement
+                    {
                         $this->c++;
                         return $this->p->query($query, ...$fetchModeArgs);
                     }
-                    public function getAttribute(int $attribute): mixed {
+                    public function getAttribute(int $attribute): mixed
+                    {
                         return $this->p->getAttribute($attribute);
                     }
                 };
@@ -189,19 +195,23 @@ final class QueryCountRegressionTest extends TestCase
         }
 
         $queryCount = 0;
-        $countingPdo = new class($pdo, $queryCount) extends \PDO {
-            public function __construct(private \PDO $p, private int &$c) {
+        $countingPdo = new class ($pdo, $queryCount) extends \PDO {
+            public function __construct(private \PDO $p, private int &$c)
+            {
                 parent::__construct('sqlite::memory:');
             }
-            public function prepare(string $query, array $options = []): \PDOStatement {
+            public function prepare(string $query, array $options = []): \PDOStatement
+            {
                 $this->c++;
                 return $this->p->prepare($query, $options);
             }
-            public function query(string $query, ?int $fetchMode = null, mixed ...$fetchModeArgs): \PDOStatement {
+            public function query(string $query, ?int $fetchMode = null, mixed ...$fetchModeArgs): \PDOStatement
+            {
                 $this->c++;
                 return $this->p->query($query, ...$fetchModeArgs);
             }
-            public function getAttribute(int $attribute): mixed {
+            public function getAttribute(int $attribute): mixed
+            {
                 return $this->p->getAttribute($attribute);
             }
         };

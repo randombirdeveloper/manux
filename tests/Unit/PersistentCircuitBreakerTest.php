@@ -24,7 +24,7 @@ final class PersistentCircuitBreakerTest extends TestCase
 
         $breaker = new CircuitBreaker('billing_api', 2, 60, $mockCache);
 
-        $res = $breaker->call(fn() => 'payment_ok');
+        $res = $breaker->call(fn () => 'payment_ok');
         self::assertSame('payment_ok', $res);
 
         try {
@@ -47,7 +47,7 @@ final class PersistentCircuitBreakerTest extends TestCase
         self::assertSame('OPEN', $cachedState['status']);
         self::assertSame(2, $cachedState['failures']);
 
-        $fallbackResult = $breaker->call(fn() => 'live_call', fn() => 'fallback_executed');
+        $fallbackResult = $breaker->call(fn () => 'live_call', fn () => 'fallback_executed');
         self::assertSame('fallback_executed', $fallbackResult);
     }
 
@@ -73,12 +73,12 @@ final class PersistentCircuitBreakerTest extends TestCase
 
         $breaker = new CircuitBreaker('payment_gateway', 3, 30, $mockCache, 2);
 
-        $res1 = $breaker->call(fn() => 'attempt_1_ok');
+        $res1 = $breaker->call(fn () => 'attempt_1_ok');
         self::assertSame('attempt_1_ok', $res1);
         self::assertSame('HALF_OPEN', $storage['circuit_breaker:payment_gateway']['status']);
         self::assertSame(1, $storage['circuit_breaker:payment_gateway']['half_open_successes']);
 
-        $res2 = $breaker->call(fn() => 'attempt_2_ok');
+        $res2 = $breaker->call(fn () => 'attempt_2_ok');
         self::assertSame('attempt_2_ok', $res2);
         self::assertSame('CLOSED', $storage['circuit_breaker:payment_gateway']['status']);
         self::assertSame(0, $storage['circuit_breaker:payment_gateway']['half_open_successes']);
@@ -99,10 +99,10 @@ final class PersistentCircuitBreakerTest extends TestCase
             function () {
                 throw new \RuntimeException('Secondary cache failed');
             },
-            fn(): string => 'tertiary_stale_data',
+            fn (): string => 'tertiary_stale_data',
         ];
 
-        $result = $breaker->call(fn() => 'live', $fallbacks);
+        $result = $breaker->call(fn () => 'live', $fallbacks);
         self::assertSame('tertiary_stale_data', $result);
     }
 }

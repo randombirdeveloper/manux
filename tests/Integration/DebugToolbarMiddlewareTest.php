@@ -47,8 +47,9 @@ final class DebugToolbarMiddlewareTest extends TestCase
         $middleware = new DebugToolbarMiddleware($this->profiler, false);
         $request = new Psr7Request('GET', '/topics');
 
-        $handler = new class implements RequestHandlerInterface {
-            public function handle(ServerRequestInterface $request): ResponseInterface {
+        $handler = new class () implements RequestHandlerInterface {
+            public function handle(ServerRequestInterface $request): ResponseInterface
+            {
                 $response = new Psr7Response(200, ['Content-Type' => 'text/html']);
                 $response->getBody()->write('<html><body><h1>Topics</h1></body></html>');
                 return $response;
@@ -66,8 +67,9 @@ final class DebugToolbarMiddlewareTest extends TestCase
         $middleware = new DebugToolbarMiddleware($this->profiler, true);
         $request = new Psr7Request('GET', route_path('api.v1.post.threads'));
 
-        $handler = new class implements RequestHandlerInterface {
-            public function handle(ServerRequestInterface $request): ResponseInterface {
+        $handler = new class () implements RequestHandlerInterface {
+            public function handle(ServerRequestInterface $request): ResponseInterface
+            {
                 $response = new Psr7Response(200, ['Content-Type' => 'application/json']);
                 $response->getBody()->write('{"data":[]}');
                 return $response;
@@ -88,8 +90,9 @@ final class DebugToolbarMiddlewareTest extends TestCase
 
         $this->profiler->record('SELECT * FROM forums', 12.5);
 
-        $handler = new class implements RequestHandlerInterface {
-            public function handle(ServerRequestInterface $request): ResponseInterface {
+        $handler = new class () implements RequestHandlerInterface {
+            public function handle(ServerRequestInterface $request): ResponseInterface
+            {
                 $response = new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8']);
                 $response->getBody()->write('<!DOCTYPE html><html><body><main>Forum</main></body></html>');
                 return $response;
@@ -113,8 +116,9 @@ final class DebugToolbarMiddlewareTest extends TestCase
         $middleware = new DebugToolbarMiddleware($this->profiler, true);
         $request = new Psr7Request('GET', '/threads/preview');
 
-        $handler = new class implements RequestHandlerInterface {
-            public function handle(ServerRequestInterface $request): ResponseInterface {
+        $handler = new class () implements RequestHandlerInterface {
+            public function handle(ServerRequestInterface $request): ResponseInterface
+            {
                 $response = new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8']);
                 $response->getBody()->write('<div class="htmx-fragment"><p>Partial Fragment</p></div>');
                 return $response;
@@ -135,8 +139,9 @@ final class DebugToolbarMiddlewareTest extends TestCase
         $middleware = new DebugToolbarMiddleware($this->profiler, true);
         $request = new Psr7Request('GET', '/topics?page=2&sort=desc');
 
-        $handler = new class implements RequestHandlerInterface {
-            public function handle(ServerRequestInterface $request): ResponseInterface {
+        $handler = new class () implements RequestHandlerInterface {
+            public function handle(ServerRequestInterface $request): ResponseInterface
+            {
                 $response = new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8']);
                 $response->getBody()->write('<html><body>Topics</body></html>');
                 return $response;
@@ -193,9 +198,10 @@ final class DebugToolbarMiddlewareTest extends TestCase
         $this->profiler->record('SELECT 1 FROM previous_worker_request', 5.0);
         self::assertSame(1, $this->profiler->getQueryCount());
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public ?bool $hasActiveAttribute = null;
-            public function handle(ServerRequestInterface $request): ResponseInterface {
+            public function handle(ServerRequestInterface $request): ResponseInterface
+            {
                 $this->hasActiveAttribute = $request->getAttribute('debug_toolbar_active', false);
                 $response = new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8']);
                 $response->getBody()->write('<html><body>Feed</body></html>');

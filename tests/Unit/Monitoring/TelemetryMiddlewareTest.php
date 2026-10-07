@@ -32,7 +32,7 @@ final class TelemetryMiddlewareTest extends TestCase
             ->withAttribute('route_name', 'api.v1.threads')
             ->withAttribute('tenant_id', 'tenant_test');
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 usleep(5000);

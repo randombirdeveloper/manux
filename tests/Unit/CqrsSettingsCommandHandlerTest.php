@@ -17,7 +17,7 @@ class CqrsSettingsCommandHandlerTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->settingsRepo = new class implements SettingsRepositoryInterface {
+        $this->settingsRepo = new class () implements SettingsRepositoryInterface {
             public array $data = [];
 
             public function find(int $id): ?object

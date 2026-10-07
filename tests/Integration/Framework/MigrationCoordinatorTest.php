@@ -31,7 +31,7 @@ final class MigrationCoordinatorTest extends TestCase
     {
         $coordinator = new MigrationCoordinator();
 
-        $dummyMigrationClass = new class {
+        $dummyMigrationClass = new class () {
             public static int $runCount = 0;
             public function up(PDO $pdo): void
             {

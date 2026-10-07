@@ -17,7 +17,7 @@ final class QueueWorkerContractTest extends TestCase
 {
     public function testWorkerProcessesJobsAndStopsAtMaxJobs(): void
     {
-        $queue = new class implements QueueInterface {
+        $queue = new class () implements QueueInterface {
             public array $jobs = [];
 
             public function isHealthy(): bool
@@ -48,7 +48,7 @@ final class QueueWorkerContractTest extends TestCase
             }
         };
 
-        $dummyJob = new class extends Job {
+        $dummyJob = new class () extends Job {
             public bool $handled = false;
             public function handle(): void
             {
@@ -88,7 +88,7 @@ final class QueueWorkerContractTest extends TestCase
 
     public function testWorkerHandlesFailingJobAndRecordsFailedJob(): void
     {
-        $failingJob = new class extends Job {
+        $failingJob = new class () extends Job {
             public int $maxTries = 1;
             public function handle(): void
             {
@@ -96,7 +96,7 @@ final class QueueWorkerContractTest extends TestCase
             }
         };
 
-        $queue = new class implements QueueInterface {
+        $queue = new class () implements QueueInterface {
             public ?Job $job = null;
 
             public function isHealthy(): bool
@@ -131,7 +131,7 @@ final class QueueWorkerContractTest extends TestCase
 
         $queue->push($failingJob);
 
-        $failedRepo = new class implements FailedJobRepositoryInterface {
+        $failedRepo = new class () implements FailedJobRepositoryInterface {
             public array $failed = [];
 
             public function save(FailedJob $job): void
@@ -159,7 +159,9 @@ final class QueueWorkerContractTest extends TestCase
                 return $this->failed;
             }
 
-            public function delete(FailedJob $job): void {}
+            public function delete(FailedJob $job): void
+            {
+            }
 
             public function purge(): int
             {

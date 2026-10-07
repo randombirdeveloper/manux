@@ -20,7 +20,7 @@ final class ContentBlockRegistryTest extends TestCase
 
     public function testRegisterAndRenderBlock(): void
     {
-        $contributor = new class implements ContentBlockContributorInterface {
+        $contributor = new class () implements ContentBlockContributorInterface {
             public function getContentBlockTypes(): array
             {
                 return ['custom_sample'];

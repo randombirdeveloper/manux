@@ -60,12 +60,14 @@ final class TenantScopeContractTest extends TestCase
         $capturedTenantInContext = null;
         $capturedTenantInAttribute = null;
 
-        $handler = new class(function (ServerRequestInterface $req) use (&$capturedTenantInContext, &$capturedTenantInAttribute): ResponseInterface {
+        $handler = new class (function (ServerRequestInterface $req) use (&$capturedTenantInContext, &$capturedTenantInAttribute): ResponseInterface {
             $capturedTenantInContext = TenantContext::getCurrentTenant();
             $capturedTenantInAttribute = $req->getAttribute('tenant_id');
             return new Psr7Response(200, [], 'OK');
         }) implements RequestHandlerInterface {
-            public function __construct(private readonly \Closure $cb) {}
+            public function __construct(private readonly \Closure $cb)
+            {
+            }
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return ($this->cb)($request);

@@ -36,7 +36,7 @@ class GraphQLAndOAuthTest extends TestCase
 
     public function testGraphQLPostsAndThreadsQuery(): void
     {
-        $executor = new class implements GraphQLExecutorInterface {
+        $executor = new class () implements GraphQLExecutorInterface {
             public function execute(string $query, array $variables, ServerRequestInterface $request): array
             {
                 return ['threads' => [['id' => 1]], 'posts' => [['id' => 2]]];

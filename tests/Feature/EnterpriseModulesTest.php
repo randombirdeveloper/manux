@@ -39,22 +39,24 @@ class EnterpriseModulesTest extends TestCase
     {
         $breaker = new CircuitBreaker('search_service', 2, 30);
 
-        $result = $breaker->call(fn() => 'success', fn() => 'fallback');
+        $result = $breaker->call(fn () => 'success', fn () => 'fallback');
         $this->assertEquals('success', $result);
 
         try {
             $breaker->call(function () {
                 throw new \RuntimeException('API down');
             });
-        } catch (\Throwable $e) {}
+        } catch (\Throwable $e) {
+        }
 
         try {
             $breaker->call(function () {
                 throw new \RuntimeException('API down 2');
             });
-        } catch (\Throwable $e) {}
+        } catch (\Throwable $e) {
+        }
 
-        $fallbackResult = $breaker->call(fn() => 'should_not_run', fn() => 'circuit_open_fallback');
+        $fallbackResult = $breaker->call(fn () => 'should_not_run', fn () => 'circuit_open_fallback');
         $this->assertEquals('circuit_open_fallback', $fallbackResult);
     }
 
@@ -83,7 +85,7 @@ class EnterpriseModulesTest extends TestCase
 
     public function testGraphQLControllerQueryResolution(): void
     {
-        $executor = new class implements GraphQLExecutorInterface {
+        $executor = new class () implements GraphQLExecutorInterface {
             public function execute(string $query, array $variables, ServerRequestInterface $request): array
             {
                 return ['threads' => [['id' => 1, 'title' => 'Thread']]];

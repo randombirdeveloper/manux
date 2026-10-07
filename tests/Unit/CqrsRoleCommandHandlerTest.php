@@ -23,7 +23,7 @@ class CqrsRoleCommandHandlerTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->roleRepo = new class implements RoleRepositoryInterface {
+        $this->roleRepo = new class () implements RoleRepositoryInterface {
             public array $items = [];
             private int $autoId = 1;
 

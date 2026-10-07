@@ -33,7 +33,7 @@ final class ReputationShopPurchaseTest extends TestCase
 
         $this->shopService = new ShopService(new \App\Modules\Engagement\Infrastructure\Persistence\DatabaseShopRepository($this->connection));
 
-        $view = new class extends TemplateEngine {
+        $view = new class () extends TemplateEngine {
             public function __construct()
             {
             }

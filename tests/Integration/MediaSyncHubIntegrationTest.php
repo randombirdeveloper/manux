@@ -35,10 +35,19 @@ final class MediaSyncHubIntegrationTest extends TestCase
 
     public function testRegisterAndRetrieveProviders(): void
     {
-        $mockProvider = new class implements ExternalListProviderInterface {
-            public function getProviderKey(): string { return 'mock_mal'; }
-            public function getProviderName(): string { return 'Mock MAL'; }
-            public function search(string $query, string $type = 'anime', int $limit = 10): array { return []; }
+        $mockProvider = new class () implements ExternalListProviderInterface {
+            public function getProviderKey(): string
+            {
+                return 'mock_mal';
+            }
+            public function getProviderName(): string
+            {
+                return 'Mock MAL';
+            }
+            public function search(string $query, string $type = 'anime', int $limit = 10): array
+            {
+                return [];
+            }
             public function importUserList(string $remoteUsernameOrToken, array $options = []): array
             {
                 return [
@@ -47,7 +56,10 @@ final class MediaSyncHubIntegrationTest extends TestCase
                     ],
                 ];
             }
-            public function getRateLimitStatus(): array { return ['remaining' => 100]; }
+            public function getRateLimitStatus(): array
+            {
+                return ['remaining' => 100];
+            }
         };
 
         $this->hubService->registerProvider($mockProvider);
@@ -58,10 +70,19 @@ final class MediaSyncHubIntegrationTest extends TestCase
 
     public function testSyncUserMediaAndLogging(): void
     {
-        $mockProvider = new class implements ExternalListProviderInterface {
-            public function getProviderKey(): string { return 'anilist'; }
-            public function getProviderName(): string { return 'AniList'; }
-            public function search(string $query, string $type = 'anime', int $limit = 10): array { return []; }
+        $mockProvider = new class () implements ExternalListProviderInterface {
+            public function getProviderKey(): string
+            {
+                return 'anilist';
+            }
+            public function getProviderName(): string
+            {
+                return 'AniList';
+            }
+            public function search(string $query, string $type = 'anime', int $limit = 10): array
+            {
+                return [];
+            }
             public function importUserList(string $remoteUsernameOrToken, array $options = []): array
             {
                 return [
@@ -71,7 +92,10 @@ final class MediaSyncHubIntegrationTest extends TestCase
                     ],
                 ];
             }
-            public function getRateLimitStatus(): array { return ['remaining' => 100]; }
+            public function getRateLimitStatus(): array
+            {
+                return ['remaining' => 100];
+            }
         };
 
         $this->hubService->registerProvider($mockProvider);

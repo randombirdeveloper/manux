@@ -49,7 +49,7 @@ class PlanAuditVerificationTest extends TestCase
         parent::setUp();
         $this->em = app(EntityStoreInterface::class);
         if (!app()->has(\App\Application\Contracts\PrincipalAuthorizationInterface::class)) {
-            app()->singleton(\App\Application\Contracts\PrincipalAuthorizationInterface::class, fn() => new \App\Infrastructure\Authorization\EntityManagerPrincipalAuthorization($this->em));
+            app()->singleton(\App\Application\Contracts\PrincipalAuthorizationInterface::class, fn () => new \App\Infrastructure\Authorization\EntityManagerPrincipalAuthorization($this->em));
         }
     }
 
@@ -410,7 +410,7 @@ class PlanAuditVerificationTest extends TestCase
         $cache->set('test_key', 'cached_value', 60);
         $this->assertSame('cached_value', $cache->get('test_key'));
 
-        $computed = $cache->remember('remember_key', 60, static fn() => 'computed_result');
+        $computed = $cache->remember('remember_key', 60, static fn () => 'computed_result');
         $this->assertSame('computed_result', $computed);
 
         $cache->delete('test_key');

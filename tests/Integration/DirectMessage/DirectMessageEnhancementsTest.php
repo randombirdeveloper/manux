@@ -41,19 +41,19 @@ final class DirectMessageEnhancementsTest extends TestCase
         $connection = new Connection(['driver' => 'sqlite', 'database' => ':memory:']);
         (new MigrationRunner($connection))->runUp();
         $this->em = new EntityManager($connection);
-        $this->container->singleton(EntityStoreInterface::class, fn() => $this->em);
+        $this->container->singleton(EntityStoreInterface::class, fn () => $this->em);
 
         $this->streamProvider = new DefaultRealtimeStreamProvider($this->em);
-        $this->container->singleton(RealtimeStreamProviderInterface::class, fn() => $this->streamProvider);
+        $this->container->singleton(RealtimeStreamProviderInterface::class, fn () => $this->streamProvider);
 
         SettingsSchemaManager::$dbCache = null;
         $settingsRepo = new \App\Infrastructure\Persistence\EntityManagerSettingsRepository($this->em);
-        $this->container->singleton(\App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface::class, fn() => $settingsRepo);
+        $this->container->singleton(\App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface::class, fn () => $settingsRepo);
         $schemaManager = new SettingsSchemaManager($settingsRepo);
-        $this->container->singleton(SettingsSchemaManager::class, fn() => $schemaManager);
+        $this->container->singleton(SettingsSchemaManager::class, fn () => $schemaManager);
 
         $this->manager = new DefaultDirectMessageManager($connection, $this->streamProvider, $this->em);
-        $this->container->singleton(DirectMessageManagerInterface::class, fn() => $this->manager);
+        $this->container->singleton(DirectMessageManagerInterface::class, fn () => $this->manager);
     }
 
     public function testSoftDeleteReplacesBodyAndBlocksUnauthorized(): void
@@ -154,7 +154,7 @@ final class DirectMessageEnhancementsTest extends TestCase
         $privacy = $repo->getByUserId(5002);
         self::assertSame('nobody', $privacy->dm_privacy);
 
-        $this->container->singleton(\App\Domain\Repositories\UserPrivacySettingRepositoryInterface::class, fn() => $repo);
+        $this->container->singleton(\App\Domain\Repositories\UserPrivacySettingRepositoryInterface::class, fn () => $repo);
 
         $sendResult = $this->manager->sendMessage(5001, 5002, 0, 'Blocked by default privacy');
         self::assertSame(['error' => 'messages.dm_privacy_blocked'], $sendResult);

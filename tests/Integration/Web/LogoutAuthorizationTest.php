@@ -41,7 +41,7 @@ final class LogoutAuthorizationTest extends TestCase
             ->withParsedBody(['csrf_token' => $token]);
 
         $middleware = new CsrfMiddleware();
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public bool $handled = false;
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
@@ -64,7 +64,7 @@ final class LogoutAuthorizationTest extends TestCase
             ->withParsedBody(['_token' => $token]);
 
         $middleware = new CsrfMiddleware();
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public bool $handled = false;
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
@@ -88,7 +88,7 @@ final class LogoutAuthorizationTest extends TestCase
 
         $middleware = new DemoModeMiddleware($settings);
         $request = new Psr7Request('POST', route_path('logout'));
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public bool $handled = false;
             public function handle(ServerRequestInterface $request): ResponseInterface
             {

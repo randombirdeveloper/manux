@@ -68,7 +68,7 @@ class ExtendedPageBuilderAndCliTest extends TestCase
     {
         $layoutManager = new LayoutManager(new \App\Modules\Experience\Infrastructure\Persistence\DatabasePageLayoutRepository($this->connection));
         $customizer = new ThemeCustomizer(new \App\Modules\Experience\Infrastructure\Persistence\DatabaseThemeCustomizationRepository($this->connection));
-        $executor = new class($layoutManager, $customizer) implements GraphQLExecutorInterface {
+        $executor = new class ($layoutManager, $customizer) implements GraphQLExecutorInterface {
             public function __construct(
                 private readonly LayoutManager $layouts,
                 private readonly ThemeCustomizer $customizer

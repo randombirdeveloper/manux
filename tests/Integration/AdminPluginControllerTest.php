@@ -18,7 +18,9 @@ final class AdminPluginControllerTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->controller = app(AdminPluginController::class);
+        $container = \App\Core\Container::getInstance();
+        (new \App\Providers\InfrastructureServiceProvider($container))->register();
+        $this->controller = $container->get(AdminPluginController::class);
         $this->pluginManager = app(PluginManager::class);
         $this->pluginService = app(PluginAdminService::class);
     }
@@ -114,5 +116,49 @@ final class AdminPluginControllerTest extends TestCase
         $response = $this->controller->bulkAction($requestEmpty);
         $this->assertSame(302, $response->getStatusCode());
         $this->assertStringEndsWith(route_path('admin.plugins.store'), $response->getHeaderLine('Location'));
+    }
+
+    public function testIndexRendersAllSixTabs(): void
+    {
+        $tabs = ['installed', 'marketplace', 'updates', 'operations', 'trust', 'connection'];
+
+        foreach ($tabs as $tab) {
+            $request = new Psr7Request('GET', route_path('admin.plugins', ['tab' => $tab]));
+            $response = $this->controller->index($request);
+            $this->assertSame(200, $response->getStatusCode());
+            $body = (string)$response->getBody();
+            $this->assertNotEmpty($body);
+        }
+    }
+
+    public function testTestConnectionActionRedirectsWithSuccess(): void
+    {
+        $request = new Psr7Request('POST', route_path('admin.plugins'));
+        $response = $this->controller->testConnection($request);
+        $this->assertSame(302, $response->getStatusCode());
+    }
+
+    public function testCheckUpdatesActionRedirectsToUpdatesTab(): void
+    {
+        $request = new Psr7Request('POST', route_path('admin.plugins'));
+        $response = $this->controller->checkUpdates($request);
+        $this->assertSame(302, $response->getStatusCode());
+    }
+
+    public function testMarketplaceInstallActionWithEmptySlugRedirects(): void
+    {
+        $request = (new Psr7Request('POST', route_path('admin.plugins')))->withParsedBody([]);
+        $response = $this->controller->marketplaceInstall($request);
+        $this->assertSame(302, $response->getStatusCode());
+    }
+
+    public function testMarketplaceUpdateActionWithValidSlugRedirects(): void
+    {
+        $request = (new Psr7Request('POST', route_path('admin.plugins')))->withParsedBody([
+            'slug' => 'honeypot',
+            'target_version' => '1.1.0',
+        ]);
+        $response = $this->controller->marketplaceUpdate($request);
+        $this->assertSame(302, $response->getStatusCode());
     }
 }

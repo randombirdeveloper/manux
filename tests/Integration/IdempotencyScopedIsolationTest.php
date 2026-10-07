@@ -28,7 +28,7 @@ final class IdempotencyScopedIsolationTest extends TestCase
         $store = new DefaultIdempotencyStore(new ArrayCache());
         $middleware = new IdempotencyMiddleware($store);
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             private int $invocations = 0;
 
             public function handle(ServerRequestInterface $request): ResponseInterface
@@ -68,7 +68,7 @@ final class IdempotencyScopedIsolationTest extends TestCase
         $store = new DefaultIdempotencyStore(new ArrayCache());
         $middleware = new IdempotencyMiddleware($store);
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 $response = new Psr7Response(200, ['Content-Type' => 'application/json']);

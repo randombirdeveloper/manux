@@ -1,0 +1,43 @@
+{
+    "home": {
+        "title": "Forum",
+        "meta": {
+            "description": "Forum Home",
+            "robots": "index,follow",
+            "og:type": "website",
+            "twitter:card": "summary_large_image"
+        },
+        "schema_type": "WebSite",
+        "hreflang": ["tr", "en", "de"]
+    },
+    "thread": {
+        "title": "Sample Thread",
+        "meta": {
+            "robots": "index,follow",
+            "og:type": "article"
+        },
+        "schema_type": "DiscussionForumPosting",
+        "qa_schema_type": "QAPage",
+        "breadcrumbs": true
+    },
+    "category": {
+        "title": "Sample Category",
+        "meta": {
+            "robots": "index,follow",
+            "og:type": "website"
+        },
+        "schema_type": "CollectionPage"
+    },
+    "login": {
+        "title": "Login",
+        "meta": {
+            "robots": "noindex,nofollow"
+        }
+    },
+    "admin": {
+        "title": "Admin Dashboard",
+        "meta": {
+            "robots": "noindex,nofollow"
+        }
+    }
+}

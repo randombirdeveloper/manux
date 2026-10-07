@@ -18,7 +18,7 @@ final class LegacyPluginAdapterProviderTest extends TestCase
         $registered = false;
         $booted = false;
 
-        $plugin = new class($registered, $booted) implements PluginInterface {
+        $plugin = new class ($registered, $booted) implements PluginInterface {
             public bool $reg;
             public bool $boot;
 

@@ -19,19 +19,39 @@ class WebPermissionEnforcerMiddlewareTest extends TestCase
 {
     private function createAuthorization(bool $allowed): PrincipalAuthorizationInterface
     {
-        return new class($allowed) implements PrincipalAuthorizationInterface {
+        return new class ($allowed) implements PrincipalAuthorizationInterface {
             public function __construct(private readonly bool $allowed)
             {
             }
 
-            public function allows(int $userId, string $permission, ?string $scope = null): bool
+            public function allows(int $userId, \App\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|string $permission, ?int $tenantId = null): bool
             {
                 return $this->allowed;
             }
 
-            public function roleId(int $userId): ?int
+            public function roleId(int $userId, ?int $tenantId = null): ?int
             {
                 return 1;
+            }
+
+            public function hasCapability(int $userId, \App\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|string $capability, ?int $tenantId = null): bool
+            {
+                return $this->allowed;
+            }
+
+            public function roleHasCapability(int $roleId, \App\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|string $capability): bool
+            {
+                return $this->allowed;
+            }
+
+            public function roleCapabilities(int $roleId): array
+            {
+                return [];
+            }
+
+            public function userCapabilities(int $userId, ?int $tenantId = null): array
+            {
+                return [];
             }
 
             public function roleSlug(int $userId): ?string
@@ -43,13 +63,13 @@ class WebPermissionEnforcerMiddlewareTest extends TestCase
 
     private function createRbac(bool $guestAllowed): RbacEngine
     {
-        return new class($guestAllowed) extends RbacEngine {
+        return new class ($guestAllowed) extends RbacEngine {
             public function __construct(private readonly bool $guestAllowed)
             {
                 parent::__construct();
             }
 
-            public function guestHasPermission(string $permission): bool
+            public function guestHasPermission(\App\Contracts\Security\PermissionKeyInterface|\BackedEnum|string $permission): bool
             {
                 return $this->guestAllowed;
             }
@@ -65,7 +85,7 @@ class WebPermissionEnforcerMiddlewareTest extends TestCase
         );
 
         $request = new Psr7Request('GET', '/');
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, [], 'Public');
@@ -89,7 +109,7 @@ class WebPermissionEnforcerMiddlewareTest extends TestCase
             ->withAttribute('auth_user_id', 5);
 
         $capturedGranted = null;
-        $handler = new class($capturedGranted) implements RequestHandlerInterface {
+        $handler = new class ($capturedGranted) implements RequestHandlerInterface {
             public function __construct(private mixed &$granted)
             {
             }
@@ -118,7 +138,7 @@ class WebPermissionEnforcerMiddlewareTest extends TestCase
             ->withAttribute('permission', 'thread.edit')
             ->withAttribute('auth_user_id', 5);
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, [], 'OK');
@@ -141,7 +161,7 @@ class WebPermissionEnforcerMiddlewareTest extends TestCase
             ->withAttribute('permission', 'thread.create');
 
         $isGuestAccess = false;
-        $handler = new class($isGuestAccess) implements RequestHandlerInterface {
+        $handler = new class ($isGuestAccess) implements RequestHandlerInterface {
             public function __construct(private bool &$isGuest)
             {
             }
@@ -170,7 +190,7 @@ class WebPermissionEnforcerMiddlewareTest extends TestCase
             ->withAttribute('permission', 'thread.create')
             ->withHeader('Accept', 'application/json');
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, [], 'OK');

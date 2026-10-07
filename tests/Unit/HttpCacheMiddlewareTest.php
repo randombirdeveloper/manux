@@ -16,8 +16,10 @@ final class HttpCacheMiddlewareTest extends TestCase
 {
     private function createHandler(ResponseInterface $response): RequestHandlerInterface
     {
-        return new class($response) implements RequestHandlerInterface {
-            public function __construct(private readonly ResponseInterface $response) {}
+        return new class ($response) implements RequestHandlerInterface {
+            public function __construct(private readonly ResponseInterface $response)
+            {
+            }
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return $this->response;

@@ -55,7 +55,7 @@ final class BlogPublicFlowTest extends TestCase
         $tagService = app(BlogTagService::class);
         $tags = $tagService->parseAndSync('architecture, clean-code');
         self::assertCount(2, $tags);
-        $tagIds = array_map(fn($t) => $t->getId(), $tags);
+        $tagIds = array_map(fn ($t) => $t->getId(), $tags);
 
         $post = $this->postService->createPost([
             'title' => 'Clean Architecture in Modern PHP',

@@ -17,7 +17,7 @@ final class SecuritySessionMiddlewareTest extends TestCase
 {
     private function createHandler(): RequestHandlerInterface
     {
-        return new class implements RequestHandlerInterface {
+        return new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, [], 'ok');
@@ -27,16 +27,29 @@ final class SecuritySessionMiddlewareTest extends TestCase
 
     private function createSecurity(bool $revoked): LoginSecurityInterface
     {
-        return new class($revoked) implements LoginSecurityInterface {
-            public function __construct(private readonly bool $revoked) {}
+        return new class ($revoked) implements LoginSecurityInterface {
+            public function __construct(private readonly bool $revoked)
+            {
+            }
             public function currentSessionRevoked(int $userId): bool
             {
                 return $this->revoked;
             }
-            public function inspect(string $email, string $ipAddress): array { return []; }
-            public function recordAttempt(string $email, string $ipAddress, string $userAgent, bool $successful, ?int $userId = null, string $country = '', string $city = ''): void {}
-            public function sessions(int $userId): array { return []; }
-            public function revokeSession(int $userId, string $sessionHash): bool { return true; }
+            public function inspect(string $email, string $ipAddress): array
+            {
+                return [];
+            }
+            public function recordAttempt(string $email, string $ipAddress, string $userAgent, bool $successful, ?int $userId = null, string $country = '', string $city = ''): void
+            {
+            }
+            public function sessions(int $userId): array
+            {
+                return [];
+            }
+            public function revokeSession(int $userId, string $sessionHash): bool
+            {
+                return true;
+            }
         };
     }
 

@@ -232,23 +232,6 @@ final class TestDatabaseLifecycle
         }
         Connection::setSharedInstance(null);
         $this->activeConnection = null;
-
-        $testDb = $this->testDbName;
-        if (!empty($testDb) && str_starts_with($testDb, 'manux_test_')) {
-            $dbHost = (string)($_ENV['DB_HOST'] ?? getenv('DB_HOST') ?: '127.0.0.1');
-            $dbPort = (int)($_ENV['DB_PORT'] ?? getenv('DB_PORT') ?: 3306);
-            $dbUser = (string)($_ENV['DB_USERNAME'] ?? getenv('DB_USERNAME') ?: 'forum_user');
-            $dbPass = (string)($_ENV['DB_PASSWORD'] ?? getenv('DB_PASSWORD') ?: 'forum_secret');
-
-            try {
-                $pdo = new PDO("mysql:host={$dbHost};port={$dbPort};charset=utf8mb4", $dbUser, $dbPass, [
-                    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                ]);
-                $pdo->exec("DROP DATABASE IF EXISTS `{$testDb}`");
-            } catch (Throwable) {
-            }
-        }
-
         $this->cleanCacheDirectory();
     }
 

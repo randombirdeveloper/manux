@@ -21,7 +21,7 @@ final class ExtensionLifecycleTest extends TestCase
             'module-a',
             ExtensionType::MODULE,
             '1.0.0',
-            '1.0',
+            '3.0',
             'NonExistentProvider',
             ['required' => ['module-b']]
         );
@@ -40,7 +40,7 @@ final class ExtensionLifecycleTest extends TestCase
             'module-a',
             ExtensionType::MODULE,
             '1.0.0',
-            '1.0',
+            '3.0',
             'NonExistentProviderA',
             ['required' => ['module-b']]
         );
@@ -49,7 +49,7 @@ final class ExtensionLifecycleTest extends TestCase
             'module-b',
             ExtensionType::MODULE,
             '1.0.0',
-            '1.0',
+            '3.0',
             'NonExistentProviderB',
             ['required' => ['module-a']]
         );
@@ -65,8 +65,8 @@ final class ExtensionLifecycleTest extends TestCase
     public function testThrowsOnDuplicateExtensionId(): void
     {
         $validator = new ManifestValidator();
-        $manifest1 = new ExtensionManifest('test-ext', ExtensionType::PLUGIN, '1.0.0', '1.0', 'ProviderClass1');
-        $manifest2 = new ExtensionManifest('test-ext', ExtensionType::PLUGIN, '1.0.0', '1.0', 'ProviderClass2');
+        $manifest1 = new ExtensionManifest('test-ext', ExtensionType::PLUGIN, '1.0.0', '3.0', 'ProviderClass1');
+        $manifest2 = new ExtensionManifest('test-ext', ExtensionType::PLUGIN, '1.0.0', '3.0', 'ProviderClass2');
 
         $validator->validate($manifest1, []);
 
@@ -82,7 +82,7 @@ final class ExtensionLifecycleTest extends TestCase
             'module-a',
             ExtensionType::MODULE,
             '1.0.0',
-            '1.0',
+            '3.0',
             'ProviderA',
             ['required' => ['module-b']]
         );
@@ -91,7 +91,7 @@ final class ExtensionLifecycleTest extends TestCase
             'module-b',
             ExtensionType::MODULE,
             '1.0.0',
-            '1.0',
+            '3.0',
             'ProviderB'
         );
 

@@ -14,7 +14,7 @@ final class RouterProblemDetailsAndBindingTest extends TestCase
     public function testMethodNotAllowedReturnsProblemDetailsAndAllowHeader(): void
     {
         $router = new Router();
-        $router->get('/items/{id}', static fn(Psr7Request $request, int $id): array => ['id' => $id]);
+        $router->get('/items/{id}', static fn (Psr7Request $request, int $id): array => ['id' => $id]);
 
         $response = $router->handle(new Psr7Request('POST', '/items/4'));
         $payload = json_decode((string)$response->getBody(), true);
@@ -38,7 +38,7 @@ final class RouterProblemDetailsAndBindingTest extends TestCase
     public function testInvalidIntegerRouteParameterReturnsBadRequest(): void
     {
         $router = new Router();
-        $router->get('/items/{id}', static fn(Psr7Request $request, int $id): array => ['id' => $id]);
+        $router->get('/items/{id}', static fn (Psr7Request $request, int $id): array => ['id' => $id]);
 
         $response = $router->handle(new Psr7Request('GET', '/items/not-an-integer'));
 
@@ -48,7 +48,7 @@ final class RouterProblemDetailsAndBindingTest extends TestCase
     public function testMissingHandlerParameterReturnsBadRequest(): void
     {
         $router = new Router();
-        $router->get('/items/{id}', static fn(Psr7Request $request, int $id, string $slug): array => compact('id', 'slug'));
+        $router->get('/items/{id}', static fn (Psr7Request $request, int $id, string $slug): array => compact('id', 'slug'));
 
         $response = $router->handle(new Psr7Request('GET', '/items/12'));
 
@@ -58,7 +58,7 @@ final class RouterProblemDetailsAndBindingTest extends TestCase
     public function testBackedEnumRouteParameterIsConverted(): void
     {
         $router = new Router();
-        $router->get('/states/{state}', static fn(Psr7Request $request, SampleRouteState $state): array => ['state' => $state->value]);
+        $router->get('/states/{state}', static fn (Psr7Request $request, SampleRouteState $state): array => ['state' => $state->value]);
 
         $response = $router->handle(new Psr7Request('GET', '/states/active'));
         $payload = json_decode((string)$response->getBody(), true);

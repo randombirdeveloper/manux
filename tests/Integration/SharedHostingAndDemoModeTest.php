@@ -36,8 +36,9 @@ class SharedHostingAndDemoModeTest extends TestCase
         $getReq = new Psr7Request('GET', route_path('admin.categories.store'));
         $postReq = new Psr7Request('POST', route_path('admin.categories.store'), [], 'json', '1.1', [], [], ['Accept' => 'application/json']);
 
-        $dummyHandler = new class implements \Psr\Http\Server\RequestHandlerInterface {
-            public function handle(\Psr\Http\Message\ServerRequestInterface $request): \Psr\Http\Message\ResponseInterface {
+        $dummyHandler = new class () implements \Psr\Http\Server\RequestHandlerInterface {
+            public function handle(\Psr\Http\Message\ServerRequestInterface $request): \Psr\Http\Message\ResponseInterface
+            {
                 return new Psr7Response(200, [], 'OK');
             }
         };

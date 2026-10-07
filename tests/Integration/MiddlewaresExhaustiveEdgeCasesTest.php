@@ -282,8 +282,9 @@ class MiddlewaresExhaustiveEdgeCasesTest extends TestCase
     {
         $middleware = new ErrorHandlingMiddleware();
         $request = new Psr7Request('GET', '/error-trigger');
-        $failingHandler = new class implements RequestHandlerInterface {
-            public function handle(ServerRequestInterface $request): ResponseInterface {
+        $failingHandler = new class () implements RequestHandlerInterface {
+            public function handle(ServerRequestInterface $request): ResponseInterface
+            {
                 throw new \RuntimeException('Database connection lost');
             }
         };

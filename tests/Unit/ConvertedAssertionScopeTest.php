@@ -18,7 +18,7 @@ final class ConvertedAssertionScopeTest extends TestCase
 
     public function testAnonymousCollaboratorReturnsValueForOuterAssertion(): void
     {
-        $collaborator = new class {
+        $collaborator = new class () {
             public function result(): string
             {
                 return 'tests.converted_assertion.expected';

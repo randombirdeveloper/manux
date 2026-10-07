@@ -23,7 +23,7 @@ class CqrsVoteBookmarkSubscriptionCommandHandlerTest extends TestCase
 {
     public function testCastVoteSuccessfullyAndToggle(): void
     {
-        $voteRepo = new class implements VoteRepositoryInterface {
+        $voteRepo = new class () implements VoteRepositoryInterface {
             public array $votes = [];
 
             public function find(int $id): ?Vote
@@ -101,7 +101,7 @@ class CqrsVoteBookmarkSubscriptionCommandHandlerTest extends TestCase
 
     public function testToggleBookmark(): void
     {
-        $bookmarkRepo = new class implements BookmarkRepositoryInterface {
+        $bookmarkRepo = new class () implements BookmarkRepositoryInterface {
             public array $items = [];
 
             public function find(int $id): ?object
@@ -173,7 +173,7 @@ class CqrsVoteBookmarkSubscriptionCommandHandlerTest extends TestCase
 
     public function testToggleSubscription(): void
     {
-        $subRepo = new class implements SubscriptionRepositoryInterface {
+        $subRepo = new class () implements SubscriptionRepositoryInterface {
             public array $items = [];
 
             public function find(int $id): ?object

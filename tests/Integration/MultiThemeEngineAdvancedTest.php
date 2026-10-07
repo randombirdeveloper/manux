@@ -69,7 +69,7 @@ class MultiThemeEngineAdvancedTest extends TestCase
         $hookEngine = ThemeHookEngine::getInstance();
         $hookEngine->clear();
 
-        $hookEngine->addHook('before_header', fn() => '<div class="banner">Announcement</div>');
+        $hookEngine->addHook('before_header', fn () => '<div class="banner">Announcement</div>');
 
         $html = $hookEngine->renderHook('before_header');
         $this->assertTrue(str_contains($html, 'Announcement'));

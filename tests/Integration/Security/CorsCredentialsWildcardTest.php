@@ -40,7 +40,7 @@ final class CorsCredentialsWildcardTest extends TestCase
         $middleware = new CorsMiddleware();
         $request = (new Psr7Request('GET', '/api/v1/user/preferences'))->withHeader('Origin', 'https://attacker.example');
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, ['Content-Type' => 'application/json'], '{"ok":true}');
@@ -61,7 +61,7 @@ final class CorsCredentialsWildcardTest extends TestCase
         $middleware = new CorsMiddleware();
         $request = (new Psr7Request('GET', '/api/v1/user/preferences'))->withHeader('Origin', 'https://trusted.example.com');
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, ['Content-Type' => 'application/json'], '{"ok":true}');
@@ -82,7 +82,7 @@ final class CorsCredentialsWildcardTest extends TestCase
         $middleware = new CorsMiddleware();
         $request = (new Psr7Request('GET', '/api/v1/topic-templates'))->withHeader('Origin', 'https://public-client.example');
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, ['Content-Type' => 'application/json'], '{"ok":true}');

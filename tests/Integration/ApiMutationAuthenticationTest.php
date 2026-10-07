@@ -20,8 +20,8 @@ class ApiMutationAuthenticationTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->router = new Router();
-        \App\Core\FileLoader::load('routes.api', ['router' => $this->router]);
+        $app = \App\Core\FileLoader::load('bootstrap.app');
+        $this->router = $app->getRouter();
         $this->entityManager = new EntityManager();
     }
 
@@ -51,7 +51,7 @@ class ApiMutationAuthenticationTest extends TestCase
 
         $response = $this->router->handle($request);
         $payload = json_decode((string)$response->getBody(), true);
-        $threadId = (int)$payload['data']['data']['id'];
+        $threadId = (int)($payload['data']['data']['id'] ?? $payload['data']['id'] ?? 0);
         $thread = $this->entityManager->find(Thread::class, $threadId);
 
         $this->assertSame(201, $response->getStatusCode());
@@ -75,7 +75,7 @@ class ApiMutationAuthenticationTest extends TestCase
         ];
 
         foreach ($this->router->registeredRoutes() as $route) {
-            if (!in_array($route['method'], ['POST', 'PUT', 'PATCH', 'DELETE'], true) || in_array($route['path'], $publicMutations, true)) {
+            if (!str_starts_with($route['path'], '/api/') || !in_array($route['method'], ['POST', 'PUT', 'PATCH', 'DELETE'], true) || in_array($route['path'], $publicMutations, true)) {
                 continue;
             }
 

@@ -106,10 +106,13 @@ class SuperAdminAndAdminModulesTest extends TestCase
         );
         $authorization = new EntityManagerPrincipalAuthorization($entityManager, $permissions);
         $container = Container::getInstance();
+        (new \App\Providers\InfrastructureServiceProvider($container))->register();
         $container->instance(EntityStoreInterface::class, $entityManager);
         $container->instance(PermissionCheckerInterface::class, $permissions);
-        $container->instance(PrincipalAuthorizationInterface::class, $authorization);
-        $request = new Psr7Request('GET', route_path('admin.dashboard'));
+        $request = (new Psr7Request('GET', route_path('admin.dashboard')))
+            ->withAttribute('user_id', 1)
+            ->withAttribute('role_id', 1)
+            ->withAttribute('auth_user_id', 1);
 
         $showcaseController = app(AdminUiShowcaseController::class);
         $this->assertEquals(200, $showcaseController->showcase($request)->getStatusCode());
@@ -172,8 +175,8 @@ class SuperAdminAndAdminModulesTest extends TestCase
         $authorization = new \App\Infrastructure\Authorization\EntityManagerPrincipalAuthorization($entityManager, $permissions);
         $container->instance(\App\Auth\Contracts\PermissionCheckerInterface::class, $permissions);
         $container->instance(\App\Application\Contracts\PrincipalAuthorizationInterface::class, $authorization);
-        $router = new Router();
-        \App\Core\FileLoader::load('routes.web', ['router' => $router]);
+        $app = \App\Core\FileLoader::load('bootstrap.app');
+        $router = $app->getRouter();
 
         $englishReq = new Psr7Request('GET', route_path('admin.members.store'));
         $trReq = new Psr7Request('GET', route_path('admin.members', [], 'tr'));

@@ -81,11 +81,21 @@ final class ThreadWebControllerFlowTest extends TestCase
         $this->bus->register(AcceptSolutionCommand::class, new AcceptSolutionHandler($postRepo, $threadRepo, $userRepo, $outbox, $this->translator));
         $this->bus->register(CreatePostCommand::class, new CreatePostHandler($postRepo, $validator, $threadRepo));
 
-        $aiRepo = new class($this) implements AiSummaryRepositoryInterface {
-            public function __construct(private ThreadWebControllerFlowTest $test) {}
-            public function save(AiSummary $summary): void { $this->test->setMockSummary($summary); }
-            public function findByThreadId(int $threadId): ?AiSummary { return $this->test->getMockSummary(); }
-            public function deleteByThreadId(int $threadId): void {}
+        $aiRepo = new class ($this) implements AiSummaryRepositoryInterface {
+            public function __construct(private ThreadWebControllerFlowTest $test)
+            {
+            }
+            public function save(AiSummary $summary): void
+            {
+                $this->test->setMockSummary($summary);
+            }
+            public function findByThreadId(int $threadId): ?AiSummary
+            {
+                return $this->test->getMockSummary();
+            }
+            public function deleteByThreadId(int $threadId): void
+            {
+            }
         };
 
         $this->controller = new ThreadWebController(

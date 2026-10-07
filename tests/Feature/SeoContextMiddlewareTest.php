@@ -42,7 +42,7 @@ final class SeoContextMiddlewareTest extends TestCase
             ->withAttribute('locale', 'tr')
             ->withAttribute('tenant_id', 2);
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public ?ServerRequestInterface $capturedRequest = null;
 
             public function handle(ServerRequestInterface $request): ResponseInterface
@@ -77,7 +77,7 @@ final class SeoContextMiddlewareTest extends TestCase
         $middleware = new SeoContextMiddleware();
 
         $request = new Psr7Request('POST', '/threads/create');
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public ?ServerRequestInterface $capturedRequest = null;
 
             public function handle(ServerRequestInterface $request): ResponseInterface

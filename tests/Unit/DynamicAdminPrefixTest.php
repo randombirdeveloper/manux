@@ -61,8 +61,9 @@ class DynamicAdminPrefixTest extends TestCase
         $middleware = new AdminAuthMiddleware(new PrincipalAuthorizationFake());
         $request = new Psr7Request('GET', '/panel/dashboard');
 
-        $response = $middleware->process($request, new class implements \Psr\Http\Server\RequestHandlerInterface {
-            public function handle(\Psr\Http\Message\ServerRequestInterface $request): \Psr\Http\Message\ResponseInterface {
+        $response = $middleware->process($request, new class () implements \Psr\Http\Server\RequestHandlerInterface {
+            public function handle(\Psr\Http\Message\ServerRequestInterface $request): \Psr\Http\Message\ResponseInterface
+            {
                 return new \App\Http\Psr7Response(200);
             }
         });

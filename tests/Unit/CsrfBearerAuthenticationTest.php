@@ -54,7 +54,7 @@ class CsrfBearerAuthenticationTest extends TestCase
 
     private function successfulHandler(): RequestHandlerInterface
     {
-        return new class implements RequestHandlerInterface {
+        return new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200);

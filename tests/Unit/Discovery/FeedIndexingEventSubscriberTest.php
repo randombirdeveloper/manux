@@ -41,7 +41,7 @@ class FeedIndexingEventSubscriberTest extends TestCase
 
         $subscriber = new FeedIndexingEventSubscriber($indexer);
 
-        $event = new class {
+        $event = new class () {
             public string $tenant_id = 'tenant_alpha';
             public int $thread_id = 123;
         };
@@ -58,7 +58,7 @@ class FeedIndexingEventSubscriberTest extends TestCase
 
         $subscriber = new FeedIndexingEventSubscriber($indexer);
 
-        $event = new class {
+        $event = new class () {
             public string $tenant_id = 'tenant_alpha';
         };
 
@@ -74,7 +74,7 @@ class FeedIndexingEventSubscriberTest extends TestCase
 
         $subscriber = new FeedIndexingEventSubscriber($indexer);
 
-        $event = new class {
+        $event = new class () {
             public int $postId = 99;
         };
 

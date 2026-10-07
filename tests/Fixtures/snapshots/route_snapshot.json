@@ -106,7 +106,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "ai_assistant"
     },
     "admin.ai_assistant.save": {
@@ -135,7 +135,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "ai_assistant"
     },
     "admin.analytics": {
@@ -251,7 +251,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "announcement"
     },
     "admin.announcements.bulk": {
@@ -280,7 +280,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "announcement"
     },
     "admin.announcements.create": {
@@ -309,7 +309,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "announcement"
     },
     "admin.announcements.delete": {
@@ -338,7 +338,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "announcement"
     },
     "admin.audit": {
@@ -425,7 +425,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "profile_decoration"
     },
     "admin.avatar_frames.delete": {
@@ -454,7 +454,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "profile_decoration"
     },
     "admin.avatar_frames.edit": {
@@ -483,7 +483,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "profile_decoration"
     },
     "admin.avatar_frames.store": {
@@ -512,7 +512,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "profile_decoration"
     },
     "admin.avatar_frames.update": {
@@ -541,7 +541,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "profile_decoration"
     },
     "admin.backups": {
@@ -744,7 +744,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "badge"
     },
     "admin.badges.add": {
@@ -947,7 +947,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "user_block"
     },
     "admin.blocks.settings.update": {
@@ -976,7 +976,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "user_block"
     },
     "admin.blog.categories": {
@@ -1440,7 +1440,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "bot_notifier"
     },
     "admin.bot_notifications.save": {
@@ -1469,7 +1469,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "bot_notifier"
     },
     "admin.bot_notifications.test": {
@@ -1498,7 +1498,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "bot_notifier"
     },
     "admin.builder": {
@@ -1904,7 +1904,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "page_builder"
     },
     "admin.custom_pages.add": {
@@ -1933,7 +1933,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "page_builder"
     },
     "admin.custom_pages.bulk": {
@@ -1962,7 +1962,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "page_builder"
     },
     "admin.custom_pages.delete": {
@@ -1991,7 +1991,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "page_builder"
     },
     "admin.custom_pages.edit": {
@@ -2020,7 +2020,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "page_builder"
     },
     "admin.custom_pages.store": {
@@ -2049,7 +2049,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "page_builder"
     },
     "admin.custom_pages.update": {
@@ -2078,7 +2078,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "page_builder"
     },
     "admin.dashboard": {
@@ -2136,7 +2136,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "honeypot"
     },
     "admin.honeypot.clear": {
@@ -2833,7 +2833,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.mail_templates.assign": {
@@ -2862,7 +2862,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.mail_templates.create": {
@@ -2891,7 +2891,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.mail_templates.delete": {
@@ -2920,7 +2920,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.mail_templates.draft": {
@@ -2949,7 +2949,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.mail_templates.duplicate": {
@@ -2978,7 +2978,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.mail_templates.edit": {
@@ -3007,7 +3007,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.mail_templates.preview": {
@@ -3036,7 +3036,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.mail_templates.publish": {
@@ -3065,7 +3065,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.mail_templates.send_test": {
@@ -3094,7 +3094,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.mail_test": {
@@ -3123,7 +3123,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "mail-tester"
     },
     "admin.mail_test.send": {
@@ -3152,7 +3152,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "mail-tester"
     },
     "admin.maintenance": {
@@ -3181,7 +3181,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.maintenance.cache": {
@@ -3210,7 +3210,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.maintenance.optimize": {
@@ -3239,7 +3239,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.maintenance.poster.delete": {
@@ -3268,7 +3268,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.maintenance.poster.reset": {
@@ -3297,7 +3297,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.maintenance.poster.upload": {
@@ -3326,7 +3326,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.maintenance.prune": {
@@ -3355,7 +3355,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.maintenance.toggle": {
@@ -3384,7 +3384,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.mal": {
@@ -3413,7 +3413,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "my_anime_list"
     },
     "admin.mal.update": {
@@ -3442,7 +3442,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "my_anime_list"
     },
     "admin.media": {
@@ -3471,7 +3471,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.media.clean": {
@@ -3500,7 +3500,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.media.delete": {
@@ -3529,7 +3529,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.media.presets": {
@@ -3558,7 +3558,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.media.presets.delete": {
@@ -3587,7 +3587,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.media.presets.store": {
@@ -3616,7 +3616,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.media.presets.toggle": {
@@ -3645,7 +3645,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.media.providers": {
@@ -3992,6 +3992,93 @@
         "permission": "member.edit",
         "plugin": null
     },
+    "admin.migration": {
+        "name": "admin.migration",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Modules\\Migration\\Infrastructure\\Http\\Controllers\\Web\\AdminMigrationWebController",
+            "index"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.migration",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/migration",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "migration.manage",
+        "plugin": null
+    },
+    "admin.migration.report": {
+        "name": "admin.migration.report",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Modules\\Migration\\Infrastructure\\Http\\Controllers\\Web\\AdminMigrationWebController",
+            "report"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.migration_report",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/migration/report/{uuid}",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "migration.manage",
+        "plugin": null
+    },
+    "admin.migration.wizard": {
+        "name": "admin.migration.wizard",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Modules\\Migration\\Infrastructure\\Http\\Controllers\\Web\\AdminMigrationWebController",
+            "wizard"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.migration_wizard",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/migration/wizard",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "migration.manage",
+        "plugin": null
+    },
     "admin.moderation": {
         "name": "admin.moderation",
         "scope": "web",
@@ -4134,7 +4221,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "newsletter"
     },
     "admin.newsletter.dispatch": {
@@ -4163,7 +4250,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "newsletter"
     },
     "admin.notification_templates": {
@@ -4192,7 +4279,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.notification_templates.add": {
@@ -4221,7 +4308,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.notification_templates.delete": {
@@ -4250,7 +4337,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.notification_templates.edit": {
@@ -4279,7 +4366,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.notification_templates.store": {
@@ -4308,7 +4395,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.notification_templates.update": {
@@ -4337,7 +4424,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.outbox": {
@@ -4890,7 +4977,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "poll"
     },
     "admin.polls.add": {
@@ -5412,7 +5499,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.queue.bulk": {
@@ -5441,7 +5528,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.queue.delete": {
@@ -5470,7 +5557,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.queue.purge": {
@@ -5499,7 +5586,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.queue.retry": {
@@ -5528,7 +5615,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.queue.view": {
@@ -5557,7 +5644,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.reputation_store": {
@@ -5586,7 +5673,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "reputation_store"
     },
     "admin.reputation_store.items.create": {
@@ -5615,7 +5702,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "reputation_store"
     },
     "admin.reputation_store.quests.create": {
@@ -5644,7 +5731,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "reputation_store"
     },
     "admin.reputation_store.toggle": {
@@ -5673,7 +5760,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "reputation_store"
     },
     "admin.roles": {
@@ -5877,7 +5964,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.search.live": {
@@ -5935,7 +6022,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.security": {
@@ -5964,7 +6051,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.security.ban": {
@@ -5993,7 +6080,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.security.unban": {
@@ -6022,7 +6109,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.settings": {
@@ -6109,7 +6196,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "social_media"
     },
     "admin.social.add": {
@@ -6370,7 +6457,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.tags": {
@@ -6922,7 +7009,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.tokens.revoke": {
@@ -6951,7 +7038,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.topics": {
@@ -7270,7 +7357,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": null
     },
     "admin.webhooks": {
@@ -7299,7 +7386,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "webhook"
     },
     "admin.webhooks.add": {
@@ -7328,7 +7415,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "webhook"
     },
     "admin.webhooks.bulk": {
@@ -7357,7 +7444,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "webhook"
     },
     "admin.webhooks.delete": {
@@ -7386,7 +7473,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "webhook"
     },
     "admin.webhooks.edit": {
@@ -7415,7 +7502,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "webhook"
     },
     "admin.webhooks.store": {
@@ -7444,7 +7531,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "webhook"
     },
     "admin.webhooks.test": {
@@ -7473,7 +7560,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "webhook"
     },
     "admin.webhooks.update": {
@@ -7502,7 +7589,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "system.settings",
+        "permission": "settings.view",
         "plugin": "webhook"
     },
     "api.admin.spotlight": {
@@ -9335,6 +9422,43 @@
                 400,
                 401,
                 403
+            ]
+        }
+    },
+    "api.v1.get.migration.runs.uuid.status": {
+        "name": "api.v1.get.migration.runs.uuid.status",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Modules\\Migration\\Infrastructure\\Http\\Controllers\\Api\\MigrationApiController",
+            "getStatus"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/migration/runs/{uuid}/status",
+        "authenticated": true,
+        "permission": "migration.manage",
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403,
+                404,
+                422,
+                500
             ]
         }
     },
@@ -11698,6 +11822,39 @@
             ]
         }
     },
+    "api.v1.post.auth.guest_nickname": {
+        "name": "api.v1.post.auth.guest_nickname",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\AuthApiController",
+            "storeGuestNickname"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/auth/guest-nickname",
+        "authenticated": false,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                422
+            ]
+        }
+    },
     "api.v1.post.auth.login": {
         "name": "api.v1.post.auth.login",
         "scope": "api",
@@ -12590,6 +12747,265 @@
                 400,
                 404,
                 422
+            ]
+        }
+    },
+    "api.v1.post.migration.analyze": {
+        "name": "api.v1.post.migration.analyze",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Modules\\Migration\\Infrastructure\\Http\\Controllers\\Api\\MigrationApiController",
+            "analyze"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/migration/analyze",
+        "authenticated": true,
+        "permission": "migration.manage",
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403,
+                404,
+                422,
+                500
+            ]
+        }
+    },
+    "api.v1.post.migration.runs": {
+        "name": "api.v1.post.migration.runs",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Modules\\Migration\\Infrastructure\\Http\\Controllers\\Api\\MigrationApiController",
+            "createRun"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/migration/runs",
+        "authenticated": true,
+        "permission": "migration.manage",
+        "plugin": null,
+        "responses": {
+            "success": [
+                201
+            ],
+            "errors": [
+                400,
+                401,
+                403,
+                404,
+                422,
+                500
+            ]
+        }
+    },
+    "api.v1.post.migration.runs.uuid.cutover": {
+        "name": "api.v1.post.migration.runs.uuid.cutover",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Modules\\Migration\\Infrastructure\\Http\\Controllers\\Api\\MigrationApiController",
+            "cutover"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/migration/runs/{uuid}/cutover",
+        "authenticated": true,
+        "permission": "migration.manage",
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403,
+                404,
+                422,
+                500
+            ]
+        }
+    },
+    "api.v1.post.migration.runs.uuid.rollback": {
+        "name": "api.v1.post.migration.runs.uuid.rollback",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Modules\\Migration\\Infrastructure\\Http\\Controllers\\Api\\MigrationApiController",
+            "rollback"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/migration/runs/{uuid}/rollback",
+        "authenticated": true,
+        "permission": "migration.manage",
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403,
+                404,
+                422,
+                500
+            ]
+        }
+    },
+    "api.v1.post.migration.runs.uuid.selection": {
+        "name": "api.v1.post.migration.runs.uuid.selection",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Modules\\Migration\\Infrastructure\\Http\\Controllers\\Api\\MigrationApiController",
+            "saveSelection"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/migration/runs/{uuid}/selection",
+        "authenticated": true,
+        "permission": "migration.manage",
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403,
+                404,
+                422,
+                500
+            ]
+        }
+    },
+    "api.v1.post.migration.runs.uuid.start": {
+        "name": "api.v1.post.migration.runs.uuid.start",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Modules\\Migration\\Infrastructure\\Http\\Controllers\\Api\\MigrationApiController",
+            "startRun"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/migration/runs/{uuid}/start",
+        "authenticated": true,
+        "permission": "migration.manage",
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403,
+                404,
+                422,
+                500
+            ]
+        }
+    },
+    "api.v1.post.migration.runs.uuid.validate": {
+        "name": "api.v1.post.migration.runs.uuid.validate",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Modules\\Migration\\Infrastructure\\Http\\Controllers\\Api\\MigrationApiController",
+            "validateRun"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/migration/runs/{uuid}/validate",
+        "authenticated": true,
+        "permission": "migration.manage",
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403,
+                404,
+                422,
+                500
             ]
         }
     },

@@ -130,4 +130,3 @@ describe('Postbit Layout Toolbar Integration', () => {
         expect(window.localStorage.getItem('postbit_view_mode')).toBeNull();
     });
 });
-

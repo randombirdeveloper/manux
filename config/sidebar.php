@@ -360,6 +360,12 @@ return [
                         'icon' => 'fa-database',
                     ],
                     [
+                        'key' => 'migration',
+                        'route' => 'admin.migration',
+                        'label' => 'migration.title',
+                        'icon' => 'fa-cloud-arrow-up',
+                    ],
+                    [
                         'key' => 'search',
                         'route' => 'admin.search',
                         'label' => 'admin.modules.search.title',

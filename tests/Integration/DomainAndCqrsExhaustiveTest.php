@@ -24,7 +24,9 @@ use App\Cache\Cache;
 
 class DummySpec extends AbstractSpecification
 {
-    public function __construct(private bool $result) {}
+    public function __construct(private bool $result)
+    {
+    }
     public function isSatisfiedBy(mixed $candidate): bool
     {
         return $this->result;

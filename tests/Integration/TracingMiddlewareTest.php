@@ -34,7 +34,7 @@ final class TracingMiddlewareTest extends TestCase
         $middleware = new TracingMiddleware();
         $request = new Psr7Request('GET', '/test-route');
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public ?string $capturedTraceId = null;
             public ?string $capturedSpanId = null;
 
@@ -68,7 +68,7 @@ final class TracingMiddlewareTest extends TestCase
             ->withHeader('X-Trace-ID', $incomingTrace)
             ->withHeader('X-Span-ID', $incomingSpan);
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(201, [], 'Created');
@@ -90,7 +90,7 @@ final class TracingMiddlewareTest extends TestCase
         $request = (new Psr7Request('GET', '/traceparent-test'))
             ->withHeader('traceparent', $traceparent);
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, [], 'OK');
@@ -113,7 +113,7 @@ final class TracingMiddlewareTest extends TestCase
         $traceId = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
         $request = (new Psr7Request('GET', '/log-trace'))->withHeader('X-Trace-ID', $traceId);
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, [], 'OK');
@@ -123,8 +123,10 @@ final class TracingMiddlewareTest extends TestCase
         $middleware->process($request, $handler);
 
         $capturedRecords = [];
-        $loggerHandler = new class($capturedRecords) implements \App\Logging\handlers\HandlerInterface {
-            public function __construct(private array &$records) {}
+        $loggerHandler = new class ($capturedRecords) implements \App\Logging\handlers\HandlerInterface {
+            public function __construct(private array &$records)
+            {
+            }
             public function handle(string $level, string $message, array $context = []): void
             {
                 $this->records[] = $context;

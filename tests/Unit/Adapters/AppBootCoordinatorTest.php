@@ -7,7 +7,7 @@ namespace Tests\Unit\Adapters;
 use App\Adapters\AppBootCoordinator;
 use App\Core\Container;
 use Framework\Engine\BootCoordinator;
-use Framework\Engine\ExtensionSnapshot;
+use Framework\Contracts\Extension\ExtensionRuntimeSnapshot;
 use PHPUnit\Framework\TestCase;
 
 final class AppBootCoordinatorTest extends TestCase
@@ -24,6 +24,6 @@ final class AppBootCoordinatorTest extends TestCase
         $container = new Container();
         $snapshot = $coordinator->boot($container);
 
-        self::assertInstanceOf(ExtensionSnapshot::class, $snapshot);
+        self::assertInstanceOf(ExtensionRuntimeSnapshot::class, $snapshot);
     }
 }

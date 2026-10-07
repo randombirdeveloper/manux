@@ -22,7 +22,7 @@ final class VersusTierListMiniReviewTest extends TestCase
 {
     public function testVersusMatchServiceHandlesVotingAndCardRendering(): void
     {
-        $repo = new class implements VersusMatchRepositoryInterface {
+        $repo = new class () implements VersusMatchRepositoryInterface {
             public array $matches = [];
             public array $votes = [];
             private int $matchSeq = 1;
@@ -119,7 +119,7 @@ final class VersusTierListMiniReviewTest extends TestCase
 
     public function testTierListPluginRendersRowsAndProtectsPrivateLists(): void
     {
-        $mockTierListRepo = new class implements MediaTierListRepositoryInterface {
+        $mockTierListRepo = new class () implements MediaTierListRepositoryInterface {
             public function findById(int $id): ?MediaTierList
             {
                 if ($id === 101) {
@@ -189,13 +189,34 @@ final class VersusTierListMiniReviewTest extends TestCase
                 return null;
             }
 
-            public function findBySlug(string $slug, int $userId, string $tenantId = 'default'): ?MediaTierList { return null; }
-            public function save(MediaTierList $tierList): int { return 1; }
-            public function update(MediaTierList $tierList): bool { return true; }
-            public function delete(int $id): bool { return true; }
-            public function getUserTierLists(int $userId, string $tenantId = 'default', bool $includePrivate = false): array { return []; }
-            public function getPublicTierLists(string $tenantId = 'default', int $page = 1, int $perPage = 20): array { return []; }
-            public function countPublicTierLists(string $tenantId = 'default'): int { return 0; }
+            public function findBySlug(string $slug, int $userId, string $tenantId = 'default'): ?MediaTierList
+            {
+                return null;
+            }
+            public function save(MediaTierList $tierList): int
+            {
+                return 1;
+            }
+            public function update(MediaTierList $tierList): bool
+            {
+                return true;
+            }
+            public function delete(int $id): bool
+            {
+                return true;
+            }
+            public function getUserTierLists(int $userId, string $tenantId = 'default', bool $includePrivate = false): array
+            {
+                return [];
+            }
+            public function getPublicTierLists(string $tenantId = 'default', int $page = 1, int $perPage = 20): array
+            {
+                return [];
+            }
+            public function countPublicTierLists(string $tenantId = 'default'): int
+            {
+                return 0;
+            }
         };
 
         Container::getInstance()->instance(MediaTierListRepositoryInterface::class, $mockTierListRepo);
@@ -225,7 +246,7 @@ final class VersusTierListMiniReviewTest extends TestCase
 
     public function testMiniReviewServiceAndPluginHandlesScoresAndSpoilers(): void
     {
-        $repo = new class implements MiniReviewRepositoryInterface {
+        $repo = new class () implements MiniReviewRepositoryInterface {
             public array $reviews = [];
             private int $seq = 1;
 
@@ -261,7 +282,7 @@ final class VersusTierListMiniReviewTest extends TestCase
             }
         };
 
-        $progressPort = new class implements UserProgressPort {
+        $progressPort = new class () implements UserProgressPort {
             public function getUserProgress(int $userId, int $mediaId, string $tenantId = 'default'): ?array
             {
                 if ($userId === 10) {

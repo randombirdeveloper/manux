@@ -24,12 +24,8 @@ final class PluginLifecycleAutomationTest extends TestCase
         $this->container = new Container();
         Container::setInstance($this->container);
 
-        $providers = \App\Core\FileLoader::load('config.providers');
-        foreach ($providers as $providerClass) {
-            $provider = new $providerClass($this->container);
-            $provider->register();
-            $provider->boot();
-        }
+        $coordinator = new \App\Adapters\AppBootCoordinator();
+        $coordinator->boot($this->container);
 
         $this->pluginManager = new PluginManager($this->container);
         $this->pluginManager->reset();
@@ -86,15 +82,17 @@ final class PluginLifecycleAutomationTest extends TestCase
 
         foreach ($pluginsToTest as $slug => $expectedPath) {
             $this->pluginManager->reset();
+            $this->pluginManager->loadPlugins();
+            $this->pluginManager->bootPlugins();
 
-            $router = new Router();
+            $router = new Router($this->container);
             $this->container->singleton(Router::class, function () use ($router) {
                 return $router;
             });
 
             $this->assertTrue(PluginManager::isPluginAttached($slug));
 
-            \App\Core\FileLoader::load('routes.web', ['router' => $router]);
+            $this->pluginManager->registerPluginRoutes($router);
             $activeRoutes = array_map(function ($r) {
                 return $r['path'] ?? $r['pattern'] ?? '';
             }, $router->getRoutes());
@@ -104,13 +102,12 @@ final class PluginLifecycleAutomationTest extends TestCase
             $this->pluginManager->detachPlugin($slug);
             $this->assertFalse(PluginManager::isPluginAttached($slug));
 
-            $detachedRouter = new Router();
+            $detachedRouter = new Router($this->container);
             $this->container->singleton(Router::class, function () use ($detachedRouter) {
                 return $detachedRouter;
             });
 
-            $router = $detachedRouter;
-            \App\Core\FileLoader::load('routes.web', ['router' => $router]);
+            $this->pluginManager->registerPluginRoutes($detachedRouter);
             $detachedRoutes = array_map(function ($r) {
                 return $r['path'] ?? $r['pattern'] ?? '';
             }, $detachedRouter->getRoutes());

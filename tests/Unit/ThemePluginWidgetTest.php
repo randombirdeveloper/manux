@@ -12,6 +12,7 @@ use App\View\ShortcodeEngine;
 use App\View\TemplateEngine;
 use App\View\ThemeManager;
 use App\View\WidgetRegion;
+
 \App\Core\FileLoader::requireOnce('plugins/SampleAnnouncement/AnnouncementPlugin.php');
 use Plugins\SampleAnnouncement\AnnouncementPlugin;
 

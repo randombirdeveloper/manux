@@ -130,7 +130,7 @@ final class CrossTenantIsolationTest extends TestCase
 
     public function testTenantAwareRepositoryTraitScoping(): void
     {
-        $repo = new class implements TenantAwareRepositoryInterface {
+        $repo = new class () implements TenantAwareRepositoryInterface {
             use TenantAwareRepositoryTrait;
         };
 

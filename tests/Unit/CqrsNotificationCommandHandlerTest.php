@@ -20,7 +20,7 @@ class CqrsNotificationCommandHandlerTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->notifRepo = new class implements NotificationRepositoryInterface {
+        $this->notifRepo = new class () implements NotificationRepositoryInterface {
             public array $items = [];
             private int $autoId = 1;
 
@@ -69,7 +69,7 @@ class CqrsNotificationCommandHandlerTest extends TestCase
 
             public function findUnreadByUser(int $userId, int $limit = 50): array
             {
-                return array_values(array_filter($this->items, fn(NotificationEntity $n) => $n->user_id === $userId && $n->read_at === null));
+                return array_values(array_filter($this->items, fn (NotificationEntity $n) => $n->user_id === $userId && $n->read_at === null));
             }
 
             public function markAsRead(int $notificationId): void

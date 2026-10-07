@@ -65,8 +65,9 @@ class DiscoveryFeedAlgorithmTest extends TestCase
         $this->sessionManager = new FeedSessionManager($this->em, null, $this->preferenceService);
 
         $this->rbac = $this->createMock(\App\Auth\RbacEngine::class);
-        $this->rbac->method('roleHasPermission')->willReturnCallback(function (int $roleId, string $perm) {
-            return $perm === 'feed.discover.view' && in_array($roleId, [1, 4], true);
+        $this->rbac->method('roleHasPermission')->willReturnCallback(function (int $roleId, \App\Contracts\Security\PermissionKeyInterface|\BackedEnum|string $perm) {
+            $slug = $perm instanceof \App\Contracts\Security\PermissionKeyInterface ? $perm->key() : ($perm instanceof \BackedEnum ? (string)$perm->value : (string)$perm);
+            return ($slug === 'feed.discover.view' || $slug === \App\Domain\Enums\SystemCapability::FEED_DISCOVER_VIEW->value) && in_array($roleId, [1, 4], true);
         });
 
         $this->feedService = new DiscoveryFeedQueryService($this->em, $this->sessionManager, new FeedExcerptService(), $this->rbac);
@@ -188,7 +189,7 @@ class DiscoveryFeedAlgorithmTest extends TestCase
     public function testInaccessibleTopicsAreSkippedWithoutUnderfillingThePage(): void
     {
         $contentAccess = $this->createMock(\App\Application\Contracts\ContentAccessConstraintInterface::class);
-        $contentAccess->method('canAccessThread')->willReturnCallback(static fn(int $userId, int $threadId): bool => $threadId % 2 === 0);
+        $contentAccess->method('canAccessThread')->willReturnCallback(static fn (int $userId, int $threadId): bool => $threadId % 2 === 0);
         $service = new DiscoveryFeedQueryService(
             $this->em,
             $this->sessionManager,
@@ -528,7 +529,7 @@ class DiscoveryFeedAlgorithmTest extends TestCase
 
         self::assertSame('thread', $feed['items'][0]['content_type']);
         self::assertSame(3, $feed['items'][0]['thread_id']);
-        $blogItems = array_filter($feed['items'], static fn(array $item): bool => ($item['content_type'] ?? '') === 'blog');
+        $blogItems = array_filter($feed['items'], static fn (array $item): bool => ($item['content_type'] ?? '') === 'blog');
         self::assertEmpty($blogItems);
     }
 

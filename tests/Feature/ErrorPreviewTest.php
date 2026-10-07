@@ -52,7 +52,7 @@ final class ErrorPreviewTest extends TestCase
         $request = new Psr7Request('GET', 'http://localhost/test/500');
 
         $controller = $this->controller;
-        $handler = new class($controller) implements RequestHandlerInterface {
+        $handler = new class ($controller) implements RequestHandlerInterface {
             public function __construct(private readonly ErrorPreviewWebController $controller)
             {
             }
@@ -129,7 +129,7 @@ final class ErrorPreviewTest extends TestCase
         $request = new Psr7Request('GET', 'http://localhost/test/404');
 
         $controller = $this->controller;
-        $handler = new class($controller) implements RequestHandlerInterface {
+        $handler = new class ($controller) implements RequestHandlerInterface {
             public function __construct(private readonly ErrorPreviewWebController $controller)
             {
             }
@@ -159,7 +159,7 @@ final class ErrorPreviewTest extends TestCase
         $request = new Psr7Request('GET', 'http://localhost/test/403');
 
         $controller = $this->controller;
-        $handler = new class($controller) implements RequestHandlerInterface {
+        $handler = new class ($controller) implements RequestHandlerInterface {
             public function __construct(private readonly ErrorPreviewWebController $controller)
             {
             }

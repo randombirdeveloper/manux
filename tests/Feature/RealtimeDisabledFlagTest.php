@@ -26,7 +26,7 @@ final class RealtimeDisabledFlagTest extends TestCase
 
         $channel = new BroadcastChannel($manager);
 
-        $notification = new class extends Notification {
+        $notification = new class () extends Notification {
             public function via(object $notifiable): array
             {
                 return ['broadcast'];

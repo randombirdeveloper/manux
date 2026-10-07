@@ -47,7 +47,7 @@ final class ReactToPostHandlerTest extends TestCase
                     && $event->authorId === 99;
             }));
 
-        $tx = new class implements TransactionManagerInterface {
+        $tx = new class () implements TransactionManagerInterface {
             public function run(callable $operation): mixed
             {
                 return $operation();
@@ -69,7 +69,7 @@ final class ReactToPostHandlerTest extends TestCase
     {
         $repo = $this->createMock(PostReactionRepositoryInterface::class);
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $tx = new class implements TransactionManagerInterface {
+        $tx = new class () implements TransactionManagerInterface {
             public function run(callable $operation): mixed
             {
                 return $operation();
@@ -97,7 +97,7 @@ final class ReactToPostHandlerTest extends TestCase
             ->willReturn(null);
 
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $tx = new class implements TransactionManagerInterface {
+        $tx = new class () implements TransactionManagerInterface {
             public function run(callable $operation): mixed
             {
                 return $operation();

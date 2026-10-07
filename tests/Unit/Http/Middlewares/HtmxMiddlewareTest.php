@@ -25,7 +25,7 @@ final class HtmxMiddlewareTest extends TestCase
     {
         $request = new Psr7Request('GET', route_path('threads.index'));
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public ?bool $capturedIsHtmx = null;
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
@@ -48,7 +48,7 @@ final class HtmxMiddlewareTest extends TestCase
         $request = (new Psr7Request('GET', route_path('threads.index'), $headers))
             ->withAttribute('htmx_push_url', route_path('threads.index') . '?page=2');
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public ?bool $capturedIsHtmx = null;
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
@@ -70,7 +70,7 @@ final class HtmxMiddlewareTest extends TestCase
         $request = (new Psr7Request('GET', route_path('threads.index'), $headers))
             ->withAttribute('htmx_push_url', '');
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, [], 'partial_html');
@@ -87,7 +87,7 @@ final class HtmxMiddlewareTest extends TestCase
         $request = (new Psr7Request('GET', route_path('threads.index')))
             ->withAttribute('htmx_push_url', route_path('threads.index') . '?page=3');
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, [], 'full_html');
@@ -107,7 +107,7 @@ final class HtmxMiddlewareTest extends TestCase
         ];
         $request = new Psr7Request('GET', route_path('leaderboard.index'), $headers);
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public ?bool $capturedIsHtmx = null;
             public ?bool $capturedIsBoosted = null;
             public function handle(ServerRequestInterface $request): ResponseInterface
@@ -136,7 +136,7 @@ final class HtmxMiddlewareTest extends TestCase
         $request = (new Psr7Request('GET', '/topics', $headers))
             ->withAttribute('tenant_id', 'tenant_1');
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, [], 'partial_html');

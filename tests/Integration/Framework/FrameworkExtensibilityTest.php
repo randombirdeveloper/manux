@@ -95,7 +95,7 @@ PHP;
             'id' => 'sample_ext',
             'type' => 'plugin',
             'version' => '1.0.0',
-            'contractVersion' => '1.0',
+            'contractVersion' => '3.0',
             'provider' => 'SampleExtNamespace\\SampleProvider',
             'dependencies' => [
                 'required' => [],

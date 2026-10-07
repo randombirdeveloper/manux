@@ -68,8 +68,9 @@ final class DomainSpecificationsAndEventsTest extends TestCase
     public function testAndOrNotChainedComposition(): void
     {
         $activeSpec = new ActiveThreadSpecification();
-        $notLockedSpec = new NotSpecification(new class extends \App\Domain\Specifications\AbstractSpecification {
-            public function isSatisfiedBy(object $candidate): bool {
+        $notLockedSpec = new NotSpecification(new class () extends \App\Domain\Specifications\AbstractSpecification {
+            public function isSatisfiedBy(object $candidate): bool
+            {
                 return (bool)($candidate->is_locked ?? false);
             }
         });

@@ -19,7 +19,7 @@ final class MemberRoleCannotAccessAdminTest extends TestCase
     {
         $_SESSION = ['user_id' => 42, 'role_id' => 4];
         $middleware = new AdminAuthMiddleware(new PrincipalAuthorizationFake([42 => 4]));
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200);

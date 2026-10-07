@@ -157,7 +157,7 @@ final class PerformanceQueryCountTest extends TestCase
         $this->assertLessThanOrEqual(1, CountingPdo::$queryCount);
 
         $authorIds = array_values(array_unique(array_filter(
-            array_map(static fn($p): int => (int)($p->user_id ?? 0), $posts)
+            array_map(static fn ($p): int => (int)($p->user_id ?? 0), $posts)
         )));
         $this->assertCount(1, $authorIds);
 

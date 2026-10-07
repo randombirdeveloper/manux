@@ -71,6 +71,8 @@ final class DeleteThreadHandlerTest extends TestCase
         $thread->content = 'Thread content';
         $this->store->save($thread);
 
+        $this->auth->allow(42, 'thread.delete');
+
         $command = new DeleteThreadCommand(12, 42);
         $result = $this->handler->handle($command);
 

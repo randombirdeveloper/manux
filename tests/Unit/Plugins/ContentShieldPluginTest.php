@@ -32,7 +32,7 @@ final class ContentShieldPluginTest extends TestCase
         parent::setUp();
         Hook::clearHooks();
 
-        $this->fakeRepo = new class implements ShieldRepositoryInterface {
+        $this->fakeRepo = new class () implements ShieldRepositoryInterface {
             private array $rules = [];
             private array $categories = [];
             private array $whitelist = [];
@@ -64,25 +64,85 @@ final class ContentShieldPluginTest extends TestCase
                 $this->rules[] = new ShieldRule(id: 3, tenantId: 'default', categoryId: 1, pattern: 'orospu', matchType: 'normalized');
             }
 
-            public function findActiveRules(string $tenantId = 'default'): array { return $this->rules; }
-            public function findAllRules(string $tenantId = 'default', int $limit = 200, int $offset = 0): array { return $this->rules; }
-            public function findRuleById(int $id, string $tenantId = 'default'): ?ShieldRule { return $this->rules[0] ?? null; }
-            public function saveRule(ShieldRule $rule): ShieldRule { $this->rules[] = $rule; return $rule; }
-            public function deleteRule(int $id, string $tenantId = 'default'): bool { return true; }
-            public function countRules(string $tenantId = 'default'): int { return count($this->rules); }
-            public function findCategories(string $tenantId = 'default'): array { return $this->categories; }
-            public function findCategoryById(int $id, string $tenantId = 'default'): ?ShieldCategory { return $this->categories[0] ?? null; }
-            public function saveCategory(ShieldCategory $category): ShieldCategory { return $category; }
-            public function deleteCategory(int $id, string $tenantId = 'default'): bool { return true; }
-            public function findWhitelist(string $tenantId = 'default'): array { return $this->whitelist; }
-            public function saveWhitelistEntry(ShieldWhitelistEntry $entry): ShieldWhitelistEntry { $this->whitelist[] = $entry; return $entry; }
-            public function deleteWhitelistEntry(int $id, string $tenantId = 'default'): bool { return true; }
-            public function isWordWhitelisted(string $word, string $tenantId = 'default'): bool { return in_array($word, ['siklet', 'analiz', 'itfaiye'], true); }
-            public function saveIncident(ShieldIncident $incident): ShieldIncident { $this->incidents[] = $incident; return $incident; }
-            public function findIncidents(string $tenantId = 'default', int $limit = 50, int $offset = 0): array { return $this->incidents; }
-            public function countIncidents(string $tenantId = 'default'): int { return count($this->incidents); }
-            public function updateIncidentStatus(int $id, string $status, string $tenantId = 'default'): bool { return true; }
-            public function getIncidentStats(string $tenantId = 'default'): array { return ['total' => 0, 'pending' => 0, 'confirmed' => 0, 'dismissed' => 0]; }
+            public function findActiveRules(string $tenantId = 'default'): array
+            {
+                return $this->rules;
+            }
+            public function findAllRules(string $tenantId = 'default', int $limit = 200, int $offset = 0): array
+            {
+                return $this->rules;
+            }
+            public function findRuleById(int $id, string $tenantId = 'default'): ?ShieldRule
+            {
+                return $this->rules[0] ?? null;
+            }
+            public function saveRule(ShieldRule $rule): ShieldRule
+            {
+                $this->rules[] = $rule;
+                return $rule;
+            }
+            public function deleteRule(int $id, string $tenantId = 'default'): bool
+            {
+                return true;
+            }
+            public function countRules(string $tenantId = 'default'): int
+            {
+                return count($this->rules);
+            }
+            public function findCategories(string $tenantId = 'default'): array
+            {
+                return $this->categories;
+            }
+            public function findCategoryById(int $id, string $tenantId = 'default'): ?ShieldCategory
+            {
+                return $this->categories[0] ?? null;
+            }
+            public function saveCategory(ShieldCategory $category): ShieldCategory
+            {
+                return $category;
+            }
+            public function deleteCategory(int $id, string $tenantId = 'default'): bool
+            {
+                return true;
+            }
+            public function findWhitelist(string $tenantId = 'default'): array
+            {
+                return $this->whitelist;
+            }
+            public function saveWhitelistEntry(ShieldWhitelistEntry $entry): ShieldWhitelistEntry
+            {
+                $this->whitelist[] = $entry;
+                return $entry;
+            }
+            public function deleteWhitelistEntry(int $id, string $tenantId = 'default'): bool
+            {
+                return true;
+            }
+            public function isWordWhitelisted(string $word, string $tenantId = 'default'): bool
+            {
+                return in_array($word, ['siklet', 'analiz', 'itfaiye'], true);
+            }
+            public function saveIncident(ShieldIncident $incident): ShieldIncident
+            {
+                $this->incidents[] = $incident;
+                return $incident;
+            }
+            public function findIncidents(string $tenantId = 'default', int $limit = 50, int $offset = 0): array
+            {
+                return $this->incidents;
+            }
+            public function countIncidents(string $tenantId = 'default'): int
+            {
+                return count($this->incidents);
+            }
+            public function updateIncidentStatus(int $id, string $status, string $tenantId = 'default'): bool
+            {
+                return true;
+            }
+            public function getIncidentStats(string $tenantId = 'default'): array
+            {
+                return ['total' => 0, 'pending' => 0, 'confirmed' => 0, 'dismissed' => 0];
+            }
         };
 
         $this->normalizer = new ContentNormalizer();

@@ -14,6 +14,7 @@ use App\Http\Psr7Request;
 use App\Cqrs\CommandBus;
 use App\I18n\Translator;
 use Tests\Fixtures\PrincipalAuthorizationFake;
+
 \App\Core\FileLoader::requireOnce('database.seeder');
 use Database\Seeders\DatabaseSeeder;
 

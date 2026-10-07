@@ -97,6 +97,8 @@ final class DiscoveryFeedMariaDbTest extends TestCase
         self::assertSame(1, $count);
     }
 
+    private ?string $testDbName = null;
+
     private function connection(): Connection
     {
         $dsn = (string)($_ENV['TEST_MARIADB_DSN'] ?? getenv('TEST_MARIADB_DSN') ?: '');
@@ -120,13 +122,20 @@ final class DiscoveryFeedMariaDbTest extends TestCase
         }
 
         try {
+            $this->testDbName = 'manux_test_feed_' . bin2hex(random_bytes(4));
+            $serverPdo = new PDO("mysql:host={$host};port={$port};charset=utf8mb4", $user, $pass, [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_TIMEOUT => 2,
+            ]);
+            $serverPdo->exec("CREATE DATABASE IF NOT EXISTS `{$this->testDbName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+
             return new Connection(new PDO(
-                "mysql:host={$host};port={$port};dbname=manux_test_direct;charset=utf8mb4",
+                "mysql:host={$host};port={$port};dbname={$this->testDbName};charset=utf8mb4",
                 $user,
                 $pass,
                 [
                     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                    PDO::ATTR_TIMEOUT => 1,
+                    PDO::ATTR_TIMEOUT => 2,
                 ]
             ));
         } catch (\Throwable $e) {

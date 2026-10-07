@@ -16,6 +16,7 @@ use App\View\PageBuilder\LayoutManager;
 use App\View\PageBuilder\PageBuilderEngine;
 use App\View\PageBuilder\PageBuilderRenderer;
 use App\View\TemplateEngine;
+
 \App\Core\FileLoader::requireOnce('database.seeder');
 use Database\Seeders\DatabaseSeeder;
 

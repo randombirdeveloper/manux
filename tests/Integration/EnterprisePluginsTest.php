@@ -44,12 +44,8 @@ final class EnterprisePluginsTest extends TestCase
         $this->container = new Container();
         Container::setInstance($this->container);
 
-        $providers = \App\Core\FileLoader::load('config.providers');
-        foreach ($providers as $providerClass) {
-            $provider = new $providerClass($this->container);
-            $provider->register();
-            $provider->boot();
-        }
+        $coordinator = new \App\Adapters\AppBootCoordinator();
+        $coordinator->boot($this->container);
 
         $this->pluginManager = new PluginManager($this->container);
         $this->pluginManager->loadPlugins();

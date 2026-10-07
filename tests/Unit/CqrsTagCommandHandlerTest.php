@@ -22,7 +22,7 @@ class CqrsTagCommandHandlerTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->tagRepo = new class implements TagRepositoryInterface {
+        $this->tagRepo = new class () implements TagRepositoryInterface {
             public array $items = [];
             private int $autoId = 1;
 
@@ -77,7 +77,7 @@ class CqrsTagCommandHandlerTest extends TestCase
             public function findPopular(int $limit = 20): array
             {
                 $all = $this->findAll();
-                usort($all, fn(Tag $a, Tag $b) => $b->thread_count <=> $a->thread_count);
+                usort($all, fn (Tag $a, Tag $b) => $b->thread_count <=> $a->thread_count);
                 return array_slice($all, 0, $limit);
             }
         };

@@ -130,8 +130,10 @@ final class DiscoveryWebControllerFlowTest extends TestCase
         $rawRequest = (new Psr7Request('GET', 'http://127.0.0.1:8000/akis', ['Host' => '127.0.0.1:8000']))
             ->withAttribute('auth_user_id', 1);
 
-        $handler = new class($this->controller) implements RequestHandlerInterface {
-            public function __construct(private readonly DiscoveryWebController $ctrl) {}
+        $handler = new class ($this->controller) implements RequestHandlerInterface {
+            public function __construct(private readonly DiscoveryWebController $ctrl)
+            {
+            }
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return $this->ctrl->index($request);
@@ -161,8 +163,10 @@ final class DiscoveryWebControllerFlowTest extends TestCase
         $rawRequest = (new Psr7Request('GET', 'http://127.0.0.1:8000/akis', ['Host' => '127.0.0.1:8000']))
             ->withAttribute('auth_user_id', 1);
 
-        $handler = new class($this->controller) implements RequestHandlerInterface {
-            public function __construct(private readonly DiscoveryWebController $ctrl) {}
+        $handler = new class ($this->controller) implements RequestHandlerInterface {
+            public function __construct(private readonly DiscoveryWebController $ctrl)
+            {
+            }
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return $this->ctrl->index($request);
@@ -201,7 +205,7 @@ final class DiscoveryWebControllerFlowTest extends TestCase
     {
         $_SESSION = [];
         $rbac = $this->createMock(\App\Auth\RbacEngine::class);
-        $rbac->method('roleHasPermission')->willReturnCallback(function (int $roleId, string $perm): bool {
+        $rbac->method('roleHasPermission')->willReturnCallback(function (int $roleId, mixed $perm): bool {
             return $roleId !== 5;
         });
 
@@ -230,7 +234,7 @@ final class DiscoveryWebControllerFlowTest extends TestCase
     {
         $_SESSION = [];
         $rbac = $this->createMock(\App\Auth\RbacEngine::class);
-        $rbac->method('roleHasPermission')->willReturnCallback(function (int $roleId, string $perm): bool {
+        $rbac->method('roleHasPermission')->willReturnCallback(function (int $roleId, mixed $perm): bool {
             return $roleId !== 5;
         });
 

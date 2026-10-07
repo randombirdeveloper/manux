@@ -39,7 +39,7 @@ final class MiddlewareRegistryTest extends TestCase
     public function testRegisterAndResolveInstance(): void
     {
         $registry = MiddlewareRegistry::getDefaultInstance();
-        $dummy = new class implements MiddlewareInterface {
+        $dummy = new class () implements MiddlewareInterface {
             public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
             {
                 return $handler->handle($request);

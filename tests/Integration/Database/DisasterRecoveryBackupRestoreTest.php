@@ -78,7 +78,7 @@ final class DisasterRecoveryBackupRestoreTest extends TestCase
             }
             $cols = array_keys($rows[0]);
             $colList = implode(', ', $cols);
-            $placeholderList = implode(', ', array_map(fn($c) => ":{$c}", $cols));
+            $placeholderList = implode(', ', array_map(fn ($c) => ":{$c}", $cols));
             $stmt = $this->pdo->prepare("INSERT INTO {$table} ({$colList}) VALUES ({$placeholderList})");
             foreach ($rows as $row) {
                 $stmt->execute($row);

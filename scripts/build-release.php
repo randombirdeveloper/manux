@@ -2,10 +2,37 @@
 
 declare(strict_types=1);
 
-$baseDir = dirname(__DIR__);
-$version = '2.2.0';
+use App\Security\ExtensionSigner;
 
-$distDir = $baseDir . DIRECTORY_SEPARATOR . 'dist';
+$baseDir = dirname(__DIR__);
+$manifestPath = $baseDir . '/release/manifest.json';
+
+if (!file_exists($manifestPath)) {
+    fwrite(STDERR, "Error: Missing canonical release/manifest.json\n");
+    exit(1);
+}
+
+$manifest = json_decode((string)file_get_contents($manifestPath), true);
+if (!is_array($manifest) || empty($manifest['version'])) {
+    fwrite(STDERR, "Error: Invalid release/manifest.json\n");
+    exit(1);
+}
+
+$version = (string)$manifest['version'];
+$releaseChannel = (string)($manifest['releaseChannel'] ?? 'stable');
+$sourceDateEpoch = (int)(getenv('SOURCE_DATE_EPOCH') ?: 1700000000);
+
+$customStaging = null;
+foreach ($argv as $arg) {
+    if (str_starts_with($arg, '--staging-dir=')) {
+        $customStaging = substr($arg, 14);
+    }
+}
+
+$distDir = $customStaging !== null
+    ? (str_starts_with($customStaging, '/') ? $customStaging : $baseDir . DIRECTORY_SEPARATOR . $customStaging)
+    : $baseDir . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'staging' . DIRECTORY_SEPARATOR . 'release-' . bin2hex(random_bytes(6));
+
 $extDistDir = $distDir . DIRECTORY_SEPARATOR . 'extensions';
 
 if (!is_dir($distDir)) {
@@ -15,8 +42,13 @@ if (!is_dir($extDistDir)) {
     mkdir($extDistDir, 0755, true);
 }
 
-$checksums = [];
+$signingKey = getenv('MANUX_RELEASE_PRIVATE_KEY') ?: '';
+if ($signingKey === '') {
+    fwrite(STDERR, "Error: MANUX_RELEASE_PRIVATE_KEY is required for release build.\n");
+    exit(1);
+}
 
+$checksums = [];
 $sharedHostingZipName = "manux-shared-hosting-{$version}.zip";
 $sharedHostingZipPath = $distDir . DIRECTORY_SEPARATOR . $sharedHostingZipName;
 
@@ -25,7 +57,7 @@ if (file_exists($sharedHostingZipPath)) {
 }
 
 $zip = new ZipArchive();
-if ($zip->open($sharedHostingZipPath, ZipArchive::CREATE) !== true) {
+if ($zip->open($sharedHostingZipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
     fwrite(STDERR, "Failed to create shared hosting release archive.\n");
     exit(1);
 }
@@ -42,6 +74,7 @@ $includeDirs = [
     'themes',
     'vendor',
     'bin',
+    'release',
 ];
 
 $includeFiles = [
@@ -72,6 +105,8 @@ $excludePatterns = [
     '#/\.git#',
 ];
 
+$collectedFiles = [];
+
 foreach ($includeDirs as $dir) {
     $fullDir = $baseDir . DIRECTORY_SEPARATOR . $dir;
     if (!is_dir($fullDir)) {
@@ -98,7 +133,7 @@ foreach ($includeDirs as $dir) {
             }
 
             if (!$excluded) {
-                $zip->addFile($filePath, $normalizedRelative);
+                $collectedFiles[$normalizedRelative] = $filePath;
             }
         }
     }
@@ -107,8 +142,14 @@ foreach ($includeDirs as $dir) {
 foreach ($includeFiles as $file) {
     $fullFile = $baseDir . DIRECTORY_SEPARATOR . $file;
     if (file_exists($fullFile)) {
-        $zip->addFile($fullFile, $file);
+        $collectedFiles[$file] = $fullFile;
     }
+}
+
+ksort($collectedFiles);
+
+foreach ($collectedFiles as $relPath => $absPath) {
+    $zip->addFile($absPath, $relPath);
 }
 
 $emptyDirs = [
@@ -122,21 +163,25 @@ $emptyDirs = [
     'storage/framework/extensions',
     'public/uploads',
 ];
+sort($emptyDirs);
 
 foreach ($emptyDirs as $dir) {
     $zip->addEmptyDir($dir);
 }
 
-$zip->close();
+for ($i = 0; $i < $zip->numFiles; $i++) {
+    $zip->setMtimeIndex($i, $sourceDateEpoch);
+}
 
+$zip->close();
 $checksums[$sharedHostingZipName] = hash_file('sha256', $sharedHostingZipPath);
 
 require_once $baseDir . '/app/Security/ExtensionSigner.php';
-$signer = new \App\Security\ExtensionSigner();
-$signingKey = getenv('MANUX_RELEASE_PRIVATE_KEY') ?: 'manux-official-release-key-secret';
+$signer = new ExtensionSigner();
 
 $officialExtensionsDir = $baseDir . DIRECTORY_SEPARATOR . 'extensions' . DIRECTORY_SEPARATOR . 'official';
 $officialExts = glob($officialExtensionsDir . '/*', GLOB_ONLYDIR) ?: [];
+sort($officialExts);
 
 foreach ($officialExts as $extDir) {
     $manifestPath = $extDir . DIRECTORY_SEPARATOR . 'extension.json';
@@ -144,13 +189,13 @@ foreach ($officialExts as $extDir) {
         continue;
     }
 
-    $manifest = json_decode((string)file_get_contents($manifestPath), true);
-    if (!is_array($manifest) || empty($manifest['id'])) {
+    $extManifest = json_decode((string)file_get_contents($manifestPath), true);
+    if (!is_array($extManifest) || empty($extManifest['id'])) {
         continue;
     }
 
-    $extId = (string)$manifest['id'];
-    $extVersion = (string)($manifest['version'] ?? $version);
+    $extId = (string)$extManifest['id'];
+    $extVersion = (string)($extManifest['version'] ?? $version);
     $extZipName = "{$extId}-{$extVersion}.zip";
     $extZipPath = $extDistDir . DIRECTORY_SEPARATOR . $extZipName;
 
@@ -158,13 +203,14 @@ foreach ($officialExts as $extDir) {
         @unlink($extZipPath);
     }
 
-    $signer->signPackage($extDir, $manifest, $signingKey, 'manux-official-2026');
+    $signer->signPackage($extDir, $extManifest, $signingKey, 'manux-official-2026');
 
     $extZip = new ZipArchive();
-    if ($extZip->open($extZipPath, ZipArchive::CREATE) !== true) {
+    if ($extZip->open($extZipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
         continue;
     }
 
+    $extFiles = [];
     $iterator = new RecursiveIteratorIterator(
         new RecursiveDirectoryIterator($extDir, RecursiveDirectoryIterator::SKIP_DOTS),
         RecursiveIteratorIterator::LEAVES_ONLY
@@ -175,25 +221,80 @@ foreach ($officialExts as $extDir) {
             $filePath = $file->getRealPath();
             $relativePath = substr($filePath, strlen($extDir) + 1);
             $normalizedRelative = str_replace('\\', '/', $relativePath);
-
-            if ($normalizedRelative === 'extension.json') {
-                $extZip->addFromString('extension.json', json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
-            } else {
-                $extZip->addFile($filePath, $normalizedRelative);
-            }
+            $extFiles[$normalizedRelative] = $filePath;
         }
+    }
+    ksort($extFiles);
+
+    foreach ($extFiles as $relPath => $absPath) {
+        if ($relPath === 'extension.json') {
+            $extZip->addFromString('extension.json', (string)json_encode($extManifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+        } else {
+            $extZip->addFile($absPath, $relPath);
+        }
+    }
+
+    for ($i = 0; $i < $extZip->numFiles; $i++) {
+        $extZip->setMtimeIndex($i, $sourceDateEpoch);
     }
 
     $extZip->close();
     $checksums["extensions/{$extZipName}"] = hash_file('sha256', $extZipPath);
 }
 
+ksort($checksums);
 $checksumsFile = $distDir . DIRECTORY_SEPARATOR . 'checksums.sha256';
 $checksumLines = [];
 foreach ($checksums as $file => $hash) {
     $checksumLines[] = "{$hash}  {$file}";
 }
 file_put_contents($checksumsFile, implode(PHP_EOL, $checksumLines) . PHP_EOL);
+
+$sbom = [
+    'bomFormat' => 'CycloneDX',
+    'specVersion' => '1.5',
+    'serialNumber' => 'urn:uuid:00000000-0000-0000-0000-000000000000',
+    'version' => 1,
+    'metadata' => [
+        'timestamp' => gmdate('Y-m-d\TH:i:s\Z', $sourceDateEpoch),
+        'component' => [
+            'name' => 'manux',
+            'version' => $version,
+            'type' => 'application',
+        ],
+    ],
+    'components' => [],
+];
+
+$composerLockPath = $baseDir . '/composer.lock';
+if (file_exists($composerLockPath)) {
+    $lockData = json_decode((string)file_get_contents($composerLockPath), true);
+    $packages = (array)($lockData['packages'] ?? []);
+    foreach ($packages as $pkg) {
+        $sbom['components'][] = [
+            'name' => (string)($pkg['name'] ?? ''),
+            'version' => (string)($pkg['version'] ?? ''),
+            'type' => 'library',
+            'purl' => 'pkg:composer/' . ($pkg['name'] ?? '') . '@' . ($pkg['version'] ?? ''),
+        ];
+    }
+}
+
+$sbomPath = $distDir . DIRECTORY_SEPARATOR . 'bom.json';
+file_put_contents($sbomPath, (string)json_encode($sbom, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . PHP_EOL);
+
+$provenance = [
+    'version' => $version,
+    'releaseChannel' => $releaseChannel,
+    'builtAt' => gmdate('Y-m-d\TH:i:s\Z', $sourceDateEpoch),
+    'checksums' => $checksums,
+    'signingKeyId' => 'manux-official-2026',
+];
+$provenanceDigest = hash('sha256', (string)json_encode($provenance, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+$provenance['digest'] = $provenanceDigest;
+
+$provenancePath = $distDir . DIRECTORY_SEPARATOR . 'provenance.json';
+file_put_contents($provenancePath, (string)json_encode($provenance, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . PHP_EOL);
 
 echo "Release build completed successfully.\n";
 echo "Artifacts generated in: {$distDir}\n";

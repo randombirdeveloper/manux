@@ -23,8 +23,12 @@ class DummyService
     }
 }
 
-interface DummyInterface {}
-class DummyImplementation implements DummyInterface {}
+interface DummyInterface
+{
+}
+class DummyImplementation implements DummyInterface
+{
+}
 
 class DummyDeferredProvider implements \App\Core\DeferredServiceProviderInterface
 {
@@ -38,7 +42,7 @@ class DummyDeferredProvider implements \App\Core\DeferredServiceProviderInterfac
     public function register(Container $container): void
     {
         self::$registered = true;
-        $container->bind('deferred_service', static fn(): DummyDependency => new DummyDependency());
+        $container->bind('deferred_service', static fn (): DummyDependency => new DummyDependency());
     }
 }
 
@@ -80,7 +84,7 @@ class ContainerTest extends TestCase
 
     public function testClosureBindingResolution(): void
     {
-        $this->container->bind('custom_value', fn() => 'hello_world');
+        $this->container->bind('custom_value', fn () => 'hello_world');
 
         $this->assertEquals('hello_world', $this->container->get('custom_value'));
     }
@@ -109,7 +113,7 @@ class ContainerTest extends TestCase
 
     public function testScopedResolutionPersistsUntilForgetScoped(): void
     {
-        $this->container->scoped('scoped_item', static fn(): \stdClass => new \stdClass());
+        $this->container->scoped('scoped_item', static fn (): \stdClass => new \stdClass());
         $first = $this->container->get('scoped_item');
         $second = $this->container->get('scoped_item');
         $this->assertSame($first, $second);
@@ -121,7 +125,7 @@ class ContainerTest extends TestCase
 
     public function testLazyResolvesProxyAndDefersCreation(): void
     {
-        $tracker = new class {
+        $tracker = new class () {
             public bool $created = false;
         };
         $this->container->lazy('lazy_svc', static function () use ($tracker): \stdClass {

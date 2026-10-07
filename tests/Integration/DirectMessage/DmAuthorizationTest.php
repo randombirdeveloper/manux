@@ -32,10 +32,10 @@ final class DmAuthorizationTest extends TestCase
 
         $connection = new Connection();
         $this->em = new EntityManager($connection);
-        $this->container->singleton(EntityStoreInterface::class, fn() => $this->em);
+        $this->container->singleton(EntityStoreInterface::class, fn () => $this->em);
 
         $this->manager = new DefaultDirectMessageManager($connection, null, $this->em);
-        $this->container->singleton(DirectMessageManagerInterface::class, fn() => $this->manager);
+        $this->container->singleton(DirectMessageManagerInterface::class, fn () => $this->manager);
     }
 
     public function testNonParticipantCannotReadMessages(): void

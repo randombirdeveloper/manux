@@ -26,7 +26,7 @@ class EmailVerificationServiceTest extends TestCase
         $this->tokens = [];
         $this->users = [];
 
-        $this->tokenRepository = new class($this->tokens) implements EmailVerificationTokenRepositoryInterface {
+        $this->tokenRepository = new class ($this->tokens) implements EmailVerificationTokenRepositoryInterface {
             public function __construct(private array &$tokens)
             {
             }

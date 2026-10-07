@@ -37,7 +37,7 @@ final class ScheduledTaskRegistryTest extends TestCase
 
     public function testCollectFromPlugins(): void
     {
-        $plugin = new class implements ScheduledTaskContributorInterface {
+        $plugin = new class () implements ScheduledTaskContributorInterface {
             public function getSlug(): string
             {
                 return 'mock-plugin';

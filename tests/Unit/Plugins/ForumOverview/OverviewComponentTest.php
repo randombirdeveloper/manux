@@ -51,7 +51,7 @@ final class OverviewComponentTest extends TestCase
 
     public function testComponentRendersViaOverviewDataService(): void
     {
-        $settingsRepo = new class implements OverviewSettingsRepositoryInterface {
+        $settingsRepo = new class () implements OverviewSettingsRepositoryInterface {
             public function get(string $tenantKey): OverviewSettings
             {
                 return OverviewSettings::default();
@@ -66,14 +66,14 @@ final class OverviewComponentTest extends TestCase
             }
         };
 
-        $queryPort = new class implements OverviewQueryPortInterface {
+        $queryPort = new class () implements OverviewQueryPortInterface {
             public function fetch(\App\Plugins\ForumOverviewPlugin\DTO\OverviewQuery $query): OverviewSnapshot
             {
                 return new OverviewSnapshot($query->tenantKey, [], '2026-09-04 12:00:00');
             }
         };
 
-        $avatarProvider = new class implements OverviewAvatarProviderInterface {
+        $avatarProvider = new class () implements OverviewAvatarProviderInterface {
             public function getAvatar(int $userId, string $username, string $size = 'sm', ?string $photoUrl = null): string
             {
                 return '<span>avatar</span>';
@@ -108,7 +108,7 @@ final class OverviewComponentTest extends TestCase
 
     public function testComponentRendersLocalizedTitleAndTabs(): void
     {
-        $settingsRepo = new class implements OverviewSettingsRepositoryInterface {
+        $settingsRepo = new class () implements OverviewSettingsRepositoryInterface {
             public function get(string $tenantKey): OverviewSettings
             {
                 return new OverviewSettings(
@@ -122,18 +122,22 @@ final class OverviewComponentTest extends TestCase
                     ]
                 );
             }
-            public function save(string $tenantKey, OverviewSettings $settings): void {}
-            public function reset(string $tenantKey): void {}
+            public function save(string $tenantKey, OverviewSettings $settings): void
+            {
+            }
+            public function reset(string $tenantKey): void
+            {
+            }
         };
 
-        $queryPort = new class implements OverviewQueryPortInterface {
+        $queryPort = new class () implements OverviewQueryPortInterface {
             public function fetch(\App\Plugins\ForumOverviewPlugin\DTO\OverviewQuery $query): OverviewSnapshot
             {
                 return new OverviewSnapshot($query->tenantKey, [], '2026-09-04 12:00:00');
             }
         };
 
-        $avatarProvider = new class implements OverviewAvatarProviderInterface {
+        $avatarProvider = new class () implements OverviewAvatarProviderInterface {
             public function getAvatar(int $userId, string $username, string $size = 'sm', ?string $photoUrl = null): string
             {
                 return '<span>avatar</span>';

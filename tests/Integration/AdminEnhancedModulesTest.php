@@ -304,7 +304,7 @@ final class AdminEnhancedModulesTest extends TestCase
         $middleware = new QueryLoggerMiddleware();
 
         $request = new Psr7Request('GET', '/');
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, ['Content-Type' => 'text/plain'], 'OK');

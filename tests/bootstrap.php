@@ -55,6 +55,14 @@ putenv('TEST_TOKEN=' . $testToken);
 putenv('TEST_CACHE_DIRECTORY=' . $testCacheDirectory);
 putenv('CACHE_PATH=' . $testCacheDirectory);
 
+$testSessionDirectory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'forumm-phpunit-session-' . preg_replace('/[^a-zA-Z0-9_-]/', '_', $testToken);
+if (!is_dir($testSessionDirectory)) {
+    mkdir($testSessionDirectory, 0775, true);
+}
+if (session_status() === PHP_SESSION_NONE) {
+    @session_save_path($testSessionDirectory);
+}
+
 if ($connectionName === 'sqlite') {
     $testDatabaseDirectory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'forumm-phpunit-' . $testToken;
     $testDatabasePath = $testDatabaseDirectory . DIRECTORY_SEPARATOR . 'fixture.sqlite';
@@ -83,6 +91,32 @@ if ($connectionName === 'sqlite') {
         'driver' => 'sqlite',
         'database' => $testDatabasePath,
     ]);
+    register_shutdown_function(static function () use ($testDatabaseDirectory, $testCacheDirectory, $testSessionDirectory): void {
+        try {
+            if (is_dir($testDatabaseDirectory)) {
+                $files = glob($testDatabaseDirectory . '/*') ?: [];
+                foreach ($files as $file) {
+                    @unlink($file);
+                }
+                @rmdir($testDatabaseDirectory);
+            }
+            if (is_dir($testCacheDirectory)) {
+                $files = glob($testCacheDirectory . '/*') ?: [];
+                foreach ($files as $file) {
+                    @unlink($file);
+                }
+                @rmdir($testCacheDirectory);
+            }
+            if (is_dir($testSessionDirectory)) {
+                $files = glob($testSessionDirectory . '/*') ?: [];
+                foreach ($files as $file) {
+                    @unlink($file);
+                }
+                @rmdir($testSessionDirectory);
+            }
+        } catch (\Throwable) {
+        }
+    });
 } else {
     $dbHost = $_ENV['DB_HOST'] ?? getenv('DB_HOST') ?: '127.0.0.1';
     $dbPort = (int)($_ENV['DB_PORT'] ?? getenv('DB_PORT') ?: 3306);
@@ -113,6 +147,26 @@ if ($connectionName === 'sqlite') {
     ]);
     $serverPdo->exec("CREATE DATABASE IF NOT EXISTS `{$testDbName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
     unset($serverPdo);
+
+    register_shutdown_function(static function () use ($testCacheDirectory, $testSessionDirectory): void {
+        try {
+            if (is_dir($testCacheDirectory)) {
+                $files = glob($testCacheDirectory . '/*') ?: [];
+                foreach ($files as $file) {
+                    @unlink($file);
+                }
+                @rmdir($testCacheDirectory);
+            }
+            if (is_dir($testSessionDirectory)) {
+                $files = glob($testSessionDirectory . '/*') ?: [];
+                foreach ($files as $file) {
+                    @unlink($file);
+                }
+                @rmdir($testSessionDirectory);
+            }
+        } catch (\Throwable) {
+        }
+    });
 
     \App\Core\Config::load(__DIR__ . '/../config');
 

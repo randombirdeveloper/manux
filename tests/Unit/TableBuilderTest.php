@@ -60,12 +60,12 @@ class TableBuilderTest extends TestCase
 
     public function testTableDefinitionAndColumnObjectsDriveRendering(): void
     {
-        $definition = new class implements TableDefinitionInterface {
+        $definition = new class () implements TableDefinitionInterface {
             public function getColumns(): array
             {
                 return [
                     new TableColumn('name', 'Name'),
-                    new TableColumn('status', 'Status', static fn(mixed $value): string => '<strong>' . sanitize((string)$value) . '</strong>', 'center', false),
+                    new TableColumn('status', 'Status', static fn (mixed $value): string => '<strong>' . sanitize((string)$value) . '</strong>', 'center', false),
                 ];
             }
 

@@ -1,0 +1,27 @@
+{
+    "name": "manux/marketplace-service",
+    "description": "Standalone Extension Marketplace Service for Manux Forum Ecosystem",
+    "type": "project",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Marketplace\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Marketplace\\Tests\\": "tests/"
+        }
+    },
+    "require": {
+        "php": ">=8.3",
+        "ext-json": "*",
+        "ext-pdo": "*",
+        "ext-zip": "*",
+        "ext-openssl": "*"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}

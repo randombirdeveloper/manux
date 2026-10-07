@@ -43,7 +43,7 @@ final class NotificationCenterTest extends TestCase
         $queryService = new NotificationQueryService($queryPort);
         $commandService = new NotificationCommandService($commandPort);
 
-        $view = new class extends TemplateEngine {
+        $view = new class () extends TemplateEngine {
             public function __construct()
             {
             }

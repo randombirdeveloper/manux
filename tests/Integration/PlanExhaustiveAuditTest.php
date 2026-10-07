@@ -105,7 +105,7 @@ final class PlanExhaustiveAuditTest extends TestCase
         $user = $this->em->findOneBy(User::class, ['username' => 'anime_fan']);
         $this->assertInstanceOf(User::class, $user);
 
-        $mockHttp = new class implements HttpClientInterface {
+        $mockHttp = new class () implements HttpClientInterface {
             public function request(string $method, string $url, array $headers = [], string $body = '', int $timeoutSeconds = 10): HttpResponse
             {
                 return new HttpResponse(200, '{"data":[{"node":{"id":1,"title":"Cowboy Bebop","main_picture":{"medium":"https://cdn.myanimelist.net/images/anime/4/19644.jpg"}}}]}', ['content-type' => 'application/json']);

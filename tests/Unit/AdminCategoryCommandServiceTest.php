@@ -189,7 +189,7 @@ final class AdminCategoryCommandServiceTest extends TestCase
 
     private function store(): EntityStoreInterface
     {
-        return new class implements EntityStoreInterface, TransactionManagerInterface {
+        return new class () implements EntityStoreInterface, TransactionManagerInterface {
             public array $items = [];
             public int $transactions = 0;
 
@@ -299,13 +299,31 @@ final class AdminCategoryCommandServiceTest extends TestCase
 
             public function query(string $table, ?string $alias = null): \App\Application\Contracts\QueryBuilderInterface
             {
-                return new class implements \App\Application\Contracts\QueryBuilderInterface {
-                    public function select(string ...$columns): \App\Application\Contracts\QueryBuilderInterface { return $this; }
-                    public function where(string|\Closure $column, mixed $operator = null, mixed $value = null): \App\Application\Contracts\QueryBuilderInterface { return $this; }
-                    public function whereIn(string $column, array $values, string $boolean = 'AND', bool $not = false): \App\Application\Contracts\QueryBuilderInterface { return $this; }
-                    public function get(): array { return []; }
-                    public function first(): ?array { return null; }
-                    public function count(string $columns = '*'): int { return 0; }
+                return new class () implements \App\Application\Contracts\QueryBuilderInterface {
+                    public function select(string ...$columns): \App\Application\Contracts\QueryBuilderInterface
+                    {
+                        return $this;
+                    }
+                    public function where(string|\Closure $column, mixed $operator = null, mixed $value = null): \App\Application\Contracts\QueryBuilderInterface
+                    {
+                        return $this;
+                    }
+                    public function whereIn(string $column, array $values, string $boolean = 'AND', bool $not = false): \App\Application\Contracts\QueryBuilderInterface
+                    {
+                        return $this;
+                    }
+                    public function get(): array
+                    {
+                        return [];
+                    }
+                    public function first(): ?array
+                    {
+                        return null;
+                    }
+                    public function count(string $columns = '*'): int
+                    {
+                        return 0;
+                    }
                 };
             }
 

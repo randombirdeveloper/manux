@@ -29,14 +29,14 @@ final class ContainerContractTest extends TestCase
         $container = new Container();
         self::assertFalse($container->has('NonExistentServiceIdentifier'));
 
-        $container->bind('sample.service', fn() => new stdClass());
+        $container->bind('sample.service', fn () => new stdClass());
         self::assertTrue($container->has('sample.service'));
     }
 
     public function testSingletonReturnsSameInstance(): void
     {
         $container = new Container();
-        $container->singleton('sample.singleton', fn() => new stdClass());
+        $container->singleton('sample.singleton', fn () => new stdClass());
 
         $first = $container->get('sample.singleton');
         $second = $container->get('sample.singleton');
@@ -47,7 +47,7 @@ final class ContainerContractTest extends TestCase
     public function testScopedReturnsNewInstanceAfterForgetScoped(): void
     {
         $container = new Container();
-        $container->scoped('sample.scoped', fn() => new stdClass());
+        $container->scoped('sample.scoped', fn () => new stdClass());
 
         $first = $container->get('sample.scoped');
         $second = $container->get('sample.scoped');
@@ -71,8 +71,8 @@ final class ContainerContractTest extends TestCase
     public function testCircularDependencyThrowsContainerException(): void
     {
         $container = new Container();
-        $container->bind('service.a', fn(Container $c) => $c->get('service.b'));
-        $container->bind('service.b', fn(Container $c) => $c->get('service.a'));
+        $container->bind('service.a', fn (Container $c) => $c->get('service.b'));
+        $container->bind('service.b', fn (Container $c) => $c->get('service.a'));
 
         $this->expectException(ContainerExceptionInterface::class);
         $this->expectException(ContainerException::class);

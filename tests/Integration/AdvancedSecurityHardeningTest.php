@@ -127,8 +127,9 @@ class AdvancedSecurityHardeningTest extends TestCase
     public function testCsrfMiddlewareRejectsMismatchedOriginHeader(): void
     {
         $middleware = new CsrfMiddleware();
-        $handler = new class implements RequestHandlerInterface {
-            public function handle(\Psr\Http\Message\ServerRequestInterface $request): ResponseInterface {
+        $handler = new class () implements RequestHandlerInterface {
+            public function handle(\Psr\Http\Message\ServerRequestInterface $request): ResponseInterface
+            {
                 return new \App\Http\Psr7Response(200, [], 'OK');
             }
         };

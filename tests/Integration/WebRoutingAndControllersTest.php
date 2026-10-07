@@ -190,15 +190,35 @@ class WebRoutingAndControllersTest extends TestCase
         $outboxRepo = new DatabaseOutboxRepository($this->em);
         $outbox = new OutboxDispatcher($outboxRepo);
         $session = new PhpSessionAuthenticator();
-        $authorization = new class implements PrincipalAuthorizationInterface {
-            public function allows(int $userId, string $permission): bool
+        $authorization = new class () implements PrincipalAuthorizationInterface {
+            public function allows(int $userId, \App\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|string $permission, ?int $tenantId = null): bool
             {
                 return true;
             }
 
-            public function roleId(int $userId): ?int
+            public function hasCapability(int $userId, \App\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|string $capability, ?int $tenantId = null): bool
+            {
+                return true;
+            }
+
+            public function roleHasCapability(int $roleId, \App\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|string $capability): bool
+            {
+                return true;
+            }
+
+            public function roleId(int $userId, ?int $tenantId = null): ?int
             {
                 return 1;
+            }
+
+            public function roleCapabilities(int $roleId): array
+            {
+                return [];
+            }
+
+            public function userCapabilities(int $userId, ?int $tenantId = null): array
+            {
+                return [];
             }
         };
         $bus = new CommandBus(null, $this->em);

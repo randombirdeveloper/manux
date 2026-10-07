@@ -55,7 +55,7 @@ class EmailChangeServiceTest extends TestCase
         $this->users[20] = $otherUser;
 
         $this->userRepo = $this->createMock(UserRepositoryInterface::class);
-        $this->userRepo->method('find')->willReturnCallback(fn($id) => $this->users[$id] ?? null);
+        $this->userRepo->method('find')->willReturnCallback(fn ($id) => $this->users[$id] ?? null);
         $this->userRepo->method('findByEmail')->willReturnCallback(function ($email) {
             foreach ($this->users as $u) {
                 if (strtolower($u->email) === strtolower($email)) {
@@ -69,7 +69,7 @@ class EmailChangeServiceTest extends TestCase
             return true;
         });
 
-        $this->pendingRepo = new class($this->pendingRecords) implements PendingEmailChangeRepositoryInterface {
+        $this->pendingRepo = new class ($this->pendingRecords) implements PendingEmailChangeRepositoryInterface {
             public function __construct(private array &$records)
             {
             }
@@ -154,7 +154,7 @@ class EmailChangeServiceTest extends TestCase
         };
 
         $this->settingsManager = $this->createMock(SettingsSchemaManager::class);
-        $this->settingsManager->method('getSetting')->willReturnCallback(fn($k, $d) => $this->settings[$k] ?? $d);
+        $this->settingsManager->method('getSetting')->willReturnCallback(fn ($k, $d) => $this->settings[$k] ?? $d);
 
         $this->mailer = $this->createMock(MailerInterface::class);
         $this->mailer->method('send')->willReturn(true);

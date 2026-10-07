@@ -35,7 +35,7 @@ final class ReputationStoreTest extends TestCase
     {
         $this->entities = new FakeEntityStore();
 
-        $this->repository = new class implements ReputationStoreRepositoryInterface {
+        $this->repository = new class () implements ReputationStoreRepositoryInterface {
             public array $quests = [];
             public array $items = [];
             public array $progressList = [];
@@ -46,12 +46,12 @@ final class ReputationStoreTest extends TestCase
 
             public function activeQuests(): array
             {
-                return array_values(array_filter($this->quests, fn($q) => $q->is_active));
+                return array_values(array_filter($this->quests, fn ($q) => $q->is_active));
             }
 
             public function activeItems(): array
             {
-                return array_values(array_filter($this->items, fn($i) => $i->is_active));
+                return array_values(array_filter($this->items, fn ($i) => $i->is_active));
             }
 
             public function findQuest(int $id): ?DailyQuest
@@ -109,7 +109,7 @@ final class ReputationStoreTest extends TestCase
 
             public function purchases(int $userId): array
             {
-                return array_values(array_filter($this->purchasesList, fn($p) => $p->user_id === $userId));
+                return array_values(array_filter($this->purchasesList, fn ($p) => $p->user_id === $userId));
             }
 
             public function deductReputation(int $userId, int $cost): bool

@@ -125,4 +125,3 @@ final class RichEditorThemeIntegrityTest extends TestCase
         $this->assertSame(0, preg_match($pattern, $string), $message);
     }
 }
-

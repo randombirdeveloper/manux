@@ -59,6 +59,10 @@ final class ModerationPermissionServiceTest extends TestCase
 
     public function testSuperAdminBypassesChecks(): void
     {
+        $this->auth->method('hasCapability')->willReturnCallback(function (int $userId, \App\Domain\Enums\SystemCapability|string $cap) {
+            return $userId === 1 && ($cap === \App\Domain\Enums\SystemCapability::ROOT || $cap === 'system.root');
+        });
+
         self::assertTrue($this->service->isSuperAdmin(1));
         self::assertTrue($this->service->canAccessPanel(1));
         self::assertTrue($this->service->hasGlobalScope(1));
@@ -68,7 +72,7 @@ final class ModerationPermissionServiceTest extends TestCase
     public function testPanelAccessDeniedWithoutPermission(): void
     {
         $this->users->method('find')->willReturn(null);
-        $this->auth->method('allows')->with(5, 'moderation.panel_access')->willReturn(false);
+        $this->auth->method('allows')->with(5, self::callback(fn ($p) => $p === \App\Domain\Enums\SystemCapability::MODERATION_PANEL_ACCESS || $p === 'moderation.panel_access'))->willReturn(false);
 
         self::assertFalse($this->service->canAccessPanel(5));
     }
@@ -76,7 +80,7 @@ final class ModerationPermissionServiceTest extends TestCase
     public function testPanelAccessGrantedWithPermission(): void
     {
         $this->users->method('find')->willReturn(null);
-        $this->auth->method('allows')->with(5, 'moderation.panel_access')->willReturn(true);
+        $this->auth->method('allows')->with(5, self::callback(fn ($p) => $p === \App\Domain\Enums\SystemCapability::MODERATION_PANEL_ACCESS || $p === 'moderation.panel_access'))->willReturn(true);
 
         self::assertTrue($this->service->canAccessPanel(5));
     }
@@ -84,7 +88,7 @@ final class ModerationPermissionServiceTest extends TestCase
     public function testGlobalModeratorCanModerateAnyCategory(): void
     {
         $this->users->method('find')->willReturn(null);
-        $this->auth->method('allows')->with(5, 'moderation.global')->willReturn(true);
+        $this->auth->method('allows')->with(5, self::callback(fn ($p) => $p === \App\Domain\Enums\SystemCapability::MODERATION_GLOBAL || $p === 'moderation.global'))->willReturn(true);
 
         self::assertTrue($this->service->canModerateCategory(5, 10));
         self::assertTrue($this->service->canModerateCategory(5, 999));
@@ -154,8 +158,9 @@ final class ModerationPermissionServiceTest extends TestCase
             return new Category(['id' => (int)$id, 'parent_id' => null]);
         });
 
-        $this->auth->method('allows')->willReturnCallback(function (int $uid, string $perm) {
-            return $perm === 'moderation.move_thread';
+        $this->auth->method('allows')->willReturnCallback(function (int $uid, \App\Domain\Enums\SystemCapability|string $perm) {
+            $slug = $perm instanceof \App\Domain\Enums\SystemCapability ? $perm->value : (string)$perm;
+            return $slug === 'moderation.move_thread';
         });
 
         $mod = new CategoryModerator([
@@ -187,6 +192,16 @@ final class ModerationPermissionServiceTest extends TestCase
             return null;
         });
 
+        $this->auth->method('hasCapability')->willReturnCallback(function (int $uid, \App\Domain\Enums\SystemCapability|string $cap) {
+            if ($uid === 1 && ($cap === \App\Domain\Enums\SystemCapability::ROOT || $cap === 'system.root')) {
+                return true;
+            }
+            if ($uid === 8 && ($cap === \App\Domain\Enums\SystemCapability::PROTECTED || $cap === 'system.protected')) {
+                return true;
+            }
+            return false;
+        });
+
         $this->auth->method('allows')->willReturn(true);
 
         self::assertFalse($this->service->canBanUser(5, 8, 'site'));
@@ -195,8 +210,9 @@ final class ModerationPermissionServiceTest extends TestCase
 
     public function testBulkOperationAllOrNothingFailsOnFirstDisallowed(): void
     {
-        $this->auth->method('allows')->willReturnCallback(function (int $userId, string $perm) {
-            return $perm === 'moderation.delete_thread';
+        $this->auth->method('allows')->willReturnCallback(function (int $userId, \App\Domain\Enums\SystemCapability|string $perm) {
+            $slug = $perm instanceof \App\Domain\Enums\SystemCapability ? $perm->value : (string)$perm;
+            return $slug === 'moderation.delete_thread';
         });
 
         $t1 = new Thread(['id' => 101, 'category_id' => 10]);

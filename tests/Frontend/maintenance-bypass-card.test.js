@@ -44,7 +44,7 @@ describe('Maintenance Bypass Card Interaction', () => {
                 <meta name="csrf-token" content="mock-csrf-token-12345">
             </head>
             <body class="maintenance-body">
-                <aside id="bypass-prompt-card" class="bypass-floating-card">
+                <aside id="bypass-prompt-card" class="bypass-floating-card" data-bypass-url="/api/v1/maintenance/bypass">
                     <div class="bypass-card-inner">
                         <button type="button" id="btn-dismiss-bypass">✕</button>
                         <input type="checkbox" id="bypass-remember-check">
@@ -113,7 +113,7 @@ describe('Maintenance Bypass Card Interaction', () => {
                 <meta name="csrf-token" content="token-abc">
             </head>
             <body class="maintenance-body">
-                <aside id="bypass-prompt-card" class="bypass-floating-card">
+                <aside id="bypass-prompt-card" class="bypass-floating-card" data-bypass-url="/api/v1/maintenance/bypass">
                     <div class="bypass-card-inner">
                         <button type="button" id="btn-dismiss-bypass">✕</button>
                         <input type="checkbox" id="bypass-remember-check">
@@ -211,7 +211,7 @@ describe('Maintenance Bypass Card Interaction', () => {
         const html = `
             <!doctype html>
             <html data-theme="dark" data-theme-accent="crimson" data-preview="false">
-            <body>
+            <body data-maintenance-status-url="/api/v1/maintenance/status">
                 <button type="button" id="btn-recheck-status">Recheck</button>
             </body>
             </html>

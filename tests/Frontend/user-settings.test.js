@@ -76,15 +76,15 @@ describe('user settings management interactions', () => {
                 <div id="pending-friends-section">
                     <div id="pending-requests-list">
                         <div class="profile-item-card" id="pending-req-88">
-                            <button type="button" data-action="friend-accept" data-user-id="88">Accept</button>
-                            <button type="button" data-action="friend-reject" data-user-id="88">Reject</button>
+                            <button type="button" data-action="friend-accept" data-user-id="88" data-endpoint="/api/v1/social/friends/88/accept">Accept</button>
+                            <button type="button" data-action="friend-reject" data-user-id="88" data-endpoint="/api/v1/social/friends/88/reject">Reject</button>
                         </div>
                     </div>
                 </div>
 
                 <div id="friends-list-container">
                     <div class="profile-item-card" id="friend-item-99">
-                        <button type="button" data-action="friend-remove" data-user-id="99" data-confirm="Remove?" data-swal-confirm-yes="Yes" data-swal-confirm-no="No">Remove</button>
+                        <button type="button" data-action="friend-remove" data-user-id="99" data-endpoint="/api/v1/social/friends/99/remove" data-confirm="Remove?" data-swal-confirm-yes="Yes" data-swal-confirm-no="No">Remove</button>
                     </div>
                 </div>
                 <div id="friends-empty-state" class="hidden">No friends</div>

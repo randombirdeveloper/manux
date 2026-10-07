@@ -63,7 +63,7 @@ final class ApiPrincipalAndScopeSecurityTest extends TestCase
 
     private function handler(): RequestHandlerInterface
     {
-        return new class implements RequestHandlerInterface {
+        return new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response();

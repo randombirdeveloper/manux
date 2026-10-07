@@ -6,6 +6,7 @@ describe('Profile Moderation Frontend Integration', () => {
         document.body.innerHTML = `
             <div id="profile-mod-root"
                 data-user-id="42"
+                data-api-url="/api/v1/profile/42"
                 data-csrf-token="test_token_123"
                 data-warn-success="Warning issued successfully."
                 data-ban-success="User has been banned successfully."

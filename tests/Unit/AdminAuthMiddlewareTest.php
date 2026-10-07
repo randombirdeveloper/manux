@@ -23,7 +23,7 @@ class AdminAuthMiddlewareTest extends TestCase
         $middleware = new AdminAuthMiddleware(new PrincipalAuthorizationFake());
         $request = new Psr7Request('GET', '/admin/dashboard');
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(\Psr\Http\Message\ServerRequestInterface $request): \Psr\Http\Message\ResponseInterface
             {
                 return new Psr7Response(200, [], 'OK');
@@ -46,7 +46,7 @@ class AdminAuthMiddlewareTest extends TestCase
         $middleware = new AdminAuthMiddleware(new PrincipalAuthorizationFake());
         $request = new Psr7Request('GET', route_path('admin.login'));
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(\Psr\Http\Message\ServerRequestInterface $request): \Psr\Http\Message\ResponseInterface
             {
                 return new Psr7Response(200, [], 'Login Page');
@@ -75,7 +75,7 @@ class AdminAuthMiddlewareTest extends TestCase
         ));
         $request = new Psr7Request('GET', '/admin/dashboard');
 
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public bool $receivedAdminAttribute = false;
 
             public function handle(\Psr\Http\Message\ServerRequestInterface $request): \Psr\Http\Message\ResponseInterface
