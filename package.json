@@ -1,59 +1,59 @@
 {
-  "name": "forumm",
-  "version": "1.0.0",
-  "description": "Enterprise-grade, highly customizable PHP Forum Framework built with **DDD (Domain-Driven Design)**, **Hexagonal Architecture (Ports & Adapters)**, **CQRS (Command Query Responsibility Segregation)**, **Outbox Pattern**, **Multi-tenancy**, and **Multilingual (i18n)** support.",
-  "directories": {
-    "doc": "docs",
-    "test": "tests"
-  },
-  "scripts": {
-    "build:theme": "vite build --config themes/default/vite.config.mjs",
-    "build:analyze": "cross-env ANALYZE=true npm run build:theme",
-    "build": "npm run build:theme && php bin/build-assets.php",
-    "test": "vitest run",
-    "test:unit": "vitest run",
-    "test:js": "vitest run",
-    "test:js:coverage": "vitest run --coverage",
-    "test:js:watch": "vitest",
-    "test:e2e": "playwright test"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "MIT",
-  "type": "commonjs",
-  "devDependencies": {
-    "@playwright/test": "^1.49.1",
-    "cross-env": "^10.1.0",
-    "jsdom": "^25.0.1",
-    "rollup-plugin-visualizer": "^7.1.1",
-    "vite": "^8.3.0",
-    "vitest": "^4.1.11",
-    "web-vitals": "^6.2.1"
-  },
-  "dependencies": {
-    "@tiptap/core": "^3.31.3",
-    "@tiptap/extension-character-count": "^3.31.3",
-    "@tiptap/extension-code-block-lowlight": "^3.31.3",
-    "@tiptap/extension-image": "^3.31.3",
-    "@tiptap/extension-mention": "^3.31.3",
-    "@tiptap/extension-placeholder": "^3.31.3",
-    "@tiptap/extension-table": "^3.31.3",
-    "@tiptap/extension-table-cell": "^3.31.3",
-    "@tiptap/extension-table-header": "^3.31.3",
-    "@tiptap/extension-table-row": "^3.31.3",
-    "@tiptap/extension-task-item": "^3.31.3",
-    "@tiptap/extension-task-list": "^3.31.3",
-    "@tiptap/extension-text-align": "^3.31.3",
-    "@tiptap/extension-underline": "^3.31.3",
-    "@tiptap/markdown": "^3.31.3",
-    "@tiptap/pm": "^3.31.3",
-    "@tiptap/starter-kit": "^3.31.3",
-    "htmx.org": "^2.0.10",
-    "lowlight": "^3.3.0",
-    "sortablejs": "^1.15.7",
-    "swiper": "^14.2.0"
-  },
-  "overrides": {
-    "braces": ">=3.0.3"
-  }
+    "name": "forumm",
+    "version": "3.0.0",
+    "description": "Enterprise-grade, highly customizable PHP Forum Framework built with **DDD (Domain-Driven Design)**, **Hexagonal Architecture (Ports & Adapters)**, **CQRS (Command Query Responsibility Segregation)**, **Outbox Pattern**, **Multi-tenancy**, and **Multilingual (i18n)** support.",
+    "directories": {
+        "doc": "docs",
+        "test": "tests"
+    },
+    "scripts": {
+        "build:theme": "vite build --config themes/default/vite.config.mjs",
+        "build:analyze": "cross-env ANALYZE=true npm run build:theme",
+        "build": "npm run build:theme && php bin/build-assets.php",
+        "test": "vitest run",
+        "test:unit": "vitest run",
+        "test:js": "vitest run",
+        "test:js:coverage": "vitest run --coverage",
+        "test:js:watch": "vitest",
+        "test:e2e": "playwright test"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "MIT",
+    "type": "commonjs",
+    "devDependencies": {
+        "@playwright/test": "^1.49.1",
+        "cross-env": "^10.1.0",
+        "jsdom": "^25.0.1",
+        "rollup-plugin-visualizer": "^7.1.1",
+        "vite": "^8.3.0",
+        "vitest": "^4.1.11",
+        "web-vitals": "^6.2.1"
+    },
+    "dependencies": {
+        "@tiptap/core": "^3.31.3",
+        "@tiptap/extension-character-count": "^3.31.3",
+        "@tiptap/extension-code-block-lowlight": "^3.31.3",
+        "@tiptap/extension-image": "^3.31.3",
+        "@tiptap/extension-mention": "^3.31.3",
+        "@tiptap/extension-placeholder": "^3.31.3",
+        "@tiptap/extension-table": "^3.31.3",
+        "@tiptap/extension-table-cell": "^3.31.3",
+        "@tiptap/extension-table-header": "^3.31.3",
+        "@tiptap/extension-table-row": "^3.31.3",
+        "@tiptap/extension-task-item": "^3.31.3",
+        "@tiptap/extension-task-list": "^3.31.3",
+        "@tiptap/extension-text-align": "^3.31.3",
+        "@tiptap/extension-underline": "^3.31.3",
+        "@tiptap/markdown": "^3.31.3",
+        "@tiptap/pm": "^3.31.3",
+        "@tiptap/starter-kit": "^3.31.3",
+        "htmx.org": "^2.0.10",
+        "lowlight": "^3.3.0",
+        "sortablejs": "^1.15.7",
+        "swiper": "^14.2.0"
+    },
+    "overrides": {
+        "braces": ">=3.0.3"
+    }
 }

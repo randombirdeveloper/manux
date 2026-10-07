@@ -22,8 +22,8 @@ final class SemanticTextVectorizer
                 $vector[$index] += ($hash & 1) === 0 ? 1.0 : -1.0;
             }
         }
-        $length = sqrt(array_sum(array_map(static fn(float $value): float => $value * $value, $vector)));
-        return $length > 0.0 ? array_map(static fn(float $value): float => $value / $length, $vector) : $vector;
+        $length = sqrt(array_sum(array_map(static fn (float $value): float => $value * $value, $vector)));
+        return $length > 0.0 ? array_map(static fn (float $value): float => $value / $length, $vector) : $vector;
     }
 
     public function similarity(string $left, string $right): float

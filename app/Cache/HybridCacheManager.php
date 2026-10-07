@@ -192,9 +192,9 @@ final class HybridCacheManager implements CacheInterface
             $key,
             $ttl,
             $callback,
-            fn(string $k): bool => $this->has($k),
-            fn(string $k): mixed => $this->get($k),
-            fn(string $k, mixed $v, ?int $t): bool => $this->set($k, $v, $t),
+            fn (string $k): bool => $this->has($k),
+            fn (string $k): mixed => $this->get($k),
+            fn (string $k, mixed $v, ?int $t): bool => $this->set($k, $v, $t),
             $cacheNull,
             $nullTtl
         );
@@ -202,22 +202,22 @@ final class HybridCacheManager implements CacheInterface
 
     public function warmup(array $keys, ?callable $loader = null): int
     {
-        return $this->warmer->warmup($keys, $loader, $this->persistentL2, $this->l1, fn(string $k, mixed $v): bool => $this->set($k, $v));
+        return $this->warmer->warmup($keys, $loader, $this->persistentL2, $this->l1, fn (string $k, mixed $v): bool => $this->set($k, $v));
     }
 
     public function getMultiple(iterable $keys, mixed $default = null): iterable
     {
-        return $this->batchOps->getMultiple($keys, fn(string $k, mixed $d): mixed => $this->get($k, $d), $default);
+        return $this->batchOps->getMultiple($keys, fn (string $k, mixed $d): mixed => $this->get($k, $d), $default);
     }
 
     public function setMultiple(iterable $values, DateInterval|int|null $ttl = null): bool
     {
-        return $this->batchOps->setMultiple($values, fn(string $k, mixed $v, DateInterval|int|null $t): bool => $this->set($k, $v, $t), $ttl);
+        return $this->batchOps->setMultiple($values, fn (string $k, mixed $v, DateInterval|int|null $t): bool => $this->set($k, $v, $t), $ttl);
     }
 
     public function deleteMultiple(iterable $keys): bool
     {
-        return $this->batchOps->deleteMultiple($keys, fn(string $k): bool => $this->delete($k));
+        return $this->batchOps->deleteMultiple($keys, fn (string $k): bool => $this->delete($k));
     }
 
     public function has(string $key): bool
@@ -265,7 +265,7 @@ final class HybridCacheManager implements CacheInterface
 
     private function unpackCachedValue(string $key, mixed $raw): mixed
     {
-        return $this->tagManager->unpackCachedValue($key, $raw, $this->persistentL2, $this->tagVersions, fn(string $k): bool => $this->delete($k));
+        return $this->tagManager->unpackCachedValue($key, $raw, $this->persistentL2, $this->tagVersions, fn (string $k): bool => $this->delete($k));
     }
 
     private function resolveTtlSeconds(DateInterval|int|null $ttl): int

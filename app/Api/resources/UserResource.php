@@ -24,6 +24,6 @@ class UserResource
 
     public static function collection(array $users): array
     {
-        return array_map(fn(User $u) => self::toArray($u), $users);
+        return array_map(fn (User $u) => self::toArray($u), $users);
     }
 }

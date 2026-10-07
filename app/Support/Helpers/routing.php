@@ -38,19 +38,21 @@ if (!function_exists('url')) {
 if (!function_exists('admin_prefix')) {
     function admin_prefix(): string
     {
+        $defaultPrefix = \App\Domain\Enums\RouteScope::ADMIN->value;
+        $settingKey = \App\Domain\Enums\SettingKey::ADMIN_ROUTE_PREFIX->value;
         if (function_exists('app')) {
             $container = app();
             if ($container instanceof \App\Core\Container && $container->has(\App\Settings\SettingsSchemaManager::class)) {
                 $settingsManager = $container->get(\App\Settings\SettingsSchemaManager::class);
-                $prefix = (string)$settingsManager->getSetting('admin_route_prefix', 'admin');
+                $prefix = (string)$settingsManager->getSetting($settingKey, $defaultPrefix);
                 $prefix = trim($prefix, '/');
-                return $prefix !== '' ? $prefix : 'admin';
+                return $prefix !== '' ? $prefix : $defaultPrefix;
             }
         }
         $settingsManager = new \App\Settings\SettingsSchemaManager();
-        $prefix = (string)$settingsManager->getSetting('admin_route_prefix', 'admin');
+        $prefix = (string)$settingsManager->getSetting($settingKey, $defaultPrefix);
         $prefix = trim($prefix, '/');
-        return $prefix !== '' ? $prefix : 'admin';
+        return $prefix !== '' ? $prefix : $defaultPrefix;
     }
 }
 
@@ -65,7 +67,7 @@ if (!function_exists('admin_url')) {
     function admin_url(string $path = ''): string
     {
         $prefix = admin_prefix();
-        if ($prefix === 'admin' && function_exists('route')) {
+        if ($prefix === \App\Domain\Enums\RouteScope::ADMIN->value && function_exists('route')) {
             $catalog = \App\Core\Routing\RouteCatalog::getDefaultInstance();
             if ($path === '' || $path === '/') {
                 return route('admin.dashboard');
@@ -124,5 +126,19 @@ if (!function_exists('redirect_route')) {
     function redirect_route(string $name, array $params = [], int $status = 302, ?string $locale = null): \App\Http\RedirectResponse
     {
         return \App\Http\RedirectResponse::route($name, $params, $status, $locale);
+    }
+}
+
+if (!function_exists('endpoint_url')) {
+    function endpoint_url(string $key, array $params = []): string
+    {
+        return \App\Core\Routing\EndpointResolver::getDefaultInstance()->url($key, $params);
+    }
+}
+
+if (!function_exists('endpoint_resolve')) {
+    function endpoint_resolve(string $key, array $params = []): string
+    {
+        return \App\Core\Routing\EndpointResolver::getDefaultInstance()->resolve($key, $params);
     }
 }

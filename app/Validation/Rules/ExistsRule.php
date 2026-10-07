@@ -10,7 +10,8 @@ class ExistsRule implements RuleInterface
 {
     public function __construct(
         private ?ValidationPresenceVerifierInterface $verifier = null
-    ) {}
+    ) {
+    }
 
     public function validate(string $field, mixed $value, array $params = [], array $data = []): bool
     {

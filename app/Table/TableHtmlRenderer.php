@@ -135,7 +135,7 @@ class TableHtmlRenderer
         $html .= "<tbody data-table-body='table'>";
 
         foreach ($displayRows as $row) {
-            $strValues = array_map(function($v) {
+            $strValues = array_map(function ($v) {
                 if (is_array($v) || is_object($v)) {
                     $enc = json_encode($v);
                     return is_string($enc) ? $enc : '';
@@ -169,7 +169,7 @@ class TableHtmlRenderer
 
         $html .= "<div class='admin-table__cards hidden' data-table-view='cards' data-table-body='cards'>";
         foreach ($displayRows as $row) {
-            $strValues = array_map(function($v) {
+            $strValues = array_map(function ($v) {
                 if (is_array($v) || is_object($v)) {
                     $enc = json_encode($v);
                     return is_string($enc) ? $enc : '';
@@ -193,7 +193,9 @@ class TableHtmlRenderer
             }
 
             foreach ($columns as $key => $col) {
-                if ($key === 'actions') continue;
+                if ($key === 'actions') {
+                    continue;
+                }
                 $label = sanitize($col->label);
                 $val = $row[$key] ?? '';
                 $formattedVal = $col->formatValue($val, $row);

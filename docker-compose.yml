@@ -170,6 +170,45 @@ services:
     depends_on:
       - app
 
+  marketplace_api:
+    profiles: ["marketplace", "full"]
+    build:
+      context: ./services/marketplace
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${MARKETPLACE_PORT:-8082}:8082"
+    environment:
+      MARKETPLACE_DB_DSN: mysql:host=mariadb;port=3306;dbname=marketplace;charset=utf8mb4
+      MARKETPLACE_DB_USER: ${DB_USERNAME:-forum_user}
+      MARKETPLACE_DB_PASSWORD: ${DB_PASSWORD:-forum_secret}
+    volumes:
+      - ./services/marketplace:/var/www/marketplace
+    networks:
+      - forum_network
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
+  marketplace_worker:
+    profiles: ["marketplace", "full"]
+    build:
+      context: ./services/marketplace
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    command: ["php", "bin/marketplace", "migrate"]
+    environment:
+      MARKETPLACE_DB_DSN: mysql:host=mariadb;port=3306;dbname=marketplace;charset=utf8mb4
+      MARKETPLACE_DB_USER: ${DB_USERNAME:-forum_user}
+      MARKETPLACE_DB_PASSWORD: ${DB_PASSWORD:-forum_secret}
+    volumes:
+      - ./services/marketplace:/var/www/marketplace
+    networks:
+      - forum_network
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
 networks:
   forum_network:
     driver: bridge

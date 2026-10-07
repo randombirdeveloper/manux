@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Mail\Application\Services;
 
 use App\Core\Container;
-use App\Core\Features\FeatureRegistry;
+use App\Core\Path;
 use App\Mail\Domain\Contracts\MailBlockInterface;
 use App\Mail\Domain\Contracts\MailLayoutInterface;
 use App\Mail\Domain\Contracts\MailPurposeInterface;
@@ -28,6 +28,7 @@ use App\Mail\Domain\Purposes\MailTestPurpose;
 use App\Mail\Domain\Purposes\NewsletterPurpose;
 use App\Mail\Domain\Purposes\NotificationPurpose;
 use App\Mail\Domain\Purposes\PasswordResetPurpose;
+use Framework\Contracts\Extension\CompiledRuntimeSnapshot;
 use ReflectionClass;
 
 class MailAutoDiscoverer
@@ -100,11 +101,17 @@ class MailAutoDiscoverer
     private function discoverPluginComponents(MailRegistry $registry): void
     {
         $pluginsDirs = [
-            \App\Core\Path::app('Plugins'),
-            \App\Core\Path::base('plugins'),
+            Path::app('Plugins'),
+            Path::base('plugins'),
         ];
 
-        $featureRegistry = FeatureRegistry::getDefaultInstance();
+        $activeIds = [];
+        if ($this->container !== null && $this->container->has(CompiledRuntimeSnapshot::class)) {
+            $snapshot = $this->container->get(CompiledRuntimeSnapshot::class);
+            if ($snapshot instanceof CompiledRuntimeSnapshot) {
+                $activeIds = $snapshot->getActiveExtensionIds();
+            }
+        }
 
         foreach ($pluginsDirs as $baseDir) {
             if (!is_dir($baseDir)) {
@@ -118,7 +125,11 @@ class MailAutoDiscoverer
                 }
 
                 $pluginSlug = strtolower(preg_replace('/Plugin$/', '', $entry) ?? $entry);
-                if (!$featureRegistry->isActive($pluginSlug) && !$featureRegistry->isActive($entry)) {
+                $isActive = function_exists('plugin_active')
+                    ? plugin_active($pluginSlug) || plugin_active($entry)
+                    : (empty($activeIds) || in_array($pluginSlug, $activeIds, true) || in_array($entry, $activeIds, true));
+
+                if (!$isActive) {
                     continue;
                 }
 
@@ -188,10 +199,6 @@ class MailAutoDiscoverer
     {
         if ($this->container !== null && $this->container->has($className)) {
             return $this->container->get($className);
-        }
-
-        if (function_exists('app') && app()->has($className)) {
-            return app($className);
         }
 
         return new $className();

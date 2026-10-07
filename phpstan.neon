@@ -7,6 +7,8 @@ parameters:
         - app/*/Resources/views/*
         - app/Plugins/*/Resources/views/*
     tmpDir: storage/phpstan
+    scanDirectories:
+        - extensions
     treatPhpDocTypesAsCertain: false
     reportUnmatchedIgnoredErrors: false
     ignoreErrors:

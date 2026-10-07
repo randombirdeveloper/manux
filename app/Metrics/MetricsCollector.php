@@ -205,7 +205,7 @@ class MetricsCollector
             if (empty($values) || !is_array($values)) {
                 continue;
             }
-            $numericValues = array_map(fn($v) => (float)$v, $values);
+            $numericValues = array_map(fn ($v) => (float)$v, $values);
             $count = count($numericValues);
             $sum = array_sum($numericValues);
             sort($numericValues);

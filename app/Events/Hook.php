@@ -77,7 +77,7 @@ class Hook
             foreach ($priorities as $priority => $items) {
                 self::$actions[$tag][$priority] = array_values(array_filter(
                     $items,
-                    static fn(mixed $item): bool => is_array($item) ? (($item['owner'] ?? null) !== $ownerId) : true
+                    static fn (mixed $item): bool => is_array($item) ? (($item['owner'] ?? null) !== $ownerId) : true
                 ));
                 if (empty(self::$actions[$tag][$priority])) {
                     unset(self::$actions[$tag][$priority]);
@@ -92,7 +92,7 @@ class Hook
             foreach ($priorities as $priority => $items) {
                 self::$filters[$tag][$priority] = array_values(array_filter(
                     $items,
-                    static fn(mixed $item): bool => is_array($item) ? (($item['owner'] ?? null) !== $ownerId) : true
+                    static fn (mixed $item): bool => is_array($item) ? (($item['owner'] ?? null) !== $ownerId) : true
                 ));
                 if (empty(self::$filters[$tag][$priority])) {
                     unset(self::$filters[$tag][$priority]);

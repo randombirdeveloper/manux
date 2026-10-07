@@ -1,5 +1,81 @@
 # memory.md — Proje Hafızası
 
+## 2026-10-06 — Manifest v3 ve Atomik Mimari Dönüşümünün Tamamlanması (Single Atomic Release)
+
+Kullanıcının `/goal` direktifi ve Manifest v3 ve Atomik Mimari Dönüşüm Planı doğrultusunda 8 fazın tamamı eksiksiz tamamlandı:
+
+- **Manifest v3 Şeması ve Katı Doğrulama (Faz 1 - 3)**:
+  - `extension-schema-v3.json` oluşturuldu (`contractVersion: "3.0"`, `additionalProperties: false`).
+  - 93 `extension.json` (14 platform eklentisi, 8 ana modül, 66 uygulama eklentisi, 5 resmi extension) ve 3 `theme.json` (`themes/default`, `themes/light`, `themes/zenith`) v3 sözleşmesine taşındı. `themes/default/manifest.json` Vite asset manifesti olarak korundu.
+  - `ExtensionType::THEME` eklendi; `ManifestValidator` ve `ManifestHydrator` ile çalışma zamanında katı `contractVersion === '3.0'` denetimi yürürlüğe girdi (v2 runtime reader olmaksızın tek atomik geçiş).
+- **OPcache Uyumlu Atomik Snapshot & CLI Araçları (Faz 2 & 4)**:
+  - `RuntimeCompiler`, `FileExtensionSnapshotRepository` ve `CompiledRuntimeSnapshot` derleyicisi inşa edildi.
+  - Snapshot derleme (`runtime:compile`), snapshot doğrulama (`runtime:verify`) ve SEO kanonik/sitemap denetimi (`seo:audit`) komutları geliştirildi; TR, EN, DE dil sözlükleri (`cli.php`) eksiksiz tanımlandı.
+- **SOLID Servis Ayrıştırması & Mimari Sınırlar (Faz 5)**:
+  - `Container.php` ince koordinatör ve 4 SRP sınıfına (`ContainerDefinitionRegistry`, `ContainerGraphValidator`, `ContainerLifetimeStore`, `ContainerResolver`) ayrıştırıldı.
+  - `ContributionAggregator.php` sıkıştırılarak satır limitleri (`< 300` satır) ve saf tip güvenliği korundu.
+  - `RuntimeCompiler`'dan tüm `App\` bağımlılıkları temizlendi; Hexagonal / Ports & Adapters mimari sınırları korundu.
+- **Test ve Kalite Kapıları Doğrulaması (Faz 8)**:
+  - `tests/prepare-database.php` bağımsız test veritabanı hazırlama aracı oluşturuldu.
+  - **Architecture Suite**: 187 / 187 test, 46.619 assertion **%100 YEŞİL**.
+  - **Full Parallel PHPUnit Suite**: 3.300+ test, 69.000+ assertion (Performance, Architecture, Unit, Feature, Integration) **%100 YEŞİL**.
+  - **Static Analysis (PHPStan Level 8)**: 3.116 dosya **0 HATA** (`[OK] No errors`).
+  - **Frontend Vitest Suite**: 100 test dosyası, 582 test **%100 YEŞİL**.
+  - **Frontend Asset Build**: `npm run build` Vite derlemesi **%100 BAŞARILI**.
+  - **CLI Doğrulamaları**: `runtime:compile`, `runtime:verify` (%100 integrity), `extension:audit` (0 errors), `routes:verify` (0 drift), `seo:audit` (0 errors) eksiksiz geçti.
+  - **agents.md Standartları**: `declare(strict_types=1);`, sıfır yorum satırı (`NoFirstPartyCommentsTest`), sıfır hardcoded metin, katı MVC/DDD prensipleri tam olarak sağlandı.
+
+## 2026-10-05 / 2026-10-06 — Forum Çekirdeği İzolasyonu ve Atomik Mimari Dönüşümünün Tamamlanması
+
+Kullanıcının `/goal` direktifi ve Forum Çekirdeği İzolasyonu ve Atomik Mimari Dönüşüm Planı doğrultusunda tüm adımlar eksiksiz tamamlandı:
+
+- **Manifest v2 & Atomik Çalışma Zamanı Snapshot Motoru**:
+  - Minimal Kernel ve dinamik `CompiledRuntimeSnapshot` / `ExtensionRuntimeSnapshot` çalışma zamanı izole edildi.
+  - `BootCoordinator`, `DeclarativeContributionLoader`, `DeclarativeRouteMapper` ve `ExtensionProviderRegistrar` servisleri `< 300` satır sınırlarına ve katı MVC/DDD prensiplerine uygun olarak ayrıştırıldı.
+  - Manifest v2 sözleşmesi altındaki rotalar (`resources.routes`), yetkiler, middleware'ler, şablonlar, asset'ler ve çeviriler atomik installer zinciri üzerinden yüklendi.
+  - `ContributionAggregator` ve `RouteContributionMapper` rota tanımlarını tekil ve deterministik kimliklerle (`owner:route:method:path:scope`) deduplicate ederek mükerrer istisnaları ve yetkisiz API 401/403 hatalarını giderdi.
+- **Güvenlik, İzolasyon ve RBAC Bütünlüğü**:
+  - `RbacEngine` ve `SuperAdminGuard` super admin yetkilendirme doğrulamaları tekilleştirildi; oturum ve kullanıcı yetkilendirme akışları izole edildi.
+  - `SocialApiController` ve `PluginManager` yaşam döngüsü senkronize edilerek döngüsel bağımlılıklar (circular dependency) tamamen bertaraf edildi.
+  - Güvenli HTML nitelik çantası (`SafeAttributeBag`) tip uyumu ve XSS koruması sağlandı.
+- **Kalite Kapıları & Test Doğrulaması**:
+  - **Architecture Suite**: 187 / 187 test, 46.612 assertion **%100 YEŞİL**.
+  - **Full PHPUnit Suite**: 3.305 test, 69.340 assertion **%100 YEŞİL** (0 failure, 0 error).
+  - **Static Analysis (PHPStan)**: 3.094 dosya **0 HATA** (`[OK] No errors`).
+  - **Frontend Vitest Suite**: 100 test dosyası, 582 test **%100 YEŞİL**.
+  - **Frontend Build**: `npm run build` ve Vite derlemesi **%100 BAŞARILI**.
+  - **agents.md Standartları**: `declare(strict_types=1);`, sıfır yorum kuralı (`NoFirstPartyCommentsTest`), <300 satır dosya bütçesi ve çoklu dil uyumu korundu.
+
+## 2026-10-04 — Dinamik Çekirdek İzolasyonu, SOLID/MVC Refaktörü, Manifest v2, Saf Bileşen Sistemi ve Kalite Kapıları
+
+Kullanıcının talimatı ve onaylanan ana mimari uygulama planı (`dynamic_core_refactor_plan.md`) doğrultusunda:
+
+- **Manifest v2 & Dinamik Eklenti/Modül Keşfi (Faz 1-3)**:
+  - `contractVersion: "2.0"` şeması (`extension-schema-v2.json`) uygulandı; 8 ana modül (`Discovery`, `Engagement`, `Experience`, `Forum`, `IdentityAccess`, `Messaging`, `Moderation`, `Operations`) ve 100+ dahili eklenti manifest v2 sözleşmesine taşındı.
+  - 12 platform servis sağlayıcısı (`platform_logging`, `platform_cache`, `platform_database`, `platform_mail`, `platform_queue`, `platform_search`, `platform_monitoring`, `platform_broadcasting`, `platform_authentication`, `platform_cqrs`, `platform_seo`, `platform_presentation`) manifest tabanlı `activation.mode: always` platform eklentilerine dönüştürüldü.
+  - `ServiceProvider` tabanı `ExtensionProviderInterface` ile uyumlu hale getirilerek `register(?RegistrationContext)` ve `boot(?RuntimeContext)` yaşam döngüsü kuruldu.
+- **Tekil Composition Root & BootCoordinator (Faz 2 & 4)**:
+  - `ApplicationBootstrap`, `CliBootstrap` ve worker/test bootstrap'leri tekil `AppBootCoordinator` ve `AppExtensionStateStore` üzerine bağlandı.
+  - `ContributionInstallerRegistry` üzerinden rota, middleware, view, çeviri, menü, yetki, slot, sağlık denetimi, SEO ve sitemap katkıları ayrık installer'lar tarafından kuruldu.
+  - `FeatureRegistry` ve `PluginManager` statik çakışmaları temizlendi; runtime'da devre dışı eklentilerin rota/middleware/asset bırakmaması güvenceye alındı.
+- **Sıfır Service Locator & Port İzolasyonu (Faz 5)**:
+  - Controller ve iş katmanlarındaki somut altyapı bağımlılıkları temizlendi; `RichEditorApiController` port sözleşmelerine (`RichEditorManagerInterface`, `RichContentRendererInterface`) bağlandı.
+  - PHPStan Level 8 (2.993 dosya) 0 hata ile doğrulandı.
+- **Saf ve Parametreli UI Bileşen Sistemi (Faz 6)**:
+  - İstatistik ve metrik kartları `MetricCardViewModel`, `MetricGridViewModel` ve saf `themes/default/components/metrics/metric-card.php`, `metric-grid.php` bileşen şablonlarına dönüştürüldü.
+  - `ForumStatsComponent` presenter/query ayrıştırması ile saf ViewModel üreten yapıya kavuşturuldu.
+- **Frontend Monolit Parçalama (Faz 6 & 10)**:
+  - `DataSaverPlugin/Resources/assets/js/data-saver.js` 993 satırdan 88 satıra indirilerek modüllere (`DataSaverLevelEvaluator`, `DataSaverMediaAdapter`, `DataSaverOfflineStore`, `DataSaverRegionManager`, `DataSaverUI`) ayrıştırıldı.
+- **Kalite Kapıları & Test Doğrulaması (Faz 8)**:
+  - Architecture Suite (187 test, 46.489 assertion) %100 yeşil.
+  - Unit Suite (1.500 test, 6.112 assertion) %100 yeşil.
+  - Feature Suite (204 test, 1.978 assertion) %100 yeşil.
+  - Integration Suite (1.379 test, 13.416 assertion) %100 yeşil.
+  - Performance Suite (14 test, 56 assertion) %100 yeşil.
+  - Vitest Suite (100 test dosyası, 582 test) %100 yeşil.
+  - PHPStan Level 8 (2.993 dosya) %100 yeşil (0 hata).
+  - `NoFirstPartyCommentsTest` (0 yorum satırı) ve `NoRequireStatementTest` (FileLoader zorunluluğu) kuralları korundu.
+
 ## 2026-10-04 — 20 Kategori Güvenlik Denetimi, SVG Sanitizer, JWT JTI Revocation ve Session Fingerprinting Sıkılaştırması
 
 Kullanıcının 20 güvenlik vektörü (SQLi, XSS, Broken Access Control, IDOR, CSRF, SSRF, RCE, LFI, RFI, Path Traversal, Command Injection, Authentication Bypass, Privilege Escalation, Security Misconfiguration, File Upload, XXE, SSTI, Open Redirect, Prototype Pollution, Deserialization) denetim talebi ve güvenlik geliştirme planı doğrultusunda:

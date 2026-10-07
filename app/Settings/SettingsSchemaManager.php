@@ -41,14 +41,32 @@ class SettingsSchemaManager
             }
         }
 
-        $this->repository = new class implements SettingsRepositoryInterface {
-            public function findByKey(string $keyName): ?\App\Domain\Entities\SystemSetting { return null; }
-            public function upsert(string $keyName, string $value): void {}
-            public function allAsMap(): array { return []; }
-            public function findAll(): array { return []; }
-            public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array { return []; }
-            public function save(object $setting): void {}
-            public function delete(object $setting): void {}
+        $this->repository = new class () implements SettingsRepositoryInterface {
+            public function findByKey(string $keyName): ?\App\Domain\Entities\SystemSetting
+            {
+                return null;
+            }
+            public function upsert(string $keyName, string $value): void
+            {
+            }
+            public function allAsMap(): array
+            {
+                return [];
+            }
+            public function findAll(): array
+            {
+                return [];
+            }
+            public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array
+            {
+                return [];
+            }
+            public function save(object $setting): void
+            {
+            }
+            public function delete(object $setting): void
+            {
+            }
         };
 
         return $this->repository;

@@ -11,6 +11,7 @@ $finder = PhpCsFixer\Finder::create()
         __DIR__ . '/tests',
         __DIR__ . '/themes',
     ])
+    ->exclude('migrations')
     ->name('*.php')
     ->ignoreDotFiles(true)
     ->ignoreVCS(true);

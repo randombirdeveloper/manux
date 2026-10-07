@@ -32,7 +32,7 @@ final class SeoDataPreloader
 
     public function preloadThreadSeo(array $threadIds): array
     {
-        $validIds = array_values(array_filter(array_map('intval', $threadIds), static fn(int $id): bool => $id > 0));
+        $validIds = array_values(array_filter(array_map('intval', $threadIds), static fn (int $id): bool => $id > 0));
         if (empty($validIds) || $this->entityStore === null) {
             return [];
         }
@@ -48,7 +48,7 @@ final class SeoDataPreloader
 
     public function preloadCategorySeo(array $categoryIds): array
     {
-        $validIds = array_values(array_filter(array_map('intval', $categoryIds), static fn(int $id): bool => $id > 0));
+        $validIds = array_values(array_filter(array_map('intval', $categoryIds), static fn (int $id): bool => $id > 0));
         if (empty($validIds) || $this->entityStore === null) {
             return [];
         }
@@ -64,7 +64,7 @@ final class SeoDataPreloader
 
     public function preloadUsers(array $userIds): array
     {
-        $validIds = array_values(array_filter(array_map('intval', $userIds), static fn(int $id): bool => $id > 0));
+        $validIds = array_values(array_filter(array_map('intval', $userIds), static fn (int $id): bool => $id > 0));
         if (empty($validIds) || $this->entityStore === null) {
             return [];
         }

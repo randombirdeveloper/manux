@@ -10,7 +10,8 @@ final class CategoryTableFactory
 {
     public function __construct(
         private readonly Translator $translator
-    ) {}
+    ) {
+    }
 
     public function createTable(array $categories, array $treeList, array $roleAccessMap): TableBuilder
     {
@@ -40,9 +41,9 @@ final class CategoryTableFactory
                 'delete' => ['label' => $this->translator->trans('admin.common.delete'), 'icon' => 'fa-trash', 'color' => 'rose', 'confirm' => true],
             ])
             ->addStatCard($this->translator->trans('admin.modules.categories.title'), count($categories), 'fa-folder-tree', 'brand')
-            ->addStatCard($this->translator->trans('admin.modules.categories.parent'), count(array_filter($categories, static fn($c) => empty($c->parent_id))), 'fa-folder', 'emerald')
-            ->addStatCard($this->translator->trans('admin.modules.categories.subcategory'), count(array_filter($categories, static fn($c) => !empty($c->parent_id))), 'fa-folder-minus', 'amber')
-            ->addColumn('order', $this->translator->trans('admin.modules.categories.order'), static function($val, $row) use ($dragLabel, $moveUpLabel, $moveDownLabel) {
+            ->addStatCard($this->translator->trans('admin.modules.categories.parent'), count(array_filter($categories, static fn ($c) => empty($c->parent_id))), 'fa-folder', 'emerald')
+            ->addStatCard($this->translator->trans('admin.modules.categories.subcategory'), count(array_filter($categories, static fn ($c) => !empty($c->parent_id))), 'fa-folder-minus', 'amber')
+            ->addColumn('order', $this->translator->trans('admin.modules.categories.order'), static function ($val, $row) use ($dragLabel, $moveUpLabel, $moveDownLabel) {
                 $id = (int)$row['id'];
                 $upUrl = route('admin.categories.move_up', ['id' => $id]);
                 $downUrl = route('admin.categories.move_down', ['id' => $id]);
@@ -67,7 +68,7 @@ final class CategoryTableFactory
                     </div>
                 </div>";
             }, 'left')
-            ->addColumn('icon', $this->translator->trans('admin.modules.categories.icon_emoji'), static function($val) {
+            ->addColumn('icon', $this->translator->trans('admin.modules.categories.icon_emoji'), static function ($val) {
                 $iconStr = (string)$val;
                 if (is_fa_icon($iconStr) || str_starts_with($iconStr, 'fa-') || str_contains($iconStr, 'fa-')) {
                     $normalized = normalize_fa_icon($iconStr, 'fa-folder');
@@ -75,7 +76,7 @@ final class CategoryTableFactory
                 }
                 return "<span class='category-table__emoji-badge text-xl'>" . sanitize($iconStr) . "</span>";
             }, 'center')
-            ->addColumn('name', $this->translator->trans('admin.modules.categories.name'), static function($val, $row) use ($popularBadgeLabel) {
+            ->addColumn('name', $this->translator->trans('admin.modules.categories.name'), static function ($val, $row) use ($popularBadgeLabel) {
                 $depth = (int)($row['depth'] ?? 0);
                 $depthClass = 'category-depth-' . min(8, max(0, $depth));
                 $connector = $depth > 0 ? "<span class='category-table__name-connector font-mono' aria-hidden='true'>└──</span>" : "";
@@ -90,7 +91,7 @@ final class CategoryTableFactory
                     {$popularBadge}
                 </div>";
             })
-            ->addColumn('parent_id', $this->translator->trans('admin.modules.categories.parent_hierarchy'), static function($val, $row) use ($categories, $mainCategoryLabel) {
+            ->addColumn('parent_id', $this->translator->trans('admin.modules.categories.parent_hierarchy'), static function ($val, $row) use ($categories, $mainCategoryLabel) {
                 $catId = (int)$row['id'];
                 $currentParentId = (int)($val ?? 0);
 
@@ -110,7 +111,7 @@ final class CategoryTableFactory
                     </select>
                 </div>";
             })
-            ->addColumn('roles', $this->translator->trans('admin.modules.categories.access_permission'), static function($val, $row) use ($publicAccessLabel, $allowedLabel, $blockedLabel) {
+            ->addColumn('roles', $this->translator->trans('admin.modules.categories.access_permission'), static function ($val, $row) use ($publicAccessLabel, $allowedLabel, $blockedLabel) {
                 $roles = (array)($row['roles'] ?? []);
                 $accType = (string)($row['access_type'] ?? 'whitelist');
 
@@ -137,7 +138,7 @@ final class CategoryTableFactory
                 $html .= "</div>";
                 return $html;
             })
-            ->addColumn('layout_type', $this->translator->trans('admin.modules.categories.layout_mode'), static function($val) use ($layoutWideLabel, $layoutCompactLabel, $layoutWideDesc, $layoutCompactDesc) {
+            ->addColumn('layout_type', $this->translator->trans('admin.modules.categories.layout_mode'), static function ($val) use ($layoutWideLabel, $layoutCompactLabel, $layoutWideDesc, $layoutCompactDesc) {
                 $isCompact = ($val === 'compact');
                 $shortLabel = $isCompact ? $layoutCompactLabel : $layoutWideLabel;
                 $longLabel = $isCompact ? $layoutCompactDesc : $layoutWideDesc;
@@ -149,13 +150,13 @@ final class CategoryTableFactory
                     <span>{$shortLabel}</span>
                 </span>";
             })
-            ->addColumn('is_active', $this->translator->trans('admin.common.status'), static function($val) use ($activeLabel, $inactiveLabel) {
+            ->addColumn('is_active', $this->translator->trans('admin.common.status'), static function ($val) use ($activeLabel, $inactiveLabel) {
                 if (!empty($val)) {
                     return "<span class='category-table__status-badge category-table__status-badge--active'><span class='category-table__status-dot'></span><span>{$activeLabel}</span></span>";
                 }
                 return "<span class='category-table__status-badge category-table__status-badge--inactive'><span class='category-table__status-dot'></span><span>{$inactiveLabel}</span></span>";
             })
-            ->addColumn('actions', $this->translator->trans('admin.common.actions'), static function($val, $row) use ($confirmDeleteText) {
+            ->addColumn('actions', $this->translator->trans('admin.common.actions'), static function ($val, $row) use ($confirmDeleteText) {
                 $editRoute = route('admin.categories.edit', ['id' => $row['id']]);
                 $delRoute = route('admin.categories.delete', ['id' => $row['id']]);
                 $editLabel = sanitize(__('admin.common.edit'));

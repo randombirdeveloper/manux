@@ -1,7 +1,7 @@
 {
     "version": "1.0.0",
-    "generated_at": "2026-10-04T11:37:30Z",
-    "total_routes": 609,
+    "generated_at": "2026-10-06T22:52:55Z",
+    "total_routes": 621,
     "routes": [
         {
             "name": "forum.index",
@@ -72,7 +72,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "ai_assistant",
             "policy_type": "stable_admin"
         },
@@ -84,7 +84,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "ai_assistant",
             "policy_type": "stable_admin"
         },
@@ -132,7 +132,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "announcement",
             "policy_type": "stable_admin"
         },
@@ -144,7 +144,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "announcement",
             "policy_type": "stable_admin"
         },
@@ -156,7 +156,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "announcement",
             "policy_type": "stable_admin"
         },
@@ -168,7 +168,7 @@
                 "DELETE"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "announcement",
             "policy_type": "stable_admin"
         },
@@ -204,7 +204,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "profile_decoration",
             "policy_type": "stable_admin"
         },
@@ -216,7 +216,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "profile_decoration",
             "policy_type": "stable_admin"
         },
@@ -228,7 +228,7 @@
                 "DELETE"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "profile_decoration",
             "policy_type": "stable_admin"
         },
@@ -240,7 +240,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "profile_decoration",
             "policy_type": "stable_admin"
         },
@@ -252,7 +252,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "profile_decoration",
             "policy_type": "stable_admin"
         },
@@ -336,7 +336,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "badge",
             "policy_type": "stable_admin"
         },
@@ -420,7 +420,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "user_block",
             "policy_type": "stable_admin"
         },
@@ -432,7 +432,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "user_block",
             "policy_type": "stable_admin"
         },
@@ -444,7 +444,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "bot_notifier",
             "policy_type": "stable_admin"
         },
@@ -456,7 +456,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "bot_notifier",
             "policy_type": "stable_admin"
         },
@@ -468,7 +468,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "bot_notifier",
             "policy_type": "stable_admin"
         },
@@ -638,7 +638,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "page_builder",
             "policy_type": "stable_admin"
         },
@@ -650,7 +650,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "page_builder",
             "policy_type": "stable_admin"
         },
@@ -662,7 +662,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "page_builder",
             "policy_type": "stable_admin"
         },
@@ -674,7 +674,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "page_builder",
             "policy_type": "stable_admin"
         },
@@ -686,7 +686,7 @@
                 "DELETE"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "page_builder",
             "policy_type": "stable_admin"
         },
@@ -698,7 +698,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "page_builder",
             "policy_type": "stable_admin"
         },
@@ -710,7 +710,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "page_builder",
             "policy_type": "stable_admin"
         },
@@ -746,7 +746,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "honeypot",
             "policy_type": "stable_admin"
         },
@@ -964,7 +964,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -976,7 +976,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -988,7 +988,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -1000,7 +1000,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -1012,7 +1012,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -1024,7 +1024,7 @@
                 "DELETE"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -1036,7 +1036,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -1048,7 +1048,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -1060,7 +1060,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -1072,7 +1072,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -1084,7 +1084,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "mail-tester",
             "policy_type": "stable_admin"
         },
@@ -1096,7 +1096,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "mail-tester",
             "policy_type": "stable_admin"
         },
@@ -1108,7 +1108,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -1120,7 +1120,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -1132,7 +1132,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -1144,7 +1144,7 @@
                 "DELETE"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -1156,7 +1156,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -1168,7 +1168,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -1180,7 +1180,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -1192,7 +1192,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -1204,7 +1204,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -1216,7 +1216,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -1228,7 +1228,7 @@
                 "DELETE"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -1240,7 +1240,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -1252,7 +1252,7 @@
                 "DELETE"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -1264,7 +1264,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -1276,7 +1276,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -1439,6 +1439,42 @@
             "policy_type": "stable_admin"
         },
         {
+            "name": "admin.migration",
+            "path": "/admin/migration",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": "migration.manage",
+            "plugin": null,
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.migration.report",
+            "path": "/admin/migration/report/{uuid}",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": "migration.manage",
+            "plugin": null,
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.migration.wizard",
+            "path": "/admin/migration/wizard",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": "migration.manage",
+            "plugin": null,
+            "policy_type": "stable_admin"
+        },
+        {
             "name": "admin.moderation",
             "path": "/admin/moderation",
             "scope": "web",
@@ -1494,7 +1530,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "newsletter",
             "policy_type": "stable_admin"
         },
@@ -1506,7 +1542,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "newsletter",
             "policy_type": "stable_admin"
         },
@@ -1518,7 +1554,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -1530,7 +1566,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -1542,7 +1578,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -1554,7 +1590,7 @@
                 "DELETE"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -1566,7 +1602,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -1578,7 +1614,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -1904,7 +1940,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "my_anime_list",
             "policy_type": "stable_admin"
         },
@@ -1916,7 +1952,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "my_anime_list",
             "policy_type": "stable_admin"
         },
@@ -1988,7 +2024,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "poll",
             "policy_type": "stable_admin"
         },
@@ -2204,7 +2240,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -2216,7 +2252,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -2228,7 +2264,7 @@
                 "DELETE"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -2240,7 +2276,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -2252,7 +2288,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -2264,7 +2300,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -2276,7 +2312,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "reputation_store",
             "policy_type": "stable_admin"
         },
@@ -2288,7 +2324,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "reputation_store",
             "policy_type": "stable_admin"
         },
@@ -2300,7 +2336,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "reputation_store",
             "policy_type": "stable_admin"
         },
@@ -2312,7 +2348,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "reputation_store",
             "policy_type": "stable_admin"
         },
@@ -2397,7 +2433,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -2421,7 +2457,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -2433,7 +2469,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -2445,7 +2481,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -2457,7 +2493,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -2493,7 +2529,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "social_media",
             "policy_type": "stable_admin"
         },
@@ -2601,7 +2637,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -2903,7 +2939,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -2915,7 +2951,7 @@
                 "DELETE"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -3047,7 +3083,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": null,
             "policy_type": "stable_admin"
         },
@@ -3059,7 +3095,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "webhook",
             "policy_type": "stable_admin"
         },
@@ -3071,7 +3107,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "webhook",
             "policy_type": "stable_admin"
         },
@@ -3083,7 +3119,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "webhook",
             "policy_type": "stable_admin"
         },
@@ -3095,7 +3131,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "webhook",
             "policy_type": "stable_admin"
         },
@@ -3107,7 +3143,7 @@
                 "DELETE"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "webhook",
             "policy_type": "stable_admin"
         },
@@ -3119,7 +3155,7 @@
                 "GET"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "webhook",
             "policy_type": "stable_admin"
         },
@@ -3131,7 +3167,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "webhook",
             "policy_type": "stable_admin"
         },
@@ -3143,7 +3179,7 @@
                 "POST"
             ],
             "authenticated": false,
-            "permission": "system.settings",
+            "permission": "settings.view",
             "plugin": "webhook",
             "policy_type": "stable_admin"
         },
@@ -3234,6 +3270,18 @@
         {
             "name": "api.v1.post.auth.forgot.password",
             "path": "/api/v1/auth/forgot-password",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.post.auth.guest_nickname",
+            "path": "/api/v1/auth/guest-nickname",
             "scope": "api",
             "methods": [
                 "POST"
@@ -4190,6 +4238,102 @@
             "authenticated": false,
             "permission": null,
             "plugin": "media-library",
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.post.migration.analyze",
+            "path": "/api/v1/migration/analyze",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": true,
+            "permission": "migration.manage",
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.post.migration.runs",
+            "path": "/api/v1/migration/runs",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": true,
+            "permission": "migration.manage",
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.post.migration.runs.uuid.cutover",
+            "path": "/api/v1/migration/runs/{uuid}/cutover",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": true,
+            "permission": "migration.manage",
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.post.migration.runs.uuid.rollback",
+            "path": "/api/v1/migration/runs/{uuid}/rollback",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": true,
+            "permission": "migration.manage",
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.post.migration.runs.uuid.selection",
+            "path": "/api/v1/migration/runs/{uuid}/selection",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": true,
+            "permission": "migration.manage",
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.post.migration.runs.uuid.start",
+            "path": "/api/v1/migration/runs/{uuid}/start",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": true,
+            "permission": "migration.manage",
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.get.migration.runs.uuid.status",
+            "path": "/api/v1/migration/runs/{uuid}/status",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": true,
+            "permission": "migration.manage",
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.post.migration.runs.uuid.validate",
+            "path": "/api/v1/migration/runs/{uuid}/validate",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": true,
+            "permission": "migration.manage",
+            "plugin": null,
             "policy_type": "stable_machine"
         },
         {

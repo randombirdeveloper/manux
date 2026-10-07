@@ -77,7 +77,7 @@ class HookBus implements HookBusInterface
             foreach ($priorities as $priority => $items) {
                 $this->actions[$tag][$priority] = array_values(array_filter(
                     $items,
-                    static fn(mixed $item): bool => is_array($item) ? (($item['owner'] ?? null) !== $ownerId) : true
+                    static fn (mixed $item): bool => is_array($item) ? (($item['owner'] ?? null) !== $ownerId) : true
                 ));
                 if (empty($this->actions[$tag][$priority])) {
                     unset($this->actions[$tag][$priority]);
@@ -92,7 +92,7 @@ class HookBus implements HookBusInterface
             foreach ($priorities as $priority => $items) {
                 $this->filters[$tag][$priority] = array_values(array_filter(
                     $items,
-                    static fn(mixed $item): bool => is_array($item) ? (($item['owner'] ?? null) !== $ownerId) : true
+                    static fn (mixed $item): bool => is_array($item) ? (($item['owner'] ?? null) !== $ownerId) : true
                 ));
                 if (empty($this->filters[$tag][$priority])) {
                     unset($this->filters[$tag][$priority]);

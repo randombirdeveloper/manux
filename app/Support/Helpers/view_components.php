@@ -104,7 +104,7 @@ if (!function_exists('social_links')) {
                 $links[] = ['id' => 'soc_linkedin', 'platform' => 'linkedin', 'url' => $linkedinUrl, 'sort_order' => 3];
             }
         }
-        usort($links, static fn(array $a, array $b): int => ($a['sort_order'] ?? 0) <=> ($b['sort_order'] ?? 0));
+        usort($links, static fn (array $a, array $b): int => ($a['sort_order'] ?? 0) <=> ($b['sort_order'] ?? 0));
         $result = [];
         foreach ($links as $item) {
             $platformKey = strtolower((string)($item['platform'] ?? 'website'));

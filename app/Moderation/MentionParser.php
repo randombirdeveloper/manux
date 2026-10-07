@@ -6,7 +6,6 @@ namespace App\Moderation;
 
 final class MentionParser
 {
-
     public function parse(string $content): array
     {
         $matches = [];

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-return array (
+return  [
   '000_create_roles_table.php' => '33d9ad06b29cd306d50063fb411a8790e8ccdc7779167a59f00b8a199695c162',
   '000b_create_permissions_table.php' => 'd89c6f452e68049a7a6746f6c4d4ed796c0bd6c182b57b6ca3d7d68b45b02bff',
   '000c_create_role_permissions_table.php' => 'b0bb09f326f451b5bd64ece87e2e05702f83aed852487d4a5602e88311489a8f',
@@ -35,10 +35,10 @@ return array (
   '027_create_password_resets_table.php' => '50d470ab9abc9b18586b90608006a5e57e54ccbee6032116bd68f19cf64c3720',
   '028_add_performance_indexes.php' => '42646c0782158bb2ba18e6f41f7552b109095efec2acd97601fe10b9143f7a88',
   '029_create_system_settings_table.php' => '1289893d7baa6fa2dcf3ae607421b42918d7b54c9adc57abdbe4386e70e6d946',
-  '030_add_icon_layout_order_to_categories_table.php' => '0722e3f87f9e91a76de44e498f0513602a2b4dad9e0b4f50099bc451f03f95e6',
-  '031_add_demo_user_to_users_table.php' => '2fee20d984fdb50454eb1e9491433f991b9f011f45cb75fab6287c87325355e9',
-  '032_add_reputation_to_users_table.php' => 'eaa46df291b3cacdeaf5690b62c246220353ccc13d64ad120160467c6bc3d75e',
-  '033_add_content_to_threads_table.php' => '9444375bb423b110d9ea03671b98d1b0f125c6332ea22d69ef1b17cbb4b12722',
+  '030_add_icon_layout_order_to_categories_table.php' => '572b11fb5ce586a629e1e0458ba44a4166ac457998d3bbdc645eeede6bd0de50',
+  '031_add_demo_user_to_users_table.php' => 'ba47d2b690be29bd5cb15ce6d59bce7019c1cb8769c2fa03d966e7312eb3bf61',
+  '032_add_reputation_to_users_table.php' => '9e5b3fcca7554a378418e392da8a6e46b92a939b3339d44bf998df72b69ab3cb',
+  '033_add_content_to_threads_table.php' => '72d0f91012f3e8c508920eafe968ef13f73ca17b2360524520842d92ec58676c',
   '034_reconcile_roles_columns.php' => '9bb84cf9bc16fc0ac0c937ebd92da29a173ee5efd5b777c637d482c14aa66610',
   '035_create_post_revisions_table.php' => 'f3518806e4e62514fc3cf9d0f3688ee8f6dd0cff9735f36b9857f5658624a7ac',
   '036_reconcile_personal_access_tokens_table.php' => '65d94364321dc7dddcb0fb9a6d1d945d8767caec6e61ebf0ebc377af63f4c375',
@@ -114,12 +114,12 @@ return array (
   '110_create_bookmark_collections_and_notes.php' => 'be24bd974f80f3d3688f9a0a50d0a9e029da60bc414c6cc0f5e83b59ca28e302',
   '111_create_saved_searches_and_matches.php' => 'fca807217d734db88e9bdf5f180b681b0f1c7b9577baf9011603fd7311c87c21',
   '112_create_knowledge_base_tables.php' => '3ae07e24c732596e8649988c5bdc07891f6db4d5bc1c81e6f5a65b344832e9ae',
-  '113_convert_lifecycle_statuses_to_numeric_enums.php' => '47d28cb5b4647310199475d77d463d180ba90a1275724ec3626d895926f208f4',
+  '113_convert_lifecycle_statuses_to_numeric_enums.php' => 'bb04b7e91ed4a5c5cf262e0d375b935d105d1d921a5ab6b8b9991a380b4a4b74',
   '114_add_version_to_theme_customizations.php' => '387a750dc3fd2432175b6e1def1c67b2698e22ae0fd253e6be7feb71b7890d1e',
   '115_create_forum_layout_revisions_table.php' => '0509ca24db7f3ea5965ed2fdd94346699f012f300524d9abc66167eac4eeb874',
   '116_create_forum_shell_and_design_system_tables.php' => '30c4385e0820c934797b068aa5ca79d55efa84d8f1a8d3b3a95f8afb48cf7cee',
   '117_create_discovery_feed_tables.php' => '97a1349f90e560806bdcb9b6f650931c2f28351494ae01b62773093f9e2ff581',
-  '118_seed_feed_discover_view_permission.php' => '76611997768b3f2f90cee4238e4220c642982d5534d1fa188ec9c552d236922f',
+  '118_seed_feed_discover_view_permission.php' => '86b12fb7ddd017945f9d43c343f9a65c00e46bde512aca2bef214f0da8e631ee',
   '119_add_auth_enhancements_and_verification_tables.php' => 'a0d35ab5b1a7dd2abd594e50b0e23133c99c597684905cf932e25869f9554421',
   '120_create_moderation_and_bans_tables.php' => '73253e03336073ee4e9681d3acdb24e7247b77b70613d3502552a5721ef28fda',
   '121_create_adult_content_tables.php' => '25380365e63e646e4b81842aa82ff810e85f1c5d4873531a32ef85839d141523',
@@ -168,5 +168,11 @@ return array (
   '165_create_seo_url_redirects_and_dynamic_cards.php' => '1d478cc50461fa4ae1ff2e9af10e8a14fbfac1a1b9fb3f272a384a6968f40045',
   '166_add_covering_performance_indexes.php' => '00325cf187ce48ee33d633b26cba951e60cbc8d47ba8d851bc471aca6c866151',
   '167_add_critical_system_and_tenant_indexes.php' => 'be4b844511ae7e3d70b0d0daf3f610136bfe6a397b37aef480ca5f95f38e3bbc',
+  '168_create_extension_state_table.php' => 'bb06a961f13330d7f2444a326f407920245cf0e11aa9a2eafe5ccdc8ed541d5a',
+  '169_create_role_translations_and_inheritances_tables.php' => '41fb6afcf35ec1b8b9a142b61b818a79ce1efe7b7e90c12b4438897e8a690558',
+  '170_create_service_endpoint_overrides_table.php' => 'e72a86bfa38e621063bef55a7ef25553884f36cfcf1886c64b924359c2339568',
+  '171_create_extension_control_center_tables.php' => '83551d380f70a918e21b0b2acc1e66f042a1f98a2f8bcf8c991853dea8773bd6',
+  '172_create_migration_center_tables.php' => 'e0f38c3f7c045d067728b7e7757e41366804ba40025ce46a27fb9f4d920f8bd8',
+  '173_system_wide_authorization_hardening.php' => 'bb5ad980cd83156c7a17e95eabd62c63ce1472f0af135d3f0600c0b27bf51a04',
   '2026_08_30_114301_new_migration.php' => '49ac2c8f5a9a16dea35f4306298b7cd409e5695ea12a442c0151a7fdf37bc85e',
-);
+];

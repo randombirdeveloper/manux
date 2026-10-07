@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use App\Core\Container;
-use App\I18n\Translator;
+use Framework\Contracts\Extension\CompiledRuntimeSnapshot;
+use Framework\Contracts\Extension\ExtensionFeatureAvailabilityInterface;
+use Framework\Contracts\Extension\ExtensionRuntimeSnapshot;
 
 if (!function_exists('app')) {
     function app(?string $abstract = null): mixed
@@ -32,15 +34,37 @@ if (!function_exists('plugin_active')) {
     function plugin_active(string $nameOrSlug): bool
     {
         if (class_exists(\App\Plugins\PluginManager::class)) {
-            $hasInstance = \App\Plugins\PluginManager::getStaticInstance() !== null
-                || (function_exists('app') && app()->has(\App\Plugins\PluginManager::class));
-            if ($hasInstance) {
-                return \App\Plugins\PluginManager::isPluginAttached($nameOrSlug);
+            $staticPm = \App\Plugins\PluginManager::getStaticInstance();
+            if ($staticPm !== null && $staticPm->getPlugin($nameOrSlug) !== null) {
+                return $staticPm->isAttached($nameOrSlug);
             }
         }
-        if (class_exists(\App\Core\Features\FeatureRegistry::class)) {
-            return \App\Core\Features\FeatureRegistry::getDefaultInstance()->isActive($nameOrSlug);
+
+        $container = Container::getInstance();
+        if ($container !== null && $container->has(ExtensionFeatureAvailabilityInterface::class)) {
+            $availability = $container->get(ExtensionFeatureAvailabilityInterface::class);
+            if ($availability instanceof ExtensionFeatureAvailabilityInterface) {
+                return $availability->isExtensionActive($nameOrSlug);
+            }
         }
+
+        if ($container !== null && $container->has(CompiledRuntimeSnapshot::class)) {
+            $snapshot = $container->get(CompiledRuntimeSnapshot::class);
+            if ($snapshot instanceof CompiledRuntimeSnapshot) {
+                return $snapshot->isExtensionActive($nameOrSlug)
+                    || $snapshot->isExtensionActive(strtolower($nameOrSlug))
+                    || $snapshot->isExtensionActive(str_replace('_', '', strtolower($nameOrSlug)));
+            }
+        }
+
+        if ($container !== null && $container->has(ExtensionRuntimeSnapshot::class)) {
+            $snapshot = $container->get(ExtensionRuntimeSnapshot::class);
+            if ($snapshot instanceof ExtensionRuntimeSnapshot) {
+                return in_array($nameOrSlug, $snapshot->getActiveIds(), true)
+                    || in_array(strtolower($nameOrSlug), array_map('strtolower', $snapshot->getActiveIds()), true);
+            }
+        }
+
         return false;
     }
 }
@@ -119,3 +143,9 @@ if (!function_exists('unread_notifications_count')) {
     }
 }
 
+if (!function_exists('current_user_has_capability')) {
+    function current_user_has_capability(\App\Contracts\Security\PermissionKeyInterface|\App\Domain\Enums\SystemCapability|\BackedEnum|string $capability, ?int $userId = null): bool
+    {
+        return \App\Http\Helpers\WebAuthHelper::hasCapability($capability, $userId);
+    }
+}

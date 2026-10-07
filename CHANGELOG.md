@@ -1,5 +1,41 @@
 # Changelog
 
+## [3.0.0] - 2026-10-06 - Manux 3.0.0 GA Stabilizasyon, Deterministik Release Platformu ve Extension Marketplace
+
+- **Deterministik Release Platformu**:
+  - Kanonik `release/manifest.json` tek sürüm kaynağı devreye alındı.
+  - `release:validate`, `release:version` ve `release:build` komutları eklendi.
+  - Ed25519 kriptografik imzalama, CycloneDX SBOM ve SHA-256 provenance doğrulaması uygulandı.
+- **Bağımsız Extension Marketplace Servisi (`services/marketplace`)**:
+  - Ayrı Composer paketi, MariaDB veri modeli (13 tablo), S3/MinIO ve Redis queue altyapısı kuruldu.
+  - Ephemeral build worker ile otomatik güvenlik, statik analiz ve 2. build determinizm kapıları tamamlandı.
+  - v1 REST API ve OpenAPI v3 sözleşmesi tamamlandı.
+- **Forum Extension Control Center & Transactional Güncelleme**:
+  - `171_create_extension_control_center_tables` migration'ı ve 15 adımlı atomik güncelleme orkestratörü (`ExtensionUpdateOrchestrator`) devreye alındı.
+  - Topolojik bağımlılık çözücü, capability diff ve SweetAlert2 dataset etkileşimli yönetim arayüzü eklendi.
+
+## [2026-10-04] Dinamik Çekirdek, Extension Runtime, SOLID/MVC, Component, PageSpeed ve SEO Dönüşümü
+
+- **Dinamik Çekirdek & Extension Runtime**:
+  - Framework ve bootstrap çekirdeğinden tüm statik eklenti/modül bağımlılıkları arındırıldı; extension'lar yalnızca declarative manifest ve typed provider sözleşmeleri üzerinden bağlanıyor.
+  - Extension durumunun tek otoritesi veritabanı (`extension_states` tablosu / `ExtensionStateStoreInterface`) haline getirildi; snapshot önbellek doğrulanmış cache olarak konumlandırıldı.
+  - `ManifestHydrator`, `ExtensionStateResolver`, `ContributionInstallerRegistry`, `DeclarativeContributionLoader`, `ContributionAggregator` ve `BootPlanService` ile tekilleştirilmiş ve çatışmasız eklenti yükleme pipeline'ı kuruldu.
+- **Temiz Mimari, SOLID & PSR-12 İzolasyonu**:
+  - `ConnectionLockManager` ile `Connection.php` kilitleme mantığı izole edildi.
+  - `HasSelectClauses` concern'i ile `QueryBuilder.php` parçalandı.
+  - `Psr7Stream` ile `Psr7Request.php` içerisindeki anonim sınıf çıkarıldı.
+  - `FeedBlogDetailsFetcher` ile `FeedContentHydrator.php` blog sorguları soyutlandı.
+  - `LayoutLegacySectionConverter` ile `LayoutDocumentV3.php` legacy dönüşümleri ayrıştırıldı.
+  - `RichEditorLabelsProvider` ile `RichEditorComponent.php` i18n anahtar yönetimi temizlendi.
+- **Kalite & Standart Denetimleri**:
+  - **Dosya Boyutu Limiti**: Tüm PHP kaynak dosyaları <= 300 satır (`FileSizeLimitTest` %100 yeşil).
+  - **Sıfır Yorum**: 5.455 dosya denetlendi, 0 yorum satırı (`strip-comments-check`).
+  - **Sıfır Hardcoded Metin**: 6.154 çeviri anahtarı üzerinden TR/EN/DE tam i18n (`unlocalized-text-check`).
+  - **Sıfır Inline Varlık & SQL İhlali**: `inline-assets-check` ve `sql-audit` %100 temiz.
+  - **PHPStan Seviye 8**: 0 hata ile doğrulandı.
+  - **PHPUnit Test Paketi**: Architecture (187 test), Unit, Feature, Integration, Performance %100 yeşil (3.301 test, 68.988+ assertion).
+  - **Vitest Frontend Paketi**: 100 dosya, 582 test %100 yeşil.
+
 ## [2026-09-21] Yönetim Paneli UX/UI Yenileme, BEM Mimarisine Geçiş, Maintenance Görsel Sistemi ve Login Sıfır Taşma Optimizasyonu
 
 - **Yönetim Girişi Görsel Tasarım Sistemi & Sıfır Taşma Optimizasyonu**:

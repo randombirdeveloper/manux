@@ -1,6 +1,45 @@
-> Son güncelleme: 2026-10-03
+> Son güncelleme: 2026-10-06
 
 # Hafıza Güncelleme Geçmişi
+
+## [2026-10-05 / 2026-10-06] Forum Çekirdeği İzolasyonu, Manifest v2 ve Atomik Mimari Dönüşümü Tamamlandı
+
+- **Dinamik Manifest v2 & Çekirdek İzolasyonu**:
+  - `BootCoordinator`, `DeclarativeContributionLoader`, `DeclarativeRouteMapper`, `ExtensionProviderRegistrar` servisleri `< 300` satır sınırlarına uyularak ayrıştırıldı.
+  - Manifest v2 `resources.routes` dinamik yükleyicisi duck-typing ile `App\` bağımlılıklarından arındırıldı; `ContributionAggregator` rota deduplication mekanizmasıyla mükerrer tanımlar zararsızlaştırıldı.
+  - `RouteContributionMapper` public mutation izin listesiyle unauthenticated API rotaları (`/api/v1/auth/guest-nickname`, vb.) 401/403 hatalarından arındırıldı.
+- **RBAC, Super Admin & Yaşam Döngüsü Senkronizasyonu**:
+  - `RbacEngine` ve `SuperAdminGuard` super admin root capability ve yetkilendirmesi tekilleştirildi.
+  - `PluginManager` statik/dinamik yaşam döngüsü senkronizasyonu tamamlanarak döngüsel bağımlılık (circular dependency) çözüldü.
+- **Doğrulanan Kalite Kapıları**:
+  - PHPUnit Suite: 3.305 test, 69.340 assertion %100 YEŞİL (0 failure, 0 error).
+  - Architecture Suite: 187 / 187 test, 46.612 assertion %100 YEŞİL.
+  - PHPStan: 3.094 dosya 0 HATA (`[OK] No errors`).
+  - Vitest: 100 test dosyası, 582 test %100 YEŞİL.
+  - `npm run build`: Vite & asset pipeline %100 BAŞARILI.
+  - `declare(strict_types=1);`, sıfır yorum satırı (`NoFirstPartyCommentsTest`) ve tam çoklu dil (i18n) korundu.
+
+## [2026-10-04] Dinamik Çekirdek, Extension Runtime, SOLID/MVC, Component, PageSpeed ve SEO Dönüşümü
+
+- **Dinamik Çekirdek & Extension Runtime**:
+  - Framework ve bootstrap çekirdeğinden tüm statik eklenti/modül bağımlılıkları arındırıldı; extension'lar yalnızca declarative manifest ve typed provider sözleşmeleri üzerinden bağlanıyor.
+  - Extension durumunun tek otoritesi veritabanı (`extension_states` tablosu / `ExtensionStateStoreInterface`) haline getirildi; snapshot önbellek doğrulanmış cache olarak konumlandırıldı.
+  - `ManifestHydrator`, `ExtensionStateResolver`, `ContributionInstallerRegistry`, `DeclarativeContributionLoader`, `ContributionAggregator` ve `BootPlanService` ile tekilleştirilmiş ve çatışmasız eklenti yükleme pipeline'ı kuruldu.
+- **Temiz Mimari, SOLID & PSR-12 İzolasyonu**:
+  - `ConnectionLockManager` ile `Connection.php` kilitleme mantığı izole edildi.
+  - `HasSelectClauses` concern'i ile `QueryBuilder.php` parçalandı.
+  - `Psr7Stream` ile `Psr7Request.php` içerisindeki anonim sınıf çıkarıldı.
+  - `FeedBlogDetailsFetcher` ile `FeedContentHydrator.php` blog sorguları soyutlandı.
+  - `LayoutLegacySectionConverter` ile `LayoutDocumentV3.php` legacy dönüşümleri ayrıştırıldı.
+  - `RichEditorLabelsProvider` ile `RichEditorComponent.php` i18n anahtar yönetimi temizlendi.
+- **Kalite & Standart Denetimleri**:
+  - **Dosya Boyutu Limiti**: Tüm PHP kaynak dosyaları <= 300 satır (`FileSizeLimitTest` %100 yeşil).
+  - **Sıfır Yorum**: 5.455 dosya denetlendi, 0 yorum satırı (`strip-comments-check`).
+  - **Sıfır Hardcoded Metin**: 6.154 çeviri anahtarı üzerinden TR/EN/DE tam i18n (`unlocalized-text-check`).
+  - **Sıfır Inline Varlık & SQL İhlali**: `inline-assets-check` ve `sql-audit` %100 temiz.
+  - **PHPStan Seviye 8**: 0 hata ile doğrulandı.
+  - **PHPUnit Test Paketi**: Architecture (187 test), Unit, Feature, Integration, Performance %100 yeşil (3.301 test, 68.988+ assertion).
+  - **Vitest Frontend Paketi**: 100 dosya, 582 test %100 yeşil.
 
 ## [2026-10-03] Kapsamlı Geliştirme ve Olgunlaştırma: Eklenti Migrasyon Sözleşmesi, Veritabanı Mutex İzolasyonu ve Paralel Test Doğrulaması
 

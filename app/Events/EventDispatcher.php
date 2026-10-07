@@ -9,7 +9,6 @@ use Psr\EventDispatcher\StoppableEventInterface;
 
 class EventDispatcher implements EventDispatcherInterface
 {
-
     private array $listeners = [];
 
     public function listen(string $eventClass, callable $listener): void

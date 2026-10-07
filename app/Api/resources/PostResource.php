@@ -24,6 +24,6 @@ class PostResource
 
     public static function collection(array $posts): array
     {
-        return array_map(fn(Post $p) => self::toArray($p), $posts);
+        return array_map(fn (Post $p) => self::toArray($p), $posts);
     }
 }

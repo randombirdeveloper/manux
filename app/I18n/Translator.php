@@ -186,7 +186,7 @@ class Translator
 
     private function makeReplacements(string $line, array $replace): string
     {
-        uksort($replace, static fn(string|int $left, string|int $right): int => strlen((string)$right) <=> strlen((string)$left));
+        uksort($replace, static fn (string|int $left, string|int $right): int => strlen((string)$right) <=> strlen((string)$left));
 
         foreach ($replace as $key => $value) {
             $line = str_replace(

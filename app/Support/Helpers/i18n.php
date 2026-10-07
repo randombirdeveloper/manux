@@ -225,3 +225,10 @@ if (!function_exists('localized_value')) {
         return is_string($first) ? trim($first) : '';
     }
 }
+
+if (!function_exists('universal')) {
+    function universal(string $key, array $replace = []): mixed
+    {
+        return \App\Core\I18n\UniversalCatalog::getDefaultInstance()->get($key, $replace);
+    }
+}

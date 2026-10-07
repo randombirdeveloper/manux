@@ -6,9 +6,12 @@ export function resolveExtensionEntries(rootDir) {
   const entries = {};
 
   const searchDirs = [
+    path.join(root, 'extensions', 'platform'),
     path.join(root, 'app', 'Modules'),
     path.join(root, 'app', 'Plugins'),
     path.join(root, 'plugins'),
+    path.join(root, 'extensions', 'official'),
+    path.join(root, 'extensions'),
   ];
 
   for (const baseDir of searchDirs) {
@@ -28,35 +31,34 @@ export function resolveExtensionEntries(rootDir) {
         continue;
       }
 
-      try {
-        const raw = fs.readFileSync(manifestPath, 'utf-8');
-        const manifest = JSON.parse(raw);
-        const assets = manifest.resources?.assets;
+      const raw = fs.readFileSync(manifestPath, 'utf-8');
+      const manifest = JSON.parse(raw);
+      const assets = manifest.resources?.assets;
 
-        if (assets && typeof assets === 'object') {
-          if (Array.isArray(assets.js)) {
-            for (const relJs of assets.js) {
-              const fullJs = path.join(packageDir, relJs);
-              if (fs.existsSync(fullJs)) {
-                const name = `${manifest.id}-${path.basename(relJs, path.extname(relJs))}`;
-                entries[name] = fullJs;
-              }
-            }
-          }
-          if (Array.isArray(assets.css)) {
-            for (const relCss of assets.css) {
-              const fullCss = path.join(packageDir, relCss);
-              if (fs.existsSync(fullCss)) {
-                let name = `${manifest.id}-${path.basename(relCss, path.extname(relCss))}`;
-                if (entries[name]) {
-                  name = `${name}-style`;
-                }
-                entries[name] = fullCss;
-              }
+      if (assets && typeof assets === 'object') {
+        if (Array.isArray(assets.js)) {
+          for (const relJs of assets.js) {
+            const fullJs = path.join(packageDir, relJs);
+            if (fs.existsSync(fullJs)) {
+              const cleanRel = relJs.replace(/^Resources\/assets\//, '').replace(/\.js$/, '').replace(/[\/\\]/g, '-');
+              const name = `${manifest.id}-${cleanRel}`;
+              entries[name] = fullJs;
             }
           }
         }
-      } catch {
+        if (Array.isArray(assets.css)) {
+          for (const relCss of assets.css) {
+            const fullCss = path.join(packageDir, relCss);
+            if (fs.existsSync(fullCss)) {
+              const cleanRel = relCss.replace(/^Resources\/assets\//, '').replace(/\.css$/, '').replace(/[\/\\]/g, '-');
+              let name = `${manifest.id}-${cleanRel}`;
+              if (entries[name]) {
+                name = `${name}-style`;
+              }
+              entries[name] = fullCss;
+            }
+          }
+        }
       }
     }
   }

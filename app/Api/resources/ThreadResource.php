@@ -28,6 +28,6 @@ class ThreadResource
 
     public static function collection(array $threads): array
     {
-        return array_map(fn(Thread $t) => self::toArray($t), $threads);
+        return array_map(fn (Thread $t) => self::toArray($t), $threads);
     }
 }

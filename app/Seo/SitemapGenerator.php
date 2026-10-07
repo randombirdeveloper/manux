@@ -183,4 +183,3 @@ class SitemapGenerator
         return $this->baseUrl . $path;
     }
 }
-

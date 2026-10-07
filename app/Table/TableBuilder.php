@@ -58,24 +58,20 @@ class TableBuilder
         $this->enableStats = $enable;
         return $this;
     }
-
     public function setEnableExport(bool $enable = true): self
     {
         $this->enableExport = $enable;
         return $this;
     }
-
     public function addColumn(string $key, string $label, ?callable $formatter = null, string $align = 'left', bool $sortable = true): self
     {
         return $this->addColumnDefinition(new TableColumn($key, $label, $formatter, $align, $sortable));
     }
-
     public function addColumnDefinition(TableColumn $column): self
     {
         $this->columns[$column->key] = $column;
         return $this;
     }
-
     public function setDefinition(TableDefinitionInterface $definition): self
     {
         $this->columns = [];
@@ -88,37 +84,31 @@ class TableBuilder
         $this->emptyMessage = $definition->getEmptyMessage();
         return $this;
     }
-
     public function setRows(array $rows): self
     {
         $this->rows = $rows;
         return $this;
     }
-
     public function addRow(array $row): self
     {
         $this->rows[] = $row;
         return $this;
     }
-
     public function setEmptyMessage(string $msg): self
     {
         $this->emptyMessage = $msg;
         return $this;
     }
-
     public function setEmptyIcon(string $icon): self
     {
         $this->emptyIcon = $icon;
         return $this;
     }
-
     public function setEmptyDescription(string $desc): self
     {
         $this->emptyDescription = $desc;
         return $this;
     }
-
     public function setEmptyState(string $msg, string $desc = '', string $icon = ''): self
     {
         $this->emptyMessage = $msg;
@@ -189,32 +179,116 @@ class TableBuilder
         return $this;
     }
 
-    public function renderStatCards(): string { return (new TableHtmlRenderer())->renderStatCards($this); }
-    public function renderToolbarWidgets(): string { return (new TableHtmlRenderer())->renderToolbarWidgets($this); }
-    public function renderBulkBar(): string { return (new TableHtmlRenderer())->renderBulkBar($this); }
-    public function renderPaginationFooter(int $totalItems, int $page, int $perPage): string { return (new TableHtmlRenderer())->renderPaginationFooter($this, $totalItems, $page, $perPage); }
-    public function render(): string { return (new TableHtmlRenderer())->render($this); }
-    public function toCsv(): string { return TableExporter::toCsv($this->columns, $this->rows); }
-    public function toJson(): string { return TableExporter::toJson($this->columns, $this->rows); }
-    public function getColumns(): array { return $this->columns; }
-    public function getRows(): array { return $this->rows; }
-    public function getEmptyMessage(): string { return $this->emptyMessage; }
-    public function getEmptyIcon(): string { return $this->emptyIcon; }
-    public function getEmptyDescription(): string { return $this->emptyDescription; }
-    public function showWidgets(): bool { return $this->showWidgets; }
-    public function isSearchWidgetEnabled(): bool { return $this->enableSearchWidget; }
-    public function isSortWidgetEnabled(): bool { return $this->enableSortWidget; }
-    public function isViewToggleEnabled(): bool { return $this->enableViewToggle; }
-    public function isBulkEnabled(): bool { return $this->enableBulk; }
-    public function getBulkUrl(): string { return $this->bulkUrl; }
-    public function getBulkActions(): array { return $this->bulkActions; }
-    public function getBulkIdKey(): string { return $this->bulkIdKey; }
-    public function isPaginationEnabled(): bool { return $this->enablePagination; }
-    public function getPerPage(): int { return $this->perPage; }
-    public function getCurrentPage(): int { return $this->currentPage; }
-    public function getTotalItems(): ?int { return $this->totalItems; }
-    public function getPerPageOptions(): array { return $this->perPageOptions; }
-    public function getStatCards(): array { return $this->statCards; }
-    public function isStatsEnabled(): bool { return $this->enableStats; }
-    public function isExportEnabled(): bool { return $this->enableExport; }
+    public function renderStatCards(): string
+    {
+        return (new TableHtmlRenderer())->renderStatCards($this);
+    }
+    public function renderToolbarWidgets(): string
+    {
+        return (new TableHtmlRenderer())->renderToolbarWidgets($this);
+    }
+    public function renderBulkBar(): string
+    {
+        return (new TableHtmlRenderer())->renderBulkBar($this);
+    }
+    public function renderPaginationFooter(int $totalItems, int $page, int $perPage): string
+    {
+        return (new TableHtmlRenderer())->renderPaginationFooter($this, $totalItems, $page, $perPage);
+    }
+    public function render(): string
+    {
+        return (new TableHtmlRenderer())->render($this);
+    }
+    public function toCsv(): string
+    {
+        return TableExporter::toCsv($this->columns, $this->rows);
+    }
+    public function toJson(): string
+    {
+        return TableExporter::toJson($this->columns, $this->rows);
+    }
+    public function getColumns(): array
+    {
+        return $this->columns;
+    }
+    public function getRows(): array
+    {
+        return $this->rows;
+    }
+    public function getEmptyMessage(): string
+    {
+        return $this->emptyMessage;
+    }
+    public function getEmptyIcon(): string
+    {
+        return $this->emptyIcon;
+    }
+    public function getEmptyDescription(): string
+    {
+        return $this->emptyDescription;
+    }
+    public function showWidgets(): bool
+    {
+        return $this->showWidgets;
+    }
+    public function isSearchWidgetEnabled(): bool
+    {
+        return $this->enableSearchWidget;
+    }
+    public function isSortWidgetEnabled(): bool
+    {
+        return $this->enableSortWidget;
+    }
+    public function isViewToggleEnabled(): bool
+    {
+        return $this->enableViewToggle;
+    }
+    public function isBulkEnabled(): bool
+    {
+        return $this->enableBulk;
+    }
+    public function getBulkUrl(): string
+    {
+        return $this->bulkUrl;
+    }
+    public function getBulkActions(): array
+    {
+        return $this->bulkActions;
+    }
+    public function getBulkIdKey(): string
+    {
+        return $this->bulkIdKey;
+    }
+    public function isPaginationEnabled(): bool
+    {
+        return $this->enablePagination;
+    }
+    public function getPerPage(): int
+    {
+        return $this->perPage;
+    }
+    public function getCurrentPage(): int
+    {
+        return $this->currentPage;
+    }
+    public function getTotalItems(): ?int
+    {
+        return $this->totalItems;
+    }
+    public function getPerPageOptions(): array
+    {
+        return $this->perPageOptions;
+    }
+    public function getStatCards(): array
+    {
+        return $this->statCards;
+    }
+    public function isStatsEnabled(): bool
+    {
+        return $this->enableStats;
+    }
+    public function isExportEnabled(): bool
+    {
+        return $this->enableExport;
+    }
 }
