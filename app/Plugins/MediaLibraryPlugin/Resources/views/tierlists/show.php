@@ -105,7 +105,7 @@ $authorProfileUrl = function_exists('route') && $authorUsername !== '' ? route('
                 <div class="tier-row__items">
                     <?php foreach ($row['populated_items'] ?? [] as $item): ?>
                         <div class="tier-item">
-                            <img src="<?= sanitize($item->getCoverImage() ?? '/themes/default/assets/images/placeholder-cover.jpg') ?>" class="tier-item__cover" loading="lazy" />
+                            <img src="<?= sanitize($item->getCoverImage() ?? '/themes/default/assets/images/placeholder-cover.jpg') ?>" alt="<?= sanitize($item->getTitleRomaji() ?: __('media.tier_editor.item_cover')) ?>" class="tier-item__cover" loading="lazy" />
                             <div class="tier-item__title"><?= sanitize($item->getTitleRomaji()) ?></div>
                         </div>
                     <?php endforeach; ?>

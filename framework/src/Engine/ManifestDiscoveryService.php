@@ -33,7 +33,7 @@ final class ManifestDiscoveryService
         return $this->sources;
     }
 
-    public function discover(): array
+    public function discover(bool $persistCache = false): array
     {
         $manifests = [];
         $existingIds = [];
@@ -60,7 +60,9 @@ final class ManifestDiscoveryService
             }
         }
 
-        $autoloader->persistCache();
+        if ($persistCache) {
+            $autoloader->persistCache();
+        }
 
         return $manifests;
     }

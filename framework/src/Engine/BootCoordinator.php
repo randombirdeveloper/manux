@@ -233,7 +233,8 @@ final class BootCoordinator
         $appRelease = (string)($_ENV['APP_RELEASE'] ?? getenv('APP_RELEASE') ?: '1.0.0');
         try {
             $this->cacheService->saveSnapshot($this->currentSnapshot, $fingerprint, $appRelease);
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            error_log(sprintf('Extension snapshot cache save failed: %s', $e->getMessage()));
         }
 
         return $this->currentSnapshot;

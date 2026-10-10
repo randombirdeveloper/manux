@@ -585,4 +585,3 @@ document.addEventListener('app:pageReady', (e) => {
 document.addEventListener('htmx:afterSwap', (e) => {
     initMediaLibrary(e.target instanceof Element ? e.target : document);
 });
-

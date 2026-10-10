@@ -85,7 +85,7 @@ foreach ($populatedTiers['pool'] as $item) {
                 <div class="tier-row__items" data-tier-items>
                     <?php foreach ($row['populated_items'] ?? [] as $item): ?>
                         <div class="tier-item" data-item-id="<?= $item->getId() ?>">
-                            <img src="<?= sanitize($item->getCoverImage() ?? '/themes/default/assets/images/placeholder-cover.jpg') ?>" class="tier-item__cover" loading="lazy" />
+                            <img src="<?= sanitize($item->getCoverImage() ?? '/themes/default/assets/images/placeholder-cover.jpg') ?>" alt="<?= sanitize($item->getTitleRomaji() ?: __('media.tier_editor.item_cover')) ?>" class="tier-item__cover" loading="lazy" />
                             <div class="tier-item__title"><?= sanitize($item->getTitleRomaji()) ?></div>
                             <button type="button" class="tier-item__remove" data-action="remove-item"><i class="fa-solid fa-xmark"></i></button>
                         </div>
@@ -108,7 +108,7 @@ foreach ($populatedTiers['pool'] as $item) {
         <div class="tier-pool__items" data-tier-pool>
             <?php foreach ($populatedTiers['pool'] as $item): ?>
                 <div class="tier-item" data-item-id="<?= $item->getId() ?>">
-                    <img src="<?= sanitize($item->getCoverImage() ?? '/themes/default/assets/images/placeholder-cover.jpg') ?>" class="tier-item__cover" loading="lazy" />
+                    <img src="<?= sanitize($item->getCoverImage() ?? '/themes/default/assets/images/placeholder-cover.jpg') ?>" alt="<?= sanitize($item->getTitleRomaji() ?: __('media.tier_editor.item_cover')) ?>" class="tier-item__cover" loading="lazy" />
                     <div class="tier-item__title"><?= sanitize($item->getTitleRomaji()) ?></div>
                     <button type="button" class="tier-item__remove" data-action="remove-item"><i class="fa-solid fa-xmark"></i></button>
                 </div>

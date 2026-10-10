@@ -67,7 +67,7 @@ final class HttpCacheMiddleware implements MiddlewareInterface
         $cacheControl = "public, max-age={$this->maxAge}, stale-while-revalidate={$this->staleWhileRevalidate}";
         $vary = $isAuthenticated ? self::AUTH_VARY : self::ANON_VARY;
 
-        if ($clientEtag !== '' && ($clientEtag === $etag || $clientEtag === trim($etag, '"') || str_contains($clientEtag, $etag))) {
+        if ($clientEtag !== '' && $this->matchesIfNoneMatch($clientEtag, $etag)) {
             return new Psr7Response(304, [
                 'ETag' => $etag,
                 'Cache-Control' => $cacheControl,
@@ -226,5 +226,30 @@ final class HttpCacheMiddleware implements MiddlewareInterface
     {
         $response = $response->withHeader('Vary', self::AUTH_VARY);
         return $response->withHeader('Cache-Control', 'private, no-cache, must-revalidate');
+    }
+
+    private function matchesIfNoneMatch(string $ifNoneMatchHeader, string $etag): bool
+    {
+        $raw = trim($ifNoneMatchHeader);
+        if ($raw === '') {
+            return false;
+        }
+
+        if ($raw === '*') {
+            return true;
+        }
+
+        $canonicalEtag = trim($etag, '"');
+        $clientTags = array_map('trim', explode(',', $raw));
+
+        foreach ($clientTags as $clientTag) {
+            $tag = preg_replace('/^W\//', '', $clientTag) ?? $clientTag;
+            $unquoted = trim($tag, '"');
+            if ($unquoted === $canonicalEtag) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

@@ -4278,7 +4278,8 @@
                 "save_status_saved": "All changes saved.",
                 "save_status_error": "Failed to save changes.",
                 "select_cover_entry": "Choose an item from list as cover",
-                "upload_cover": "Upload a custom cover image"
+                "upload_cover": "Upload a custom cover image",
+                "item_cover": "Item cover image"
             },
             "admin": {
                 "providers_title": "External Provider Settings",
@@ -11571,7 +11572,8 @@
                 "save_status_saved": "Tüm değişiklikler kaydedildi.",
                 "save_status_error": "Değişiklikler kaydedilemedi.",
                 "select_cover_entry": "Listeden bir eseri kapak olarak seç",
-                "upload_cover": "Özel bir kapak görseli URL adresi girin"
+                "upload_cover": "Özel bir kapak görseli URL adresi girin",
+                "item_cover": "Öğe kapak görseli"
             },
             "admin": {
                 "providers_title": "Dış API Sağlayıcı Ayarları",
@@ -18864,7 +18866,8 @@
                 "save_status_saved": "Alle Änderungen gespeichert.",
                 "save_status_error": "Änderungen konnten nicht gespeichert werden.",
                 "select_cover_entry": "Eintrag aus Liste als Cover wählen",
-                "upload_cover": "Benutzerdefiniertes Cover-Bild angeben"
+                "upload_cover": "Benutzerdefiniertes Cover-Bild angeben",
+                "item_cover": "Element-Titelbild"
             },
             "admin": {
                 "providers_title": "Externe Anbietereinstellungen",

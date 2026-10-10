@@ -209,6 +209,7 @@ return [
         'save_status_error' => 'Änderungen konnten nicht gespeichert werden.',
         'select_cover_entry' => 'Eintrag aus Liste als Cover wählen',
         'upload_cover' => 'Benutzerdefiniertes Cover-Bild angeben',
+        'item_cover' => 'Element-Titelbild',
     ],
     'admin' => [
         'providers_title' => 'Externe Anbietereinstellungen',

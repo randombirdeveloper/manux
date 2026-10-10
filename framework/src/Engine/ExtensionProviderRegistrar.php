@@ -61,7 +61,7 @@ final class ExtensionProviderRegistrar
         $provider = $this->resolveProvider($manifest->getProviderClass(), $container);
         $this->instantiatedProviders[$id] = $provider;
 
-        $regContext = new ExtensionRegistrationContext($container, $id, $manifest->getBasePath());
+        $regContext = new ExtensionRegistrationContext($container, $id, $manifest->getBasePath(), $manifest->getCapabilities());
         $provider->register($regContext);
 
         $this->registeredProviders[$id] = true;

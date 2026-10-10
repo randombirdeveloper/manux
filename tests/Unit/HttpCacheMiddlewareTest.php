@@ -186,4 +186,46 @@ final class HttpCacheMiddlewareTest extends TestCase
         $this->assertStringContainsString('private', $response->getHeaderLine('Cache-Control'));
         $this->assertStringContainsString('Authorization', $response->getHeaderLine('Vary'));
     }
+
+    public function testWeakEtagAndCommaSeparatedIfNoneMatch(): void
+    {
+        $content = '<html><body>Content for Weak Etag</body></html>';
+        $etag = '"' . md5($content) . '"';
+
+        $middleware = new HttpCacheMiddleware(60, 300);
+        $request = new Psr7Request('GET', '/threads/1', ['If-None-Match' => 'W/"other", W/' . $etag]);
+        $originalResponse = new Psr7Response(200, ['Content-Type' => 'text/html'], $content);
+
+        $response = $middleware->process($request, $this->createHandler($originalResponse));
+
+        $this->assertSame(304, $response->getStatusCode());
+        $this->assertSame('', (string)$response->getBody());
+    }
+
+    public function testWildcardIfNoneMatch(): void
+    {
+        $content = '<html><body>Wildcard Content</body></html>';
+
+        $middleware = new HttpCacheMiddleware(60, 300);
+        $request = new Psr7Request('GET', '/threads/1', ['If-None-Match' => '*']);
+        $originalResponse = new Psr7Response(200, ['Content-Type' => 'text/html'], $content);
+
+        $response = $middleware->process($request, $this->createHandler($originalResponse));
+
+        $this->assertSame(304, $response->getStatusCode());
+    }
+
+    public function testPartialNonMatchingIfNoneMatchDoesNotReturn304(): void
+    {
+        $content = '<html><body>Fresh Unique Content</body></html>';
+        $etag = md5($content);
+
+        $middleware = new HttpCacheMiddleware(60, 300);
+        $request = new Psr7Request('GET', '/threads/1', ['If-None-Match' => '"' . substr($etag, 0, 8) . '"']);
+        $originalResponse = new Psr7Response(200, ['Content-Type' => 'text/html'], $content);
+
+        $response = $middleware->process($request, $this->createHandler($originalResponse));
+
+        $this->assertSame(200, $response->getStatusCode());
+    }
 }

@@ -209,6 +209,7 @@ return [
         'save_status_error' => 'Değişiklikler kaydedilemedi.',
         'select_cover_entry' => 'Listeden bir eseri kapak olarak seç',
         'upload_cover' => 'Özel bir kapak görseli URL adresi girin',
+        'item_cover' => 'Öğe kapak görseli',
     ],
     'admin' => [
         'providers_title' => 'Dış API Sağlayıcı Ayarları',

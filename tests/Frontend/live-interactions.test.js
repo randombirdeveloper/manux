@@ -113,4 +113,3 @@ describe('live-interactions', () => {
         expect(window.__liveInteractionsActiveSources?.size).toBe(0);
     });
 });
-

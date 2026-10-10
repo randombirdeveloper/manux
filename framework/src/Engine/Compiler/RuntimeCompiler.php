@@ -45,7 +45,7 @@ final class RuntimeCompiler
     public function compile(ExtensionScope $scope, string $buildId = ''): CompiledRuntimeSnapshot
     {
         $buildId = $buildId !== '' ? $buildId : 'build_' . bin2hex(random_bytes(6));
-        $allManifests = $this->discoveryService->discover();
+        $allManifests = $this->discoveryService->discover(true);
 
         $this->validator->reset();
         $existingIds = [];

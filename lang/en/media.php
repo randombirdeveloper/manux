@@ -209,6 +209,7 @@ return [
         'save_status_error' => 'Failed to save changes.',
         'select_cover_entry' => 'Choose an item from list as cover',
         'upload_cover' => 'Upload a custom cover image',
+        'item_cover' => 'Item cover image',
     ],
     'admin' => [
         'providers_title' => 'External Provider Settings',

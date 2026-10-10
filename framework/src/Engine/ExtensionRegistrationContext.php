@@ -15,12 +15,18 @@ final class ExtensionRegistrationContext implements RegistrationContext, Contain
     private string $extensionId;
     private string $extensionBasePath;
     private array $contributions = [];
+    private ?array $capabilities;
 
-    public function __construct(ContainerInterface $container, string $extensionId, string $extensionBasePath)
-    {
+    public function __construct(
+        ContainerInterface $container,
+        string $extensionId,
+        string $extensionBasePath,
+        ?array $capabilities = null
+    ) {
         $this->container = $container;
         $this->extensionId = $extensionId;
         $this->extensionBasePath = $extensionBasePath;
+        $this->capabilities = $capabilities;
     }
 
     public function extensionId(): string
@@ -78,6 +84,9 @@ final class ExtensionRegistrationContext implements RegistrationContext, Contain
 
     public function requireCapability(string $capability): void
     {
+        if ($this->capabilities !== null && !in_array($capability, $this->capabilities, true)) {
+            throw new \RuntimeException(sprintf('Extension [%s] lacks required capability [%s].', $this->extensionId, $capability));
+        }
     }
 
     public function addContribution(ContributionEnvelope $contribution): void
