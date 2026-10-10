@@ -21,7 +21,9 @@ class MediaCustomList
         private bool $isRanked,
         private int $entriesCount,
         private string $createdAt,
-        private string $updatedAt
+        private string $updatedAt,
+        private ?string $coverImagePath = null,
+        private ?int $coverEntryId = null
     ) {
     }
 
@@ -128,5 +130,25 @@ class MediaCustomList
     public function setItems(array $items): void
     {
         $this->items = $items;
+    }
+
+    public function getCoverImagePath(): ?string
+    {
+        return $this->coverImagePath;
+    }
+
+    public function setCoverImagePath(?string $coverImagePath): void
+    {
+        $this->coverImagePath = $coverImagePath;
+    }
+
+    public function getCoverEntryId(): ?int
+    {
+        return $this->coverEntryId;
+    }
+
+    public function setCoverEntryId(?int $coverEntryId): void
+    {
+        $this->coverEntryId = $coverEntryId;
     }
 }

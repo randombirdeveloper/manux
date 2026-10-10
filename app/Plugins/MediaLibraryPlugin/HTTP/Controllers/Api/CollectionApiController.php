@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Plugins\MediaLibraryPlugin\HTTP\Controllers\Api;
 
+use App\Core\Container;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\Plugins\MediaLibraryPlugin\Application\Services\CollectionService;
 use App\Plugins\MediaLibraryPlugin\Application\Services\MediaPolicyService;
 use App\Plugins\MediaLibraryPlugin\Domain\Entities\MediaCustomList;
 use App\Plugins\MediaLibraryPlugin\Domain\Enums\MediaVisibility;
+use App\Plugins\MediaLibraryPlugin\Domain\Repositories\MediaListDiscoveryRepositoryInterface;
 use App\Plugins\MediaLibraryPlugin\Domain\Repositories\MediaCustomListRepositoryInterface;
 use Throwable;
 
@@ -21,13 +23,17 @@ class CollectionApiController
         private CollectionService $collectionService,
         private MediaCustomListRepositoryInterface $listRepo,
         private MediaPolicyService $policyService,
-        ?CollectionItemActionHandler $itemHandler = null
+        ?CollectionItemActionHandler $itemHandler = null,
+        private ?MediaListDiscoveryRepositoryInterface $discoveryRepo = null
     ) {
         $this->itemHandler = $itemHandler ?? new CollectionItemActionHandler(
             $this->collectionService,
             $this->listRepo,
             $this->policyService
         );
+        if ($this->discoveryRepo === null && class_exists(Container::class) && Container::getInstance()->has(MediaListDiscoveryRepositoryInterface::class)) {
+            $this->discoveryRepo = Container::getInstance()->get(MediaListDiscoveryRepositoryInterface::class);
+        }
     }
 
     public function index(Psr7Request $request): Psr7Response
@@ -81,13 +87,26 @@ class CollectionApiController
         $viewerRoleId = $viewer !== null ? (int)$viewer['role_id'] : null;
 
         if (!$this->policyService->canViewCustomList($viewerId, $viewerRoleId, $list)) {
-            return $this->json(['error' => __('media.errors.unauthorized')], 403);
+            return $this->json(['error' => __('media.errors.list_not_found')], 404);
         }
 
         $items = $this->listRepo->getListItems($id);
 
+        $tenantId = (string)($request->getAttribute('tenant_id') ?? 'default');
+        $card = $this->discoveryRepo?->findCard('collection', $id, $viewerId, $viewerRoleId, $tenantId);
+        $summary = $this->formatListSummary($list);
+        if ($card !== null) {
+            $summary['like_count'] = $card->getLikeCount();
+            $summary['is_liked_by_viewer'] = $card->isLikedByViewer();
+            $summary['media_profile'] = $card->getMediaProfile()->value;
+        } else {
+            $summary['like_count'] = 0;
+            $summary['is_liked_by_viewer'] = false;
+            $summary['media_profile'] = 'empty';
+        }
+
         return $this->json([
-            'list' => $this->formatListSummary($list),
+            'list' => $summary,
             'items' => array_map(fn ($item) => [
                 'id' => $item->getId(),
                 'media_item_id' => $item->getMediaItemId(),
@@ -246,6 +265,8 @@ class CollectionApiController
             'slug' => $list->getSlug(),
             'description' => $list->getDescription(),
             'visibility' => $list->getVisibility()->value,
+            'cover_image_path' => $list->getCoverImagePath(),
+            'cover_entry_id' => $list->getCoverEntryId(),
             'is_ranked' => $list->isRanked(),
             'entries_count' => $list->getEntriesCount(),
             'created_at' => $list->getCreatedAt(),

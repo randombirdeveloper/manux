@@ -17,6 +17,7 @@ return [
     'entity_metadata_missing' => 'Persistenzmetadaten für :entity fehlen.',
     'fatal_error' => 'Ein kritischer Systemfehler ist aufgetreten',
     'forbidden' => 'Sie haben keine Berechtigung, diese Aktion auszuführen',
+    'general' => 'Beim Verarbeiten der Anfrage ist ein Fehler aufgetreten.',
     'graphql_adapter_unavailable' => 'Der GraphQL-Ausführungsadapter ist nicht verfügbar.',
     'graphql_disabled' => 'Die GraphQL-API ist derzeit deaktiviert.',
     'graphql_disabled_detail' => 'Der GraphQL-Endpunkt wurde deaktiviert oder außer Betrieb genommen.',
@@ -86,4 +87,6 @@ return [
     'invalid_command' => 'Die bereitgestellten Befehlsdaten sind ungültig.',
     'indexnow_failed' => 'Sofortige Suchmaschinenindexierungsanfrage fehlgeschlagen.',
     'request_too_large' => 'Der Anfragetext überschreitet die maximal zulässige Größe.',
+    'csrf_expired_retrying' => 'Sitzung aktualisiert, erneut versuchen...',
+    'csrf_retry_failed' => 'Das Sicherheitstoken konnte nicht aktualisiert werden. Bitte laden Sie die Seite neu.',
 ];

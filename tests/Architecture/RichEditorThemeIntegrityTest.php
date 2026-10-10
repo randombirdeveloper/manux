@@ -81,7 +81,11 @@ final class RichEditorThemeIntegrityTest extends TestCase
         $registryPath = dirname(__DIR__, 2) . '/app/View/Theme/StyleRegistry.php';
         $code = (string)file_get_contents($registryPath);
 
-        $this->assertStringContainsString("'rich_editor_css' => ['type' => 'css', 'src' => 'asset:css/rich-editor.css'", $code);
+        $this->assertTrue(
+            str_contains($code, "'rich_editor_css' => ['type' => 'css', 'src' => 'theme_asset:css/rich-editor.css'")
+            || str_contains($code, "'rich_editor_css' => ['type' => 'css', 'src' => 'asset:css/rich-editor.css'"),
+            'StyleRegistry must register rich_editor_css'
+        );
         $this->assertStringContainsString("'rich_editor_js' => ['type' => 'js', 'src' => 'asset:js/rich-editor.js'", $code);
     }
 

@@ -28,7 +28,8 @@ if (!$isInstalled || str_starts_with($_SERVER['REQUEST_URI'] ?? '', '/install'))
     exit;
 }
 
-$app = \App\Core\FileLoader::requireOnce('bootstrap.app');
+static $app = null;
+$app ??= \App\Core\FileLoader::load('bootstrap.app');
 $request = Psr7Request::fromGlobals();
 $response = $app->handle($request);
 $response->send();

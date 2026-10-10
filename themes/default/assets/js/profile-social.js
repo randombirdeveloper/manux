@@ -36,6 +36,7 @@ if (typeof document !== 'undefined') {
   } else {
     initProfileSocial();
   }
+  document.addEventListener('app:pageReady', (e) => initProfileSocial(e.detail?.rootElement instanceof Element ? e.detail.rootElement : document));
   document.addEventListener('htmx:afterSwap', (e) => initProfileSocial(e.detail?.target instanceof Element ? e.detail.target : document));
   document.addEventListener('htmx:afterSettle', (e) => initProfileSocial(e.detail?.target instanceof Element ? e.detail.target : document));
   document.addEventListener('htmx:load', () => initProfileSocial());

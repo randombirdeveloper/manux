@@ -91,6 +91,11 @@ if ($seoMetadata instanceof \App\Seo\SeoMetadata) {
     <?php StyleLoader::getInstance()->loadDefaults('forum')->enqueue('theme_fonts'); ?>
     <?= StyleLoader::getInstance()->renderStyles() ?>
     <?= StyleLoader::getInstance()->renderScripts(false) ?>
+    <?= StyleLoader::getInstance()->renderNavigationManifest() ?>
 </head>
 <body class="site-shell" hx-boost="true" hx-ext="head-support">
     <div id="spa-progress-bar" class="spa-progress-bar" aria-hidden="true" hx-preserve="true"></div>
+    <div id="spa-center-loader" class="spa-center-loader" data-loading-text="<?= sanitize((string)__('messages.loading')) ?>" aria-live="polite" aria-hidden="true" hx-preserve="true">
+        <i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i>
+        <span data-loading-label><?= sanitize((string)__('messages.loading')) ?></span>
+    </div>

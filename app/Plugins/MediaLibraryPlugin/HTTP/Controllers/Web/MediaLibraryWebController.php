@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Plugins\MediaLibraryPlugin\HTTP\Controllers\Web;
 
+use App\Core\Container;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
@@ -12,6 +13,7 @@ use App\Plugins\MediaLibraryPlugin\Application\Services\MediaPolicyService;
 use App\Plugins\MediaLibraryPlugin\Domain\Enums\MediaLibraryStatus;
 use App\Plugins\MediaLibraryPlugin\Domain\Enums\MediaType;
 use App\Plugins\MediaLibraryPlugin\Domain\Repositories\MediaCustomListRepositoryInterface;
+use App\Plugins\MediaLibraryPlugin\Domain\Repositories\MediaListDiscoveryRepositoryInterface;
 use App\Plugins\MediaLibraryPlugin\Domain\Repositories\MediaItemRepositoryInterface;
 use App\View\TemplateEngine;
 
@@ -23,10 +25,14 @@ class MediaLibraryWebController
         private LibraryService $libraryService,
         private MediaCustomListRepositoryInterface $listRepo,
         private MediaPolicyService $policyService,
-        private ?UserRepositoryInterface $userRepo = null
+        private ?UserRepositoryInterface $userRepo = null,
+        private ?MediaListDiscoveryRepositoryInterface $discoveryRepo = null
     ) {
-        if ($this->userRepo === null && function_exists('app') && app()->has(UserRepositoryInterface::class)) {
-            $this->userRepo = app(UserRepositoryInterface::class);
+        if ($this->userRepo === null && class_exists(Container::class) && Container::getInstance()->has(UserRepositoryInterface::class)) {
+            $this->userRepo = Container::getInstance()->get(UserRepositoryInterface::class);
+        }
+        if ($this->discoveryRepo === null && class_exists(Container::class) && Container::getInstance()->has(MediaListDiscoveryRepositoryInterface::class)) {
+            $this->discoveryRepo = Container::getInstance()->get(MediaListDiscoveryRepositoryInterface::class);
         }
     }
 
@@ -195,19 +201,33 @@ class MediaLibraryWebController
         $viewerRoleId = $viewer !== null ? (int)$viewer['role_id'] : null;
 
         if (!$this->policyService->canViewCustomList($viewerId, $viewerRoleId, $list)) {
-            $html = $this->view->render('errors/403', [
-                'message' => __('media.errors.unauthorized'),
+            $html = $this->view->render('errors/404', [
+                'message' => __('media.errors.list_not_found'),
             ], $this->resolveLayout($request));
-            return new Psr7Response(403, ['Content-Type' => 'text/html; charset=utf-8'], $html);
+            return new Psr7Response(404, ['Content-Type' => 'text/html; charset=utf-8'], $html);
         }
 
         $items = $this->listRepo->getListItems($id);
         $isOwner = $viewerId === $list->getUserId();
 
+        $author = null;
+        if ($this->userRepo !== null) {
+            $author = $this->userRepo->find($list->getUserId());
+        }
+
+        $card = null;
+        if ($this->discoveryRepo !== null) {
+            $card = $this->discoveryRepo->findCard('collection', $id, $viewerId, $viewerRoleId, (string)($request->getAttribute('tenant_id') ?? 'default'));
+        }
+
         $data = [
             'list' => $list,
             'items' => $items,
             'isOwner' => $isOwner,
+            'author' => $author,
+            'card' => $card,
+            'isLoggedIn' => $viewerId > 0,
+            'currentUser' => $viewer,
         ];
 
         $layout = $this->resolveLayout($request);

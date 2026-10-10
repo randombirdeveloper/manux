@@ -19,6 +19,8 @@ use App\View\TemplateEngine;
 
 class BlogAuthorController
 {
+    private readonly BlogAuthorDataResolver $userResolver;
+
     public function __construct(
         private readonly BlogPostRepositoryInterface $postRepo,
         private readonly BlogPostRevisionRepositoryInterface $revisionRepo,
@@ -27,13 +29,15 @@ class BlogAuthorController
         private readonly BlogTagService $tagService,
         private readonly BlogSettingsService $settingsService,
         private readonly BlogMediaService $mediaService,
-        private readonly TemplateEngine $view
+        private readonly TemplateEngine $view,
+        ?BlogAuthorDataResolver $userResolver = null
     ) {
+        $this->userResolver = $userResolver ?? new BlogAuthorDataResolver();
     }
 
     public function myPosts(Psr7Request $request): Psr7Response
     {
-        $user = $_SESSION['user'] ?? null;
+        $user = $this->resolveAuthenticatedUser($request);
         if ($user === null) {
             return new RedirectResponse(route('login'));
         }
@@ -77,7 +81,7 @@ class BlogAuthorController
 
     public function create(Psr7Request $request): Psr7Response
     {
-        $user = $_SESSION['user'] ?? null;
+        $user = $this->resolveAuthenticatedUser($request);
         if ($user === null) {
             return new RedirectResponse(route('login'));
         }
@@ -104,7 +108,7 @@ class BlogAuthorController
 
     public function edit(Psr7Request $request): Psr7Response
     {
-        $user = $_SESSION['user'] ?? null;
+        $user = $this->resolveAuthenticatedUser($request);
         if ($user === null) {
             return new RedirectResponse(route('login'));
         }
@@ -157,7 +161,7 @@ class BlogAuthorController
 
     public function save(Psr7Request $request): Psr7Response
     {
-        $user = $_SESSION['user'] ?? null;
+        $user = $this->resolveAuthenticatedUser($request);
         if ($user === null) {
             return new RedirectResponse(route('login'));
         }
@@ -227,7 +231,7 @@ class BlogAuthorController
 
     public function submit(Psr7Request $request): Psr7Response
     {
-        $user = $_SESSION['user'] ?? null;
+        $user = $this->resolveAuthenticatedUser($request);
         if ($user === null) {
             return new RedirectResponse(route('login'));
         }
@@ -245,6 +249,30 @@ class BlogAuthorController
         $isBoosted = (bool)($request->getAttribute('is_boosted') ?? false);
 
         return ($isHtmx && !$isBoosted) ? null : 'layouts/main';
+    }
+
+    private function resolveAuthenticatedUser(Psr7Request $request): ?array
+    {
+        $userId = (int)($request->getAttribute('auth_user_id')
+            ?? $request->getAttribute('user_id')
+            ?? (function_exists('current_user_id') ? current_user_id() : 0)
+            ?? 0);
+
+        if ($userId <= 0) {
+            return null;
+        }
+
+        $user = $this->userResolver->fetchUserData($userId);
+        if ($user !== null) {
+            return $user;
+        }
+
+        $sessionUser = $_SESSION['user'] ?? null;
+        if (is_array($sessionUser) && (int)($sessionUser['id'] ?? 0) === $userId) {
+            return $sessionUser;
+        }
+
+        return null;
     }
 
     private function render404(?string $layout = null): string

@@ -166,8 +166,219 @@
     }
 }
 
-.blog-form-group--checkbox {
+.blog-form-group--checkbox,
+.blog-form-group--anonymous {
     margin-bottom: var(--spacing-4, 16px);
+}
+
+.blog-anon-card {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-4, 16px);
+    width: 100%;
+    padding: var(--spacing-3, 12px) var(--spacing-4, 16px);
+    border-radius: var(--radius-lg, 12px);
+    background-color: var(--color-surface-elevated);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
+    cursor: pointer;
+    user-select: none;
+    box-sizing: border-box;
+    position: relative;
+    transition: border-color var(--transition-fast, 0.2s ease),
+                background-color var(--transition-fast, 0.2s ease),
+                box-shadow var(--transition-fast, 0.2s ease),
+                transform var(--transition-fast, 0.2s ease);
+}
+
+.blog-anon-card:hover {
+    border-color: var(--brand-border);
+    background-color: var(--color-surface-hover, var(--color-surface-elevated));
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md, 0 4px 6px -1px rgba(0, 0, 0, 0.08));
+}
+
+.blog-anon-card:has(.blog-anon-card__input:checked) {
+    background-color: var(--brand-muted-bg);
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 1px var(--color-primary), var(--shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
+}
+
+.blog-anon-card:has(.blog-anon-card__input:checked):hover {
+    background-color: var(--brand-muted-bg);
+    border-color: var(--color-primary-hover, var(--brand-hover));
+    box-shadow: 0 0 0 1px var(--color-primary), var(--shadow-md, 0 4px 6px -1px rgba(0, 0, 0, 0.08));
+}
+
+.blog-anon-card:has(.blog-anon-card__input:focus-visible) {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--brand-ring);
+}
+
+.blog-anon-card__input,
+input[type="checkbox"].blog-anon-card__input {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.blog-anon-card__input::before,
+.blog-anon-card__input::after,
+input[type="checkbox"].blog-anon-card__input::before,
+input[type="checkbox"].blog-anon-card__input::after {
+    content: none !important;
+    display: none !important;
+}
+
+.blog-anon-card__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md, 8px);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    font-size: 1.125rem;
+    flex-shrink: 0;
+    transition: all var(--transition-fast, 0.2s ease);
+}
+
+.blog-anon-card:hover .blog-anon-card__icon {
+    color: var(--color-primary);
+    border-color: var(--brand-border);
+}
+
+.blog-anon-card:has(.blog-anon-card__input:checked) .blog-anon-card__icon,
+.blog-anon-card__input:checked ~ .blog-anon-card__icon {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-on-primary, #ffffff);
+    box-shadow: 0 2px 8px var(--brand-shadow, rgba(217, 20, 56, 0.3));
+}
+
+.blog-anon-card__content {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+}
+
+.blog-anon-card__title {
+    font-size: var(--text-sm, 0.875rem);
+    font-weight: 600;
+    color: var(--color-text, var(--color-text-main, #f8fafc));
+    line-height: 1.35;
+    word-break: break-word;
+    transition: color var(--transition-fast, 0.2s ease);
+}
+
+.blog-anon-card__desc {
+    font-size: var(--text-xs, 0.75rem);
+    color: var(--color-text-muted, #94a3b8);
+    line-height: 1.4;
+    word-break: break-word;
+    white-space: normal;
+    margin: 0;
+}
+
+.blog-anon-card__indicator {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: var(--radius-sm, 6px);
+    border: 1.5px solid var(--color-border-strong, #3b465c);
+    background-color: var(--color-surface);
+    color: var(--color-on-primary, #ffffff);
+    flex-shrink: 0;
+    transition: all var(--transition-fast, 0.2s ease);
+}
+
+.blog-anon-card:hover .blog-anon-card__indicator {
+    border-color: var(--color-primary);
+}
+
+.blog-anon-card:has(.blog-anon-card__input:checked) .blog-anon-card__indicator,
+.blog-anon-card__input:checked ~ .blog-anon-card__indicator {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-on-primary, #ffffff);
+}
+
+.blog-anon-card__check {
+    font-size: 11px;
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity var(--transition-fast, 0.2s ease), transform var(--transition-fast, 0.2s ease);
+}
+
+.blog-anon-card:has(.blog-anon-card__input:checked) .blog-anon-card__check,
+.blog-anon-card__input:checked ~ .blog-anon-card__indicator .blog-anon-card__check {
+    opacity: 1;
+    transform: scale(1);
+}
+
+@media (max-width: 480px) {
+    .blog-anon-card {
+        padding: 10px 12px;
+        gap: 10px;
+    }
+
+    .blog-anon-card__icon {
+        width: 34px;
+        height: 34px;
+        font-size: 1rem;
+    }
+
+    .blog-anon-card__title {
+        font-size: var(--text-xs, 0.8125rem);
+    }
+
+    .blog-anon-card__desc {
+        font-size: 0.6875rem;
+    }
+
+    .blog-anon-card__indicator {
+        width: 20px;
+        height: 20px;
+    }
+
+    .blog-anon-card__check {
+        font-size: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .blog-anon-card,
+    .blog-anon-card__icon,
+    .blog-anon-card__title,
+    .blog-anon-card__indicator,
+    .blog-anon-card__check {
+        transition: none !important;
+        transform: none !important;
+    }
+
+    .blog-anon-card:hover {
+        transform: none !important;
+    }
 }
 
 .blog-checkbox-label {
@@ -181,8 +392,6 @@
 }
 
 .blog-checkbox-input {
-    width: 16px;
-    height: 16px;
     accent-color: var(--color-primary, #D91438);
     cursor: pointer;
 }

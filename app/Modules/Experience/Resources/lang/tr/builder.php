@@ -136,6 +136,7 @@ return [
     'widget_custom_video' => 'Video Oynatıcı',
     'widget_reply_editor' => 'Konu Yanıt Düzenleyicisi',
     'widget_thread_list' => 'Konu Listesi',
+    'widget_media_list_discovery' => 'Liste Keşfi',
     'widget_post_list' => 'Mesaj Listesi',
     'widget_search_box' => 'Arama Çubuğu',
     'widget_category_header' => 'Kategori Başlığı',

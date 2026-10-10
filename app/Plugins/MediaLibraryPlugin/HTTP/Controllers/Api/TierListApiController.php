@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Plugins\MediaLibraryPlugin\HTTP\Controllers\Api;
 
+use App\Core\Container;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\Plugins\MediaLibraryPlugin\Application\Services\MediaPolicyService;
 use App\Plugins\MediaLibraryPlugin\Application\Services\TierListService;
 use App\Plugins\MediaLibraryPlugin\Domain\Entities\MediaTierList;
 use App\Plugins\MediaLibraryPlugin\Domain\Enums\MediaVisibility;
+use App\Plugins\MediaLibraryPlugin\Domain\Repositories\MediaListDiscoveryRepositoryInterface;
 use App\Plugins\MediaLibraryPlugin\Domain\Repositories\MediaTierListRepositoryInterface;
 use Throwable;
 
@@ -18,8 +20,12 @@ class TierListApiController
     public function __construct(
         private TierListService $tierListService,
         private MediaTierListRepositoryInterface $tierListRepo,
-        private MediaPolicyService $policyService
+        private MediaPolicyService $policyService,
+        private ?MediaListDiscoveryRepositoryInterface $discoveryRepo = null
     ) {
+        if ($this->discoveryRepo === null && class_exists(Container::class) && Container::getInstance()->has(MediaListDiscoveryRepositoryInterface::class)) {
+            $this->discoveryRepo = Container::getInstance()->get(MediaListDiscoveryRepositoryInterface::class);
+        }
     }
 
     public function index(Psr7Request $request): Psr7Response
@@ -73,10 +79,23 @@ class TierListApiController
         $viewerRoleId = $viewer !== null ? (int)$viewer['role_id'] : null;
 
         if (!$this->policyService->canViewTierList($viewerId, $viewerRoleId, $tierList)) {
-            return $this->json(['error' => __('media.errors.unauthorized')], 403);
+            return $this->json(['error' => __('media.errors.tier_list_not_found')], 404);
         }
 
-        return $this->json(['tier_list' => $this->formatTierList($tierList)]);
+        $tenantId = (string)($request->getAttribute('tenant_id') ?? 'default');
+        $card = $this->discoveryRepo?->findCard('tier', $id, $viewerId, $viewerRoleId, $tenantId);
+        $summary = $this->formatTierList($tierList);
+        if ($card !== null) {
+            $summary['like_count'] = $card->getLikeCount();
+            $summary['is_liked_by_viewer'] = $card->isLikedByViewer();
+            $summary['media_profile'] = $card->getMediaProfile()->value;
+        } else {
+            $summary['like_count'] = 0;
+            $summary['is_liked_by_viewer'] = false;
+            $summary['media_profile'] = 'empty';
+        }
+
+        return $this->json(['tier_list' => $summary]);
     }
 
     public function create(Psr7Request $request): Psr7Response

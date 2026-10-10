@@ -34,7 +34,7 @@
     "minFrameworkVersion": "1.0.0",
     "name": "Forum Overview",
     "activation": {
-        "mode": "opt_in",
+        "mode": "default",
         "mutable": true
     },
     "requires": {

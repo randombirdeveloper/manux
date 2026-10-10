@@ -4,8 +4,37 @@ import { initBlogHero } from '../blog-hero.js';
 import { initOverview } from './overview.js';
 import { initSearchPage } from '../search.js';
 import { applyStoredStates, bindFormValidation } from './app-helpers.js';
+import { resetNavigationInteractionState } from './interaction-state.js';
 
 export const initHtmxLifecycle = () => {
+  document.addEventListener('app:beforePageChange', (event) => {
+    resetNavigationInteractionState();
+    const root = event.detail?.rootElement || document.getElementById('main-content') || document.body;
+    if (root && typeof root.dispatchEvent === 'function') {
+      root.dispatchEvent(new CustomEvent('app:cleanup', { bubbles: false }));
+    }
+    if (root instanceof Element || root instanceof Document) {
+      unmountModules(root);
+    }
+  });
+
+  document.addEventListener('app:pageReady', (event) => {
+    resetNavigationInteractionState();
+    const target = event.detail?.rootElement instanceof Element ? event.detail.rootElement : document;
+    initOverview(target);
+    initSearchPage(target);
+    initAvatarFallbacks(target);
+    applyStoredStates(target);
+    bindFormValidation(target);
+    initBlogHero(target);
+    mountModules(target);
+    window.ThemeManager?.syncControls(target);
+
+    if (event.detail?.transitionType === 'htmx' || event.detail?.targetUrl) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  });
+
   document.addEventListener('htmx:beforeCleanupElement', (event) => {
     const el = event.target;
     if (el && typeof el.dispatchEvent === 'function') {
@@ -23,6 +52,7 @@ export const initHtmxLifecycle = () => {
   });
 
   document.addEventListener('htmx:historyRestore', () => {
+    resetNavigationInteractionState();
     initBlogHero(document);
     mountModules(document);
   });
@@ -38,24 +68,5 @@ export const initHtmxLifecycle = () => {
     mountModules(target);
     window.ThemeManager?.syncControls(target);
 
-    document.querySelectorAll('[data-dropdown].open, .dropdown.open, .modal:not(.hidden)').forEach((el) => {
-      el.classList.remove('open');
-      if (el.classList.contains('modal')) {
-        el.classList.add('hidden');
-      }
-    });
-
-    const mobileNav = document.querySelector('#mobile-menu, [data-mobile-menu]');
-    if (mobileNav && !mobileNav.classList.contains('hidden')) {
-      mobileNav.classList.add('hidden');
-      const toggler = document.querySelector('[data-mobile-toggle]');
-      if (toggler) {
-        toggler.setAttribute('aria-expanded', 'false');
-      }
-    }
-
-    if (event.detail?.boosted || event.detail?.target?.id === 'main-content' || event.detail?.target === document.body) {
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    }
   });
 };

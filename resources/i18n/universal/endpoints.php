@@ -5,6 +5,8 @@ declare(strict_types=1);
 return array (
   'api.health' => '/api/health',
   'api.v1.health' => '/api/v1/health',
+  'api.v1.csrf_token' => '/api/v1/csrf-token',
+  'api.v1.get.csrf_token' => '/api/v1/csrf-token',
   'api.v1.auth.passkey.login.options' => '/api/v1/auth/passkey/login/options',
   'api.v1.auth.passkey.login.verify' => '/api/v1/auth/passkey/login/verify',
   'api.v1.webhooks.inbound_reply' => '/api/v1/webhooks/inbound-reply',

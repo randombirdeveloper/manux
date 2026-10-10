@@ -333,6 +333,7 @@
         }
 
         document.body.addEventListener('htmx:afterSettle', endNavigation);
+        document.body.addEventListener('app:pageReady', endNavigation);
         document.body.addEventListener('htmx:responseError', function (e) {
             endNavigation();
             const announcer = document.getElementById('admin-spa-announcer');
@@ -341,6 +342,19 @@
         });
         document.body.addEventListener('htmx:sendError', endNavigation);
         document.body.addEventListener('htmx:timeout', endNavigation);
+
+        document.body.addEventListener('app:beforePageChange', function (e) {
+            const el = e.detail?.rootElement;
+            if (!el) return;
+            if (el._chart && typeof el._chart.destroy === 'function') {
+                el._chart.destroy();
+                delete el._chart;
+            }
+            if (el._sortable && typeof el._sortable.destroy === 'function') {
+                el._sortable.destroy();
+                delete el._sortable;
+            }
+        });
 
         document.body.addEventListener('htmx:beforeCleanupElement', function (e) {
             const el = e.detail?.elt;

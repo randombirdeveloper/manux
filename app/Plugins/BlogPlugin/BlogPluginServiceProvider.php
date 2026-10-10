@@ -78,7 +78,7 @@ final class BlogPluginServiceProvider implements FeatureProviderInterface, Migra
 
     public function register(RegistrationContext $context): void
     {
-        BlogServiceBinder::bind($context);
+        BlogRegistrar::registerServices($context);
     }
 
     public function routes(): array
@@ -138,11 +138,6 @@ final class BlogPluginServiceProvider implements FeatureProviderInterface, Migra
 
     public function boot(RuntimeContext $context): void
     {
-        $container = function_exists('app') ? app() : Container::getInstance();
-        if ($container->has(\App\Modules\Discovery\Application\Service\FeedSourceRegistry::class)
-            && $container->has(\App\Plugins\BlogPlugin\Infrastructure\Persistence\BlogFeedSourceAdapter::class)) {
-            $registry = $container->get(\App\Modules\Discovery\Application\Service\FeedSourceRegistry::class);
-            $registry->register($container->get(\App\Plugins\BlogPlugin\Infrastructure\Persistence\BlogFeedSourceAdapter::class));
-        }
+        BlogRegistrar::bootServices($context);
     }
 }

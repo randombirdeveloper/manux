@@ -231,7 +231,10 @@ final class BootCoordinator
         }
 
         $appRelease = (string)($_ENV['APP_RELEASE'] ?? getenv('APP_RELEASE') ?: '1.0.0');
-        $this->cacheService->saveSnapshot($this->currentSnapshot, $fingerprint, $appRelease);
+        try {
+            $this->cacheService->saveSnapshot($this->currentSnapshot, $fingerprint, $appRelease);
+        } catch (\Throwable) {
+        }
 
         return $this->currentSnapshot;
     }

@@ -32,6 +32,7 @@ return  [
     'column_single' => '1 Sütun (Tek)',
     'confirm_bulk_text' => 'Seçilen :count kayıt için bu işlem uygulanacak. Devam etmek istiyor musunuz?',
     'confirm_bulk_title' => 'Toplu İşlem Onayı',
+    'confirm_delete' => 'Bu öğeyi silmek istediğinizden emin misiniz?',
     'confirm_no' => 'İptal',
     'confirm_yes' => 'Evet, Devam Et',
     'create' => 'Yeni Ekle',

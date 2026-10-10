@@ -1,4 +1,4 @@
-export function createBlogAutosaver({ form, titleInput, contentTextarea, versionInput, autosaveBadge, autosaveUrl }) {
+export function createBlogAutosaver({ form, titleInput, contentTextarea, versionInput, autosaveBadge, autosaveUrl, editor, onStatus, fallbackError }) {
   let isDirty = false;
   let autosaveTimeout = null;
 
@@ -21,12 +21,15 @@ export function createBlogAutosaver({ form, titleInput, contentTextarea, version
   }
 
   async function executeAutosave() {
-    if (!titleInput || !contentTextarea) {
+    if (!form || !autosaveUrl) {
       return;
     }
 
-    const title = titleInput.value.trim();
-    if (!title) {
+    const title = titleInput?.value ? titleInput.value.trim() : '';
+    const content = contentTextarea?.value ? contentTextarea.value.trim() : '';
+    const existingPostId = form.querySelector('input[name="post_id"]')?.value || editor?.dataset?.postId;
+
+    if (!existingPostId && !title && !content) {
       return;
     }
 
@@ -36,42 +39,80 @@ export function createBlogAutosaver({ form, titleInput, contentTextarea, version
     }
 
     const formData = new FormData(form);
+    const csrfToken = form.querySelector('input[name="_token"]')?.value
+      || form.querySelector('input[name="csrf_token"]')?.value
+      || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
+      || '';
 
     try {
+      const headers = {
+        'X-Requested-With': 'XMLHttpRequest',
+        'Accept': 'application/json',
+      };
+      if (csrfToken) {
+        headers['X-CSRF-Token'] = csrfToken;
+      }
+
       const response = await fetch(autosaveUrl, {
         method: 'POST',
-        headers: {
-          'X-Requested-With': 'XMLHttpRequest',
-          'Accept': 'application/json',
-        },
+        headers,
         body: formData,
       });
 
+      const data = await response.json().catch(() => ({}));
+
       if (response.status === 409) {
-        const data = await response.json();
-        if (window.Swal) {
-          window.Swal.fire({
-            icon: 'warning',
-            title: data.error || '',
-            text: data.message || '',
-          });
+        if (typeof onStatus === 'function') {
+          onStatus('warning', data.error || data.message || fallbackError || '');
         }
         return;
       }
 
       if (response.ok) {
-        const data = await response.json();
-        if (data.version && versionInput) {
-          versionInput.value = data.version;
+        let activeVersionInput = versionInput || form?.querySelector('#blog-editor-version');
+        if (!activeVersionInput && data.version && form) {
+          activeVersionInput = document.createElement('input');
+          activeVersionInput.type = 'hidden';
+          activeVersionInput.name = 'version';
+          activeVersionInput.id = 'blog-editor-version';
+          form.appendChild(activeVersionInput);
+        }
+        if (data.version && activeVersionInput) {
+          activeVersionInput.value = String(data.version);
+        }
+        let postIdInput = form?.querySelector('input[name="post_id"]');
+        if (!postIdInput && data.post_id && form) {
+          postIdInput = document.createElement('input');
+          postIdInput.type = 'hidden';
+          postIdInput.name = 'post_id';
+          form.appendChild(postIdInput);
+        }
+        if (postIdInput && data.post_id) {
+          postIdInput.value = String(data.post_id);
+        }
+        if (editor && data.post_id) {
+          editor.dataset.postId = String(data.post_id);
+        }
+        if (editor && data.version) {
+          editor.dataset.version = String(data.version);
         }
         isDirty = false;
-        if (autosaveBadge) {
-          autosaveBadge.classList.remove('is-saving');
-        }
+        return;
       }
-    } catch {
+
+      if (typeof onStatus === 'function') {
+        onStatus('danger', data.error || data.message || fallbackError || '');
+      }
+    } catch (error) {
+      if (typeof onStatus === 'function') {
+        onStatus('danger', error instanceof Error && error.message ? error.message : fallbackError || '');
+      }
+    } finally {
       if (autosaveBadge) {
         autosaveBadge.classList.remove('is-saving');
+        if (isDirty) {
+          autosaveBadge.classList.add('is-dirty');
+        }
       }
     }
   }
@@ -79,6 +120,17 @@ export function createBlogAutosaver({ form, titleInput, contentTextarea, version
   return {
     markDirty,
     isDirty: () => isDirty,
-    resetDirty: () => { isDirty = false; },
+    cancelPending: () => {
+      if (autosaveTimeout) {
+        clearTimeout(autosaveTimeout);
+        autosaveTimeout = null;
+      }
+    },
+    resetDirty: () => {
+      isDirty = false;
+      if (autosaveBadge) {
+        autosaveBadge.classList.remove('is-dirty', 'is-saving');
+      }
+    },
   };
 }

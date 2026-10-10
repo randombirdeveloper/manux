@@ -136,6 +136,7 @@ return [
     'widget_custom_video' => 'Video-Player',
     'widget_reply_editor' => 'Themen-Antwort-Editor',
     'widget_thread_list' => 'Themenliste',
+    'widget_media_list_discovery' => 'Listen-Entdeckung',
     'widget_post_list' => 'Beitragsliste',
     'widget_search_box' => 'Suchleiste',
     'widget_category_header' => 'Kategorie-Kopfzeile',

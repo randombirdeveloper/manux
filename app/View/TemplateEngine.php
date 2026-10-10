@@ -56,7 +56,7 @@ class TemplateEngine
             $viewPath = $this->themeManager->resolveTemplate($view);
         }
 
-        if (str_starts_with($view, 'errors/') || str_starts_with($view, 'admin/errors/')) {
+        if ($view !== 'errors/content-missing' && (str_starts_with($view, 'errors/') || str_starts_with($view, 'admin/errors/'))) {
             $layout = null;
         }
 

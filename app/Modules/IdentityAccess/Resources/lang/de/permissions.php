@@ -128,4 +128,8 @@ return  [
     'pin' => 'Thema anheften',
     'view' => 'Themen anzeigen',
   ],
+  'media_lists' =>
+   [
+    'like' => 'Listen liken',
+  ],
 ];

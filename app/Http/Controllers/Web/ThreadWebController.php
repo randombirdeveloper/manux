@@ -95,54 +95,41 @@ class ThreadWebController
     public function index(Psr7Request $request): Psr7Response
     {
         $params = $request->getQueryParams();
-        $page = max(1, (int)($params['page'] ?? 1));
-        $prefixId = isset($params['prefix']) && (int)$params['prefix'] > 0 ? (int)$params['prefix'] : null;
-        $categoryId = isset($params['category_id']) && (int)$params['category_id'] > 0 ? (int)$params['category_id'] : null;
-        $sort = isset($params['sort']) ? (string)$params['sort'] : 'recent';
-        $status = isset($params['status']) ? (string)$params['status'] : null;
-
-        $perPage = \App\Services\ThreadListEnricher::resolvePerPage($this->settings);
-        $offset = ($page - 1) * $perPage;
-
-        $criteria = [];
         $currentUserId = current_user_id() ?? 0;
+        if (!empty($params['mine']) && (string)$params['mine'] === '1' && $currentUserId <= 0) {
+            $fullUri = (string)$request->getUri();
+            $targetPath = $fullUri !== '' ? $fullUri : ($request->getServerParams()['REQUEST_URI'] ?? route('threads.index'));
+            $loginUrl = route('login') . '?return_to=' . urlencode($targetPath);
+            return new Psr7Response(302, ['Location' => $loginUrl], '');
+        }
+
         $canManage = $this->authorization !== null && $currentUserId > 0 && $this->authorization->allows($currentUserId, \App\Domain\Enums\SystemCapability::THREAD_MANAGE);
-        if (!$canManage) {
-            $criteria['is_private'] = 0;
-        }
-        if ($categoryId !== null) {
-            $criteria['category_id'] = $categoryId;
-        }
-        if ($prefixId !== null) {
-            $criteria['prefix_id'] = $prefixId;
-        }
-        if ($status === 'locked') {
-            $criteria['is_locked'] = 1;
-        } elseif ($status === 'pinned') {
-            $criteria['is_pinned'] = 1;
-        } elseif ($status === 'solved') {
-            $solvedIds = ($this->posts !== null && method_exists($this->posts, 'getSolvedThreadIds'))
-                ? $this->posts->getSolvedThreadIds()
-                : [];
-            $criteria['id'] = $solvedIds;
-        }
+        $perPage = \App\Services\ThreadListEnricher::resolvePerPage($this->settings);
+        $categoryId = isset($params['category_id']) && (int)$params['category_id'] > 0 ? (int)$params['category_id'] : null;
 
-        $orderBy = match ($sort) {
-            'oldest' => ['id' => 'ASC'],
-            'views' => ['views' => 'DESC'],
-            default => ['id' => 'DESC'],
-        };
+        $entityStore = method_exists($this->threads, 'getEntityStore') ? $this->threads->getEntityStore() : null;
+        $queryService = new \App\Services\DiscussionQueryService(
+            entityStore: $entityStore,
+            threads: $this->threads,
+            posts: $this->posts,
+            prefixes: $this->prefixes,
+            categories: $this->categories
+        );
 
-        $totalThreads = $this->threads->count($criteria);
-        $threads = $this->threads->findBy($criteria, $orderBy, $perPage, $offset);
-        if (!$canManage) {
-            $threads = array_values(array_filter($threads, static fn ($t): bool => !(bool)($t->is_private ?? false)));
-        }
-        $totalPages = max(1, (int)ceil($totalThreads / $perPage));
+        $queryResult = $queryService->paginateDiscussions(
+            queryParams: $params,
+            fixedCategoryId: $categoryId,
+            currentUserId: $currentUserId,
+            canManage: $canManage,
+            perPage: $perPage
+        );
 
-        $prefixes = $this->prefixes?->findAll() ?? [];
+        $prefixes = $categoryId !== null && $this->prefixes !== null
+            ? $this->prefixes->findForCategory($categoryId)
+            : ($this->prefixes?->findAll() ?? []);
+
         $threadViews = \App\Services\ThreadListEnricher::enrich(
-            $threads,
+            $queryResult->threads,
             $this->translator,
             $this->users,
             $this->prefixes,
@@ -150,22 +137,19 @@ class ThreadWebController
         );
 
         $category = $categoryId !== null ? $this->categories?->find($categoryId) : null;
+        $categoriesList = $this->categories?->findAll() ?? [];
 
         $contextData = [
             'threads' => $threadViews,
             'prefixes' => $prefixes,
+            'categories' => $categoriesList,
             'category' => $category,
-            'selectedPrefixId' => $prefixId ?? 0,
-            'selectedStatus' => $status,
-            'selectedSort' => $sort,
+            'selectedPrefixId' => $queryResult->prefixId ?? 0,
+            'selectedStatus' => $queryResult->statusFilter?->value ?? '',
+            'selectedSort' => $queryResult->sortMode->value,
+            'queryResult' => $queryResult,
             'title' => $this->translator->trans('messages.forum_discussions'),
-            'pagination' => [
-                'page' => $page,
-                'perPage' => $perPage,
-                'total' => $totalThreads,
-                'totalPages' => $totalPages,
-                'offset' => $offset,
-            ],
+            'pagination' => $queryResult->toPaginationArray(),
         ];
 
         $isBoosted = (bool)$request->getAttribute('is_boosted', false)

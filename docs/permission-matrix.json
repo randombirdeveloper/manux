@@ -1,8 +1,8 @@
 {
     "version": "1.0.0",
-    "generated_at": "2026-10-06T22:52:55Z",
+    "generated_at": "2026-10-08T20:07:48Z",
     "total_permissions": 54,
-    "total_secured_routes": 446,
+    "total_secured_routes": 453,
     "permissions": [
         {
             "permission": "blog.edit_any",
@@ -229,6 +229,7 @@
                 "admin.members.ban",
                 "admin.members.unban",
                 "admin.members.bulk",
+                "admin.members.impersonate",
                 "admin.badges.add",
                 "admin.badges.store",
                 "admin.badges.edit",
@@ -714,6 +715,10 @@
                 "admin.outbox",
                 "admin.outbox.retry",
                 "admin.outbox.purge",
+                "admin.outbox.dead_letter",
+                "admin.outbox.dead_letter.retry",
+                "admin.outbox.dead_letter.retry_all",
+                "admin.outbox.dead_letter.delete",
                 "admin.analytics",
                 "admin.analytics.data",
                 "admin.analytics.csv"
@@ -1086,6 +1091,13 @@
             ]
         },
         {
+            "name": "impersonation.leave",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
             "name": "login",
             "scope": "web",
             "methods": [
@@ -1331,6 +1343,13 @@
             "scope": "api",
             "methods": [
                 "POST"
+            ]
+        },
+        {
+            "name": "api.v1.csrf_token",
+            "scope": "api",
+            "methods": [
+                "GET"
             ]
         },
         {
@@ -1811,6 +1830,20 @@
             ]
         },
         {
+            "name": "media.lists.index",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "media.lists.mine",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
             "name": "media.collections",
             "scope": "web",
             "methods": [
@@ -1917,6 +1950,13 @@
         },
         {
             "name": "api.v1.collections.show",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.lists.index",
             "scope": "api",
             "methods": [
                 "GET"

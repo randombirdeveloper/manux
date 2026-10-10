@@ -81,6 +81,18 @@ export function init() {
     });
 }
 
+export function refreshMedia(scope = document) {
+    const eff = getEffectiveLevel();
+    if (eff !== 'off') {
+        adaptMediaElements(eff, scope, updateBlockedMediaCounter);
+    }
+    initMediaRegions();
+}
+
+export function processContainer(scope = document) {
+    refreshMedia(scope);
+}
+
 if (typeof window !== 'undefined') {
     window.DataSaver = {
         init,
@@ -93,7 +105,9 @@ if (typeof window !== 'undefined') {
         deleteSavedThread,
         restoreRegionMedia,
         activateSingleMedia,
-        restoreMediaElements: (scope) => restoreMediaElements(scope, updateBlockedMediaCounter)
+        restoreMediaElements: (scope) => restoreMediaElements(scope, updateBlockedMediaCounter),
+        refreshMedia,
+        processContainer
     };
 
     if (document.readyState === 'loading') {

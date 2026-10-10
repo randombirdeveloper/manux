@@ -126,11 +126,13 @@ final class BlogPostDetailPresenter
         return $roleId === 1 || $roleId === 3;
     }
 
-    private function render404(TemplateEngine $view, ?string $layout = null): string
+    private function render404(TemplateEngine $view, ?string $layout = 'layouts/main'): string
     {
-        return $view->render('errors/404', [
-            'pageTitle' => __('blog.common.not_found_title'),
+        return $view->render('errors/content-missing', [
+            'title' => __('blog.common.not_found_title'),
             'message' => __('blog.common.not_found_description'),
-        ], $layout);
+            'contentType' => 'blog',
+            'pageTitle' => __('blog.common.not_found_title'),
+        ], $layout ?? 'layouts/main');
     }
 }

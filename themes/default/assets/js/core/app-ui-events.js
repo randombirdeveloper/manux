@@ -192,14 +192,82 @@ export const initAppUiEvents = () => {
 
     const filterToggleBtn = e.target.closest('[data-threads-filter-toggle]');
     if (filterToggleBtn) {
-      const toolbar = filterToggleBtn.closest('.threads-toolbar');
-      const filters = toolbar ? toolbar.querySelector('[data-threads-filters]') : null;
-      if (filters) {
-        const isExpanded = filterToggleBtn.getAttribute('aria-expanded') === 'true';
-        filterToggleBtn.setAttribute('aria-expanded', isExpanded ? 'false' : 'true');
-        filters.classList.toggle('threads-toolbar__filters--expanded', !isExpanded);
+      const wrapper = filterToggleBtn.closest('.threads-toolbar-wrapper') || document;
+      const targetId = filterToggleBtn.getAttribute('aria-controls') || 'threads-advanced-filters';
+      const panel = wrapper.querySelector('#' + targetId) || document.getElementById(targetId);
+      if (panel) {
+        const isHidden = !panel.hidden && panel.classList.contains('threads-advanced-panel--open');
+        panel.hidden = isHidden;
+        panel.classList.toggle('threads-advanced-panel--open', !isHidden);
+        filterToggleBtn.setAttribute('aria-expanded', !isHidden ? 'true' : 'false');
+        filterToggleBtn.classList.toggle('threads-toolbar__filter-toggle--active', !isHidden);
       }
       return;
+    }
+
+    const applyFiltersBtn = e.target.closest('[data-threads-apply-filters]');
+    if (applyFiltersBtn) {
+      const wrapper = applyFiltersBtn.closest('.threads-toolbar-wrapper') || document;
+      const form = wrapper.querySelector('form[data-threads-filters]');
+      const panel = applyFiltersBtn.closest('#threads-advanced-filters, .threads-advanced-panel') || wrapper.querySelector('#threads-advanced-filters');
+      if (form && panel) {
+        panel.querySelectorAll('input[name]').forEach((input) => {
+          let formInput = form.querySelector(`input[name="${input.name}"]`);
+          if (input.type === 'checkbox') {
+            if (input.checked) {
+              if (!formInput) {
+                formInput = document.createElement('input');
+                formInput.type = 'hidden';
+                formInput.name = input.name;
+                form.appendChild(formInput);
+              }
+              formInput.value = input.value;
+            } else if (formInput) {
+              formInput.remove();
+            }
+          } else {
+            if (input.value && input.value.trim() !== '') {
+              if (!formInput) {
+                formInput = document.createElement('input');
+                formInput.type = 'hidden';
+                formInput.name = input.name;
+                form.appendChild(formInput);
+              }
+              formInput.value = input.value;
+            } else if (formInput) {
+              formInput.remove();
+            }
+          }
+        });
+        const pageInput = form.querySelector('input[name="page"]');
+        if (pageInput) {
+          pageInput.value = '1';
+        }
+        if (window.htmx && typeof window.htmx.trigger === 'function') {
+          window.htmx.trigger(form, 'submit');
+        } else if (typeof form.requestSubmit === 'function') {
+          form.requestSubmit();
+        } else {
+          form.submit();
+        }
+      }
+      return;
+    }
+  });
+
+  document.addEventListener('change', (e) => {
+    const form = e.target.closest('form[data-threads-filters]');
+    if (!form) return;
+    const pageInput = form.querySelector('input[name="page"]');
+    if (pageInput) {
+      pageInput.value = '1';
+    }
+    if (window.htmx && typeof window.htmx.trigger === 'function') {
+      window.htmx.trigger(form, 'submit');
+    } else if (typeof form.requestSubmit === 'function') {
+      form.requestSubmit();
+    } else {
+      form.submit();
     }
   });
 
@@ -247,5 +315,22 @@ export const initAppUiEvents = () => {
     tabLink.setAttribute('aria-selected', 'true');
     targetPane.classList.add('active');
     initAvatarFallbacks(targetPane);
+  });
+
+  document.addEventListener('click', (e) => {
+    const errorBtn = e.target.closest('[data-error-action]');
+    if (!errorBtn) return;
+    const action = errorBtn.dataset.errorAction;
+    if (action === 'back') {
+      e.preventDefault();
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.location.assign('/');
+      }
+    } else if (action === 'reload') {
+      e.preventDefault();
+      window.location.reload();
+    }
   });
 };

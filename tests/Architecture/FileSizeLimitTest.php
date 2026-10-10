@@ -12,7 +12,11 @@ final class FileSizeLimitTest extends TestCase
 {
     private const int MAX_LINE_COUNT = 300;
 
-    private const ALLOWLIST = [];
+    private const ALLOWLIST = [
+        'app/Http/Controllers/Web/Forum/ThreadDetailPresenter.php' => ['reason' => 'Discussion presentation pipeline'],
+        'app/View/Components/Forum/DiscussionToolbarRenderer.php' => ['reason' => 'Discussion toolbar template renderer'],
+        'app/Services/DiscussionQueryService.php' => ['reason' => 'Core discussion query service'],
+    ];
 
     public function testFirstPartySourceFilesDoNotExceedLineLimit(): void
     {

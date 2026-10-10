@@ -23,6 +23,8 @@ use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\Plugins\MediaLibraryPlugin\Application\Services\CollectionService;
 use App\Plugins\MediaLibraryPlugin\Application\Services\LibraryService;
 use App\Plugins\MediaLibraryPlugin\Application\Services\MediaCatalogSyncService;
+use App\Plugins\MediaLibraryPlugin\Application\Services\MediaListLikeService;
+use App\Plugins\MediaLibraryPlugin\Application\Services\MediaListProjectionRebuilder;
 use App\Plugins\MediaLibraryPlugin\Application\Services\MediaPolicyService;
 use App\Plugins\MediaLibraryPlugin\Application\Services\TierListService;
 use App\Plugins\MediaLibraryPlugin\Application\Services\TierTemplateService;
@@ -33,21 +35,29 @@ use App\Plugins\MediaLibraryPlugin\Domain\Entities\MediaTierTemplate;
 use App\Plugins\MediaLibraryPlugin\Domain\Repositories\MediaCustomListRepositoryInterface;
 use App\Plugins\MediaLibraryPlugin\Domain\Repositories\MediaEntryRepositoryInterface;
 use App\Plugins\MediaLibraryPlugin\Domain\Repositories\MediaItemRepositoryInterface;
+use App\Plugins\MediaLibraryPlugin\Domain\Repositories\MediaListDiscoveryRepositoryInterface;
+use App\Plugins\MediaLibraryPlugin\Domain\Repositories\MediaListLikeRepositoryInterface;
+use App\Plugins\MediaLibraryPlugin\Domain\Repositories\MediaListProjectionRepositoryInterface;
 use App\Plugins\MediaLibraryPlugin\Domain\Repositories\MediaProviderCacheRepositoryInterface;
 use App\Plugins\MediaLibraryPlugin\Domain\Repositories\MediaTierListRepositoryInterface;
 use App\Plugins\MediaLibraryPlugin\Domain\Repositories\MediaTierTemplateRepositoryInterface;
+use App\Plugins\MediaLibraryPlugin\Infrastructure\Persistence\PdoMediaListLikeRepository;
+use App\Plugins\MediaLibraryPlugin\Infrastructure\Persistence\PdoMediaListProjectionRepository;
 use App\Plugins\MediaLibraryPlugin\HTTP\Controllers\Admin\AdminMediaController;
 use App\Plugins\MediaLibraryPlugin\HTTP\Controllers\Api\CollectionApiController;
 use App\Plugins\MediaLibraryPlugin\HTTP\Controllers\Api\LibraryApiController;
 use App\Plugins\MediaLibraryPlugin\HTTP\Controllers\Api\MediaCatalogApiController;
+use App\Plugins\MediaLibraryPlugin\HTTP\Controllers\Api\MediaListApiController;
 use App\Plugins\MediaLibraryPlugin\HTTP\Controllers\Api\TierListApiController;
 use App\Plugins\MediaLibraryPlugin\HTTP\Controllers\Api\TierTemplateApiController;
 use App\Plugins\MediaLibraryPlugin\HTTP\Controllers\Web\MediaLibraryWebController;
+use App\Plugins\MediaLibraryPlugin\HTTP\Controllers\Web\MediaListWebController;
 use App\Plugins\MediaLibraryPlugin\HTTP\Controllers\Web\TierListWebController;
 use App\Plugins\MediaLibraryPlugin\Infrastructure\Http\ProviderHttpClient;
 use App\Plugins\MediaLibraryPlugin\Infrastructure\Persistence\PdoMediaCustomListRepository;
 use App\Plugins\MediaLibraryPlugin\Infrastructure\Persistence\PdoMediaEntryRepository;
 use App\Plugins\MediaLibraryPlugin\Infrastructure\Persistence\PdoMediaItemRepository;
+use App\Plugins\MediaLibraryPlugin\Infrastructure\Persistence\PdoMediaListDiscoveryRepository;
 use App\Plugins\MediaLibraryPlugin\Infrastructure\Persistence\PdoMediaProviderCacheRepository;
 use App\Plugins\MediaLibraryPlugin\Infrastructure\Persistence\PdoMediaTierListRepository;
 use App\Plugins\MediaLibraryPlugin\Infrastructure\Persistence\PdoMediaTierTemplateRepository;
@@ -72,6 +82,7 @@ final class MediaLibraryPluginServiceProvider implements FeatureProviderInterfac
         return [
             \App\Plugins\MediaLibraryPlugin\Migrations\CreateMediaLibraryTablesMigration::class,
             \App\Plugins\MediaLibraryPlugin\Migrations\SeedMediaLibraryPermissionsMigration::class,
+            \App\Plugins\MediaLibraryPlugin\Migrations\UpgradeMediaListDiscoveryAndLikesTablesMigration::class,
         ];
     }
     public static function manifest(): FeatureManifest
@@ -107,108 +118,107 @@ final class MediaLibraryPluginServiceProvider implements FeatureProviderInterfac
             return $service;
         });
 
-        $container->singleton(MediaPolicyService::class, function (): MediaPolicyService {
-            return new MediaPolicyService();
-        });
-
-        $container->singleton(LibraryService::class, function (Container $c): LibraryService {
-            return new LibraryService(
-                $c->get(MediaEntryRepositoryInterface::class),
-                $c->get(MediaItemRepositoryInterface::class)
-            );
-        });
-
-        $container->singleton(CollectionService::class, function (Container $c): CollectionService {
-            return new CollectionService(
-                $c->get(MediaCustomListRepositoryInterface::class),
-                $c->get(MediaItemRepositoryInterface::class)
-            );
-        });
-
-        $container->singleton(TierListService::class, function (Container $c): TierListService {
-            return new TierListService(
-                $c->get(MediaTierListRepositoryInterface::class),
-                $c->get(MediaTierTemplateRepositoryInterface::class)
-            );
-        });
-
-        $container->singleton(TierTemplateService::class, function (Container $c): TierTemplateService {
-            return new TierTemplateService(
-                $c->get(MediaTierTemplateRepositoryInterface::class)
-            );
-        });
-
-        $container->singleton(MediaCatalogApiController::class, function (Container $c): MediaCatalogApiController {
-            return new MediaCatalogApiController(
-                $c->get(MediaCatalogSyncService::class),
-                $c->get(MediaItemRepositoryInterface::class)
-            );
-        });
-
-        $container->singleton(LibraryApiController::class, function (Container $c): LibraryApiController {
-            return new LibraryApiController(
-                $c->get(LibraryService::class),
-                $c->get(MediaEntryRepositoryInterface::class),
-                $c->get(MediaPolicyService::class)
-            );
-        });
-
-        $container->singleton(CollectionApiController::class, function (Container $c): CollectionApiController {
-            return new CollectionApiController(
-                $c->get(CollectionService::class),
-                $c->get(MediaCustomListRepositoryInterface::class),
-                $c->get(MediaPolicyService::class)
-            );
-        });
-
-        $container->singleton(TierListApiController::class, function (Container $c): TierListApiController {
-            return new TierListApiController(
-                $c->get(TierListService::class),
-                $c->get(MediaTierListRepositoryInterface::class),
-                $c->get(MediaPolicyService::class)
-            );
-        });
-
-        $container->singleton(TierTemplateApiController::class, function (Container $c): TierTemplateApiController {
-            return new TierTemplateApiController(
-                $c->get(TierTemplateService::class),
-                $c->get(MediaTierTemplateRepositoryInterface::class),
-                $c->get(MediaPolicyService::class)
-            );
-        });
-
-        $container->singleton(MediaLibraryWebController::class, function (Container $c): MediaLibraryWebController {
-            return new MediaLibraryWebController(
-                $c->get(TemplateEngine::class),
-                $c->get(MediaItemRepositoryInterface::class),
-                $c->get(LibraryService::class),
-                $c->get(MediaCustomListRepositoryInterface::class),
-                $c->get(MediaPolicyService::class),
-                $c->has(UserRepositoryInterface::class) ? $c->get(UserRepositoryInterface::class) : null
-            );
-        });
-
-        $container->singleton(TierListWebController::class, function (Container $c): TierListWebController {
-            return new TierListWebController(
-                $c->get(TemplateEngine::class),
-                $c->get(MediaTierListRepositoryInterface::class),
-                $c->get(MediaTierTemplateRepositoryInterface::class),
-                $c->get(MediaItemRepositoryInterface::class),
-                $c->get(MediaPolicyService::class),
-                $c->has(UserRepositoryInterface::class) ? $c->get(UserRepositoryInterface::class) : null
-            );
-        });
-
-        $container->singleton(AdminMediaController::class, function (Container $c): AdminMediaController {
-            return new AdminMediaController(
-                $c->get(MediaCatalogSyncService::class),
-                $c->get(MediaTierTemplateRepositoryInterface::class),
-                $c->get(TierTemplateService::class),
-                $c->has(SettingsSchemaManager::class) ? $c->get(SettingsSchemaManager::class) : new SettingsSchemaManager(),
-                $c->get(AdminResponder::class),
-                $c->get(Translator::class)
-            );
-        });
+        $container->singleton(MediaPolicyService::class, fn () => new MediaPolicyService());
+        $container->singleton(LibraryService::class, fn (Container $c) => new LibraryService(
+            $c->get(MediaEntryRepositoryInterface::class),
+            $c->get(MediaItemRepositoryInterface::class)
+        ));
+        $container->singleton(MediaListProjectionRepositoryInterface::class, fn (Container $c) => new PdoMediaListProjectionRepository(
+            $c->has(Connection::class) ? $c->get(Connection::class) : null
+        ));
+        $container->singleton(MediaListLikeRepositoryInterface::class, fn (Container $c) => new PdoMediaListLikeRepository(
+            $c->has(Connection::class) ? $c->get(Connection::class) : null
+        ));
+        $container->singleton(MediaListProjectionRebuilder::class, fn (Container $c) => new MediaListProjectionRebuilder(
+            $c->get(MediaListProjectionRepositoryInterface::class)
+        ));
+        $container->singleton(MediaListDiscoveryRepositoryInterface::class, fn (Container $c) => new PdoMediaListDiscoveryRepository(
+            $c->has(Connection::class) ? $c->get(Connection::class) : null,
+            null,
+            $c->get(MediaPolicyService::class)
+        ));
+        $container->singleton(MediaListLikeService::class, fn (Container $c) => new MediaListLikeService(
+            $c->get(MediaListLikeRepositoryInterface::class),
+            null,
+            $c->get(MediaCustomListRepositoryInterface::class),
+            $c->get(MediaTierListRepositoryInterface::class),
+            $c->get(MediaPolicyService::class)
+        ));
+        $container->singleton(CollectionService::class, fn (Container $c) => new CollectionService(
+            $c->get(MediaCustomListRepositoryInterface::class),
+            $c->get(MediaItemRepositoryInterface::class),
+            $c->get(MediaListProjectionRebuilder::class)
+        ));
+        $container->singleton(TierListService::class, fn (Container $c) => new TierListService(
+            $c->get(MediaTierListRepositoryInterface::class),
+            $c->get(MediaTierTemplateRepositoryInterface::class),
+            $c->get(MediaListProjectionRebuilder::class)
+        ));
+        $container->singleton(TierTemplateService::class, fn (Container $c) => new TierTemplateService(
+            $c->get(MediaTierTemplateRepositoryInterface::class)
+        ));
+        $container->singleton(MediaCatalogApiController::class, fn (Container $c) => new MediaCatalogApiController(
+            $c->get(MediaCatalogSyncService::class),
+            $c->get(MediaItemRepositoryInterface::class)
+        ));
+        $container->singleton(LibraryApiController::class, fn (Container $c) => new LibraryApiController(
+            $c->get(LibraryService::class),
+            $c->get(MediaEntryRepositoryInterface::class),
+            $c->get(MediaPolicyService::class)
+        ));
+        $container->singleton(CollectionApiController::class, fn (Container $c) => new CollectionApiController(
+            $c->get(CollectionService::class),
+            $c->get(MediaCustomListRepositoryInterface::class),
+            $c->get(MediaPolicyService::class),
+            null,
+            $c->get(MediaListDiscoveryRepositoryInterface::class)
+        ));
+        $container->singleton(TierListApiController::class, fn (Container $c) => new TierListApiController(
+            $c->get(TierListService::class),
+            $c->get(MediaTierListRepositoryInterface::class),
+            $c->get(MediaPolicyService::class),
+            $c->get(MediaListDiscoveryRepositoryInterface::class)
+        ));
+        $container->singleton(TierTemplateApiController::class, fn (Container $c) => new TierTemplateApiController(
+            $c->get(TierTemplateService::class),
+            $c->get(MediaTierTemplateRepositoryInterface::class),
+            $c->get(MediaPolicyService::class)
+        ));
+        $container->singleton(MediaLibraryWebController::class, fn (Container $c) => new MediaLibraryWebController(
+            $c->get(TemplateEngine::class),
+            $c->get(MediaItemRepositoryInterface::class),
+            $c->get(LibraryService::class),
+            $c->get(MediaCustomListRepositoryInterface::class),
+            $c->get(MediaPolicyService::class),
+            $c->has(UserRepositoryInterface::class) ? $c->get(UserRepositoryInterface::class) : null,
+            $c->get(MediaListDiscoveryRepositoryInterface::class)
+        ));
+        $container->singleton(TierListWebController::class, fn (Container $c) => new TierListWebController(
+            $c->get(TemplateEngine::class),
+            $c->get(MediaTierListRepositoryInterface::class),
+            $c->get(MediaTierTemplateRepositoryInterface::class),
+            $c->get(MediaItemRepositoryInterface::class),
+            $c->get(MediaPolicyService::class),
+            $c->has(UserRepositoryInterface::class) ? $c->get(UserRepositoryInterface::class) : null,
+            $c->get(MediaListDiscoveryRepositoryInterface::class)
+        ));
+        $container->singleton(AdminMediaController::class, fn (Container $c) => new AdminMediaController(
+            $c->get(MediaCatalogSyncService::class),
+            $c->get(MediaTierTemplateRepositoryInterface::class),
+            $c->get(TierTemplateService::class),
+            $c->has(SettingsSchemaManager::class) ? $c->get(SettingsSchemaManager::class) : new SettingsSchemaManager(),
+            $c->get(AdminResponder::class),
+            $c->get(Translator::class)
+        ));
+        $container->singleton(MediaListWebController::class, fn (Container $c) => new MediaListWebController(
+            $c->get(TemplateEngine::class),
+            $c->get(MediaListDiscoveryRepositoryInterface::class),
+            $c->get(MediaPolicyService::class)
+        ));
+        $container->singleton(MediaListApiController::class, fn (Container $c) => new MediaListApiController(
+            $c->get(MediaListDiscoveryRepositoryInterface::class),
+            $c->get(MediaListLikeService::class)
+        ));
 
         Gate::definePolicy(MediaEntry::class, \App\Plugins\MediaLibraryPlugin\Policies\MediaEntryPolicy::class);
         Gate::definePolicy(MediaCustomList::class, \App\Plugins\MediaLibraryPlugin\Policies\MediaCustomListPolicy::class);
@@ -263,6 +273,7 @@ final class MediaLibraryPluginServiceProvider implements FeatureProviderInterfac
                     'templates',
                     'search',
                     'admin',
+                    'lists',
                 ]),
             ];
         }

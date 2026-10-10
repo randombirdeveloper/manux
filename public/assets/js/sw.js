@@ -55,7 +55,7 @@ self.addEventListener('push', function(event) {
         badge: data.badge || '/assets/images/badge.png',
         data: { url: data.url || '/' }
     };
-    event.waitUntil(self.registration.showNotification(data.title || 'Forum Notification', options));
+    event.waitUntil(self.registration.showNotification(data.title || '', options));
 });
 
 self.addEventListener('notificationclick', function(event) {

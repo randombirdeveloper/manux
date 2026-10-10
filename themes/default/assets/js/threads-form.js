@@ -377,6 +377,9 @@
         initThreadsForm(document);
     }
 
+    document.addEventListener('app:pageReady', function(e) {
+        initThreadsForm(e.detail?.rootElement || document);
+    });
     document.addEventListener('htmx:load', function(e) {
         initThreadsForm(e.detail?.elt || document);
     });

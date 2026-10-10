@@ -61,17 +61,36 @@ class ThreadDetailPresenter
 
     public function show(Psr7Request $request, string|int|null $slug = null, ?int $id = null): Psr7Response
     {
-        $rawParam = $request->getAttribute('slug') ?? $request->getAttribute('id') ?? $slug ?? $id;
-        $threadId = ThreadSlugService::extractId((string)$rawParam);
-        if ($threadId === null || $threadId <= 0) {
-            return $this->notFoundResponse();
-        }
-        $id = $threadId;
+        $rawParam = (string)($request->getAttribute('slug') ?? $request->getAttribute('id') ?? $slug ?? $id ?? '');
+        $thread = null;
 
-        $thread = $this->threads->find($id);
+        $threadId = ThreadSlugService::extractId($rawParam);
+        if ($threadId !== null && $threadId > 0) {
+            $candidate = $this->threads->find($threadId);
+            if ($candidate instanceof Thread && $candidate->deleted_at === null) {
+                $thread = $candidate;
+            }
+        }
+
+        if (!$thread instanceof Thread && $rawParam !== '') {
+            $candidate = $this->threads->findBySlug($rawParam);
+            if ($candidate instanceof Thread && $candidate->deleted_at === null) {
+                $thread = $candidate;
+            }
+        }
+
+        if (!$thread instanceof Thread && preg_match('/(\d+)/', $rawParam, $matches)) {
+            $candidate = $this->threads->find((int)$matches[1]);
+            if ($candidate instanceof Thread && $candidate->deleted_at === null) {
+                $thread = $candidate;
+            }
+        }
+
         if (!$thread instanceof Thread || $thread->deleted_at !== null) {
             return $this->notFoundResponse();
         }
+
+        $id = (int)$thread->id;
 
         $currentTenantId = (int)$request->getAttribute('tenant_id', 0);
         if ($currentTenantId > 0 && $thread->tenant_id !== null && (int)$thread->tenant_id > 0 && (int)$thread->tenant_id !== $currentTenantId) {
@@ -80,10 +99,12 @@ class ThreadDetailPresenter
 
         $currentUserId = current_user_id() ?? 0;
         if (!$this->accessHelper->canAccessPrivateThread($thread, $this->authorization, $currentUserId)) {
-            $html = $this->view->render('errors/403', [
+            $html = $this->view->render('errors/content-missing', [
+                'title' => $this->translator->trans('errors.forbidden'),
+                'message' => $this->translator->trans('auth.forbidden'),
+                'contentType' => 'thread',
                 'pageTitle' => $this->translator->trans('errors.forbidden'),
-                'pageContent' => $this->translator->trans('auth.forbidden'),
-            ]);
+            ], 'layouts/main');
             return new Psr7Response(403, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
         }
 
@@ -287,9 +308,18 @@ class ThreadDetailPresenter
         return null;
     }
 
-    private function notFoundResponse(): Psr7Response
+    private function notFoundResponse(?string $title = null, ?string $message = null): Psr7Response
     {
-        $html = $this->view->render('errors/404', ['message' => $this->translator->trans('messages.not_found_404')], 'layouts/main');
+        $resolvedTitle = $title ?? $this->translator->trans('messages.thread_missing_title');
+        $resolvedMessage = $message ?? $this->translator->trans('messages.thread_missing_desc');
+
+        $html = $this->view->render('errors/content-missing', [
+            'title' => $resolvedTitle,
+            'message' => $resolvedMessage,
+            'contentType' => 'thread',
+            'pageTitle' => $resolvedTitle,
+        ], 'layouts/main');
+
         return new Psr7Response(404, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
     }
 }

@@ -187,4 +187,96 @@ return  [
     'permission' => 'system.logs',
     'plugin' => null,
   ],
+  'admin.outbox.dead_letter' =>
+   [
+    'name' => 'admin.outbox.dead_letter',
+    'callback' =>
+     [
+      0 => 'App\\Http\\Controllers\\Admin\\AdminOutboxController',
+      1 => 'deadLetter',
+    ],
+    'methods' =>
+     [
+      0 => 'GET',
+    ],
+    'href' => 'routes.outbox_dead_letter',
+    'prefix_href' => 'routes.admin_prefix',
+    'slug' => '/outbox/dead-letter',
+    'prefix_slug' => '/admin',
+    'middlewares' =>
+     [
+      0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
+    ],
+    'permission' => 'system.logs',
+    'plugin' => null,
+  ],
+  'admin.outbox.dead_letter.retry' =>
+   [
+    'name' => 'admin.outbox.dead_letter.retry',
+    'callback' =>
+     [
+      0 => 'App\\Http\\Controllers\\Admin\\AdminOutboxController',
+      1 => 'retryDeadLetter',
+    ],
+    'methods' =>
+     [
+      0 => 'POST',
+    ],
+    'href' => 'routes.outbox_dead_letter_retry',
+    'prefix_href' => 'routes.admin_prefix',
+    'slug' => '/outbox/dead-letter/retry/{id}',
+    'prefix_slug' => '/admin',
+    'middlewares' =>
+     [
+      0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
+    ],
+    'permission' => 'system.logs',
+    'plugin' => null,
+  ],
+  'admin.outbox.dead_letter.retry_all' =>
+   [
+    'name' => 'admin.outbox.dead_letter.retry_all',
+    'callback' =>
+     [
+      0 => 'App\\Http\\Controllers\\Admin\\AdminOutboxController',
+      1 => 'retryAllDeadLetter',
+    ],
+    'methods' =>
+     [
+      0 => 'POST',
+    ],
+    'href' => 'routes.outbox_dead_letter_retry_all',
+    'prefix_href' => 'routes.admin_prefix',
+    'slug' => '/outbox/dead-letter/retry-all',
+    'prefix_slug' => '/admin',
+    'middlewares' =>
+     [
+      0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
+    ],
+    'permission' => 'system.logs',
+    'plugin' => null,
+  ],
+  'admin.outbox.dead_letter.delete' =>
+   [
+    'name' => 'admin.outbox.dead_letter.delete',
+    'callback' =>
+     [
+      0 => 'App\\Http\\Controllers\\Admin\\AdminOutboxController',
+      1 => 'deleteDeadLetter',
+    ],
+    'methods' =>
+     [
+      0 => 'DELETE',
+    ],
+    'href' => 'routes.outbox_dead_letter_delete',
+    'prefix_href' => 'routes.admin_prefix',
+    'slug' => '/outbox/dead-letter/delete/{id}',
+    'prefix_slug' => '/admin',
+    'middlewares' =>
+     [
+      0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
+    ],
+    'permission' => 'system.logs',
+    'plugin' => null,
+  ],
 ];

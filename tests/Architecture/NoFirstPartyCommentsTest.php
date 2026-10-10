@@ -67,7 +67,11 @@ final class NoFirstPartyCommentsTest extends TestCase
             $directory = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__ . '/../../' . $root));
             foreach ($directory as $file) {
                 if ($file->isFile() && in_array(strtolower($file->getExtension()), ['js', 'css', 'html', 'sh'], true)) {
-                    $files[] = $file->getPathname();
+                    $pathname = $file->getPathname();
+                    if (str_contains($pathname, '/public/build/assets/vendor-')) {
+                        continue;
+                    }
+                    $files[] = $pathname;
                 }
             }
         }

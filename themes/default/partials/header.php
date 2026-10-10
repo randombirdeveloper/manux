@@ -32,6 +32,25 @@ if ($customHeaderHtml !== null && $customHeaderHtml !== '') {
 <a href="#main-content" class="skip-to-content sr-only">
     <?= sanitize($skipText) ?>
 </a>
+<?php
+$impersonationMgr = new \App\Auth\ImpersonationManager();
+if ($impersonationMgr->isImpersonating()):
+    $impersonatedName = $currentUsername !== '' ? $currentUsername : ('#' . $currentUserId);
+?>
+<div class="bg-gradient-to-r from-purple-700 to-indigo-800 text-white px-4 py-2.5 flex items-center justify-between shadow-lg text-xs font-semibold z-50 sticky top-0" role="alert">
+    <div class="flex items-center gap-2">
+        <i class="fa-solid fa-user-secret text-sm animate-pulse"></i>
+        <span><?= sanitize(__('admin.modules.members.impersonation_banner', ['username' => $impersonatedName])) ?></span>
+    </div>
+    <form action="<?= route('impersonation.leave') ?>" method="POST" class="inline">
+        <?= csrf_field() ?>
+        <button type="submit" class="px-3 py-1 bg-white/20 hover:bg-white/30 text-white rounded font-bold transition-all border border-white/30 cursor-pointer">
+            <i class="fa-solid fa-arrow-right-from-bracket mr-1"></i>
+            <?= sanitize(__('admin.modules.members.leave_impersonation')) ?>
+        </button>
+    </form>
+</div>
+<?php endif; ?>
 <header class="site-header <?= $stickyClass ?>" id="site-header" data-shell-section="shell-header">
     <?php load_partial('header-nav', get_defined_vars()); ?>
     <div id="mobile-search-bar" class="site-header__mobile-search-bar hidden" role="region" aria-label="<?= sanitize((string)__('theme.header.search_placeholder')) ?>">

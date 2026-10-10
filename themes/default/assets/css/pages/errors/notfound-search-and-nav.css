@@ -81,6 +81,12 @@
     margin-bottom: 10px;
 }
 
+.notfound-search-feedback {
+    margin-bottom: 12px;
+    width: 100%;
+    text-align: left;
+}
+
 .notfound-search-form {
     display: flex;
     align-items: center;

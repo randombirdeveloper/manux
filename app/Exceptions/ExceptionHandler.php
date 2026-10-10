@@ -163,7 +163,7 @@ final class ExceptionHandler
         }
 
         $siteName = (string)($settingsManager?->getSetting('site_name', $this->translator->trans('admin.common.default_site_name')) ?? $this->translator->trans('admin.common.default_site_name'));
-        $homeUrl = function_exists('route') ? route('admin.dashboard') : '/' . (function_exists('admin_prefix') ? admin_prefix() : 'admin');
+        $homeUrl = function_exists('route') ? route('forum.index') : '/';
         $rawPayload = implode(PHP_EOL, [
             $this->translator->trans('admin.error_page.status_code') . ': ' . $statusCode,
             $title,
@@ -185,23 +185,35 @@ final class ExceptionHandler
             default => 'errors/500',
         };
 
+        $default404Title = (string)$this->translator->trans('messages.not_found_404');
+        $default404Message = (string)$this->translator->trans('errors.not_found_404_subtitle');
+
         $customTitle = null;
         $customContent = null;
         if ($statusCode === 404 && $settingsManager !== null) {
             try {
-                $customTitle = (string)$settingsManager->getSetting('custom_404_title', '');
-                $customContent = (string)$settingsManager->getSetting('custom_404_content', '');
+                $rawCustomTitle = (string)$settingsManager->getSetting('custom_404_title', '');
+                $rawCustomContent = (string)$settingsManager->getSetting('custom_404_content', '');
+                if ($rawCustomTitle !== '' && $rawCustomTitle !== 'admin.login.not_found_title') {
+                    $customTitle = $rawCustomTitle;
+                }
+                if ($rawCustomContent !== '' && $rawCustomContent !== 'admin.login.not_found_desc' && $rawCustomContent !== 'admin.login.not_found_title') {
+                    $customContent = $rawCustomContent;
+                }
             } catch (Throwable $e) {
                 error_log($e->getMessage());
             }
         }
 
+        $resolvedTitle = $customTitle !== null && $customTitle !== '' ? $customTitle : ($statusCode === 404 ? $default404Title : $title);
+        $resolvedMessage = $customContent !== null && $customContent !== '' ? $customContent : ($statusCode === 404 ? $default404Message : $message);
+
         $context = ErrorPagePresenter::buildContext([
             'statusCode' => $statusCode,
-            'title' => $customTitle !== null && $customTitle !== '' ? $customTitle : $title,
-            'pageTitle' => $customTitle !== null && $customTitle !== '' ? $customTitle : $title,
-            'message' => $customContent !== null && $customContent !== '' ? $customContent : $message,
-            'pageContent' => $customContent !== null && $customContent !== '' ? $customContent : $message,
+            'title' => $resolvedTitle,
+            'pageTitle' => $resolvedTitle,
+            'message' => $resolvedMessage,
+            'pageContent' => $resolvedMessage,
             'timestamp' => $timestamp,
             'requestUri' => $requestUri,
             'correlationId' => $correlationId,

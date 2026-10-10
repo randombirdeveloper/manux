@@ -165,4 +165,17 @@ final class MediaPolicyServiceTest extends TestCase
         $this->assertFalse($this->service->canReviewTierTemplate(99, 4));
         $this->assertFalse($this->service->canReviewTierTemplate(0, null));
     }
+
+    public function testCanLikeListRules(): void
+    {
+        $this->assertFalse($this->service->canLikeList(0, null));
+        $this->assertFalse($this->service->canLikeList(10, 6));
+        $this->assertFalse($this->service->canLikeList(10, 7));
+        $this->assertTrue($this->service->canLikeList(10, 1));
+        $this->assertTrue($this->service->canLikeList(10, 2));
+        $this->assertTrue($this->service->canLikeList(10, 3));
+        $this->assertTrue($this->service->canLikeList(10, 4));
+        $this->assertTrue($this->service->canLikeList(10, 5));
+        $this->assertTrue($this->service->canLikeList(10, null));
+    }
 }

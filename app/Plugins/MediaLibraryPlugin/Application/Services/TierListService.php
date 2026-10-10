@@ -14,7 +14,8 @@ class TierListService
 {
     public function __construct(
         private MediaTierListRepositoryInterface $tierListRepo,
-        private MediaTierTemplateRepositoryInterface $templateRepo
+        private MediaTierTemplateRepositoryInterface $templateRepo,
+        private ?MediaListProjectionRebuilder $rebuilder = null
     ) {
     }
 
@@ -66,6 +67,10 @@ class TierListService
 
         $id = $this->tierListRepo->save($tierList);
         $tierList->setId($id);
+
+        if ($this->rebuilder !== null) {
+            $this->rebuilder->rebuildForTierList($id, $tierList->getTenantId());
+        }
 
         return $tierList;
     }
@@ -152,6 +157,10 @@ class TierListService
         $tierList->setUpdatedAt(date('Y-m-d H:i:s'));
         $this->tierListRepo->update($tierList);
 
+        if ($this->rebuilder !== null) {
+            $this->rebuilder->rebuildForTierList($tierListId, $tierList->getTenantId());
+        }
+
         return $tierList;
     }
 
@@ -162,7 +171,12 @@ class TierListService
             throw new InvalidArgumentException(__('media.errors.tier_list_not_found'));
         }
 
+        $tenantId = $tierList->getTenantId();
         $this->tierListRepo->delete($tierListId);
+
+        if ($this->rebuilder !== null) {
+            $this->rebuilder->deleteForList('tier', $tierListId, $tenantId);
+        }
     }
 
     public function duplicate(int $userId, int $tierListId): MediaTierList

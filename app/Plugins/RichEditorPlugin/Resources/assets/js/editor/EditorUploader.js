@@ -1,6 +1,8 @@
 export class EditorUploader {
   constructor(instance) {
     this.instance = instance;
+    this.uploadQueue = [];
+    this.isUploading = false;
   }
 
   get container() {
@@ -21,22 +23,23 @@ export class EditorUploader {
 
   bindDragAndDrop() {
     const surfaces = [this.visualSurface, this.sourceTextarea].filter(Boolean);
-    surfaces.forEach(el => {
-      el.addEventListener('dragover', e => {
+    surfaces.forEach((el) => {
+      el.addEventListener('dragover', (e) => {
         e.preventDefault();
         this.container.classList.add('is-dragover');
       });
-      el.addEventListener('dragleave', e => {
+      el.addEventListener('dragleave', (e) => {
         if (!this.container.contains(e.relatedTarget)) {
           this.container.classList.remove('is-dragover');
         }
       });
-      el.addEventListener('drop', e => {
+      el.addEventListener('drop', (e) => {
         e.preventDefault();
         this.container.classList.remove('is-dragover');
         const files = e.dataTransfer ? e.dataTransfer.files : null;
-        if (files && files.length > 0 && files[0].type.startsWith('image/')) {
-          this.uploadFile(files[0]);
+        if (files && files.length > 0) {
+          const imageFiles = Array.from(files).filter((f) => f.type.startsWith('image/'));
+          imageFiles.forEach((file) => this.queueUpload(file));
         }
       });
     });
@@ -44,57 +47,132 @@ export class EditorUploader {
 
   bindPaste() {
     const surfaces = [this.visualSurface, this.sourceTextarea].filter(Boolean);
-    surfaces.forEach(el => {
-      el.addEventListener('paste', e => {
+    surfaces.forEach((el) => {
+      el.addEventListener('paste', (e) => {
         const items = e.clipboardData ? e.clipboardData.items : null;
         if (!items) return;
+        const imageFiles = [];
         for (let i = 0; i < items.length; i++) {
           if (items[i].type.startsWith('image/')) {
             const file = items[i].getAsFile();
             if (file) {
-              e.preventDefault();
-              this.uploadFile(file);
-              break;
+              imageFiles.push(file);
             }
           }
+        }
+        if (imageFiles.length > 0) {
+          e.preventDefault();
+          imageFiles.forEach((file) => this.queueUpload(file));
         }
       });
     });
   }
 
+  queueUpload(file) {
+    this.uploadQueue.push(file);
+    if (!this.isUploading) {
+      this.processNextInQueue();
+    }
+  }
+
+  processNextInQueue() {
+    if (this.uploadQueue.length === 0) {
+      this.isUploading = false;
+      this.instance.setSyncStatus('ready');
+      return;
+    }
+
+    this.isUploading = true;
+    const file = this.uploadQueue.shift();
+    this.uploadFile(file);
+  }
+
   uploadFile(file) {
     this.instance.setSyncStatus('syncing');
+    const placeholderId = `uploading-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+    const placeholderText = `![${this.instance.labels.uploading || 'Uploading...'} ${file.name}](${placeholderId})`;
+
+    if (this.instance.currentMode !== 'visual' || !this.instance.editor) {
+      this.instance.toolbarHandler.insertTextarea(placeholderText);
+    }
+
     const formData = new FormData();
     formData.append('file', file);
     formData.append('image', file);
-
-    const csrf = document.querySelector('meta[name="csrf-token"]');
-    const headers = {};
-    if (csrf && csrf.content) {
-      headers['X-CSRF-TOKEN'] = csrf.content;
+    if (this.instance.uploadRole) {
+      formData.append('role', this.instance.uploadRole);
     }
 
-    fetch(this.uploadUrl, {
-      method: 'POST',
-      body: formData,
-      headers: headers,
-    })
-      .then(res => res.json())
-      .then(data => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', this.uploadUrl, true);
+    xhr.setRequestHeader('Accept', 'application/json');
+
+    const csrf = document.querySelector('meta[name="csrf-token"]');
+    if (csrf && csrf.content) {
+      xhr.setRequestHeader('X-CSRF-TOKEN', csrf.content);
+    }
+
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) {
+        this.instance.setSyncStatus('syncing');
+      }
+    };
+
+    xhr.onload = () => {
+      let data = {};
+      try {
+        data = JSON.parse(xhr.responseText);
+      } catch (_) {}
+
+      if (xhr.status >= 200 && xhr.status < 300) {
         const url = (data && data.data && data.data.url) || (data && data.url) || '';
         if (url) {
-          if (this.instance.currentMode === 'visual' && this.instance.editor) {
-            this.instance.editor.chain().focus().setImage({ src: url }).run();
-          } else {
-            this.instance.toolbarHandler.insertTextarea('![' + file.name + '](' + url + ')');
-          }
+          this.replacePlaceholder(placeholderText, `![${file.name}](${url})`, url);
           this.instance.setSyncStatus('ready');
         } else {
-          this.instance.setSyncStatus('error');
+          this.handleUploadError(placeholderText, (data && (data.error || data.message)) || this.instance.labels.upload_failed || '');
         }
-      })
-      .catch(() => {
-        this.instance.setSyncStatus('error');
-      });
+      } else {
+        this.handleUploadError(placeholderText, (data && (data.error || data.message)) || this.instance.labels.upload_failed || '');
+      }
+      this.processNextInQueue();
+    };
+
+    xhr.onerror = () => {
+      this.handleUploadError(placeholderText, this.instance.labels.network_error || this.instance.labels.upload_failed || '');
+      this.processNextInQueue();
+    };
+
+    xhr.send(formData);
+  }
+
+  replacePlaceholder(placeholderText, replacementText, url) {
+    if (this.instance.currentMode === 'visual' && this.instance.editor) {
+      this.instance.editor.chain().focus().setImage({ src: url }).run();
+    } else if (this.sourceTextarea) {
+      const val = this.sourceTextarea.value;
+      if (val.includes(placeholderText)) {
+        this.sourceTextarea.value = val.replace(placeholderText, replacementText);
+        this.instance.updateCounters();
+        this.instance.dispatchCustomEvent('rich-editor:change', this.instance.buildEventDetail());
+      } else {
+        this.instance.toolbarHandler.insertTextarea(replacementText);
+      }
+    }
+  }
+
+  handleUploadError(placeholderText, errorMsg) {
+    this.instance.setSyncStatus('error');
+    if (this.sourceTextarea) {
+      const val = this.sourceTextarea.value;
+      if (val.includes(placeholderText)) {
+        this.sourceTextarea.value = val.replace(placeholderText, '');
+        this.instance.updateCounters();
+      }
+    }
+    this.instance.dispatchCustomEvent('rich-editor:error', {
+      source: 'upload',
+      message: errorMsg,
+    });
   }
 }

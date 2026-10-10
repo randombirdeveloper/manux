@@ -38,9 +38,13 @@ class RateLimiterMiddleware implements MiddlewareInterface
         $tenantId = (string)($request->getAttribute('tenant_id') ?? (TenantContext::getCurrentTenant() ?? 'global'));
         $clientIp = $request->getServerParams()['REMOTE_ADDR'] ?? '127.0.0.1';
         $userId = $request->getAttribute('user_id');
+        $roleId = $request->getAttribute('role_id');
+        if ($roleId === null && isset($_SESSION['role_id'])) {
+            $roleId = (int)$_SESSION['role_id'];
+        }
         $identifier = $userId ? "user_{$userId}" : "ip_{$clientIp}";
 
-        [$limit, $decay] = $this->resolveLimitsForPath($path);
+        [$limit, $decay] = $this->resolveLimitsForPath($path, $roleId !== null ? (int)$roleId : null, !empty($userId));
         $windowKey = 'rate_limit_sliding_' . $this->prefix . '_' . $tenantId . '_' . md5($identifier);
         $now = microtime(true);
         $timestamps = $this->getSlidingWindowHits($windowKey, $now, $decay);
@@ -85,11 +89,26 @@ class RateLimiterMiddleware implements MiddlewareInterface
             ->withHeader('X-RateLimit-Reset', (string)$resetAt);
     }
 
-    private function resolveLimitsForPath(string $path): array
+    private function resolveLimitsForPath(string $path, ?int $roleId = null, bool $isAuthenticated = false): array
     {
         if (str_starts_with($path, '/api/auth') || str_starts_with($path, '/auth/login')) {
             return [min($this->maxAttempts, 10), 60];
         }
+
+        if ($roleId !== null) {
+            $role = \App\Domain\Enums\UserRole::tryFrom($roleId);
+            if ($role !== null && $role->isStaff()) {
+                return [max($this->maxAttempts, 5000), $this->decaySeconds];
+            }
+            if ($role === \App\Domain\Enums\UserRole::VIP) {
+                return [max($this->maxAttempts, 300), $this->decaySeconds];
+            }
+        }
+
+        if ($isAuthenticated) {
+            return [max($this->maxAttempts, 120), $this->decaySeconds];
+        }
+
         return [$this->maxAttempts, $this->decaySeconds];
     }
 

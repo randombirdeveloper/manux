@@ -32,6 +32,7 @@ return  [
     'column_single' => '1 Column (Single)',
     'confirm_bulk_text' => 'This action will be applied to :count selected items. Are you sure?',
     'confirm_bulk_title' => 'Bulk Action Confirmation',
+    'confirm_delete' => 'Are you sure you want to delete this item?',
     'confirm_no' => 'Cancel',
     'confirm_yes' => 'Yes, Proceed',
     'create' => 'Create New',

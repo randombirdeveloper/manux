@@ -598,4 +598,24 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     initMouseSpotlight();
+
+    const searchForm = document.querySelector('.notfound-search-form, .content-missing-search-form');
+    if (searchForm) {
+        const searchInput = searchForm.querySelector('input[type="search"]');
+        const feedback = document.getElementById('notfound-search-feedback') || document.getElementById('content-missing-search-feedback');
+        if (searchInput) {
+            searchInput.addEventListener('input', () => {
+                if (feedback) feedback.classList.add('hidden');
+                searchInput.removeAttribute('aria-invalid');
+            });
+            searchForm.addEventListener('submit', (e) => {
+                if (searchInput.value.trim() === '') {
+                    e.preventDefault();
+                    if (feedback) feedback.classList.remove('hidden');
+                    searchInput.setAttribute('aria-invalid', 'true');
+                    searchInput.focus();
+                }
+            });
+        }
+    }
 });

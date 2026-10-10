@@ -36,6 +36,7 @@ class AdminMemberController extends AbstractAdminController
         $rolesMap = $this->queryService->getRolesMap();
 
         $editLabel = sanitize($this->trans('admin.common.edit'));
+        $impersonateLabel = sanitize($this->trans('admin.modules.members.impersonate'));
         $banLabel = sanitize($this->trans('admin.modules.members.ban'));
         $unbanLabel = sanitize($this->trans('admin.common.unban'));
         $deleteLabel = sanitize($this->trans('admin.common.delete'));
@@ -84,8 +85,9 @@ class AdminMemberController extends AbstractAdminController
             ->addColumn('created_at', $this->trans('admin.common.date'), function ($val) {
                 return "<span class='text-dark-muted text-xs font-mono'>" . sanitize((string)$val) . "</span>";
             }, 'center')
-            ->addColumn('actions', $this->trans('admin.common.actions'), function ($val, $row) use ($editLabel, $banLabel, $unbanLabel, $deleteLabel, $confirmDelete) {
+            ->addColumn('actions', $this->trans('admin.common.actions'), function ($val, $row) use ($editLabel, $impersonateLabel, $banLabel, $unbanLabel, $deleteLabel, $confirmDelete) {
                 $editUrl = route('admin.members.edit', ['id' => $row['id']]);
+                $impersonateUrl = route('admin.members.impersonate', ['id' => $row['id']]);
                 $banUrl = route('admin.members.ban', ['id' => $row['id']]);
                 $unbanUrl = route('admin.members.unban', ['id' => $row['id']]);
                 $deleteUrl = route('admin.members.delete', ['id' => $row['id']]);
@@ -98,6 +100,7 @@ class AdminMemberController extends AbstractAdminController
 
                 return "<div class='flex items-center justify-end gap-2'>
                     <a href='{$editUrl}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600/20 hover:bg-brand-600 text-brand-400 hover:text-white transition-all no-underline border-0 cursor-pointer inline-flex items-center gap-1'>{$editLabel}</a>
+                    <form action='{$impersonateUrl}' method='POST' class='inline'>" . csrf_field() . "<button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-600/20 hover:bg-purple-600 text-purple-400 hover:text-white transition-all border-0 cursor-pointer inline-flex items-center gap-1'><i class='fa-solid fa-user-secret'></i> {$impersonateLabel}</button></form>
                     {$banButton}
                     <form action='{$deleteUrl}' method='POST' class='inline' data-confirm='{$confirmDelete}' " . confirmation_dataset($deleteUrl, 'DELETE') . ">" . csrf_field() . "
                         <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white transition-all border-0 cursor-pointer inline-flex items-center gap-1'>{$deleteLabel}</button>

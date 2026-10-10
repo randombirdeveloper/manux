@@ -227,7 +227,8 @@ final class BlogServiceBinder
                 $container->get(BlogTagService::class),
                 $container->get(BlogSettingsService::class),
                 $container->get(BlogMediaService::class),
-                $view
+                $view,
+                new \App\Plugins\BlogPlugin\HTTP\Controllers\BlogAuthorDataResolver()
             );
         });
 
@@ -259,7 +260,8 @@ final class BlogServiceBinder
                 $container->get(BlogCommentService::class),
                 $container->get(BlogMediaService::class),
                 $container->get(BlogSettingsService::class),
-                $container->get(MarkdownEditorFormatter::class)
+                $container->get(MarkdownEditorFormatter::class),
+                new \App\Plugins\BlogPlugin\HTTP\Controllers\BlogAuthorDataResolver()
             );
         });
     }

@@ -136,6 +136,7 @@ if (typeof document !== 'undefined') {
     } else {
         initBlogSlider(document);
     }
+    document.addEventListener('app:pageReady', (e) => initBlogSlider(e.detail?.rootElement || document));
     document.addEventListener('htmx:afterSwap', (e) => initBlogSlider(e.detail?.target || document));
     document.addEventListener('htmx:afterSettle', (e) => initBlogSlider(e.detail?.target || document));
     document.addEventListener('htmx:historyRestore', () => initBlogSlider(document));

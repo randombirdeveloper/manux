@@ -80,6 +80,10 @@ export class EditorPreviewManager {
             retryBtn.addEventListener('click', () => this.refreshPreview(true));
           }
           this.instance.setSyncStatus('error');
+          this.instance.dispatchCustomEvent('rich-editor:error', {
+            source: 'preview',
+            message: this.labels.preview_error || '',
+          });
         });
     };
 

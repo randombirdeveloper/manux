@@ -243,4 +243,32 @@ return  [
       ],
     ],
   ],
+  'api.v1.csrf_token' =>
+   [
+    'name' => 'api.v1.csrf_token',
+    'scope' => 'api',
+    'methods' =>
+     [
+      0 => 'GET',
+    ],
+    'path' => '/api/v1/csrf-token',
+    'callback' =>
+     [
+      0 => 'App\\Http\\Controllers\\Api\\V1\\CsrfTokenController',
+      1 => 'getToken',
+    ],
+    'authenticated' => false,
+    'permission' => null,
+    'responses' =>
+     [
+      'success' =>
+       [
+        0 => 200,
+      ],
+      'errors' =>
+       [
+        0 => 400,
+      ],
+    ],
+  ],
 ];

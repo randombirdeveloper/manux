@@ -88,6 +88,7 @@ final class CoreCommandMap
         $registry->register('make:migration', fn () => new MakeMigrationCommand());
         $registry->register('make:entity', fn () => new MakeEntityCommand());
         $registry->register('make:plugin', fn () => new MakePluginCommand());
+        $registry->register('plugin:make', fn () => new MakePluginCommand());
         $registry->register('plugin:manage', fn () => new PluginCommand());
 
         $registry->register('db:schema-inspect', function () {
@@ -135,6 +136,14 @@ final class CoreCommandMap
             return new ExtensionMigrateCommand($conn, $translator);
         });
 
+        $registry->register('extension:test-profile', function () use ($container, $translator) {
+            $conn = self::resolveConnection($container);
+            $stateStore = $container->hasBindingOrInstance(\Framework\Contracts\Extension\ExtensionStateRepositoryInterface::class)
+                ? $container->get(\Framework\Contracts\Extension\ExtensionStateRepositoryInterface::class)
+                : new \Framework\Adapter\State\InMemoryExtensionStateStore();
+            return new \App\Console\Commands\ExtensionTestProfileCommand($stateStore, $translator, $conn);
+        });
+
         $registry->register('extension:audit', fn () => new ManifestAuditCommand($translator));
         $registry->register('extension:build-catalog', fn () => new ExtensionCatalogBuildCommand($translator));
         $registry->register('runtime:compile', function () use ($container, $translator) {
@@ -161,6 +170,7 @@ final class CoreCommandMap
             return new \App\Console\Commands\RuntimeVerifyCommand($snapshotRepo, $translator);
         });
         $registry->register('seo:audit', fn () => new \App\Console\Commands\SeoAuditCommand($translator));
+        $registry->register('architecture:audit', fn () => new \App\Console\Commands\ArchitectureAuditCommand($translator));
 
         $registry->register('threads:backfill-slugs', function () use ($container) {
             $conn = self::resolveConnection($container);

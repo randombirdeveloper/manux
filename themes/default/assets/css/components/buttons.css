@@ -53,10 +53,15 @@
 }
 
 .btn--icon {
+    position: relative;
     padding: 8px;
     width: 36px;
     height: 36px;
     border-radius: var(--radius-md);
+}
+
+.relative {
+    position: relative !important;
 }
 
 .btn--icon.btn--sm,

@@ -88,16 +88,22 @@ import { handleKeyDown } from './spotlight/SpotlightKeyNavigator.js';
     }, 200);
   };
 
+  let isKeydownBound = false;
+
   const initEvents = () => {
     if (!getElements()) return;
 
-    document.addEventListener('keydown', (e) => {
-      handleKeyDown(
-        e,
-        { backdrop, resultsContainer, selectedIndex },
-        { closeModal, openModal, setSelectedIndex }
-      );
-    });
+    if (!isKeydownBound) {
+      isKeydownBound = true;
+      document.addEventListener('keydown', (e) => {
+        getElements();
+        handleKeyDown(
+          e,
+          { backdrop, resultsContainer, selectedIndex },
+          { closeModal, openModal, setSelectedIndex }
+        );
+      });
+    }
 
     backdrop.addEventListener('click', (e) => {
       if (e.target === backdrop) {

@@ -17,6 +17,7 @@ return [
     'entity_metadata_missing' => 'Persistence metadata is missing for :entity.',
     'fatal_error' => 'A fatal system error was encountered',
     'forbidden' => 'You do not have permission to perform this operation',
+    'general' => 'An error occurred while processing the request.',
     'graphql_adapter_unavailable' => 'GraphQL execution adapter is unavailable.',
     'graphql_disabled' => 'GraphQL API is currently disabled.',
     'graphql_disabled_detail' => 'The GraphQL endpoint has been retired or disabled by configuration.',
@@ -86,4 +87,6 @@ return [
     'invalid_command' => 'The provided command payload is invalid.',
     'indexnow_failed' => 'Instant search indexing request failed.',
     'request_too_large' => 'The request body exceeds the maximum allowed size.',
+    'csrf_expired_retrying' => 'Session refreshed, retrying...',
+    'csrf_retry_failed' => 'Security token could not be refreshed. Please reload the page.',
 ];

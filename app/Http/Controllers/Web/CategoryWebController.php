@@ -63,84 +63,125 @@ class CategoryWebController
 
     public function show(Psr7Request $request, string|int $slug = '', ?int $id = null): Psr7Response
     {
-        $target = ($id !== null && $id > 0) ? $id : $slug;
-        if (is_numeric($target) && (int)$target > 0) {
-            $category = $this->categories->find((int)$target);
-        } else {
-            $category = $this->categories->findBySlug((string)$target);
+        $rawTarget = ($id !== null && $id > 0) ? (string)$id : (string)$slug;
+        $category = null;
+
+        if (ctype_digit($rawTarget) && (int)$rawTarget > 0) {
+            $category = $this->categories->find((int)$rawTarget);
         }
 
-        if (!$category instanceof Category) {
-            if ($this->slugAliases !== null) {
-                $matchedCatId = $this->slugAliases->findCategoryByAlias((string)$target);
-                if ($matchedCatId !== null && $matchedCatId > 0) {
-                    $currentCat = $this->categories->find($matchedCatId);
-                    if ($currentCat instanceof Category) {
-                        $canonicalSlug = !empty($currentCat->slug) ? $currentCat->slug : (string)$currentCat->id;
-                        $targetUrl = route_path('categories.index') . '/' . rawurlencode($canonicalSlug);
-                        $queryParams = $request->getQueryParams();
-                        if (!empty($queryParams)) {
-                            $targetUrl .= '?' . http_build_query($queryParams);
-                        }
-                        return new Psr7Response(301, [
-                            'Location' => $targetUrl,
-                            'Cache-Control' => 'no-cache, private',
-                        ], '');
+        if (!$category instanceof Category && $rawTarget !== '') {
+            $category = $this->categories->findBySlug($rawTarget);
+        }
+
+        if (!$category instanceof Category && $this->slugAliases !== null && $rawTarget !== '') {
+            $matchedCatId = $this->slugAliases->findCategoryByAlias($rawTarget);
+            if ($matchedCatId !== null && $matchedCatId > 0) {
+                $currentCat = $this->categories->find($matchedCatId);
+                if ($currentCat instanceof Category) {
+                    $canonicalSlug = !empty($currentCat->slug) ? $currentCat->slug : (string)$currentCat->id;
+                    $targetUrl = (function_exists('route_path') ? route_path('categories.index') : '/categories') . '/' . rawurlencode($canonicalSlug);
+                    $queryParams = $request->getQueryParams();
+                    if (!empty($queryParams)) {
+                        $targetUrl .= '?' . http_build_query($queryParams);
                     }
+                    return new Psr7Response(301, [
+                        'Location' => $targetUrl,
+                        'Cache-Control' => 'no-cache, private',
+                    ], '');
                 }
             }
+        }
 
-            $notFoundMsg = $this->translator->trans('messages.not_found_404');
-            $html = $this->view->render('errors/404', ['message' => $notFoundMsg], 'layouts/main');
+        if (!$category instanceof Category || !empty($category->deleted_at)) {
+            $notFoundMsg = $this->translator->trans('messages.category_missing_desc');
+            $html = $this->view->render('errors/content-missing', [
+                'title' => $this->translator->trans('messages.not_found_404'),
+                'message' => $notFoundMsg,
+                'contentType' => 'category',
+                'pageTitle' => $this->translator->trans('messages.not_found_404'),
+            ], 'layouts/main');
             return new Psr7Response(404, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+        }
+
+        $canonicalSlug = !empty($category->slug) ? $category->slug : (string)$category->id;
+        $requestPath = (string)parse_url((string)$request->getUri(), PHP_URL_PATH);
+        $canonicalUrl = function_exists('route_path') ? route_path('categories.show', ['slug' => $canonicalSlug, 'id' => (string)$category->id]) : ('/categories/' . rawurlencode($canonicalSlug));
+        $canonicalPath = (string)parse_url($canonicalUrl, PHP_URL_PATH);
+
+        $isBoosted = (bool)$request->getAttribute('is_boosted', false)
+            || strtolower($request->getHeaderLine('HX-Boosted')) === 'true';
+        $isHtmxPartial = ((bool)$request->getAttribute('is_htmx', false) || strtolower($request->getHeaderLine('HX-Request')) === 'true') && !$isBoosted;
+
+        if (!$isHtmxPartial && rtrim($requestPath, '/') !== rtrim($canonicalPath, '/') && $rawTarget !== $canonicalSlug && $rawTarget !== (string)$category->id && !empty($category->slug)) {
+            $targetUrl = $canonicalPath;
+            $queryParams = $request->getQueryParams();
+            if (!empty($queryParams)) {
+                $targetUrl .= '?' . http_build_query($queryParams);
+            }
+            return new Psr7Response(301, [
+                'Location' => $targetUrl,
+                'Cache-Control' => 'no-cache, private',
+            ], '');
         }
 
         if (!$category->is_active) {
             $currentUserId = current_user_id() ?? 0;
             $canManage = $this->authorization !== null && $currentUserId > 0 && $this->authorization->allows($currentUserId, \App\Domain\Enums\SystemCapability::CATEGORY_MANAGE);
             if (!$canManage) {
-                $html = $this->view->render('errors/403', [
+                $html = $this->view->render('errors/content-missing', [
+                    'title' => $this->translator->trans('errors.forbidden'),
+                    'message' => $this->translator->trans('auth.forbidden'),
+                    'contentType' => 'category',
                     'pageTitle' => $this->translator->trans('errors.forbidden'),
-                    'pageContent' => $this->translator->trans('auth.forbidden'),
-                ]);
+                ], 'layouts/main');
                 return new Psr7Response(403, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
             }
         }
 
         $params = $request->getQueryParams();
-        $page = max(1, (int)($params['page'] ?? 1));
-        $prefixId = isset($params['prefix']) && (int)$params['prefix'] > 0 ? (int)$params['prefix'] : null;
-
-        $perPage = \App\Services\ThreadListEnricher::resolvePerPage($this->settings);
-        $offset = ($page - 1) * $perPage;
-
-        $criteria = ['category_id' => (int)$category->id];
         $currentUserId = current_user_id() ?? 0;
-        $canManage = $this->authorization !== null && $currentUserId > 0 && $this->authorization->allows($currentUserId, \App\Domain\Enums\SystemCapability::THREAD_MANAGE);
-        if (!$canManage) {
-            $criteria['is_private'] = 0;
-        }
-        if ($prefixId !== null) {
-            $criteria['prefix_id'] = $prefixId;
+        if (!empty($params['mine']) && (string)$params['mine'] === '1' && $currentUserId <= 0) {
+            $fullUri = (string)$request->getUri();
+            $targetPath = $fullUri !== '' ? $fullUri : route('categories.show', ['slug' => $category->slug, 'id' => (string)$category->id]);
+            $loginUrl = route('login') . '?return_to=' . urlencode($targetPath);
+            return new Psr7Response(302, ['Location' => $loginUrl], '');
         }
 
-        $pinnedCriteria = $criteria;
-        $pinnedCriteria['is_pinned'] = 1;
+        $canManage = $this->authorization !== null && $currentUserId > 0 && $this->authorization->allows($currentUserId, \App\Domain\Enums\SystemCapability::THREAD_MANAGE);
+        $perPage = \App\Services\ThreadListEnricher::resolvePerPage($this->settings);
+
+        $catPrefixes = $this->prefixes !== null ? $this->prefixes->findForCategory((int)$category->id) : [];
+        if (empty($catPrefixes) && $this->prefixes !== null) {
+            $catPrefixes = $this->prefixes->findAll();
+        }
+
+        $entityStore = method_exists($this->threads, 'getEntityStore') ? $this->threads->getEntityStore() : null;
+        $queryService = new \App\Services\DiscussionQueryService(
+            entityStore: $entityStore,
+            threads: $this->threads,
+            posts: $this->posts,
+            prefixes: $this->prefixes,
+            categories: $this->categories
+        );
+
+        $queryResult = $queryService->paginateDiscussions(
+            queryParams: $params,
+            fixedCategoryId: (int)$category->id,
+            currentUserId: $currentUserId,
+            canManage: $canManage,
+            perPage: $perPage
+        );
+
+        $pinnedCriteria = ['category_id' => (int)$category->id, 'is_pinned' => 1];
+        if (!$canManage) {
+            $pinnedCriteria['is_private'] = 0;
+        }
         $pinnedThreads = $this->threads->findBy($pinnedCriteria, ['created_at' => 'DESC'], 50);
         if (!$canManage) {
             $pinnedThreads = array_values(array_filter($pinnedThreads, static fn ($t): bool => !(bool)($t->is_private ?? false)));
         }
 
-        $normalCriteria = $criteria;
-        $normalCriteria['is_pinned'] = 0;
-        $totalThreads = $this->threads->count($normalCriteria);
-        $totalPages = max(1, (int)ceil($totalThreads / $perPage));
-        $threads = $this->threads->findBy($normalCriteria, ['created_at' => 'DESC'], $perPage, $offset);
-        if (!$canManage) {
-            $threads = array_values(array_filter($threads, static fn ($t): bool => !(bool)($t->is_private ?? false)));
-        }
-
-        $prefixes = $this->prefixes !== null ? $this->prefixes->findAll() : [];
         $pinnedViews = \App\Services\ThreadListEnricher::enrich(
             $pinnedThreads,
             $this->translator,
@@ -149,34 +190,48 @@ class CategoryWebController
             $this->posts
         );
         $threadViews = \App\Services\ThreadListEnricher::enrich(
-            $threads,
+            $queryResult->threads,
             $this->translator,
             $this->users,
             $this->prefixes,
             $this->posts
         );
 
-        $subcategories = $this->categories->findBy(['parent_id' => (int)$category->id, 'is_active' => 1]);
+        $pinnedIds = array_map(static fn ($t): int => (int)(is_object($t) ? ($t->id ?? 0) : ($t['id'] ?? 0)), $pinnedViews);
+        $nonPinnedThreadViews = array_values(array_filter($threadViews, static fn ($t): bool => !in_array((int)(is_object($t) ? ($t->id ?? 0) : ($t['id'] ?? 0)), $pinnedIds, true)));
+        $combinedThreads = array_merge($pinnedViews, $nonPinnedThreadViews);
 
+        $subcategories = $this->categories->findBy(['parent_id' => (int)$category->id, 'is_active' => 1]);
         $canCreateThread = $currentUserId > 0 && ($this->authorization === null || $this->authorization->allows($currentUserId, \App\Domain\Enums\SystemCapability::THREAD_CREATE));
 
         $contextData = [
             'category' => $category,
             'subcategories' => $subcategories,
             'pinned_threads' => $pinnedViews,
-            'threads' => $threadViews,
+            'threads' => $combinedThreads,
             'title' => $category->name,
-            'prefixes' => $prefixes,
-            'selectedPrefixId' => $prefixId ?? 0,
+            'prefixes' => $catPrefixes,
+            'selectedPrefixId' => $queryResult->prefixId ?? 0,
+            'selectedStatus' => $queryResult->statusFilter?->value ?? '',
+            'selectedSort' => $queryResult->sortMode->value,
+            'queryResult' => $queryResult,
             'can_create_thread' => $canCreateThread,
-            'pagination' => [
-                'page' => $page,
-                'perPage' => $perPage,
-                'total' => $totalThreads,
-                'totalPages' => $totalPages,
-                'offset' => $offset,
-            ],
+            'pagination' => $queryResult->toPaginationArray(),
         ];
+
+        $isBoosted = (bool)$request->getAttribute('is_boosted', false)
+            || strtolower($request->getHeaderLine('HX-Boosted')) === 'true';
+        $isHtmxPartial = ((bool)$request->getAttribute('is_htmx', false) || strtolower($request->getHeaderLine('HX-Request')) === 'true') && !$isBoosted;
+
+        if ($isHtmxPartial) {
+            $threadListComp = new \App\View\Components\Forum\ThreadListComponent();
+            $html = $threadListComp->render([
+                'category_id' => (int)$category->id,
+                'show_filters' => true,
+                'limit' => $perPage,
+            ], $contextData);
+            return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+        }
 
         $html = $this->renderer->renderPageType(
             PageType::CATEGORY_DETAIL,

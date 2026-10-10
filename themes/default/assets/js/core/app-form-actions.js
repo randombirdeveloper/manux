@@ -1,4 +1,8 @@
+import { attachIdempotencyListeners } from './idempotency.js';
+
 export const initAppFormActions = () => {
+  attachIdempotencyListeners();
+
   document.addEventListener('submit', async (e) => {
     const newsletterForm = e.target.closest('#footer-newsletter-form');
     if (!newsletterForm) return;

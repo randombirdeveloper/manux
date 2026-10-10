@@ -15,7 +15,7 @@
 
 .profile-mod-modal {
     display: none;
-    position: fixed;
+    position: fixed !important;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
@@ -27,6 +27,16 @@
     border-radius: var(--radius-xl, 1rem);
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.05);
     overflow: hidden;
+}
+
+.profile-mod-modal:has(.custom-select-open),
+.profile-mod-modal.has-custom-select-open {
+    overflow: visible !important;
+}
+
+.profile-mod-modal__body:has(.custom-select-open),
+.profile-mod-modal__body.has-custom-select-open {
+    overflow: visible !important;
 }
 
 .profile-mod-modal.is-open {

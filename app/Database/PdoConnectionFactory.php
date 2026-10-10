@@ -65,10 +65,21 @@ final class PdoConnectionFactory
             $pdoOptions[PDO::ATTR_PERSISTENT] = true;
         }
 
-        $dsn = "mysql:host={$host};port={$port};dbname={$database};charset=utf8mb4";
+        $primaryHost = ($host === 'mariadb' && !file_exists('/.dockerenv')) ? '127.0.0.1' : $host;
+        $dsn = "mysql:host={$primaryHost};port={$port};dbname={$database};charset=utf8mb4";
         try {
             return new PDO($dsn, $username, $password, $pdoOptions);
         } catch (\Throwable $ex) {
+            if ($host === 'mariadb') {
+                $secondaryHost = $primaryHost === '127.0.0.1' ? 'mariadb' : '127.0.0.1';
+                try {
+                    $fallbackDsn = "mysql:host={$secondaryHost};port={$port};dbname={$database};charset=utf8mb4";
+                    return new PDO($fallbackDsn, $username, $password, $pdoOptions);
+                } catch (\Throwable $fallbackEx) {
+                    $ex = $fallbackEx;
+                }
+            }
+
             throw new DatabaseConnectionException(
                 "Database Connection Failed! Unable to connect to {$driver} database '{$database}' on host '{$host}:{$port}'. Error: [" . $ex->getMessage() . "]",
                 (int)$ex->getCode(),

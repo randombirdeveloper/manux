@@ -19,6 +19,11 @@ class EntityManagerThreadRepository implements ThreadRepositoryInterface, Legacy
         $this->em = $em ?? (function_exists('app') && app()->has(EntityStoreInterface::class) ? app(EntityStoreInterface::class) : null);
     }
 
+    public function getEntityStore(): ?EntityStoreInterface
+    {
+        return $this->em;
+    }
+
     public function find(int $id): ?Thread
     {
         $result = $this->em?->find(Thread::class, $id);

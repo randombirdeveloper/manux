@@ -1062,6 +1062,19 @@ paths:
           $ref: "#/components/responses/Problem"
         '401':
           $ref: "#/components/responses/Problem"
+  /api/v1/csrf-token:
+    get:
+      operationId: api.v1.csrf_token
+      summary: "Api v1 csrf token"
+      tags:
+        - "Api"
+      security:
+        []
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
   /api/v1/decorations/banner:
     post:
       operationId: api.v1.decorations.banner
@@ -1723,6 +1736,89 @@ paths:
       tags:
         - "Media-library"
       parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - BearerAuth: []
+      x-plugin: media-library
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/lists:
+    get:
+      operationId: api.v1.lists.index
+      summary: "Api v1 lists index"
+      tags:
+        - "Media-library"
+      security:
+        []
+      x-plugin: media-library
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/lists/{kind}/{id}/like:
+    put:
+      operationId: api.v1.lists.like
+      summary: "Api v1 lists like"
+      tags:
+        - "Media-library"
+      parameters:
+        - name: kind
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - BearerAuth: []
+      x-plugin: media-library
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+    delete:
+      operationId: api.v1.lists.unlike
+      summary: "Api v1 lists unlike"
+      tags:
+        - "Media-library"
+      parameters:
+        - name: kind
+          in: path
+          required: true
+          schema:
+            type: string
         - name: id
           in: path
           required: true

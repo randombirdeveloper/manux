@@ -114,3 +114,4 @@ if ($effectiveScope === \App\Domain\Enums\RouteScope::ADMIN->value) {
 ?>
 <?= $styleLoader->renderStyles() ?>
 <?= $styleLoader->renderScripts(false) ?>
+<?= $styleLoader->renderNavigationManifest() ?>

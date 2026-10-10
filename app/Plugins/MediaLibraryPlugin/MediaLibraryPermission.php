@@ -54,6 +54,9 @@ enum MediaLibraryPermission: string implements PermissionKeyInterface
     #[PermissionMetadata(group: 'media', labelKey: 'permissions.tier_templates.review', defaultRoles: ['super_admin', 'administrator', 'moderator'])]
     case TIER_TEMPLATES_REVIEW = 'tier_templates.review';
 
+    #[PermissionMetadata(group: 'media', labelKey: 'permissions.media_lists.like', defaultRoles: ['super_admin', 'administrator', 'moderator', 'vip', 'member'])]
+    case MEDIA_LISTS_LIKE = 'media_lists.like';
+
     public function key(): string
     {
         return $this->value;

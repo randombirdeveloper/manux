@@ -11,4 +11,4 @@ if ($uri !== '/' && file_exists($filePath) && !is_dir($filePath)) {
     return false;
 }
 
-require_once $publicPath . '/index.php';
+require $publicPath . '/index.php';

@@ -54,6 +54,10 @@ import { PostbitActionsHandler } from './postbit/PostbitActionsHandler.js';
     }
   });
 
+  document.addEventListener('app:pageReady', () => {
+    window.initPostbit();
+  });
+
   document.addEventListener('htmx:afterSwap', () => {
     window.initPostbit();
   });

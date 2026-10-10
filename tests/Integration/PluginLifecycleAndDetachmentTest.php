@@ -59,6 +59,8 @@ final class PluginLifecycleAndDetachmentTest extends TestCase
         $this->pluginManager->bootPlugins();
         PluginManager::setStaticInstance(null);
         \App\Core\View\ViewRegistry::getDefaultInstance()->reset();
+        Container::setInstance(null);
+        parent::tearDown();
     }
 
     public function testPluginManagerLoadsAllPluginsAndRunsMigrations(): void

@@ -147,6 +147,14 @@ import { DmChatActions } from './dm/DmChatActions.js';
     initDmChatBridge();
   }
 
+  document.addEventListener('app:pageReady', (e) => {
+    initDmChatBridge(e.detail?.rootElement instanceof Element ? e.detail.rootElement : document);
+  });
+
+  document.addEventListener('app:beforePageChange', () => {
+    realtime.disconnectSse();
+  });
+
   document.addEventListener('htmx:afterSwap', (e) => {
     initDmChatBridge(e.target instanceof Element ? e.target : document);
   });

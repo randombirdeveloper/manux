@@ -214,12 +214,20 @@ $displayCommentsCount = (int)($totalCommentsCount ?? count($comments));
                                     <?php endif; ?>
 
                                     <?php if ($currentUser !== null || $guestCommentsEnabled): ?>
-                                        <div class="blog-form-group blog-form-group--checkbox">
-                                            <label class="blog-checkbox-label" for="is_anonymous">
-                                                <input type="checkbox" name="is_anonymous" id="is_anonymous" value="1" class="blog-checkbox-input" />
-                                                <span class="blog-checkbox-text"><i class="fa-solid fa-user-secret" aria-hidden="true"></i> <?= sanitize(__('blog.comments.is_anonymous')) ?></span>
+                                        <div class="blog-form-group blog-form-group--anonymous">
+                                            <label class="blog-anon-card" for="is_anonymous">
+                                                <input type="checkbox" name="is_anonymous" id="is_anonymous" value="1" class="blog-anon-card__input sr-only" aria-describedby="is_anonymous_help" />
+                                                <span class="blog-anon-card__icon" aria-hidden="true">
+                                                    <i class="fa-solid fa-user-secret"></i>
+                                                </span>
+                                                <span class="blog-anon-card__content">
+                                                    <span class="blog-anon-card__title"><?= sanitize(__('blog.comments.is_anonymous')) ?></span>
+                                                    <small id="is_anonymous_help" class="blog-anon-card__desc blog-form-help"><?= sanitize(__('blog.comments.anonymous_help')) ?></small>
+                                                </span>
+                                                <span class="blog-anon-card__indicator" aria-hidden="true">
+                                                    <i class="fa-solid fa-check blog-anon-card__check"></i>
+                                                </span>
                                             </label>
-                                            <small class="blog-form-help"><?= sanitize(__('blog.comments.anonymous_help')) ?></small>
                                         </div>
 
                                         <div class="blog-reply-indicator hidden" id="reply-indicator" hidden>

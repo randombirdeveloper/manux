@@ -160,4 +160,17 @@ describe('Profile Moderation UI Tests', () => {
         permCheck.dispatchEvent(new Event('change', { bubbles: true }))
         expect(daysInput.disabled).toBe(false)
     })
+
+    it('opens role change modal when change-role action clicked', () => {
+        const roleBtn = document.querySelector('[data-mod-action="change-role"]')
+        const roleModal = document.getElementById('profile-mod-role-modal')
+        const overlay = document.getElementById('profile-mod-overlay')
+
+        expect(roleModal.classList.contains('is-open')).toBe(false)
+        expect(overlay.classList.contains('is-open')).toBe(false)
+
+        roleBtn.click()
+        expect(roleModal.classList.contains('is-open')).toBe(true)
+        expect(overlay.classList.contains('is-open')).toBe(true)
+    })
 })

@@ -128,4 +128,8 @@ return  [
     'pin' => 'Konu Sabitleme (Sticky)',
     'view' => 'Konuları Görüntüleme',
   ],
+  'media_lists' =>
+   [
+    'like' => 'Listeleri Beğenme',
+  ],
 ];

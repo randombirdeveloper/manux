@@ -136,6 +136,7 @@ return [
     'widget_custom_video' => 'Video Player',
     'widget_reply_editor' => 'Thread Reply Editor',
     'widget_thread_list' => 'Thread List',
+    'widget_media_list_discovery' => 'List Discovery',
     'widget_post_list' => 'Post List',
     'widget_search_box' => 'Search Bar',
     'widget_category_header' => 'Category Header',

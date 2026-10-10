@@ -153,5 +153,8 @@ final class EventRegistry
             'App\\Events\\ThreadCreatedEvent',
             'App\\Modules\\Forum\\Domain\\Event\\ThreadCreated',
         ]);
+        $this->register('moderation.action', \App\Events\ModerationActionEvent::class, [
+            'App\\Events\\ModerationActionEvent',
+        ]);
     }
 }

@@ -1,4 +1,28 @@
 (() => {
+    const resetPageTransitionState = () => {
+        if (typeof document !== 'undefined') {
+            if (document.body) {
+                document.body.classList.remove('is-page-transitioning');
+            }
+            const centerLoader = document.getElementById('spa-center-loader');
+            if (centerLoader) {
+                centerLoader.classList.remove('is-visible');
+            }
+            const progressBar = document.getElementById('spa-progress-bar');
+            if (progressBar) {
+                progressBar.classList.remove('is-active', 'is-loading', 'is-swapping', 'is-finished', 'is-error');
+            }
+            document.dispatchEvent(new CustomEvent('app:pageReady', {
+                bubbles: true,
+                detail: {
+                    rootElement: document.body || document,
+                    targetUrl: typeof window !== 'undefined' ? window.location.href : '',
+                    transitionType: 'auth'
+                }
+            }));
+        }
+    };
+
     const initPasswordToggle = () => {
         document.querySelectorAll('[data-password-toggle]').forEach(button => {
             if (button.dataset.toggleBound === 'true') {
@@ -222,6 +246,7 @@
     };
 
     const init = () => {
+        resetPageTransitionState();
         initPasswordToggle();
         initCapsLockWarning();
         initFormSubmissionLock();

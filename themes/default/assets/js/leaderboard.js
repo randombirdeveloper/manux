@@ -129,6 +129,10 @@ if (typeof document !== 'undefined') {
     initLeaderboard();
   }
 
+  document.addEventListener('app:pageReady', (e) => {
+    initLeaderboard(e.detail?.rootElement instanceof Element ? e.detail.rootElement : document);
+  });
+
   document.addEventListener('htmx:load', (e) => {
     initLeaderboard(e.target instanceof Element ? e.target : document);
   });

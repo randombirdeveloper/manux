@@ -3905,6 +3905,35 @@
         "permission": "member.edit",
         "plugin": null
     },
+    "admin.members.impersonate": {
+        "name": "admin.members.impersonate",
+        "scope": "web",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminImpersonationController",
+            "impersonate"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.members_impersonate",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/members/impersonate/{id}",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "member.edit",
+        "plugin": null
+    },
     "admin.members.store": {
         "name": "admin.members.store",
         "scope": "web",
@@ -4449,6 +4478,122 @@
         "href": "routes.outbox",
         "prefix_href": "routes.admin_prefix",
         "slug": "/outbox",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.logs",
+        "plugin": null
+    },
+    "admin.outbox.dead_letter": {
+        "name": "admin.outbox.dead_letter",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminOutboxController",
+            "deadLetter"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.outbox_dead_letter",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/outbox/dead-letter",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.logs",
+        "plugin": null
+    },
+    "admin.outbox.dead_letter.delete": {
+        "name": "admin.outbox.dead_letter.delete",
+        "scope": "web",
+        "methods": [
+            "DELETE"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminOutboxController",
+            "deleteDeadLetter"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.outbox_dead_letter_delete",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/outbox/dead-letter/delete/{id}",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.logs",
+        "plugin": null
+    },
+    "admin.outbox.dead_letter.retry": {
+        "name": "admin.outbox.dead_letter.retry",
+        "scope": "web",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminOutboxController",
+            "retryDeadLetter"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.outbox_dead_letter_retry",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/outbox/dead-letter/retry/{id}",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.logs",
+        "plugin": null
+    },
+    "admin.outbox.dead_letter.retry_all": {
+        "name": "admin.outbox.dead_letter.retry_all",
+        "scope": "web",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminOutboxController",
+            "retryAllDeadLetter"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.outbox_dead_letter_retry_all",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/outbox/dead-letter/retry-all",
         "prefix_slug": "/admin",
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
@@ -8153,6 +8298,38 @@
             ]
         }
     },
+    "api.v1.csrf_token": {
+        "name": "api.v1.csrf_token",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\CsrfTokenController",
+            "getToken"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/csrf-token",
+        "authenticated": false,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400
+            ]
+        }
+    },
     "api.v1.decorations.banner": {
         "name": "api.v1.decorations.banner",
         "scope": "api",
@@ -11258,6 +11435,112 @@
             ],
             "errors": [
                 400,
+                404,
+                422
+            ]
+        }
+    },
+    "api.v1.lists.index": {
+        "name": "api.v1.lists.index",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Plugins\\MediaLibraryPlugin\\HTTP\\Controllers\\Api\\MediaListApiController",
+            "index"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/lists",
+        "authenticated": false,
+        "permission": null,
+        "plugin": "media-library",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                404,
+                422
+            ]
+        }
+    },
+    "api.v1.lists.like": {
+        "name": "api.v1.lists.like",
+        "scope": "api",
+        "methods": [
+            "PUT"
+        ],
+        "callback": [
+            "App\\Plugins\\MediaLibraryPlugin\\HTTP\\Controllers\\Api\\MediaListApiController",
+            "like"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/lists/{kind}/{id}/like",
+        "authenticated": true,
+        "permission": null,
+        "plugin": "media-library",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403,
+                404,
+                422
+            ]
+        }
+    },
+    "api.v1.lists.unlike": {
+        "name": "api.v1.lists.unlike",
+        "scope": "api",
+        "methods": [
+            "DELETE"
+        ],
+        "callback": [
+            "App\\Plugins\\MediaLibraryPlugin\\HTTP\\Controllers\\Api\\MediaListApiController",
+            "unlike"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/lists/{kind}/{id}/like",
+        "authenticated": true,
+        "permission": null,
+        "plugin": "media-library",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403,
                 404,
                 422
             ]
@@ -16117,7 +16400,7 @@
         "slug": "/blog/yeni",
         "prefix_slug": "",
         "middlewares": [
-            "App\\Http\\Middlewares\\AuthMiddleware"
+            "App\\Http\\Middlewares\\WebAuthMiddleware"
         ],
         "permission": null,
         "plugin": "blog"
@@ -16146,7 +16429,7 @@
         "slug": "/blog/duzenle/{id}",
         "prefix_slug": "",
         "middlewares": [
-            "App\\Http\\Middlewares\\AuthMiddleware"
+            "App\\Http\\Middlewares\\WebAuthMiddleware"
         ],
         "permission": null,
         "plugin": "blog"
@@ -16175,7 +16458,7 @@
         "slug": "/blog/yazilarim",
         "prefix_slug": "",
         "middlewares": [
-            "App\\Http\\Middlewares\\AuthMiddleware"
+            "App\\Http\\Middlewares\\WebAuthMiddleware"
         ],
         "permission": null,
         "plugin": "blog"
@@ -16204,7 +16487,7 @@
         "slug": "/blog/kaydet",
         "prefix_slug": "",
         "middlewares": [
-            "App\\Http\\Middlewares\\AuthMiddleware"
+            "App\\Http\\Middlewares\\WebAuthMiddleware"
         ],
         "permission": null,
         "plugin": "blog"
@@ -16233,7 +16516,7 @@
         "slug": "/blog/onaya-gonder/{id}",
         "prefix_slug": "",
         "middlewares": [
-            "App\\Http\\Middlewares\\AuthMiddleware"
+            "App\\Http\\Middlewares\\WebAuthMiddleware"
         ],
         "permission": null,
         "plugin": "blog"
@@ -16774,6 +17057,33 @@
         "permission": null,
         "plugin": null
     },
+    "impersonation.leave": {
+        "name": "impersonation.leave",
+        "scope": "web",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminImpersonationController",
+            "leave"
+        ],
+        "policy_type": "localized_public",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.impersonation_leave",
+        "prefix_href": "",
+        "slug": "/impersonation/leave",
+        "prefix_slug": "",
+        "middlewares": [],
+        "permission": null,
+        "plugin": null
+    },
     "leaderboard.index": {
         "name": "leaderboard.index",
         "scope": "web",
@@ -16917,8 +17227,8 @@
             "GET"
         ],
         "callback": [
-            "App\\Plugins\\MediaLibraryPlugin\\HTTP\\Controllers\\Web\\MediaLibraryWebController",
-            "collections"
+            "App\\Plugins\\MediaLibraryPlugin\\HTTP\\Controllers\\Web\\MediaListWebController",
+            "redirectCollections"
         ],
         "policy_type": "localized_public",
         "navigation": {
@@ -17018,6 +17328,60 @@
         "permission": null,
         "plugin": "media-library"
     },
+    "media.lists.index": {
+        "name": "media.lists.index",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Plugins\\MediaLibraryPlugin\\HTTP\\Controllers\\Web\\MediaListWebController",
+            "index"
+        ],
+        "policy_type": "localized_public",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "",
+        "prefix_href": "",
+        "slug": "/lists",
+        "prefix_slug": "",
+        "middlewares": [],
+        "permission": null,
+        "plugin": "media-library"
+    },
+    "media.lists.mine": {
+        "name": "media.lists.mine",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Plugins\\MediaLibraryPlugin\\HTTP\\Controllers\\Web\\MediaListWebController",
+            "mine"
+        ],
+        "policy_type": "localized_public",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "",
+        "prefix_href": "",
+        "slug": "/lists/mine",
+        "prefix_slug": "",
+        "middlewares": [],
+        "permission": null,
+        "plugin": "media-library"
+    },
     "media.templates": {
         "name": "media.templates",
         "scope": "web",
@@ -17106,8 +17470,8 @@
             "GET"
         ],
         "callback": [
-            "App\\Plugins\\MediaLibraryPlugin\\HTTP\\Controllers\\Web\\TierListWebController",
-            "index"
+            "App\\Plugins\\MediaLibraryPlugin\\HTTP\\Controllers\\Web\\MediaListWebController",
+            "redirectTierLists"
         ],
         "policy_type": "localized_public",
         "navigation": {

@@ -44,6 +44,12 @@ final class RichEditorComponent extends AbstractComponent
             'show_preview' => true,
             'draft_key' => '',
             'content_format' => 'markdown_v1',
+            'preview_url' => '',
+            'upload_url' => '',
+            'upload_role' => '',
+            'import_url' => '',
+            'mention_url' => '',
+            'emoji_url' => '',
         ];
     }
 
@@ -99,11 +105,12 @@ final class RichEditorComponent extends AbstractComponent
         }
 
         $toolbarButtons = $this->buildToolbarButtons($labels, $allowMedia, $allowEmbeds, $allowSpoilers, $allowTables, $allowSource, $showPreview, $extraHooks);
-        $previewUrl = sanitize(endpoint_url('api.v1.post.markdown.preview'));
-        $uploadUrl = sanitize(endpoint_url('api.v1.attachments.store'));
-        $importUrl = sanitize(endpoint_url('api.v1.attachments.import'));
-        $mentionUrl = sanitize(endpoint_url('api.v1.users.mention_search'));
-        $emojiUrl = sanitize(endpoint_url('api.v1.emojis'));
+        $previewUrl = sanitize((string)($p['preview_url'] !== '' ? $p['preview_url'] : endpoint_url('api.v1.post.markdown.preview')));
+        $uploadUrl = sanitize((string)($p['upload_url'] !== '' ? $p['upload_url'] : endpoint_url('api.v1.attachments.store')));
+        $uploadRole = sanitize((string)($p['upload_role'] ?? ''));
+        $importUrl = sanitize((string)($p['import_url'] !== '' ? $p['import_url'] : endpoint_url('api.v1.attachments.import')));
+        $mentionUrl = sanitize((string)($p['mention_url'] !== '' ? $p['mention_url'] : endpoint_url('api.v1.users.mention_search')));
+        $emojiUrl = sanitize((string)($p['emoji_url'] !== '' ? $p['emoji_url'] : endpoint_url('api.v1.emojis')));
         $labelsJson = htmlspecialchars((string)json_encode($labels, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8');
 
         $textareaId = (string)($p['textarea_id'] ?? ($id === 'thread-reply-editor' ? 'thread-reply-textarea' : $name));
@@ -120,6 +127,7 @@ final class RichEditorComponent extends AbstractComponent
             id='{$id}'
             data-preview-url='{$previewUrl}'
             data-upload-url='{$uploadUrl}'
+            data-upload-role='{$uploadRole}'
             data-import-url='{$importUrl}'
             data-mention-url='{$mentionUrl}'
             data-emoji-url='{$emojiUrl}'
@@ -270,18 +278,12 @@ final class RichEditorComponent extends AbstractComponent
 
         if ($showPreview || $allowSource) {
             $buttons .= "<div class='rich-editor-tabs' role='tablist'>";
-            $buttons .= "<button type='button' class='rich-editor-tab-btn is-active' data-rich-editor-tab='visual' data-action='toggle-write' role='tab' aria-selected='true' title='{$labels['mode_visual']}' aria-label='{$labels['mode_visual']}'>
-                <i class='fa-solid fa-pen-nib'></i><span>{$labels['tab_visual']}</span>
-            </button>";
+            $buttons .= "<button type='button' class='rich-editor-tab-btn is-active' data-rich-editor-tab='visual' data-action='toggle-write' role='tab' aria-selected='true' title='{$labels['mode_visual']}' aria-label='{$labels['mode_visual']}'><i class='fa-solid fa-pen-nib'></i><span>{$labels['tab_visual']}</span></button>";
             if ($allowSource) {
-                $buttons .= "<button type='button' class='rich-editor-tab-btn' data-rich-editor-tab='markdown' data-action='toggle-source' role='tab' aria-selected='false' title='{$labels['source_mode']}' aria-label='{$labels['source_mode']}'>
-                    <i class='fa-brands fa-markdown'></i><span>{$labels['tab_markdown']}</span>
-                </button>";
+                $buttons .= "<button type='button' class='rich-editor-tab-btn' data-rich-editor-tab='markdown' data-action='toggle-source' role='tab' aria-selected='false' title='{$labels['source_mode']}' aria-label='{$labels['source_mode']}'><i class='fa-brands fa-markdown'></i><span>{$labels['tab_markdown']}</span></button>";
             }
             if ($showPreview) {
-                $buttons .= "<button type='button' class='rich-editor-tab-btn' data-rich-editor-tab='preview' data-action='toggle-preview' role='tab' aria-selected='false' title='{$labels['preview']}' aria-label='{$labels['preview']}'>
-                    <i class='fa-solid fa-eye'></i><span>{$labels['tab_preview']}</span>
-                </button>";
+                $buttons .= "<button type='button' class='rich-editor-tab-btn' data-rich-editor-tab='preview' data-action='toggle-preview' role='tab' aria-selected='false' title='{$labels['preview']}' aria-label='{$labels['preview']}'><i class='fa-solid fa-eye'></i><span>{$labels['tab_preview']}</span></button>";
             }
             $buttons .= "</div>";
         }

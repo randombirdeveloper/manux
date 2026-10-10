@@ -128,4 +128,8 @@ return  [
     'pin' => 'Pin Sticky Thread',
     'view' => 'View Threads',
   ],
+  'media_lists' =>
+   [
+    'like' => 'Like Lists',
+  ],
 ];

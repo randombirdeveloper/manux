@@ -24,6 +24,11 @@ if (typeof window !== 'undefined') {
       PollModal.init();
       PollCardView.init();
     }
+    document.addEventListener('app:pageReady', () => {
+      PollComposer.init();
+      PollModal.init();
+      PollCardView.init();
+    });
     document.addEventListener('htmx:afterSwap', () => {
       PollComposer.init();
       PollModal.init();

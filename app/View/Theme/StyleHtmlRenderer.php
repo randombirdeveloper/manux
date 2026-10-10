@@ -101,4 +101,52 @@ final class StyleHtmlRenderer
 
         return $html;
     }
+
+    public function getNavigationAssets(array $enqueuedStyles, array $enqueuedScripts, string $scope): array
+    {
+        $styles = [];
+        foreach ($enqueuedStyles as $handle => $asset) {
+            $url = $this->resolveSrc((string)($asset['src'] ?? ''));
+            $safeHandle = sanitize((string)$handle);
+            $styles[] = [
+                'handle' => $safeHandle,
+                'id' => "style-{$safeHandle}",
+                'url' => $url,
+                'attributes' => (array)($asset['attributes'] ?? []),
+            ];
+        }
+
+        $scripts = [];
+        foreach ($enqueuedScripts as $handle => $asset) {
+            $url = $this->resolveSrc((string)($asset['src'] ?? ''));
+            $safeHandle = sanitize((string)$handle);
+            $attr = (array)($asset['attributes'] ?? []);
+            $type = (string)($attr['type'] ?? 'text/javascript');
+            $integrity = isset($attr['integrity']) ? (string)$attr['integrity'] : null;
+            $crossorigin = isset($attr['crossorigin']) ? (string)$attr['crossorigin'] : null;
+            $scripts[] = [
+                'handle' => $safeHandle,
+                'id' => "script-{$safeHandle}",
+                'url' => $url,
+                'type' => $type,
+                'in_footer' => (bool)($asset['in_footer'] ?? true),
+                'attributes' => $attr,
+                'integrity' => $integrity,
+                'crossorigin' => $crossorigin,
+            ];
+        }
+
+        return [
+            'scope' => $scope,
+            'styles' => $styles,
+            'scripts' => $scripts,
+        ];
+    }
+
+    public function renderNavigationManifest(array $enqueuedStyles, array $enqueuedScripts, string $scope): string
+    {
+        $manifest = $this->getNavigationAssets($enqueuedStyles, $enqueuedScripts, $scope);
+        $json = json_encode($manifest, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        return "<script id=\"navigation-assets\" type=\"application/json\">{$json}</script>\n";
+    }
 }

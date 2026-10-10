@@ -17,6 +17,32 @@
     .search-form__submit {
         width: 100%;
     }
+    .search-filters {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--space-3, 12px);
+        width: 100%;
+    }
+    .search-filters__bar {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        gap: var(--space-2, 8px);
+    }
+    .search-filter-toggle {
+        flex: 0 0 auto;
+    }
+    .search-filter-group--sort {
+        flex: 0 0 auto;
+    }
+    .search-filter-group--category.input-icon-wrapper {
+        width: 100%;
+    }
+    .search-filter-group--category .search-filter-select {
+        width: 100%;
+    }
     .search-result-card {
         padding: var(--space-4, 16px);
     }

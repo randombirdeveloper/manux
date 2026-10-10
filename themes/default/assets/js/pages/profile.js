@@ -225,6 +225,17 @@ if (typeof document !== 'undefined') {
     initProfilePage();
   }
 
+  document.addEventListener('app:pageReady', function(e) {
+    initProfilePage(e.detail?.rootElement instanceof Element ? e.detail.rootElement : document);
+  });
+
+  document.addEventListener('app:beforePageChange', function() {
+    if (activeTabAbortController) {
+      activeTabAbortController.abort();
+      activeTabAbortController = null;
+    }
+  });
+
   document.addEventListener('htmx:afterSwap', function(e) {
     initProfilePage(e.target instanceof Element ? e.target : document);
   });

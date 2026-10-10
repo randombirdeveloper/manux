@@ -32,6 +32,7 @@ return  [
     'column_single' => '1 Spalte (Einzeln)',
     'confirm_bulk_text' => 'Diese Aktion wird auf :count ausgewählte Elemente angewendet. Sind Sie sicher?',
     'confirm_bulk_title' => 'Stapeleditierung Bestätigung',
+    'confirm_delete' => 'Möchten Sie dieses Element wirklich löschen?',
     'confirm_no' => 'Abbrechen',
     'confirm_yes' => 'Ja, Fortfahren',
     'create' => 'Neu erstellen',

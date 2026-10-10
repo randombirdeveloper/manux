@@ -17,6 +17,7 @@ return [
     'entity_metadata_missing' => ':entity için kalıcılık metaverisi bulunamadı.',
     'fatal_error' => 'Kritik bir sistem hatası ile karşılaşıldı',
     'forbidden' => 'Bu işlemi gerçekleştirmek için yetkiniz bulunmamaktadır',
+    'general' => 'İşlem gerçekleştirilirken bir hata oluştu.',
     'graphql_adapter_unavailable' => 'GraphQL yürütme adaptörü kullanılamıyor.',
     'graphql_disabled' => 'GraphQL API şu anda devre dışı bırakılmıştır.',
     'graphql_disabled_detail' => 'GraphQL uç noktası yapılandırma nedeniyle kapatılmış veya kullanımdan kaldırılmıştır.',
@@ -86,4 +87,6 @@ return [
     'invalid_command' => 'Sağlanan komut verisi geçersizdir.',
     'indexnow_failed' => 'Anlık arama motoru indeksleme bildirimi başarısız oldu.',
     'request_too_large' => 'İstek gövdesi izin verilen maksimum boyutu aşıyor.',
+    'csrf_expired_retrying' => 'Oturum yenilendi, tekrar deneniyor...',
+    'csrf_retry_failed' => 'Güvenlik anahtarı yenilenemedi. Lütfen sayfayı yenileyin.',
 ];

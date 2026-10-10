@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\View\Components\Forum;
 
+use App\Domain\Enums\ThreadFilterStatus;
+use App\Domain\Enums\ThreadSortMode;
+use App\Services\DiscussionQueryResult;
 use App\Services\TextPresenter;
 use App\View\Components\AbstractComponent;
 
@@ -98,6 +101,7 @@ class ThreadListComponent extends AbstractComponent
 
         $prefixes = $slots['prefixes'] ?? [];
         $selectedPrefixId = (int)($slots['selectedPrefixId'] ?? ($_GET['prefix'] ?? 0));
+
         $cat = $slots['category'] ?? null;
         $catSlug = is_object($cat) ? (string)($cat->slug ?? '') : (string)($cat['slug'] ?? '');
         $catId = is_object($cat) ? (int)($cat->id ?? 0) : (int)($cat['id'] ?? 0);
@@ -124,12 +128,39 @@ class ThreadListComponent extends AbstractComponent
             );
         }
 
+        $result = $slots['queryResult'] ?? null;
+        if (!($result instanceof DiscussionQueryResult)) {
+            $curPage = max(1, (int)($slots['pagination']['page'] ?? ($_GET['page'] ?? 1)));
+            $perPage = max(1, (int)($slots['pagination']['perPage'] ?? 20));
+            $totalPages = max(1, (int)($slots['pagination']['totalPages'] ?? ceil($totalCount / $perPage)));
+            $offset = (int)($slots['pagination']['offset'] ?? (($curPage - 1) * $perPage));
+
+            $result = new DiscussionQueryResult(
+                $threads,
+                $totalCount,
+                $curPage,
+                $perPage,
+                $totalPages,
+                $offset,
+                ThreadSortMode::tryFromQuery((string)($slots['selectedSort'] ?? ($_GET['sort'] ?? null))),
+                ThreadFilterStatus::tryFromQuery((string)($slots['selectedStatus'] ?? ($_GET['status'] ?? null))),
+                $catId > 0 ? $catId : null,
+                $selectedPrefixId > 0 ? $selectedPrefixId : null,
+                !empty($_GET['unanswered']) && (string)$_GET['unanswered'] === '1',
+                !empty($_GET['has_attachments']) && (string)$_GET['has_attachments'] === '1',
+                !empty($_GET['mine']) && (string)$_GET['mine'] === '1',
+                !empty($_GET['date_from']) ? (string)$_GET['date_from'] : null,
+                !empty($_GET['date_to']) ? (string)$_GET['date_to'] : null
+            );
+        }
+
         $collapseLabel = (string)__('theme.sections.collapse');
         $expandLabel = (string)__('theme.sections.expand');
         $contextKey = $catId > 0 ? "cat_{$catId}" : 'home';
         $storageKey = "collapse_{$contextKey}_{$widgetId}";
 
-        $html = "<section class='panel thread-section forum-card' id='widget-{$widgetId}'>
+        $html = "<div id='thread-list-region' class='thread-list-region w-full'>";
+        $html .= "<section class='panel thread-section forum-card' id='widget-{$widgetId}'>
             <div class='panel__header'>
                 <h2 class='panel__title'>
                     <span class='panel__title-icon'>
@@ -145,19 +176,20 @@ class ThreadListComponent extends AbstractComponent
                 </div>
             </div>";
 
-        if (!empty($p['show_filters']) && !empty($prefixes) && $catBaseUrl !== '') {
-            $html .= "<div class='filter-toolbar'>";
-            $allActive = $selectedPrefixId === 0 ? 'btn--primary' : 'btn--outline';
-            $allLabel = sanitize((string)__('notifications.center.filter_all'));
-            $html .= "<a href='{$catBaseUrl}' class='btn btn--sm {$allActive}'>{$allLabel}</a>";
-            foreach ($prefixes as $pref) {
-                $pId = is_object($pref) ? (int)($pref->id ?? 0) : (int)($pref['id'] ?? 0);
-                $pName = sanitize(is_object($pref) ? (string)($pref->name ?? '') : (string)($pref['name'] ?? ''));
-                $isActive = $selectedPrefixId === $pId ? 'btn--primary' : 'btn--outline';
-                $prefixUrl = sanitize($catBaseUrl . '?prefix=' . $pId);
-                $html .= "<a href='{$prefixUrl}' class='btn btn--sm {$isActive}'><i class='fa-solid fa-tag mr-1 text-[10px]'></i>{$pName}</a>";
-            }
-            $html .= "</div>";
+        if (!empty($p['show_filters']) && $catBaseUrl !== '') {
+            $toolbarRenderer = new DiscussionToolbarRenderer();
+            $html .= $toolbarRenderer->render(
+                $catBaseUrl,
+                $result,
+                $prefixes,
+                [],
+                false,
+                false,
+                '#thread-list-region',
+                $widgetId,
+                $bodyId,
+                $storageKey
+            );
         }
 
         if (empty($threads)) {
@@ -195,34 +227,37 @@ class ThreadListComponent extends AbstractComponent
             $html .= "</div>";
         }
 
-        if (isset($slots['pagination']) && (int)($slots['pagination']['totalPages'] ?? 1) > 1) {
-            $curPage = (int)($slots['pagination']['page'] ?? 1);
-            $totalPages = (int)($slots['pagination']['totalPages'] ?? 1);
-            $queryArgs = [];
-            if ($selectedPrefixId > 0) {
-                $queryArgs['prefix'] = $selectedPrefixId;
-            }
-            $navLabel = sanitize((string)__('admin.nav.topics'));
-            $prevLabel = sanitize((string)__('messages.previous'));
-            $nextLabel = sanitize((string)__('messages.next'));
+        $totalPages = $result->totalPages;
+        $curPage = $result->page;
+
+        if ($totalPages > 1) {
+            $buildPageUrl = static function (int $pNum) use ($catBaseUrl, $result): string {
+                $args = array_merge($result->toQueryParameters(false), ['page' => $pNum]);
+                $query = http_build_query($args);
+                return TextPresenter::safeText($catBaseUrl . (str_contains($catBaseUrl, '?') ? '&' : '?') . $query);
+            };
+
+            $navLabel = $this->sanitize((string)__('admin.nav.topics'));
+            $prevLabel = $this->sanitize((string)__('messages.previous'));
+            $nextLabel = $this->sanitize((string)__('messages.next'));
 
             $html .= "<nav class='pagination-nav' aria-label='{$navLabel}'>";
             if ($curPage > 1) {
-                $prevUrl = sanitize($catBaseUrl . '?' . http_build_query(array_merge($queryArgs, ['page' => $curPage - 1])));
-                $html .= "<a href='{$prevUrl}' class='btn btn--sm btn--outline'><i class='fa-solid fa-chevron-left mr-1'></i>{$prevLabel}</a>";
+                $prevUrl = $buildPageUrl($curPage - 1);
+                $html .= "<a href='{$prevUrl}' class='btn btn--sm btn--outline' hx-get='{$prevUrl}' hx-target='#thread-list-region' hx-swap='outerHTML' hx-push-url='true'><i class='fa-solid fa-chevron-left mr-1'></i>{$prevLabel}</a>";
             }
             for ($pNum = 1; $pNum <= $totalPages; $pNum++) {
                 if ($pNum === 1 || $pNum === $totalPages || abs($pNum - $curPage) <= 2) {
-                    $pUrl = sanitize($catBaseUrl . '?' . http_build_query(array_merge($queryArgs, ['page' => $pNum])));
+                    $pUrl = $buildPageUrl($pNum);
                     $btnClass = $pNum === $curPage ? 'btn--primary' : 'btn--outline';
-                    $html .= "<a href='{$pUrl}' class='btn btn--sm {$btnClass}'>{$pNum}</a>";
+                    $html .= "<a href='{$pUrl}' class='btn btn--sm {$btnClass}' hx-get='{$pUrl}' hx-target='#thread-list-region' hx-swap='outerHTML' hx-push-url='true'>{$pNum}</a>";
                 } elseif (abs($pNum - $curPage) === 3) {
                     $html .= "<span class='text-xs text-muted px-1'>&hellip;</span>";
                 }
             }
             if ($curPage < $totalPages) {
-                $nextUrl = sanitize($catBaseUrl . '?' . http_build_query(array_merge($queryArgs, ['page' => $curPage + 1])));
-                $html .= "<a href='{$nextUrl}' class='btn btn--sm btn--outline'>{$nextLabel}<i class='fa-solid fa-chevron-right ml-1'></i></a>";
+                $nextUrl = $buildPageUrl($curPage + 1);
+                $html .= "<a href='{$nextUrl}' class='btn btn--sm btn--outline' hx-get='{$nextUrl}' hx-target='#thread-list-region' hx-swap='outerHTML' hx-push-url='true'>{$nextLabel}<i class='fa-solid fa-chevron-right ml-1'></i></a>";
             }
             $html .= "</nav>";
         }
@@ -230,35 +265,23 @@ class ThreadListComponent extends AbstractComponent
         if (!empty($slots['has_more_threads'])) {
             $curPage = max(1, (int)($slots['thread_page'] ?? ($slots['pagination']['page'] ?? 1)));
             $nextPage = $curPage + 1;
-            $url = $catBaseUrl !== '' ? sanitize($catBaseUrl . '?page=' . $nextPage) : (function_exists('route') ? route('forum.index') . '?page=' . $nextPage : '/?page=' . $nextPage);
+            $url = $catBaseUrl !== '' ? $this->sanitize($catBaseUrl . '?page=' . $nextPage) : (function_exists('route') ? route('forum.index') . '?page=' . $nextPage : '/?page=' . $nextPage);
             $html .= "<div class='py-3 text-center text-xs text-muted' hx-get='{$url}' hx-trigger='revealed' hx-swap='outerHTML' hx-indicator='this' aria-live='polite'><span class='htmx-indicator'>" . $this->sanitize((string)__('messages.loading')) . "</span></div>";
         }
 
         $html .= "</section>";
+        $html .= "</div>";
+
         return $html;
     }
 
     private function renderDiscussionIndex(
         array $p,
-        array $slots,
-        array $threads,
-        array $prefixes,
-        string $widgetId,
-        mixed $cat,
-        string $catBaseUrl,
-        int $selectedPrefixId,
-        int $totalCount
+        array $slots, array $threads, array $prefixes, string $widgetId,
+        mixed $cat, string $catBaseUrl, int $selectedPrefixId, int $totalCount
     ): string {
         return (new DiscussionIndexRenderer())->render(
-            $p,
-            $slots,
-            $threads,
-            $prefixes,
-            $widgetId,
-            $cat,
-            $catBaseUrl,
-            $selectedPrefixId,
-            $totalCount
+            $p, $slots, $threads, $prefixes, $widgetId, $cat, $catBaseUrl, $selectedPrefixId, $totalCount
         );
     }
 }

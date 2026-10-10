@@ -25,6 +25,9 @@ export class ProfileModActions {
         sel.appendChild(opt);
       });
       this.reasonsLoaded = true;
+      if (typeof window !== 'undefined' && typeof window.refreshCustomSelect === 'function') {
+        window.refreshCustomSelect(sel);
+      }
     } catch {}
   }
 
@@ -50,6 +53,9 @@ export class ProfileModActions {
         });
       }
       this.categoriesLoaded = true;
+      if (typeof window !== 'undefined' && typeof window.refreshCustomSelect === 'function') {
+        window.refreshCustomSelect(sel);
+      }
     } catch {}
   }
 
@@ -69,6 +75,9 @@ export class ProfileModActions {
         sel.appendChild(opt);
       });
       this.rolesLoaded = true;
+      if (typeof window !== 'undefined' && typeof window.refreshCustomSelect === 'function') {
+        window.refreshCustomSelect(sel);
+      }
     } catch {}
   }
 

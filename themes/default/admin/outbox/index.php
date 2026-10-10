@@ -15,7 +15,11 @@ declare(strict_types=1);
                 </h1>
             </div>
         </div>
-        <div class="admin-page-hero__actions">
+        <div class="admin-page-hero__actions flex items-center gap-2">
+            <a href="<?= route('admin.outbox.dead_letter') ?>" class="admin-btn admin-btn--secondary">
+                <i class="fa-solid fa-triangle-exclamation text-rose-400"></i>
+                <span><?= sanitize(__('admin.modules.outbox.dead_letter_title')) ?></span>
+            </a>
             <form action="<?= route('admin.outbox.purge') ?>" method="POST" class="inline" data-confirm="<?= sanitize(__('admin.modules.outbox.confirm_purge')) ?>" <?= confirmation_dataset(route('admin.outbox.purge')) ?>>
                 <?= csrf_field() ?>
                 <button type="submit" class="admin-btn admin-btn--secondary">

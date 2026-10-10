@@ -44,7 +44,11 @@ class Thread
     {
         foreach ($attributes as $key => $val) {
             if (property_exists($this, $key)) {
-                $this->{$key} = $val;
+                if (in_array($key, ['is_locked', 'is_pinned', 'is_private', 'is_solved'], true) && $val !== null) {
+                    $this->{$key} = (bool)$val;
+                } else {
+                    $this->{$key} = $val;
+                }
             }
         }
         if (empty($this->created_at)) {

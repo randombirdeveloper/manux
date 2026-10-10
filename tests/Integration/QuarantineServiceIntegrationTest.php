@@ -51,4 +51,21 @@ final class QuarantineServiceIntegrationTest extends TestCase
         $feedbackSaved = $this->quarantineService->recordFeedback($verdictId, 'false_positive', 'Anime character name mistaken for word', 1, 'default');
         self::assertTrue($feedbackSaved);
     }
+
+    public function testSoftIsolationVisibilityRules(): void
+    {
+        $pdo = $this->connection->getPdo();
+        $pdo->exec("INSERT INTO moderation_verdicts (tenant_id, content_type, content_id, user_id, verdict, confidence_score, matched_rules, action_taken) VALUES ('default', 'post', 202, 10, 'quarantined', 90.0, '[]', 'quarantine')");
+        $verdictId = (int)$pdo->lastInsertId();
+
+        $this->quarantineService->quarantineContent($verdictId, 'post', 202, 'Toxic content', 'default');
+
+        self::assertTrue($this->quarantineService->isContentQuarantined('post', 202, 'default'));
+        self::assertFalse($this->quarantineService->isContentQuarantined('post', 999, 'default'));
+
+        self::assertTrue($this->quarantineService->canUserViewContent('post', 202, 10, 10, false, 'default'));
+        self::assertTrue($this->quarantineService->canUserViewContent('post', 202, 10, 99, true, 'default'));
+        self::assertFalse($this->quarantineService->canUserViewContent('post', 202, 10, 99, false, 'default'));
+        self::assertFalse($this->quarantineService->canUserViewContent('post', 202, 10, 0, false, 'default'));
+    }
 }

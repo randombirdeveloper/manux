@@ -97,15 +97,26 @@ final class ExtensionAutoloader
             return;
         }
 
-        $dir = dirname($this->cachePath);
-        if (!is_dir($dir)) {
-            @mkdir($dir, 0775, true);
-        }
+        try {
+            $dir = dirname($this->cachePath);
+            if (!is_dir($dir)) {
+                @mkdir($dir, 0777, true);
+            }
 
-        $content = '<?php' . PHP_EOL . PHP_EOL . 'declare(strict_types=1);' . PHP_EOL . PHP_EOL . 'return ' . var_export($this->prefixes, true) . ';' . PHP_EOL;
-        $tmp = $this->cachePath . '.' . bin2hex(random_bytes(6)) . '.tmp';
-        if (file_put_contents($tmp, $content, LOCK_EX) !== false) {
-            rename($tmp, $this->cachePath);
+            $content = '<?php' . PHP_EOL . PHP_EOL . 'declare(strict_types=1);' . PHP_EOL . PHP_EOL . 'return ' . var_export($this->prefixes, true) . ';' . PHP_EOL;
+            $tmp = $this->cachePath . '.' . bin2hex(random_bytes(6)) . '.tmp';
+            if (@file_put_contents($tmp, $content, LOCK_EX) !== false) {
+                @chmod($tmp, 0666);
+                if (@rename($tmp, $this->cachePath)) {
+                    @chmod($this->cachePath, 0666);
+                } else if (file_exists($tmp)) {
+                    @unlink($tmp);
+                }
+            }
+        } catch (\Throwable) {
+            if (isset($tmp) && file_exists($tmp)) {
+                @unlink($tmp);
+            }
         }
     }
 

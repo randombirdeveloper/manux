@@ -86,16 +86,23 @@ export const bindFormValidation = (root = document) => {
 };
 
 export const setupSearchCards = (root = document) => {
-  root.querySelectorAll('.search-card__form, .search-form').forEach(form => {
+  root.querySelectorAll('.search-card__form, .search-form, .content-missing-search-form, .notfound-search-form').forEach(form => {
     if (form.dataset.searchBound) return;
     form.dataset.searchBound = 'true';
-    const input = form.querySelector('.search-card__input, .search-form__input, input[type="search"]');
+    const input = form.querySelector('.search-card__input, .search-form__input, .content-missing-search-input, .notfound-search-input, input[type="search"]');
     const clearBtn = form.querySelector('.search-card__clear-btn, .search-form__clear');
+    const feedbackEl = form.parentElement?.querySelector('#content-missing-search-feedback, #notfound-search-feedback, .content-missing-search-feedback, .notfound-search-feedback') ||
+      document.getElementById('content-missing-search-feedback') ||
+      document.getElementById('notfound-search-feedback');
+
     if (!input) return;
 
     const clearError = () => {
       input.removeAttribute('aria-invalid');
       input.classList.remove('search-card__input--invalid');
+      if (feedbackEl) {
+        feedbackEl.classList.add('hidden');
+      }
     };
 
     const updateClear = () => {
@@ -132,9 +139,12 @@ export const setupSearchCards = (root = document) => {
         }
         input.setAttribute('aria-invalid', 'true');
         input.classList.add('search-card__input--invalid');
+        if (feedbackEl) {
+          feedbackEl.classList.remove('hidden');
+        }
         input.focus();
         const emptyMsg = form.dataset.errorEmpty || document.querySelector('[data-swal-config]')?.dataset?.searchEmpty || '';
-        if (emptyMsg && typeof Swal !== 'undefined') {
+        if (emptyMsg && typeof Swal !== 'undefined' && !feedbackEl) {
           Swal.fire({
             icon: 'warning',
             text: emptyMsg,
@@ -149,7 +159,7 @@ export const setupSearchCards = (root = document) => {
       return true;
     };
 
-    const searchBtn = form.querySelector('.search-card__btn, button[type="submit"]');
+    const searchBtn = form.querySelector('.search-card__btn, .content-missing-search-btn, .notfound-search-btn, button[type="submit"]');
     if (searchBtn) {
       searchBtn.addEventListener('click', (e) => {
         if (!validate(e)) {

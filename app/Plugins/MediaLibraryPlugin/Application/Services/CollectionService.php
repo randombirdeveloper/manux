@@ -15,7 +15,8 @@ class CollectionService
 {
     public function __construct(
         private MediaCustomListRepositoryInterface $listRepo,
-        private MediaItemRepositoryInterface $itemRepo
+        private MediaItemRepositoryInterface $itemRepo,
+        private ?MediaListProjectionRebuilder $rebuilder = null
     ) {
     }
 
@@ -49,6 +50,10 @@ class CollectionService
 
         $id = $this->listRepo->save($list);
         $list->setId($id);
+
+        if ($this->rebuilder !== null) {
+            $this->rebuilder->rebuildForCustomList($id, $list->getTenantId());
+        }
 
         return $list;
     }
@@ -87,8 +92,20 @@ class CollectionService
             $list->setIsRanked((bool)$data['is_ranked']);
         }
 
+        if (array_key_exists('cover_image_path', $data)) {
+            $list->setCoverImagePath($data['cover_image_path'] !== null ? (string)$data['cover_image_path'] : null);
+        }
+
+        if (array_key_exists('cover_entry_id', $data)) {
+            $list->setCoverEntryId($data['cover_entry_id'] !== null ? (int)$data['cover_entry_id'] : null);
+        }
+
         $list->setUpdatedAt(date('Y-m-d H:i:s'));
         $this->listRepo->update($list);
+
+        if ($this->rebuilder !== null) {
+            $this->rebuilder->rebuildForCustomList($listId, $list->getTenantId());
+        }
 
         return $list;
     }
@@ -100,7 +117,12 @@ class CollectionService
             throw new InvalidArgumentException(__('media.errors.list_not_found'));
         }
 
+        $tenantId = $list->getTenantId();
         $this->listRepo->delete($listId);
+
+        if ($this->rebuilder !== null) {
+            $this->rebuilder->deleteForList('collection', $listId, $tenantId);
+        }
     }
 
     public function addItem(int $userId, int $listId, int $mediaItemId, ?string $notes = null): MediaCustomListItem
@@ -137,6 +159,10 @@ class CollectionService
         $listItem->setId($id);
         $listItem->setMediaItem($item);
 
+        if ($this->rebuilder !== null) {
+            $this->rebuilder->rebuildForCustomList($listId, $list->getTenantId());
+        }
+
         return $listItem;
     }
 
@@ -148,6 +174,10 @@ class CollectionService
         }
 
         $this->listRepo->removeItem($listId, $mediaItemId);
+
+        if ($this->rebuilder !== null) {
+            $this->rebuilder->rebuildForCustomList($listId, $list->getTenantId());
+        }
     }
 
     public function reorderItems(int $userId, int $listId, array $orderedMediaItemIds): void
@@ -158,6 +188,10 @@ class CollectionService
         }
 
         $this->listRepo->reorderItems($listId, $orderedMediaItemIds);
+
+        if ($this->rebuilder !== null) {
+            $this->rebuilder->rebuildForCustomList($listId, $list->getTenantId());
+        }
     }
 
     public function duplicate(int $userId, int $listId): MediaCustomList

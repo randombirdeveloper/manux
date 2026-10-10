@@ -101,6 +101,7 @@ $isThread = !empty($pageNavigation['thread']);
         <a href="<?= sanitize(route('login')) ?>"
            class="mobile-bottom-bar-item <?= $isProfile ? 'active' : '' ?>"
            data-nav-target="profile"
+           hx-boost="false"
            <?= $isProfile ? 'aria-current="page"' : '' ?>
            aria-label="<?= sanitize((string)__('components.bottom_bar.login')) ?>">
             <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>

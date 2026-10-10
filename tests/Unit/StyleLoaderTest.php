@@ -289,6 +289,90 @@ final class StyleLoaderTest extends TestCase
         $this->assertTrue($this->loader->hasScript('user_settings_js'));
         $scripts = $this->loader->renderScripts(true);
         $this->assertStringContainsString('id="script-user_settings_js"', $scripts);
-        $this->assertStringContainsString('defer="defer"', $scripts);
+        $this->assertStringContainsString('type="module"', $scripts);
+    }
+
+    public function testNavigationAssetsManifestGenerationAndStructure(): void
+    {
+        $this->loader->clear();
+        $this->loader->loadDefaults('forum');
+        $this->loader->enqueue('leaderboard_css');
+        $this->loader->enqueue('theme_leaderboard_js');
+
+        $manifest = $this->loader->getNavigationAssets();
+        $this->assertSame('forum', $manifest['scope']);
+        $this->assertArrayHasKey('styles', $manifest);
+        $this->assertArrayHasKey('scripts', $manifest);
+
+        $styleHandles = array_column($manifest['styles'], 'handle');
+        $this->assertContains('theme_critical', $styleHandles);
+        $this->assertContains('theme_core', $styleHandles);
+        $this->assertContains('leaderboard_css', $styleHandles);
+
+        $lastStyle = end($manifest['styles']);
+        $this->assertSame('leaderboard_css', $lastStyle['handle']);
+        $this->assertSame('style-leaderboard_css', $lastStyle['id']);
+        $this->assertStringContainsString('leaderboard', $lastStyle['url']);
+
+        $scriptHandles = array_column($manifest['scripts'], 'handle');
+        $this->assertContains('htmx', $scriptHandles);
+        $this->assertContains('asset_manager_js', $scriptHandles);
+        $this->assertContains('theme_leaderboard_js', $scriptHandles);
+
+        $forumScriptMap = [];
+        foreach ($manifest['scripts'] as $script) {
+            $forumScriptMap[$script['handle']] = $script;
+        }
+        $this->assertArrayHasKey('asset_manager_js', $forumScriptMap);
+        $this->assertSame('module', $forumScriptMap['asset_manager_js']['type']);
+        $this->assertSame('true', $forumScriptMap['asset_manager_js']['attributes']['hx-preserve'] ?? null);
+
+        $renderedHtml = $this->loader->renderNavigationManifest();
+        $this->assertStringStartsWith('<script id="navigation-assets" type="application/json">', $renderedHtml);
+        $this->assertStringEndsWith("</script>\n", $renderedHtml);
+
+        $jsonStr = trim(str_replace(['<script id="navigation-assets" type="application/json">', '</script>'], '', $renderedHtml));
+        $decoded = json_decode($jsonStr, true);
+        $this->assertIsArray($decoded);
+        $this->assertSame('forum', $decoded['scope']);
+        $this->assertCount(count($manifest['styles']), $decoded['styles']);
+        $this->assertCount(count($manifest['scripts']), $decoded['scripts']);
+
+        $decodedScriptMap = [];
+        foreach ($decoded['scripts'] as $script) {
+            $decodedScriptMap[$script['handle']] = $script;
+        }
+        $this->assertArrayHasKey('asset_manager_js', $decodedScriptMap);
+        $this->assertSame('module', $decodedScriptMap['asset_manager_js']['type']);
+    }
+
+    public function testNavigationAssetsManifestAdminScopeAndAttributes(): void
+    {
+        $this->loader->clear();
+        $this->loader->loadDefaults('admin');
+        $this->loader->enqueue('admin_roles_js');
+
+        $manifest = $this->loader->getNavigationAssets();
+        $this->assertSame('admin', $manifest['scope']);
+
+        $scriptMap = [];
+        foreach ($manifest['scripts'] as $script) {
+            $scriptMap[$script['handle']] = $script;
+        }
+
+        $this->assertArrayHasKey('asset_manager_js', $scriptMap);
+        $this->assertSame('module', $scriptMap['asset_manager_js']['type']);
+        $this->assertSame('true', $scriptMap['asset_manager_js']['attributes']['hx-preserve'] ?? null);
+
+        $this->assertArrayHasKey('htmx_ext_head_support', $scriptMap);
+        $headSupport = $scriptMap['htmx_ext_head_support'];
+        $this->assertSame('sha384-alEpTwaoXBHw9xh1d3fDZ4lNnOqQYkcIaRQTSQXgSZnAhcnj1H4F27lOZ1Eci1Sp', $headSupport['integrity']);
+        $this->assertSame('anonymous', $headSupport['crossorigin']);
+        $this->assertFalse($headSupport['in_footer']);
+
+        $this->assertArrayHasKey('admin_roles_js', $scriptMap);
+        $rolesScript = $scriptMap['admin_roles_js'];
+        $this->assertSame('script-admin_roles_js', $rolesScript['id']);
+        $this->assertStringContainsString('admin-roles', $rolesScript['url']);
     }
 }

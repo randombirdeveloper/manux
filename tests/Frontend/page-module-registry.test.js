@@ -81,4 +81,24 @@ describe('PageModuleRegistry', () => {
     unmountModules(document.body);
     expect(unmountFn).toHaveBeenCalledWith(document.body);
   });
+
+  it('supports dynamic async loader for lazy module loading', async () => {
+    const asyncMount = vi.fn();
+    const asyncLoader = vi.fn().mockResolvedValue({
+      mount: asyncMount
+    });
+
+    document.body.innerHTML = '<div class="lazy-widget"></div>';
+
+    registerPageModule('lazy-module', {
+      selector: '.lazy-widget',
+      loader: asyncLoader
+    });
+
+    mountModules(document.body);
+    expect(asyncLoader).toHaveBeenCalled();
+
+    await Promise.resolve();
+    expect(asyncMount).toHaveBeenCalledWith(document.body);
+  });
 });

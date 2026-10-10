@@ -14,6 +14,9 @@ describe('Page Transition & Center Loader Lifecycle Test', () => {
             <html lang="tr">
             <body>
                 <div id="spa-progress-bar" class="spa-progress-bar"></div>
+                <div id="spa-center-loader" class="spa-center-loader" data-loading-text="Yükleniyor..." aria-hidden="true">
+                    <span data-loading-label>Yükleniyor...</span>
+                </div>
                 <main id="main-content">
                     <h1>Initial Page Content</h1>
                 </main>
@@ -87,7 +90,7 @@ describe('Page Transition & Center Loader Lifecycle Test', () => {
         expect(centerLoader.textContent).toContain('Yükleniyor...');
     });
 
-    it('clears is-page-transitioning and hides center loader immediately on afterSwap', () => {
+    it('retains loader on afterSwap and clears is-page-transitioning and hides center loader on app:pageReady', () => {
         const beforeRequestEvent = new window.CustomEvent('htmx:beforeRequest', {
             bubbles: true,
             detail: {
@@ -111,6 +114,18 @@ describe('Page Transition & Center Loader Lifecycle Test', () => {
             }
         });
         document.dispatchEvent(afterSwapEvent);
+
+        expect(document.body.classList.contains('is-page-transitioning')).toBe(true);
+        expect(centerLoader.classList.contains('is-visible')).toBe(true);
+
+        const pageReadyEvent = new window.CustomEvent('app:pageReady', {
+            bubbles: true,
+            detail: {
+                url: 'https://forum.example.test/forum',
+                root: document.getElementById('main-content'),
+            }
+        });
+        document.dispatchEvent(pageReadyEvent);
 
         expect(document.body.classList.contains('is-page-transitioning')).toBe(false);
         expect(centerLoader.classList.contains('is-visible')).toBe(false);

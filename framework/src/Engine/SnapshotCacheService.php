@@ -83,31 +83,48 @@ final class SnapshotCacheService
         string $catalogFingerprint = '',
         string $appRelease = ''
     ): bool {
-        $dir = dirname($this->cachePath);
-        if (!is_dir($dir) && !mkdir($dir, 0777, true) && !is_dir($dir)) {
+        try {
+            $dir = dirname($this->cachePath);
+            if (!is_dir($dir) && !@mkdir($dir, 0777, true) && !is_dir($dir)) {
+                return false;
+            }
+
+            $payload = [
+                'scope' => $snapshot->getScope()->getKey(),
+                'revision' => $snapshot->getRevision(),
+                'activeIds' => $snapshot->getActiveIds(),
+                'manifests' => $this->hydrator->dehydrateCollection($snapshot->getManifests()),
+                'timestamp' => $snapshot->getTimestamp(),
+                'fingerprint' => $snapshot->getFingerprint(),
+                'catalogFingerprint' => $catalogFingerprint,
+                'appRelease' => $appRelease,
+                'schemaVersion' => '2.0',
+            ];
+
+            $code = "<?php\n\ndeclare(strict_types=1);\n\nreturn " . var_export($payload, true) . ";\n";
+            $tmp = $this->cachePath . '.' . bin2hex(random_bytes(6)) . '.tmp';
+
+            if (@file_put_contents($tmp, $code, LOCK_EX) === false) {
+                return false;
+            }
+
+            @chmod($tmp, 0666);
+            $renamed = @rename($tmp, $this->cachePath);
+            if ($renamed) {
+                @chmod($this->cachePath, 0666);
+                return true;
+            }
+
+            if (file_exists($tmp)) {
+                @unlink($tmp);
+            }
+            return false;
+        } catch (\Throwable) {
+            if (isset($tmp) && file_exists($tmp)) {
+                @unlink($tmp);
+            }
             return false;
         }
-
-        $payload = [
-            'scope' => $snapshot->getScope()->getKey(),
-            'revision' => $snapshot->getRevision(),
-            'activeIds' => $snapshot->getActiveIds(),
-            'manifests' => $this->hydrator->dehydrateCollection($snapshot->getManifests()),
-            'timestamp' => $snapshot->getTimestamp(),
-            'fingerprint' => $snapshot->getFingerprint(),
-            'catalogFingerprint' => $catalogFingerprint,
-            'appRelease' => $appRelease,
-            'schemaVersion' => '2.0',
-        ];
-
-        $code = "<?php\n\ndeclare(strict_types=1);\n\nreturn " . var_export($payload, true) . ";\n";
-        $tmp = $this->cachePath . '.' . bin2hex(random_bytes(6)) . '.tmp';
-
-        if (file_put_contents($tmp, $code, LOCK_EX) === false) {
-            return false;
-        }
-
-        return rename($tmp, $this->cachePath);
     }
 
     public function clearCache(): bool

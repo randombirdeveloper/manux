@@ -1,10 +1,10 @@
-import { applyMarkdownFormat } from './blog-editor/BlogEditorMarkdownToolbar.js';
 import { createBlogAutosaver } from './blog-editor/BlogEditorAutosaver.js';
-import { bindInlineImageUpload, bindCoverImageUpload } from './blog-editor/BlogEditorMediaUploader.js';
-import { updateLivePreview } from './blog-editor/BlogEditorPreview.js';
+import { bindCoverImageUpload } from './blog-editor/BlogEditorMediaUploader.js';
+import { createBlogEditorStatus } from './blog-editor/BlogEditorStatus.js';
+import { createBlogTagPreview } from './blog-editor/BlogEditorTagPreview.js';
 import { initBlogComments, unmountBlogComments } from './blog-comments.js';
 
-export { initBlogComments, unmountBlogComments };
+export { initBlogComments, unmountBlogComments, createBlogTagPreview };
 
 export function initBlogEditor(scope = document) {
   const editor = scope.querySelector('[data-blog-editor="true"]:not([data-bound="1"])');
@@ -17,22 +17,22 @@ export function initBlogEditor(scope = document) {
   const form = editor.querySelector('#blog-editor-form');
   const titleInput = editor.querySelector('#article-title');
   const contentTextarea = editor.querySelector('#article-content');
+  const richEditor = editor.querySelector('[data-rich-editor="true"]');
   const excerptTextarea = editor.querySelector('#article-excerpt');
   const versionInput = editor.querySelector('#blog-editor-version');
   const autosaveBadge = editor.querySelector('#autosave-status');
   const btnPreview = editor.querySelector('#btn-toggle-preview');
-  const bodyContainer = editor.querySelector('#editor-body-container');
-  const previewPane = editor.querySelector('#editor-live-preview');
   const coverFileInput = editor.querySelector('#cover-file-input');
   const coverPathInput = editor.querySelector('#cover-image-path');
   const coverPreviewBox = editor.querySelector('#cover-preview-box');
-  const inlineImageInput = editor.querySelector('#inline-image-file-input');
 
   const autosaveUrl = editor.getAttribute('data-autosave-url') || '';
-  const previewUrl = editor.getAttribute('data-preview-url') || '';
   const uploadUrl = editor.getAttribute('data-upload-url') || '';
-
-  let isPreviewVisible = false;
+  const status = createBlogEditorStatus(editor);
+  const errorTitle = editor.dataset.errorTitle || '';
+  const validationTitle = editor.dataset.validationTitle || errorTitle;
+  const saveError = editor.dataset.saveError || '';
+  const uploadError = editor.dataset.uploadError || '';
 
   const autosaver = createBlogAutosaver({
     form,
@@ -41,20 +41,33 @@ export function initBlogEditor(scope = document) {
     versionInput,
     autosaveBadge,
     autosaveUrl,
+    editor,
+    onStatus: (variant, message) => status.show(variant, errorTitle, message || saveError),
+    fallbackError: saveError,
   });
 
   const markDirty = (cb) => autosaver.markDirty(cb);
 
   if (titleInput) {
-    titleInput.addEventListener('input', () => markDirty());
+    titleInput.addEventListener('input', () => {
+      titleInput.removeAttribute('aria-invalid');
+      status.hide();
+      markDirty();
+    });
   }
-  if (contentTextarea) {
+  if (richEditor) {
+    richEditor.addEventListener('rich-editor:change', () => {
+      richEditor.removeAttribute('aria-invalid');
+      status.hide();
+      markDirty();
+    });
+    richEditor.addEventListener('rich-editor:error', (event) => {
+      status.show('danger', errorTitle, event.detail?.message || uploadError);
+    });
+  } else if (contentTextarea) {
     contentTextarea.addEventListener('input', () => {
-      markDirty(() => {
-        if (isPreviewVisible) {
-          updateLivePreview(contentTextarea, previewPane, previewUrl);
-        }
-      });
+      status.hide();
+      markDirty();
     });
   }
   if (excerptTextarea) {
@@ -72,36 +85,20 @@ export function initBlogEditor(scope = document) {
   const tagsInput = editor.querySelector('#article-tags');
   if (tagsInput) {
     tagsInput.addEventListener('input', () => markDirty());
+    createBlogTagPreview({ editor, input: tagsInput, onDirty: markDirty });
   }
 
-  const formatButtons = editor.querySelectorAll('.blog-tb-btn[data-format]');
-  formatButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const format = btn.getAttribute('data-format');
-      if (format === 'image') {
-        if (inlineImageInput) {
-          inlineImageInput.click();
-        }
-      } else {
-        applyMarkdownFormat(contentTextarea, format, () => markDirty());
-      }
-    });
-  });
-
-  bindInlineImageUpload(inlineImageInput, contentTextarea, uploadUrl, markDirty);
-  bindCoverImageUpload(coverFileInput, coverPathInput, coverPreviewBox, uploadUrl, markDirty);
+  bindCoverImageUpload(coverFileInput, coverPathInput, coverPreviewBox, uploadUrl, markDirty, (message) => {
+    status.show('danger', errorTitle, message || uploadError);
+  }, uploadError);
 
   if (btnPreview) {
     btnPreview.addEventListener('click', () => {
-      isPreviewVisible = !isPreviewVisible;
-      if (bodyContainer) {
-        bodyContainer.classList.toggle('is-split', isPreviewVisible);
-      }
-      if (previewPane) {
-        previewPane.style.display = isPreviewVisible ? 'block' : 'none';
-        if (isPreviewVisible) {
-          updateLivePreview(contentTextarea, previewPane, previewUrl);
-        }
+      const instance = richEditor?._richEditorInstance;
+      if (instance && typeof instance.setMode === 'function') {
+        instance.setMode('preview');
+      } else {
+        richEditor?.querySelector('[data-rich-editor-tab="preview"]')?.click();
       }
     });
   }
@@ -114,8 +111,69 @@ export function initBlogEditor(scope = document) {
   });
 
   if (form) {
-    form.addEventListener('submit', () => {
-      autosaver.resetDirty();
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const instance = richEditor?._richEditorInstance;
+      if (instance && typeof instance.syncToTextarea === 'function') {
+        instance.syncToTextarea();
+      }
+
+      const title = titleInput?.value.trim() || '';
+      const content = instance && typeof instance.getMarkdown === 'function'
+        ? instance.getMarkdown().trim()
+        : contentTextarea?.value.trim() || '';
+
+      if (!title) {
+        titleInput?.setAttribute('aria-invalid', 'true');
+        status.show('danger', validationTitle, editor.dataset.titleRequired || '');
+        titleInput?.focus();
+        return;
+      }
+
+      if (!content) {
+        richEditor?.setAttribute('aria-invalid', 'true');
+        status.show('danger', validationTitle, editor.dataset.contentRequired || '');
+        instance?.focus();
+        return;
+      }
+
+      autosaver.cancelPending();
+      status.hide();
+      const submitButton = form.querySelector('button[type="submit"]');
+      if (submitButton) {
+        submitButton.disabled = true;
+      }
+
+      try {
+        const response = await fetch(form.action, {
+          method: form.method || 'POST',
+          headers: {
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+          },
+          body: new FormData(form),
+        });
+
+        if (response.redirected) {
+          autosaver.resetDirty();
+          window.location.assign(response.url);
+          return;
+        }
+
+        if (!response.ok) {
+          const data = await response.json().catch(() => ({}));
+          status.show('danger', errorTitle, data.error || data.message || saveError);
+          return;
+        }
+
+        autosaver.resetDirty();
+      } catch (error) {
+        status.show('danger', errorTitle, error instanceof Error && error.message ? error.message : saveError);
+      } finally {
+        if (submitButton) {
+          submitButton.disabled = false;
+        }
+      }
     });
   }
 }
@@ -130,8 +188,12 @@ if (typeof document !== 'undefined') {
     initBlogEditor(document);
     initBlogComments(document);
   }
+  document.addEventListener('app:pageReady', (e) => {
+    initBlogEditor(e.detail?.rootElement || document);
+    initBlogComments(e.detail?.rootElement || document);
+  });
   document.addEventListener('htmx:afterSwap', (e) => {
-    initBlogEditor(e.detail.target || document);
-    initBlogComments(e.detail.target || document);
+    initBlogEditor(e.detail?.target || document);
+    initBlogComments(e.detail?.target || document);
   });
 }

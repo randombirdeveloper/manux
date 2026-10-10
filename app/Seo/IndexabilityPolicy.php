@@ -21,6 +21,7 @@ final class IndexabilityPolicy implements IndexabilityPolicyInterface
         '2fa.setup',
         '2fa.verify',
         '2fa.disable',
+        'media.lists.mine',
     ];
 
     private const NON_INDEXABLE_PATH_PREFIXES = [
@@ -143,6 +144,7 @@ final class IndexabilityPolicy implements IndexabilityPolicyInterface
             'notifications.index', 'conversations.index', 'conversations.show',
             'messages.index',
             'bookmarks.index', 'subscriptions.index', 'user.settings',
+            'media.lists.mine',
         ];
         if (class_exists(\App\Core\Routing\RouteCatalog::class)) {
             $catalog = \App\Core\Routing\RouteCatalog::getDefaultInstance();

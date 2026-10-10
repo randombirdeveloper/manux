@@ -1,7 +1,7 @@
 {
     "version": "1.0.0",
-    "generated_at": "2026-10-06T22:52:55Z",
-    "total_routes": 621,
+    "generated_at": "2026-10-08T20:07:48Z",
+    "total_routes": 633,
     "routes": [
         {
             "name": "forum.index",
@@ -1415,6 +1415,18 @@
             "policy_type": "stable_admin"
         },
         {
+            "name": "admin.members.impersonate",
+            "path": "/admin/members/impersonate/{id}",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": "member.edit",
+            "plugin": null,
+            "policy_type": "stable_admin"
+        },
+        {
             "name": "admin.members.unban",
             "path": "/admin/members/unban/{id}",
             "scope": "web",
@@ -1624,6 +1636,54 @@
             "scope": "web",
             "methods": [
                 "GET"
+            ],
+            "authenticated": false,
+            "permission": "system.logs",
+            "plugin": null,
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.outbox.dead_letter",
+            "path": "/admin/outbox/dead-letter",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": "system.logs",
+            "plugin": null,
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.outbox.dead_letter.delete",
+            "path": "/admin/outbox/dead-letter/delete/{id}",
+            "scope": "web",
+            "methods": [
+                "DELETE"
+            ],
+            "authenticated": false,
+            "permission": "system.logs",
+            "plugin": null,
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.outbox.dead_letter.retry_all",
+            "path": "/admin/outbox/dead-letter/retry-all",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": "system.logs",
+            "plugin": null,
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.outbox.dead_letter.retry",
+            "path": "/admin/outbox/dead-letter/retry/{id}",
+            "scope": "web",
+            "methods": [
+                "POST"
             ],
             "authenticated": false,
             "permission": "system.logs",
@@ -3784,6 +3844,18 @@
             "policy_type": "stable_machine"
         },
         {
+            "name": "api.v1.csrf_token",
+            "path": "/api/v1/csrf-token",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
             "name": "api.v1.decorations.banner",
             "path": "/api/v1/decorations/banner",
             "scope": "api",
@@ -4150,6 +4222,42 @@
             "methods": [
                 "PUT",
                 "POST"
+            ],
+            "authenticated": true,
+            "permission": null,
+            "plugin": "media-library",
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.lists.index",
+            "path": "/api/v1/lists",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "media-library",
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.lists.like",
+            "path": "/api/v1/lists/{kind}/{id}/like",
+            "scope": "api",
+            "methods": [
+                "PUT"
+            ],
+            "authenticated": true,
+            "permission": null,
+            "plugin": "media-library",
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.lists.unlike",
+            "path": "/api/v1/lists/{kind}/{id}/like",
+            "scope": "api",
+            "methods": [
+                "DELETE"
             ],
             "authenticated": true,
             "permission": null,
@@ -6442,6 +6550,18 @@
             "policy_type": "localized_public"
         },
         {
+            "name": "impersonation.leave",
+            "path": "/impersonation/leave",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": null,
+            "policy_type": "localized_public"
+        },
+        {
             "name": "leaderboard.index",
             "path": "/leaderboard",
             "scope": "web",
@@ -6468,6 +6588,30 @@
         {
             "name": "media.library.user",
             "path": "/library/{username}",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "media-library",
+            "policy_type": "localized_public"
+        },
+        {
+            "name": "media.lists.index",
+            "path": "/lists",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "media-library",
+            "policy_type": "localized_public"
+        },
+        {
+            "name": "media.lists.mine",
+            "path": "/lists/mine",
             "scope": "web",
             "methods": [
                 "GET"

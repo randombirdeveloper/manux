@@ -49,6 +49,7 @@
         "@tiptap/pm": "^3.31.3",
         "@tiptap/starter-kit": "^3.31.3",
         "htmx.org": "^2.0.10",
+        "idiomorph": "^0.8.0",
         "lowlight": "^3.3.0",
         "sortablejs": "^1.15.7",
         "swiper": "^14.2.0"

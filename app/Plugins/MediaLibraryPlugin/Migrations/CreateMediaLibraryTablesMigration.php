@@ -81,6 +81,8 @@ class CreateMediaLibraryTablesMigration extends Migration
                 slug VARCHAR(255) NOT NULL,
                 description TEXT NULL,
                 visibility VARCHAR(32) NOT NULL DEFAULT 'public',
+                cover_image_path VARCHAR(500) NULL,
+                cover_entry_id INTEGER NULL,
                 is_ranked INTEGER NOT NULL DEFAULT 0,
                 entries_count INTEGER NOT NULL DEFAULT 0,
                 created_at DATETIME NOT NULL,
@@ -145,6 +147,44 @@ class CreateMediaLibraryTablesMigration extends Migration
                 created_at DATETIME NOT NULL,
                 UNIQUE(provider, provider_item_id, media_type)
             )");
+
+            $pdo->exec("CREATE TABLE IF NOT EXISTS media_list_discovery_index (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                tenant_id VARCHAR(64) NOT NULL DEFAULT 'default',
+                list_kind VARCHAR(32) NOT NULL,
+                list_id INTEGER NOT NULL,
+                owner_user_id INTEGER NOT NULL,
+                title VARCHAR(255) NOT NULL,
+                slug VARCHAR(255) NOT NULL,
+                description TEXT NULL,
+                visibility VARCHAR(32) NOT NULL DEFAULT 'public',
+                cover_image_path VARCHAR(500) NULL,
+                cover_entry_id INTEGER NULL,
+                entries_count INTEGER NOT NULL DEFAULT 0,
+                anime_count INTEGER NOT NULL DEFAULT 0,
+                manga_count INTEGER NOT NULL DEFAULT 0,
+                like_count INTEGER NOT NULL DEFAULT 0,
+                created_at DATETIME NOT NULL,
+                updated_at DATETIME NOT NULL,
+                UNIQUE(tenant_id, list_kind, list_id)
+            )");
+            $pdo->exec("CREATE INDEX IF NOT EXISTS idx_mldi_discovery ON media_list_discovery_index (tenant_id, visibility, list_kind, updated_at)");
+            $pdo->exec("CREATE INDEX IF NOT EXISTS idx_mldi_owner ON media_list_discovery_index (tenant_id, owner_user_id, updated_at)");
+            $pdo->exec("CREATE INDEX IF NOT EXISTS idx_mldi_likes ON media_list_discovery_index (tenant_id, visibility, like_count)");
+            $pdo->exec("CREATE INDEX IF NOT EXISTS idx_mldi_entries ON media_list_discovery_index (tenant_id, visibility, entries_count)");
+            $pdo->exec("CREATE INDEX IF NOT EXISTS idx_mldi_created ON media_list_discovery_index (tenant_id, visibility, created_at)");
+
+            $pdo->exec("CREATE TABLE IF NOT EXISTS media_list_likes (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                tenant_id VARCHAR(64) NOT NULL DEFAULT 'default',
+                list_kind VARCHAR(32) NOT NULL,
+                list_id INTEGER NOT NULL,
+                user_id INTEGER NOT NULL,
+                created_at DATETIME NOT NULL,
+                UNIQUE(tenant_id, list_kind, list_id, user_id)
+            )");
+            $pdo->exec("CREATE INDEX IF NOT EXISTS idx_mll_list ON media_list_likes (tenant_id, list_kind, list_id)");
+            $pdo->exec("CREATE INDEX IF NOT EXISTS idx_mll_user ON media_list_likes (tenant_id, user_id, created_at)");
         } else {
             $pdo->exec("CREATE TABLE IF NOT EXISTS media_items (
                 id INT AUTO_INCREMENT PRIMARY KEY,
@@ -212,6 +252,8 @@ class CreateMediaLibraryTablesMigration extends Migration
                 slug VARCHAR(255) NOT NULL,
                 description TEXT NULL,
                 visibility VARCHAR(32) NOT NULL DEFAULT 'public',
+                cover_image_path VARCHAR(500) NULL,
+                cover_entry_id INT NULL,
                 is_ranked TINYINT(1) NOT NULL DEFAULT 0,
                 entries_count INT NOT NULL DEFAULT 0,
                 created_at DATETIME NOT NULL,
@@ -276,12 +318,52 @@ class CreateMediaLibraryTablesMigration extends Migration
                 created_at DATETIME NOT NULL,
                 UNIQUE KEY uq_media_provider_cache (provider, provider_item_id, media_type)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+            $pdo->exec("CREATE TABLE IF NOT EXISTS media_list_discovery_index (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                tenant_id VARCHAR(64) NOT NULL DEFAULT 'default',
+                list_kind VARCHAR(32) NOT NULL,
+                list_id INT NOT NULL,
+                owner_user_id INT NOT NULL,
+                title VARCHAR(255) NOT NULL,
+                slug VARCHAR(255) NOT NULL,
+                description TEXT NULL,
+                visibility VARCHAR(32) NOT NULL DEFAULT 'public',
+                cover_image_path VARCHAR(500) NULL,
+                cover_entry_id INT NULL,
+                entries_count INT NOT NULL DEFAULT 0,
+                anime_count INT NOT NULL DEFAULT 0,
+                manga_count INT NOT NULL DEFAULT 0,
+                like_count INT NOT NULL DEFAULT 0,
+                created_at DATETIME NOT NULL,
+                updated_at DATETIME NOT NULL,
+                UNIQUE KEY uq_mldi_item (tenant_id, list_kind, list_id),
+                INDEX idx_mldi_discovery (tenant_id, visibility, list_kind, updated_at),
+                INDEX idx_mldi_owner (tenant_id, owner_user_id, updated_at),
+                INDEX idx_mldi_likes (tenant_id, visibility, like_count),
+                INDEX idx_mldi_entries (tenant_id, visibility, entries_count),
+                INDEX idx_mldi_created (tenant_id, visibility, created_at)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+            $pdo->exec("CREATE TABLE IF NOT EXISTS media_list_likes (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                tenant_id VARCHAR(64) NOT NULL DEFAULT 'default',
+                list_kind VARCHAR(32) NOT NULL,
+                list_id INT NOT NULL,
+                user_id INT NOT NULL,
+                created_at DATETIME NOT NULL,
+                UNIQUE KEY uq_mll_item_user (tenant_id, list_kind, list_id, user_id),
+                INDEX idx_mll_list (tenant_id, list_kind, list_id),
+                INDEX idx_mll_user (tenant_id, user_id, created_at)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
         }
     }
 
     public function down(object $pdo): void
     {
         assert($pdo instanceof PDO || $pdo instanceof \App\Database\MemoryPdo || $pdo instanceof \App\Database\MigrationDatabase);
+        $pdo->exec("DROP TABLE IF EXISTS media_list_likes");
+        $pdo->exec("DROP TABLE IF EXISTS media_list_discovery_index");
         $pdo->exec("DROP TABLE IF EXISTS media_provider_cache");
         $pdo->exec("DROP TABLE IF EXISTS media_tier_lists");
         $pdo->exec("DROP TABLE IF EXISTS media_tier_templates");

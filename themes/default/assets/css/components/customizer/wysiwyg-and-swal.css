@@ -62,13 +62,15 @@
 
 .notification-indicator {
     position: absolute;
-    top: 4px;
-    right: 4px;
+    top: 6px;
+    right: 6px;
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background-color: var(--color-primary);
-    box-shadow: 0 0 0 2px var(--color-surface);
+    background-color: var(--color-danger, #ef4444);
+    box-shadow: 0 0 0 2px var(--color-surface, #1e293b);
+    pointer-events: none;
+    z-index: 10;
 }
 
 .swal2-custom-popup {

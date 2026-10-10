@@ -200,6 +200,211 @@ function testConnection(provider) {
 }
 
 let mediaLibraryBound = false;
+let discoveryAbortController = null;
+let discoverySearchTimer = null;
+
+function rollbackLikeState(btn, wasLiked, prevCount, errorMessage) {
+    btn.dataset.isLiked = wasLiked ? '1' : '0';
+    btn.dataset.likeCount = String(prevCount);
+    btn.classList.toggle('is-liked', wasLiked);
+    const icon = btn.querySelector('i');
+    if (icon) {
+        icon.className = wasLiked ? 'fa-solid fa-heart' : 'fa-regular fa-heart';
+    }
+    const countEl = btn.querySelector('.media-like-count');
+    if (countEl) {
+        countEl.textContent = String(prevCount);
+    }
+    if (window.Swal && errorMessage) {
+        window.Swal.fire({
+            icon: 'error',
+            title: btn.dataset.swalErrorTitle || '',
+            text: errorMessage
+        });
+    }
+}
+
+function toggleListLike(btn) {
+    if (!btn || btn.getAttribute('aria-busy') === 'true') {
+        return;
+    }
+
+    if (btn.dataset.guest === '1') {
+        const loginUrl = btn.dataset.loginUrl || '';
+        if (!loginUrl) {
+            return;
+        }
+        if (window.Swal) {
+            window.Swal.fire({
+                icon: 'info',
+                title: btn.dataset.swalLoginTitle || '',
+                text: btn.dataset.swalLoginText || '',
+                showCancelButton: true
+            }).then((res) => {
+                if (res.isConfirmed) {
+                    window.location.href = loginUrl;
+                }
+            });
+        } else {
+            window.location.href = loginUrl;
+        }
+        return;
+    }
+
+    const kind = btn.dataset.kind;
+    const id = btn.dataset.id;
+    if (!kind || !id) {
+        return;
+    }
+
+    btn.setAttribute('aria-busy', 'true');
+
+    const wasLiked = btn.dataset.isLiked === '1';
+    const prevCount = parseInt(btn.dataset.likeCount || '0', 10);
+    const newLiked = !wasLiked;
+    const newCount = newLiked ? (prevCount + 1) : Math.max(0, prevCount - 1);
+
+    btn.dataset.isLiked = newLiked ? '1' : '0';
+    btn.dataset.likeCount = String(newCount);
+    btn.classList.toggle('is-liked', newLiked);
+    const icon = btn.querySelector('i');
+    if (icon) {
+        icon.className = newLiked ? 'fa-solid fa-heart' : 'fa-regular fa-heart';
+    }
+    const countEl = btn.querySelector('.media-like-count');
+    if (countEl) {
+        countEl.textContent = String(newCount);
+    }
+
+    const method = newLiked ? 'PUT' : 'DELETE';
+    const apiUrl = '/api/v1/lists/' + encodeURIComponent(kind) + '/' + encodeURIComponent(id) + '/like';
+
+    return fetch(apiUrl, {
+        method: method,
+        headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
+    .then(({ ok, data }) => {
+        const payload = (data && typeof data === 'object' && data.data) ? data.data : data;
+        if (ok && payload && payload.success) {
+            const confirmedCount = typeof payload.like_count === 'number' ? payload.like_count : newCount;
+            const confirmedLiked = typeof payload.liked === 'boolean' ? payload.liked : newLiked;
+            btn.dataset.likeCount = String(confirmedCount);
+            btn.dataset.isLiked = confirmedLiked ? '1' : '0';
+            btn.classList.toggle('is-liked', confirmedLiked);
+            if (icon) {
+                icon.className = confirmedLiked ? 'fa-solid fa-heart' : 'fa-regular fa-heart';
+            }
+            if (countEl) {
+                countEl.textContent = String(confirmedCount);
+            }
+        } else {
+            const errMsg = data && data.error ? data.error : btn.dataset.swalErrorText;
+            rollbackLikeState(btn, wasLiked, prevCount, errMsg);
+        }
+    })
+    .catch(() => {
+        rollbackLikeState(btn, wasLiked, prevCount, btn.dataset.swalErrorText);
+    })
+    .finally(() => {
+        btn.removeAttribute('aria-busy');
+    });
+}
+
+function buildDiscoveryQueryUrl(overrides = {}) {
+    const root = document.querySelector('[data-discovery-root]');
+    const baseUrl = root && root.dataset.indexUrl ? root.dataset.indexUrl : window.location.pathname;
+    const currentUrl = new URL(window.location.href, window.location.origin);
+    const params = new URLSearchParams(currentUrl.search);
+
+    const searchInput = document.getElementById('mediaDiscoverySearchInput');
+    const profileSelect = document.getElementById('mediaFilterProfile');
+    const visibilitySelect = document.getElementById('mediaFilterVisibility');
+    const sortSelect = document.getElementById('mediaFilterSort');
+    const activeTab = document.querySelector('.media-discovery-tab.is-active');
+
+    const kind = overrides.kind !== undefined ? overrides.kind : (activeTab ? activeTab.dataset.kind : (params.get('kind') || 'all'));
+    const q = overrides.q !== undefined ? overrides.q : (searchInput ? searchInput.value.trim() : (params.get('q') || ''));
+    const media = overrides.media !== undefined ? overrides.media : (profileSelect ? profileSelect.value : (params.get('media') || 'all'));
+    const visibility = overrides.visibility !== undefined ? overrides.visibility : (visibilitySelect ? visibilitySelect.value : (params.get('visibility') || 'all'));
+    const sort = overrides.sort !== undefined ? overrides.sort : (sortSelect ? sortSelect.value : (params.get('sort') || 'updated_desc'));
+    const page = overrides.page !== undefined ? overrides.page : (overrides.resetPage ? 1 : (parseInt(params.get('page') || '1', 10)));
+
+    const newParams = new URLSearchParams();
+    if (q) newParams.set('q', q);
+    if (kind && kind !== 'all') newParams.set('kind', kind);
+    if (media && media !== 'all') newParams.set('media', media);
+    if (visibility && visibility !== 'all') newParams.set('visibility', visibility);
+    if (sort && sort !== 'updated_desc') newParams.set('sort', sort);
+    if (page > 1) newParams.set('page', String(page));
+
+    const queryStr = newParams.toString();
+    return queryStr ? (baseUrl + '?' + queryStr) : baseUrl;
+}
+
+function fetchDiscoveryResults(url, pushState = true) {
+    const root = document.querySelector('[data-discovery-root]');
+    if (!root) return;
+
+    const gridWrap = document.getElementById('mediaDiscoveryGridWrap');
+    const skeleton = document.getElementById('mediaDiscoverySkeleton');
+    if (!gridWrap) return;
+
+    if (discoveryAbortController) {
+        discoveryAbortController.abort();
+    }
+    discoveryAbortController = new AbortController();
+
+    if (skeleton) skeleton.classList.remove('hidden');
+    gridWrap.style.opacity = '0.35';
+
+    return fetch(url, {
+        headers: {
+            'HX-Request': 'true',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        signal: discoveryAbortController.signal
+    })
+    .then((res) => res.text())
+    .then((html) => {
+        gridWrap.innerHTML = html;
+        gridWrap.style.opacity = '1';
+        if (skeleton) skeleton.classList.add('hidden');
+        if (pushState) {
+            window.history.pushState(null, '', url);
+        }
+        if (typeof window !== 'undefined' && window.DataSaver && typeof window.DataSaver.refreshMedia === 'function') {
+            window.DataSaver.refreshMedia(gridWrap);
+        }
+    })
+    .catch((err) => {
+        if (err.name !== 'AbortError') {
+            gridWrap.style.opacity = '1';
+            if (skeleton) skeleton.classList.add('hidden');
+        }
+    });
+}
+
+function handleDiscoverySearchInput(e) {
+    const input = e.target;
+    const clearBtn = input.parentElement ? input.parentElement.querySelector('[data-action="clear-search"]') : null;
+    if (clearBtn) {
+        clearBtn.classList.toggle('is-visible', Boolean(input.value.trim()));
+    }
+
+    if (discoverySearchTimer) {
+        clearTimeout(discoverySearchTimer);
+    }
+
+    discoverySearchTimer = setTimeout(() => {
+        const nextUrl = buildDiscoveryQueryUrl({ q: input.value.trim(), resetPage: true });
+        fetchDiscoveryResults(nextUrl, true);
+    }, 300);
+}
 
 function initMediaLibrary(root) {
     const container = root instanceof Element || root instanceof Document ? root : document;
@@ -260,7 +465,67 @@ function initMediaLibrary(root) {
                 incrementProgress(Number(incBtn.dataset.entryId), incBtn.dataset.type);
                 return;
             }
+
+            const likeBtn = e.target.closest('[data-action="toggle-list-like"]');
+            if (likeBtn) {
+                toggleListLike(likeBtn);
+                return;
+            }
+
+            const kindTab = e.target.closest('[data-action="filter-kind"]');
+            if (kindTab) {
+                e.preventDefault();
+                document.querySelectorAll('.media-discovery-tab').forEach((t) => t.classList.remove('is-active'));
+                kindTab.classList.add('is-active');
+                const nextUrl = buildDiscoveryQueryUrl({ kind: kindTab.dataset.kind, resetPage: true });
+                fetchDiscoveryResults(nextUrl, true);
+                return;
+            }
+
+            const clearSearchBtn = e.target.closest('[data-action="clear-search"]');
+            if (clearSearchBtn) {
+                const searchInput = document.getElementById('mediaDiscoverySearchInput');
+                if (searchInput) {
+                    searchInput.value = '';
+                }
+                clearSearchBtn.classList.remove('is-visible');
+                const nextUrl = buildDiscoveryQueryUrl({ q: '', resetPage: true });
+                fetchDiscoveryResults(nextUrl, true);
+                return;
+            }
+
+            const resetFiltersBtn = e.target.closest('[data-action="reset-filters"]');
+            if (resetFiltersBtn) {
+                e.preventDefault();
+                const rootEl = document.querySelector('[data-discovery-root]');
+                const resetUrl = rootEl && rootEl.dataset.indexUrl ? rootEl.dataset.indexUrl : window.location.pathname;
+                fetchDiscoveryResults(resetUrl, true);
+                return;
+            }
         });
+
+        document.addEventListener('change', (e) => {
+            const filterSelect = e.target.closest('[data-action="filter-change"]');
+            if (filterSelect && filterSelect.dataset.param) {
+                const nextUrl = buildDiscoveryQueryUrl({
+                    [filterSelect.dataset.param]: filterSelect.value,
+                    resetPage: true
+                });
+                fetchDiscoveryResults(nextUrl, true);
+            }
+        });
+
+        window.addEventListener('popstate', () => {
+            if (document.querySelector('[data-discovery-root]')) {
+                fetchDiscoveryResults(window.location.href, false);
+            }
+        });
+    }
+
+    const searchInput = container.querySelector('[data-action="search-lists"]');
+    if (searchInput && !searchInput.__searchBound) {
+        searchInput.__searchBound = true;
+        searchInput.addEventListener('input', handleDiscoverySearchInput);
     }
 
     const createListForm = container.querySelector('form[data-action="create-list"]');
@@ -281,10 +546,30 @@ function initMediaLibrary(root) {
     container.querySelectorAll('[data-tier-color]').forEach((el) => {
         el.style.backgroundColor = el.dataset.tierColor;
     });
+
+    if (typeof window !== 'undefined' && window.DataSaver && typeof window.DataSaver.refreshMedia === 'function') {
+        const saverRegion = container.querySelector('[data-data-saver-region]');
+        if (saverRegion) {
+            window.DataSaver.refreshMedia(saverRegion);
+        }
+    }
 }
 
 if (typeof window !== 'undefined') {
     window.initMediaLibrary = initMediaLibrary;
+    window.toggleListLike = toggleListLike;
+    window.buildDiscoveryQueryUrl = buildDiscoveryQueryUrl;
+    window.fetchDiscoveryResults = fetchDiscoveryResults;
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+        initMediaLibrary,
+        toggleListLike,
+        buildDiscoveryQueryUrl,
+        fetchDiscoveryResults,
+        rollbackLikeState
+    };
 }
 
 if (document.readyState === 'loading') {
@@ -293,6 +578,11 @@ if (document.readyState === 'loading') {
     initMediaLibrary();
 }
 
+document.addEventListener('app:pageReady', (e) => {
+    initMediaLibrary(e.detail?.rootElement instanceof Element ? e.detail.rootElement : document);
+});
+
 document.addEventListener('htmx:afterSwap', (e) => {
     initMediaLibrary(e.target instanceof Element ? e.target : document);
 });
+

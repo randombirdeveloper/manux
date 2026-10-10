@@ -63,14 +63,9 @@ $resolvedSubtitle = (string)($pageContent ?? ($message ?? __('errors.not_found_4
                         </div>
                         <div class="error-card-brand-text">
                             <strong><?= sanitize($siteTitle) ?></strong>
-                            <span><?= sanitize(__('admin.error_page.handler_tag')) ?></span>
+                            <span><?= sanitize(__('messages.forum_platform')) ?></span>
                         </div>
                     </div>
-                    <span class="error-status-badge error-status-badge--warning">
-                        <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                        <i class="fa-solid fa-triangle-exclamation text-xs"></i>
-                        <span><?= sanitize(__('admin.error_page.status_server', ['status' => '404'])) ?></span>
-                    </span>
                 </header>
 
                 <div class="error-summary-section error-entrance error-entrance-delay-2">
@@ -79,9 +74,6 @@ $resolvedSubtitle = (string)($pageContent ?? ($message ?? __('errors.not_found_4
                             <i class="fa-solid fa-triangle-exclamation text-amber-500 mr-2" aria-hidden="true"></i>
                             <span><?= sanitize($resolvedTitle) ?></span>
                         </h1>
-                        <span class="error-code-tag">
-                            <i class="fa-solid fa-code text-[10px] text-primary mr-1" aria-hidden="true"></i>404
-                        </span>
                     </div>
 
                     <div class="error-summary-box">
@@ -114,9 +106,17 @@ $resolvedSubtitle = (string)($pageContent ?? ($message ?? __('errors.not_found_4
                         <i class="fa-solid fa-magnifying-glass text-primary mr-1.5" aria-hidden="true"></i>
                         <span><?= sanitize(__('errors.quick_search_title')) ?></span>
                     </div>
-                    <form action="<?= sanitize($searchUrl) ?>" method="GET" class="notfound-search-form" role="search">
+                    <div id="notfound-search-feedback" class="notfound-search-feedback hidden">
+                        <?= render_status_card([
+                            'variant' => 'warning',
+                            'icon' => 'fa-solid fa-triangle-exclamation',
+                            'message' => (string)__('search_engine.empty_query_warning'),
+                            'compact' => true,
+                        ]) ?>
+                    </div>
+                    <form action="<?= sanitize($searchUrl) ?>" method="GET" class="notfound-search-form" role="search" novalidate>
                         <i class="fa-solid fa-magnifying-glass notfound-search-icon" aria-hidden="true"></i>
-                        <input type="search" name="q" class="notfound-search-input" placeholder="<?= sanitize(__('errors.quick_search_placeholder')) ?>" aria-label="<?= sanitize(__('errors.quick_search_title')) ?>" required>
+                        <input type="search" name="q" class="notfound-search-input" placeholder="<?= sanitize(__('errors.quick_search_placeholder')) ?>" aria-label="<?= sanitize(__('errors.quick_search_title')) ?>">
                         <button type="submit" class="notfound-search-btn">
                             <span><?= sanitize(__('errors.quick_search_btn')) ?></span>
                             <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
@@ -137,7 +137,7 @@ $resolvedSubtitle = (string)($pageContent ?? ($message ?? __('errors.not_found_4
                 </div>
             </section>
         </main>
-        <footer class="site-footer"><p class="footer-copy">© <?= date('Y') ?> <?= sanitize($siteName) ?>. <?= sanitize(__('admin.error_page.handler_tag')) ?></p></footer>
+        <footer class="site-footer"><p class="footer-copy">© <?= date('Y') ?> <?= sanitize($siteName) ?>. <?= sanitize(__('messages.forum_platform')) ?></p></footer>
     </div>
 
     <div id="appearance-drawer" class="appearance-drawer-backdrop hidden" aria-hidden="true" data-theme-customizer-panel>

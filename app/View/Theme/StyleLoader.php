@@ -261,6 +261,32 @@ class StyleLoader
         return $this;
     }
 
+    public function getNavigationAssets(): array
+    {
+        if (empty($this->enqueuedStyles) && empty($this->enqueuedScripts)) {
+            $this->loadDefaults();
+        }
+
+        return $this->htmlRenderer->getNavigationAssets(
+            $this->enqueuedStyles,
+            $this->enqueuedScripts,
+            $this->scope
+        );
+    }
+
+    public function renderNavigationManifest(): string
+    {
+        if (empty($this->enqueuedStyles) && empty($this->enqueuedScripts)) {
+            $this->loadDefaults();
+        }
+
+        return $this->htmlRenderer->renderNavigationManifest(
+            $this->enqueuedStyles,
+            $this->enqueuedScripts,
+            $this->scope
+        );
+    }
+
     public function getRegistry(): array
     {
         return $this->registry;

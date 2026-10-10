@@ -56,6 +56,30 @@ final class DatabaseModerationRepository
         return $affected > 0;
     }
 
+    public function isContentQuarantined(string $contentType, int $contentId, string $tenantId = 'default'): bool
+    {
+        $res = (new QueryBuilder($this->connection))
+            ->table('moderation_quarantine')
+            ->where('tenant_id', $tenantId)
+            ->where('content_type', $contentType)
+            ->where('content_id', $contentId)
+            ->where('status', 'pending')
+            ->first();
+
+        return $res !== null;
+    }
+
+    public function getQuarantineByContent(string $contentType, int $contentId, string $tenantId = 'default'): ?array
+    {
+        return (new QueryBuilder($this->connection))
+            ->table('moderation_quarantine')
+            ->where('tenant_id', $tenantId)
+            ->where('content_type', $contentType)
+            ->where('content_id', $contentId)
+            ->where('status', 'pending')
+            ->first();
+    }
+
     public function recordFeedback(int $verdictId, string $feedback, ?string $notes, int $moderatorId, string $tenantId): bool
     {
         $affected = (new QueryBuilder($this->connection))

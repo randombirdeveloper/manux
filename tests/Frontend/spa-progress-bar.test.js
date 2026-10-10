@@ -66,6 +66,7 @@ describe('SPA Top Progress Bar (spa-progress-bar)', () => {
     vi.advanceTimersByTime(50);
     document.dispatchEvent(new CustomEvent('htmx:beforeSwap', { detail }));
     document.dispatchEvent(new CustomEvent('htmx:afterSwap', { detail }));
+    document.dispatchEvent(new CustomEvent('app:pageReady', { detail }));
 
     expect(bar.classList.contains('is-finished')).toBe(false);
 
@@ -122,6 +123,7 @@ describe('SPA Top Progress Bar (spa-progress-bar)', () => {
     expect(bar.classList.contains('is-active')).toBe(true);
 
     document.dispatchEvent(new CustomEvent('htmx:afterSwap', { detail: detail2 }));
+    document.dispatchEvent(new CustomEvent('app:pageReady', { detail: detail2 }));
     vi.advanceTimersByTime(50);
     expect(bar.classList.contains('is-finished')).toBe(true);
 
@@ -196,5 +198,49 @@ describe('SPA Top Progress Bar (spa-progress-bar)', () => {
       title: 'Internal Server Error',
       toast: true,
     }));
+  });
+
+  it('stale older request abort or sendAbort event cannot dismiss a newer active navigation', () => {
+    const detail1 = { boosted: true, target: document.getElementById('main-content') };
+    const detail2 = { boosted: true, target: document.getElementById('main-content') };
+
+    document.dispatchEvent(new CustomEvent('htmx:beforeRequest', { detail: detail1 }));
+    expect(bar.classList.contains('is-active')).toBe(true);
+
+    vi.advanceTimersByTime(50);
+    document.dispatchEvent(new CustomEvent('htmx:beforeRequest', { detail: detail2 }));
+    expect(bar.classList.contains('is-active')).toBe(true);
+
+    // detail1 gets aborted via sendAbort
+    document.dispatchEvent(new CustomEvent('htmx:sendAbort', { detail: detail1 }));
+    expect(bar.classList.contains('is-active')).toBe(true);
+
+    // detail1 gets aborted via htmx:abort
+    document.dispatchEvent(new CustomEvent('htmx:abort', { detail: detail1 }));
+    expect(bar.classList.contains('is-active')).toBe(true);
+
+    // active navigation finishes properly
+    document.dispatchEvent(new CustomEvent('htmx:afterSwap', { detail: detail2 }));
+    document.dispatchEvent(new CustomEvent('app:pageReady', { detail: detail2 }));
+    vi.advanceTimersByTime(200);
+    expect(bar.classList.contains('is-finished')).toBe(true);
+
+    vi.advanceTimersByTime(250);
+    expect(bar.classList.contains('is-active')).toBe(false);
+  });
+
+  it('superseded request beforeSwap does not swap and leaves active bar intact', () => {
+    const detail1 = { boosted: true, target: document.getElementById('main-content'), shouldSwap: true };
+    const detail2 = { boosted: true, target: document.getElementById('main-content'), shouldSwap: true };
+
+    document.dispatchEvent(new CustomEvent('htmx:beforeRequest', { detail: detail1 }));
+    document.dispatchEvent(new CustomEvent('htmx:beforeRequest', { detail: detail2 }));
+
+    document.dispatchEvent(new CustomEvent('htmx:beforeSwap', { detail: detail1 }));
+    expect(detail1.shouldSwap).toBe(false);
+
+    document.dispatchEvent(new CustomEvent('htmx:beforeSwap', { detail: detail2 }));
+    expect(detail2.shouldSwap).toBe(true);
+    expect(bar.classList.contains('is-swapping')).toBe(true);
   });
 });

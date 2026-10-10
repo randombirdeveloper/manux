@@ -134,10 +134,10 @@
             "bytes": 10603
         },
         "css/error-page.css": {
-            "file": "dist/css/error-page.55ba19757159.css",
-            "integrity": "sha384-VSRGxeyRPTMU1zff2IvKYxJtxYW7CyrK13RezExU0ACOb4EX3oNlcqVcuoCy13Qd",
-            "sha256": "55ba197571594c6d2e47a528244d044f1bbed1fc8a79fb1342fcc757f1e1a68b",
-            "bytes": 2321
+            "file": "dist/css/error-page.5b14132e1090.css",
+            "integrity": "sha384-16ZX6Aw241iDYT+30y6hzA2ILpGokrsFo0kcKagCgpBdjzCOC3It75uMCsK/FRsG",
+            "sha256": "5b14132e10901ec0b6723a69161f64faf658b992ead221907d3775548641e332",
+            "bytes": 48288
         },
         "css/error/buttons-actions.css": {
             "file": "dist/css/error/buttons-actions.cc91d1c139fb.css",
@@ -314,10 +314,10 @@
             "bytes": 6150
         },
         "js/admin-spa-navigation.js": {
-            "file": "dist/js/admin-spa-navigation.7bfc0cd40c42.js",
-            "integrity": "sha384-NSQ1tOudkLypZ4hzA9iP1nkIFnDT3CxtIOSrX/zVTq3Dl+CBI+W4rZ4aS8pAbBfK",
-            "sha256": "7bfc0cd40c42e5116cf5eda4fa14f5c2eab6382099b8cbe62b52ecf7a1f26717",
-            "bytes": 18673
+            "file": "dist/js/admin-spa-navigation.6c153515c72a.js",
+            "integrity": "sha384-yXRf20/5Xk5DnnfgzzXiM/9ZavirlWT80EYyptTaB7q5D4xXkiVeTjrELdqlXoX4",
+            "sha256": "6c153515c72ac68cf905c453090faeb310e6f8b9e23c1fb162372809779a1400",
+            "bytes": 19237
         },
         "js/admin-table-export.js": {
             "file": "dist/js/admin-table-export.75f979e875b3.js",
@@ -398,10 +398,10 @@
             "bytes": 2736
         },
         "js/error-page.js": {
-            "file": "dist/js/error-page.d9f1881d4ef0.js",
-            "integrity": "sha384-VAh8tjafYEIqBe2FgJiGPAgpPRJsN3UBhW7YAPXk2u+k7rhoS3EKsQfJ7v7Ivvap",
-            "sha256": "d9f1881d4ef0abd155ec85690297edd86ffec1f4abc0ab1dd5cb9622639de5ba",
-            "bytes": 26919
+            "file": "dist/js/error-page.4557fdec853a.js",
+            "integrity": "sha384-n72pb0nnlm+FYEo5ieeM5Nfit8RB+/hCethLtFSNQBIwh3/KwnagG7zvUtmgvxNv",
+            "sha256": "4557fdec853a2304ad71e143ed3fc28c29b5c251cd6ec111cc5058626c257a89",
+            "bytes": 27874
         },
         "js/header.js": {
             "file": "dist/js/header.7179724f7a37.js",
@@ -410,16 +410,16 @@
             "bytes": 707
         },
         "js/htmx-extensions.js": {
-            "file": "dist/js/htmx-extensions.a57f635fdd4c.js",
-            "integrity": "sha384-G40Ib9PjtfBQPhs0kSLgpAfQCvcClXsLedQOGAcdubqnRJLCiEOQpg32vAznrNXQ",
-            "sha256": "a57f635fdd4c6b2992ac8fb6b4800edc2bb35996a7f69a3db86e68cf67eaa77e",
-            "bytes": 1690
+            "file": "dist/js/htmx-extensions.a7b98215a9a4.js",
+            "integrity": "sha384-gprSPL6ipSobcSVQmh07GaGqacmxuNc3aUQEgHpYDTE/us9y9LvEtN4E0Y1ic8kS",
+            "sha256": "a7b98215a9a44743ab4dc0b58bad4a6ec1331de3e9cf8e91468bab03b14c58c7",
+            "bytes": 5153
         },
         "js/live-interactions.js": {
-            "file": "dist/js/live-interactions.2c5f182a5055.js",
-            "integrity": "sha384-8IEm5pl1Vu5/+WJBSfUtLrFA1PIaUyLG6dlzCYGJHPFNsQ7y+8a4VerTRndOMk7c",
-            "sha256": "2c5f182a5055eb2c04ed949778385c3c21c5ce827a6bd1505a03cb3cb689923c",
-            "bytes": 4774
+            "file": "dist/js/live-interactions.f97c8a99db3a.js",
+            "integrity": "sha384-a4sbgzOWyPeXcSS4VALKQ1cAgpxx4AXfw0EQVagcsLx71e6ZiDp77roOrmlmL+cc",
+            "sha256": "f97c8a99db3a2cc6514a6222c053c0d15c68499c3125a78df2d41cf75c9dc72c",
+            "bytes": 7060
         },
         "js/moderation.js": {
             "file": "dist/js/moderation.c3b3c9eb23db.js",

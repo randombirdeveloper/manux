@@ -674,6 +674,11 @@
         "tr": "http://localhost:8080/admin/members/edit/{id}",
         "de": "http://localhost:8080/admin/members/edit/{id}"
     },
+    "admin.members.impersonate": {
+        "en": "http://localhost:8080/admin/members/impersonate/{id}",
+        "tr": "http://localhost:8080/admin/members/impersonate/{id}",
+        "de": "http://localhost:8080/admin/members/impersonate/{id}"
+    },
     "admin.members.store": {
         "en": "http://localhost:8080/admin/members",
         "tr": "http://localhost:8080/admin/members",
@@ -768,6 +773,26 @@
         "en": "http://localhost:8080/admin/outbox",
         "tr": "http://localhost:8080/admin/outbox",
         "de": "http://localhost:8080/admin/outbox"
+    },
+    "admin.outbox.dead_letter": {
+        "en": "http://localhost:8080/admin/outbox/dead-letter",
+        "tr": "http://localhost:8080/admin/outbox/dead-letter",
+        "de": "http://localhost:8080/admin/outbox/dead-letter"
+    },
+    "admin.outbox.dead_letter.delete": {
+        "en": "http://localhost:8080/admin/outbox/dead-letter/delete/{id}",
+        "tr": "http://localhost:8080/admin/outbox/dead-letter/delete/{id}",
+        "de": "http://localhost:8080/admin/outbox/dead-letter/delete/{id}"
+    },
+    "admin.outbox.dead_letter.retry": {
+        "en": "http://localhost:8080/admin/outbox/dead-letter/retry/{id}",
+        "tr": "http://localhost:8080/admin/outbox/dead-letter/retry/{id}",
+        "de": "http://localhost:8080/admin/outbox/dead-letter/retry/{id}"
+    },
+    "admin.outbox.dead_letter.retry_all": {
+        "en": "http://localhost:8080/admin/outbox/dead-letter/retry-all",
+        "tr": "http://localhost:8080/admin/outbox/dead-letter/retry-all",
+        "de": "http://localhost:8080/admin/outbox/dead-letter/retry-all"
     },
     "admin.outbox.purge": {
         "en": "http://localhost:8080/admin/outbox/purge",
@@ -1389,6 +1414,11 @@
         "tr": "http://localhost:8080/api/v1/collections/users/{userId}",
         "de": "http://localhost:8080/api/v1/collections/users/{userId}"
     },
+    "api.v1.csrf_token": {
+        "en": "http://localhost:8080/api/v1/csrf-token",
+        "tr": "http://localhost:8080/api/v1/csrf-token",
+        "de": "http://localhost:8080/api/v1/csrf-token"
+    },
     "api.v1.decorations.banner": {
         "en": "http://localhost:8080/api/v1/decorations/banner",
         "tr": "http://localhost:8080/api/v1/decorations/banner",
@@ -1843,6 +1873,21 @@
         "en": "http://localhost:8080/api/v1/library/users/{userId}",
         "tr": "http://localhost:8080/api/v1/library/users/{userId}",
         "de": "http://localhost:8080/api/v1/library/users/{userId}"
+    },
+    "api.v1.lists.index": {
+        "en": "http://localhost:8080/api/v1/lists",
+        "tr": "http://localhost:8080/api/v1/lists",
+        "de": "http://localhost:8080/api/v1/lists"
+    },
+    "api.v1.lists.like": {
+        "en": "http://localhost:8080/api/v1/lists/{kind}/{id}/like",
+        "tr": "http://localhost:8080/api/v1/lists/{kind}/{id}/like",
+        "de": "http://localhost:8080/api/v1/lists/{kind}/{id}/like"
+    },
+    "api.v1.lists.unlike": {
+        "en": "http://localhost:8080/api/v1/lists/{kind}/{id}/like",
+        "tr": "http://localhost:8080/api/v1/lists/{kind}/{id}/like",
+        "de": "http://localhost:8080/api/v1/lists/{kind}/{id}/like"
     },
     "api.v1.mal.link": {
         "en": "http://localhost:8080/api/v1/mal/link",
@@ -2659,6 +2704,11 @@
         "tr": "http://localhost:8080/healthz",
         "de": "http://localhost:8080/healthz"
     },
+    "impersonation.leave": {
+        "en": "http://localhost:8080/impersonation/leave",
+        "tr": "http://localhost:8080/impersonation/leave",
+        "de": "http://localhost:8080/impersonation/leave"
+    },
     "leaderboard.index": {
         "en": "http://localhost:8080/leaderboard",
         "tr": "http://localhost:8080/liderlik-tablosu",
@@ -2703,6 +2753,16 @@
         "en": "http://localhost:8080/library/{username}",
         "tr": "http://localhost:8080/library/{username}",
         "de": "http://localhost:8080/library/{username}"
+    },
+    "media.lists.index": {
+        "en": "http://localhost:8080/lists",
+        "tr": "http://localhost:8080/lists",
+        "de": "http://localhost:8080/lists"
+    },
+    "media.lists.mine": {
+        "en": "http://localhost:8080/lists/mine",
+        "tr": "http://localhost:8080/lists/mine",
+        "de": "http://localhost:8080/lists/mine"
     },
     "media.templates": {
         "en": "http://localhost:8080/tier-templates",

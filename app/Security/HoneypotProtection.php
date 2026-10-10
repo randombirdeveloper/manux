@@ -8,37 +8,62 @@ class HoneypotProtection
 {
     private string $honeyFieldName;
     private string $timeFieldName;
+    private string $sigFieldName;
     private int $minimumSeconds;
+    private int $maximumSeconds;
+    private string $secretKey;
 
-    public function __construct(string $honeyFieldName = 'my_name_field', string $timeFieldName = '_form_time', int $minimumSeconds = 2)
-    {
+    public function __construct(
+        string $honeyFieldName = 'my_name_field',
+        string $timeFieldName = '_form_time',
+        string $sigFieldName = '_form_time_sig',
+        int $minimumSeconds = 2,
+        int $maximumSeconds = 7200,
+        ?string $secretKey = null
+    ) {
         $this->honeyFieldName = $honeyFieldName;
         $this->timeFieldName = $timeFieldName;
+        $this->sigFieldName = $sigFieldName;
         $this->minimumSeconds = $minimumSeconds;
+        $this->maximumSeconds = $maximumSeconds;
+        $this->secretKey = $secretKey ?? (string)($_ENV['APP_KEY'] ?? ($_ENV['JWT_SECRET'] ?? 'default-honeypot-secret-key'));
     }
 
     public function generateFormFields(): string
     {
         $time = time();
+        $sig = hash_hmac('sha256', (string)$time, $this->secretKey);
+
         return sprintf(
-            '<div class="honeypot-field" aria-hidden="true"><input type="text" name="%s" value="" tabindex="-1" autocomplete="off"><input type="hidden" name="%s" value="%d"></div>',
+            '<div class="honeypot-field" aria-hidden="true" style="display:none !important;"><input type="text" name="%s" value="" tabindex="-1" autocomplete="off"><input type="hidden" name="%s" value="%d"><input type="hidden" name="%s" value="%s"></div>',
             sanitize($this->honeyFieldName),
             sanitize($this->timeFieldName),
-            $time
+            $time,
+            sanitize($this->sigFieldName),
+            $sig
         );
     }
 
     public function isSpam(array $data): bool
     {
-
         if (!empty($data[$this->honeyFieldName])) {
             return true;
         }
 
         if (isset($data[$this->timeFieldName])) {
             $submittedTime = (int)$data[$this->timeFieldName];
-            if ((time() - $submittedTime) < $this->minimumSeconds) {
+            $now = time();
+            $elapsed = $now - $submittedTime;
+
+            if ($elapsed < $this->minimumSeconds || $elapsed > $this->maximumSeconds) {
                 return true;
+            }
+
+            if (isset($data[$this->sigFieldName])) {
+                $expectedSig = hash_hmac('sha256', (string)$submittedTime, $this->secretKey);
+                if (!hash_equals($expectedSig, (string)$data[$this->sigFieldName])) {
+                    return true;
+                }
             }
         }
 

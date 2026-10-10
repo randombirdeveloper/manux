@@ -166,6 +166,43 @@ class ImageProcessor
         return $variants;
     }
 
+    public function generateLqip(string $sourcePath, int $size = 16): ?string
+    {
+        if (!is_file($sourcePath) || !extension_loaded('gd') || !function_exists('imagecreatetruecolor')) {
+            return null;
+        }
+
+        $source = $this->load($sourcePath);
+        if ($source === null) {
+            return null;
+        }
+
+        $target = imagecreatetruecolor($size, $size);
+        imagealphablending($target, false);
+        imagesavealpha($target, true);
+        imagecopyresampled($target, $source, 0, 0, 0, 0, $size, $size, imagesx($source), imagesy($source));
+
+        ob_start();
+        if (function_exists('imagewebp')) {
+            imagewebp($target, null, 20);
+            $raw = ob_get_clean();
+            $mime = 'image/webp';
+        } else {
+            imagejpeg($target, null, 20);
+            $raw = ob_get_clean();
+            $mime = 'image/jpeg';
+        }
+
+        imagedestroy($source);
+        imagedestroy($target);
+
+        if ($raw === false || $raw === '') {
+            return null;
+        }
+
+        return 'data:' . $mime . ';base64,' . base64_encode($raw);
+    }
+
     public function optimize(string $filePath): bool
     {
         return file_exists($filePath);

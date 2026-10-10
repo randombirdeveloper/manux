@@ -85,7 +85,7 @@ return [
         'slug' => '/blog/yazilarim',
         'path' => '/blog/yazilarim',
         'middlewares' => [
-            'App\\Http\\Middlewares\\AuthMiddleware',
+            'App\\Http\\Middlewares\\WebAuthMiddleware',
         ],
         'plugin' => 'blog',
     ],
@@ -99,7 +99,7 @@ return [
         'slug' => '/blog/yeni',
         'path' => '/blog/yeni',
         'middlewares' => [
-            'App\\Http\\Middlewares\\AuthMiddleware',
+            'App\\Http\\Middlewares\\WebAuthMiddleware',
         ],
         'plugin' => 'blog',
     ],
@@ -113,7 +113,7 @@ return [
         'slug' => '/blog/duzenle/{id}',
         'path' => '/blog/duzenle/{id}',
         'middlewares' => [
-            'App\\Http\\Middlewares\\AuthMiddleware',
+            'App\\Http\\Middlewares\\WebAuthMiddleware',
         ],
         'plugin' => 'blog',
     ],
@@ -127,7 +127,7 @@ return [
         'slug' => '/blog/kaydet',
         'path' => '/blog/kaydet',
         'middlewares' => [
-            'App\\Http\\Middlewares\\AuthMiddleware',
+            'App\\Http\\Middlewares\\WebAuthMiddleware',
         ],
         'plugin' => 'blog',
     ],
@@ -141,7 +141,7 @@ return [
         'slug' => '/blog/onaya-gonder/{id}',
         'path' => '/blog/onaya-gonder/{id}',
         'middlewares' => [
-            'App\\Http\\Middlewares\\AuthMiddleware',
+            'App\\Http\\Middlewares\\WebAuthMiddleware',
         ],
         'plugin' => 'blog',
     ],

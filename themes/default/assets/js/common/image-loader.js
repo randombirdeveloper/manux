@@ -8,9 +8,18 @@ export function setupImageLoader(wrap) {
   var retryBox = wrap.querySelector('.image-loader-retry');
   var retryBtn = retryBox ? retryBox.querySelector('button') : null;
 
+  if (img.dataset.lqip && !img.dataset.lqipApplied) {
+    img.dataset.lqipApplied = '1';
+    img.style.backgroundImage = 'url(' + img.dataset.lqip + ')';
+    img.style.backgroundSize = 'cover';
+    img.classList.add('lqip-blur');
+  }
+
   function markLoaded() {
     wrap.classList.remove('is-loading', 'is-error');
     wrap.classList.add('is-loaded');
+    img.classList.remove('lqip-blur');
+    img.classList.add('lqip-loaded');
     if (retryBox) retryBox.classList.add('hidden');
   }
 

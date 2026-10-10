@@ -2,7 +2,7 @@
     height: var(--header-height, 64px);
     position: sticky;
     top: 0;
-    z-index: 40;
+    z-index: var(--z-sticky, 200);
     background-color: var(--color-bg-surface);
     border-bottom: 1px solid var(--color-border);
 }

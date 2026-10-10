@@ -1,38 +1,4 @@
-export function bindInlineImageUpload(inlineImageInput, contentTextarea, uploadUrl, markDirty) {
-  if (!inlineImageInput) return;
-
-  inlineImageInput.addEventListener('change', async () => {
-    const file = inlineImageInput.files[0];
-    if (!file) return;
-
-    const uploadData = new FormData();
-    uploadData.append('file', file);
-    uploadData.append('role', 'inline');
-
-    try {
-      const res = await fetch(uploadUrl, {
-        method: 'POST',
-        headers: { 'X-Requested-With': 'XMLHttpRequest' },
-        body: uploadData,
-      });
-      const data = await res.json();
-      if (data.success && data.url && contentTextarea) {
-        const mdImage = `\n![${data.filename}](${data.url})\n`;
-        const start = contentTextarea.selectionStart;
-        contentTextarea.setRangeText(mdImage, start, start, 'end');
-        if (typeof markDirty === 'function') {
-          markDirty();
-        }
-      }
-    } catch (e) {
-      if (window.Swal) {
-        window.Swal.fire({ icon: 'error', text: e?.message || '' });
-      }
-    }
-  });
-}
-
-export function bindCoverImageUpload(coverFileInput, coverPathInput, coverPreviewBox, uploadUrl, markDirty) {
+export function bindCoverImageUpload(coverFileInput, coverPathInput, coverPreviewBox, uploadUrl, markDirty, onError, fallbackError = '') {
   if (!coverFileInput) return;
 
   coverFileInput.addEventListener('change', async () => {
@@ -49,7 +15,10 @@ export function bindCoverImageUpload(coverFileInput, coverPathInput, coverPrevie
         headers: { 'X-Requested-With': 'XMLHttpRequest' },
         body: uploadData,
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || data.message || fallbackError);
+      }
       if (data.success && data.url) {
         if (coverPathInput) coverPathInput.value = data.url;
         if (coverPreviewBox) coverPreviewBox.style.backgroundImage = `url(${data.url})`;
@@ -57,9 +26,9 @@ export function bindCoverImageUpload(coverFileInput, coverPathInput, coverPrevie
           markDirty();
         }
       }
-    } catch (e) {
-      if (window.Swal) {
-        window.Swal.fire({ icon: 'error', text: e?.message || '' });
+    } catch (error) {
+      if (typeof onError === 'function') {
+        onError(error instanceof Error ? error.message : fallbackError);
       }
     }
   });

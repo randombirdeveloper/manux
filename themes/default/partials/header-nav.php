@@ -193,10 +193,10 @@ $isAdmin = current_user_has_capability(\App\Domain\Enums\SystemCapability::ADMIN
             <?php endif; ?>
         <?php else: ?>
             <div class="site-header__auth-buttons">
-                <a href="<?= sanitize(route('login')) ?>" class="btn btn--ghost btn--sm">
+                <a href="<?= sanitize(route('login')) ?>" class="btn btn--ghost btn--sm" hx-boost="false">
                     <i class="fa-solid fa-right-to-bracket mr-1 text-[11px]"></i><?= sanitize(__('components.navbar.login')) ?>
                 </a>
-                <a href="<?= sanitize(route('register')) ?>" class="btn btn--primary btn--sm">
+                <a href="<?= sanitize(route('register')) ?>" class="btn btn--primary btn--sm" hx-boost="false">
                     <i class="fa-solid fa-user-plus text-[11px] mr-1"></i><?= sanitize(__('components.navbar.register')) ?>
                 </a>
             </div>

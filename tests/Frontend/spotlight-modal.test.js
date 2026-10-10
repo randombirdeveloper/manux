@@ -90,4 +90,19 @@ describe('spotlight modal command palette', () => {
         moveUp();
         expect(selectedIndex).toBe(3);
     });
+
+    it('safely ignores keyboard events when backdrop is null without throwing errors', async () => {
+        const { handleKeyDown } = await import('../../themes/default/assets/js/spotlight/SpotlightKeyNavigator.js');
+        const event = new KeyboardEvent('keydown', { key: 'k', ctrlKey: true });
+        const callbacks = {
+            closeModal: vi.fn(),
+            openModal: vi.fn(),
+            setSelectedIndex: vi.fn(),
+        };
+
+        expect(() => {
+            handleKeyDown(event, { backdrop: null, resultsContainer: null, selectedIndex: -1 }, callbacks);
+        }).not.toThrow();
+        expect(callbacks.openModal).not.toHaveBeenCalled();
+    });
 });

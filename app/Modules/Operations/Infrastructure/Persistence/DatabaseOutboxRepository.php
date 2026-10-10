@@ -254,6 +254,7 @@ final class DatabaseOutboxRepository implements OutboxRepositoryInterface, Legac
         $msg->processed_at = null;
         $msg->error = null;
         $msg->error_class = null;
+        $msg->attempts = 0;
         $msg->claim_token = null;
         $msg->lease_expires_at = null;
         $msg->available_at = null;

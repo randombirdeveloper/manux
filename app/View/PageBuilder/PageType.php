@@ -13,6 +13,7 @@ enum PageType: string
     case CATEGORY_SPECIFIC = 'category_specific';
     case THREADS_INDEX = 'threads_index';
     case THREAD_DETAIL = 'thread_detail';
+    case LISTS_INDEX = 'lists_index';
     case FOOTER = 'footer';
 
     public static function values(): array

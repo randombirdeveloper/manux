@@ -52,8 +52,16 @@ final class RouteNotFoundHandler
             $settingsManager = $this->container->has(\App\Settings\SettingsSchemaManager::class)
                 ? $this->container->get(\App\Settings\SettingsSchemaManager::class)
                 : new \App\Settings\SettingsSchemaManager();
-            $customTitle = (string)$settingsManager->getSetting('custom_404_title', __('messages.not_found_404'));
-            $customContent = (string)$settingsManager->getSetting('custom_404_content', __('messages.not_found'));
+            $rawCustomTitle = (string)$settingsManager->getSetting('custom_404_title', '');
+            $rawCustomContent = (string)$settingsManager->getSetting('custom_404_content', '');
+
+            $customTitle = ($rawCustomTitle !== '' && $rawCustomTitle !== 'admin.login.not_found_title')
+                ? $rawCustomTitle
+                : (string)__('messages.not_found_404');
+            $customContent = ($rawCustomContent !== '' && $rawCustomContent !== 'admin.login.not_found_desc' && $rawCustomContent !== 'admin.login.not_found_title')
+                ? $rawCustomContent
+                : (string)__('errors.not_found_404_subtitle');
+
             $pageHtml = $view->render('errors/404', [
                 'pageTitle' => $customTitle,
                 'pageContent' => $customContent,

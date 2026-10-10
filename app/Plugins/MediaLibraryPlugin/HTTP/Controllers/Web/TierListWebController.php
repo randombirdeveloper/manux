@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Plugins\MediaLibraryPlugin\HTTP\Controllers\Web;
 
+use App\Core\Container;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\Plugins\MediaLibraryPlugin\Application\Services\MediaPolicyService;
 use App\Plugins\MediaLibraryPlugin\Domain\Repositories\MediaItemRepositoryInterface;
+use App\Plugins\MediaLibraryPlugin\Domain\Repositories\MediaListDiscoveryRepositoryInterface;
 use App\Plugins\MediaLibraryPlugin\Domain\Repositories\MediaTierListRepositoryInterface;
 use App\Plugins\MediaLibraryPlugin\Domain\Repositories\MediaTierTemplateRepositoryInterface;
 use App\View\TemplateEngine;
@@ -21,10 +23,14 @@ class TierListWebController
         private MediaTierTemplateRepositoryInterface $templateRepo,
         private MediaItemRepositoryInterface $itemRepo,
         private MediaPolicyService $policyService,
-        private ?UserRepositoryInterface $userRepo = null
+        private ?UserRepositoryInterface $userRepo = null,
+        private ?MediaListDiscoveryRepositoryInterface $discoveryRepo = null
     ) {
-        if ($this->userRepo === null && function_exists('app') && app()->has(UserRepositoryInterface::class)) {
-            $this->userRepo = app(UserRepositoryInterface::class);
+        if ($this->userRepo === null && class_exists(Container::class) && Container::getInstance()->has(UserRepositoryInterface::class)) {
+            $this->userRepo = Container::getInstance()->get(UserRepositoryInterface::class);
+        }
+        if ($this->discoveryRepo === null && class_exists(Container::class) && Container::getInstance()->has(MediaListDiscoveryRepositoryInterface::class)) {
+            $this->discoveryRepo = Container::getInstance()->get(MediaListDiscoveryRepositoryInterface::class);
         }
     }
 
@@ -54,8 +60,10 @@ class TierListWebController
         $id = (int)($request->getAttribute('id') ?? 0);
         $tierList = $this->tierListRepo->findById($id);
         if ($tierList === null) {
-            $html = $this->view->render('errors/404', [
+            $html = $this->view->render('errors/content-missing', [
+                'title' => __('messages.not_found_404'),
                 'message' => __('media.errors.tier_list_not_found'),
+                'contentType' => 'tierlist',
             ], $this->resolveLayout($request));
             return new Psr7Response(404, ['Content-Type' => 'text/html; charset=utf-8'], $html);
         }
@@ -65,8 +73,10 @@ class TierListWebController
         $viewerRoleId = $viewer !== null ? (int)$viewer['role_id'] : null;
 
         if (!$this->policyService->canViewTierList($viewerId, $viewerRoleId, $tierList)) {
-            $html = $this->view->render('errors/403', [
-                'message' => __('media.errors.unauthorized'),
+            $html = $this->view->render('errors/content-missing', [
+                'title' => __('errors.forbidden'),
+                'message' => __('auth.forbidden'),
+                'contentType' => 'tierlist',
             ], $this->resolveLayout($request));
             return new Psr7Response(403, ['Content-Type' => 'text/html; charset=utf-8'], $html);
         }
@@ -79,11 +89,19 @@ class TierListWebController
             $author = $this->userRepo->find($tierList->getUserId());
         }
 
+        $card = null;
+        if ($this->discoveryRepo !== null) {
+            $card = $this->discoveryRepo->findCard('tier', $id, $viewerId, $viewerRoleId, (string)($request->getAttribute('tenant_id') ?? 'default'));
+        }
+
         $data = [
             'tierList' => $tierList,
             'populatedTiers' => $populatedTiers,
             'isOwner' => $isOwner,
             'author' => $author,
+            'card' => $card,
+            'isLoggedIn' => $viewerId > 0,
+            'currentUser' => $viewer,
         ];
 
         $layout = $this->resolveLayout($request);

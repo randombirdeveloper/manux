@@ -26,14 +26,13 @@ trait OverviewTopicQueriesTrait
 
             $builder = (new QueryBuilder($this->connection))
                 ->table('threads', 't')
-                ->join('users', function ($j) {
+                ->leftJoin('users', function ($j) {
                     $j->on('u.id', '=', 't.user_id')
                       ->whereNull('u.deleted_at');
                 }, 'u')
-                ->join('categories', function ($j) {
+                ->leftJoin('categories', function ($j) {
                     $j->on('c.id', '=', 't.category_id')
-                      ->whereNull('c.deleted_at')
-                      ->where('c.is_active', '=', 1);
+                      ->whereNull('c.deleted_at');
                 }, 'c')
                 ->select(
                     't.id',
@@ -88,14 +87,13 @@ trait OverviewTopicQueriesTrait
 
             $builder = (new QueryBuilder($this->connection))
                 ->table('threads', 't')
-                ->join('users', function ($j) {
+                ->leftJoin('users', function ($j) {
                     $j->on('u.id', '=', 't.user_id')
                       ->whereNull('u.deleted_at');
                 }, 'u')
-                ->join('categories', function ($j) {
+                ->leftJoin('categories', function ($j) {
                     $j->on('c.id', '=', 't.category_id')
-                      ->whereNull('c.deleted_at')
-                      ->where('c.is_active', '=', 1);
+                      ->whereNull('c.deleted_at');
                 }, 'c')
                 ->select(
                     't.id',
@@ -141,14 +139,13 @@ trait OverviewTopicQueriesTrait
                     $j->on('t.id', '=', 'p.thread_id')
                       ->whereNull('t.deleted_at');
                 }, 't')
-                ->join('users', function ($j) {
+                ->leftJoin('users', function ($j) {
                     $j->on('u.id', '=', 'p.user_id')
                       ->whereNull('u.deleted_at');
                 }, 'u')
-                ->join('categories', function ($j) {
+                ->leftJoin('categories', function ($j) {
                     $j->on('c.id', '=', 't.category_id')
-                      ->whereNull('c.deleted_at')
-                      ->where('c.is_active', '=', 1);
+                      ->whereNull('c.deleted_at');
                 }, 'c')
                 ->select(
                     'p.id',
@@ -205,14 +202,13 @@ trait OverviewTopicQueriesTrait
 
             $builder = (new QueryBuilder($this->connection))
                 ->table('threads', 't')
-                ->join('users', function ($j) {
+                ->leftJoin('users', function ($j) {
                     $j->on('u.id', '=', 't.user_id')
                       ->whereNull('u.deleted_at');
                 }, 'u')
-                ->join('categories', function ($j) {
+                ->leftJoin('categories', function ($j) {
                     $j->on('c.id', '=', 't.category_id')
-                      ->whereNull('c.deleted_at')
-                      ->where('c.is_active', '=', 1);
+                      ->whereNull('c.deleted_at');
                 }, 'c')
                 ->select(
                     't.id',

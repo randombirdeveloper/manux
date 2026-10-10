@@ -83,7 +83,7 @@ $buildSearchUrl = isset($buildSearchUrl) && is_callable($buildSearchUrl) ? $buil
             <?php else: ?>
                 <input type="hidden" name="scope" value="forum" />
                 <?php if (!empty($categories)): ?>
-                    <div class="search-filter-group input-icon-wrapper">
+                    <div class="search-filter-group search-filter-group--category input-icon-wrapper">
                         <span class="input-icon-lead" aria-hidden="true"><i class="fa-solid fa-folder"></i></span>
                         <label for="search-filter-category" class="sr-only"><?= sanitize((string)__('search_engine.categories_filter')) ?></label>
                         <select name="category_id" id="search-filter-category" class="search-filter-select input-with-icon">
@@ -98,20 +98,22 @@ $buildSearchUrl = isset($buildSearchUrl) && is_callable($buildSearchUrl) ? $buil
                     </div>
                 <?php endif; ?>
 
-                <div class="search-filter-group input-icon-wrapper">
-                    <span class="input-icon-lead" aria-hidden="true"><i class="fa-solid fa-arrow-down-short-wide"></i></span>
-                    <label for="search-filter-sort" class="sr-only"><?= sanitize((string)__('search_engine.sort_label')) ?></label>
-                    <select name="sort" id="search-filter-sort" class="search-filter-select input-with-icon">
-                        <option value="relevance" <?= $sort === 'relevance' ? 'selected' : '' ?>><?= sanitize((string)__('search_engine.sort_relevance')) ?></option>
-                        <option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>><?= sanitize((string)__('search_engine.sort_newest')) ?></option>
-                        <option value="oldest" <?= $sort === 'oldest' ? 'selected' : '' ?>><?= sanitize((string)__('search_engine.sort_oldest')) ?></option>
-                    </select>
-                </div>
+                <div class="search-filters__bar">
+                    <button type="button" class="btn btn--outline btn--sm search-filter-toggle" id="search-filter-toggle" aria-expanded="false" aria-controls="search-advanced-filters">
+                        <i class="fa-solid fa-sliders mr-1" aria-hidden="true"></i>
+                        <span><?= sanitize((string)__('search_engine.filter_filters')) ?></span>
+                    </button>
 
-                <button type="button" class="btn btn--outline btn--sm search-filter-toggle" id="search-filter-toggle" aria-expanded="false" aria-controls="search-advanced-filters">
-                    <i class="fa-solid fa-sliders mr-1" aria-hidden="true"></i>
-                    <span><?= sanitize((string)__('search_engine.filter_filters')) ?></span>
-                </button>
+                    <div class="search-filter-group search-filter-group--sort input-icon-wrapper">
+                        <span class="input-icon-lead" aria-hidden="true"><i class="fa-solid fa-arrow-down-short-wide"></i></span>
+                        <label for="search-filter-sort" class="sr-only"><?= sanitize((string)__('search_engine.sort_label')) ?></label>
+                        <select name="sort" id="search-filter-sort" class="search-filter-select input-with-icon">
+                            <option value="relevance" <?= $sort === 'relevance' ? 'selected' : '' ?>><?= sanitize((string)__('search_engine.sort_relevance')) ?></option>
+                            <option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>><?= sanitize((string)__('search_engine.sort_newest')) ?></option>
+                            <option value="oldest" <?= $sort === 'oldest' ? 'selected' : '' ?>><?= sanitize((string)__('search_engine.sort_oldest')) ?></option>
+                        </select>
+                    </div>
+                </div>
             <?php endif; ?>
         </div>
 

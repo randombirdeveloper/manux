@@ -243,6 +243,10 @@ if (typeof window !== 'undefined') {
         initBlogViewMode();
     }
 
+    document.addEventListener('app:pageReady', () => {
+        initBlogViewMode();
+    });
+
     document.addEventListener('htmx:afterSwap', () => {
         initBlogViewMode();
     });

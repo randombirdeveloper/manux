@@ -1,0 +1,15 @@
+.image-loader-wrap {
+  position: relative;
+  overflow: hidden;
+}
+
+.image-loader-wrap img.lqip-blur {
+  filter: blur(12px);
+  transform: scale(1.05);
+  transition: filter 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.image-loader-wrap img.lqip-loaded {
+  filter: blur(0);
+  transform: scale(1);
+}

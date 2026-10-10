@@ -9,6 +9,7 @@
     padding: 0 4px 0 2px;
     box-sizing: border-box;
     transition: border-color var(--transition-fast), background-color var(--transition-fast);
+    z-index: 60;
 }
 
 .theme-mode-wrap:hover {
@@ -74,9 +75,9 @@
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md, 8px);
-    box-shadow: var(--shadow-lg, 0 10px 25px -5px rgba(0, 0, 0, 0.4));
+    box-shadow: var(--shadow-lg, 0 10px 25px -5px rgba(0, 0, 0, 0.5)), 0 0 0 1px var(--color-border-subtle, rgba(255, 255, 255, 0.08));
     padding: 4px;
-    z-index: 1050;
+    z-index: 9999 !important;
     display: flex;
     flex-direction: column;
     gap: 2px;

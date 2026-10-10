@@ -261,11 +261,13 @@ class BlogPublicController
         ];
     }
 
-    private function render404(?string $layout = null): string
+    private function render404(?string $layout = 'layouts/main'): string
     {
-        return $this->view->render('errors/404', [
-            'pageTitle' => __('blog.common.not_found_title'),
+        return $this->view->render('errors/content-missing', [
+            'title' => __('blog.common.not_found_title'),
             'message' => __('blog.common.not_found_description'),
-        ], $layout);
+            'contentType' => 'blog',
+            'pageTitle' => __('blog.common.not_found_title'),
+        ], $layout ?? 'layouts/main');
     }
 }

@@ -74,12 +74,12 @@ final class DefaultSettingsSchema
         'custom_404_title' => [
             'type' => 'text',
             'label' => 'admin.modules.settings.custom_404_title',
-            'default' => 'admin.login.not_found_title',
+            'default' => '',
         ],
         'custom_404_content' => [
             'type' => 'textarea',
             'label' => 'admin.modules.settings.custom_404_content',
-            'default' => 'admin.login.not_found_desc',
+            'default' => '',
         ],
         'custom_404_css' => [
             'type' => 'textarea',

@@ -203,6 +203,28 @@ class MediaPolicyService
         return $this->hasAdminOrPermission($roleId, 'tier_templates.review');
     }
 
+    public function canLikeList(int $userId, ?int $roleId): bool
+    {
+        if ($userId <= 0) {
+            return false;
+        }
+
+        if ($roleId === 6 || $roleId === 7) {
+            return false;
+        }
+
+        if ($roleId === null || $roleId === 1 || $roleId === 2 || $roleId === 3 || $roleId === 4 || $roleId === 5) {
+            return true;
+        }
+
+        if (class_exists(\App\Security\PermissionRegistry::class)
+            && !\App\Security\PermissionRegistry::getInstance()->has('media_lists.like')) {
+            return true;
+        }
+
+        return $this->hasAdminOrPermission($roleId, 'media_lists.like');
+    }
+
     private function areFriends(int $userId1, int $userId2): bool
     {
         if ($userId1 <= 0 || $userId2 <= 0 || $userId1 === $userId2) {

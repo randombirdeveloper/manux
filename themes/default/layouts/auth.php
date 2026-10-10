@@ -40,6 +40,7 @@ $languagesList = function_exists('supported_languages')
     <?php \App\View\Theme\StyleLoader::getInstance()->loadDefaults('auth'); ?>
     <?= \App\View\Theme\StyleLoader::getInstance()->renderStyles() ?>
     <?= \App\View\Theme\StyleLoader::getInstance()->renderScripts(false) ?>
+    <?= \App\View\Theme\StyleLoader::getInstance()->renderNavigationManifest() ?>
 
     <meta data-swal-config
           data-swal-ok="<?= sanitize((string)__('admin.common.ok')) ?>"

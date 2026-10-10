@@ -38,6 +38,7 @@ class SeedMediaLibraryPermissionsMigration extends Migration
             'tier_templates.view' => 'permissions.tier_templates.view',
             'tier_templates.manage' => 'permissions.tier_templates.manage',
             'tier_templates.review' => 'permissions.tier_templates.review',
+            'media_lists.like' => 'permissions.media_lists.like',
         ];
 
         $now = date('Y-m-d H:i:s');
@@ -126,6 +127,7 @@ class SeedMediaLibraryPermissionsMigration extends Migration
                 'custom_lists.view', 'custom_lists.manage',
                 'tier_lists.view', 'tier_lists.manage',
                 'tier_templates.view', 'tier_templates.manage',
+                'media_lists.like',
             ], true)) {
                 foreach ($memberRoleIds as $rId) {
                     $assignRole((int)$rId, $permId);
@@ -160,6 +162,7 @@ class SeedMediaLibraryPermissionsMigration extends Migration
             'custom_lists.view', 'custom_lists.manage', 'custom_lists.view_private',
             'tier_lists.view', 'tier_lists.manage', 'tier_lists.view_private',
             'tier_templates.view', 'tier_templates.manage', 'tier_templates.review',
+            'media_lists.like',
         ];
 
         $permIds = (new QueryBuilder($conn))

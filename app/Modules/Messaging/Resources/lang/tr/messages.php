@@ -178,4 +178,8 @@ return [
     'nav_profile' => 'Profil',
     'create_topic' => 'Yeni Konu',
     'general' => 'Genel',
+    'category_missing_desc' => 'Aradığınız kategori silinmiş, taşınmış veya bu kategoriye erişim izniniz bulunmuyor olabilir.',
+    'content_missing_desc' => 'Aradığınız konu, kategori veya içerik silinmiş, taşınmış veya bu içeriği görüntülemek için gerekli yetkilere sahip olmayabilirsiniz.',
+    'thread_missing_desc' => 'Aradığınız konu silinmiş, taşınmış veya bu konuyu görüntülemek için yetkiniz bulunmuyor olabilir. Bu içeriği görmek için lütfen giriş yapın veya arama yaparak diğer konulara göz atın.',
+    'thread_missing_title' => 'Konu Bulunamadı veya Erişime Kapalı',
 ];

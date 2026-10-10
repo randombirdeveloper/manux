@@ -178,4 +178,8 @@ return [
     'nav_profile' => 'Profile',
     'create_topic' => 'New Topic',
     'general' => 'General',
+    'category_missing_desc' => 'The category you are looking for may have been deleted, moved, or you may not have permission to access it.',
+    'content_missing_desc' => 'The topic, category, or content you are looking for may have been deleted, moved, or you may not have permission to view it.',
+    'thread_missing_desc' => 'The topic you are looking for may have been deleted, moved, or you may not have permission to view it. Please sign in or use search to explore other topics.',
+    'thread_missing_title' => 'Topic Not Found or Restricted',
 ];

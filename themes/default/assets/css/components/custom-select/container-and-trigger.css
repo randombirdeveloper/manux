@@ -24,6 +24,15 @@ fieldset:has(.custom-select-container.custom-select-open) {
     z-index: 9999 !important;
 }
 
+.profile-mod-modal,
+.profile-mod-modal.custom-select-parent-open,
+.profile-mod-modal:has(.custom-select-container.custom-select-open),
+[role="dialog"].custom-select-parent-open,
+[role="dialog"]:has(.custom-select-container.custom-select-open) {
+    position: fixed !important;
+    z-index: 99999 !important;
+}
+
 .custom-select-trigger {
     appearance: none;
     -webkit-appearance: none;

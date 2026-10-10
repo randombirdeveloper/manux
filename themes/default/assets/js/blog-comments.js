@@ -44,6 +44,14 @@ if (typeof window !== 'undefined') {
     });
   }
 
+  document.addEventListener('app:pageReady', (e) => {
+    initBlogComments(e.detail?.rootElement || document);
+  });
+
+  document.addEventListener('app:beforePageChange', () => {
+    unmountBlogComments();
+  });
+
   document.addEventListener('htmx:afterSwap', (e) => {
     initBlogComments(e.detail?.target || document);
   });

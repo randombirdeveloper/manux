@@ -38,6 +38,8 @@ final class PluginLifecycleAutomationTest extends TestCase
     protected function tearDown(): void
     {
         $this->pluginManager->reset();
+        Container::setInstance(null);
+        parent::tearDown();
     }
 
     public function testAllLoadedPluginsImplementStandardInterfaceAndLifecycle(): void

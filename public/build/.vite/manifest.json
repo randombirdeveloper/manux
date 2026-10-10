@@ -18,7 +18,7 @@
     ]
   },
   "../../app/Plugins/DataSaverPlugin/Resources/assets/js/data-saver.js": {
-    "file": "assets/data_saver-js-data-saver-D111EqVH.js",
+    "file": "assets/data_saver-js-data-saver-DhZZt3uN.js",
     "name": "data_saver-js-data-saver",
     "src": "../../app/Plugins/DataSaverPlugin/Resources/assets/js/data-saver.js",
     "isEntry": true
@@ -48,7 +48,7 @@
     "isEntry": true
   },
   "../../app/Plugins/RichEditorPlugin/Resources/assets/js/rich-editor.js": {
-    "file": "assets/rich_editor-js-rich-editor-BddLnUNh.js",
+    "file": "assets/rich_editor-js-rich-editor-B1sSaG8b.js",
     "name": "rich_editor-js-rich-editor",
     "src": "../../app/Plugins/RichEditorPlugin/Resources/assets/js/rich-editor.js",
     "isEntry": true,
@@ -155,6 +155,24 @@
     "src": "assets/css/auth.css",
     "isEntry": true
   },
+  "assets/css/blog.css": {
+    "file": "assets/blog-style-PsCrTtua.css",
+    "name": "blog-style",
+    "names": [
+      "blog-style.css"
+    ],
+    "src": "assets/css/blog.css",
+    "isEntry": true
+  },
+  "assets/css/critical.css": {
+    "file": "assets/critical-style-Dxc4wvOn.css",
+    "name": "critical-style",
+    "names": [
+      "critical-style.css"
+    ],
+    "src": "assets/css/critical.css",
+    "isEntry": true
+  },
   "assets/css/debug-toolbar.css": {
     "file": "assets/debug-toolbar-style-JafwpKvL.css",
     "name": "debug-toolbar-style",
@@ -183,7 +201,7 @@
     "isEntry": true
   },
   "assets/css/pages/errors.css": {
-    "file": "assets/errors-style-eQCNZ1uV.css",
+    "file": "assets/errors-style-BxSS1T7h.css",
     "name": "errors-style",
     "names": [
       "errors-style.css"
@@ -219,7 +237,7 @@
     "isEntry": true
   },
   "assets/css/profile.css": {
-    "file": "assets/profile-style-DSaMuYKb.css",
+    "file": "assets/profile-style-CDHILb0p.css",
     "name": "profile-style",
     "names": [
       "profile-style.css"
@@ -228,7 +246,7 @@
     "isEntry": true
   },
   "assets/css/style.css": {
-    "file": "assets/style-BhdRdCGs.css",
+    "file": "assets/style-BLxynufx.css",
     "name": "style",
     "names": [
       "style.css"
@@ -237,7 +255,7 @@
     "isEntry": true
   },
   "assets/js/auth.js": {
-    "file": "assets/auth-BzljewJA.js",
+    "file": "assets/auth-CQX9O-dQ.js",
     "name": "auth",
     "src": "assets/js/auth.js",
     "isEntry": true,
@@ -246,7 +264,7 @@
     ]
   },
   "assets/js/blog-comments.js": {
-    "file": "assets/blog-comments-DiR9g_Gs.js",
+    "file": "assets/blog-comments-BGWClE_N.js",
     "name": "blog-comments",
     "src": "assets/js/blog-comments.js",
     "isEntry": true
@@ -261,7 +279,7 @@
     ]
   },
   "assets/js/blog-slider.js": {
-    "file": "assets/blog-slider-CfTYzeDk.js",
+    "file": "assets/blog-slider-BNy6r1w_.js",
     "name": "blog-slider",
     "src": "assets/js/blog-slider.js",
     "isEntry": true,
@@ -289,7 +307,7 @@
     "isEntry": true
   },
   "assets/js/core/app.js": {
-    "file": "assets/main-Cj_487JZ.js",
+    "file": "assets/main-QOPeJs7a.js",
     "name": "main",
     "src": "assets/js/core/app.js",
     "isEntry": true,
@@ -303,6 +321,15 @@
     "dynamicImports": [
       "assets/js/builder/page-builder.js",
       "assets/js/builder/live-designer.js"
+    ]
+  },
+  "assets/js/core/asset-manager.js": {
+    "file": "assets/asset-manager-x7UH4ZsN.js",
+    "name": "asset-manager",
+    "src": "assets/js/core/asset-manager.js",
+    "isEntry": true,
+    "imports": [
+      "_rolldown-runtime-8BhlS34s.js"
     ]
   },
   "assets/js/debug-toolbar.js": {
@@ -324,7 +351,7 @@
     "isEntry": true
   },
   "assets/js/leaderboard.js": {
-    "file": "assets/leaderboard-Crgv0nRd.js",
+    "file": "assets/leaderboard-5kS3Gpgx.js",
     "name": "leaderboard",
     "src": "assets/js/leaderboard.js",
     "isEntry": true
@@ -336,7 +363,7 @@
     "isEntry": true
   },
   "assets/js/postbit.js": {
-    "file": "assets/postbit-BULpAIV1.js",
+    "file": "assets/postbit-DsJdGieR.js",
     "name": "postbit",
     "src": "assets/js/postbit.js",
     "isEntry": true,

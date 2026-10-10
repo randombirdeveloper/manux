@@ -4,6 +4,12 @@ export class DmRealtimeClient {
   constructor() {
     this.sseSource = null;
     this.isTypingSent = false;
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('beforeunload', () => this.disconnectSse());
+      window.addEventListener('pagehide', () => this.disconnectSse());
+      document.addEventListener('app:cleanup', () => this.disconnectSse());
+    }
   }
 
   getCsrfToken() {

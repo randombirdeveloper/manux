@@ -28,7 +28,9 @@ final class MediaCustomListHydrator
             (bool)($row['is_ranked'] ?? 0),
             (int)($row['entries_count'] ?? 0),
             (string)$row['created_at'],
-            (string)$row['updated_at']
+            (string)$row['updated_at'],
+            isset($row['cover_image_path']) ? (string)$row['cover_image_path'] : null,
+            isset($row['cover_entry_id']) && (int)$row['cover_entry_id'] > 0 ? (int)$row['cover_entry_id'] : null
         );
     }
 

@@ -19,6 +19,8 @@ import {
   ForumEmbed,
   ForumMention,
 } from './ForumExtensions.js';
+import { SlashCommandExtension } from './SlashCommandExtension.js';
+import { DraftManager } from './DraftManager.js';
 import { EditorToolbarHandler } from './EditorToolbarHandler.js';
 import { EditorUploader } from './EditorUploader.js';
 import { EditorPreviewManager } from './EditorPreviewManager.js';
@@ -43,6 +45,7 @@ export class RichEditorInstance {
 
     this.previewUrl = container.dataset.previewUrl || window.__appConfig?.api?.markdownPreview || '';
     this.uploadUrl = container.dataset.uploadUrl || window.__appConfig?.api?.attachments || '';
+    this.uploadRole = container.dataset.uploadRole || '';
     this.importUrl = container.dataset.importUrl || window.__appConfig?.api?.attachmentsImport || '';
     this.mentionUrl = container.dataset.mentionUrl || window.__appConfig?.api?.mentionSearch || '';
     this.emojiUrl = container.dataset.emojiUrl || window.__appConfig?.api?.emojis || '';
@@ -54,6 +57,7 @@ export class RichEditorInstance {
     this.toolbarHandler = new EditorToolbarHandler(this);
     this.uploader = new EditorUploader(this);
     this.previewManager = new EditorPreviewManager(this);
+    this.draftManager = new DraftManager(this);
 
     this.init();
   }
@@ -78,7 +82,13 @@ export class RichEditorInstance {
       'drag_drop_hint', 'bold', 'italic', 'underline', 'strike',
       'code', 'quote', 'heading', 'bullet_list', 'ordered_list', 'task_list',
       'insert_table', 'insert_video', 'insert_spoiler', 'upload_image',
-      'emoji_picker', 'source_mode', 'visual_mode', 'format_markdown', 'link'
+      'emoji_picker', 'source_mode', 'visual_mode', 'format_markdown', 'link',
+      'heading1', 'heading2', 'heading3', 'table', 'divider',
+      'heading1_desc', 'heading2_desc', 'heading3_desc', 'bullet_list_desc',
+      'ordered_list_desc', 'task_list_desc', 'quote_desc', 'code_desc',
+      'table_desc', 'divider_desc',
+      'draft_found', 'draft_restored', 'draft_discarded', 'draft_confirm_title',
+      'draft_confirm_yes', 'draft_confirm_no'
     ];
     const labels = {};
     keys.forEach(k => {
@@ -118,6 +128,7 @@ export class RichEditorInstance {
     this.bindFormSubmit();
     this.updateCounters();
     this.switchMode(this.currentMode, true);
+    this.draftManager.checkAndRestoreDraft();
 
     this.dispatchCustomEvent('rich-editor:ready', this.buildEventDetail());
   }
@@ -159,6 +170,10 @@ export class RichEditorInstance {
           TaskItem.configure({ nested: true }),
           Image,
           Markdown,
+          SlashCommandExtension.configure({
+            labels: this.labels,
+            container: this.container,
+          }),
         ],
         content: initialContent,
         contentType: 'markdown',
@@ -206,6 +221,7 @@ export class RichEditorInstance {
     }
     this.updateCounters();
     this.setSyncStatus('ready');
+    this.draftManager.scheduleSave();
     this.dispatchCustomEvent('rich-editor:change', this.buildEventDetail());
     if (this.currentMode === 'preview' || this.isWideLayout()) {
       this.debouncedPreview();
@@ -449,6 +465,7 @@ export class RichEditorInstance {
       this.sourceTextarea.addEventListener('input', () => {
         this.updateCounters();
         this.setSyncStatus('ready');
+        this.draftManager.scheduleSave();
         this.dispatchCustomEvent('rich-editor:change', this.buildEventDetail());
         if (this.currentMode === 'preview' || this.isWideLayout()) {
           this.debouncedPreview();

@@ -102,4 +102,15 @@ describe('live-interactions', () => {
 
         expect(window.AppNotify.toast).toHaveBeenCalledWith('alice is typing...', 'info');
     });
+
+    it('closes all EventSource instances when app:cleanup is dispatched', () => {
+        expect(mockEventSources.length).toBeGreaterThan(0);
+        document.dispatchEvent(new CustomEvent('app:cleanup'));
+
+        mockEventSources.forEach((es) => {
+            expect(es.close).toHaveBeenCalled();
+        });
+        expect(window.__liveInteractionsActiveSources?.size).toBe(0);
+    });
 });
+

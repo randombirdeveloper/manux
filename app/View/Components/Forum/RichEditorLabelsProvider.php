@@ -18,6 +18,12 @@ final class RichEditorLabelsProvider
         'retry', 'format_markdown', 'drag_drop_hint', 'words', 'characters',
         'text_style', 'format_paragraph', 'format_h1', 'format_h2', 'format_h3', 'format_h4',
         'code_language', 'code_select_language',
+        'heading1', 'heading2', 'heading3', 'table', 'divider',
+        'heading1_desc', 'heading2_desc', 'heading3_desc', 'bullet_list_desc',
+        'ordered_list_desc', 'task_list_desc', 'quote_desc', 'code_desc',
+        'table_desc', 'divider_desc',
+        'draft_found', 'draft_restored', 'draft_discarded', 'draft_confirm_title',
+        'draft_confirm_yes', 'draft_confirm_no',
     ];
 
     public static function getLabels(): array

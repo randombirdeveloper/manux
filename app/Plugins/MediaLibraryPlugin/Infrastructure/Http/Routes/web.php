@@ -39,11 +39,35 @@ return [
         'middlewares' => [],
         'plugin' => 'media-library',
     ],
+    'media.lists.index' => [
+        'name' => 'media.lists.index',
+        'callback' => [
+            'App\\Plugins\\MediaLibraryPlugin\\HTTP\\Controllers\\Web\\MediaListWebController',
+            'index',
+        ],
+        'methods' => ['GET'],
+        'slug' => '/lists',
+        'path' => '/lists',
+        'middlewares' => [],
+        'plugin' => 'media-library',
+    ],
+    'media.lists.mine' => [
+        'name' => 'media.lists.mine',
+        'callback' => [
+            'App\\Plugins\\MediaLibraryPlugin\\HTTP\\Controllers\\Web\\MediaListWebController',
+            'mine',
+        ],
+        'methods' => ['GET'],
+        'slug' => '/lists/mine',
+        'path' => '/lists/mine',
+        'middlewares' => [],
+        'plugin' => 'media-library',
+    ],
     'media.collections' => [
         'name' => 'media.collections',
         'callback' => [
-            'App\\Plugins\\MediaLibraryPlugin\\HTTP\\Controllers\\Web\\MediaLibraryWebController',
-            'collections',
+            'App\\Plugins\\MediaLibraryPlugin\\HTTP\\Controllers\\Web\\MediaListWebController',
+            'redirectCollections',
         ],
         'methods' => ['GET'],
         'slug' => '/collections',
@@ -66,8 +90,8 @@ return [
     'media.tierlists' => [
         'name' => 'media.tierlists',
         'callback' => [
-            'App\\Plugins\\MediaLibraryPlugin\\HTTP\\Controllers\\Web\\TierListWebController',
-            'index',
+            'App\\Plugins\\MediaLibraryPlugin\\HTTP\\Controllers\\Web\\MediaListWebController',
+            'redirectTierLists',
         ],
         'methods' => ['GET'],
         'slug' => '/tier-lists',

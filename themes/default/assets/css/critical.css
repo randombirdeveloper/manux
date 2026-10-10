@@ -97,15 +97,15 @@ img, picture, video, canvas, svg {
 }
 
 body.is-page-transitioning #main-content {
-    opacity: 0.82;
-    transition: opacity 0.15s ease-out;
-    pointer-events: none;
+    opacity: 0.45;
+    filter: blur(1px);
+    transition: opacity 0.18s cubic-bezier(0.4, 0, 0.2, 1), filter 0.18s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 @keyframes mainContentEnter {
     from {
-        opacity: 0.85;
-        transform: translateY(3px);
+        opacity: 0;
+        transform: translateY(4px);
     }
     to {
         opacity: 1;
@@ -114,7 +114,7 @@ body.is-page-transitioning #main-content {
 }
 
 .page-content-swapping {
-    animation: mainContentEnter 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: mainContentEnter 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -128,24 +128,26 @@ body.is-page-transitioning #main-content {
     position: fixed;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%) scale(0.95);
+    transform: translate(-50%, -50%) scale(0.92);
     background: rgba(15, 23, 42, 0.88);
-    backdrop-filter: blur(12px);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     border: 1px solid var(--color-border, rgba(255, 255, 255, 0.15));
     border-radius: 9999px;
-    padding: 10px 22px;
+    padding: 10px 24px;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     color: #ffffff;
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 600;
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 0 16px var(--color-primary-glow, color-mix(in srgb, var(--color-primary) 35%, transparent));
+    letter-spacing: 0.01em;
+    box-shadow: 0 12px 30px -4px rgba(0, 0, 0, 0.5), 0 0 20px var(--color-primary-glow, color-mix(in srgb, var(--color-primary, #6366f1) 40%, transparent));
     z-index: 99998;
     pointer-events: none;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: opacity 0.22s cubic-bezier(0.4, 0, 0.2, 1), transform 0.22s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.22s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .spa-center-loader.is-visible {
@@ -155,7 +157,8 @@ body.is-page-transitioning #main-content {
 }
 
 .spa-center-loader i {
-    color: var(--color-primary);
+    color: var(--color-primary, #6366f1);
+    font-size: 15px;
 }
 
 #spa-progress-bar.is-loading,

@@ -17,6 +17,8 @@ import { initAppAlerts } from './app-alerts.js';
 import { initAppUiEvents } from './app-ui-events.js';
 import { initAppFormActions } from './app-form-actions.js';
 import { initHtmxLifecycle } from './htmx-lifecycle.js';
+import { initCustomSelects } from './custom-select.js';
+import { initHtmxIdiomorph } from './htmx-idiomorph.js';
 
 if (typeof window !== 'undefined') {
   if (!window.__appConfig) {
@@ -41,12 +43,13 @@ registerPageModule('blog-hero', {
   unmount: (root) => unmountBlogHero(root)
 });
 
-export { setupProgressBar, mountModules, unmountModules, initInstantPreload, initBlogHero, unmountBlogHero };
+export { setupProgressBar, mountModules, unmountModules, initInstantPreload, initBlogHero, unmountBlogHero, initCustomSelects };
 
 const initApp = () => {
   setupProgressBar();
   initInstantPreload();
   initAvatarFallbacks(document);
+  initCustomSelects(document);
 
   const applyThemeAccent = (accent) => {
     if (window.ThemeManager) {
@@ -88,6 +91,7 @@ const initApp = () => {
     }
   });
 
+  initHtmxIdiomorph();
   initHtmxLifecycle();
 };
 

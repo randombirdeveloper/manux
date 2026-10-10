@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\Plugins;
 
+use App\Core\Path;
 use App\Plugins\ConfigurablePluginInterface;
 use App\Plugins\PluginManager;
 use App\Services\Extension\ExtensionPackageInstaller;
+use Framework\Adapter\State\InMemoryExtensionStateStore;
+use Framework\Contracts\Extension\ExtensionManifest;
 use Framework\Contracts\Extension\ExtensionScope;
 use Framework\Contracts\Extension\ExtensionStateRepositoryInterface;
 use Framework\Engine\ExtensionAutoloader;
+use Framework\Engine\ExtensionStateResolver;
+use Framework\Engine\ManifestHydrator;
 
 final class PluginAdminService
 {
@@ -31,11 +36,17 @@ final class PluginAdminService
         if ($container->has(ExtensionStateRepositoryInterface::class)) {
             return $container->get(ExtensionStateRepositoryInterface::class);
         }
-        return new \Framework\Adapter\State\InMemoryExtensionStateStore();
+        return new InMemoryExtensionStateStore();
     }
 
     public function getPlugins(): array
     {
+        $manifestMap = $this->loadAllManifests();
+        $resolver = new ExtensionStateResolver($this->stateStore);
+        $resolvedSnapshot = $resolver->resolve(array_values($manifestMap), ExtensionScope::global());
+        $activeExtIds = $resolvedSnapshot->getActiveIds();
+        $overrides = $resolvedSnapshot->getOverrides();
+
         $plugins = [];
         $seenIds = [];
 
@@ -46,9 +57,17 @@ final class PluginAdminService
                 $author = (is_object($p) && method_exists($p, 'getAuthor')) ? (string)$p->getAuthor() : 'Forum Team';
                 $name = (is_object($p) && method_exists($p, 'getName')) ? (string)$p->getName() : (string)$p;
                 $slug = (is_object($p) && method_exists($p, 'getSlug')) ? (string)$p->getSlug() : (is_string($key) ? $key : $name);
-                $status = ($this->pluginManager->isAttached($slug) && $this->pluginManager->isAttached($name)) ? 'active' : 'inactive';
-                $manifest = $this->pluginManager->getManifest($slug) ?? $this->pluginManager->getManifest($name);
-                $capabilities = $manifest !== null ? $manifest->getCapabilities() : [];
+
+                $manifest = $manifestMap[$slug] ?? ($manifestMap[$name] ?? null);
+                if ($manifest !== null) {
+                    $isActive = in_array($manifest->getId(), $activeExtIds, true);
+                } else {
+                    $isActive = $this->pluginManager->isAttached($slug) && $this->pluginManager->isAttached($name);
+                }
+
+                $status = $isActive ? 'active' : 'inactive';
+                $legacyManifest = $this->pluginManager->getManifest($slug) ?? $this->pluginManager->getManifest($name);
+                $capabilities = $legacyManifest !== null ? $legacyManifest->getCapabilities() : [];
                 $capData = [];
                 foreach ($capabilities as $cap) {
                     $capData[] = [
@@ -61,32 +80,74 @@ final class PluginAdminService
 
                 $seenIds[$slug] = true;
                 $seenIds[$name] = true;
+                if ($manifest !== null) {
+                    $seenIds[$manifest->getId()] = true;
+                }
 
                 $plugins[] = [
-                    'id' => $slug,
+                    'id' => $manifest?->getId() ?? $slug,
                     'name' => $name,
                     'version' => $version,
                     'author' => $author,
                     'status' => $status,
+                    'activation_mode' => $manifest?->getActivationMode() ?? ($isActive ? 'always' : 'opt_in'),
+                    'is_mutable' => $manifest?->isMutable() ?? true,
+                    'is_override' => $manifest !== null && array_key_exists($manifest->getId(), $overrides),
                     'settings_route' => $settingsRoute,
-                    'contract_version' => $manifest?->getContractVersion() ?? '1.0',
-                    'min_framework_version' => $manifest?->getMinFrameworkVersion() ?? '1.0.0',
+                    'contract_version' => $manifest?->getContractVersion() ?? ($legacyManifest?->getContractVersion() ?? '1.0'),
+                    'min_framework_version' => (string)($manifest?->getRequires()['framework'] ?? ($legacyManifest?->getMinFrameworkVersion() ?? '1.0.0')),
                     'capabilities' => $capData,
-                    'has_checksum' => $manifest?->getChecksum() !== null,
-                    'trust_status' => ($manifest?->getChecksum() !== null || $manifest?->getSignature() !== null) ? 'verified' : 'unverified',
-                    'type' => 'plugin',
+                    'has_checksum' => $legacyManifest?->getChecksum() !== null,
+                    'trust_status' => ($legacyManifest?->getChecksum() !== null || $legacyManifest?->getSignature() !== null) ? 'verified' : 'unverified',
+                    'type' => $manifest?->getType()->value ?? 'plugin',
                 ];
             }
         }
 
+        foreach ($manifestMap as $extId => $manifest) {
+            if (isset($seenIds[$extId])) {
+                continue;
+            }
+            $seenIds[$extId] = true;
+
+            $isActive = in_array($extId, $activeExtIds, true);
+            $mode = $manifest->getActivationMode();
+            $isMutable = $manifest->isMutable();
+            $hasOverride = array_key_exists($extId, $overrides);
+            $integrity = $manifest->getIntegrity();
+
+            $plugins[] = [
+                'id' => $extId,
+                'name' => $manifest->getName(),
+                'version' => $manifest->getVersion(),
+                'author' => 'Manux Official',
+                'status' => $isActive ? 'active' : 'inactive',
+                'activation_mode' => $mode,
+                'is_mutable' => $isMutable,
+                'is_override' => $hasOverride,
+                'settings_route' => null,
+                'contract_version' => $manifest->getContractVersion(),
+                'min_framework_version' => (string)($manifest->getRequires()['framework'] ?? '2.0.0'),
+                'capabilities' => [],
+                'has_checksum' => !empty($integrity['payloadDigest']),
+                'trust_status' => !empty($integrity['signature']) ? 'verified' : 'official',
+                'type' => $manifest->getType()->value,
+            ];
+        }
+
+        return $plugins;
+    }
+
+    private function loadAllManifests(): array
+    {
         $extensionDirs = [
-            \App\Core\Path::base('extensions/official'),
-            \App\Core\Path::base('plugins'),
-            \App\Core\Path::app('Plugins'),
+            Path::base('extensions/official'),
+            Path::base('plugins'),
+            Path::app('Plugins'),
         ];
 
-        $snapshot = $this->stateStore->read(ExtensionScope::global());
-        $activeExtIds = $snapshot->getActiveIds();
+        $hydrator = new ManifestHydrator();
+        $manifests = [];
 
         foreach ($extensionDirs as $dir) {
             if (!is_dir($dir)) {
@@ -98,36 +159,44 @@ final class PluginAdminService
                 if (!file_exists($manifestFile)) {
                     continue;
                 }
-                $data = json_decode((string)file_get_contents($manifestFile), true);
+                $raw = file_get_contents($manifestFile);
+                if ($raw === false) {
+                    continue;
+                }
+                $data = json_decode($raw, true);
                 if (!is_array($data) || empty($data['id'])) {
                     continue;
                 }
-
                 $extId = (string)$data['id'];
-                if (isset($seenIds[$extId])) {
+                if (isset($manifests[$extId])) {
                     continue;
                 }
-                $seenIds[$extId] = true;
-
-                $isActive = in_array($extId, $activeExtIds, true);
-                $plugins[] = [
-                    'id' => $extId,
-                    'name' => (string)($data['name'] ?? $extId),
-                    'version' => (string)($data['version'] ?? '1.0.0'),
-                    'author' => (string)($data['author'] ?? 'Manux Official'),
-                    'status' => $isActive ? 'active' : 'inactive',
-                    'settings_route' => null,
-                    'contract_version' => (string)($data['contractVersion'] ?? '2.0'),
-                    'min_framework_version' => (string)($data['requires']['framework'] ?? '2.2.0'),
-                    'capabilities' => [],
-                    'has_checksum' => !empty($data['integrity']['payloadDigest']),
-                    'trust_status' => !empty($data['integrity']['signature']) ? 'verified' : 'official',
-                    'type' => (string)($data['type'] ?? 'extension'),
-                ];
+                try {
+                    $manifests[$extId] = $hydrator->hydrate($data, $subDir);
+                } catch (\Throwable) {
+                    continue;
+                }
             }
         }
 
-        return $plugins;
+        return $manifests;
+    }
+
+    private function findManifest(string $name): ?ExtensionManifest
+    {
+        $all = $this->loadAllManifests();
+        if (isset($all[$name])) {
+            return $all[$name];
+        }
+        $normalized = str_replace(['_', '-'], '', strtolower($name));
+        foreach ($all as $id => $manifest) {
+            $normId = str_replace(['_', '-'], '', strtolower($id));
+            $normName = str_replace(['_', '-'], '', strtolower($manifest->getName()));
+            if ($normId === $normalized || $normName === $normalized) {
+                return $manifest;
+            }
+        }
+        return null;
     }
 
     public function getPlugin(string $nameOrSlug): ?array
@@ -158,6 +227,11 @@ final class PluginAdminService
 
     public function disablePlugin(string $name): void
     {
+        $manifest = $this->findManifest($name);
+        if ($manifest !== null && ($manifest->getActivationMode() === 'always' || !$manifest->isMutable())) {
+            return;
+        }
+
         if ($this->pluginManager !== null) {
             $this->pluginManager->detachPlugin($name);
         }

@@ -31,14 +31,13 @@ trait OverviewPopularQueriesTrait
 
                 $builder = (new QueryBuilder($this->connection))
                     ->table('threads', 't')
-                    ->join('users', function ($j) {
+                    ->leftJoin('users', function ($j) {
                         $j->on('u.id', '=', 't.user_id')
                           ->whereNull('u.deleted_at');
                     }, 'u')
-                    ->join('categories', function ($j) {
+                    ->leftJoin('categories', function ($j) {
                         $j->on('c.id', '=', 't.category_id')
-                          ->whereNull('c.deleted_at')
-                          ->where('c.is_active', '=', 1);
+                          ->whereNull('c.deleted_at');
                     }, 'c')
                     ->leftJoinSub($postsSub, 'p', 'p.thread_id', '=', 't.id')
                     ->select(
@@ -118,14 +117,13 @@ trait OverviewPopularQueriesTrait
 
                 $builder = (new QueryBuilder($this->connection))
                     ->table('threads', 't')
-                    ->join('users', function ($j) {
+                    ->leftJoin('users', function ($j) {
                         $j->on('u.id', '=', 't.user_id')
                           ->whereNull('u.deleted_at');
                     }, 'u')
-                    ->join('categories', function ($j) {
+                    ->leftJoin('categories', function ($j) {
                         $j->on('c.id', '=', 't.category_id')
-                          ->whereNull('c.deleted_at')
-                          ->where('c.is_active', '=', 1);
+                          ->whereNull('c.deleted_at');
                     }, 'c')
                     ->select(
                         't.id',

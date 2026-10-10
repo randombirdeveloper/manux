@@ -334,7 +334,7 @@ final class SqlAuditScanner
                             $caller = strtolower($tokens[$prevTokenIdx][1]);
                         }
 
-                        if ($methodName === 'query' && in_array(ltrim($caller, '$'), ['entitystore', 'em', 'store', 'repository', 'tablegateway', 'gateway', 'table', 'builder', 'querybuilder'], true)) {
+                        if ($methodName === 'query' && in_array(ltrim($caller, '$'), ['entitystore', 'em', 'store', 'repository', 'tablegateway', 'gateway', 'table', 'builder', 'querybuilder', 'queryservice', 'discussionqueryservice'], true)) {
                             continue;
                         }
 

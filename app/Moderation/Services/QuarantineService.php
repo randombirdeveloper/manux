@@ -30,6 +30,20 @@ final class QuarantineService
         return $this->repository->resolveQuarantine($quarantineId, $resolution, $moderatorId, $tenantId);
     }
 
+    public function isContentQuarantined(string $contentType, int $contentId, string $tenantId = 'default'): bool
+    {
+        return $this->repository->isContentQuarantined($contentType, $contentId, $tenantId);
+    }
+
+    public function canUserViewContent(string $contentType, int $contentId, int $authorId, int $currentUserId, bool $isModerator, string $tenantId = 'default'): bool
+    {
+        if (!$this->isContentQuarantined($contentType, $contentId, $tenantId)) {
+            return true;
+        }
+
+        return $isModerator || ($currentUserId > 0 && $currentUserId === $authorId);
+    }
+
     public function recordFeedback(int $verdictId, string $feedback, ?string $notes, int $moderatorId, string $tenantId = 'default'): bool
     {
         return $this->repository->recordFeedback($verdictId, $feedback, $notes, $moderatorId, $tenantId);

@@ -25,6 +25,7 @@ class UserWebController
 {
     private ?UserRepositoryInterface $users;
     private ?ThreadRepositoryInterface $threads;
+    private ?PostRepositoryInterface $posts;
     private ?UserFollowRepositoryInterface $follows;
     private ?UserFriendshipRepositoryInterface $friendships;
     private ?ProfileVisitorRepositoryInterface $visitors;
@@ -84,12 +85,22 @@ class UserWebController
         }
 
         if ($id === null || $id <= 0 || $username === '' || ctype_digit($username)) {
-            return new Psr7Response(404, ['Content-Type' => 'text/html; charset=UTF-8'], $this->view->render('errors/404', ['message' => $this->translator->trans('messages.not_found_404')], 'layouts/main'));
+            return new Psr7Response(404, ['Content-Type' => 'text/html; charset=UTF-8'], $this->view->render('errors/content-missing', [
+                'title' => $this->translator->trans('messages.not_found_404'),
+                'message' => $this->translator->trans('messages.not_found_404'),
+                'contentType' => 'user',
+                'pageTitle' => $this->translator->trans('messages.not_found_404'),
+            ], 'layouts/main'));
         }
 
         $user = $this->users !== null ? $this->users->find((int)$id) : null;
         if (!$user instanceof User) {
-            return new Psr7Response(404, ['Content-Type' => 'text/html; charset=UTF-8'], $this->view->render('errors/404', ['message' => $this->translator->trans('messages.not_found_404')], 'layouts/main'));
+            return new Psr7Response(404, ['Content-Type' => 'text/html; charset=UTF-8'], $this->view->render('errors/content-missing', [
+                'title' => $this->translator->trans('messages.not_found_404'),
+                'message' => $this->translator->trans('messages.not_found_404'),
+                'contentType' => 'user',
+                'pageTitle' => $this->translator->trans('messages.not_found_404'),
+            ], 'layouts/main'));
         }
 
         $expectedSlug = UserSlugService::slugify($user->username);

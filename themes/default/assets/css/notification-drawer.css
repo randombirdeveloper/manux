@@ -7,12 +7,14 @@
   z-index: 1040;
   opacity: 0;
   visibility: hidden;
+  pointer-events: none;
   transition: opacity 0.25s ease, visibility 0.25s ease;
 }
 
 .notification-drawer-backdrop.is-open {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
 }
 
 .notification-drawer {
@@ -295,4 +297,17 @@
   padding: 14px 20px;
   border-top: 1px solid var(--color-border, rgba(255, 255, 255, 0.08));
   background: var(--color-surface, rgba(255, 255, 255, 0.02));
+}
+
+.notification-indicator {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--color-danger, #ef4444);
+  box-shadow: 0 0 0 2px var(--color-surface, #1e293b);
+  pointer-events: none;
+  z-index: 10;
 }

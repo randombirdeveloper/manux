@@ -110,6 +110,8 @@ class PdoMediaCustomListRepository implements MediaCustomListRepositoryInterface
                 'visibility' => $list->getVisibility()->value,
                 'is_ranked' => $list->isRanked() ? 1 : 0,
                 'entries_count' => $list->getEntriesCount(),
+                'cover_image_path' => $list->getCoverImagePath(),
+                'cover_entry_id' => $list->getCoverEntryId(),
                 'created_at' => $list->getCreatedAt(),
                 'updated_at' => $list->getUpdatedAt(),
             ]);
@@ -138,6 +140,8 @@ class PdoMediaCustomListRepository implements MediaCustomListRepositoryInterface
                 'visibility' => $list->getVisibility()->value,
                 'is_ranked' => $list->isRanked() ? 1 : 0,
                 'entries_count' => $list->getEntriesCount(),
+                'cover_image_path' => $list->getCoverImagePath(),
+                'cover_entry_id' => $list->getCoverEntryId(),
                 'updated_at' => $list->getUpdatedAt(),
             ]);
 

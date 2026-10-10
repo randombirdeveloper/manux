@@ -64,6 +64,20 @@
     color: #f1f5f9;
 }
 
+.profile-mod-field .custom-select-container.profile-mod-field__select,
+.input-icon-wrapper .custom-select-container.profile-mod-field__select {
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    min-height: auto !important;
+}
+
+.input-icon-wrapper .custom-select-container .custom-select-trigger {
+    padding-left: 42px !important;
+}
+
 .profile-mod-scope-toggle {
     display: flex;
     gap: 0.5rem;

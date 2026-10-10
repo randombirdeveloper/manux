@@ -67,8 +67,11 @@
         display: flex !important;
     }
 
-    .threads-toolbar__filters .form-select {
-        width: 100%;
+    .threads-toolbar__filters .form-select,
+    .threads-toolbar__filters .custom-select-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 100% !important;
     }
 
     .discussion-row {

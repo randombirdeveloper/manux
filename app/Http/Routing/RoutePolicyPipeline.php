@@ -30,6 +30,8 @@ final class RoutePolicyPipeline
         'csrf' => CsrfMiddleware::class,
         'api.auth' => ApiAuthMiddleware::class,
         'auth' => WebAuthMiddleware::class,
+        'AuthMiddleware' => WebAuthMiddleware::class,
+        'App\\Http\\Middlewares\\AuthMiddleware' => WebAuthMiddleware::class,
         'guest' => WebAuthMiddleware::class,
         'admin' => AdminAuthMiddleware::class,
         'moderator' => ModerationAuthMiddleware::class,

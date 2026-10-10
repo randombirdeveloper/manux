@@ -151,4 +151,39 @@ final class HeadSupportNavigationContractTest extends TestCase
             self::assertCount(1, $idMatches[0]);
         }
     }
+
+    public function testForumAndAdminHeadRendersNavigationManifest(): void
+    {
+        $forumHeadFile = dirname(__DIR__, 2) . '/themes/default/partials/head.php';
+        self::assertFileExists($forumHeadFile);
+        $forumContent = (string)file_get_contents($forumHeadFile);
+        self::assertStringContainsString('renderNavigationManifest()', $forumContent);
+
+        $adminHeadFile = dirname(__DIR__, 2) . '/themes/default/admin/partials/head.php';
+        self::assertFileExists($adminHeadFile);
+        $adminContent = (string)file_get_contents($adminHeadFile);
+        self::assertStringContainsString('renderNavigationManifest()', $adminContent);
+    }
+
+    public function testAssetManagerScriptRegisteredWithPreserve(): void
+    {
+        $registry = StyleRegistry::getDefaults();
+        self::assertArrayHasKey('asset_manager_js', $registry);
+        self::assertSame('module', $registry['asset_manager_js']['attributes']['type'] ?? null);
+        self::assertSame('true', $registry['asset_manager_js']['attributes']['hx-preserve'] ?? null);
+        self::assertArrayNotHasKey('defer', $registry['asset_manager_js']['attributes']);
+        self::assertFalse($registry['asset_manager_js']['in_footer']);
+
+        $this->loader->loadDefaults('forum');
+        $headScripts = $this->loader->renderScripts(false);
+        self::assertStringContainsString('id="script-asset_manager_js"', $headScripts);
+        self::assertMatchesRegularExpression('/<script[^>]*id="script-asset_manager_js"[^>]*type="module"[^>]*hx-preserve="true"/', $headScripts);
+        self::assertDoesNotMatchRegularExpression('/<script[^>]*id="script-asset_manager_js"[^>]*defer/', $headScripts);
+
+        $this->loader->loadDefaults('admin');
+        $adminHead = $this->loader->renderScripts(false);
+        self::assertStringContainsString('id="script-asset_manager_js"', $adminHead);
+        self::assertMatchesRegularExpression('/<script[^>]*id="script-asset_manager_js"[^>]*type="module"[^>]*hx-preserve="true"/', $adminHead);
+        self::assertDoesNotMatchRegularExpression('/<script[^>]*id="script-asset_manager_js"[^>]*defer/', $adminHead);
+    }
 }

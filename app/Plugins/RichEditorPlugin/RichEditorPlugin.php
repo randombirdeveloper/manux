@@ -53,7 +53,7 @@ class RichEditorPlugin implements PluginInterface
         if (class_exists(\App\View\Theme\StyleLoader::class)) {
             \App\View\Theme\StyleLoader::getInstance()
                 ->register('rich_editor_js', 'asset:js/rich-editor.js', 'js', ['defer' => 'defer'], true)
-                ->register('rich_editor_css', 'asset:css/rich-editor.css')
+                ->register('rich_editor_css', 'theme_asset:css/rich-editor.css')
                 ->enqueue('rich_editor_css')
                 ->enqueue('rich_editor_js');
         }
