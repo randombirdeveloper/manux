@@ -4983,6 +4983,7 @@
             "common": {
                 "block_unavailable": "This content block is currently unavailable."
             },
+            "signature_verification_failed": "Package signature verification failed or signature is untrusted.",
             "season_hub": {
                 "name": "Season Hub",
                 "description": "Anime seasonal calendar and watchlist tracker",
@@ -12275,6 +12276,7 @@
             "common": {
                 "block_unavailable": "Bu içerik bloğu şu anda kullanılamıyor."
             },
+            "signature_verification_failed": "Paket imza doğrulaması başarısız oldu veya imza güvenilmez.",
             "season_hub": {
                 "name": "Sezon Merkezi",
                 "description": "Anime sezon takvimi ve izleme listesi takipçisi",
@@ -19567,6 +19569,7 @@
             "common": {
                 "block_unavailable": "Dieser Inhaltsblock ist derzeit nicht verfügbar."
             },
+            "signature_verification_failed": "Paketsignaturprüfung fehlgeschlagen oder Signatur ist nicht vertrauenswürdig.",
             "season_hub": {
                 "name": "Saison-Zentrum",
                 "description": "Anime-Saisonkalender und Merklisten-Tracker",

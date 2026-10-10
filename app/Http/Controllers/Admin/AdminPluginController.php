@@ -97,7 +97,7 @@ class AdminPluginController extends AbstractAdminController
                 }
                 if ($targetFile !== null) {
                     try {
-                        $this->packageInstaller->installFromZip($targetFile);
+                        $this->packageInstaller->installFromZip($targetFile, true);
                         $this->flashSuccess($this->trans('admin.common.success'));
                         return $this->redirect(route('admin.plugins'));
                     } catch (Throwable $e) {

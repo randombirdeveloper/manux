@@ -87,8 +87,21 @@ class LocalDriver implements FilesystemInterface
     {
         $cleanPath = \App\Security\PathSanitizer::sanitizePath($path);
         $expires = time() + $expiresInSeconds;
-        $signature = hash_hmac('sha256', "{$cleanPath}:{$expires}", 'local-secret-forum-storage');
+        $signingKey = \App\Security\Encryption::deriveKey('storage:signed-url:v1');
+        $signature = hash_hmac('sha256', "{$cleanPath}:{$expires}", $signingKey);
         return $this->url($path) . "?expires={$expires}&signature={$signature}";
+    }
+
+    public function verifyTemporaryUrl(string $path, int $expires, string $signature): bool
+    {
+        if (time() > $expires) {
+            return false;
+        }
+
+        $cleanPath = \App\Security\PathSanitizer::sanitizePath($path);
+        $signingKey = \App\Security\Encryption::deriveKey('storage:signed-url:v1');
+        $expected = hash_hmac('sha256', "{$cleanPath}:{$expires}", $signingKey);
+        return hash_equals($expected, $signature);
     }
 
     private function sanitizeImageContent(string $path, string $content): string

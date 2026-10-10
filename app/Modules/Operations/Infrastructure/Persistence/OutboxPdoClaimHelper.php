@@ -120,6 +120,7 @@ final class OutboxPdoClaimHelper
             $affected = (new QueryBuilder($pdo))->table('outbox_messages')
                 ->where('id', $id)
                 ->where('claim_token', $claimToken)
+                ->where('status', OutboxStatus::PROCESSING->value)
                 ->update([
                     'status' => OutboxStatus::PROCESSED->value,
                     'processed_at' => $now,
@@ -147,6 +148,7 @@ final class OutboxPdoClaimHelper
             $affected = (new QueryBuilder($pdo))->table('outbox_messages')
                 ->where('id', $id)
                 ->where('claim_token', $claimToken)
+                ->where('status', OutboxStatus::PROCESSING->value)
                 ->update([
                     'status' => $status,
                     'error' => $errorMessage,

@@ -78,8 +78,8 @@ final class WebPermissionEnforcerMiddleware implements MiddlewareInterface
         string $permission
     ): ResponseInterface {
         $tenantDbId = (int)($request->getAttribute('tenant_database_id') ?? 1);
-        $allowed = $this->authorization === null
-            || $this->authorization->allows($userId, $permission, $tenantDbId);
+        $allowed = $this->authorization !== null
+            && $this->authorization->allows($userId, $permission, $tenantDbId);
 
         if ($allowed) {
             return $handler->handle(

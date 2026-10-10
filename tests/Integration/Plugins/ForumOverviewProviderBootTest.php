@@ -40,6 +40,9 @@ final class ForumOverviewProviderBootTest extends TestCase
     protected function setUp(): void
     {
         ForumOverviewRegistrar::detachServices();
+        if (class_exists(\App\Cache\Cache::class)) {
+            (new \App\Cache\Cache())->clear();
+        }
         $this->container = new Container();
         Container::setInstance($this->container);
 
@@ -60,6 +63,9 @@ final class ForumOverviewProviderBootTest extends TestCase
         ForumOverviewRegistrar::detachServices();
         ComponentRegistry::getInstance()->unregisterOwner('forum_overview');
         SlotRegistry::unregisterOwner('forum_overview');
+        if (class_exists(\App\Cache\Cache::class)) {
+            (new \App\Cache\Cache())->clear();
+        }
     }
 
     private function seedTestData(): void

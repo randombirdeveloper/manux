@@ -78,7 +78,7 @@ class ApiAuthMiddleware implements MiddlewareInterface
             return false;
         }
         if ($this->authorization === null) {
-            return true;
+            return false;
         }
         return $this->authorization->roleId($userId) !== null;
     }

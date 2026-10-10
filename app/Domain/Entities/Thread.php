@@ -46,6 +46,10 @@ class Thread
             if (property_exists($this, $key)) {
                 if (in_array($key, ['is_locked', 'is_pinned', 'is_private', 'is_solved'], true) && $val !== null) {
                     $this->{$key} = (bool)$val;
+                } elseif ($key === 'bayesian_rating' && $val !== null) {
+                    $this->{$key} = (float)$val;
+                } elseif (in_array($key, ['id', 'tenant_id', 'category_id', 'user_id', 'views', 'prefix_id', 'version', 'reply_count', 'rating_sum', 'rating_count'], true) && $val !== null) {
+                    $this->{$key} = (int)$val;
                 } else {
                     $this->{$key} = $val;
                 }

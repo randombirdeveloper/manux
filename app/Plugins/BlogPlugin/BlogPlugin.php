@@ -51,18 +51,12 @@ class BlogPlugin implements PluginInterface, ConfigurablePluginInterface
 
     public function attach(?Container $container = null): void
     {
+        $this->detach();
         $this->boot($container ?? (function_exists('app') ? app() : Container::getInstance()));
     }
 
     public function boot(Container $container): void
     {
-        if (BlogRegistrar::isAttached()) {
-            if ($container->has(Router::class)) {
-                $this->registerRoutes($container->get(Router::class));
-            }
-            return;
-        }
-
         BlogRegistrar::bootServices($container);
 
         if ($container->has(Router::class)) {

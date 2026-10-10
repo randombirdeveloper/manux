@@ -44,9 +44,18 @@ final class BlogAuthorRoutesIntegrationTest extends TestCase
         $migration = new CreateBlogTablesMigration();
         $migration->up($pdo);
 
-        $pdo->exec('DELETE FROM users WHERE id = 1');
+        $pdo->exec('DELETE FROM users WHERE id = 9001');
         $now = date('Y-m-d H:i:s');
-        $stmt = $pdo->prepare('INSERT INTO users (id, username, email, password_hash, status, is_active, role_id, created_at, updated_at) VALUES (1, ?, ?, ?, 1, 1, 2, ?, ?)');
+        $checkStmt = $pdo->query('SELECT id, role_id FROM users WHERE id = 1');
+        $u1 = $checkStmt ? $checkStmt->fetch(\PDO::FETCH_ASSOC) : null;
+        if (!$u1) {
+            $stmt1 = $pdo->prepare('INSERT INTO users (id, username, email, password_hash, status, is_active, role_id, created_at, updated_at) VALUES (1, ?, ?, ?, 1, 1, 1, ?, ?)');
+            $stmt1->execute(['admin', 'admin@forum.local', 'dummyhash', $now, $now]);
+        } elseif ((int)$u1['role_id'] !== 1) {
+            $pdo->exec('UPDATE users SET role_id = 1 WHERE id = 1');
+        }
+
+        $stmt = $pdo->prepare('INSERT INTO users (id, username, email, password_hash, status, is_active, role_id, created_at, updated_at) VALUES (9001, ?, ?, ?, 1, 1, 2, ?, ?)');
         $stmt->execute(['author1', 'author1@example.com', 'dummyhash', $now, $now]);
 
         unset($_SESSION['user'], $_SESSION['user_id'], $_SESSION['admin_user_id']);
@@ -54,8 +63,18 @@ final class BlogAuthorRoutesIntegrationTest extends TestCase
 
     protected function tearDown(): void
     {
+        if (isset($this->app)) {
+            try {
+                $conn = $this->app->getContainer()->get(Connection::class);
+                $conn->getPdo()->exec('DELETE FROM users WHERE id = 9001');
+            } catch (\Throwable) {
+            }
+        }
         unset($_SESSION['user'], $_SESSION['user_id'], $_SESSION['admin_user_id']);
         BlogRegistrar::detachServices();
+        if (class_exists(\App\View\Theme\ThemeHookEngine::class)) {
+            \App\View\Theme\ThemeHookEngine::getInstance()->clear();
+        }
     }
 
     public function testGuestIsRedirectedFromAuthorCreateRoute(): void
@@ -78,7 +97,7 @@ final class BlogAuthorRoutesIntegrationTest extends TestCase
 
     public function testAuthenticatedAuthorCanAccessCreateRoute(): void
     {
-        $_SESSION['user_id'] = 1;
+        $_SESSION['user_id'] = 9001;
 
         $request = new Psr7Request('GET', '/blog/yeni');
         $response = $this->app->handle($request);
@@ -93,7 +112,7 @@ final class BlogAuthorRoutesIntegrationTest extends TestCase
 
     public function testAuthenticatedAuthorCanAutosaveWithCanonicalSessionId(): void
     {
-        $_SESSION['user_id'] = 1;
+        $_SESSION['user_id'] = 9001;
 
         $request = new Psr7Request(
             'POST',
@@ -118,7 +137,7 @@ final class BlogAuthorRoutesIntegrationTest extends TestCase
 
     public function testAuthenticatedAuthorCanAccessMyPostsRoute(): void
     {
-        $_SESSION['user_id'] = 1;
+        $_SESSION['user_id'] = 9001;
 
         $request = new Psr7Request('GET', '/blog/yazilarim');
         $response = $this->app->handle($request);

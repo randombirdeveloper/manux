@@ -29,7 +29,7 @@ final class ExtensionPackageInstaller
         $this->configStore = $configStore ?? new ExtensionEncryptedConfigStore($this->stager);
     }
 
-    public function installFromZip(string $zipPath, bool $verifySignature = false): array
+    public function installFromZip(string $zipPath, bool $verifySignature = true): array
     {
         $validation = $this->validateZipArchive($zipPath);
         if (!$validation['valid']) {
@@ -75,7 +75,7 @@ final class ExtensionPackageInstaller
 
         if ($verifySignature && !$this->verifyPackageIntegrity($contentDir, $manifestData)) {
             $this->stager->recursiveDelete($stagingPath);
-            throw new SecurityConfigurationException(__('errors.csrf_token_mismatch'));
+            throw new SecurityConfigurationException(__('plugins.signature_verification_failed'));
         }
 
         $pluginsBase = $this->stager->resolvePluginsDir();

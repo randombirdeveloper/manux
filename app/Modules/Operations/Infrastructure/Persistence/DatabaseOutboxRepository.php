@@ -118,17 +118,31 @@ final class DatabaseOutboxRepository implements OutboxRepositoryInterface, Legac
         }
     }
 
+    private function getNativePdo(): ?PDO
+    {
+        $pdo = $this->getPdo();
+        return ($pdo instanceof PDO && !($pdo instanceof MemoryPdo)) ? $pdo : null;
+    }
+
+    private function isValidClaim(mixed $msg, string $claimToken): bool
+    {
+        return $msg instanceof OutboxMessage
+            && $msg->claim_token === $claimToken
+            && $msg->getStatus() === OutboxStatus::PROCESSING;
+    }
+
     public function renewLease(int $id, string $claimToken, int $leaseSeconds = 30): bool
     {
-        $newLease = date('Y-m-d H:i:s', time() + $leaseSeconds);
-        if (OutboxPdoClaimHelper::renewLease($this->getPdo(), $id, $claimToken, $leaseSeconds)) {
-            $this->clearIdentityMap();
-            return true;
+        if (($pdo = $this->getNativePdo()) !== null) {
+            $updated = OutboxPdoClaimHelper::renewLease($pdo, $id, $claimToken, $leaseSeconds);
+            if ($updated) {
+                $this->clearIdentityMap();
+            }
+            return $updated;
         }
-
         $msg = $this->find($id);
-        if ($msg instanceof OutboxMessage && ($msg->claim_token === $claimToken || empty($msg->claim_token))) {
-            $msg->lease_expires_at = $newLease;
+        if ($this->isValidClaim($msg, $claimToken)) {
+            $msg->lease_expires_at = date('Y-m-d H:i:s', time() + $leaseSeconds);
             $this->save($msg);
             return true;
         }
@@ -137,16 +151,17 @@ final class DatabaseOutboxRepository implements OutboxRepositoryInterface, Legac
 
     public function complete(int $id, string $claimToken): bool
     {
-        $now = date('Y-m-d H:i:s');
-        if (OutboxPdoClaimHelper::complete($this->getPdo(), $id, $claimToken)) {
-            $this->clearIdentityMap();
-            return true;
+        if (($pdo = $this->getNativePdo()) !== null) {
+            $updated = OutboxPdoClaimHelper::complete($pdo, $id, $claimToken);
+            if ($updated) {
+                $this->clearIdentityMap();
+            }
+            return $updated;
         }
-
         $msg = $this->find($id);
-        if ($msg instanceof OutboxMessage) {
+        if ($this->isValidClaim($msg, $claimToken)) {
             $msg->setStatus(OutboxStatus::PROCESSED);
-            $msg->processed_at = $now;
+            $msg->processed_at = date('Y-m-d H:i:s');
             $msg->claim_token = null;
             $msg->lease_expires_at = null;
             $this->save($msg);
@@ -155,29 +170,26 @@ final class DatabaseOutboxRepository implements OutboxRepositoryInterface, Legac
         return false;
     }
 
-    public function fail(
-        int $id,
-        string $claimToken,
-        Throwable|string $error,
-        bool $isDeadLetter = false,
-        int $retryDelaySeconds = 5
-    ): bool {
-        $errorMessage = $error instanceof Throwable ? $error->getMessage() : (string)$error;
-        $errorClass = $error instanceof Throwable ? get_class($error) : 'Exception';
+    public function fail(int $id, string $claimToken, Throwable|string $error, bool $isDeadLetter = false, int $retryDelaySeconds = 5): bool
+    {
+        $msgStr = $error instanceof Throwable ? $error->getMessage() : (string)$error;
+        $errCls = $error instanceof Throwable ? get_class($error) : 'Exception';
         $status = $isDeadLetter ? OutboxStatus::DEAD_LETTER->value : OutboxStatus::PENDING->value;
-        $availableAt = $isDeadLetter ? null : date('Y-m-d H:i:s', time() + $retryDelaySeconds);
+        $avail = $isDeadLetter ? null : date('Y-m-d H:i:s', time() + $retryDelaySeconds);
 
-        if (OutboxPdoClaimHelper::fail($this->getPdo(), $id, $claimToken, $errorMessage, $errorClass, $status, $availableAt)) {
-            $this->clearIdentityMap();
-            return true;
+        if (($pdo = $this->getNativePdo()) !== null) {
+            $updated = OutboxPdoClaimHelper::fail($pdo, $id, $claimToken, $msgStr, $errCls, $status, $avail);
+            if ($updated) {
+                $this->clearIdentityMap();
+            }
+            return $updated;
         }
-
         $msg = $this->find($id);
-        if ($msg instanceof OutboxMessage) {
+        if ($this->isValidClaim($msg, $claimToken)) {
             $msg->setStatus($isDeadLetter ? OutboxStatus::DEAD_LETTER : OutboxStatus::PENDING);
-            $msg->error = $errorMessage;
-            $msg->error_class = $errorClass;
-            $msg->available_at = $availableAt;
+            $msg->error = $msgStr;
+            $msg->error_class = $errCls;
+            $msg->available_at = $avail;
             $msg->claim_token = null;
             $msg->lease_expires_at = null;
             $this->save($msg);

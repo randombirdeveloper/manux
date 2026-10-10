@@ -7,6 +7,46 @@ export class DesignerWidgetRenderer {
     return String(str || '').replace(/"/g, '&quot;');
   }
 
+  static sanitizeHtml(html) {
+    if (!html) return '';
+    const allowedTags = ['p', 'b', 'i', 'strong', 'em', 'u', 's', 'strike', 'del', 'a', 'span', 'div', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'code', 'pre', 'br', 'hr'];
+    const allowedAttrs = ['class', 'style', 'href', 'title', 'target', 'rel'];
+
+    if (typeof window !== 'undefined' && typeof window.DOMParser !== 'undefined') {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(String(html), 'text/html');
+      const cleanNode = (node) => {
+        const children = Array.from(node.childNodes);
+        for (const child of children) {
+          if (child.nodeType === 1) {
+            const tagName = child.tagName.toLowerCase();
+            if (!allowedTags.includes(tagName)) {
+              child.replaceWith(...Array.from(child.childNodes));
+              continue;
+            }
+            const attrs = Array.from(child.attributes);
+            for (const attr of attrs) {
+              const attrName = attr.name.toLowerCase();
+              if (!allowedAttrs.includes(attrName) || attrName.startsWith('on')) {
+                child.removeAttribute(attr.name);
+              } else if (attrName === 'href' || attrName === 'src') {
+                const val = attr.value.trim().toLowerCase();
+                if (val.startsWith('javascript:') || val.startsWith('data:') || val.startsWith('vbscript:')) {
+                  child.removeAttribute(attr.name);
+                }
+              }
+            }
+            cleanNode(child);
+          }
+        }
+      };
+      cleanNode(doc.body);
+      return doc.body.innerHTML;
+    }
+
+    return this.escapeHtml(html);
+  }
+
   static renderWidgetPreviewHtml(node, displayInfo = {}) {
     const name = node?.name || '';
     const p = node?.props || {};
@@ -29,7 +69,8 @@ export class DesignerWidgetRenderer {
     }
 
     if (name === 'custom-text') {
-      const content = String(p.content || '<p>Text block</p>');
+      const rawContent = String(p.content || '<p>Text block</p>');
+      const content = this.sanitizeHtml(rawContent);
       const align = p.align === 'center' ? 'text-center' : (p.align === 'right' ? 'text-right' : 'text-left');
       return `<div class="custom-text-block text-xs text-text-main leading-relaxed mb-3 ${align}">${content}</div>`;
     }

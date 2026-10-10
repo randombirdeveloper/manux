@@ -38,13 +38,14 @@ class RateLimiterMiddleware implements MiddlewareInterface
         $tenantId = (string)($request->getAttribute('tenant_id') ?? (TenantContext::getCurrentTenant() ?? 'global'));
         $clientIp = $request->getServerParams()['REMOTE_ADDR'] ?? '127.0.0.1';
         $userId = $request->getAttribute('user_id');
-        $roleId = $request->getAttribute('role_id');
-        if ($roleId === null && isset($_SESSION['role_id'])) {
+        $isAuthenticated = is_numeric($userId) && (int)$userId > 0;
+        $roleId = $isAuthenticated ? $request->getAttribute('role_id') : null;
+        if ($isAuthenticated && $roleId === null && isset($_SESSION['role_id'])) {
             $roleId = (int)$_SESSION['role_id'];
         }
-        $identifier = $userId ? "user_{$userId}" : "ip_{$clientIp}";
+        $identifier = $isAuthenticated ? "user_{$userId}" : "ip_{$clientIp}";
 
-        [$limit, $decay] = $this->resolveLimitsForPath($path, $roleId !== null ? (int)$roleId : null, !empty($userId));
+        [$limit, $decay] = $this->resolveLimitsForPath($path, $roleId !== null ? (int)$roleId : null, $isAuthenticated);
         $windowKey = 'rate_limit_sliding_' . $this->prefix . '_' . $tenantId . '_' . md5($identifier);
         $now = microtime(true);
         $timestamps = $this->getSlidingWindowHits($windowKey, $now, $decay);
@@ -95,7 +96,7 @@ class RateLimiterMiddleware implements MiddlewareInterface
             return [min($this->maxAttempts, 10), 60];
         }
 
-        if ($roleId !== null) {
+        if ($isAuthenticated && $roleId !== null) {
             $role = \App\Domain\Enums\UserRole::tryFrom($roleId);
             if ($role !== null && $role->isStaff()) {
                 return [max($this->maxAttempts, 5000), $this->decaySeconds];

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Plugins\ReputationContentConcealPlugin;
 
 use App\Core\Container;
+use App\Domain\Enums\UserRole;
 use App\Events\Hook;
 use App\Http\Router;
 use App\Plugins\PluginInterface;
@@ -64,7 +65,7 @@ class ReputationContentConcealPlugin implements PluginInterface
                 return $content;
             }
             $rep = (int)($context['viewer_reputation'] ?? ($_SESSION['reputation'] ?? 0));
-            $roleId = (int)($context['viewer_role_id'] ?? ($_SESSION['role_id'] ?? 2));
+            $roleId = (int)($context['viewer_role_id'] ?? ($_SESSION['role_id'] ?? UserRole::GUEST->value));
             return $engine->filterContent($content, $rep, $roleId);
         });
 
@@ -73,7 +74,7 @@ class ReputationContentConcealPlugin implements PluginInterface
                 return $content;
             }
             $rep = (int)($_SESSION['reputation'] ?? 0);
-            $roleId = (int)($_SESSION['role_id'] ?? 2);
+            $roleId = (int)($_SESSION['role_id'] ?? UserRole::GUEST->value);
             $score = (int)($params['score'] ?? ($params['rep'] ?? 50));
             return $engine->filterContent("[hide score={$score}]{$content}[/hide]", $rep, $roleId);
         });

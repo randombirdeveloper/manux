@@ -12,6 +12,7 @@ use App\Domain\Entities\TenantMembership;
 use App\Domain\Entities\User;
 use App\Domain\Enums\SystemCapability;
 use App\Domain\Enums\TenantMembershipStatus;
+use App\Domain\Enums\UserRole;
 use App\Domain\Enums\UserStatus;
 use App\Domain\Repositories\TenantMembershipRepositoryInterface;
 use App\Domain\Repositories\TenantRepositoryInterface;
@@ -159,6 +160,10 @@ final class TenantContextMiddleware implements MiddlewareInterface
         $container->instance(TenantIdentity::class, $tenantIdentity);
         $container->instance(RequestPrincipal::class, $principal);
 
+        $resolvedRoleId = $userId > 0
+            ? ($roleId ?? UserRole::MEMBER->value)
+            : UserRole::GUEST->value;
+
         $enrichedRequest = $request
             ->withAttribute('tenant', $tenantIdentity)
             ->withAttribute('tenant_id', $tenantSlug)
@@ -166,7 +171,7 @@ final class TenantContextMiddleware implements MiddlewareInterface
             ->withAttribute('principal', $principal)
             ->withAttribute('auth_user_id', $userId)
             ->withAttribute('user_id', $userId)
-            ->withAttribute('role_id', $roleId ?? 1);
+            ->withAttribute('role_id', $resolvedRoleId);
 
         return $handler->handle($enrichedRequest);
     }

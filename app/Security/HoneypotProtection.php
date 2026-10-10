@@ -16,15 +16,20 @@ class HoneypotProtection
     public function __construct(
         string $honeyFieldName = 'my_name_field',
         string $timeFieldName = '_form_time',
-        string $sigFieldName = '_form_time_sig',
+        string|int $sigFieldName = '_form_time_sig',
         int $minimumSeconds = 2,
         int $maximumSeconds = 7200,
         ?string $secretKey = null
     ) {
         $this->honeyFieldName = $honeyFieldName;
         $this->timeFieldName = $timeFieldName;
-        $this->sigFieldName = $sigFieldName;
-        $this->minimumSeconds = $minimumSeconds;
+        if (is_int($sigFieldName)) {
+            $this->sigFieldName = '_form_time_sig';
+            $this->minimumSeconds = $sigFieldName;
+        } else {
+            $this->sigFieldName = $sigFieldName;
+            $this->minimumSeconds = $minimumSeconds;
+        }
         $this->maximumSeconds = $maximumSeconds;
         $this->secretKey = $secretKey ?? (string)($_ENV['APP_KEY'] ?? ($_ENV['JWT_SECRET'] ?? 'default-honeypot-secret-key'));
     }

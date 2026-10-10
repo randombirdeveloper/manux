@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Web\Forum;
 
 use App\Domain\Entities\Thread;
+use App\Domain\Enums\UserRole;
 use App\Domain\Repositories\UserRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
 use App\Services\PostPageResolver;
@@ -45,8 +46,8 @@ final class ThreadPostViewAssembler
     {
         $authorIds = array_values(array_unique(array_filter(array_map(static fn (object $p): int => (int)($p->user_id ?? 0), $posts))));
         $viewerUserId = (int)(current_user_id() ?? 0);
-        $roleId = (int)($_SESSION['role_id'] ?? 2);
-        $hasBypass = in_array($roleId, [1, 2], true);
+        $roleId = $viewerUserId > 0 ? (int)($_SESSION['role_id'] ?? UserRole::MEMBER->value) : UserRole::GUEST->value;
+        $hasBypass = $viewerUserId > 0 && in_array($roleId, [UserRole::SUPER_ADMIN->value, UserRole::ADMIN->value], true);
         $statsMap = $this->statsEnricher->enrichBatch($authorIds, $viewerUserId, $hasBypass);
 
         $postViews = [];

@@ -121,7 +121,7 @@ class ImageProcessor
 
     public static function generateSignedUrl(string $relativePath, int $ttlSeconds = 3600, ?string $secretKey = null): string
     {
-        $key = $secretKey ?? ($_ENV['JWT_SECRET'] ?? 'default-signed-url-secret');
+        $key = \App\Security\Encryption::deriveKey('image:signed-url:v1', $secretKey);
         $expires = time() + $ttlSeconds;
         $path = '/' . ltrim($relativePath, '/');
         $signature = hash_hmac('sha256', "{$path}:{$expires}", $key);
@@ -135,7 +135,7 @@ class ImageProcessor
             return false;
         }
 
-        $key = $secretKey ?? ($_ENV['JWT_SECRET'] ?? 'default-signed-url-secret');
+        $key = \App\Security\Encryption::deriveKey('image:signed-url:v1', $secretKey);
         $path = '/' . ltrim($relativePath, '/');
         $expected = hash_hmac('sha256', "{$path}:{$expires}", $key);
 

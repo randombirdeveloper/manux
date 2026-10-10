@@ -19,7 +19,10 @@ final class SignedUrlMiddlewareTest extends TestCase
 
     protected function setUp(): void
     {
+        unset($_ENV['APP_KEY']);
+        putenv('APP_KEY');
         $_ENV['JWT_SECRET'] = 'test-secret-key-1234567890123456';
+        putenv('JWT_SECRET=test-secret-key-1234567890123456');
         $this->middleware = new SignedUrlMiddleware();
     }
 

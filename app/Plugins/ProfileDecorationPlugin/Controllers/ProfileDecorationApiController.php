@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Plugins\ProfileDecorationPlugin\Controllers;
 
+use App\Domain\Enums\UserRole;
 use App\Http\Controllers\Api\V1\ApiController;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
@@ -22,7 +23,7 @@ class ProfileDecorationApiController extends ApiController
     public function availableFrames(Psr7Request $request): Psr7Response
     {
         $rep = (int)($_SESSION['reputation'] ?? 0);
-        $roleId = (int)($_SESSION['role_id'] ?? 2);
+        $roleId = (int)($_SESSION['role_id'] ?? UserRole::GUEST->value);
 
         $frames = $this->service->getAvailableFrames($rep, $roleId);
         $data = array_map(static function (AvatarFrame $f): array {

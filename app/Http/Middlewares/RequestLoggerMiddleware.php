@@ -28,7 +28,7 @@ class RequestLoggerMiddleware
 
         $this->logger->info(__('messages.http_request_completed', [
             'method' => $request->getMethod(),
-            'uri' => (string)$request->getUri(),
+            'uri' => $this->sanitizeUri((string)$request->getUri()),
             'status' => $response->getStatusCode(),
             'duration' => $durationMs,
         ]), [
@@ -38,5 +38,24 @@ class RequestLoggerMiddleware
         ]);
 
         return $response->withHeader('X-Correlation-ID', $correlationId);
+    }
+
+    private function sanitizeUri(string $uri): string
+    {
+        $parts = parse_url($uri);
+        $path = $parts['path'] ?? '/';
+        if (empty($parts['query'])) {
+            return $path;
+        }
+
+        parse_str($parts['query'], $query);
+        $sensitiveKeys = ['token', 'signature', 'secret', 'password', 'code', 'email', 'csrf', 'api_key', 'key'];
+        foreach ($sensitiveKeys as $key) {
+            if (isset($query[$key])) {
+                $query[$key] = 'REDACTED';
+            }
+        }
+
+        return $path . '?' . http_build_query($query);
     }
 }

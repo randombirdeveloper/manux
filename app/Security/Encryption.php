@@ -102,4 +102,10 @@ final class Encryption
 
         throw new SecurityConfigurationException(__('errors.security_secret_missing'));
     }
+
+    public static function deriveKey(string $purpose, ?string $key = null): string
+    {
+        $masterKey = self::resolveKey($key);
+        return hash_hkdf('sha256', $masterKey, 32, $purpose);
+    }
 }

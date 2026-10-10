@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Plugins\UserBlockPlugin\Controllers;
 
+use App\Domain\Enums\UserRole;
 use App\Exceptions\ValidationException;
 use App\Http\Controllers\Api\V1\ApiController;
 use App\Http\Psr7Response;
@@ -38,7 +39,7 @@ class UserBlockApiController extends ApiController
             return $this->jsonError(__('errors.unauthorized'), 401);
         }
 
-        $currentUserRole = (int)($_SESSION['role_id'] ?? 2);
+        $currentUserRole = (int)($_SESSION['role_id'] ?? ($request->getAttribute('role_id') ?? UserRole::MEMBER->value));
         $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
 
         $targetId = (int)($body['user_id'] ?? 0);

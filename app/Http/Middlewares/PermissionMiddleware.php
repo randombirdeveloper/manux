@@ -79,7 +79,7 @@ final class PermissionMiddleware implements MiddlewareInterface
         }
 
         $userId = $principal->getUserId();
-        $allowed = $this->authorization === null || $this->authorization->allows($userId, $permission, $tenantDbId);
+        $allowed = $this->authorization !== null && $this->authorization->allows($userId, $permission, $tenantDbId);
 
         if ($allowed) {
             $enriched = $request

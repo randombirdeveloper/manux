@@ -105,8 +105,11 @@ class JwtManager
             try {
                 $cache = app(\Psr\SimpleCache\CacheInterface::class);
                 return (bool)$cache->get('jwt_revoked_' . $jti);
-            } catch (\Throwable) {
-                return false;
+            } catch (\Throwable $e) {
+                if (function_exists('app') && app()->has(\Psr\Log\LoggerInterface::class)) {
+                    app(\Psr\Log\LoggerInterface::class)->error(__('errors.internal_error'), ['exception' => $e->getMessage()]);
+                }
+                return true;
             }
         }
 

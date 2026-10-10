@@ -56,6 +56,9 @@ class OutboxLeaseAndRetryIntegrationTest extends TestCase
         $renewWrongToken = $this->repository->renewLease((int)$claimed[0]->id, 'wrong_token', 120);
         $this->assertFalse($renewWrongToken);
 
+        $completeWrongToken = $this->repository->complete((int)$claimed[0]->id, 'wrong_token');
+        $this->assertFalse($completeWrongToken);
+
         $completed = $this->repository->complete((int)$claimed[0]->id, $token1);
         $this->assertTrue($completed);
 
@@ -72,6 +75,9 @@ class OutboxLeaseAndRetryIntegrationTest extends TestCase
 
         $claimed = $this->repository->claimNext(1, 60, $token, 'tenant_1');
         $this->assertCount(1, $claimed);
+
+        $failWrongToken = $this->repository->fail((int)$msg->id, 'wrong_token', new \RuntimeException('Temporary DB outage'), false, 10);
+        $this->assertFalse($failWrongToken);
 
         $this->repository->fail((int)$msg->id, $token, new \RuntimeException('Temporary DB outage'), false, 10);
 

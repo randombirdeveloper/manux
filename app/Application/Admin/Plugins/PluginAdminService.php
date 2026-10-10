@@ -60,7 +60,7 @@ final class PluginAdminService
 
                 $manifest = $manifestMap[$slug] ?? ($manifestMap[$name] ?? null);
                 if ($manifest !== null) {
-                    $isActive = in_array($manifest->getId(), $activeExtIds, true);
+                    $isActive = in_array($manifest->getId(), $activeExtIds, true) || $this->pluginManager->isAttached($slug);
                 } else {
                     $isActive = $this->pluginManager->isAttached($slug) && $this->pluginManager->isAttached($name);
                 }

@@ -40,10 +40,7 @@ final class BlogRegistrar
 
     public static function bootServices(mixed $container = null): void
     {
-        if (self::$attached) {
-            return;
-        }
-
+        self::detachServices();
         self::$attached = true;
 
         $resolved = $container instanceof ContainerInterface

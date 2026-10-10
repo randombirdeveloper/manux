@@ -63,10 +63,23 @@ $defaultLocale = function_exists('current_locale') ? current_locale() : 'tr';
             </div>
 
             <div>
-                <textarea name="content[<?= sanitize((string)$code) ?>]"
-                          rows="14"
-                          placeholder="<?= sanitize(__('blog.editor.content_placeholder')) ?> (<?= sanitize((string)($lang['name'] ?? $code)) ?>)"
-                          class="blog-editor-textarea w-full bg-dark-bg border border-dark-border/60 rounded-xl p-4 text-xs font-mono text-dark-text placeholder:text-dark-muted focus:outline-none focus:border-brand-500 transition-colors shadow-inner"><?= sanitize((string)$valContent) ?></textarea>
+                <?= (new \App\View\Components\Forum\RichEditorComponent())->render([
+                    'name' => 'content[' . sanitize((string)$code) . ']',
+                    'id' => 'blogContentEditor_' . sanitize((string)$code),
+                    'textarea_id' => 'article-content-' . sanitize((string)$code),
+                    'value' => (string)$valContent,
+                    'placeholder' => (string)__('blog.editor.content_placeholder') . ' (' . sanitize((string)($lang['name'] ?? $code)) . ')',
+                    'min_height' => '420px',
+                    'preview_url' => function_exists('route') ? route('api.v1.blog.preview') : '',
+                    'upload_url' => function_exists('route') ? route('api.v1.blog.media.upload') : '',
+                    'upload_role' => 'inline',
+                    'allow_media' => true,
+                    'allow_embeds' => true,
+                    'allow_spoilers' => true,
+                    'allow_tables' => true,
+                    'allow_source_mode' => true,
+                    'show_preview' => true,
+                ]) ?>
             </div>
 
             <div class="blog-editor-excerpt-wrap">

@@ -73,41 +73,22 @@ class DiscussionQueryService
 
         $isFakeStore = is_object($this->entityStore) && str_contains($this->entityStore::class, 'FakeEntityStore');
         if ($this->entityStore !== null && !$isFakeStore) {
-            try {
-                return $this->queryViaOrm(
-                    $sort,
-                    $status,
-                    $categoryId,
-                    $prefixId,
-                    $unanswered,
-                    $hasAttachments,
-                    $mine,
-                    $dateFrom,
-                    $dateTo,
-                    $page,
-                    $perPage,
-                    $offset,
-                    $currentUserId,
-                    $canManage
-                );
-            } catch (\Throwable) {
-                return $this->queryViaMemory(
-                    $sort,
-                    $status,
-                    $categoryId,
-                    $prefixId,
-                    $unanswered,
-                    $hasAttachments,
-                    $mine,
-                    $dateFrom,
-                    $dateTo,
-                    $page,
-                    $perPage,
-                    $offset,
-                    $currentUserId,
-                    $canManage
-                );
-            }
+            return $this->queryViaOrm(
+                $sort,
+                $status,
+                $categoryId,
+                $prefixId,
+                $unanswered,
+                $hasAttachments,
+                $mine,
+                $dateFrom,
+                $dateTo,
+                $page,
+                $perPage,
+                $offset,
+                $currentUserId,
+                $canManage
+            );
         }
 
         return $this->queryViaMemory(
