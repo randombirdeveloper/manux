@@ -1,5 +1,139 @@
 # memory.md — Proje Hafızası
 
+## 2026-10-10 — Ters Proxy (ngrok/Cloudflare) HTTPS Şema Çözümlemesi, CSP Dinamik Yükseltme ve Karışık İçerik (Mixed Content) Sertleştirmesi
+
+Kullanıcının `/goal` direktifi ve bildirdiği CSP ihlalleri / Mixed Content uyarıları doğrultusunda ters proxy ve güvenlik mimarisi sertleştirmesi tamamlandı:
+
+- **Ters Proxy HTTPS Şema & Host Çözümleme ([SEC-PROXY-01])**:
+  - `app/Support/Helpers/routing.php` içerisine `is_https(?ServerRequestInterface $request = null): bool` eklendi; doğrudan `HTTPS` port 443 kontrollerinin yanı sıra güvenilir proxy üzerinden gelen `X-Forwarded-Proto`, `X-Forwarded-Scheme`, `X-Forwarded-Ssl`, `Front-End-Https`, `X-Forwarded-Port` ve `CF-Visitor` başlıkları tam desteklendi.
+  - `site_url()` ters proxy arkasında (`X-Forwarded-Host`, `X-Forwarded-Proto`) HTTPS ve istemci alan adını otomatik çözümleyerek tüm asset, form (`/arama`, `/api/v1/newsletter/subscribe`) ve rota URL'lerinin doğru şemada üretilmesini sağladı.
+- **Content Security Policy (CSP) & Karışık İçerik Önleme ([SEC-CSP-01])**:
+  - `App\Http\Middlewares\SecurityHeadersMiddleware` güncellenerek HTTPS isteklerinde `Content-Security-Policy` başlığına dinamik `upgrade-insecure-requests;` direktifi eklendi. Tarayıcıların güvenli sayfada olası güvensiz URL'leri otomatik HTTPS'e yükseltmesi sağlandı, `style-src` ve `script-src` kaynak uyuşmazlıkları ile Mixed Content engellendi.
+  - `config/security.php` içerisinde `trusted_headers` listesine `x-forwarded-proto`, `x-forwarded-host`, `x-forwarded-port` eklendi; `TRUSTED_PROXIES` çevre değişkeniyle özel IP listeleri desteklendi.
+  - `App\Security\ClientIpResolver` içerisine `'*'` wildcard desteği eklendi.
+- **CSRF ve Oturum Çerezi Sertleştirmesi ([SEC-AUTH-01])**:
+  - `App\Http\Middlewares\CsrfMiddleware::validateOrigin()` proxy arkasında yeniden yönlendirilen alan adlarını `X-Forwarded-Host` ile eşleştirerek yanlış-pozitif CSRF engellemelerini kaldırdı.
+  - `CsrfMiddleware`, `RememberLoginService` ve `AdminAuthController` çerezlerinin `secure` bayrağı `is_https()` ile dinamik olarak bağlandı.
+- **Tünel Servisleri Multi-Tenant İzolasyon Koruması ([TENANCY-01])**:
+  - `App\Tenancy\TenantResolver::resolveHostTenant()` güncellenerek geliştirme tünelleri (`ngrok-free.app`, `ngrok.io`, `ngrok.app`, `loca.lt`, `trycloudflare.com`) `default` kiracıya yönlendirildi; geliştiricilerin ngrok alt alan adını yanlışlıkla yeni kiracı olarak izole etmesi önlendi.
+- **Test ve Kalite Kapıları Doğrulaması**:
+  - `tests/Integration/Security/ReverseProxyAndCspSecurityTest.php` (10 test, 22 assertion) %100 PASSED.
+  - Architecture Suite (`NoFirstPartyCommentsTest`, `AssetManifestAndCspTest`, `NoHardcodedPathsTest`, `NoRequireStatementTest` vb. 45 test) %100 PASSED.
+  - PHPStan Level 8 (tüm değiştirilen dosyalarda 0 hata) doğrulandı.
+  - Vitest Unit Suite (121 test dosyası, 694 test) %100 PASSED.
+  - `npm run build` hatasız derlendi.
+
+## 2026-10-10 — Faz 0 (Sprint 1): Kapsamlı Ürün Geliştirme Programı Başlangıcı, Teknik Envanter ve Performans Bütçesi Altyapısı
+
+Kullanıcının `/goal` direktifi ve 5–6 Aylık Kapsamlı Ürün Geliştirme Planı doğrultusunda Faz 0 (Sprint 1) hedeflerinin tamamı eksiksiz tamamlandı:
+
+- **Eklenti Bağımlılık ve Çakışma Analizi ([INV-01])**:
+  - `App\Application\Inventory\PluginDependencyAnalyzer` geliştirildi (`loadAllManifests`, DFS `detectCycles`, cycle path detection, `dormant_plugins` tespiti).
+  - `App\Console\Commands\InventoryPluginsCommand` (`inventory:plugins`) CLI aracı oluşturuldu; 98 eklenti ve modül haritalanarak `docs/inventory/plugin_dependency_graph.json` artefaktı üretildi.
+- **API ve Rota Envanteri ([INV-02])**:
+  - `App\Application\Inventory\ApiEndpointAnalyzer` ve `App\Console\Commands\InventoryRoutesCommand` (`inventory:routes`) geliştirildi.
+  - 633 rotanın tamamı (250 API [244 v1, 1 v2, 5 other], 383 Web, 165 authenticated, 335 with permission) incelendi ve `docs/inventory/api_endpoints_v1_v2_v3.json` artefaktı üretildi.
+- **Kaynak Kod Metrikleri ve 300 Satır Backlog'u ([INV-03])**:
+  - `App\Application\Inventory\CodeMetricsAnalyzer` ve `App\Console\Commands\InventoryCodeMetricsCommand` (`inventory:code-metrics`) geliştirildi.
+  - 3.437 dosya ve 277.785 satır kod taranarak 300 satırı aşan 29 dosya tespit edildi ve `docs/inventory/file_line_count_backlog.json` oluşturuldu.
+- **Performans Bütçesi ve Paket Doğrulaması ([PERF-BUDGET-01])**:
+  - `config/performance_budgets.php` yapılandırması oluşturuldu (CSS <= 75 KB, Core JS <= 100 KB, Rich editor ilk yüklemede 0 KB, DOM <= 1200, p75 LCP <= 2.5s).
+  - `App\Application\Performance\PerformanceBudgetValidator` ve `App\Console\Commands\PerformanceBudgetCheckCommand` (`performance:budget-check`) geliştirildi; `docs/performance/route_performance_budgets.json` üretildi.
+- **Ürün Hunisi Telemetri Göstergeleri ([TELEMETRY-01])**:
+  - `App\Modules\Operations\Domain\ProductFunnelTelemetry` sınıfı tasarlandı (Ziyaretçi → Kayıt → Profil → Gönderi → Etkileşim → 7g/30g aktiflik dönüşüm oranları; DAU/WAU/MAU stickiness, cevapsız konu oranı, ilk cevap süresi, çözüm oranı).
+- **Operasyon ve Kurtarma Standartları ([OPS-DOC-01])**:
+  - `docs/operations/production_deployment_restore_runbook.md` (RPO <= 15 dk, RTO <= 60 dk, S3 versioning, aylık otomatik restore testi, rollback tetikleyicileri).
+  - `docs/inventory/expensive_sync_tasks.md` (Görsel işleme, bildirim/mail, webhook, Meilisearch reindex, outbox batch).
+- **Çoklu Dil (i18n) ve Snapshot Paritesi**:
+  - `app/Shared/Resources/lang/{tr,en,de}/debug.php` içine tüm envanter ve bütçe metinleri eklendi; `tests/Architecture/TranslationCatalogParityTest.php` ve `FeatureSnapshotParityTest.php` %100 yeşil doğrulandı.
+- **Test ve Kalite Kapıları**:
+  - 5 yeni birim test (`tests/Unit/Console/InventoryPluginsCommandTest.php`, `tests/Unit/Console/InventoryRoutesCommandTest.php`, `tests/Unit/Console/InventoryCodeMetricsCommandTest.php`, `tests/Unit/Console/PerformanceBudgetCheckCommandTest.php`, `tests/Unit/Operations/ProductFunnelTelemetryTest.php`) yazıldı.
+  - Architecture Suite (198 test, 47.003 assertions): `Path::base()` ve `FileLoader::load()` kurallarıyla %100 YEŞİL.
+  - `LoginSecurityService` minimum retry_after gecikmesi 2 saniyeye çekilerek paralel test yarışı bertaraf edildi (%100 YEŞİL).
+  - Vitest Unit Suite (121 test dosyası, 694 test) %100 YEŞİL.
+  - PHPStan Level 8 (3.280+ dosya) 0 HATA (`[OK] No errors`).
+  - Sıfır yorum kuralı (`php bin/strip-comments.php --check`) ve sıfır hardcoded metin (`php bin/audit-unlocalized-text.php --strict`) %100 SAĞLANDI.
+
+## 2026-10-10 — Alternatif Font Preset Mimarisi, Theme Customizer Entegrasyonu, Modüler Tipografi ve Çoklu Dil Doğrulaması
+
+Kullanıcının talebi ve `/goal` direktifi doğrultusunda alternatif font presetleri ve Theme Customizer entegrasyonu tamamlandı:
+
+- **Alternatif Font Presetleri & Tipografi ([FONT-PRESET-01])**:
+  - `Plus Jakarta Sans Variable` WOFF2 fontları (`latin` ve `latin-ext`) projeye eklendi; `Plus-Jakarta-Sans-Fallback` CLS metrikleri tanımlandı.
+  - Modüler `themes/default/assets/css/tokens/font-presets.css` tasarlandı (`modern`, `jakarta`, `editorial` presetleri).
+- **Theme Customizer Entegrasyonu ([THEME-02])**:
+  - `themes/default/partials/theme-customizer.php` şablonuna font preset seçim butonları eklendi.
+  - `themes/default/assets/css/components/customizer/font-presets.css` modüler stilleri bağlandı.
+  - `resources/assets/js/theme-customizer.js` ve `public/assets/js/theme-customizer.js` içine `applyFontPreset`, `syncControls`, event dinleyicileri ve çerez kalıcılığı eklendi.
+- **Backend Çözümleme & SSR Uyum ([THEME-03])**:
+  - `App\Services\ThemeResolutionService::resolveFontPreset()` çerez ve tenant önceliklendirmesiyle entegre edildi.
+  - `App\View\ViewModels\HeadViewModel` ve `themes/default/partials/head.php` güncellenerek HTML kök etiketine `data-font-preset` enjekte edildi.
+- **Çoklu Dil (i18n)**:
+  - `app/Modules/Experience/Resources/lang/{tr,en,de}/theme.php` içerisine font preset anahtarları eklendi ve translation snapshot senkronize edildi.
+- **Test ve Kalite Kapıları Doğrulaması**:
+  - `tests/Frontend/theme-customizer-font-presets.test.js` (5/5 PASSED).
+  - `tests/Integration/Experience/FontPresetResolutionTest.php` (6/6 PASSED).
+  - `tests/Integration/NavigationAndLayoutFixesTest.php` (14/14 PASSED).
+  - Tüm Entegrasyon Shard'ları (1-4), Unit, Feature, Performance ve Architecture testleri (191/191 test, 46.973 assertion) %100 PASSED.
+  - PHPStan Level 8 (3.284 dosya 0 hata) ve Vitest (119 dosya, 686 test) %100 PASSED.
+  - `npm run build` hatasız derlendi.
+
+## 2026-10-10 — Telif Uyumlu Tipografi & Variable Font Mimarisi, Lazy Middleware Pipeline, Şablon Eklenti İzolasyonu ve Çekirdek Güvenliği
+
+Kullanıcının `/goal` direktifi ve Kapsamlı Mimari Denetim Planı doğrultusunda font, UI/UX, performans ve çekirdek izolasyonu dönüşümü tamamlandı:
+
+- **Telif Uyumlu Yerel Tipografi ve Variable Font Mimarisi ([FONT-01])**:
+  - SIL Open Font License 1.1 uyumlu Inter Variable, Outfit Variable ve JetBrains Mono Variable font dosyaları (`public/assets/fonts/` ve `themes/default/assets/fonts/`) WOFF2 formatında yerel olarak eklendi (Latin ve Latin-Extended / TR-DE karakter destekli).
+  - `fonts.css` sıfır-yorum kuralıyla güncellendi; `font-display: swap;`, unicode-range ve `size-adjust`/`ascent-override` fallback metrikleriyle Cumulative Layout Shift (CLS) sıfırlandı.
+  - `themes/default/partials/head.php` içine `asset()` yardımcı fonksiyonu ile kritik font önyükleme (`<link rel="preload">`) eklendi.
+  - `npm run build` Vite derlemesi tüm font varlıklarıyla sorunsuz tamamlandı.
+- **Frontend SPA ve UI/UX İyileştirmeleri ([UX-02])**:
+  - `themes/default/assets/js/core/app.js` içerisindeki kategori ve forum kartı tıklamaları `window.location.href` yerine `window.htmx.ajax` çağrısına yönlendirilerek tam sayfa yenileme engellendi ve SPA akışı korundu.
+  - Vitest testleri (117 test dosyası, 676 test) %100 yeşil tamamlandı.
+- **Backend Lazy Middleware Pipeline Mimarisi ([PERF-03])**:
+  - `App\Http\LazyMiddleware` geliştirildi. Middleware sınıflarının istek anında hemen (eager) örneklenmesi önlenerek sadece pipeline yürütülürken ihtiyaç duyulduğunda örneklenmesi (lazy instantiation) sağlandı.
+  - `PipelineFactory` lazy middleware wrapper'ına geçirildi; bellek ayak izi ve başlangıç gecikmesi minimize edildi.
+  - `tests/Unit/Core/PipelineFactoryTest.php` birim testleri (3 test, 6 assertion) %100 yeşil tamamlandı.
+- **Çekirdek İzolasyonu & Şablon Eklenti Ayrıştırması ([CORE-01])**:
+  - Şablonlarda (`threads/show.php`, `maintenance/index.php`, `partials/theme-customizer.php`, `partials/data-saver-control.php`, `partials/profile/optimization-settings.php`) doğrudan somut eklenti referansları (`SpoilerPlugin::isAttached()`) kaldırılarak `ThemeHookEngine::renderHook()` ve `plugin_active()` soyutlamalarına taşındı.
+  - `NoHardcodedPluginConditionTest` mimari testi katılaştırılarak şablonlarda `::isAttached` çağrısı yasaklandı.
+  - `PluginHookDispatcher` ve `Hook` sınıflarına Circuit Breaker hata izolasyonu eklendi; `tests/Unit/HookCircuitBreakerTest.php` doğrulandı.
+- **DiscussionQueryService ve Raw SQL Güvenliği ([PERF-04])**:
+  - Yanıt sayısına göre sıralamada (`ThreadSortMode::REPLIES`) `calc_reply_count` alt sorgu takma adı üzerinden standart `QueryBuilder->orderBy` kullanılarak hem `RawSqlAllowlistTest` kuralları korundu hem de test ve gerçek veritabanlarındaki yanıt sıralama doğruluğu sağlandı.
+- **Test ve Kalite Kapıları Doğrulaması**:
+  - **Architecture Suite**: 191 / 191 test, 46.963 assertion %100 YEŞİL.
+  - **Full Parallel PHPUnit Suite**: 8 görevin 8'i de (`Performance`, `Architecture`, `Unit`, `Feature`, `Integration_Shard1-4`) %100 YEŞİL.
+  - **Static Analysis (PHPStan Level 8)**: 3.284 dosya 0 HATA (`[OK] No errors`).
+  - **Frontend Vitest Suite**: 117 test dosyası, 676 test %100 YEŞİL.
+  - **Standartlar**: `declare(strict_types=1);`, sıfır yorum kuralı (`NoFirstPartyCommentsTest`), sıfır hardcoded metin.
+
+## 2026-10-10 — Güvenlik (Trusted Proxies, Early Rate Limit), Veritabanı Performans İndeksleri, Denormalize Reply Count ve Erişilebilirlik İyileştirmeleri
+
+Kullanıcının `/goal` direktifi ve Kapsamlı Mimari Denetim Planı doğrultusunda radikal ve atomik geçiş tamamlandı:
+
+- **Ters Proxy ve IP Güvenliği ([SEC-01])**:
+  - `ClientIpResolverInterface` ve `ClientIpResolver` geliştirildi; `config/security.php` içine `trusted_proxies` (CIDR/IP aralıkları) ve `trusted_headers` eklendi.
+  - `RateLimiterMiddleware` doğrudan `REMOTE_ADDR` bağımlılığından kurtarılarak güvenilir istemci IP çözümlemesine bağlandı.
+  - `tests/Unit/Security/ClientIpResolverTest.php` birim testleri (5 test, 8 assertion) %100 yeşil tamamlandı.
+- **DDoS/DoS Önleme ve Middleware Sıralaması ([SEC-02])**:
+  - `extensions/platform/http_kernel/extension.json` içinde `security.rate_limit` middleware'i erken aşamaya (`stage: early`, priority: 820) çekildi.
+  - Rate limiting, veritabanı tenant çözümü ve oturum başlatma/kilit işlemlerinden önceye alınarak veritabanı DoS zafiyeti kapatıldı.
+- **Veritabanı Performans İndeksleri ([PERF-01])**:
+  - `database/migrations/174_add_critical_performance_indexes.php` migration'ı oluşturuldu; `threads` (`idx_threads_category_deleted_created`, `idx_threads_user_created`) ve `posts` (`idx_posts_thread_deleted_created`, `idx_posts_user_created`) tablolarına bileşik indeksler eklendi.
+- **Denormalize Yanıt Sayacı & Correlated Subquery Giderilmesi ([PERF-02])**:
+  - `database/migrations/175_add_reply_count_to_threads_table.php` migration'ı oluşturuldu; `threads.reply_count` sütunu eklendi ve mevcut gönderilerle senkronize edildi.
+  - `DiscussionQueryService` içindeki pahalı correlated subquery kaldırıldı, doğrudan `t.reply_count` indeksli sütunundan sıralamaya geçirildi.
+  - `tests/Integration/DiscussionQueryPerformanceIndexesTest.php` entegrasyon testi %100 yeşil tamamlandı.
+- **UI/UX ve WCAG 2.2 AA Erişilebilirlik ([A11Y-01], [A11Y-02])**:
+  - `theme-mode-dropdown.css` içindeki `outline: none` odak kaybı giderilerek belirgin `:focus-visible` odak halkası bağlandı.
+  - `dropdowns-and-pagination.css` mobil sayfalama kontrolleri (`.page-link`) minimum 44x44px dokunmatik hedef boyutuna yükseltildi.
+- **SPA Motoru ve Form Deneyimi ([FE-01], [UX-01])**:
+  - `public/assets/js/spa-navigation.js` içine `popstate` tarayıcı geri/ileri buton desteği ve `spa:before-swap` / `spa:after-swap` olayları eklendi; `tests/Frontend/spa-navigation-lifecycle.test.js` %100 yeşil tamamlandı.
+  - `threads-form.js` submit anında zorunlu alan eksikliklerinde form gönderimini durduracak (`e.preventDefault()`), `aria-invalid` basacak ve ilk hatalı alana odaklanacak (`firstInvalid.focus()`) şekilde güncellendi.
+- **Standartlar ve Kalite Kapıları**:
+  - `agents.md` ve `skills.md` teknik belgeleri güncellendi.
+  - Sıfır yorum satırı kuralı (`NoFirstPartyCommentsTest`) ve PHP `declare(strict_types=1);` standartları %100 korundu.
+
 ## 2026-10-06 — Manifest v3 ve Atomik Mimari Dönüşümünün Tamamlanması (Single Atomic Release)
 
 Kullanıcının `/goal` direktifi ve Manifest v3 ve Atomik Mimari Dönüşüm Planı doğrultusunda 8 fazın tamamı eksiksiz tamamlandı:
@@ -1043,7 +1177,26 @@ Kullanıcının `/akis 500 hatasının giderilmesi` talebi ve `/goal` direktifi 
 
 ---
 
+## 2026-10-10 — WhatsApp Tarzı Mobil Sohbet Deneyimi, Sekmeli Arayüz, Konsol Hataları ve Çoklu Dil Paritesi (Tamamlandı)
+
+Kullanıcının sohbet sayfasını mobil cihazlar için WhatsApp benzeri sekmeli/görünümlü hale getirme ve konsol hatalarını giderme talebi doğrultusunda:
+1. **WhatsApp Tarzı Mobil Sohbet Düzeni**:
+   - Mobil ekranlarda (<= 768px) WhatsApp benzeri edge-to-edge (100dvh) tam ekran düzeni, üst filtre sekmeleri (`dm-tabs-nav`: **Tümü**, **Okunmamış**, **Yeni Sohbet**) ve Floating Action Button (`#dm-fab-new-chat`).
+   - Tıklanan sohbetin sayfa yenilenmeksizin (SPA) dinamik açılması (`openConversation`), okunmamış rozetinin anında silinmesi, toplam rozetin azaltılması, URL `?c={id}` senkronizasyonu ve SSE gerçek zamanlı akışına bağlanılması.
+   - Geri butonu (`#dm-back-btn`) ve donanım/tarayıcı `popstate` desteğiyle sohbet listesine kesintisiz dönüş ve URL temizliği.
+   - Aktif sohbet durumunda forumun alt gezinme çubuğunun (`.mobile-bottom-bar`) gizlenmesi ve composer'ın alt güvenli alana (`env(safe-area-inset-bottom)`) sabitlenmesi.
+2. **Konsol Hataları Çözümü**:
+   - `NotificationDrawerApi.js`: URL rotasında encode edilen `%3Aid` ve standart `:id` desenleri regex ile eşleştirilerek `400 Bad Request` hatası giderildi.
+   - `public/assets/avatars/`: Dizin oluşturularak eksik avatar isteklerine fallback güvencesi sağlandı.
+3. **i18n Paritesi ve Doğrulama**:
+   - `dm_tab_all`, `dm_tab_unread`, `dm_tab_new` anahtarları Türkçe, İngilizce ve Almanca sözlüklerine eklenip `translation_snapshot.json` senkronize edildi.
+   - `tests/Frontend/dm-whatsapp-responsive.test.js` test paketi yazıldı; Vitest (118 test dosyası, 681 test %100 yeşil), PHPUnit DirectMessage (26 test, 125 assertions %100 yeşil) ve `audit-unlocalized-text.php --strict` (0 bulgu) doğrulandı.
+   - `bin/strip-comments.php --check` ile 5.830 dosya denetlenerek sıfır yorum kuralı %100 korundu.
+
+---
+
 ## 📅 Son Güncelleme
-- **Tarih**: 2026-09-29
-- **Not**: `/akis` 500 hatası giderildi, TenantResolver IP/subdomain çözümlemesi tekilleştirildi, tenant-scoped keşif akışı, atomik upsert ve MariaDB/SQLite uyumu eksiksiz tamamlandı.
+- **Tarih**: 2026-10-10
+- **Not**: Sohbet sayfası mobil için WhatsApp tarzı sekmeli ve SPA geçişli hale getirildi, bildirim `%3Aid` ve avatar 404 konsol hataları giderildi, TR/EN/DE tam i18n paritesi ve testleri %100 yeşil tamamlandı.
+
 

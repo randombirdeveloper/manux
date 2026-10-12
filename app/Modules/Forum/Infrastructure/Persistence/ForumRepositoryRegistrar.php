@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Forum\Infrastructure\Persistence;
 
+use App\Application\Contracts\CategoryCountQueryInterface;
 use App\Application\Contracts\EntityStoreInterface;
+use App\Database\Connection;
 use App\Infrastructure\Persistence\EntityManagerCategoryRepository;
 use App\Infrastructure\Persistence\EntityManagerPollOptionRepository;
 use App\Infrastructure\Persistence\EntityManagerPollRepository;
@@ -51,6 +53,10 @@ final class ForumRepositoryRegistrar
 
         $context->singleton(CategoryRepositoryInterface::class, function () use ($context) {
             return new EntityManagerCategoryRepository($context->get(EntityStoreInterface::class));
+        });
+
+        $context->singleton(CategoryCountQueryInterface::class, function () use ($context) {
+            return new DatabaseCategoryCountQuery($context->get(Connection::class));
         });
 
         $context->singleton(PollRepositoryInterface::class, function () use ($context) {

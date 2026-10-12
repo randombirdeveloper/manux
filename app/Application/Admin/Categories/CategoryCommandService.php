@@ -163,6 +163,9 @@ final class CategoryCommandService
         if ($data->imageWasProvided) {
             $category->image = $data->image;
         }
+        if ($data->bannerImageWasProvided) {
+            $category->banner_image = $data->bannerImage;
+        }
         if ($creating || $data->iconType !== null) {
             $category->icon_type = $data->iconType ?? 'emoji';
         }
@@ -179,6 +182,16 @@ final class CategoryCommandService
         }
         $category->is_active = $data->active;
         $category->is_popular = $data->isPopular;
+        $category->show_on_homepage = $data->showOnHomepage;
+        $category->homepage_order = $data->homepageOrder;
+        $category->homepage_variant = in_array($data->homepageVariant, ['standard', 'anime'], true) ? $data->homepageVariant : 'standard';
+        $category->homepage_label = $data->homepageLabel;
+        if ($data->sectionKey !== null) {
+            $category->section_key = $data->sectionKey;
+        }
+        if ($data->allowedContentTypes !== null) {
+            $category->allowed_content_types = $data->allowedContentTypes;
+        }
     }
 
     private function normalizeSlug(string $source): string

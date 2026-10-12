@@ -7,7 +7,6 @@ namespace App\Services\Extension;
 use App\Exceptions\SecurityConfigurationException;
 use App\Exceptions\ValidationException;
 use Framework\Engine\ExtensionAutoloader;
-use ZipArchive;
 
 final class ExtensionPackageInstaller
 {
@@ -44,14 +43,10 @@ final class ExtensionPackageInstaller
             throw new \RuntimeException(__('errors.storage_write_failed'));
         }
 
-        $zip = new ZipArchive();
-        if ($zip->open($zipPath) !== true) {
+        if (!$this->zipValidator->extractValidatedArchive($zipPath, $stagingPath)) {
             $this->stager->recursiveDelete($stagingPath);
             throw new ValidationException(['package' => [__('errors.invalid_upload_content')]]);
         }
-
-        $zip->extractTo($stagingPath);
-        $zip->close();
 
         $contentDir = $this->stager->resolveManifestDirectory($stagingPath);
         $manifestPath = $contentDir . DIRECTORY_SEPARATOR . 'extension.json';
@@ -71,6 +66,11 @@ final class ExtensionPackageInstaller
         if (preg_match('/^[a-z][a-z0-9_-]*$/', $extensionId) !== 1) {
             $this->stager->recursiveDelete($stagingPath);
             throw new ValidationException(['package' => [__('errors.invalid_schema_identifier')]]);
+        }
+
+        if (($manifestData['contractVersion'] ?? null) !== '3.0') {
+            $this->stager->recursiveDelete($stagingPath);
+            throw new ValidationException(['package' => [__('errors.invalid_upload_content')]]);
         }
 
         if ($verifySignature && !$this->verifyPackageIntegrity($contentDir, $manifestData)) {

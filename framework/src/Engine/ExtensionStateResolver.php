@@ -87,7 +87,7 @@ final class ExtensionStateResolver
                     'name' => (string)$id,
                     'type' => 'module',
                     'version' => '1.0.0',
-                    'contractVersion' => '2.0',
+                    'contractVersion' => '3.0',
                     'provider' => 'Framework\\DummyProvider',
                     'activation' => ['mode' => 'default', 'mutable' => true],
                     'dependencies' => ['required' => [], 'optional' => [], 'conflicts' => []],

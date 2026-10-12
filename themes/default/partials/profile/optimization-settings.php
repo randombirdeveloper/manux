@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-if (!class_exists(\App\Plugins\DataSaverPlugin\DataSaverPlugin::class) || !\App\Plugins\DataSaverPlugin\DataSaverPlugin::isAttached()) {
+if (!function_exists('plugin_active') || !plugin_active('data_saver')) {
     return;
 }
 ?>

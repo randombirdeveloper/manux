@@ -274,6 +274,7 @@ return [
         'list_slider_enabled' => 'Blog Liste Sayfasında Slider Göster',
         'slider_enabled' => 'Slider Gösterimi',
         'slider_limit' => 'Slider Yazı Sayısı (En Fazla)',
+        'slider_period' => 'Popülerlik Dönemi',
         'slider_autoplay' => 'Otomatik Oynatma (Autoplay)',
         'home_hero_notice' => 'Anasayfa hero yerleşimi ve ayarları PageBuilder üzerinden yönetilmektedir.',
         'go_to_page_builder' => 'PageBuilder Düzenleyicisine Git',

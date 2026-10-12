@@ -118,3 +118,7 @@
 .sidebar-nav__section-action:hover {
     color: var(--color-primary);
 }
+
+.sidebar-nav__section--utilities {
+    display: none;
+}

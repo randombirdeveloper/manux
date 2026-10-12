@@ -16,6 +16,8 @@ use App\Domain\Repositories\UserRepositoryInterface;
 use App\Http\Controllers\Web\UserWebController;
 use App\Http\Psr7Request;
 use App\I18n\Translator;
+use App\Modules\Forum\Application\Query\GetForumStatsQueryHandler;
+use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
 use App\View\Components\Forum\ForumStatsComponent;
 use App\View\TemplateEngine;
 use PHPUnit\Framework\TestCase;
@@ -59,6 +61,37 @@ final class ForumStatsConsistencyTest extends TestCase
         self::assertGreaterThanOrEqual(0, $stats['threads_count']);
         self::assertGreaterThanOrEqual(0, $stats['posts_count']);
         self::assertGreaterThanOrEqual(0, $stats['members_count']);
+    }
+
+    public function testGetGlobalStatsUsesRepositoryCounts(): void
+    {
+        $threadRepo = $this->createMock(ThreadRepositoryInterface::class);
+        $threadRepo->expects(self::once())->method('count')->with([])->willReturn(42);
+
+        $postRepo = $this->createMock(PostRepositoryInterface::class);
+        $postRepo->expects(self::once())->method('count')->with([])->willReturn(150);
+
+        $userRepo = $this->createMock(UserRepositoryInterface::class);
+        $latestUser = new User();
+        $latestUser->username = 'Alice';
+        $userRepo->expects(self::once())->method('count')->with([])->willReturn(15);
+        $userRepo->expects(self::once())->method('findBy')->with([], ['id' => 'DESC'], 1)->willReturn([$latestUser]);
+
+        $this->container->singleton(GetForumStatsQueryHandler::class, fn () => new GetForumStatsQueryHandler(
+            $threadRepo,
+            $postRepo,
+            $userRepo
+        ));
+
+        $stats = ForumStatsComponent::getGlobalStats();
+
+        self::assertSame(42, $stats['threads']);
+        self::assertSame(150, $stats['posts']);
+        self::assertSame(15, $stats['members']);
+        self::assertSame('Alice', $stats['latest_member']);
+        self::assertSame(42, $stats['threads_count']);
+        self::assertSame(150, $stats['posts_count']);
+        self::assertSame(15, $stats['members_count']);
     }
 
     public function testComponentRenderProducesHtmlWithStats(): void

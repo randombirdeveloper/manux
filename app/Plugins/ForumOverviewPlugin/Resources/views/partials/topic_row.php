@@ -7,8 +7,15 @@ $threadUrl = thread_url($row, [], null, $locale ?? null);
 $showAvatar = $settings->shouldShowAvatarForBlock($blockKey ?? 'recent_topics');
 $dateStr = !empty($row['created_at']) ? format_localized_date((string)$row['created_at'], $locale ?? null) : '';
 $userId = (int)($row['user_id'] ?? 0);
-$username = trim((string)($row['username'] ?? ''));
-$displayUsername = $username !== '' ? $username : (string)__('admin.common.unknown_author', [], $locale ?? null);
+$rawAuthor = trim((string)($row['author_name'] ?? ''));
+$rawUser = trim((string)($row['username'] ?? ''));
+$displayUsername = $rawAuthor !== '' ? $rawAuthor : ($rawUser !== '' ? $rawUser : (string)__('threads.anonymous_author', [], $locale ?? null));
+$usernameParam = $rawUser !== '' ? $rawUser : ($rawAuthor !== '' ? $rawAuthor : 'user');
+$userUrl = ($userId > 0)
+    ? (function_exists('route')
+        ? route('user.profile', ['username' => $usernameParam, 'id' => (string)$userId], $locale ?? null)
+        : ('/u/' . \App\Services\UserSlugService::generate($usernameParam, $userId)))
+    : '';
 $catId = (int)($row['category_id'] ?? 0);
 $catSlug = trim((string)($row['category_slug'] ?? ''));
 $catSlugParam = $catSlug !== '' ? $catSlug : (string)$catId;
@@ -19,14 +26,20 @@ $catUrl = route('categories.show', ['slug' => $catSlugParam, 'id' => (string)$ca
         <div class="overview-item__identity">
             <?php if ($showAvatar): ?>
                 <div class="overview-avatar-wrap">
-                    <?= $avatarProvider->getAvatar($userId, $displayUsername, $settings->avatarSize) ?>
+                    <?php if ($userUrl !== ''): ?>
+                        <a href="<?= sanitize($userUrl) ?>" class="overview-avatar-link" title="<?= htmlspecialchars($displayUsername) ?>">
+                            <?= $avatarProvider->getAvatar($userId, $displayUsername, $settings->avatarSize) ?>
+                        </a>
+                    <?php else: ?>
+                        <?= $avatarProvider->getAvatar($userId, $displayUsername, $settings->avatarSize) ?>
+                    <?php endif; ?>
                 </div>
             <?php endif; ?>
 
             <div class="overview-item__content">
                 <h4 class="overview-item__title">
                     <a href="<?= sanitize($threadUrl) ?>">
-                        <?= htmlspecialchars(html_entity_decode((string)($row['title'] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'), ENT_QUOTES, 'UTF-8') ?>
+                        <?= htmlspecialchars(localized_value((string)($row['title'] ?? ''), $locale ?? null), ENT_QUOTES, 'UTF-8') ?>
                     </a>
                 </h4>
 
@@ -34,7 +47,11 @@ $catUrl = route('categories.show', ['slug' => $catSlugParam, 'id' => (string)$ca
                 <?php if ($settings->showAuthor): ?>
                     <span class="overview-item__meta-entry">
                         <span class="overview-item__meta-label sr-only"><?= htmlspecialchars((string)__('plugins.forum_overview.ui.by', [], $locale ?? null)) ?></span>
-                        <span class="overview-item__author"><?= htmlspecialchars($displayUsername) ?></span>
+                        <?php if ($userUrl !== ''): ?>
+                            <a href="<?= sanitize($userUrl) ?>" class="overview-item__author"><?= htmlspecialchars($displayUsername) ?></a>
+                        <?php else: ?>
+                            <span class="overview-item__author"><?= htmlspecialchars($displayUsername) ?></span>
+                        <?php endif; ?>
                     </span>
                 <?php endif; ?>
 
@@ -46,7 +63,7 @@ $catUrl = route('categories.show', ['slug' => $catSlugParam, 'id' => (string)$ca
                             <?php if (!empty($settings->showIcons) && !empty($row['category_icon'])): ?>
                                 <i class="<?= htmlspecialchars(normalize_fa_icon((string)$row['category_icon'], 'fa-folder')) ?>"></i>
                             <?php endif; ?>
-                            <span><?= htmlspecialchars((string)$row['category_name']) ?></span>
+                            <span><?= htmlspecialchars(localized_value((string)$row['category_name'], $locale ?? null)) ?></span>
                         </a>
                     </span>
                 <?php endif; ?>

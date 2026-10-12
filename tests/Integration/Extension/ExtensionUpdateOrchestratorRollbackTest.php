@@ -6,6 +6,7 @@ namespace Tests\Integration\Extension;
 
 use App\Infrastructure\Persistence\DatabaseExtensionOperationRepository;
 use App\Services\Extension\ExtensionCompatibilityResolver;
+use App\Services\Extension\ExtensionBackupManager;
 use App\Services\Extension\ExtensionTrustStore;
 use App\Services\Extension\ExtensionUpdateOrchestrator;
 use PDO;
@@ -167,6 +168,50 @@ final class ExtensionUpdateOrchestratorRollbackTest extends TestCase
 
         self::assertFileExists($this->pluginsDir . '/rollback-plugin/content.txt');
         self::assertSame('Stable v1', file_get_contents($this->pluginsDir . '/rollback-plugin/content.txt'));
+    }
+
+    public function testDangerousPackageTriggersAutomatedRollback(): void
+    {
+        $v1Zip = $this->tempDir . '/security-plugin-1.0.0.zip';
+        $this->createPackageZip($v1Zip, 'security-plugin', '1.0.0', 'Stable v1');
+        self::assertTrue($this->orchestrator->executePlan($this->orchestrator->generatePlan('security-plugin', '1.0.0', $v1Zip))->success);
+
+        $dangerousZip = $this->tempDir . '/dangerous.zip';
+        $zip = new ZipArchive();
+        $zip->open($dangerousZip, ZipArchive::CREATE);
+        $zip->addFromString('extension.json', (string)json_encode([
+            'id' => 'security-plugin',
+            'name' => 'Security Plugin',
+            'version' => '2.0.0',
+            'contractVersion' => '3.0',
+        ]));
+        $zip->addFromString('bin/payload.sh', 'exit 1');
+        $zip->close();
+
+        $result = $this->orchestrator->executePlan($this->orchestrator->generatePlan('security-plugin', '2.0.0', $dangerousZip));
+
+        self::assertFalse($result->success);
+        self::assertSame('rolled_back', $result->status);
+        self::assertSame('Stable v1', file_get_contents($this->pluginsDir . '/security-plugin/content.txt'));
+    }
+
+    public function testInvalidBackupDoesNotReplaceCurrentExtension(): void
+    {
+        $targetDir = $this->pluginsDir . '/backup-security';
+        mkdir($targetDir, 0755, true);
+        file_put_contents($targetDir . '/current.txt', 'Current content');
+
+        $backupPath = $this->backupsDir . '/invalid-backup.zip';
+        $zip = new ZipArchive();
+        $zip->open($backupPath, ZipArchive::CREATE);
+        $zip->addFromString('extension.json', '{"id":"backup-security"}');
+        $zip->addFromString('payload.sh', 'exit 1');
+        $zip->close();
+
+        (new ExtensionBackupManager($this->backupsDir))->restoreBackup($backupPath, $targetDir);
+
+        self::assertFileExists($targetDir . '/current.txt');
+        self::assertSame('Current content', file_get_contents($targetDir . '/current.txt'));
     }
 
     private function createPackageZip(string $path, string $id, string $version, string $content): void

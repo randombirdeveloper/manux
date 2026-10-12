@@ -281,6 +281,15 @@ body.is-admin-navigating-settling .admin-spa-progress-bar {
     transition: transform 0.15s ease, opacity 0.2s ease 0.1s;
 }
 
+body.is-admin-navigating #main-content,
+body.is-admin-navigating-settling #main-content,
+#main-content.page-content-pending {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: none;
+}
+
 #main-content.htmx-swapping {
     opacity: 0.85;
     transition: opacity 0.15s ease-out;

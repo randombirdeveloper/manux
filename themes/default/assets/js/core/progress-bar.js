@@ -1,4 +1,4 @@
-import { resetNavigationInteractionState, setNavigationBusy } from './interaction-state.js';
+import { resetNavigationInteractionState } from './interaction-state.js';
 
 export const setupProgressBar = () => {
   if (typeof document === 'undefined') return;
@@ -12,9 +12,8 @@ export const setupProgressBar = () => {
   let finishTimer = null;
   let errorTimer = null;
   let timeoutTimer = null;
-  let centerLoaderTimer = null;
   const navigationIdsByRequest = new WeakMap();
-  const NAVIGATION_TIMEOUT_MS = 15000;
+  const NAVIGATION_TIMEOUT_MS = 30000;
 
   const getBar = () => (typeof document !== 'undefined' ? document.getElementById('spa-progress-bar') : null);
 
@@ -47,10 +46,46 @@ export const setupProgressBar = () => {
       el.setAttribute('hx-preserve', 'true');
       const text = getLoadingText();
       el.setAttribute('data-loading-text', text);
-      el.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i><span data-loading-label>' + text + '</span>';
+      el.innerHTML = '<span class="spa-center-loader__spinner" aria-hidden="true"></span>';
       document.body.appendChild(el);
     }
     return el;
+  };
+
+  const clearNavigationVisualState = () => {
+    const body = typeof document !== 'undefined' ? document.body : null;
+    if (body) {
+      body.classList.remove('is-page-transitioning', 'is-page-assets-pending');
+    }
+    const mainEl = typeof document !== 'undefined' ? document.getElementById('main-content') : null;
+    if (mainEl) {
+      mainEl.removeAttribute('aria-busy');
+      mainEl.removeAttribute('inert');
+      mainEl.classList.remove('page-content-pending', 'page-content-swapping');
+    }
+    const centerLoader = typeof document !== 'undefined' ? document.getElementById('spa-center-loader') : null;
+    if (centerLoader) {
+      centerLoader.classList.remove('is-visible');
+      centerLoader.setAttribute('aria-hidden', 'true');
+    }
+  };
+
+  const beginNavigationVisualState = () => {
+    const body = typeof document !== 'undefined' ? document.body : null;
+    if (body) {
+      body.classList.add('is-page-transitioning', 'is-page-assets-pending');
+    }
+    const mainEl = typeof document !== 'undefined' ? document.getElementById('main-content') : null;
+    if (mainEl) {
+      mainEl.setAttribute('aria-busy', 'true');
+      mainEl.classList.remove('page-content-swapping');
+      mainEl.classList.add('page-content-pending');
+    }
+    const centerLoader = getCenterLoader();
+    if (centerLoader) {
+      centerLoader.classList.add('is-visible');
+      centerLoader.setAttribute('aria-hidden', 'false');
+    }
   };
 
   const resetBar = (bar) => {
@@ -58,10 +93,7 @@ export const setupProgressBar = () => {
       bar.classList.remove('is-active', 'is-loading', 'is-swapping', 'is-finished', 'is-error');
     }
     resetNavigationInteractionState();
-    const centerLoader = typeof document !== 'undefined' ? document.getElementById('spa-center-loader') : null;
-    if (centerLoader) {
-      centerLoader.classList.remove('is-visible');
-    }
+    clearNavigationVisualState();
   };
 
   const isPageNavigation = (detail) => {
@@ -80,7 +112,7 @@ export const setupProgressBar = () => {
     if (isMainTarget && !detail.elt?.hasAttribute('hx-target')) {
       return true;
     }
-    return false;
+    return isMainTarget;
   };
 
   const clearAllTimers = () => {
@@ -100,20 +132,19 @@ export const setupProgressBar = () => {
       clearTimeout(timeoutTimer);
       timeoutTimer = null;
     }
-    if (centerLoaderTimer) {
-      clearTimeout(centerLoaderTimer);
-      centerLoaderTimer = null;
-    }
   };
 
   const handleError = (event) => {
     const status = event.detail?.xhr?.status;
-    const isActivePageNavigation = isPageNavigation(event.detail) || document.body?.classList.contains('is-page-transitioning');
+    const transitionInProgress = document.body?.classList.contains('is-page-transitioning');
+    const isActivePageNavigation = isPageNavigation(event.detail) || transitionInProgress;
     if (isActivePageNavigation) {
-      const requestNavId = event.detail?.__progressNavId
+      const requestNavId = event.detail?.__navigationId
+        ?? event.detail?.__progressNavId
+        ?? event.detail?.requestConfig?.__navigationId
         ?? event.detail?.requestConfig?.__progressNavId
         ?? (event.detail?.xhr && typeof event.detail.xhr === 'object' ? navigationIdsByRequest.get(event.detail.xhr) : undefined);
-      if (!requestNavId || requestNavId === activeNavId) {
+      if (!requestNavId || requestNavId === activeNavId || transitionInProgress) {
         const bar = getBar();
         resetNavigationInteractionState();
         if (bar) {
@@ -151,6 +182,7 @@ export const setupProgressBar = () => {
 
   const finishNavigation = (targetNavId) => {
     resetNavigationInteractionState();
+    clearNavigationVisualState();
     const bar = getBar();
     if (!bar) {
       clearAllTimers();
@@ -163,20 +195,10 @@ export const setupProgressBar = () => {
     const remaining = Math.max(0, 200 - elapsed);
 
     clearTimeout(loadingTimer);
-    if (centerLoaderTimer) {
-      clearTimeout(centerLoaderTimer);
-      centerLoaderTimer = null;
-    }
     if (timeoutTimer) {
       clearTimeout(timeoutTimer);
       timeoutTimer = null;
     }
-
-    const centerLoader = document.getElementById('spa-center-loader');
-    if (centerLoader) {
-      centerLoader.classList.remove('is-visible');
-    }
-
     finishTimer = setTimeout(() => {
       if (activeNavId !== thisNavId) return;
       bar.classList.remove('is-loading', 'is-swapping');
@@ -193,7 +215,9 @@ export const setupProgressBar = () => {
 
   const handleAbort = (event) => {
     if (!isPageNavigation(event.detail)) return;
-    const requestNavId = event.detail?.__progressNavId
+    const requestNavId = event.detail?.__navigationId
+      ?? event.detail?.__progressNavId
+      ?? event.detail?.requestConfig?.__navigationId
       ?? event.detail?.requestConfig?.__progressNavId
       ?? (event.detail?.xhr && typeof event.detail.xhr === 'object' ? navigationIdsByRequest.get(event.detail.xhr) : undefined);
     if (requestNavId && requestNavId !== activeNavId) return;
@@ -204,12 +228,19 @@ export const setupProgressBar = () => {
     activeNavId = 0;
   };
 
-  const resetOnInterrupt = () => {
-    clearAllTimers();
+  document.addEventListener('app:beforePageChange', (event) => {
+    const eventNavId = event.detail?.navigationId;
+    if (eventNavId) {
+      currentNavId = Math.max(currentNavId, eventNavId);
+      activeNavId = Math.max(activeNavId, eventNavId);
+    }
+    beginNavigationVisualState();
     const bar = getBar();
-    resetBar(bar);
-    activeNavId = 0;
-  };
+    if (bar) {
+      bar.classList.remove('is-finished', 'is-error');
+      bar.classList.add('is-active', 'is-loading');
+    }
+  });
 
   document.addEventListener('htmx:beforeRequest', (event) => {
     if (!isPageNavigation(event.detail)) return;
@@ -219,12 +250,16 @@ export const setupProgressBar = () => {
     clearAllTimers();
     resetBar(bar);
 
-    const navId = ++currentNavId;
+    const existingNavId = event.detail?.__navigationId ?? event.detail?.__assetNavId;
+    const navId = existingNavId || (++currentNavId);
+    currentNavId = Math.max(currentNavId, navId);
     activeNavId = navId;
     navStartTime = Date.now();
     if (event.detail) {
+      event.detail.__navigationId = navId;
       event.detail.__progressNavId = navId;
       if (event.detail.requestConfig) {
+        event.detail.requestConfig.__navigationId = navId;
         event.detail.requestConfig.__progressNavId = navId;
       }
       if (event.detail.xhr && typeof event.detail.xhr === 'object') {
@@ -232,20 +267,8 @@ export const setupProgressBar = () => {
       }
     }
 
-    if (typeof document !== 'undefined' && document.body) {
-      document.body.classList.add('is-page-transitioning');
-    }
-    setNavigationBusy();
+    beginNavigationVisualState();
     bar.classList.add('is-active');
-
-    centerLoaderTimer = setTimeout(() => {
-      if (activeNavId === navId && !bar.classList.contains('is-finished')) {
-        const centerLoader = getCenterLoader();
-        if (centerLoader) {
-          centerLoader.classList.add('is-visible');
-        }
-      }
-    }, 150);
 
     loadingTimer = setTimeout(() => {
       if (activeNavId === navId && bar.classList.contains('is-active') && !bar.classList.contains('is-finished')) {
@@ -257,6 +280,7 @@ export const setupProgressBar = () => {
       if (activeNavId === navId) {
         handleError({
           detail: {
+            __navigationId: navId,
             __progressNavId: navId,
             xhr: { status: 408 },
             target: event.detail?.target,
@@ -273,7 +297,9 @@ export const setupProgressBar = () => {
     const isBoosted = Boolean(event.detail?.boosted || event.detail?.requestConfig?.boosted);
     const isMainTarget = event.detail?.target === document.body || event.detail?.target?.id === 'main-content';
 
-    const requestNavId = event.detail?.__progressNavId
+    const requestNavId = event.detail?.__navigationId
+      ?? event.detail?.__progressNavId
+      ?? event.detail?.requestConfig?.__navigationId
       ?? event.detail?.requestConfig?.__progressNavId
       ?? (event.detail?.xhr && typeof event.detail.xhr === 'object' ? navigationIdsByRequest.get(event.detail.xhr) : undefined);
 
@@ -282,6 +308,11 @@ export const setupProgressBar = () => {
         event.detail.shouldSwap = false;
       }
       return;
+    }
+
+    if (timeoutTimer) {
+      clearTimeout(timeoutTimer);
+      timeoutTimer = null;
     }
 
     if (status === 403 || status === 404) {
@@ -295,7 +326,21 @@ export const setupProgressBar = () => {
       }
     }
 
-    if (!isPageNavigation(event.detail)) return;
+    if (!isPageNavigation(event.detail) || event.detail?.shouldSwap === false) return;
+
+    const mainEl = typeof document !== 'undefined' ? document.getElementById('main-content') : null;
+    if (mainEl) {
+      mainEl.classList.add('page-content-pending');
+    }
+    if (document.body) {
+      document.body.classList.add('is-page-assets-pending');
+    }
+
+    const centerLoader = getCenterLoader();
+    if (centerLoader) {
+      centerLoader.classList.add('is-visible');
+      centerLoader.setAttribute('aria-hidden', 'false');
+    }
 
     const bar = getBar();
     if (!bar) return;
@@ -304,7 +349,9 @@ export const setupProgressBar = () => {
 
   document.addEventListener('htmx:afterSwap', (event) => {
     if (!isPageNavigation(event.detail)) return;
-    const requestNavId = event.detail?.__progressNavId
+    const requestNavId = event.detail?.__navigationId
+      ?? event.detail?.__progressNavId
+      ?? event.detail?.requestConfig?.__navigationId
       ?? event.detail?.requestConfig?.__progressNavId
       ?? (event.detail?.xhr && typeof event.detail.xhr === 'object' ? navigationIdsByRequest.get(event.detail.xhr) : undefined);
     if (requestNavId && requestNavId !== activeNavId) return;
@@ -315,30 +362,48 @@ export const setupProgressBar = () => {
     const mainEl = typeof document !== 'undefined' ? document.getElementById('main-content') : null;
     if (mainEl) {
       mainEl.classList.remove('page-content-swapping');
+      mainEl.classList.add('page-content-pending');
+    }
+    if (document.body) {
+      document.body.classList.add('is-page-assets-pending');
+    }
+  });
+
+  document.addEventListener('app:pageReady', (event) => {
+    const eventNavId = event.detail?.navigationId ?? event.detail?.__progressNavId;
+    if (activeNavId && eventNavId !== activeNavId) {
+      return;
+    }
+    const mainEl = typeof document !== 'undefined' ? document.getElementById('main-content') : null;
+    finishNavigation(eventNavId || activeNavId);
+    if (mainEl) {
       void mainEl.offsetWidth;
       mainEl.classList.add('page-content-swapping');
     }
   });
 
-  document.addEventListener('app:pageReady', (event) => {
-    const eventNavId = event.detail?.navigationId;
-    if (eventNavId && activeNavId && eventNavId !== activeNavId) {
-      return;
+  document.addEventListener('htmx:beforeHistorySave', () => {
+    resetNavigationInteractionState();
+    const mainEl = typeof document !== 'undefined' ? document.getElementById('main-content') : null;
+    if (mainEl) {
+      mainEl.classList.remove('page-content-swapping');
     }
-    finishNavigation(eventNavId);
   });
 
   document.addEventListener('htmx:responseError', handleError);
   document.addEventListener('htmx:sendError', handleError);
   document.addEventListener('htmx:timeout', handleError);
   document.addEventListener('htmx:swapError', handleError);
+  document.addEventListener('htmx:afterRequest', (event) => {
+    const detail = event.detail || {};
+    const status = detail.xhr?.status;
+    if (detail.successful === false || detail.failed === true || status === 0) {
+      handleError(event);
+    }
+  });
 
   document.addEventListener('htmx:abort', handleAbort);
   document.addEventListener('htmx:sendAbort', handleAbort);
-
-  document.addEventListener('htmx:historyRestore', resetOnInterrupt);
-  window.addEventListener('popstate', resetOnInterrupt);
-  window.addEventListener('pageshow', resetOnInterrupt);
 };
 
 document.addEventListener('htmx:configRequest', (event) => {

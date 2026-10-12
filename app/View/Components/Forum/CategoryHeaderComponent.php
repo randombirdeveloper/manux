@@ -53,6 +53,8 @@ final class CategoryHeaderComponent extends AbstractComponent
         $catName = $this->sanitize(localized_value($rawName));
         $catDesc = $this->sanitize(localized_value($rawDesc));
         $catIcon = trim((string)(is_object($cat) ? ($cat->icon ?? 'fa-folder-open') : ($cat['icon'] ?? 'fa-folder-open')));
+        $catImage = trim((string)(is_object($cat) ? ($cat->image ?? '') : ($cat['image'] ?? '')));
+        $catBannerImage = trim((string)(is_object($cat) ? ($cat->banner_image ?? '') : ($cat['banner_image'] ?? '')));
         if ($catIcon === '') {
             $catIcon = 'fa-folder-open';
         }
@@ -63,17 +65,27 @@ final class CategoryHeaderComponent extends AbstractComponent
 
         $createUrl = route('threads.create') . ($catId > 0 ? '?category_id=' . $catId : '');
 
+        $fallbackIcon = is_fa_icon($catIcon) || preg_match('/^fa[srbld]?\s|fa-/', $catIcon)
+            ? "<i class='" . sanitize(normalize_fa_icon($catIcon, 'fa-folder-open')) . "'></i>"
+            : "<i class='fa-solid fa-folder-open'></i>";
         $iconHtml = '';
-        if (str_starts_with($catIcon, 'http://') || str_starts_with($catIcon, 'https://') || str_starts_with($catIcon, '/')) {
+        if ($catImage !== '') {
+            $iconHtml = "<img src='" . sanitize($catImage) . "' alt='{$catName}' class='category-header__thumbnail' /><span class='category-header__fallback-icon' aria-hidden='true'>{$fallbackIcon}</span>";
+        } elseif (str_starts_with($catIcon, 'http://') || str_starts_with($catIcon, 'https://') || str_starts_with($catIcon, '/')) {
             $iconHtml = "<img src='" . sanitize($catIcon) . "' alt='{$catName}' class='w-7 h-7 object-contain' />";
         } elseif (is_fa_icon($catIcon) || preg_match('/^fa[srbld]?\s|fa-/', $catIcon)) {
             $faClass = normalize_fa_icon($catIcon, 'fa-folder-open');
             $iconHtml = "<i class='" . sanitize($faClass) . "'></i>";
         } else {
-            $iconHtml = "<i class='fa-solid fa-folder-open'></i>";
+            $iconHtml = $fallbackIcon;
         }
 
-        $html = "<div class='forum-card category-header-card w-full'>
+        $bannerClass = $catBannerImage !== '' ? ' category-header-card--with-banner' : '';
+        $bannerHtml = $catBannerImage !== ''
+            ? "<img src='" . sanitize($catBannerImage) . "' alt='' class='category-header__banner-image' fetchpriority='high' /><div class='category-header__banner-overlay' aria-hidden='true'></div>"
+            : '';
+
+        $html = "<div class='forum-card category-header-card{$bannerClass} w-full'>{$bannerHtml}
             <div class='category-header__content'>
                 <div class='category-header__left'>
                     <div class='category-header__icon-box'>

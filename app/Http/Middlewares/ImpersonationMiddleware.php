@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Middlewares;
 
 use App\Auth\ImpersonationManager;
-use App\Http\Contracts\MiddlewareInterface;
-use App\Http\Contracts\RequestHandlerInterface;
-use App\Http\Psr7Request;
-use App\Http\Psr7Response;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Server\MiddlewareInterface;
+use Psr\Http\Server\RequestHandlerInterface;
 
 final class ImpersonationMiddleware implements MiddlewareInterface
 {
@@ -17,7 +17,7 @@ final class ImpersonationMiddleware implements MiddlewareInterface
     ) {
     }
 
-    public function process(Psr7Request $request, RequestHandlerInterface $handler): Psr7Response
+    public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         $manager = $this->impersonationManager ?? new ImpersonationManager();
 

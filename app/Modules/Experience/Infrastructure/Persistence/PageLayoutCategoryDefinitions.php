@@ -88,16 +88,9 @@ final class PageLayoutCategoryDefinitions
                             'columns' => [
                                 [
                                     'id' => 'col-categories-content',
-                                    'settings' => ['span' => 8],
+                                    'settings' => ['span' => 12],
                                     'widgets' => [
-                                        ['id' => 'w-categories-all', 'component' => 'category-list', 'props' => ['scope' => 'all', 'show_icons' => true]],
-                                    ],
-                                ],
-                                [
-                                    'id' => 'col-categories-sidebar',
-                                    'settings' => ['span' => 4],
-                                    'widgets' => [
-                                        ['id' => 'w-cat-index-search', 'component' => 'search-box', 'props' => []],
+                                        ['id' => 'w-categories-all', 'component' => 'category-list', 'props' => ['scope' => 'all', 'show_icons' => true, 'columns' => 3]],
                                     ],
                                 ],
                             ],

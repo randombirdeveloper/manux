@@ -28,7 +28,8 @@ $userPosts = is_array($posts ?? null) ? $posts : ($userPosts ?? []);
             $itemPAvatar = !empty($rawPAvatar) ? \App\Core\UploadPathConfig::getAvatarUrl((string)$rawPAvatar) : ($uAvatar !== '' ? \App\Core\UploadPathConfig::getAvatarUrl($uAvatar) : '');
             $pAuthorName = (string)($pObj ? ($p->username ?? ($p->author_username ?? $uName)) : ($p['username'] ?? ($p['author_username'] ?? $uName)));
             $pAuthorInitials = mb_strtoupper(mb_substr($pAuthorName !== '' ? $pAuthorName : 'U', 0, 2, 'UTF-8'), 'UTF-8');
-            $snippet = mb_substr(strip_tags($pContent), 0, 140, 'UTF-8');
+            $localizedContent = function_exists('localized_value') ? localized_value($pContent) : $pContent;
+            $snippet = mb_substr(trim(strip_tags(html_entity_decode($localizedContent, ENT_QUOTES | ENT_HTML5, 'UTF-8'))), 0, 140, 'UTF-8');
             $pUrl = thread_url($pThreadId, [], 'post-' . $pId);
             ?>
             <a href="<?= sanitize($pUrl) ?>" class="profile-thread-item">

@@ -12,66 +12,6 @@ if (!$isDryRun && !is_dir($distRoot)) {
     mkdir($distRoot, 0775, true);
 }
 
-$viteManifestPath = $root . '/public/build/.vite/manifest.json';
-if (is_file($viteManifestPath)) {
-    $viteManifestData = json_decode((string)file_get_contents($viteManifestPath), true, 512, JSON_THROW_ON_ERROR);
-    $richEditorKey = '../../app/Plugins/RichEditorPlugin/Resources/assets/js/rich-editor.js';
-    if (isset($viteManifestData[$richEditorKey]['file'])) {
-        $compiledRichEditor = $root . '/public/build/' . $viteManifestData[$richEditorKey]['file'];
-        if (is_file($compiledRichEditor)) {
-            $compiledJs = (string)file_get_contents($compiledRichEditor);
-            $runtimeMatches = [];
-            if (preg_match('/import\s*\{([^}]+)\}\s*from\s*["\']\.\/((?:rolldown-runtime-)?[a-zA-Z0-9_-]+\.js)["\'];?/', $compiledJs, $runtimeMatches)) {
-                $runtimePath = dirname($compiledRichEditor) . '/' . $runtimeMatches[2];
-                if (is_file($runtimePath)) {
-                    $runtimeJs = (string)file_get_contents($runtimePath);
-                    $returnProps = [];
-                    $exportMatches = [];
-                    if (preg_match('/export\s*\{([^}]+)\};?/', $runtimeJs, $exportMatches)) {
-                        foreach (explode(',', $exportMatches[1]) as $item) {
-                            $item = trim($item);
-                            if ($item === '') {
-                                continue;
-                            }
-                            if (str_contains($item, ' as ')) {
-                                [$local, $exported] = explode(' as ', $item, 2);
-                                $returnProps[] = trim($exported) . ':' . trim($local);
-                            } else {
-                                $returnProps[] = $item . ':' . $item;
-                            }
-                        }
-                    }
-                    $runtimeBody = (string)preg_replace('/export\s*\{[^}]+\};?/', 'return{' . implode(',', $returnProps) . '};', $runtimeJs);
-                    $destructProps = [];
-                    foreach (explode(',', $runtimeMatches[1]) as $item) {
-                        $item = trim($item);
-                        if ($item === '') {
-                            continue;
-                        }
-                        if (str_contains($item, ' as ')) {
-                            [$exported, $local] = explode(' as ', $item, 2);
-                            $destructProps[] = trim($exported) . ':' . trim($local);
-                        } else {
-                            $destructProps[] = $item . ':' . $item;
-                        }
-                    }
-                    $inlined = 'var __rr=(function(){' . $runtimeBody . '})();var {' . implode(',', $destructProps) . '}=__rr;';
-                    $compiledJs = str_replace($runtimeMatches[0], $inlined, $compiledJs);
-                }
-            }
-            $compiledJs = (string)preg_replace('/\\/\\*[\\s\\S]*?\\*\\//', '', $compiledJs);
-            $compiledJs = (string)preg_replace('/\\*\\/([gimsuy]*)/', '*(?:)/$1', $compiledJs);
-            $compiledJs = (string)preg_replace('/\\.innerHTML\\s*=/', "['innerHTML']=", $compiledJs);
-            $compiledJs = (string)preg_replace('/\\.style\\.([a-zA-Z_$][a-zA-Z0-9_$]*)/', ".style['$1']", $compiledJs);
-            $compiledJs = (string)preg_replace('/\\.style\\s*\\.cssText/', ".style['cssText']", $compiledJs);
-            $compiledJs = (string)preg_replace('/\\.insertAdjacentHTML\\s*\\(/', "['insertAdjacentHTML'](", $compiledJs);
-            if (!$isDryRun) {
-                file_put_contents($compiledRichEditor, $compiledJs);
-            }
-        }
-    }
-}
-
 $assets = [];
 if (is_dir($sourceRoot)) {
     $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($sourceRoot, FilesystemIterator::SKIP_DOTS));
@@ -154,6 +94,51 @@ if (is_file($viteManifestPath)) {
             }
         }
         unset($entry);
+
+        $themeRoot = dirname($themeManifestPath);
+        $themeAssetsRoot = $themeRoot . '/assets';
+        $viteEntriesBySource = [];
+        foreach ($viteManifest as $key => $entry) {
+            $sourcePath = realpath($themeRoot . '/' . $key);
+            if ($sourcePath !== false) {
+                $viteEntriesBySource[$sourcePath] = $entry;
+            }
+        }
+
+        $proxyIterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($themeAssetsRoot, FilesystemIterator::SKIP_DOTS));
+        foreach ($proxyIterator as $proxyFile) {
+            if (!$proxyFile->isFile() || !in_array(strtolower($proxyFile->getExtension()), ['css', 'js'], true)) {
+                continue;
+            }
+
+            $proxyContent = (string)file_get_contents($proxyFile->getPathname());
+            $proxyExtension = strtolower($proxyFile->getExtension());
+            $trimmedProxy = trim($proxyContent);
+            $isCssProxy = $proxyExtension === 'css'
+                && preg_match('/\A(?:@import\s+(?:url\()?\s*[\'\"][^\'\"]+[\'\"]\s*\)?\s*;\s*)+\z/', $trimmedProxy) === 1;
+            $isJsProxy = $proxyExtension === 'js'
+                && preg_match('/\A(?:(?:import\s*[\'\"][^\'\"]+[\'\"]|export\s+\*\s+from\s+[\'\"][^\'\"]+[\'\"])\s*;\s*)+\z/', $trimmedProxy) === 1;
+            if (!$isCssProxy && !$isJsProxy) {
+                continue;
+            }
+
+            $imports = [];
+            preg_match_all('/(?:@import\s+|(?:import|from)\s*)[\'\"]([^\'\"]+)[\'\"]/', $proxyContent, $imports);
+            foreach ($imports[1] ?? [] as $import) {
+                $importPath = realpath($proxyFile->getPath() . '/' . $import);
+                if ($importPath === false || !isset($viteEntriesBySource[$importPath])) {
+                    continue;
+                }
+
+                $alias = 'assets/' . str_replace('\\', '/', substr($proxyFile->getPathname(), strlen($themeAssetsRoot) + 1));
+                if (isset($viteManifest[$alias])) {
+                    break;
+                }
+                $viteManifest[$alias] = $viteEntriesBySource[$importPath];
+                $viteManifest[$alias]['src'] = $alias;
+                break;
+            }
+        }
 
         if (!$isDryRun) {
             $tmpThemeManifest = $themeManifestPath . '.tmp.' . bin2hex(random_bytes(6));

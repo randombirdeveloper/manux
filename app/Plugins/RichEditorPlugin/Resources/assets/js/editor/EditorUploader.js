@@ -124,7 +124,17 @@ export class EditorUploader {
         data = JSON.parse(xhr.responseText);
       } catch (_) {}
 
-      if (xhr.status >= 200 && xhr.status < 300) {
+      if (xhr.status === 401) {
+        const authMsg = (data && (data.error || data.message)) || this.instance.labels.login_required_to_upload || this.instance.labels.upload_failed || '';
+        this.handleUploadError(placeholderText, authMsg);
+        const swalObj = typeof Swal !== 'undefined' ? Swal : (typeof window !== 'undefined' && window.Swal ? window.Swal : null);
+        if (swalObj && typeof swalObj.fire === 'function') {
+          swalObj.fire({
+            icon: 'warning',
+            text: authMsg,
+          });
+        }
+      } else if (xhr.status >= 200 && xhr.status < 300) {
         const url = (data && data.data && data.data.url) || (data && data.url) || '';
         if (url) {
           this.replacePlaceholder(placeholderText, `![${file.name}](${url})`, url);

@@ -72,4 +72,16 @@ final class ThreadSlugServiceTest extends TestCase
         self::assertNull(ThreadSlugService::extractId('no-numbers-here'));
         self::assertNull(ThreadSlugService::extractId('-123-abc'));
     }
+
+    public function testGenerateFromLocalizedJsonTitle(): void
+    {
+        $json = json_encode([
+            'tr' => 'Anime ve Manga Takibi',
+            'en' => 'Anime and Manga Tracking',
+        ]);
+        $slug = ThreadSlugService::generate($json, 123);
+        self::assertStringNotContainsString('json', $slug);
+        self::assertStringNotContainsString('quot', $slug);
+        self::assertStringEndsWith('-123', $slug);
+    }
 }

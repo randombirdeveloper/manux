@@ -119,10 +119,10 @@ export class DraftManager {
     }
 
     const labels = this.instance.labels || {};
-    const confirmTitle = labels.draft_confirm_title || 'Unsaved Draft Found';
-    const confirmText = labels.draft_found || 'You have an unsaved draft. Would you like to restore it?';
-    const confirmYes = labels.draft_confirm_yes || 'Restore';
-    const confirmNo = labels.draft_confirm_no || 'Discard';
+    const confirmTitle = labels.draft_confirm_title ?? '';
+    const confirmText = labels.draft_found ?? '';
+    const confirmYes = labels.draft_confirm_yes ?? '';
+    const confirmNo = labels.draft_confirm_no ?? '';
 
     if (typeof Swal !== 'undefined') {
       const result = await Swal.fire({

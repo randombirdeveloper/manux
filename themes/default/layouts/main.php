@@ -34,10 +34,10 @@ if ($shellModel->livePreviewData !== null):
         <span><?= sanitize((string)__('theme.layout_selector.preview_mode_banner', ['mode' => $shellModel->isSidebarLayout ? (string)__('theme.layout_selector.sidebar_title') : (string)__('theme.layout_selector.classic_title')])) ?></span>
     </div>
     <div class="flex items-center gap-3">
-        <a href="<?= route('admin.themes.layout') ?>" class="bg-white/20 hover:bg-white/30 text-white px-2.5 py-1 rounded no-underline font-semibold text-xs transition">
+        <a href="<?= route('admin.themes.layout') ?>" hx-boost="false" data-full-navigation="true" class="bg-white/20 hover:bg-white/30 text-white px-2.5 py-1 rounded no-underline font-semibold text-xs transition">
             <?= sanitize((string)__('theme.layout_selector.preview_apply_btn')) ?>
         </a>
-        <a href="<?= route('admin.themes.layout.preview') ?>?action=exit" class="bg-black/20 hover:bg-black/30 text-white px-2.5 py-1 rounded no-underline font-semibold text-xs transition">
+        <a href="<?= route('admin.themes.layout.preview') ?>?action=exit" hx-boost="false" data-full-navigation="true" class="bg-black/20 hover:bg-black/30 text-white px-2.5 py-1 rounded no-underline font-semibold text-xs transition">
             <?= sanitize((string)__('theme.layout_selector.preview_exit_btn')) ?>
         </a>
     </div>

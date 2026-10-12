@@ -18,6 +18,7 @@ final readonly class ShellViewModel
     public array $pageNavigation;
     public bool $shouldShowStats;
     public string $currentRoute;
+    public array $shellNodes;
 
     public function __construct(
         ?string $currentRoute = null,
@@ -35,6 +36,10 @@ final readonly class ShellViewModel
         $this->layoutVersion = (int)$layoutContext->version;
         $this->isPreviewMode = $resolver->isPreviewMode();
         $this->livePreviewData = $shell->getPreviewTokenData();
+        $tenantId = (string)($_SESSION['tenant_id'] ?? 'default');
+        $theme = function_exists('theme_name') ? (string)theme_name() : 'default';
+        $userId = (int)($_SESSION['user_id'] ?? ($_SESSION['user']['id'] ?? 0));
+        $this->shellNodes = $shell->resolveShellDocument($tenantId, $theme, $userId > 0 ? $userId : null, $this->livePreviewData !== null)->nodes;
 
         $rawSidebarCookie = (string)($_COOKIE['sidebar_state'] ?? 'full');
         $this->initialSidebarState = in_array($rawSidebarCookie, ['full', 'icons', 'closed'], true) ? $rawSidebarCookie : 'full';
@@ -62,5 +67,32 @@ final readonly class ShellViewModel
             ENT_QUOTES | ENT_SUBSTITUTE,
             'UTF-8'
         );
+    }
+
+    public function isShellNodeVisible(string ...$identifiers): bool
+    {
+        $node = $this->findShellNode($this->shellNodes, $identifiers);
+        return $node === null || (($node['props']['visible'] ?? true) !== false && ($node['props']['is_hidden'] ?? false) !== true);
+    }
+
+    public function getShellNodeProps(string ...$identifiers): array
+    {
+        $node = $this->findShellNode($this->shellNodes, $identifiers);
+        return is_array($node['props'] ?? null) ? $node['props'] : [];
+    }
+
+    private function findShellNode(array $nodes, array $identifiers): ?array
+    {
+        foreach ($nodes as $node) {
+            $values = [(string)($node['id'] ?? ''), (string)($node['name'] ?? ''), (string)($node['role'] ?? '')];
+            if (array_intersect($identifiers, $values) !== []) {
+                return $node;
+            }
+            $found = $this->findShellNode((array)($node['children'] ?? []), $identifiers);
+            if ($found !== null) {
+                return $found;
+            }
+        }
+        return null;
     }
 }

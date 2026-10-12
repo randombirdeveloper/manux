@@ -25,6 +25,12 @@ final class StyleRegistry
             'attributes' => ['defer' => 'defer'],
             'in_footer' => false,
         ],
+        'page_ready_js' => [
+            'type' => 'js',
+            'src' => 'asset:js/page-ready.js',
+            'attributes' => ['defer' => 'defer', 'hx-preserve' => 'true'],
+            'in_footer' => false,
+        ],
         'outfit' => [
             'type' => 'css',
             'src' => 'https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap',
@@ -236,7 +242,8 @@ final class StyleRegistry
         'admin_theme_edit_js' => ['type' => 'js', 'src' => 'asset:js/admin-theme-edit.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => false],
         'attachment_uploader_css' => ['type' => 'css', 'src' => 'theme_asset:css/attachment-uploader.css', 'attributes' => []],
         'rich_editor_css' => ['type' => 'css', 'src' => 'theme_asset:css/rich-editor.css', 'attributes' => []],
-        'rich_editor_js' => ['type' => 'js', 'src' => 'asset:js/rich-editor.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
+        'rich_editor_js' => ['type' => 'js', 'src' => 'theme_asset:js/rich-editor.js', 'attributes' => ['type' => 'module'], 'in_footer' => true],
+        'rich_editor_lazy_js' => ['type' => 'js', 'src' => 'asset:js/rich-editor-lazy.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
         'thread_composer_css' => ['type' => 'css', 'src' => 'theme_asset:css/thread-composer.css', 'attributes' => []],
         'threads_form_js' => ['type' => 'js', 'src' => 'theme_asset:js/threads-form.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
         'attachment_uploader_js' => ['type' => 'js', 'src' => 'theme_asset:js/attachment-uploader.js', 'attributes' => ['type' => 'module'], 'in_footer' => true],

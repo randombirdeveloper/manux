@@ -22,17 +22,20 @@ $userInitials = mb_strtoupper(mb_substr($currentUsername !== '' ? $currentUserna
 $unreadNotificationsCount = (int)($unreadNotificationsCount ?? (function_exists('unread_notifications_count') ? unread_notifications_count($currentUserId) : 0));
 $isAdmin = current_user_has_capability(\App\Domain\Enums\SystemCapability::ADMIN_ACCESS, $currentUserId)
     || current_user_has_capability(\App\Domain\Enums\SystemCapability::ROOT, $currentUserId);
+$showHeaderSearch = !isset($shellModel) || !$shellModel instanceof \App\View\ViewModels\ShellViewModel || $shellModel->isShellNodeVisible('hdr-search', 'quick-search', 'header-search');
+$showHeaderNav = !isset($shellModel) || !$shellModel instanceof \App\View\ViewModels\ShellViewModel || $shellModel->isShellNodeVisible('hdr-nav', 'header-nav');
+$showHeaderUtilities = !isset($shellModel) || !$shellModel instanceof \App\View\ViewModels\ShellViewModel || $shellModel->isShellNodeVisible('hdr-user', 'hdr-user-menu', 'header-user-menu', 'header-account-menu');
 ?>
 <div class="site-header__inner">
     <?php load_partial('header-brand', get_defined_vars()); ?>
 
-    <div class="site-header__search" role="search">
+    <div class="site-header__search<?= $showHeaderSearch ? '' : ' hidden' ?>" role="search">
         <i class="fa-solid fa-magnifying-glass site-header__search-icon" aria-hidden="true"></i>
         <input type="search" name="q" id="global-search-input" class="site-header__search-input" placeholder="<?= sanitize((string)__('theme.header.search_placeholder')) ?>" autocomplete="off" data-action="open-spotlight" />
         <button type="button" class="site-header__search-kbd cursor-pointer" data-action="open-spotlight" aria-label="<?= sanitize((string)__('command_palette.placeholder')) ?>" title="<?= sanitize((string)__('command_palette.placeholder')) ?>"><?= '⌘K' ?></button>
     </div>
 
-    <nav class="navbar site-header__nav" role="navigation" aria-label="<?= sanitize((string)__('components.navbar.name')) ?>">
+    <nav class="navbar site-header__nav<?= $showHeaderNav ? '' : ' hidden' ?>" role="navigation" aria-label="<?= sanitize((string)__('components.navbar.name')) ?>">
         <?php foreach ($primaryNav as $navItem): ?>
             <?php
             $navRoute = (string)($navItem['route'] ?? '');
@@ -104,9 +107,7 @@ $isAdmin = current_user_has_capability(\App\Domain\Enums\SystemCapability::ADMIN
         <?php endforeach; ?>
     </nav>
 
-    <div class="site-header__utilities">
-        <?php load_partial('theme-mode-toggle', get_defined_vars()); ?>
-
+    <div class="site-header__utilities<?= $showHeaderUtilities ? '' : ' hidden' ?>">
         <?php if ($currentUserId > 0): ?>
             <?php if (!empty($utilityConfig['notifications'])): ?>
                 <button type="button" class="btn btn--ghost btn--icon relative" data-action="open-notifications-drawer" title="<?= sanitize(__('notifications.center.title')) ?>" aria-label="<?= sanitize((string)__('theme.header.notifications')) ?>">
@@ -174,7 +175,7 @@ $isAdmin = current_user_has_capability(\App\Domain\Enums\SystemCapability::ADMIN
                         ]) ?>
                         <?php if ($isAdmin): ?>
                             <div class="dropdown-divider"></div>
-                            <a href="<?= sanitize(function_exists('route') ? route('admin.path') : admin_url()) ?>" class="dropdown-item">
+                            <a href="<?= sanitize(function_exists('route') ? route('admin.path') : admin_url()) ?>" hx-boost="false" data-full-navigation="true" data-no-boost="true" class="dropdown-item">
                                 <i class="fa-solid fa-shield-halved text-xs text-primary"></i>
                                 <span><?= sanitize((string)__('theme.header.admin_cp')) ?></span>
                             </a>

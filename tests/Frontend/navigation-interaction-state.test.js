@@ -23,15 +23,15 @@ describe('navigation interaction state', () => {
     document.body.setAttribute('data-mobile-sidebar-open', 'true');
   });
 
-  it('clears every interaction blocker after navigation', () => {
+  it('clears interaction blockers without committing navigation visibility', () => {
     resetNavigationInteractionState();
 
-    expect(document.body.classList.contains('is-page-transitioning')).toBe(false);
+    expect(document.body.classList.contains('is-page-transitioning')).toBe(true);
     expect(document.body.classList.contains('overflow-hidden')).toBe(false);
     expect(document.body.style.overflow).toBe('');
     expect(document.body.hasAttribute('data-mobile-sidebar-open')).toBe(false);
-    expect(document.getElementById('main-content').hasAttribute('inert')).toBe(false);
-    expect(document.getElementById('main-content').hasAttribute('aria-busy')).toBe(false);
+    expect(document.getElementById('main-content').hasAttribute('inert')).toBe(true);
+    expect(document.getElementById('main-content').hasAttribute('aria-busy')).toBe(true);
     expect(document.getElementById('notification-drawer-backdrop').hidden).toBe(true);
     expect(document.getElementById('spotlight-backdrop').hidden).toBe(true);
     expect(document.querySelector('.modal-backdrop').classList.contains('is-open')).toBe(false);

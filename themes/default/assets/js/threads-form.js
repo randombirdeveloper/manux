@@ -21,6 +21,7 @@
         const togglePinned = form.querySelector('#togglePinned');
         const toggleLocked = form.querySelector('#toggleLocked');
         const toggleAdult = form.querySelector('#toggleAdult');
+        const inputGuestNickname = form.querySelector('#inputGuestNickname') || form.querySelector('input[name="guest_nickname"]');
         const inputContent = form.querySelector('#inputContent') || form.querySelector('textarea[name="content"]');
         const hasRichEditor = !!form.querySelector('[data-rich-editor="true"]');
         const editableSurface = !hasRichEditor ? form.querySelector('[contenteditable="true"]') : null;
@@ -287,6 +288,12 @@
             draftTimer = setTimeout(saveDraft, 1000);
         }
 
+        if (inputGuestNickname) {
+            inputGuestNickname.addEventListener('input', function() {
+                inputGuestNickname.removeAttribute('aria-invalid');
+                queueDraftSave();
+            });
+        }
         if (inputTitle) {
             inputTitle.addEventListener('input', function() {
                 inputTitle.removeAttribute('aria-invalid');
@@ -327,22 +334,46 @@
             }
 
             const titleVal = inputTitle ? inputTitle.value.trim() : '';
-            const contentVal = inputContent ? inputContent.value.trim() : (editableSurface ? editableSurface.innerText.trim() : '');
+            const rawContentVal = inputContent ? inputContent.value.trim() : (editableSurface ? editableSurface.innerHTML : '');
+            const contentVal = editableSurface
+                ? editableSurface.innerText.replace(/[\u200B-\u200D\uFEFF]/g, '').trim()
+                : rawContentVal.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim();
             const catVal = selectCategory ? selectCategory.value : '1';
+            const isGuestNicknameRequired = form.dataset.requireGuestNickname === 'true' || !!inputGuestNickname;
+            const guestNicknameVal = inputGuestNickname ? inputGuestNickname.value.trim() : '';
+            const isGuestNicknameInvalid = isGuestNicknameRequired && (!guestNicknameVal || guestNicknameVal.length < 3);
 
             const summary = composerRoot.querySelector('#threadFormValidationSummary');
             const summaryMsg = composerRoot.querySelector('#threadFormValidationMessage');
 
-            if (!titleVal || !contentVal || !catVal) {
+            if (!titleVal || !contentVal || !catVal || isGuestNicknameInvalid) {
+                e.preventDefault();
                 if (summary) {
                     summary.classList.remove('hidden');
                     if (summaryMsg && !summaryMsg.textContent.trim()) {
                         summaryMsg.textContent = summary.dataset.defaultMessage || summaryMsg.textContent.trim();
                     }
                 }
-                if (inputTitle && !titleVal) inputTitle.setAttribute('aria-invalid', 'true');
-                if (inputContent && !contentVal) inputContent.setAttribute('aria-invalid', 'true');
-                if (selectCategory && !catVal) selectCategory.setAttribute('aria-invalid', 'true');
+                let firstInvalid = null;
+                if (inputGuestNickname && isGuestNicknameInvalid) {
+                    inputGuestNickname.setAttribute('aria-invalid', 'true');
+                    firstInvalid = firstInvalid || inputGuestNickname;
+                }
+                if (inputTitle && !titleVal) {
+                    inputTitle.setAttribute('aria-invalid', 'true');
+                    firstInvalid = firstInvalid || inputTitle;
+                }
+                if (selectCategory && !catVal) {
+                    selectCategory.setAttribute('aria-invalid', 'true');
+                    firstInvalid = firstInvalid || selectCategory;
+                }
+                if (inputContent && !contentVal) {
+                    inputContent.setAttribute('aria-invalid', 'true');
+                    firstInvalid = firstInvalid || (editableSurface || inputContent);
+                }
+                if (firstInvalid && typeof firstInvalid.focus === 'function') {
+                    firstInvalid.focus();
+                }
                 return;
             }
 

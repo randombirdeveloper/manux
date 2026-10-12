@@ -17,12 +17,17 @@
 
 .blog-editor-grid {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--spacing-6, 24px);
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
 }
 
-.blog-editor-main {
+.blog-editor-main,
+.blog-editor-grid > * {
     min-width: 0;
+    max-width: 100%;
 }
 
 .blog-editor-status {
@@ -45,7 +50,7 @@
 
 @media (min-width: 1024px) {
     .blog-editor-grid {
-        grid-template-columns: 1fr 320px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
     }
 }
 
@@ -106,13 +111,20 @@
 
 .blog-editor-body-split {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    max-width: 100%;
     gap: var(--spacing-4, 16px);
     margin-bottom: var(--spacing-4, 16px);
 }
 
 .blog-editor-body-split.is-split {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.blog-editor-body-split > * {
+    min-width: 0;
+    max-width: 100%;
 }
 
 .blog-editor-textarea {

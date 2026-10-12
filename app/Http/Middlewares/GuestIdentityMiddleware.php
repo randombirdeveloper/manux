@@ -86,12 +86,12 @@ final class GuestIdentityMiddleware implements MiddlewareInterface
         $nickname = $this->guestService->resolveGuestNickname($body);
 
         if ($nickname === null) {
-            return $this->nicknameRequiredResponse($request);
+            return $this->nicknameRequiredResponse($request, $body);
         }
 
         $validation = $this->guestService->validateNickname($nickname);
         if (!$validation->isValid()) {
-            return $this->nicknameValidationErrorResponse($request, $validation->getMessage() ?? '');
+            return $this->nicknameValidationErrorResponse($request, $validation->getMessage() ?? '', $body);
         }
 
         $this->guestService->storeGuestNickname($nickname);
@@ -117,39 +117,22 @@ final class GuestIdentityMiddleware implements MiddlewareInterface
         );
     }
 
-    private function nicknameRequiredResponse(ServerRequestInterface $request): ResponseInterface
+    private function nicknameRequiredResponse(ServerRequestInterface $request, array $body = []): ResponseInterface
     {
         $isJson = str_contains($request->getHeaderLine('Accept'), 'application/json')
-            || str_contains($request->getHeaderLine('Content-Type'), 'application/json');
+            || str_contains($request->getHeaderLine('Content-Type'), 'application/json')
+            || strtolower($request->getHeaderLine('X-Requested-With')) === 'xmlhttprequest';
 
-        if ($isJson) {
-            $payload = [
-                'success' => false,
-                'error' => $this->translator->trans('auth.guest_nickname_required'),
-                'code' => 'guest_nickname_required',
-            ];
-            return new Psr7Response(422, [
-                'Content-Type' => 'application/json; charset=utf-8',
-            ], (string)json_encode($payload, JSON_UNESCAPED_UNICODE));
-        }
-
-        $redirectBack = $request->getHeaderLine('Referer') ?: (string)$request->getUri();
-        if (session_status() === PHP_SESSION_ACTIVE || (!headers_sent() && session_start())) {
-            $_SESSION['flash_error'] = $this->translator->trans('auth.guest_nickname_required');
-        }
-        return new Psr7Response(302, ['Location' => $redirectBack], '');
-    }
-
-    private function nicknameValidationErrorResponse(ServerRequestInterface $request, string $message): ResponseInterface
-    {
-        $isJson = str_contains($request->getHeaderLine('Accept'), 'application/json')
-            || str_contains($request->getHeaderLine('Content-Type'), 'application/json');
-
+        $message = $this->translator->trans('auth.guest_nickname_required');
         if ($isJson) {
             $payload = [
                 'success' => false,
                 'error' => $message,
-                'code' => 'guest_nickname_invalid',
+                'code' => 'guest_nickname_required',
+                'data' => [
+                    'code' => 'guest_nickname_required',
+                    'error' => $message,
+                ],
             ];
             return new Psr7Response(422, [
                 'Content-Type' => 'application/json; charset=utf-8',
@@ -159,6 +142,40 @@ final class GuestIdentityMiddleware implements MiddlewareInterface
         $redirectBack = $request->getHeaderLine('Referer') ?: (string)$request->getUri();
         if (session_status() === PHP_SESSION_ACTIVE || (!headers_sent() && session_start())) {
             $_SESSION['flash_error'] = $message;
+            if (!empty($body)) {
+                $_SESSION['old_input'] = $body;
+            }
+        }
+        return new Psr7Response(302, ['Location' => $redirectBack], '');
+    }
+
+    private function nicknameValidationErrorResponse(ServerRequestInterface $request, string $message, array $body = []): ResponseInterface
+    {
+        $isJson = str_contains($request->getHeaderLine('Accept'), 'application/json')
+            || str_contains($request->getHeaderLine('Content-Type'), 'application/json')
+            || strtolower($request->getHeaderLine('X-Requested-With')) === 'xmlhttprequest';
+
+        if ($isJson) {
+            $payload = [
+                'success' => false,
+                'error' => $message,
+                'code' => 'guest_nickname_invalid',
+                'data' => [
+                    'code' => 'guest_nickname_invalid',
+                    'error' => $message,
+                ],
+            ];
+            return new Psr7Response(422, [
+                'Content-Type' => 'application/json; charset=utf-8',
+            ], (string)json_encode($payload, JSON_UNESCAPED_UNICODE));
+        }
+
+        $redirectBack = $request->getHeaderLine('Referer') ?: (string)$request->getUri();
+        if (session_status() === PHP_SESSION_ACTIVE || (!headers_sent() && session_start())) {
+            $_SESSION['flash_error'] = $message;
+            if (!empty($body)) {
+                $_SESSION['old_input'] = $body;
+            }
         }
         return new Psr7Response(302, ['Location' => $redirectBack], '');
     }

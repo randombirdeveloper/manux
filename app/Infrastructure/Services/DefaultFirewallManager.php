@@ -95,7 +95,7 @@ class DefaultFirewallManager implements FirewallManagerInterface
             ],
             [
                 'title' => $this->translator->trans('admin.modules.security_center.ssl_active'),
-                'passed' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' || ($_SERVER['SERVER_PORT'] ?? 80) == 443 || ($_ENV['APP_ENV'] ?? '') === 'testing',
+                'passed' => (function_exists('is_https') && is_https()) || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['SERVER_PORT'] ?? 80) == 443) || (($_ENV['APP_ENV'] ?? '') === 'testing'),
                 'desc' => $this->translator->trans('admin.modules.security_center.ssl_desc'),
             ],
         ];

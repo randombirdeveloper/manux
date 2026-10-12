@@ -128,4 +128,34 @@ class LocaleMiddlewareTest extends TestCase
         $this->assertSame('en', $response->getHeaderLine('Content-Language'));
         $this->assertSame('en', $translator->getLocale());
     }
+
+    public function testQueryParamOverridesPathSubstrings(): void
+    {
+        $container = Container::getInstance();
+        $translator = new Translator('tr', 'tr');
+        $container->instance(Translator::class, $translator);
+
+        $middleware = new LocaleMiddleware();
+        $request = new Psr7Request('GET', '/giris?lang=en', [], '', '1.1', [], ['lang' => 'en']);
+
+        $response = $middleware->process($request, new DummyHandler());
+
+        $this->assertSame('en', $response->getHeaderLine('Content-Language'));
+        $this->assertSame('en', $translator->getLocale());
+    }
+
+    public function testLocalizedEnglishRouteKeywordsDetected(): void
+    {
+        $container = Container::getInstance();
+        $translator = new Translator('tr', 'tr');
+        $container->instance(Translator::class, $translator);
+
+        $middleware = new LocaleMiddleware();
+        $request = new Psr7Request('GET', '/category/tech');
+
+        $response = $middleware->process($request, new DummyHandler());
+
+        $this->assertSame('en', $response->getHeaderLine('Content-Language'));
+        $this->assertSame('en', $translator->getLocale());
+    }
 }

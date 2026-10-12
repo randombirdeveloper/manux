@@ -20,7 +20,7 @@ $currentUser = $currentUser ?? null;
 $isModerator = (bool)($isModerator ?? false);
 $guestCommentsEnabled = (bool)($guestCommentsEnabled ?? true);
 $formatter = new \App\View\Editor\MarkdownEditorFormatter();
-$renderedContent = $formatter->render($revision->getContent());
+$renderedContent = $renderedContent ?? $formatter->renderBlog($revision->getContent());
 $siteUrl = function_exists('site_url') ? site_url('') : '';
 $currentUrl = $postUrl ?? (function_exists('route') ? route('blog.show', ['slug' => $post->getSlug()]) : '/blog/yazi/' . $post->getSlug());
 if ($siteUrl !== '' && !str_starts_with($currentUrl, 'http://') && !str_starts_with($currentUrl, 'https://')) {

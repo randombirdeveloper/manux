@@ -161,6 +161,12 @@ return  [
           'type' => 'float',
           'nullable' => false,
         ],
+        'author_name' =>
+         [
+          'name' => 'author_name',
+          'type' => 'string',
+          'nullable' => true,
+        ],
       ],
     ],
   'App\\Domain\\Entities\\ThreadRating' =>

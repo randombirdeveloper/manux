@@ -19,6 +19,9 @@ final class DataSaverMediaFilter
         }
 
         $html = self::filterImages($html);
+        $html = self::filterPictureSources($html);
+        $html = self::filterSvgImages($html);
+        $html = self::filterImageInputs($html);
         $html = self::filterVideos($html);
         $html = self::filterAudios($html);
         $html = self::filterIframes($html);
@@ -30,21 +33,6 @@ final class DataSaverMediaFilter
     private static function isExempt(string $tag): bool
     {
         if (str_contains($tag, 'data-no-data-saver') || str_contains($tag, 'data-saver-adapted')) {
-            return true;
-        }
-
-        if (
-            str_contains($tag, '/assets/media/avatars/')
-            || str_contains($tag, '/assets/media/banners/')
-            || str_contains($tag, 'presets/covers/')
-            || str_contains($tag, 'avatar-preset')
-            || str_contains($tag, 'banner-preset')
-            || str_contains($tag, 'profile-banner')
-        ) {
-            return true;
-        }
-
-        if (preg_match('/\bclass=[\'"][^\'"]*\b(?:logo|site-logo|app-logo|sidebar-user-avatar-img|admin-user-avatar|admin-avatar|avatar-preset-select-btn|profile-banner-preset-btn|banner-preset-select-btn)\b[^\'"]*[\'"]/i', $tag)) {
             return true;
         }
 
@@ -71,6 +59,7 @@ final class DataSaverMediaFilter
             }
 
             $isAvatar = (bool)preg_match('/\bclass=[\'"][^\'"]*(?:avatar|user-avatar|profile-avatar|[a-z0-9_-]*avatar[a-z0-9_-]*)[^\'"]*[\'"]/i', $attrs)
+                || str_contains($attrs, 'data-avatar-img')
                 || str_contains($attrs, 'data-media-type="avatar"')
                 || str_contains($attrs, 'data-media-type=\'avatar\'');
             $mediaType = $isAvatar ? 'avatar' : 'image';
@@ -92,6 +81,58 @@ final class DataSaverMediaFilter
             $noscript = '<noscript>' . $tag . '</noscript>';
 
             return '<img ' . trim((string)$newAttrs) . ' />' . $noscript;
+        }, $html);
+    }
+
+    private static function filterPictureSources(string $html): string
+    {
+        return (string)preg_replace_callback('/<source\b([^>]*?\bsrcset=[\'"][^\'"]+[\'"][^>]*?)(?:\/)?>/i', function (array $matches): string {
+            if (self::isExempt($matches[0]) || str_contains($matches[1], 'data-srcset=')) {
+                return $matches[0];
+            }
+
+            $attrs = (string)preg_replace_callback('/\bsrcset=[\'"]([^\'"]+)[\'"]/i', static function (array $sourceMatch): string {
+                return 'data-srcset="' . htmlspecialchars($sourceMatch[1], ENT_QUOTES, 'UTF-8') . '"';
+            }, $matches[1]);
+
+            return '<source ' . trim($attrs) . ' />';
+        }, $html);
+    }
+
+    private static function filterSvgImages(string $html): string
+    {
+        return (string)preg_replace_callback('/<image\b([^>]*?)(?:\/)?>/i', function (array $matches): string {
+            if (self::isExempt($matches[0]) || str_contains($matches[1], 'data-saver-href=')) {
+                return $matches[0];
+            }
+
+            $attrs = $matches[1];
+            $attrs = preg_replace_callback('/(?<![-\w])(?:xlink:)?href=[\'"]([^\'"]+)[\'"]/i', static function (array $hrefMatch): string {
+                return 'data-saver-href="' . htmlspecialchars($hrefMatch[1], ENT_QUOTES, 'UTF-8') . '"';
+            }, $attrs, 1, $count);
+            if ($count === 0) {
+                return $matches[0];
+            }
+
+            return '<image ' . trim((string)$attrs) . ' data-saver-svg-image="1" />';
+        }, $html);
+    }
+
+    private static function filterImageInputs(string $html): string
+    {
+        return (string)preg_replace_callback('/<input\b([^>]*\btype=[\'"]image[\'"][^>]*)>/i', function (array $matches): string {
+            if (self::isExempt($matches[0]) || str_contains($matches[1], 'data-src=')) {
+                return $matches[0];
+            }
+
+            $attrs = preg_replace_callback('/\bsrc=[\'"]([^\'"]+)[\'"]/i', static function (array $srcMatch): string {
+                return 'data-src="' . htmlspecialchars($srcMatch[1], ENT_QUOTES, 'UTF-8') . '"';
+            }, $matches[1], 1, $count);
+            if ($count === 0) {
+                return $matches[0];
+            }
+
+            return '<input ' . trim((string)$attrs) . ' data-saver-input-image="1">';
         }, $html);
     }
 
@@ -202,7 +243,7 @@ final class DataSaverMediaFilter
 
     private static function filterBackgroundImages(string $html): string
     {
-        return (string)preg_replace_callback('/<([a-zA-Z0-9]+)\b([^>]*?\bstyle=[\'"][^\'"]*background-image:\s*url\(([^)]+)\)[^\'"]*[\'"][^>]*)>/i', function (array $matches): string {
+        return (string)preg_replace_callback('/<([a-zA-Z0-9]+)\b([^>]*?\bstyle=[\'"][^\'"]*background(?:-image)?\s*:[^\'"]*url\(([^)]+)\)[^\'"]*[\'"][^>]*)>/i', function (array $matches): string {
             $tag = $matches[1];
             $attrs = $matches[2];
             $bgUrl = trim($matches[3], "'\" \t\n\r\0\x0B");
@@ -211,7 +252,7 @@ final class DataSaverMediaFilter
                 return $matches[0];
             }
 
-            $newAttrs = preg_replace('/background-image:\s*url\([^)]+\);?/i', '', $attrs);
+            $newAttrs = preg_replace('/background(?:-image)?\s*:[^;]*url\([^)]+\)[^;]*;?/i', '', $attrs);
             $newAttrs .= ' data-bg-image="' . htmlspecialchars($bgUrl, ENT_QUOTES, 'UTF-8') . '"';
 
             if (preg_match('/\bclass=[\'"]([^\'"]*)[\'"]/i', (string)$newAttrs, $classMatch)) {

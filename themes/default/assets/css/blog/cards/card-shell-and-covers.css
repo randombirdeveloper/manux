@@ -42,8 +42,10 @@
     height: 100%;
     min-height: 160px;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 12px;
     overflow: hidden;
     background-color: var(--color-surface-elevated);
     transition: transform 0.35s ease;
@@ -83,6 +85,11 @@
     transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
+.blog-cover-placeholder.has-load-btn .blog-cover-placeholder__badge,
+.blog-cover-placeholder:has(.blog-cover-placeholder__load-btn) .blog-cover-placeholder__badge {
+    display: none;
+}
+
 .blog-card:hover .blog-cover-placeholder__badge {
     transform: scale(1.08);
     box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5), 0 0 16px var(--color-primary-glow, color-mix(in srgb, var(--color-primary, #eb1536) 50%, transparent));
@@ -99,7 +106,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 8px 16px;
+    padding: 8px 18px;
     font-size: 13px;
     font-weight: 600;
     color: #ffffff;
@@ -111,6 +118,7 @@
     -webkit-backdrop-filter: blur(8px);
     cursor: pointer;
     transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    user-select: none;
 }
 
 .blog-cover-placeholder__load-btn:hover {
@@ -123,6 +131,21 @@
 .blog-cover-placeholder__load-btn:focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
+}
+
+.blog-card__cover-link.is-retryable,
+.blog-article__cover-wrap.is-retryable,
+.blog-cover-placeholder.is-clickable {
+    cursor: pointer;
+}
+
+.blog-card__cover-link.is-retryable:hover .blog-cover-placeholder__load-btn,
+.blog-article__cover-wrap.is-retryable:hover .blog-cover-placeholder__load-btn,
+.blog-cover-placeholder.is-clickable:hover .blog-cover-placeholder__load-btn {
+    transform: scale(1.05);
+    background: var(--color-primary);
+    color: #ffffff;
+    box-shadow: 0 6px 20px var(--color-primary-glow, color-mix(in srgb, var(--color-primary, #eb1536) 40%, transparent));
 }
 
 .blog-card__cover-link--placeholder {

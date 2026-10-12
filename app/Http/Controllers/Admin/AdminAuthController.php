@@ -88,7 +88,7 @@ class AdminAuthController extends AbstractAdminController
             session_regenerate_id(true);
             $sid = session_id() ?: '';
             $sessName = session_name() ?: 'PHPSESSID';
-            $isHttps = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+            $isHttps = function_exists('is_https') ? is_https($request) : (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
             setcookie($sessName, $sid, 0, '/', '', $isHttps, true);
             setcookie('session', $sid, 0, '/', '', $isHttps, true);
             $_SESSION['user_id'] = $user->id;

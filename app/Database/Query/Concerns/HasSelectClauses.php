@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Database\Query\Concerns;
 
 use App\Database\Query\Expression;
-use App\Database\Query\QueryBuilder;
 use App\Database\Query\SqlCompiler;
+use App\Application\Contracts\QueryBuilderInterface;
 use Closure;
 
 trait HasSelectClauses
@@ -48,7 +48,7 @@ trait HasSelectClauses
         return $this;
     }
 
-    public function selectSub(QueryBuilder|Closure|string $query, string $as): self
+    public function selectSub(QueryBuilderInterface|Closure|string $query, string $as): self
     {
         if ($query instanceof Closure) {
             $sub = $this->newQuery();
@@ -56,7 +56,7 @@ trait HasSelectClauses
             $query = $sub;
         }
 
-        if ($query instanceof QueryBuilder) {
+        if ($query instanceof QueryBuilderInterface) {
             $sql = $query->toSql();
             foreach ($query->getBindings() as $k => $v) {
                 $paramName = 'sub_' . self::$paramCounter++;
@@ -71,7 +71,7 @@ trait HasSelectClauses
         return $this;
     }
 
-    public function selectSubCoalesce(QueryBuilder|Closure|string $query, string $fallbackColumn, string $as): self
+    public function selectSubCoalesce(QueryBuilderInterface|Closure|string $query, string $fallbackColumn, string $as): self
     {
         if ($query instanceof Closure) {
             $sub = $this->newQuery();
@@ -79,7 +79,7 @@ trait HasSelectClauses
             $query = $sub;
         }
 
-        if ($query instanceof QueryBuilder) {
+        if ($query instanceof QueryBuilderInterface) {
             $sql = $query->toSql();
             foreach ($query->getBindings() as $k => $v) {
                 $paramName = 'sub_' . self::$paramCounter++;

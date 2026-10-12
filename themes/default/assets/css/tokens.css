@@ -1,4 +1,5 @@
 @import './tokens/core-tokens.css';
+@import './tokens/font-presets.css';
 @import './tokens/light-and-dark-themes.css';
 @import './tokens/custom-themes.css';
 @import './tokens/accent-colors-and-switching.css';

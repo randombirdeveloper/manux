@@ -6,6 +6,7 @@
     const AVAILABLE_ACCENTS = ['crimson', 'emerald', 'indigo', 'amber', 'cyan'];
     const VALID_MODES = ['dark', 'light', 'midnight', 'ocean', 'auto', 'system'];
     const VALID_LAYOUTS = ['classic', 'sidebar'];
+    const AVAILABLE_FONT_PRESETS = ['modern', 'jakarta', 'editorial'];
 
     const scheduleFrame = typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function'
         ? window.requestAnimationFrame.bind(window)
@@ -99,7 +100,8 @@
             mode: options.keys?.mode || 'theme_mode',
             accent: options.keys?.accent || 'theme_accent',
             layout: options.keys?.layout || 'forum_layout_mode',
-            communityPosition: options.keys?.communityPosition || 'community_layout_position'
+            communityPosition: options.keys?.communityPosition || 'community_layout_position',
+            fontPreset: options.keys?.fontPreset || 'theme_font_preset'
         };
         const isGuest = options.isGuest !== undefined ? options.isGuest : isGuestUser;
         const getSaveUrl = () => {
@@ -174,12 +176,21 @@
             initialCommunityPosition = (typeof document !== 'undefined' && document.querySelector('[data-community-position="bottom"][aria-pressed="true"]')) ? 'bottom' : 'side';
         }
 
+        let initialFontPreset = getSafeCookie(keys.fontPreset) || storage.getItem(keys.fontPreset);
+        if (!initialFontPreset) {
+            initialFontPreset = root.dataset.fontPreset || window.__appConfig?.themeDefaults?.font_preset || 'modern';
+        }
+        if (!AVAILABLE_FONT_PRESETS.includes(initialFontPreset)) {
+            initialFontPreset = 'modern';
+        }
+
         const state = {
             rawMode: initialRawMode,
             mode: resolveEffectiveMode(initialRawMode),
             accent: initialAccent,
             layout: initialLayout,
-            communityPosition: initialCommunityPosition
+            communityPosition: initialCommunityPosition,
+            fontPreset: initialFontPreset
         };
 
         function releaseThemeTransition() {
@@ -212,14 +223,14 @@
             }
         }
 
-        async function executeSave(rawMode, accent, layoutMode) {
+        async function executeSave(rawMode, accent, layoutMode, fontPreset) {
             const saveUrl = getSaveUrl();
             if (!saveUrl) {
                 return;
             }
 
             if (inFlight) {
-                pendingSave = { rawMode, accent, layoutMode };
+                pendingSave = { rawMode, accent, layoutMode, fontPreset };
                 return;
             }
             inFlight = true;
@@ -235,17 +246,20 @@
             }
 
             const activeLayout = layoutMode || state.layout;
+            const activeFontPreset = fontPreset || state.fontPreset;
             const activeTheme = document.documentElement.dataset.themeName || state.theme || window.__appConfig?.activeTheme || 'default';
             const payload = {
                 theme: activeTheme,
                 preferences: {
                     mode: rawMode,
                     accent: accent,
-                    layout_mode: activeLayout
+                    layout_mode: activeLayout,
+                    font_preset: activeFontPreset
                 },
                 mode: rawMode,
                 accent: accent,
-                layout_mode: activeLayout
+                layout_mode: activeLayout,
+                font_preset: activeFontPreset
             };
 
             try {
@@ -274,22 +288,22 @@
                 if (pendingSave) {
                     const next = pendingSave;
                     pendingSave = null;
-                    executeSave(next.rawMode, next.accent, next.layoutMode);
+                    executeSave(next.rawMode, next.accent, next.layoutMode, next.fontPreset);
                 }
             }
         }
 
-        async function flushSave(rawMode, accent, layoutMode) {
+        async function flushSave(rawMode, accent, layoutMode, fontPreset) {
             const guestCheck = typeof isGuest === 'function' ? isGuest() : isGuest;
             if (guestCheck) return;
             if (debounceTimer) {
                 clearTimeout(debounceTimer);
                 debounceTimer = null;
             }
-            await executeSave(rawMode, accent, layoutMode || state.layout);
+            await executeSave(rawMode, accent, layoutMode || state.layout, fontPreset || state.fontPreset);
         }
 
-        function queueSave(rawMode, accent, layoutMode) {
+        function queueSave(rawMode, accent, layoutMode, fontPreset) {
             const guestCheck = typeof isGuest === 'function' ? isGuest() : isGuest;
             if (guestCheck) return;
 
@@ -298,7 +312,7 @@
             }
             debounceTimer = setTimeout(() => {
                 debounceTimer = null;
-                executeSave(rawMode, accent, layoutMode || state.layout);
+                executeSave(rawMode, accent, layoutMode || state.layout, fontPreset || state.fontPreset);
             }, 300);
         }
 
@@ -308,11 +322,12 @@
                 rawMode: state.rawMode,
                 accent: state.accent,
                 layout: state.layout,
-                communityPosition: state.communityPosition
+                communityPosition: state.communityPosition,
+                fontPreset: state.fontPreset
             };
         }
 
-        function syncControls(scope = document, syncMode = true, syncAccent = true, syncLayout = true, syncCommunity = true, syncDataSaver = null) {
+        function syncControls(scope = document, syncMode = true, syncAccent = true, syncLayout = true, syncCommunity = true, syncDataSaver = null, syncFontPreset = true) {
             if (!scope || typeof scope.querySelectorAll !== 'function') return;
 
             if (syncMode) {
@@ -383,48 +398,55 @@
                 }
             }
 
-            const shouldSyncDataSaver = syncDataSaver !== null ? syncDataSaver : (syncMode && syncAccent && syncLayout && syncCommunity);
-            if (shouldSyncDataSaver && window.DataSaver) {
-                const dataSaverSelects = scope.querySelectorAll('#data-saver-level-select, [data-saver-select], select[name="data_saver_level"]');
-                const dataSaverSliders = scope.querySelectorAll('[data-saver-slider], .perf-slider');
-                const dataSaverBadges = scope.querySelectorAll('#data-saver-effective-badge, [data-saver-badge]');
-                const getLvl = typeof window.DataSaver.getRawLevel === 'function'
-                    ? window.DataSaver.getRawLevel
-                    : (typeof window.DataSaver.getConfiguredLevel === 'function'
-                        ? window.DataSaver.getConfiguredLevel
-                        : window.DataSaver.getLevel);
-                if (typeof getLvl === 'function') {
-                    const currentLevel = getLvl();
-                    const order = ['off', 'low', 'medium', 'high'];
-                    const idx = Math.max(0, order.indexOf(currentLevel));
-                    const fillPercent = (idx / (order.length - 1)) * 100;
-
-                    dataSaverSelects.forEach(sel => {
-                        if (sel.value !== currentLevel) {
-                            sel.value = currentLevel;
-                        }
-                    });
-
-                    dataSaverSliders.forEach(slider => {
-                        if (slider.value !== String(idx)) {
-                            slider.value = String(idx);
-                        }
-                        slider['style'].setProperty('--slider-fill', fillPercent + '%');
-                    });
-
-                    const labels = { off: 'Kapalı', low: 'Eko', medium: 'Dengeli', high: 'Maksimum' };
-                    dataSaverBadges.forEach(badge => {
-                        badge.textContent = labels[currentLevel] || currentLevel;
-                    });
-
-                    scope.querySelectorAll('.perf-slider-tick').forEach(tick => {
-                        const tickIdx = parseInt(tick.dataset.levelIdx, 10);
-                        if (!isNaN(tickIdx)) {
-                            tick.classList.toggle('active', tickIdx <= idx);
-                        }
-                    });
+            if (syncFontPreset) {
+                const fontButtons = scope.querySelectorAll('button[data-font-preset]');
+                for (let i = 0; i < fontButtons.length; i++) {
+                    const btn = fontButtons[i];
+                    const isActive = btn.dataset.fontPreset === state.fontPreset;
+                    const strVal = isActive ? 'true' : 'false';
+                    if (btn.getAttribute('aria-pressed') !== strVal) {
+                        btn.setAttribute('aria-pressed', strVal);
+                    }
+                    btn.classList.toggle('active', isActive);
                 }
             }
+
+            const shouldSyncDataSaver = syncDataSaver !== null ? syncDataSaver : (syncMode && syncAccent && syncLayout && syncCommunity && syncFontPreset);
+            if (shouldSyncDataSaver && window.DataSaver && typeof window.DataSaver.syncControls === 'function') {
+                window.DataSaver.syncControls();
+            }
+        }
+
+        function applyFontPreset(targetPreset, options = {}) {
+            if (!AVAILABLE_FONT_PRESETS.includes(targetPreset)) {
+                return false;
+            }
+
+            const presetChanged = targetPreset !== state.fontPreset;
+            if (!presetChanged && !options.force) {
+                return false;
+            }
+
+            state.fontPreset = targetPreset;
+            root.dataset.fontPreset = targetPreset;
+            storage.setItem(keys.fontPreset, targetPreset);
+            setSafeCookie(keys.fontPreset, targetPreset);
+
+            syncControls(document, false, false, false, false, null, true);
+
+            if (typeof window !== 'undefined') {
+                window.dispatchEvent(new CustomEvent('theme-font-preset-changed', {
+                    detail: { fontPreset: targetPreset }
+                }));
+            }
+            emit('fontPresetChange', { fontPreset: targetPreset });
+            emit('font-preset-changed', { fontPreset: targetPreset });
+
+            if (!options.skipSave) {
+                queueSave(state.rawMode, state.accent, state.layout, state.fontPreset);
+            }
+
+            return true;
         }
 
         function applyLayout(targetLayout, options = {}) {
@@ -517,9 +539,14 @@
             const hasMode = params.mode !== undefined && params.mode !== null;
             const hasAccent = params.accent !== undefined && params.accent !== null;
             const hasLayout = params.layout !== undefined && params.layout !== null;
+            const hasFontPreset = params.fontPreset !== undefined && params.fontPreset !== null;
 
             if (hasLayout) {
                 applyLayout(params.layout, options);
+            }
+
+            if (hasFontPreset) {
+                applyFontPreset(params.fontPreset, options);
             }
 
             let nextRawMode = state.rawMode;
@@ -576,7 +603,7 @@
                 setSafeCookie(keys.accent, nextAccent);
             }
 
-            syncControls(document, modeChanged || options.force, accentChanged || options.force, hasLayout || options.force, false, false);
+            syncControls(document, modeChanged || options.force, accentChanged || options.force, hasLayout || options.force, false, false, hasFontPreset || options.force);
 
             if (modeChanged) {
                 window.dispatchEvent(new CustomEvent('theme-mode-changed', {
@@ -614,6 +641,7 @@
             apply,
             applyLayout,
             applyCommunityPosition,
+            applyFontPreset,
             syncControls,
             releaseThemeTransition,
             flushSave,
@@ -627,7 +655,7 @@
     const manager = createThemeManager();
 
     manager.apply(
-        { mode: manager.getState().rawMode, accent: manager.getState().accent },
+        { mode: manager.getState().rawMode, accent: manager.getState().accent, fontPreset: manager.getState().fontPreset },
         { force: true, skipSave: true, skipTransitionSuppression: true }
     );
 
@@ -640,12 +668,35 @@
         if (!panel) return;
         const willOpen = show !== undefined ? show : panel.classList.contains('hidden');
         const toggles = document.querySelectorAll('[data-theme-customizer-toggle], #theme-customizer-toggle');
+        let backdrop = document.querySelector('[data-theme-customizer-backdrop]');
         if (willOpen) {
             panel.classList.remove('hidden');
             toggles.forEach(btn => btn.setAttribute('aria-expanded', 'true'));
+            const mobileMenu = document.getElementById('mobile-nav-menu');
+            if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
+                mobileMenu.classList.add('hidden');
+                document.body.classList.remove('menu-open');
+                const menuToggle = document.getElementById('mobile-menu-toggle');
+                if (menuToggle) menuToggle.setAttribute('aria-expanded', 'false');
+            }
+            const isMobile = typeof window !== 'undefined' && window.innerWidth <= 768;
+            if (isMobile) {
+                if (!backdrop && typeof document !== 'undefined') {
+                    backdrop = document.createElement('div');
+                    backdrop.className = 'theme-customizer-backdrop';
+                    backdrop.setAttribute('data-theme-customizer-backdrop', '');
+                    backdrop.addEventListener('click', () => toggleCustomizerPanel(false));
+                    document.body.appendChild(backdrop);
+                }
+            } else if (backdrop) {
+                backdrop.remove();
+            }
         } else {
             panel.classList.add('hidden');
             toggles.forEach(btn => btn.setAttribute('aria-expanded', 'false'));
+            if (backdrop) {
+                backdrop.remove();
+            }
         }
     }
     window.ThemeManager.togglePanel = toggleCustomizerPanel;
@@ -744,6 +795,14 @@
             return;
         }
 
+        const fontBtn = e.target.closest('button[data-font-preset]');
+        if (fontBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            manager.applyFontPreset(fontBtn.dataset.fontPreset);
+            return;
+        }
+
         const resetBtn = e.target.closest('[data-theme-reset]');
         if (resetBtn) {
             e.preventDefault();
@@ -755,12 +814,14 @@
             removeSafeCookie(manager.keys.accent);
             removeSafeCookie(manager.keys.layout);
             removeSafeCookie(manager.keys.communityPosition);
+            removeSafeCookie(manager.keys.fontPreset);
             removeSafeCookie('layout_mode');
             removeSafeCookie('community_layout_position');
             storage.removeItem(manager.keys.mode);
             storage.removeItem(manager.keys.accent);
             storage.removeItem(manager.keys.layout);
             storage.removeItem(manager.keys.communityPosition);
+            storage.removeItem(manager.keys.fontPreset);
             storage.removeItem('layout_mode');
             storage.removeItem('community_layout_position');
             const wasSidebar = manager.getState().layout === 'sidebar';
@@ -768,7 +829,9 @@
             const siteDefaults = (window.__appConfig && window.__appConfig.themeDefaults) ? window.__appConfig.themeDefaults : {};
             const defMode = siteDefaults.mode || 'dark';
             const defAccent = siteDefaults.accent || 'crimson';
+            const defFontPreset = siteDefaults.font_preset || 'modern';
             manager.apply({ mode: defMode, accent: defAccent }, { skipSave: true });
+            manager.applyFontPreset(defFontPreset);
             manager.applyCommunityPosition('side', { skipReload: true, skipSave: true });
             manager.applyLayout('classic', { skipReload: !wasSidebar && !wasNotSide, skipSave: true });
             const tabColors = document.querySelector('#tab-btn-colors, [data-tab-target="colors"]');

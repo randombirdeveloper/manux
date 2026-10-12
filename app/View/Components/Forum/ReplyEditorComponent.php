@@ -143,14 +143,24 @@ final class ReplyEditorComponent extends AbstractComponent
             $storedNickname = sanitize($guestService->getStoredNickname() ?? '');
             $nickLabel = sanitize((string)__('auth.guest_nickname_label'));
             $nickPlaceholder = sanitize((string)__('auth.guest_nickname_placeholder'));
-            $nickNotice = sanitize((string)__('threads.guest_posting_notice'));
+            $requiredFieldText = sanitize((string)__('errors.required_field'));
+            $nickNoticeCard = render_status_card([
+                'variant' => 'info',
+                'icon' => 'fa-solid fa-id-card',
+                'title' => (string)__('threads.guest_posting_notice'),
+                'compact' => true,
+                'minimal' => true,
+                'motion' => false,
+                'dismissible' => true,
+                'class' => 'mt-1.5',
+            ]);
             $guestNicknameField = "<div class='form-group w-full mb-3'>
-                <label for='guest_nickname' class='block text-xs font-medium text-muted mb-1'>{$nickLabel} <span class='text-danger'>*</span></label>
+               <label for='guest_nickname' class='block text-xs font-medium text-muted mb-1'>{$nickLabel} <span class='text-danger required-tooltip' aria-hidden='true' data-tooltip='{$requiredFieldText}' title='{$requiredFieldText}'>*</span></label>
                 <div class='input-icon-wrapper'>
                     <i class='fa-solid fa-user-pen input-icon-lead'></i>
-                    <input type='text' id='guest_nickname' name='guest_nickname' value='{$storedNickname}' placeholder='{$nickPlaceholder}' required minlength='3' maxlength='30' class='form-input input-with-icon w-full' />
+                   <input type='text' id='guest_nickname' name='guest_nickname' value='{$storedNickname}' placeholder='{$nickPlaceholder}' required aria-required='true' minlength='3' maxlength='30' class='form-input input-with-icon w-full' />
                 </div>
-                <p class='text-xs text-muted mt-1'>{$nickNotice}</p>
+                {$nickNoticeCard}
             </div>";
         }
 
@@ -173,6 +183,7 @@ final class ReplyEditorComponent extends AbstractComponent
             'placeholder' => $placeholder,
             'min_height' => '160px',
             'show_preview' => $showPreview,
+            'lazy' => true,
         ]);
 
         return "<div class='thread-reply-card card p-6 mb-6 w-full' id='reply-editor'>
@@ -182,7 +193,7 @@ final class ReplyEditorComponent extends AbstractComponent
                     <h3 class='thread-reply-card__title page-title text-base font-bold m-0 leading-none whitespace-nowrap'>{$replyLabel}</h3>
                 </div>
             </div>
-            <form action='{$replyAction}' method='POST' enctype='multipart/form-data' class='reply-card__form flex flex-col gap-4' data-validate='true' id='reply-form' novalidate
+            <form action='{$replyAction}' method='POST' enctype='multipart/form-data' class='reply-card__form flex flex-col gap-4' data-validate='true' id='reply-form' novalidate" . ($status === 'guest_allowed' ? " data-require-guest-nickname='true'" : '') . "
                 data-submitting-label='{$submittingLabel}'
                 data-swal-empty-reply='{$emptyReplyMsg}'
                 data-swal-reply-failed='{$replyFailedMsg}'

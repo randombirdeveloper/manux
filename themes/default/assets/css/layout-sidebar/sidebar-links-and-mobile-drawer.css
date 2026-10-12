@@ -32,6 +32,19 @@
     color: var(--color-text-primary);
 }
 
+.sidebar-nav__link--button {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.sidebar-nav__section--utilities {
+    display: none !important;
+}
+
 .sidebar-nav__link--active {
     background-color: var(--brand-muted-bg);
     color: var(--color-primary);
@@ -160,6 +173,65 @@
 
     .header-compact__search {
         display: none;
+    }
+
+    .sidebar-nav__section--utilities {
+        display: block !important;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid var(--color-border-subtle);
+    }
+
+    .sidebar-nav__theme-customizer {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 14px;
+        border-radius: var(--radius-lg, 12px);
+        background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+        border: 1px solid color-mix(in srgb, var(--color-primary) 22%, var(--color-border));
+        color: var(--color-text);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 2px 8px color-mix(in srgb, var(--color-primary) 8%, transparent);
+    }
+
+    .sidebar-nav__theme-customizer:hover,
+    .sidebar-nav__theme-customizer:active {
+        background: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
+        border-color: var(--color-primary);
+        color: var(--color-primary);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 16%, transparent);
+    }
+
+    .sidebar-nav__theme-customizer .sidebar-nav__icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: var(--radius-md, 8px);
+        background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+        color: var(--color-primary);
+        font-size: 14px;
+        flex-shrink: 0;
+        transition: transform 0.2s ease;
+    }
+
+    .sidebar-nav__theme-customizer:hover .sidebar-nav__icon {
+        transform: scale(1.1);
+    }
+
+    .sidebar-nav__theme-customizer .sidebar-nav__text {
+        flex: 1;
+        font-size: 13.5px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
     }
 }
 

@@ -9,9 +9,14 @@ export class MessagesState {
     unreadCount: 0,
     activeCid: 0,
     recipientId: 0,
+    popstateHandler: null,
   };
 
   static reset() {
+    if (this.state.popstateHandler) {
+      window.removeEventListener('popstate', this.state.popstateHandler);
+      this.state.popstateHandler = null;
+    }
     if (this.state.sseSource) {
       this.state.sseSource.close();
       this.state.sseSource = null;

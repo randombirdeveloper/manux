@@ -223,23 +223,23 @@ final class ForumScreensPageBuilderIntegrationTest extends TestCase
 
     public function testPostListComponentRespectsOrientationHierarchy(): void
     {
-        $post = (object)[
-            'id' => 501,
-            'threadId' => 1,
-            'userId' => 2,
-            'authorName' => 'Alex',
-            'authorAvatar' => '',
-            'roleName' => 'Member',
-            'customTitle' => '',
-            'authorPostsCount' => 15,
-            'authorJoined' => '2026-01-01',
-            'authorReputation' => 5,
-            'isOnline' => true,
-            'createdAt' => '2026-09-08 10:00:00',
-            'isSolution' => false,
-            'content' => 'Test message body',
-            'signature' => '',
-        ];
+        $post = new \App\View\ViewModels\PostViewItem(
+            id: 501,
+            threadId: 1,
+            userId: 2,
+            authorName: 'Alex',
+            authorAvatar: '',
+            roleName: 'Member',
+            customTitle: '',
+            authorPostsCount: 15,
+            authorJoined: '2026-01-01',
+            authorReputation: 5,
+            isOnline: true,
+            createdAt: '2026-09-08 10:00:00',
+            isSolution: false,
+            content: 'Test message body',
+            signature: ''
+        );
 
         $postListComp = new PostListComponent();
 

@@ -64,7 +64,7 @@ final class PageLayoutHomeDefinitions
                                     [
                                         'id' => 'w-categories',
                                         'component' => 'category-list',
-                                        'props' => ['show_icons' => true, 'show_subcategories' => true, 'columns' => 1, 'layout' => 'list'],
+                                        'props' => ['scope' => 'showcase', 'layout' => 'showcase', 'show_icons' => true, 'show_subcategories' => true, 'columns' => 2, 'limit' => 10],
                                     ],
                                 ],
                             ],

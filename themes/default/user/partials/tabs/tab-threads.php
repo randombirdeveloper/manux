@@ -20,8 +20,10 @@ $userThreads = is_array($threads ?? null) ? $threads : ($userThreads ?? []);
         <?php foreach ($userThreads as $th): ?>
             <?php
             $thObj = is_object($th);
-            $thId = (int)($thObj ? ($th->id ?? 0) : ($th['id'] ?? 0));
-            $thTitle = (string)($thObj ? ($th->title ?? '') : ($th['title'] ?? ''));
+            $thTitle = (string)($thObj ? (method_exists($th, 'getTitle') ? $th->getTitle() : ($th->title ?? '')) : ($th['title'] ?? ''));
+            if (function_exists('localized_value')) {
+                $thTitle = localized_value($thTitle);
+            }
             $thReplies = (int)($thObj ? ($th->reply_count ?? ($th->replies_count ?? 0)) : ($th['reply_count'] ?? ($th['replies_count'] ?? 0)));
             $thViews = (int)($thObj ? ($th->views ?? ($th->views_count ?? 0)) : ($th['views'] ?? ($th['views_count'] ?? 0)));
             $thDate = (string)($thObj ? ($th->created_at ?? '') : ($th['created_at'] ?? ''));

@@ -49,12 +49,25 @@ final class BlogHeroAndAiBadgeTest extends TestCase
         (new CreateBlogTablesMigration())->up($this->pdo);
         (new AddAiGeneratedColumnToBlogRevisionsMigration())->up($this->pdo);
 
+        $this->pdo->exec("DELETE FROM blog_post_daily_stats");
+        $this->pdo->exec("DELETE FROM blog_post_revisions");
+        $this->pdo->exec("DELETE FROM blog_posts");
+
         $this->postRepo = app(BlogPostRepositoryInterface::class);
         $this->revisionRepo = app(BlogPostRevisionRepositoryInterface::class);
         $this->postService = app(BlogPostService::class);
         $this->statsService = app(BlogStatsService::class);
         $this->statsService->invalidateCache();
         $this->settingsService = app(BlogSettingsService::class);
+    }
+
+    protected function tearDown(): void
+    {
+        try {
+            $this->pdo->exec("DELETE FROM blog_post_daily_stats");
+            $this->pdo->exec("DELETE FROM blog_post_revisions");
+            $this->pdo->exec("DELETE FROM blog_posts");
+        } catch (\Throwable) {}
     }
 
     public function testAiBadgeRevisionFlowAndPublicVisibility(): void

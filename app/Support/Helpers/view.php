@@ -186,3 +186,24 @@ if (!function_exists('header_config')) {
         return $instance->get($key, $default);
     }
 }
+
+if (!function_exists('footer_config')) {
+    function footer_config(): \App\View\Theme\FooterConfig
+    {
+        return \App\View\Theme\FooterConfig::getInstance();
+    }
+}
+
+if (!function_exists('svg_icon')) {
+    function svg_icon(string $name, string $class = '', array $attributes = []): string
+    {
+        return \App\View\Icons\SvgSpriteRegistry::getInstance()->render($name, $class, $attributes);
+    }
+}
+
+if (!function_exists('svg_sprite')) {
+    function svg_sprite(): string
+    {
+        return \App\View\Icons\SvgSpriteRegistry::getInstance()->renderSprite();
+    }
+}

@@ -33,6 +33,7 @@ class AlertComponent extends AbstractComponent
             'dismissible' => false,
             'motion' => true,
             'compact' => false,
+            'minimal' => false,
         ];
     }
 
@@ -47,6 +48,7 @@ class AlertComponent extends AbstractComponent
             'dismissible' => 'boolean',
             'motion' => 'boolean',
             'compact' => 'boolean',
+            'minimal' => 'boolean',
         ];
     }
 
@@ -120,6 +122,7 @@ class AlertComponent extends AbstractComponent
         }
 
         $isCompact = !empty($p['compact']);
+        $isMinimal = !empty($p['minimal']);
         $hasMotion = !empty($p['motion']);
 
         $classes = [
@@ -133,6 +136,9 @@ class AlertComponent extends AbstractComponent
         }
         if ($isCompact) {
             $classes[] = 'status-card--compact';
+        }
+        if ($isMinimal) {
+            $classes[] = 'status-card--minimal';
         }
         if ($hasMotion) {
             $classes[] = 'status-card--motion';

@@ -714,6 +714,11 @@
         "tr": "http://localhost:8080/admin/maintenance/poster/upload",
         "de": "http://localhost:8080/admin/maintenance/poster/upload"
     },
+    "admin.maintenance.preview": {
+        "en": "http://localhost:8080/admin/maintenance/preview",
+        "tr": "http://localhost:8080/admin/maintenance/preview",
+        "de": "http://localhost:8080/admin/maintenance/preview"
+    },
     "admin.maintenance.prune": {
         "en": "http://localhost:8080/admin/maintenance/prune",
         "tr": "http://localhost:8080/admin/maintenance/prune",
@@ -1844,10 +1849,20 @@
         "tr": "http://localhost:8080/api/v1/dm/conversations",
         "de": "http://localhost:8080/api/v1/dm/conversations"
     },
+    "api.v1.get.dm.messages": {
+        "en": "http://localhost:8080/api/v1/dm/messages",
+        "tr": "http://localhost:8080/api/v1/dm/messages",
+        "de": "http://localhost:8080/api/v1/dm/messages"
+    },
     "api.v1.get.dm.messages.id": {
         "en": "http://localhost:8080/api/v1/dm/messages/{id}",
         "tr": "http://localhost:8080/api/v1/dm/messages/{id}",
         "de": "http://localhost:8080/api/v1/dm/messages/{id}"
+    },
+    "api.v1.get.dm.recipients": {
+        "en": "http://localhost:8080/api/v1/dm/recipients",
+        "tr": "http://localhost:8080/api/v1/dm/recipients",
+        "de": "http://localhost:8080/api/v1/dm/recipients"
     },
     "api.v1.get.dm.status.id": {
         "en": "http://localhost:8080/api/v1/dm/status/{id}",
@@ -1943,6 +1958,11 @@
         "en": "http://localhost:8080/api/v1/posts/{id}/revisions/{revId}",
         "tr": "http://localhost:8080/api/v1/posts/{id}/revisions/{revId}",
         "de": "http://localhost:8080/api/v1/posts/{id}/revisions/{revId}"
+    },
+    "api.v1.get.profile.moderation_info": {
+        "en": "http://localhost:8080/api/v1/profile/{id}/moderation-info",
+        "tr": "http://localhost:8080/api/v1/profile/{id}/moderation-info",
+        "de": "http://localhost:8080/api/v1/profile/{id}/moderation-info"
     },
     "api.v1.get.push.key": {
         "en": "http://localhost:8080/api/v1/push/key",
@@ -2364,15 +2384,30 @@
         "tr": "http://localhost:8080/api/v1/conversations/mark-all-read",
         "de": "http://localhost:8080/api/v1/conversations/mark-all-read"
     },
+    "api.v1.post.dm.delete": {
+        "en": "http://localhost:8080/api/v1/dm/delete",
+        "tr": "http://localhost:8080/api/v1/dm/delete",
+        "de": "http://localhost:8080/api/v1/dm/delete"
+    },
     "api.v1.post.dm.delete.id": {
         "en": "http://localhost:8080/api/v1/dm/delete/{id}",
         "tr": "http://localhost:8080/api/v1/dm/delete/{id}",
         "de": "http://localhost:8080/api/v1/dm/delete/{id}"
     },
+    "api.v1.post.dm.read": {
+        "en": "http://localhost:8080/api/v1/dm/read",
+        "tr": "http://localhost:8080/api/v1/dm/read",
+        "de": "http://localhost:8080/api/v1/dm/read"
+    },
     "api.v1.post.dm.read.id": {
         "en": "http://localhost:8080/api/v1/dm/read/{id}",
         "tr": "http://localhost:8080/api/v1/dm/read/{id}",
         "de": "http://localhost:8080/api/v1/dm/read/{id}"
+    },
+    "api.v1.post.dm.seen": {
+        "en": "http://localhost:8080/api/v1/dm/seen",
+        "tr": "http://localhost:8080/api/v1/dm/seen",
+        "de": "http://localhost:8080/api/v1/dm/seen"
     },
     "api.v1.post.dm.seen.id": {
         "en": "http://localhost:8080/api/v1/dm/seen/{id}",
@@ -2383,6 +2418,11 @@
         "en": "http://localhost:8080/api/v1/dm/send",
         "tr": "http://localhost:8080/api/v1/dm/send",
         "de": "http://localhost:8080/api/v1/dm/send"
+    },
+    "api.v1.post.dm.typing": {
+        "en": "http://localhost:8080/api/v1/dm/typing",
+        "tr": "http://localhost:8080/api/v1/dm/typing",
+        "de": "http://localhost:8080/api/v1/dm/typing"
     },
     "api.v1.post.dm.typing.id": {
         "en": "http://localhost:8080/api/v1/dm/typing/{id}",
@@ -2503,6 +2543,31 @@
         "en": "http://localhost:8080/api/v1/posts/{postId}/vote",
         "tr": "http://localhost:8080/api/v1/posts/{postId}/vote",
         "de": "http://localhost:8080/api/v1/posts/{postId}/vote"
+    },
+    "api.v1.post.profile.ban": {
+        "en": "http://localhost:8080/api/v1/profile/{id}/ban",
+        "tr": "http://localhost:8080/api/v1/profile/{id}/ban",
+        "de": "http://localhost:8080/api/v1/profile/{id}/ban"
+    },
+    "api.v1.post.profile.change_role": {
+        "en": "http://localhost:8080/api/v1/profile/{id}/change-role",
+        "tr": "http://localhost:8080/api/v1/profile/{id}/change-role",
+        "de": "http://localhost:8080/api/v1/profile/{id}/change-role"
+    },
+    "api.v1.post.profile.revoke_ban": {
+        "en": "http://localhost:8080/api/v1/profile/{id}/revoke-ban/{banId}",
+        "tr": "http://localhost:8080/api/v1/profile/{id}/revoke-ban/{banId}",
+        "de": "http://localhost:8080/api/v1/profile/{id}/revoke-ban/{banId}"
+    },
+    "api.v1.post.profile.revoke_warning": {
+        "en": "http://localhost:8080/api/v1/profile/{id}/revoke-warning/{warningId}",
+        "tr": "http://localhost:8080/api/v1/profile/{id}/revoke-warning/{warningId}",
+        "de": "http://localhost:8080/api/v1/profile/{id}/revoke-warning/{warningId}"
+    },
+    "api.v1.post.profile.warn": {
+        "en": "http://localhost:8080/api/v1/profile/{id}/warn",
+        "tr": "http://localhost:8080/api/v1/profile/{id}/warn",
+        "de": "http://localhost:8080/api/v1/profile/{id}/warn"
     },
     "api.v1.post.push.subscribe": {
         "en": "http://localhost:8080/api/v1/push/subscribe",

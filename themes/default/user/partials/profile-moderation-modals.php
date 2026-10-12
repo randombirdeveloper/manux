@@ -194,6 +194,7 @@ if (empty($categories) && function_exists('app')) {
 </div>
 
 <div id="profile-mod-root" class="hidden"
+    data-api-url="/api/v1/profile/<?= (int)$userId ?>"
     data-user-id="<?= $userId ?>"
     data-csrf-token="<?= sanitize($csrfToken) ?>"
     data-warn-success="<?= sanitize(__('moderation.profile_warn_success')) ?>"

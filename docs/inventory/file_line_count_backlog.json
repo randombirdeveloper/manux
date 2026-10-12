@@ -1,0 +1,173 @@
+{
+    "threshold": 300,
+    "files_scanned": 3463,
+    "total_lines": 280298,
+    "backlog_count": 33,
+    "backlog": [
+        {
+            "file": "app/Shared/Resources/lang/de/admin.php",
+            "line_count": 669,
+            "excess_lines": 369
+        },
+        {
+            "file": "app/Shared/Resources/lang/en/admin.php",
+            "line_count": 669,
+            "excess_lines": 369
+        },
+        {
+            "file": "app/Shared/Resources/lang/tr/admin.php",
+            "line_count": 669,
+            "excess_lines": 369
+        },
+        {
+            "file": "app/Modules/Experience/Resources/lang/de/theme.php",
+            "line_count": 593,
+            "excess_lines": 293
+        },
+        {
+            "file": "app/Modules/Experience/Resources/lang/en/theme.php",
+            "line_count": 593,
+            "excess_lines": 293
+        },
+        {
+            "file": "app/Modules/Experience/Resources/lang/tr/theme.php",
+            "line_count": 593,
+            "excess_lines": 293
+        },
+        {
+            "file": "app/Plugins/BlogPlugin/Resources/views/frontend/index.php",
+            "line_count": 593,
+            "excess_lines": 293
+        },
+        {
+            "file": "app/View/Components/Forum/CategoryListComponent.php",
+            "line_count": 574,
+            "excess_lines": 274
+        },
+        {
+            "file": "app/Modules/Forum/Infrastructure/Persistence/Metadata/thread_metadata.php",
+            "line_count": 530,
+            "excess_lines": 230
+        },
+        {
+            "file": "app/Modules/IdentityAccess/Infrastructure/Persistence/Metadata/auth_metadata.php",
+            "line_count": 482,
+            "excess_lines": 182
+        },
+        {
+            "file": "app/Plugins/MediaLibraryPlugin/Migrations/UpgradeMediaListDiscoveryAndLikesTablesMigration.php",
+            "line_count": 459,
+            "excess_lines": 159
+        },
+        {
+            "file": "app/Modules/Engagement/Infrastructure/Persistence/Metadata/entity_metadata.php",
+            "line_count": 432,
+            "excess_lines": 132
+        },
+        {
+            "file": "config/sidebar.php",
+            "line_count": 416,
+            "excess_lines": 116
+        },
+        {
+            "file": "app/Services/DiscussionQueryService.php",
+            "line_count": 414,
+            "excess_lines": 114
+        },
+        {
+            "file": "app/Plugins/BlogPlugin/Components/BlogSliderComponent.php",
+            "line_count": 408,
+            "excess_lines": 108
+        },
+        {
+            "file": "app/View/Components/Forum/DiscussionToolbarRenderer.php",
+            "line_count": 399,
+            "excess_lines": 99
+        },
+        {
+            "file": "app/Plugins/MediaLibraryPlugin/Migrations/CreateMediaLibraryTablesMigration.php",
+            "line_count": 375,
+            "excess_lines": 75
+        },
+        {
+            "file": "app/Plugins/ForumOverviewPlugin/Resources/views/admin/settings.php",
+            "line_count": 373,
+            "excess_lines": 73
+        },
+        {
+            "file": "app/Modules/Experience/Infrastructure/Persistence/Metadata/entity_metadata.php",
+            "line_count": 364,
+            "excess_lines": 64
+        },
+        {
+            "file": "app/Plugins/BlogPlugin/Resources/views/frontend/show.php",
+            "line_count": 362,
+            "excess_lines": 62
+        },
+        {
+            "file": "app/Modules/Operations/Resources/lang/de/admin.php",
+            "line_count": 355,
+            "excess_lines": 55
+        },
+        {
+            "file": "app/Modules/Operations/Resources/lang/en/admin.php",
+            "line_count": 355,
+            "excess_lines": 55
+        },
+        {
+            "file": "app/Modules/Operations/Resources/lang/tr/admin.php",
+            "line_count": 355,
+            "excess_lines": 55
+        },
+        {
+            "file": "app/Plugins/BlogPlugin/Migrations/CreateBlogTablesMigration.php",
+            "line_count": 352,
+            "excess_lines": 52
+        },
+        {
+            "file": "app/Modules/Messaging/Infrastructure/Persistence/Metadata/entity_metadata.php",
+            "line_count": 345,
+            "excess_lines": 45
+        },
+        {
+            "file": "app/Http/Controllers/Web/Forum/ThreadDetailPresenter.php",
+            "line_count": 328,
+            "excess_lines": 28
+        },
+        {
+            "file": "app/Modules/Operations/Infrastructure/Persistence/Metadata/entity_metadata.php",
+            "line_count": 327,
+            "excess_lines": 27
+        },
+        {
+            "file": "app/Modules/Forum/Infrastructure/Persistence/Metadata/post_metadata.php",
+            "line_count": 320,
+            "excess_lines": 20
+        },
+        {
+            "file": "app/Plugins/BlogPlugin/Resources/lang/de/blog.php",
+            "line_count": 313,
+            "excess_lines": 13
+        },
+        {
+            "file": "app/Plugins/BlogPlugin/Resources/lang/en/blog.php",
+            "line_count": 313,
+            "excess_lines": 13
+        },
+        {
+            "file": "app/Plugins/BlogPlugin/Resources/lang/tr/blog.php",
+            "line_count": 313,
+            "excess_lines": 13
+        },
+        {
+            "file": "app/View/PageBuilder/PageBuilderEngine.php",
+            "line_count": 306,
+            "excess_lines": 6
+        },
+        {
+            "file": "app/Http/Controllers/Web/Forum/ThreadMutationController.php",
+            "line_count": 304,
+            "excess_lines": 4
+        }
+    ]
+}

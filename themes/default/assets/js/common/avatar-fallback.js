@@ -9,6 +9,9 @@ function isDeferred(el) {
   if (el.hasAttribute('data-src') && (!el.getAttribute('src') || el.getAttribute('src') === '')) {
     return true;
   }
+  if (typeof window !== 'undefined' && window.DataSaver && typeof window.DataSaver.getEffectiveLevel === 'function' && window.DataSaver.getEffectiveLevel() === 'high' && !el.dataset?.manuallyLoaded && !el.hasAttribute('data-no-data-saver') && !el.closest?.('[data-no-data-saver]')) {
+    return true;
+  }
   return false;
 }
 
@@ -91,16 +94,56 @@ function processCoverImage(img) {
 
   const handleCoverSuccess = () => {
     if (isDeferred(img)) return;
-    img.classList.remove('opacity-0', 'hidden');
+    img.classList.remove('opacity-0', 'hidden', 'is-error');
     img.classList.add('opacity-100', 'is-loaded');
+    container.classList.remove('is-retryable');
     const placeholder = container.querySelector('.blog-cover-placeholder');
     if (placeholder) {
       placeholder.style.display = 'none';
+      placeholder.classList.remove('has-load-btn', 'is-clickable');
     }
+  };
+
+  const triggerRetry = () => {
+    const srcToRetry = img.dataset.src || img.dataset.originalSrc || img.getAttribute('src') || img.src;
+    if (!srcToRetry) return;
+
+    const loadBtn = container.querySelector('.blog-cover-placeholder__load-btn');
+    if (loadBtn && loadBtn.disabled) return;
+
+    if (loadBtn) {
+      loadBtn.disabled = true;
+      const loadingText = container.dataset.loadingText || img.dataset.loadingText || '';
+      loadBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> <span>${loadingText}</span>`;
+    }
+
+    img.classList.remove('hidden', 'is-error');
+    img.src = srcToRetry;
+  };
+
+  const triggerDeferredLoad = () => {
+    const loadBtn = container.querySelector('.blog-cover-placeholder__load-btn');
+    if (loadBtn && loadBtn.disabled) return;
+
+    if (loadBtn) {
+      loadBtn.disabled = true;
+      const loadingText = container.dataset.loadingText || img.dataset.loadingText || '';
+      loadBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> <span>${loadingText}</span>`;
+    }
+
+    const srcToLoad = img.dataset.src || img.dataset.originalSrc || img.src;
+    img.removeAttribute('data-saver-deferred');
+    img.removeAttribute('data-data-saver-adapted');
+    img.removeAttribute('data-src');
+    delete img.dataset.saverDeferred;
+    delete img.dataset.dataSaverAdapted;
+    delete img.dataset.src;
+    img.src = srcToLoad;
   };
 
   const handleCoverError = () => {
     if (isDeferred(img)) return;
+    img.classList.remove('opacity-100', 'is-loaded');
     img.classList.add('hidden', 'is-error');
 
     container.style.display = '';
@@ -111,8 +154,11 @@ function processCoverImage(img) {
     }
 
     const retryText = container.dataset.retryText || img.dataset.retryText || '';
-    const srcToRetry = img.dataset.src || img.dataset.originalSrc || img.src;
+    const srcToRetry = img.dataset.src || img.dataset.originalSrc || img.getAttribute('src') || img.src;
     if (retryText && srcToRetry) {
+      container.classList.add('is-retryable');
+      placeholder.classList.add('has-load-btn', 'is-clickable');
+
       let loadBtn = placeholder.querySelector('.blog-cover-placeholder__load-btn');
       if (!loadBtn) {
         loadBtn = document.createElement('button');
@@ -127,15 +173,32 @@ function processCoverImage(img) {
         loadBtn.addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
-          loadBtn.disabled = true;
-          const loadingText = container.dataset.loadingText || img.dataset.loadingText || '';
-          loadBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> <span>${loadingText}</span>`;
-          img.classList.remove('hidden', 'is-error');
-          img.src = srcToRetry;
+          triggerRetry();
         });
       }
     }
   };
+
+  if (!container.__coverClickBound) {
+    container.__coverClickBound = true;
+    container.addEventListener('click', (e) => {
+      if (e.target && typeof e.target.closest === 'function' && e.target.closest('.blog-cover-placeholder__load-btn')) {
+        return;
+      }
+      if (img.classList.contains('is-error')) {
+        e.preventDefault();
+        e.stopPropagation();
+        triggerRetry();
+        return;
+      }
+      if (isDeferred(img)) {
+        e.preventDefault();
+        e.stopPropagation();
+        triggerDeferredLoad();
+        return;
+      }
+    }, true);
+  }
 
   if (!img.__coverBound) {
     img.__coverBound = true;
@@ -150,6 +213,8 @@ function processCoverImage(img) {
     placeholder.style.display = 'flex';
     const loadText = container.dataset.loadText || img.dataset.loadText || '';
     if (loadText) {
+      container.classList.add('is-retryable');
+      placeholder.classList.add('has-load-btn', 'is-clickable');
       let loadBtn = placeholder.querySelector('.blog-cover-placeholder__load-btn');
       if (!loadBtn) {
         loadBtn = document.createElement('button');
@@ -163,16 +228,7 @@ function processCoverImage(img) {
         loadBtn.addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
-          loadBtn.disabled = true;
-          const loadingText = container.dataset.loadingText || img.dataset.loadingText || '';
-          const srcToLoad = img.dataset.src || img.dataset.originalSrc || img.src;
-          img.removeAttribute('data-saver-deferred');
-          img.removeAttribute('data-data-saver-adapted');
-          img.removeAttribute('data-src');
-          delete img.dataset.saverDeferred;
-          delete img.dataset.dataSaverAdapted;
-          delete img.dataset.src;
-          img.src = srcToLoad;
+          triggerDeferredLoad();
         });
       }
     }
@@ -194,7 +250,7 @@ function processCoverImage(img) {
 
 export function initAvatarFallbacks(scope) {
   const root = (scope && typeof scope.querySelectorAll === 'function') ? scope : document;
-  const avatarImgs = root.querySelectorAll('img[data-avatar-img]');
+  const avatarImgs = root.querySelectorAll('img[data-avatar-img], img.user-avatar-img, img.profile-avatar');
   const coverImgs = root.querySelectorAll('img[data-cover-img]');
 
   avatarImgs.forEach(processAvatarImage);

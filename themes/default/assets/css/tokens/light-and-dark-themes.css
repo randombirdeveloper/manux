@@ -68,7 +68,7 @@ html.light,
 }
 
 @media (prefers-color-scheme: light) {
-    html:not([data-theme="dark"]):not(.dark) {
+    html:not([data-theme="dark"]):not([data-theme="midnight"]):not([data-theme="ocean"]):not(.dark):not(.midnight):not(.ocean) {
         color-scheme: light;
         --bg-dark-bg: #F5F7FA;
         --bg-dark-surface: #FFFFFF;

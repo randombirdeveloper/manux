@@ -171,7 +171,7 @@ final class PackageASecurityHardeningTest extends TestCase
 
         $zip = new \ZipArchive();
         $zip->open($zipFile, \ZipArchive::CREATE);
-        $manifest = json_encode(['id' => 'sample_ext', 'version' => '1.0.0', 'name' => 'Sample']);
+        $manifest = json_encode(['id' => 'sample_ext', 'version' => '1.0.0', 'name' => 'Sample', 'contractVersion' => '3.0']);
         $zip->addFromString('extension.json', (string)$manifest);
         $zip->addFromString('bootstrap.php', '<?php return true;');
         $zip->close();

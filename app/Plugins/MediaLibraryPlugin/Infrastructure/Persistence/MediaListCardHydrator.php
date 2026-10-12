@@ -41,9 +41,9 @@ final class MediaListCardHydrator
         return new MediaListCardDTO(
             $kind,
             (int)$row['list_id'],
-            (string)$row['title'],
+            localized_value((string)$row['title']),
             (string)$row['slug'],
-            $row['description'] !== null ? (string)$row['description'] : null,
+            $row['description'] !== null ? localized_value((string)$row['description']) : null,
             $visibility,
             !empty($row['cover_image_path']) ? (string)$row['cover_image_path'] : null,
             !empty($row['cover_entry_id']) ? (int)$row['cover_entry_id'] : null,

@@ -81,6 +81,8 @@ final class CategoryWebControllerTest extends TestCase
         $category->name = 'General Discussion';
         $category->slug = 'general-discussion';
         $category->description = 'Category for testing';
+        $category->image = '/uploads/categories/naruto-thumbnail.webp';
+        $category->banner_image = '/uploads/categories/naruto-banner.webp';
         $this->em->save($category);
         $categoryId = (int)$category->id;
 
@@ -110,6 +112,9 @@ final class CategoryWebControllerTest extends TestCase
         self::assertSame(200, $responsePage1->getStatusCode());
         $htmlPage1 = (string)$responsePage1->getBody();
         self::assertStringContainsString('General Discussion', $htmlPage1);
+        self::assertStringContainsString('category-header-card--with-banner', $htmlPage1);
+        self::assertStringContainsString('/uploads/categories/naruto-banner.webp', $htmlPage1);
+        self::assertStringContainsString('/uploads/categories/naruto-thumbnail.webp', $htmlPage1);
         self::assertStringContainsString('page=2', $htmlPage1);
 
         $requestPage2 = new Psr7Request('GET', route_path('categories.show', ['slug' => 'general-discussion']) . '?page=2');

@@ -27,7 +27,7 @@ final class PageBuilderAndDataBindingTest extends TestCase
 
     public function setUp(): void
     {
-        $this->connection = new Connection(['driver' => 'memory']);
+        $this->connection = new Connection(['driver' => 'sqlite', 'database' => ':memory:']);
         $this->em = new EntityManager($this->connection);
         $runner = new MigrationRunner($this->connection);
         $runner->runUp();
@@ -55,7 +55,7 @@ final class PageBuilderAndDataBindingTest extends TestCase
 
         $rawContent = $renderer->renderLayout('home', [], null);
         $this->assertTrue(is_string($rawContent), 'Raw layout content should be string');
-        $this->assertStringContainsString("class='panel category-section", $rawContent);
+        $this->assertStringContainsString("category-showcase", $rawContent);
         $this->assertStringContainsString("site-statistics-section", $rawContent);
 
         $wrappedContent = $renderer->renderLayout('home', []);

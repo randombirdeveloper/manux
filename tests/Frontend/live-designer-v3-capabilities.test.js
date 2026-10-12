@@ -250,4 +250,36 @@ describe('LiveDesignerApp V3 Capabilities', () => {
     });
     expect(JSON.stringify(app.draft.documents.shell.nodes)).toBe(initialStructure);
   });
+
+  it('edits, hides, and removes nodes in page-specific documents', async () => {
+    await app.open();
+    app.draft.documents.home = {
+      scope_key: 'home',
+      nodes: [
+        {
+          id: 'page-column',
+          role: 'column',
+          type: 'container',
+          children: [
+            { id: 'page-widget', name: 'custom-card', type: 'component', props: { title: 'Initial' } },
+          ],
+        },
+      ],
+    };
+
+    app.renderTree();
+    app.selectScope('home');
+    expect(document.querySelector('[data-designer-scope="home"]')).not.toBeNull();
+
+    app.selectNode('page-widget');
+    app.updateNodeProp('page-widget', 'title', 'Updated');
+    expect(app.draft.documents.home.nodes[0].children[0].props.title).toBe('Updated');
+
+    app.toggleNodeVisibility('page-widget');
+    expect(app.draft.documents.home.nodes[0].children[0].props.visible).toBe(false);
+
+    window.Swal = { fire: vi.fn().mockResolvedValue({ isConfirmed: true }) };
+    await app.deleteNode('page-widget');
+    expect(app.draft.documents.home.nodes[0].children).toHaveLength(0);
+  });
 });

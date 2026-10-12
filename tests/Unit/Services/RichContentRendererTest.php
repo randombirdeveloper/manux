@@ -117,4 +117,37 @@ final class RichContentRendererTest extends TestCase
 
         self::assertSame('Header Bold and link with underline and secret', $stripped);
     }
+
+    public function testBlogContentPreservesHtmlParagraphsAndFormatting(): void
+    {
+        $html = '<p>Tarihî romantizm mangalarında mekân yalnızca dekor değildir.</p><p>İkinci paragraf <strong>kalın</strong> ve <em>italik</em>.</p>';
+        $result = $this->renderer->render($html, new RichContentContext(contentFormat: 'blog'));
+
+        self::assertStringContainsString('<p>Tarihî romantizm mangalarında mekân yalnızca dekor değildir.</p>', $result);
+        self::assertStringContainsString('<p>İkinci paragraf <strong>kalın</strong> ve <em>italik</em>.</p>', $result);
+        self::assertStringNotContainsString('&lt;p&gt;', $result);
+        self::assertStringNotContainsString('&lt;/p&gt;', $result);
+    }
+
+    public function testBlogContentRendersMarkdownAndHtmlMixed(): void
+    {
+        $mixed = "### Tarihî Romantizm\n\n<p>Özel HTML paragrafı.</p>\n\n**Markdown kalın** metin.";
+        $result = $this->renderer->render($mixed, new RichContentContext(contentFormat: 'blog'));
+
+        self::assertStringContainsString('<h3>Tarihî Romantizm</h3>', $result);
+        self::assertStringContainsString('<p>Özel HTML paragrafı.</p>', $result);
+        self::assertStringContainsString('<strong>Markdown kalın</strong>', $result);
+        self::assertStringNotContainsString('&lt;p&gt;', $result);
+    }
+
+    public function testBlogContentSanitizesMaliciousPayloads(): void
+    {
+        $payload = '<p>Güvenli paragraf.</p><script>alert("xss")</script><img src="x" onerror="alert(1)"><a href="javascript:alert(2)">tıkla</a>';
+        $result = $this->renderer->render($payload, new RichContentContext(contentFormat: 'blog'));
+
+        self::assertStringContainsString('<p>Güvenli paragraf.</p>', $result);
+        self::assertStringNotContainsString('<script>', $result);
+        self::assertStringNotContainsString('onerror', $result);
+        self::assertStringNotContainsString('javascript:', $result);
+    }
 }

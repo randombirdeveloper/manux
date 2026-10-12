@@ -3,7 +3,7 @@
 declare(strict_types=1);
 ?>
 <!DOCTYPE html>
-<html lang="<?= e($currentLocale ?? 'en') ?>" class="theme-zenith">
+<html lang="<?= e($currentLocale ?? 'en') ?>" class="theme-zenith" hidden>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

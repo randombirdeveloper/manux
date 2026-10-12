@@ -224,8 +224,8 @@ class DiscussionQueryService
                     ->select(new Expression('CASE WHEN COUNT(*) > 1 THEN COUNT(*) - 1 ELSE 0 END'))
                     ->whereColumn('p.thread_id', 't.id')
                     ->whereNull('p.deleted_at');
-            }, 'reply_count');
-            $qb->orderBy('reply_count', 'DESC')
+            }, 'calc_reply_count');
+            $qb->orderBy('calc_reply_count', 'DESC')
                 ->orderBy('t.id', 'DESC');
         }
 
@@ -234,6 +234,9 @@ class DiscussionQueryService
 
         $threads = array_map(static function (array|object $row): Thread {
             $data = is_object($row) ? get_object_vars($row) : $row;
+            if (isset($data['calc_reply_count']) && (!isset($data['reply_count']) || (int)$data['reply_count'] === 0)) {
+                $data['reply_count'] = (int)$data['calc_reply_count'];
+            }
             foreach (['is_locked', 'is_pinned', 'is_private', 'is_solved'] as $bKey) {
                 if (array_key_exists($bKey, $data) && $data[$bKey] !== null) {
                     $data[$bKey] = (bool)$data[$bKey];

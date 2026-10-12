@@ -13,29 +13,44 @@ declare(strict_types=1);
      data-msg-invalid-ext="<?= sanitize((string)__('plugins.attachment.invalid_extension', ['ext' => ':ext'])) ?>"
      data-msg-limit-reached="<?= sanitize((string)__('plugins.attachment.upload_count_limit', ['max' => ':max'])) ?>"
      data-msg-upload-error="<?= sanitize((string)__('theme.postbit.operation_failed')) ?>"
-     data-msg-confirm-delete="<?= sanitize((string)__('admin.modules.media.confirm_delete')) ?>">
+     data-msg-confirm-delete="<?= sanitize((string)__('admin.modules.media.confirm_delete')) ?>"
+     data-msg-login-required="<?= sanitize((string)__('plugins.attachment.login_required_to_upload')) ?>">
 
     <label class="thread-composer__label">
         <i class="fa-solid fa-paperclip text-primary" aria-hidden="true"></i>
         <span><?= sanitize((string)__('plugins.attachment.attached_files')) ?></span>
     </label>
 
-    <div class="attachment-dropzone" data-dropzone>
-        <input type="file" multiple class="hidden" data-file-input accept="<?= sanitize(implode(',', array_map(static fn ($e) => '.' . trim($e), explode(',', (string)($attachmentSettings['allowed_exts'] ?? 'png,jpg,jpeg,webp,gif,pdf,zip,txt'))))) ?>">
-        <div class="attachment-dropzone-icon">
-            <i class="fa-solid fa-cloud-arrow-up"></i>
+    <?php if ((current_user_id() ?? 0) <= 0): ?>
+        <div class="attachment-uploader__guest-notice rounded-xl border border-dashed border-border-default bg-surface-subtle p-5 text-center my-3">
+            <div class="flex flex-col items-center justify-center gap-2 text-text-muted">
+                <i class="fa-solid fa-lock text-2xl text-text-muted" aria-hidden="true"></i>
+                <p class="text-sm font-medium text-text-muted">
+                    <?= sanitize((string)__('plugins.attachment.guest_upload_disabled')) ?>
+                </p>
+                <a href="<?= sanitize(route_path('login')) ?>" class="text-xs font-semibold text-primary hover:underline">
+                    <?= sanitize((string)__('auth.login')) ?>
+                </a>
+            </div>
         </div>
-        <p class="attachment-dropzone-text">
-            <?= sanitize((string)__('plugins.attachment.upload_drag_drop')) ?>
-            <span class="attachment-dropzone-browse"><?= sanitize((string)__('plugins.attachment.upload_browse')) ?></span>
-        </p>
-        <span class="attachment-dropzone-hint">
-            <?= sanitize((string)__('plugins.attachment.upload_limits_hint', [
-                'max' => (string)($attachmentSettings['max_size_mb'] ?? 5),
-                'exts' => (string)($attachmentSettings['allowed_exts'] ?? 'png,jpg,jpeg,webp,gif,pdf,zip,txt'),
-            ])) ?>
-        </span>
-    </div>
+    <?php else: ?>
+        <div class="attachment-dropzone" data-dropzone>
+            <input type="file" multiple class="hidden" data-file-input accept="<?= sanitize(implode(',', array_map(static fn ($e) => '.' . trim($e), explode(',', (string)($attachmentSettings['allowed_exts'] ?? 'png,jpg,jpeg,webp,gif,pdf,zip,txt'))))) ?>">
+            <div class="attachment-dropzone-icon">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+            </div>
+            <p class="attachment-dropzone-text">
+                <?= sanitize((string)__('plugins.attachment.upload_drag_drop')) ?>
+                <span class="attachment-dropzone-browse"><?= sanitize((string)__('plugins.attachment.upload_browse')) ?></span>
+            </p>
+            <span class="attachment-dropzone-hint">
+                <?= sanitize((string)__('plugins.attachment.upload_limits_hint', [
+                    'max' => (string)($attachmentSettings['max_size_mb'] ?? 5),
+                    'exts' => (string)($attachmentSettings['allowed_exts'] ?? 'png,jpg,jpeg,webp,gif,pdf,zip,txt'),
+                ])) ?>
+            </span>
+        </div>
+    <?php endif; ?>
 
     <div class="attachment-items-grid" data-attachment-list>
         <?php if (!empty($threadAttachments)): ?>

@@ -153,7 +153,8 @@ export class DesignerInspector {
       `;
     } else {
       for (const propKey of propKeys) {
-        const vpOverrides = isOverride ? (context.draft?.documents?.shell?.responsive_overrides?.[currentViewport]?.[node.id] || {}) : {};
+        const activeDocument = context.draft?.documents?.[context.selectedScope || 'shell'];
+        const vpOverrides = isOverride ? (activeDocument?.responsive_overrides?.[currentViewport]?.[node.id] || {}) : {};
         const currentVal = vpOverrides[propKey] ?? node.props?.[propKey] ?? catalogItem.default_props?.[propKey] ?? '';
         fieldsHtml += DesignerPropertyControls.renderFieldHtml(propKey, editableProps[propKey], currentVal);
       }

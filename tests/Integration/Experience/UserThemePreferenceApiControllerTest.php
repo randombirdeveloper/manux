@@ -107,4 +107,21 @@ final class UserThemePreferenceApiControllerTest extends TestCase
 
         self::assertSame(401, $response->getStatusCode());
     }
+
+    public function testUpdatePreferencesSavesFontPreset(): void
+    {
+        $request = new Psr7Request('PUT', '/api/v1/user/theme-preferences', [], (string)json_encode([
+            'theme' => 'default',
+            'font_preset' => 'jakarta',
+        ]));
+        $response = $this->controller->updatePreferences($request);
+
+        self::assertSame(200, $response->getStatusCode());
+        $body = json_decode((string)$response->getBody(), true);
+        self::assertTrue($body['success']);
+        self::assertSame('jakarta', $body['data']['preferences']['font_preset']);
+
+        $prefs = $this->repository->getPreferences(42, 'default', 'default');
+        self::assertSame('jakarta', $prefs['font_preset']);
+    }
 }

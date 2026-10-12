@@ -90,6 +90,7 @@ class ForumNavigationProvider
         $popularSeparator = str_contains($threadsBaseUrl, '?') ? '&' : '?';
         $recentUrl = $threadsBaseUrl . $recentSeparator . 'sort=recent';
         $popularUrl = $threadsBaseUrl . $popularSeparator . 'sort=popular';
+        $leaderboardUrl = $this->safeRoute('leaderboard.index', [], $locale);
         $createUrl = $this->safeRoute('threads.create', [], $locale);
 
         $exploreLinks = [
@@ -117,6 +118,12 @@ class ForumNavigationProvider
                 'label' => (string)__('theme.sidebar_nav.popular', [], $locale),
                 'url' => $popularUrl,
                 'icon' => 'fa-fire',
+            ],
+            [
+                'key' => 'leaderboard',
+                'label' => (string)__('gamification.leaderboard.title', [], $locale),
+                'url' => $leaderboardUrl,
+                'icon' => 'fa-trophy',
             ],
         ];
 

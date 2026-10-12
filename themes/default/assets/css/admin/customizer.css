@@ -5,7 +5,8 @@
     z-index: 70;
     width: min(22rem, calc(100vw - 2rem));
     padding: 1rem;
-    background: var(--admin-surface);
+    background:
+        linear-gradient(145deg, color-mix(in srgb, var(--brand-primary) 8%, var(--admin-surface)), var(--admin-surface) 52%, color-mix(in srgb, #6366f1 7%, var(--admin-surface)));
     border: 1px solid var(--admin-border);
     border-radius: .9rem;
     box-shadow: 0 20px 48px rgb(0 0 0 / 35%);

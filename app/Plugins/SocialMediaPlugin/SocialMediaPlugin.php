@@ -16,6 +16,7 @@ use App\View\WidgetRegion;
 class SocialMediaPlugin implements PluginInterface
 {
     private static bool $attached = false;
+    private static bool $hooksRegistered = false;
 
     public function getName(): string
     {
@@ -59,18 +60,33 @@ class SocialMediaPlugin implements PluginInterface
 
     public function boot(Container $container): void
     {
-        if (self::$attached) {
-            return;
+        self::bootPlugin();
+
+        if ($container->has(Router::class)) {
+            $router = $container->get(Router::class);
+            $this->registerRoutes($router);
         }
+    }
+
+    public static function bootPlugin(): void
+    {
         self::$attached = true;
 
-        ThemeHookEngine::getInstance()->addHook('footer_social', function (): string {
-            return self::render();
-        });
+        $themeHooks = ThemeHookEngine::getInstance();
+        if (!$themeHooks->hasHook('footer_social')) {
+            $themeHooks->addHook('footer_social', function (): string {
+                return self::render();
+            });
 
-        ThemeHookEngine::getInstance()->addHook('header_social', function (): string {
-            return self::render('header');
-        });
+            $themeHooks->addHook('header_social', function (): string {
+                return self::render('header');
+            });
+        }
+
+        if (self::$hooksRegistered) {
+            return;
+        }
+        self::$hooksRegistered = true;
 
         Hook::addAction('theme_footer_social', function (): void {
             echo self::render();
@@ -89,10 +105,6 @@ class SocialMediaPlugin implements PluginInterface
             return self::render($variant);
         });
 
-        if ($container->has(Router::class)) {
-            $router = $container->get(Router::class);
-            $this->registerRoutes($router);
-        }
     }
 
     public function registerRoutes(Router $router): void
@@ -116,6 +128,11 @@ class SocialMediaPlugin implements PluginInterface
         self::$attached = false;
     }
 
+    public function attach(): void
+    {
+        self::bootPlugin();
+    }
+
     public static function isAttached(): bool
     {
         return self::$attached;
@@ -132,7 +149,10 @@ class SocialMediaPlugin implements PluginInterface
             return '';
         }
 
-        return \App\Core\FileLoader::capture('plugin.social_media.views.links', ['links' => $links]);
+        return \App\Core\FileLoader::capture('plugin.social_media.views.links', [
+            'links' => $links,
+            'variant' => $variant,
+        ]);
     }
 
     public function getMigrations(): array

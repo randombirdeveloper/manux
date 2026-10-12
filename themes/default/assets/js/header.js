@@ -55,4 +55,8 @@ if (typeof document !== 'undefined') {
   window.addEventListener('popstate', () => {
     initHeader();
   });
+
+  window.addEventListener('pageshow', () => {
+    initHeader();
+  });
 }

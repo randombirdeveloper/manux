@@ -23,7 +23,11 @@ class PluginHookDispatcher
         ksort($this->actions[$tag]);
         foreach ($this->actions[$tag] as $callbacks) {
             foreach ($callbacks as $callback) {
-                call_user_func_array($callback, $args);
+                try {
+                    call_user_func_array($callback, $args);
+                } catch (\Throwable $e) {
+                    error_log(sprintf('PluginHookDispatcher action error [%s]: %s', $tag, $e->getMessage()));
+                }
             }
         }
     }
@@ -42,7 +46,11 @@ class PluginHookDispatcher
         ksort($this->filters[$tag]);
         foreach ($this->filters[$tag] as $callbacks) {
             foreach ($callbacks as $callback) {
-                $value = call_user_func_array($callback, array_merge([$value], $args));
+                try {
+                    $value = call_user_func_array($callback, array_merge([$value], $args));
+                } catch (\Throwable $e) {
+                    error_log(sprintf('PluginHookDispatcher filter error [%s]: %s', $tag, $e->getMessage()));
+                }
             }
         }
 

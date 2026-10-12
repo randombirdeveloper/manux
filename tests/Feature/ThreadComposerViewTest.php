@@ -164,6 +164,8 @@ final class ThreadComposerViewTest extends TestCase
         $this->assertStringContainsString('data-rich-editor', $body);
         $this->assertStringContainsString('id="inputContent"', $body);
         $this->assertStringContainsString('data-attachment-uploader', $body);
+        $this->assertStringContainsString('data-dropzone', $body);
+        $this->assertStringNotContainsString('attachment-uploader__guest-notice', $body);
 
         $this->assertStringContainsString('thread-composer__btn--cancel', $body);
         $this->assertStringContainsString('id="btnTogglePreview"', $body);
@@ -226,5 +228,20 @@ final class ThreadComposerViewTest extends TestCase
         $this->assertStringContainsString('thread-composer__error-alert', $body);
 
         $this->assertMatchesRegularExpression('/value="1"\s+selected/', $body);
+    }
+
+    public function testRendersGuestUploadDisabledBannerWhenUnauthenticated(): void
+    {
+        $_SESSION = [];
+        $request = new Psr7Request('GET', route_path('threads.create'));
+        $response = $this->controller->create($request);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $body = (string)$response->getBody();
+
+        $this->assertStringContainsString('data-attachment-uploader', $body);
+        $this->assertStringContainsString('attachment-uploader__guest-notice', $body);
+        $this->assertStringContainsString((string)__('plugins.attachment.guest_upload_disabled'), $body);
+        $this->assertStringNotContainsString('data-dropzone', $body);
     }
 }

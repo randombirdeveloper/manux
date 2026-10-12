@@ -24,7 +24,7 @@ $options = (array)($field['options'] ?? []);
         <label for="<?= $id ?>" class="form-label text-sm font-semibold text-text">
             <?= $label ?>
             <?php if ($required): ?>
-                <span class="text-danger" aria-hidden="true">*</span>
+                <span class="text-danger required-tooltip" aria-hidden="true" data-tooltip="<?= sanitize((string)__('errors.required_field')) ?>">*</span>
             <?php endif; ?>
         </label>
     <?php endif; ?>

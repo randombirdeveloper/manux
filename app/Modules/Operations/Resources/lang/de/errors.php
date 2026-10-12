@@ -71,6 +71,7 @@ return [
     'unauthorized' => 'Authentifizierung ist erforderlich, um auf diese Ressource zuzugreifen',
     'unhandled_exception' => 'Eine unbehandelte Anwendungsausnahme ist aufgetreten.',
     'validation_failed' => 'Die übermittelten Daten sind ungültig.',
+    'required_field' => 'Dieses Feld ist erforderlich.',
     'webhook_delivery_failed' => 'Die Webhook-Zustellung ist fehlgeschlagen.',
     'webhook_target_rejected' => 'Das Webhook-Ziel ist nicht zul?ssig.',
     'not_found_404_subtitle' => 'Die von Ihnen gesuchte Seite wurde möglicherweise entfernt, umbenannt oder ist vorübergehend nicht erreichbar.',

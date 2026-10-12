@@ -31,6 +31,7 @@ import { HoverCardSocialActions } from './hover-card/HoverCardSocialActions.js';
         activeTrigger = triggerEl;
         activeAnchor = anchorEl && anchorEl.isConnected ? anchorEl : triggerEl;
         currentTargetId = parseInt(sourceEl.dataset?.userId || fallbackTrigger?.dataset?.userId || postbitEl?.dataset?.userId || triggerEl.dataset?.userId || '0', 10);
+        if (!currentTargetId || currentTargetId <= 0) return;
         const thisUserId = currentTargetId;
         const currentUserId = parseInt(cardEl.dataset.currentUserId || '0', 10);
         const token = ++activeFetchToken;

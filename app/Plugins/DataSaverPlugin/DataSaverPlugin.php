@@ -24,7 +24,7 @@ class DataSaverPlugin implements PluginInterface
 
     public function getVersion(): string
     {
-        return '1.0.0';
+        return '1.1.0';
     }
 
     public function getAuthor(): string
@@ -75,8 +75,22 @@ class DataSaverPlugin implements PluginInterface
                 }
             }
 
+            $i18n = [
+                'level_off' => (string)__('data_saver.level_off'),
+                'level_low' => (string)__('data_saver.level_low'),
+                'level_medium' => (string)__('data_saver.level_medium'),
+                'level_high' => (string)__('data_saver.level_high'),
+                'level_auto' => (string)__('data_saver.level_auto'),
+                'image_load_tooltip' => (string)__('data_saver.image_load_tooltip'),
+                'media_label' => (string)__('data_saver.media_label'),
+                'offline_storage_full' => (string)__('data_saver.offline_storage_full'),
+                'offline_saved_success' => (string)__('data_saver.offline_saved_success'),
+                'offline_save_error' => (string)__('data_saver.offline_save_error'),
+            ];
+            $encodedI18n = json_encode($i18n, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);
             $moduleAttr = ($isModule || str_starts_with($scriptUrl, '/build/')) ? ' type="module"' : '';
-            return '<script' . $moduleAttr . ' src="' . htmlspecialchars($scriptUrl, ENT_QUOTES, 'UTF-8') . '" defer></script>';
+            return '<script>window.DataSaverI18n=' . ($encodedI18n !== false ? $encodedI18n : '{}') . ';</script>' .
+                '<script' . $moduleAttr . ' src="' . htmlspecialchars($scriptUrl, ENT_QUOTES, 'UTF-8') . '" defer></script>';
         });
 
         ThemeHookEngine::getInstance()->addHook('thread_actions_offline', function (mixed $thread = null): string {

@@ -2198,6 +2198,34 @@
                 }
             }
         },
+        "/api/v1/dm/delete": {
+            "post": {
+                "operationId": "api.v1.post.dm.delete",
+                "summary": "Api v1 post dm delete",
+                "tags": [
+                    "Direct_message"
+                ],
+                "security": [],
+                "x-plugin": "direct_message",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
         "/api/v1/dm/delete/{id}": {
             "post": {
                 "operationId": "api.v1.post.dm.delete.id",
@@ -2236,6 +2264,31 @@
                 }
             }
         },
+        "/api/v1/dm/messages": {
+            "get": {
+                "operationId": "api.v1.get.dm.messages",
+                "summary": "Api v1 get dm messages",
+                "tags": [
+                    "Direct_message"
+                ],
+                "security": [],
+                "x-plugin": "direct_message",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
         "/api/v1/dm/messages/{id}": {
             "get": {
                 "operationId": "api.v1.get.dm.messages.id",
@@ -2252,6 +2305,31 @@
                             "type": "integer"
                         }
                     }
+                ],
+                "security": [],
+                "x-plugin": "direct_message",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/dm/read": {
+            "post": {
+                "operationId": "api.v1.post.dm.read",
+                "summary": "Api v1 post dm read",
+                "tags": [
+                    "Direct_message"
                 ],
                 "security": [],
                 "x-plugin": "direct_message",
@@ -2301,6 +2379,50 @@
                         "$ref": "#/components/responses/Problem"
                     },
                     "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/dm/recipients": {
+            "get": {
+                "operationId": "api.v1.get.dm.recipients",
+                "summary": "Api v1 get dm recipients",
+                "tags": [
+                    "Direct_message"
+                ],
+                "security": [],
+                "x-plugin": "direct_message",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/dm/seen": {
+            "post": {
+                "operationId": "api.v1.post.dm.seen",
+                "summary": "Api v1 post dm seen",
+                "tags": [
+                    "Direct_message"
+                ],
+                "security": [],
+                "x-plugin": "direct_message",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "401": {
                         "$ref": "#/components/responses/Problem"
                     }
                 }
@@ -2379,6 +2501,28 @@
                             "type": "integer"
                         }
                     }
+                ],
+                "security": [],
+                "x-plugin": "direct_message",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/dm/typing": {
+            "post": {
+                "operationId": "api.v1.post.dm.typing",
+                "summary": "Api v1 post dm typing",
+                "tags": [
+                    "Direct_message"
                 ],
                 "security": [],
                 "x-plugin": "direct_message",
@@ -4889,6 +5033,274 @@
                         "$ref": "#/components/responses/Problem"
                     },
                     "401": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/profile/{id}/ban": {
+            "post": {
+                "operationId": "api.v1.post.profile.ban",
+                "summary": "Api v1 post profile ban",
+                "tags": [
+                    "Api"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/profile/{id}/change-role": {
+            "post": {
+                "operationId": "api.v1.post.profile.change_role",
+                "summary": "Api v1 post profile change role",
+                "tags": [
+                    "Api"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/profile/{id}/moderation-info": {
+            "get": {
+                "operationId": "api.v1.get.profile.moderation_info",
+                "summary": "Api v1 get profile moderation info",
+                "tags": [
+                    "Api"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/profile/{id}/revoke-ban/{banId}": {
+            "post": {
+                "operationId": "api.v1.post.profile.revoke_ban",
+                "summary": "Api v1 post profile revoke ban",
+                "tags": [
+                    "Api"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "banId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/profile/{id}/revoke-warning/{warningId}": {
+            "post": {
+                "operationId": "api.v1.post.profile.revoke_warning",
+                "summary": "Api v1 post profile revoke warning",
+                "tags": [
+                    "Api"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "warningId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/profile/{id}/warn": {
+            "post": {
+                "operationId": "api.v1.post.profile.warn",
+                "summary": "Api v1 post profile warn",
+                "tags": [
+                    "Api"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
                         "$ref": "#/components/responses/Problem"
                     }
                 }

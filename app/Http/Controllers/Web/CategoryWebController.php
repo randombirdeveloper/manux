@@ -61,9 +61,9 @@ class CategoryWebController
         $this->slugAliases = $slugAliases ?? (function_exists('app') && app()->has(CategorySlugAliasRepositoryInterface::class) ? app(CategorySlugAliasRepositoryInterface::class) : null);
     }
 
-    public function show(Psr7Request $request, string|int $slug = '', ?int $id = null): Psr7Response
+    public function show(Psr7Request $request, string|int $slug = '', string|int|null $id = null): Psr7Response
     {
-        $rawTarget = ($id !== null && $id > 0) ? (string)$id : (string)$slug;
+        $rawTarget = ($id !== null && (string)$id !== '') ? (string)$id : (string)$slug;
         $category = null;
 
         if (ctype_digit($rawTarget) && (int)$rawTarget > 0) {
@@ -109,8 +109,11 @@ class CategoryWebController
         $canonicalUrl = function_exists('route_path') ? route_path('categories.show', ['slug' => $canonicalSlug, 'id' => (string)$category->id]) : ('/categories/' . rawurlencode($canonicalSlug));
         $canonicalPath = (string)parse_url($canonicalUrl, PHP_URL_PATH);
 
+        $isHistoryRestore = (bool)$request->getAttribute('is_history_restore', false)
+            || strtolower($request->getHeaderLine('HX-History-Restore-Request')) === 'true';
         $isBoosted = (bool)$request->getAttribute('is_boosted', false)
-            || strtolower($request->getHeaderLine('HX-Boosted')) === 'true';
+            || strtolower($request->getHeaderLine('HX-Boosted')) === 'true'
+            || $isHistoryRestore;
         $isHtmxPartial = ((bool)$request->getAttribute('is_htmx', false) || strtolower($request->getHeaderLine('HX-Request')) === 'true') && !$isBoosted;
 
         if (!$isHtmxPartial && rtrim($requestPath, '/') !== rtrim($canonicalPath, '/') && $rawTarget !== $canonicalSlug && $rawTarget !== (string)$category->id && !empty($category->slug)) {
@@ -209,7 +212,7 @@ class CategoryWebController
             'subcategories' => $subcategories,
             'pinned_threads' => $pinnedViews,
             'threads' => $combinedThreads,
-            'title' => $category->name,
+            'title' => localized_value($category->name),
             'prefixes' => $catPrefixes,
             'selectedPrefixId' => $queryResult->prefixId ?? 0,
             'selectedStatus' => $queryResult->statusFilter?->value ?? '',
@@ -219,8 +222,11 @@ class CategoryWebController
             'pagination' => $queryResult->toPaginationArray(),
         ];
 
+        $isHistoryRestore = (bool)$request->getAttribute('is_history_restore', false)
+            || strtolower($request->getHeaderLine('HX-History-Restore-Request')) === 'true';
         $isBoosted = (bool)$request->getAttribute('is_boosted', false)
-            || strtolower($request->getHeaderLine('HX-Boosted')) === 'true';
+            || strtolower($request->getHeaderLine('HX-Boosted')) === 'true'
+            || $isHistoryRestore;
         $isHtmxPartial = ((bool)$request->getAttribute('is_htmx', false) || strtolower($request->getHeaderLine('HX-Request')) === 'true') && !$isBoosted;
 
         if ($isHtmxPartial) {

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-if (!class_exists(\App\Plugins\DataSaverPlugin\DataSaverPlugin::class) || !\App\Plugins\DataSaverPlugin\DataSaverPlugin::isAttached()) {
+if (!function_exists('plugin_active') || !plugin_active('data_saver')) {
     return;
 }
 
@@ -13,6 +13,8 @@ $controlId = $controlId ?? ('ds-ctrl-' . bin2hex(random_bytes(4)));
      data-bulk-title="<?= sanitize((string)__('theme.data_saver.title')) ?>"
      data-blocked-template="<?= sanitize((string)__('theme.data_saver.blocked_count')) ?>"
      data-load-page-media="<?= sanitize((string)__('theme.data_saver.load_page_media')) ?>"
+     data-image-load-tooltip="<?= sanitize((string)__('data_saver.image_load_tooltip')) ?>"
+     data-media-label="<?= sanitize((string)__('data_saver.media_label')) ?>"
      id="<?= sanitize($controlId) ?>">
     <div class="data-saver-header-card">
         <div class="data-saver-header-card__lead">

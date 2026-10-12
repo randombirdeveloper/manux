@@ -2,6 +2,9 @@
     container-type: inline-size;
     container-name: rich-editor;
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
     border-radius: var(--radius-xl, 1rem);
     border: 1px solid color-mix(in srgb, var(--color-border) 80%, transparent);
     background-color: var(--color-surface-elevated);
@@ -20,6 +23,25 @@
 .rich-editor-container.is-drag-over {
     border-color: var(--color-primary);
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 35%, transparent);
+}
+
+.rich-editor-lazy-status {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    border-radius: inherit;
+    color: var(--color-text-primary);
+    background: color-mix(in srgb, var(--color-surface-elevated) 90%, transparent);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+}
+
+.rich-editor-lazy-status.hidden {
+    display: none;
 }
 
 .rich-editor-tabs {

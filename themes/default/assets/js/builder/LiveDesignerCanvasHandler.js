@@ -74,7 +74,7 @@ export class LiveDesignerCanvasHandler {
     const targetColId = toCol.dataset.shellContainer || toCol.dataset.builderCol || toCol.id
     const newIndex = typeof evt.newIndex === 'number' ? evt.newIndex : 0
     const newNode = DesignerQuickPicker.createNewNode(compName, this.catalog)
-    const nodes = this.draft?.documents?.shell?.nodes || []
+    const nodes = this.draft?.documents?.[this.app.selectedScope]?.nodes || []
     const insertIntoCol = (list, colId) => {
       for (const item of list) {
         if (item.id === colId) {
@@ -110,7 +110,7 @@ export class LiveDesignerCanvasHandler {
     if (!col) return
     const targetColId = col.dataset.shellContainer || col.dataset.builderCol || col.id || 'main-content'
     const newNode = DesignerQuickPicker.createNewNode(compName, this.catalog)
-    const nodes = this.draft?.documents?.shell?.nodes || []
+    const nodes = this.draft?.documents?.[this.app.selectedScope]?.nodes || []
     const insertIntoCol = (list, colId) => {
       for (const item of list) {
         if (item.id === colId) {
@@ -167,11 +167,12 @@ export class LiveDesignerCanvasHandler {
   }
 
   handleNodeMove(moveData) {
-    if (!moveData || !this.draft?.documents?.shell?.nodes) return
+    const nodes = this.draft?.documents?.[this.app.selectedScope]?.nodes
+    if (!moveData || !Array.isArray(nodes)) return
     const rawTarget = moveData.targetParentId !== undefined ? moveData.targetParentId : (moveData.newParentId !== undefined ? moveData.newParentId : (moveData.toParentId !== undefined ? moveData.toParentId : null))
     const targetParentId = (rawTarget === 'root' || rawTarget === null) ? null : rawTarget
     const targetIndex = typeof moveData.targetIndex === 'number' ? moveData.targetIndex : (typeof moveData.newIndex === 'number' ? moveData.newIndex : 0)
-    const cmd = new MoveNodeCommand(this.draft.documents.shell.nodes, moveData.nodeId, targetParentId, targetIndex)
+    const cmd = new MoveNodeCommand(nodes, moveData.nodeId, targetParentId, targetIndex)
     const ok = this.commandManager.execute(cmd)
     if (ok) {
       this.app.hasChanges = true

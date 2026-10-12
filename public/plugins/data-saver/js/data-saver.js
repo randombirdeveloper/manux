@@ -274,7 +274,7 @@
             const altText = img.getAttribute('alt') || '';
             const tooltipText = img.getAttribute('data-load-text') || (isAvatar ? 'Görseli Yükle' : (altText ? `${altText} — Yükle` : 'Görseli Yükle'));
 
-            const avatarWrap = img.closest('.user-avatar-wrap, .profile-avatar-wrap, .profile-thread-item__avatar, .profile-user-card__avatar, .blog-card__author, .blog-article__author, .blog-comment__avatar-wrap, .blog-hero-slide__author, [data-user-avatar]') || img.parentElement;
+            const avatarWrap = img.closest('.thread-card__avatar-col, .thread-row__avatar-col, .discussion-row__avatar-col, .user-avatar-wrap, .profile-avatar-wrap, .profile-thread-item__avatar, .profile-user-card__avatar, .blog-card__author, .blog-article__author, .blog-comment__avatar-wrap, .blog-hero-slide__author, [data-user-avatar]') || (img.parentElement && !img.parentElement.classList.contains('thread-card__body') && !img.parentElement.classList.contains('thread-row') && !img.parentElement.classList.contains('thread-card') ? img.parentElement : null);
             const avatarFallback = avatarWrap ? avatarWrap.querySelector('[data-avatar-fallback], .avatar-fallback, .user-avatar-fallback, .blog-card__author-avatar--initial, .blog-hero-slide__author-avatar--initial, .blog-article__author-avatar--initial, .blog-comment__avatar--initial') : null;
 
             img.dataset.dataSaverAdapted = '1';

@@ -31,6 +31,15 @@ export const initSearchPage = (scope = document) => {
           filterToggle.setAttribute('aria-expanded', 'false');
         }
       });
+
+      advancedFilters.querySelectorAll('.search-checkbox-label input[type="checkbox"]').forEach((checkbox) => {
+        checkbox.addEventListener('change', () => {
+          const parent = checkbox.closest('.search-checkbox-label');
+          if (parent) {
+            parent.classList.toggle('is-active', checkbox.checked);
+          }
+        });
+      });
     }
 
     let isSubmitting = false;

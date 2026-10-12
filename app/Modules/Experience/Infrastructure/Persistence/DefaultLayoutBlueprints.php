@@ -16,7 +16,7 @@ final class DefaultLayoutBlueprints
             'threads_index' => PageLayoutThreadDefinitions::threadsIndex(),
             'thread_detail' => PageLayoutThreadDefinitions::threadDetail(true),
             'lists_index' => PageLayoutListsDefinitions::listsIndex(),
-            default => PageLayoutHomeDefinitions::homeLayout(false),
+            default => PageLayoutHomeDefinitions::homeLayout(true),
         };
     }
 }

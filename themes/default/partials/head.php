@@ -12,7 +12,7 @@ $headModel = $headViewModel ?? new HeadViewModel(
 );
 ?>
 <!DOCTYPE html>
-<html lang="<?= sanitize($headModel->locale) ?>" data-theme="<?= sanitize($headModel->themeMode) ?>" data-theme-accent="<?= sanitize($headModel->themeAccent) ?>" class="<?= sanitize($headModel->themeMode) ?> <?= $headModel->themeMode === 'light' ? 'light' : 'dark' ?> <?= $headModel->accentClass ?>">
+<html lang="<?= sanitize($headModel->locale) ?>" data-theme="<?= sanitize($headModel->themeMode) ?>" data-theme-accent="<?= sanitize($headModel->themeAccent) ?>" data-font-preset="<?= sanitize($headModel->fontPreset) ?>" data-page-state="loading" class="<?= sanitize($headModel->themeMode) ?> <?= $headModel->themeMode === 'light' ? 'light' : 'dark' ?> <?= $headModel->accentClass ?>">
 <head hx-head="merge">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -31,8 +31,8 @@ $headModel = $headViewModel ?? new HeadViewModel(
     <link rel="preconnect" href="<?= sanitize($headModel->cdnUrl) ?>">
     <link rel="dns-prefetch" href="<?= sanitize($headModel->cdnUrl) ?>">
     <?php endif; ?>
-    <link rel="sitemap" type="application/xml" href="<?= sanitize($headModel->sitemapUrl, 'url') ?>">
     <meta name="app-config" content="<?= $headModel->getAppConfigJson() ?>">
+    <meta name="htmx-config" content='{"refreshOnHistoryMiss":true,"historyCacheSize":20}'>
     <meta data-swal-config
           data-swal-ok="<?= sanitize(__('admin.common.ok')) ?>"
           data-swal-cancel="<?= sanitize(__('admin.common.cancel')) ?>"
@@ -95,7 +95,6 @@ if ($seoMetadata instanceof \App\Seo\SeoMetadata) {
 </head>
 <body class="site-shell" hx-boost="true" hx-ext="head-support">
     <div id="spa-progress-bar" class="spa-progress-bar" aria-hidden="true" hx-preserve="true"></div>
-    <div id="spa-center-loader" class="spa-center-loader" data-loading-text="<?= sanitize((string)__('messages.loading')) ?>" aria-live="polite" aria-hidden="true" hx-preserve="true">
-        <i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i>
-        <span data-loading-label><?= sanitize((string)__('messages.loading')) ?></span>
+    <div id="spa-center-loader" class="spa-center-loader is-visible is-initial" data-loading-text="<?= sanitize((string)__('theme.navigation.loading_page')) ?>" role="status" aria-live="polite" aria-atomic="true" aria-hidden="false" hx-preserve="true">
+        <span class="spa-center-loader__spinner" aria-hidden="true"></span>
     </div>

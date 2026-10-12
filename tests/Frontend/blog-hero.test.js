@@ -146,4 +146,38 @@ describe('Blog Hero Component', () => {
     expect(container.__swiperInstance).toBeUndefined();
     expect(container.getAttribute('data-bound')).toBeNull();
   });
+
+  it('supports poster slides with cover backdrop and contain image', () => {
+    document.body.innerHTML = `
+      <div class="blog-hero-slider-wrap" data-blog-hero="true">
+        <div class="swiper blog-hero-swiper">
+          <div class="swiper-wrapper">
+            <div class="swiper-slide blog-hero-slide" data-cover-type="poster">
+              <div class="blog-hero-slide__inner">
+                <div class="blog-hero-slide__cover-wrap blog-hero-slide__cover-wrap--poster" data-cover-type="poster">
+                  <div class="blog-hero-slide__cover-backdrop" style="background-image: url('/uploads/anime.webp');"></div>
+                  <img src="/uploads/anime.webp" alt="Anime Poster" class="blog-hero-slide__cover blog-hero-slide__cover--poster" width="600" height="360" />
+                </div>
+                <div class="blog-hero-slide__content">
+                  <h2>Anime Title</h2>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    initBlogHero(document);
+    const container = document.querySelector('[data-blog-hero="true"]');
+    expect(container.getAttribute('data-bound')).toBe('1');
+
+    const backdrop = container.querySelector('.blog-hero-slide__cover-backdrop');
+    const posterImg = container.querySelector('.blog-hero-slide__cover--poster');
+
+    expect(backdrop).not.toBeNull();
+    expect(posterImg).not.toBeNull();
+    expect(posterImg.getAttribute('width')).toBe('600');
+    expect(posterImg.getAttribute('height')).toBe('360');
+  });
 });

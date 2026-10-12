@@ -174,5 +174,12 @@ return  [
   '171_create_extension_control_center_tables.php' => '83551d380f70a918e21b0b2acc1e66f042a1f98a2f8bcf8c991853dea8773bd6',
   '172_create_migration_center_tables.php' => 'e0f38c3f7c045d067728b7e7757e41366804ba40025ce46a27fb9f4d920f8bd8',
   '173_system_wide_authorization_hardening.php' => 'bb5ad980cd83156c7a17e95eabd62c63ce1472f0af135d3f0600c0b27bf51a04',
+  '174_add_critical_performance_indexes.php' => '0f19d2a3835089270f28cfbd91301fe8b964dcda2c7599f14643a9cec15a5bcf',
+  '175_add_reply_count_to_threads_table.php' => '3a516f7b9e4139dedb61401aa9ff9ce705a24c534cf5b41b99ac2b5d2917f2e5',
+  '176_add_banner_image_to_categories_table.php' => '78b79a0965a5b2697ecf88f4aa03ab2a71357099ac75f120c654f74eeecd1a6b',
+  '177_create_community_taxonomy.php' => '151e1a7b4e91855b878640145379b3e42454ed0fa3262dac116929fe0d49d254',
+  '178_add_homepage_showcase_to_categories_table.php' => '0836b177fc8d0d255eca24b00ef0362211260c8bcaaa34e09ee358d7e8f4e3a8',
+  '179_enable_guest_content_creation_permissions.php' => '49748f28d8cbb9cef7ac78c464b2a7ea0094c52e73d790d859a24b11b8262340',
+  '180_add_author_name_to_threads_and_posts_tables.php' => 'a4eabc5a2ba6606ab08b546259a5cc1f09ea2135c271251bb185493fbb7b4a42',
   '2026_08_30_114301_new_migration.php' => '49ac2c8f5a9a16dea35f4306298b7cd409e5695ea12a442c0151a7fdf37bc85e',
 ];

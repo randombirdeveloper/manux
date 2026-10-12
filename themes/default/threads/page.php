@@ -6,7 +6,7 @@ declare(strict_types=1);
 <?php foreach ($threads as $thread): ?>
     <?php
     $threadId = (int)$thread->id;
-    $authorName = (string)($thread->author_name ?? ($thread->username ?? __('admin.common.admin_user')));
+    $authorName = (string)(!empty($thread->author_name) ? $thread->author_name : (!empty($thread->username) ? $thread->username : __('threads.anonymous_author')));
     $authorAvatar = \App\Core\UploadPathConfig::getAvatarUrl((string)($thread->author_avatar ?? ($thread->avatar ?? '')));
     $initials = mb_strtoupper(mb_substr($authorName !== '' ? $authorName : 'M', 0, 2, 'UTF-8'), 'UTF-8');
     $createdAt = function_exists('format_localized_date') ? format_localized_date((string)$thread->created_at) : substr((string)$thread->created_at, 0, 10);
@@ -18,11 +18,12 @@ declare(strict_types=1);
     $isSolved = !empty($thread->is_solved) || !empty($thread->has_solution);
     ?>
     <div class="thread-row <?= $isPinned ? 'thread-row--pinned' : '' ?>">
-        <div>
+        <div class="thread-row__avatar-col user-avatar-wrap">
             <?php if ($authorAvatar !== ''): ?>
-                <img src="<?= sanitize($authorAvatar) ?>" alt="<?= sanitize($authorName) ?>" class="thread-row__avatar" />
+                <img src="<?= sanitize($authorAvatar) ?>" alt="<?= sanitize($authorName) ?>" class="thread-row__avatar user-avatar-img avatar" data-media-type="avatar" data-avatar-img />
+                <span class="avatar-fallback avatar-fallback--md hidden" data-avatar-fallback aria-hidden="true"><?= sanitize($initials) ?></span>
             <?php else: ?>
-                <div class="avatar-fallback avatar-fallback--md"><?= sanitize($initials) ?></div>
+                <span class="avatar-fallback avatar-fallback--md" data-avatar-fallback><?= sanitize($initials) ?></span>
             <?php endif; ?>
         </div>
         <div class="thread-row__main">
@@ -36,7 +37,7 @@ declare(strict_types=1);
                     <?php \App\Core\FileLoader::include(\App\Core\Path::themePartial('default', 'thread_prefix.php'), array_merge(get_defined_vars(), ['prefixId' => (int)$thread->prefix_id])); ?>
                 <?php endif; ?>
                 <h3 class="thread-row__title">
-                    <a href="<?= sanitize($threadUrl) ?>"><?= sanitize((string)$thread->title) ?></a>
+                    <a href="<?= sanitize($threadUrl) ?>"><?= sanitize(localized_value((string)$thread->title)) ?></a>
                 </h3>
                 <?php if ($isSolved): ?>
                     <span class="badge badge--success text-[10px]">

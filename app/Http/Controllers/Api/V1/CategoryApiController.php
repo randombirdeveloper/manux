@@ -81,6 +81,8 @@ class CategoryApiController extends ApiController
         $category->name = $name;
         $category->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $name), '-'));
         $category->description = $description;
+        $category->image = $this->optionalString($body, 'image');
+        $category->banner_image = $this->optionalString($body, 'banner_image');
         $this->categories->save($category);
 
         return $this->jsonResponse(['data' => CategoryResource::toArray($category)], 201);
@@ -108,6 +110,12 @@ class CategoryApiController extends ApiController
         }
         if (isset($body['description'])) {
             $category->description = trim((string)$body['description']);
+        }
+        if (array_key_exists('image', $body)) {
+            $category->image = $this->optionalString($body, 'image');
+        }
+        if (array_key_exists('banner_image', $body)) {
+            $category->banner_image = $this->optionalString($body, 'banner_image');
         }
         if (array_key_exists('parent_id', $body)) {
             $parentId = $body['parent_id'];
@@ -141,5 +149,11 @@ class CategoryApiController extends ApiController
         $userId = $this->authenticatedUserId($request);
         $grantedPermission = (string)$request->getAttribute('granted_permission', '');
         return $grantedPermission === $permission && $this->authorization->allows($userId, $permission);
+    }
+
+    private function optionalString(array $body, string $field): ?string
+    {
+        $value = trim((string)($body[$field] ?? ''));
+        return $value !== '' ? $value : null;
     }
 }

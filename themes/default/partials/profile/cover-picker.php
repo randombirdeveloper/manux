@@ -114,7 +114,7 @@ if (!$isSelf) {
                 <label for="profile-cover-input" class="btn btn--outline btn--sm cursor-pointer">
                     <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>
                     <span><?= sanitize(__('theme.profile.upload_cover_image')) ?></span>
-                    <input type="file" id="profile-cover-input" name="cover" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" />
+                    <input type="file" id="profile-cover-input" name="cover" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" data-upload-url="<?= sanitize(route('api.v1.post.social.cover.upload')) ?>" />
                 </label>
                 <span class="text-xs text-muted"><?= sanitize(__('theme.profile.max_size_cover')) ?></span>
             </div>

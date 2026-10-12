@@ -199,6 +199,12 @@ return  [
         'type' => 'int',
         'nullable' => false,
       ],
+      'author_name' =>
+       [
+        'name' => 'author_name',
+        'type' => 'string',
+        'nullable' => true,
+      ],
     ],
   ],
   'App\\Domain\\Entities\\PostRevision' =>

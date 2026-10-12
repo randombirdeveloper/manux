@@ -24,7 +24,7 @@ final class LoginSecurityService implements LoginSecurityInterface
             $since = date('Y-m-d H:i:s', strtotime('-15 minutes'));
             $attempts = $this->repository->getRecentFailedAttempts($hash, $ipAddress, $since);
             $failures = count($attempts);
-            $delay = $failures === 0 ? 0 : min(60, 2 ** min(5, $failures - 1));
+            $delay = $failures === 0 ? 0 : max(2, min(60, 2 ** min(5, $failures - 1)));
             $lastAttempt = isset($attempts[0]) ? strtotime((string)$attempts[0]) : false;
             $remaining = $lastAttempt === false ? 0 : max(0, $delay - (time() - $lastAttempt));
             return ['retry_after' => $remaining, 'captcha_required' => $failures >= 3, 'failures' => $failures];

@@ -74,4 +74,43 @@ final class LanguageManagerTest extends TestCase
         $url = language_switch_url('de');
         self::assertStringContainsString('lang=de', $url);
     }
+
+    public function testSwitchUrlFallsBackWhenRouteParametersAreMissing(): void
+    {
+        $manager = LanguageManager::getInstance();
+        $url = $manager->getSwitchUrl('de', null, 'categories.show', []);
+
+        self::assertStringNotContainsString('{slug}', $url);
+        self::assertStringNotContainsString('%7Bslug%7D', $url);
+        self::assertStringContainsString('lang=de', $url);
+    }
+
+    public function testSwitchUrlPopulatesValidRouteParameters(): void
+    {
+        $manager = LanguageManager::getInstance();
+        $url = $manager->getSwitchUrl('de', null, 'categories.show', ['slug' => 'gaming']);
+
+        self::assertStringNotContainsString('{slug}', $url);
+        self::assertStringContainsString('gaming', $url);
+        self::assertStringContainsString('lang=de', $url);
+    }
+
+    public function testSwitchUrlIncludesLanguageParamOnNamedRoutes(): void
+    {
+        $manager = LanguageManager::getInstance();
+        $urlHome = $manager->getSwitchUrl('en', null, 'forum.index', []);
+        self::assertStringContainsString('lang=en', $urlHome);
+
+        $urlDe = $manager->getSwitchUrl('de', null, 'forum.index', []);
+        self::assertStringContainsString('lang=de', $urlDe);
+    }
+
+    public function testSwitchUrlPreservesExistingQueryParams(): void
+    {
+        $manager = LanguageManager::getInstance();
+        $url = $manager->getSwitchUrl('en', '?sort=popular&page=2', 'forum.index', []);
+        self::assertStringContainsString('lang=en', $url);
+        self::assertStringContainsString('sort=popular', $url);
+        self::assertStringContainsString('page=2', $url);
+    }
 }

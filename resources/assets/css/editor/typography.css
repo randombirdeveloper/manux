@@ -2,6 +2,8 @@
     position: relative;
     z-index: 1;
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
     flex: 1 1 auto;
     background-color: var(--color-surface);
     cursor: text;
@@ -9,8 +11,10 @@
 
 .rich-editor-split-grid {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
     min-height: 220px;
 }
 
@@ -21,6 +25,8 @@
     padding: 1rem;
     min-height: 220px;
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .rich-editor-pane.is-tab-hidden,
@@ -45,6 +51,8 @@
 
 .rich-editor-visual-surface {
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
     min-height: inherit;
     flex: 1 1 auto;
     display: flex;
@@ -329,7 +337,7 @@
 @container rich-editor (min-width: 720px) {
     .rich-editor-split-grid {
         display: grid;
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .rich-editor-pane {
@@ -354,7 +362,7 @@
 
     .rich-editor-split-grid {
         display: grid;
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .rich-editor-pane {

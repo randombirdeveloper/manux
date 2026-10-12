@@ -14,21 +14,25 @@ use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 use App\Validation\Validator;
 use App\Events\Hook;
+use App\I18n\Translator;
 
 class CreatePostHandler implements CommandHandlerInterface
 {
     private PostRepositoryInterface $posts;
     private ThreadRepositoryInterface $threads;
     private Validator $validator;
+    private Translator $translator;
 
     public function __construct(
         ?PostRepositoryInterface $posts = null,
         ?Validator $validator = null,
-        ?ThreadRepositoryInterface $threads = null
+        ?ThreadRepositoryInterface $threads = null,
+        ?Translator $translator = null
     ) {
         $this->posts = $posts ?? app(PostRepositoryInterface::class);
         $this->threads = $threads ?? app(ThreadRepositoryInterface::class);
         $this->validator = $validator ?? (function_exists('app') && app()->has(Validator::class) ? app(Validator::class) : new Validator());
+        $this->translator = $translator ?? (function_exists('app') && app()->has(Translator::class) ? app(Translator::class) : new Translator());
     }
 
     public function handle(object $command): Post
@@ -46,7 +50,7 @@ class CreatePostHandler implements CommandHandlerInterface
         ]);
 
         if (!empty($errors)) {
-            throw new ValidationException($errors);
+            throw new ValidationException($errors, $this->translator->trans('errors.validation_failed'));
         }
 
         $thread = $this->threads->find((int)$command->thread_id);

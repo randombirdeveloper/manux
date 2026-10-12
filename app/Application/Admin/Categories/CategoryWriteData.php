@@ -21,7 +21,15 @@ final readonly class CategoryWriteData
         public bool $active,
         public array $roles,
         public bool $rolesWereProvided,
-        public bool $isPopular = false
+        public bool $isPopular = false,
+        public ?string $bannerImage = null,
+        public bool $bannerImageWasProvided = false,
+        public bool $showOnHomepage = false,
+        public int $homepageOrder = 0,
+        public string $homepageVariant = 'standard',
+        public ?string $homepageLabel = null,
+        public ?string $sectionKey = null,
+        public ?string $allowedContentTypes = null
     ) {
     }
 }

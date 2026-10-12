@@ -50,6 +50,11 @@ class BlogCategory
 
     public function getName(): string
     {
+        return localized_value($this->name);
+    }
+
+    public function getRawName(): string
+    {
         return $this->name;
     }
 
@@ -69,6 +74,11 @@ class BlogCategory
     }
 
     public function getDescription(): ?string
+    {
+        return $this->description !== null ? localized_value($this->description) : null;
+    }
+
+    public function getRawDescription(): ?string
     {
         return $this->description;
     }

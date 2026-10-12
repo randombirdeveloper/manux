@@ -211,23 +211,25 @@ export const applyStoredStates = (root = document) => {
     if (icon) {
       icon.classList.add('rotate-180');
     }
-    const card = btn.closest('.forum-card, .panel');
+    const card = btn.closest('.forum-card, .panel, .category-group');
     if (card) {
       card.classList.add('panel--collapsed');
+      card.classList.add('category-group--collapsed');
     }
   });
 
   try {
     if (typeof localStorage !== 'undefined') {
-      const savedMode = localStorage.getItem('category_view_mode');
-      if (savedMode) {
-        root.querySelectorAll('.view-mode-switcher').forEach((switcher) => {
-          const activeBtn = switcher.querySelector('[data-category-view="' + savedMode + '"]');
-          if (activeBtn && !activeBtn.classList.contains('view-mode-btn--active')) {
-            activeBtn.click();
-          }
-        });
-      }
+      const savedMode = localStorage.getItem('category_view_mode') || 'double';
+      root.querySelectorAll('.view-mode-switcher').forEach((switcher) => {
+        const isSingle = savedMode === 'single' || savedMode === 'list';
+        const targetBtn = isSingle
+          ? (switcher.querySelector('[data-category-view="single"]') || switcher.querySelector('[data-category-view="list"]'))
+          : (switcher.querySelector('[data-category-view="double"]') || switcher.querySelector('[data-category-view="grid"]'));
+        if (targetBtn && !targetBtn.classList.contains('view-mode-btn--active')) {
+          targetBtn.click();
+        }
+      });
     }
   } catch (err) {
     console.warn(err);

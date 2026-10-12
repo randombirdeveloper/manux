@@ -55,21 +55,21 @@ class SiteSeoService
         $html .= '<meta name="twitter:card" content="' . htmlspecialchars($twitterCard, ENT_QUOTES, 'UTF-8') . '">' . "\n";
 
         if (!empty($seo['meta_description'])) {
-            $html .= '<meta name="description" content="' . htmlspecialchars($seo['meta_description'], ENT_QUOTES, 'UTF-8') . '">' . "\n";
+            $html .= '<meta name="description" content="' . htmlspecialchars(localized_value($seo['meta_description']), ENT_QUOTES, 'UTF-8') . '">' . "\n";
         }
         if (!empty($seo['meta_keywords'])) {
-            $html .= '<meta name="keywords" content="' . htmlspecialchars($seo['meta_keywords'], ENT_QUOTES, 'UTF-8') . '">' . "\n";
+            $html .= '<meta name="keywords" content="' . htmlspecialchars(localized_value($seo['meta_keywords']), ENT_QUOTES, 'UTF-8') . '">' . "\n";
         }
         if (!empty($seo['robots'])) {
             $html .= '<meta name="robots" content="' . htmlspecialchars($seo['robots'], ENT_QUOTES, 'UTF-8') . '">' . "\n";
         }
         if (!empty($seo['og_title']) || !empty($seo['meta_title'])) {
-            $ogT = !empty($seo['og_title']) ? $seo['og_title'] : $seo['meta_title'];
+            $ogT = localized_value(!empty($seo['og_title']) ? $seo['og_title'] : $seo['meta_title']);
             $html .= '<meta property="og:title" content="' . htmlspecialchars($ogT, ENT_QUOTES, 'UTF-8') . '">' . "\n";
             $html .= '<meta name="twitter:title" content="' . htmlspecialchars($ogT, ENT_QUOTES, 'UTF-8') . '">' . "\n";
         }
         if (!empty($seo['og_description']) || !empty($seo['meta_description'])) {
-            $ogD = !empty($seo['og_description']) ? $seo['og_description'] : $seo['meta_description'];
+            $ogD = localized_value(!empty($seo['og_description']) ? $seo['og_description'] : $seo['meta_description']);
             $html .= '<meta property="og:description" content="' . htmlspecialchars($ogD, ENT_QUOTES, 'UTF-8') . '">' . "\n";
             $html .= '<meta name="twitter:description" content="' . htmlspecialchars($ogD, ENT_QUOTES, 'UTF-8') . '">' . "\n";
         }

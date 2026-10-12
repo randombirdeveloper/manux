@@ -38,6 +38,19 @@ final class AssetManifestAndCspTest extends TestCase
         self::assertStringStartsWith('sha384-', asset_integrity('css/admin.css'));
     }
 
+    public function testThemeProxyAliasesDoNotReplaceViteEntries(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $viteManifest = json_decode((string)file_get_contents($root . '/public/build/.vite/manifest.json'), true, 512, JSON_THROW_ON_ERROR);
+        $themeManifest = json_decode((string)file_get_contents($root . '/themes/default/manifest.json'), true, 512, JSON_THROW_ON_ERROR);
+
+        self::assertSame(
+            $viteManifest['assets/js/core/app.js']['file'],
+            $themeManifest['assets/js/core/app.js']['file']
+        );
+        self::assertStringStartsWith('assets/main-', $themeManifest['assets/js/core/app.js']['file']);
+    }
+
     public function testTemplatesDoNotBypassManifestOrRegisterDuplicateAdminAssets(): void
     {
         $root = dirname(__DIR__, 2);

@@ -84,3 +84,21 @@
     right: 18px;
     z-index: 2;
 }
+
+.profile-cover__img-wrap .data-saver-image-card--media,
+.profile-cover .data-saver-image-card {
+    position: absolute;
+    top: 14px;
+    left: 18px;
+    z-index: 3;
+    pointer-events: auto;
+    margin: 0;
+    background: rgba(15, 23, 42, 0.82);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--color-border);
+    color: #ffffff;
+}
+
+.profile-cover__img.hidden {
+    display: none !important;
+}

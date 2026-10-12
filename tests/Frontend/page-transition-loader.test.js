@@ -69,7 +69,7 @@ describe('Page Transition & Center Loader Lifecycle Test', () => {
         expect(bar.classList.contains('is-active')).toBe(true);
     });
 
-    it('shows centered theme loader after 150ms delay for longer page transitions', () => {
+    it('shows centered theme loader immediately for page transitions', () => {
         const beforeRequestEvent = new window.CustomEvent('htmx:beforeRequest', {
             bubbles: true,
             detail: {
@@ -79,14 +79,10 @@ describe('Page Transition & Center Loader Lifecycle Test', () => {
         });
         document.dispatchEvent(beforeRequestEvent);
 
-        vi.advanceTimersByTime(140);
         let centerLoader = document.getElementById('spa-center-loader');
-        expect(centerLoader?.classList.contains('is-visible') ?? false).toBe(false);
-
-        vi.advanceTimersByTime(20);
-        centerLoader = document.getElementById('spa-center-loader');
         expect(centerLoader).not.toBeNull();
         expect(centerLoader.classList.contains('is-visible')).toBe(true);
+        expect(centerLoader.getAttribute('aria-hidden')).toBe('false');
         expect(centerLoader.textContent).toContain('Yükleniyor...');
     });
 
@@ -116,6 +112,8 @@ describe('Page Transition & Center Loader Lifecycle Test', () => {
         document.dispatchEvent(afterSwapEvent);
 
         expect(document.body.classList.contains('is-page-transitioning')).toBe(true);
+        expect(document.body.classList.contains('is-page-assets-pending')).toBe(true);
+        expect(document.getElementById('main-content').classList.contains('page-content-pending')).toBe(true);
         expect(centerLoader.classList.contains('is-visible')).toBe(true);
 
         const pageReadyEvent = new window.CustomEvent('app:pageReady', {
@@ -123,11 +121,16 @@ describe('Page Transition & Center Loader Lifecycle Test', () => {
             detail: {
                 url: 'https://forum.example.test/forum',
                 root: document.getElementById('main-content'),
+                navigationId: beforeRequestEvent.detail.__navigationId,
             }
         });
         document.dispatchEvent(pageReadyEvent);
 
         expect(document.body.classList.contains('is-page-transitioning')).toBe(false);
+        expect(document.body.classList.contains('is-page-assets-pending')).toBe(false);
+        expect(document.getElementById('main-content').classList.contains('page-content-pending')).toBe(false);
+        expect(document.getElementById('main-content').classList.contains('page-content-swapping')).toBe(true);
         expect(centerLoader.classList.contains('is-visible')).toBe(false);
+        expect(centerLoader.getAttribute('aria-hidden')).toBe('true');
     });
 });

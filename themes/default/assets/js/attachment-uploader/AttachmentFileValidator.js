@@ -40,11 +40,22 @@ export function getCsrfToken() {
 
 export function showAlert(icon, title, text) {
   if (window.Swal && typeof window.Swal.fire === 'function') {
-    window.Swal.fire({
+    const swalConfig = document.querySelector('[data-swal-config]')?.dataset || {};
+    const resolvedTitle = title || (icon === 'warning' ? swalConfig.swalWarning : swalConfig.swalError) || '';
+
+    return window.Swal.fire({
       icon: icon,
-      title: title,
+      title: resolvedTitle,
       text: text,
+      confirmButtonText: swalConfig.swalOk || swalConfig.swalClose || 'Tamam',
       confirmButtonColor: 'var(--color-primary, #6366f1)',
+      showCloseButton: true,
+      allowOutsideClick: true,
+      allowEscapeKey: true,
+      heightAuto: false,
+      returnFocus: false,
     });
   }
+
+  return Promise.resolve();
 }

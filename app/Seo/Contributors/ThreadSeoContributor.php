@@ -86,12 +86,12 @@ final class ThreadSeoContributor implements SeoMetadataContributorInterface
         $entity = $context->entity;
         $catData = is_array($entity) ? $entity : (is_object($entity) ? get_object_vars($entity) : []);
 
-        $name = (string)($catData['name'] ?? '');
+        $name = localized_value($catData['name'] ?? '');
         if ($name !== '') {
             $metadata->title = $name;
         }
 
-        $description = (string)($catData['description'] ?? '');
+        $description = localized_value($catData['description'] ?? '');
         if ($description !== '') {
             $metadata->description = mb_substr(strip_tags($description), 0, 160);
         }
@@ -99,6 +99,8 @@ final class ThreadSeoContributor implements SeoMetadataContributorInterface
         $metadata->ogType = 'website';
 
         if ($name !== '') {
+            $catData['name'] = $name;
+            $catData['description'] = $description;
             $threads = isset($catData['threads']) && is_array($catData['threads']) ? $catData['threads'] : [];
             $catSchema = $this->structuredDataBuilder->buildCategoryCollection(
                 $catData,

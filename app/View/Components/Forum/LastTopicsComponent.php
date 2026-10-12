@@ -142,14 +142,17 @@ class LastTopicsComponent extends AbstractComponent
             $html .= "<div class='last-topics__list'>";
             foreach ($threads as $t) {
                 $tid = (int)($t->id ?? 0);
-                $topicTitle = $this->sanitize((string)($t->title ?? ''));
-                $authorName = $this->sanitize((string)($t->author_name ?? ($t->username ?? __('admin.common.admin_user'))));
+                $topicTitle = $this->sanitize(localized_value((string)($t->title ?? '')));
+                $rawAuthorName = !empty($t->author_name)
+                    ? (string)$t->author_name
+                    : (!empty($t->username) ? (string)$t->username : (string)__('threads.anonymous_author'));
+                $authorName = $this->sanitize($rawAuthorName);
                 $authorAvatar = \App\Core\UploadPathConfig::getAvatarUrl((string)($t->author_avatar ?? ($t->avatar ?? '')));
                 $initials = mb_strtoupper(mb_substr($authorName !== '' ? $authorName : 'M', 0, 2, 'UTF-8'), 'UTF-8');
                 $createdAt = substr((string)($t->created_at ?? ''), 0, 10);
                 $replyCount = (int)($t->reply_count ?? ($t->posts_count ?? 0));
 
-                $catName = !empty($t->category_name) ? $this->sanitize((string)$t->category_name) : '';
+                $catName = !empty($t->category_name) ? $this->sanitize(localized_value((string)$t->category_name)) : '';
                 $catSlug = !empty($t->category_slug) ? (string)$t->category_slug : (string)($t->category_id ?? '');
                 $catId = (int)($t->category_id ?? 0);
                 $catUrl = '';

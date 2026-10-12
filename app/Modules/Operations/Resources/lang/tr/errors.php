@@ -71,6 +71,7 @@ return [
     'unauthorized' => 'Bu kaynağa erişmek için kimlik doğrulaması gereklidir',
     'unhandled_exception' => 'İşlenmeyen bir uygulama hatası oluştu.',
     'validation_failed' => 'Gönderilen veri geçersizdir.',
+    'required_field' => 'Bu alan zorunludur.',
     'webhook_delivery_failed' => 'Webhook teslimat? ba?ar?s?z oldu.',
     'webhook_target_rejected' => 'Webhook hedefi i?in eri?ime izin verilmiyor.',
     'not_found_404_subtitle' => 'Aradığınız sayfa silinmiş, taşınmış veya bağlantı adresi yanlış yazılmış olabilir.',

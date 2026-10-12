@@ -1,6 +1,9 @@
 .thread-composer__editor-wrapper {
     display: flex;
     flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg, 10px);
     overflow: hidden;
@@ -68,6 +71,13 @@
     .thread-composer .wysiwyg-editor {
         min-height: 360px;
         padding: 20px;
+    }
+
+    @media (max-width: 639px) {
+        .thread-composer__editor-wrapper {
+            border: 0;
+            overflow: visible;
+        }
     }
 }
 

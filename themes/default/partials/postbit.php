@@ -35,7 +35,7 @@ $postCreatedAt = (string)($isObj ? ($post->created_at ?? '') : ($post['created_a
 $postNumber = (int)($postIndex ?? 1);
 $isSolution = !empty($isObj ? ($post->is_solution ?? false) : ($post['is_solution'] ?? false));
 $isFirstPost = $postNumber === 1;
-$postContent = (string)($isObj ? ($post->content ?? '') : ($post['content'] ?? ''));
+$postContent = localized_value((string)($isObj ? ($post->content ?? '') : ($post['content'] ?? '')));
 $postSignature = (string)($isObj ? ($post->signature ?? '') : ($post['signature'] ?? ''));
 
 $currentUserId = current_user_id() ?? 0;

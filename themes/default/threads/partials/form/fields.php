@@ -5,8 +5,8 @@ declare(strict_types=1);
 ?>
 <?php if (!empty($isGuest)): ?>
     <div class="thread-composer__field">
-        <label for="inputGuestNickname" class="thread-composer__label">
-            <?= sanitize((string)__('auth.guest_nickname_label')) ?> <span class="required">*</span>
+        <label for="inputGuestNickname" class="thread-composer__label required-tooltip" title="<?= sanitize((string)__('errors.required_field')) ?>" data-tooltip="<?= sanitize((string)__('errors.required_field')) ?>">
+            <?= sanitize((string)__('auth.guest_nickname_label')) ?> <span class="required" aria-hidden="true">*</span>
         </label>
         <div class="input-icon-wrapper">
             <span class="input-icon-lead" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
@@ -17,8 +17,8 @@ declare(strict_types=1);
 <?php endif; ?>
 
 <div class="thread-composer__field">
-    <label for="inputTitle" class="thread-composer__label">
-        <?= sanitize((string)__('threads.title_label')) ?> <span class="required">*</span>
+    <label for="inputTitle" class="thread-composer__label required-tooltip" title="<?= sanitize((string)__('errors.required_field')) ?>" data-tooltip="<?= sanitize((string)__('errors.required_field')) ?>">
+        <?= sanitize((string)__('threads.title_label')) ?> <span class="required" aria-hidden="true">*</span>
     </label>
     <div class="input-icon-wrapper">
         <span class="input-icon-lead" aria-hidden="true"><i class="fa-solid fa-heading"></i></span>
@@ -28,8 +28,8 @@ declare(strict_types=1);
 
 <div class="thread-composer__grid-2">
     <div class="thread-composer__field">
-        <label for="selectCategory" class="thread-composer__label">
-            <?= sanitize((string)__('components.navbar.categories')) ?> <span class="required">*</span>
+        <label for="selectCategory" class="thread-composer__label required-tooltip" title="<?= sanitize((string)__('errors.required_field')) ?>" data-tooltip="<?= sanitize((string)__('errors.required_field')) ?>">
+            <?= sanitize((string)__('components.navbar.categories')) ?> <span class="required" aria-hidden="true">*</span>
         </label>
         <div class="input-icon-wrapper">
             <span class="input-icon-lead" aria-hidden="true"><i class="fa-solid fa-folder"></i></span>
@@ -72,8 +72,8 @@ declare(strict_types=1);
 </div>
 
 <div class="thread-composer__field">
-    <label class="thread-composer__label">
-        <?= sanitize((string)__('messages.content')) ?> <span class="required">*</span>
+    <label class="thread-composer__label required-tooltip" title="<?= sanitize((string)__('errors.required_field')) ?>" data-tooltip="<?= sanitize((string)__('errors.required_field')) ?>">
+    <?= sanitize((string)__('messages.content')) ?> <span class="required" aria-hidden="true">*</span>
     </label>
     <?= (new \App\View\Components\Forum\RichEditorComponent())->render([
         'name' => 'content',

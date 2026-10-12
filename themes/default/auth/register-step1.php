@@ -40,7 +40,7 @@ $errors = is_array($errors ?? null) ? $errors : [];
         <div class="auth-field <?= !empty($errors['username']) ? 'auth-field--error' : '' ?>">
             <label for="reg-username" class="auth-field__label">
                 <?= sanitize((string)__('auth.username')) ?>
-                <span class="auth-field__required" aria-hidden="true">*</span>
+                <span class="auth-field__required required-tooltip" aria-hidden="true" data-tooltip="<?= sanitize((string)__('errors.required_field')) ?>">*</span>
             </label>
             <div class="auth-field__control">
                 <i class="fa-solid fa-user auth-field__icon" aria-hidden="true"></i>
@@ -71,7 +71,7 @@ $errors = is_array($errors ?? null) ? $errors : [];
         <div class="auth-field <?= !empty($errors['email']) ? 'auth-field--error' : '' ?>">
             <label for="reg-email" class="auth-field__label">
                 <?= sanitize((string)__('auth.email')) ?>
-                <span class="auth-field__required" aria-hidden="true">*</span>
+                <span class="auth-field__required required-tooltip" aria-hidden="true" data-tooltip="<?= sanitize((string)__('errors.required_field')) ?>">*</span>
             </label>
             <div class="auth-field__control">
                 <i class="fa-solid fa-envelope auth-field__icon" aria-hidden="true"></i>

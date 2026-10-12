@@ -434,6 +434,9 @@ final class SqlAuditScanner
         if (str_starts_with($relPath, 'database/migrations/')) {
             return 'migration';
         }
+        if (str_starts_with($relPath, 'database/')) {
+            return 'infrastructure';
+        }
         if (str_starts_with($relPath, 'tests/')) {
             return 'test';
         }
@@ -590,6 +593,10 @@ final class SqlAuditScanner
 
         if (str_starts_with($relPath, 'app/Database/') || in_array($relPath, self::ALLOWLISTED_CORE_FILES, true) || str_starts_with($relPath, 'framework/src/Adapter/Database/')) {
             return 'core_engine';
+        }
+
+        if (str_starts_with($relPath, 'database/')) {
+            return 'repository_eligible_for_orm';
         }
 
         if (preg_match('/\bWITH\s+(?:RECURSIVE\s+)?[a-zA-Z0-9_]+\s+AS\b/i', $content) === 1 || preg_match('/\bOVER\s*\(/i', $content) === 1) {

@@ -110,4 +110,30 @@ final class TextPresenterTest extends TestCase
         self::assertSame('Bread &amp; Butter', $dummy->testSanitize('Bread &amp; Butter'));
         self::assertSame('Bread &amp; Butter', $dummy->testSanitize('Bread & Butter'));
     }
+
+    public function testNormalizeTitleResolvesLocalizedJsonString(): void
+    {
+        $json = json_encode([
+            'tr' => 'Anime ve Manga Takibi: Nereden Başlamalı, Nasıl Takip Edilmeli?',
+            'en' => 'Anime and Manga Tracking: Where to Start, How to Follow?',
+        ], JSON_UNESCAPED_UNICODE);
+
+        $normalizedEn = TextPresenter::normalizeTitle($json, 'en');
+        self::assertSame('Anime and Manga Tracking: Where to Start, How to Follow?', $normalizedEn);
+
+        $normalizedTr = TextPresenter::normalizeTitle($json, 'tr');
+        self::assertSame('Anime ve Manga Takibi: Nereden Başlamalı, Nasıl Takip Edilmeli?', $normalizedTr);
+    }
+
+    public function testNormalizeTitleResolvesHtmlEntityEncodedJsonString(): void
+    {
+        $raw = '{"tr":"Anime & Manga Rehberi","en":"Anime & Manga Guide"}';
+        $entityEncoded = htmlspecialchars($raw, ENT_QUOTES, 'UTF-8');
+
+        $normalizedTr = TextPresenter::normalizeTitle($entityEncoded, 'tr');
+        self::assertSame('Anime &amp; Manga Rehberi', $normalizedTr);
+
+        $normalizedEn = TextPresenter::normalizeTitle($entityEncoded, 'en');
+        self::assertSame('Anime &amp; Manga Guide', $normalizedEn);
+    }
 }

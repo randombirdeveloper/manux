@@ -96,4 +96,12 @@ final class MarkdownEditorFormatterTest extends TestCase
         self::assertStringNotContainsString('<script>', $result);
         self::assertStringNotContainsString('onerror', $result);
     }
+
+    public function testRenderBlogPreservesHtmlParagraphs(): void
+    {
+        $input = '<p>Tarihî romantizm mangalarında mekân yalnızca dekor değildir.</p>';
+        $result = $this->formatter->renderBlog($input);
+        self::assertStringContainsString('<p>Tarihî romantizm mangalarında mekân yalnızca dekor değildir.</p>', $result);
+        self::assertStringNotContainsString('&lt;p&gt;', $result);
+    }
 }

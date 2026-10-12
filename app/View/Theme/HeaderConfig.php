@@ -131,7 +131,54 @@ class HeaderConfig
     {
         $nav = $this->get('primary_nav', []);
         if (!is_array($nav)) {
-            return [];
+            $nav = [];
+        }
+
+        $existingRoutes = [];
+        foreach ($nav as $item) {
+            if (!empty($item['route'])) {
+                $existingRoutes[$item['route']] = true;
+            }
+            if (!empty($item['url'])) {
+                $existingRoutes[$item['url']] = true;
+            }
+        }
+
+        $locale = function_exists('current_locale') ? (string)current_locale() : 'tr';
+        $contentLinks = (array)\App\Events\Hook::applyFilters('forum.navigation.contents', [], [
+            'locale' => $locale,
+            'user_id' => (int)($_SESSION['user_id'] ?? 0),
+            'tenant_id' => (string)($_SESSION['tenant_id'] ?? 'default'),
+        ]);
+
+        foreach ($contentLinks as $cItem) {
+            $url = (string)($cItem['url'] ?? '');
+            $key = (string)($cItem['key'] ?? '');
+            $route = $key === 'blog' ? 'blog.index' : $key;
+            if ($url !== '' && !isset($existingRoutes[$route]) && !isset($existingRoutes[$url])) {
+                $existingRoutes[$route] = true;
+                $existingRoutes[$url] = true;
+                $nav[] = [
+                    'route' => $route,
+                    'label' => $cItem['label'] ?? null,
+                    'label_key' => $key === 'blog' ? 'theme.sidebar_nav.blog' : ($cItem['label_key'] ?? null),
+                    'url' => $url,
+                    'icon' => $cItem['icon'] ?? 'fa-newspaper',
+                ];
+            }
+        }
+
+        if (!isset($existingRoutes['blog.index']) && class_exists(\App\Core\Routing\RouteCatalog::class)) {
+            $catalog = \App\Core\Routing\RouteCatalog::getDefaultInstance();
+            if ($catalog->has('blog.index')) {
+                $blogUrl = function_exists('route') ? route('blog.index', [], $locale) : '/blog';
+                $nav[] = [
+                    'route' => 'blog.index',
+                    'label_key' => 'theme.sidebar_nav.blog',
+                    'url' => $blogUrl,
+                    'icon' => 'fa-newspaper',
+                ];
+            }
         }
 
         $order = $this->get('nav_order') ?? $this->get('primary_nav_order');

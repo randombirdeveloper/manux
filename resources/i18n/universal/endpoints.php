@@ -301,7 +301,18 @@ return array (
   'api.v1.user_blocks.delete' => '/api/v1/user-blocks/{id}',
   'api.v1.user_blocks.index' => '/api/v1/user-blocks',
   'api.v2.get.version' => '/api/v2/version',
+  'api.admin.spotlight' => '/api/v1/admin/spotlight',
+  'api.v1.get.profile.moderation_info' => '/api/v1/profile/{id}/moderation-info',
+  'api.v1.post.profile.warn' => '/api/v1/profile/{id}/warn',
+  'api.v1.post.profile.ban' => '/api/v1/profile/{id}/ban',
+  'api.v1.post.profile.revoke_ban' => '/api/v1/profile/{id}/revoke-ban/{banId}',
+  'api.v1.post.profile.revoke_warning' => '/api/v1/profile/{id}/revoke-warning/{warningId}',
+  'api.v1.post.profile.change_role' => '/api/v1/profile/{id}/change-role',
+  'api.v1.lists.like' => '/api/v1/lists/{kind}/{id}/like',
+  'api.v1.lists.unlike' => '/api/v1/lists/{kind}/{id}/like',
+  'forum_overview.fragment' => '/overview/fragment',
   'docs.index' => '/api/docs',
   'docs.spec' => '/api/docs/spec',
   'graphql' => '/graphql',
 );
+

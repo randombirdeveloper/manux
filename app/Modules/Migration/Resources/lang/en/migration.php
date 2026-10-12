@@ -63,6 +63,7 @@ return [
     'source_id' => 'Source ID',
     'message' => 'Message',
     'errors' => [
+        'archive_invalid' => 'The migration archive is invalid or unsafe.',
         'analysis_failed' => 'Source analysis failed: :error',
         'creation_failed' => 'Failed to create migration run: :error',
         'selection_failed' => 'Failed to save feature selection: :error',

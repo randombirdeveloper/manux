@@ -40,6 +40,14 @@ return [
         'announcement_welcome' => 'Welcome to our community! You can join discussions, share your experiences, and ask questions.',
         'stats' => 'Statistics',
     ],
+    'home' => [
+        'featured_community_title' => 'Featured Community Categories',
+        'featured_community_desc' => 'Trending conversations, general discussions, and community gathering places.',
+        'popular_anime_title' => 'Popular Anime & Manga Titles',
+        'popular_anime_desc' => 'Focused, compact discussion rooms for the most talked-about titles.',
+        'view_all_categories' => 'View all categories',
+        'view_all_anime' => 'View all anime & manga titles',
+    ],
     'compiled_success' => 'Theme CSS stylesheet compiled successfully',
     'customizer' => [
         'tab_colors' => 'Color Scheme',
@@ -54,6 +62,11 @@ return [
         'mode_gray' => 'Gray Mode',
         'mode_light' => 'Light Mode',
         'mode_ocean' => 'Ocean Blue Mode',
+        'font_preset_title' => 'Typography Scheme',
+        'font_preset_modern' => 'Modern',
+        'font_preset_jakarta' => 'Dynamic',
+        'font_preset_editorial' => 'Editorial',
+        'font_preview_sample' => 'Aa',
     ],
     'data_saver' => [
         'title' => 'Data Saver',
@@ -215,6 +228,7 @@ return [
     'navigation' => [
         'popular' => 'Popular',
         'community' => 'Community',
+        'loading_page' => 'Loading page…',
     ],
     'orientation_horizontal' => 'Compact',
     'orientation_vertical' => 'Author column',

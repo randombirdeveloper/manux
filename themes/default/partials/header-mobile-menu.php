@@ -83,20 +83,21 @@ $isAdmin = current_user_has_capability(\App\Domain\Enums\SystemCapability::ADMIN
         <?php endforeach; ?>
     </div>
 
-    <div class="border-t border-white/10 pt-2 mt-2">
-        <div class="flex items-center justify-between py-2">
-            <span class="text-xs text-muted"><?= sanitize((string)__('theme.header.toggle_theme')) ?></span>
-            <?php load_partial('theme-mode-toggle', ['themeModeId' => 'mobile-theme-toggle', 'menuId' => 'mobile-theme-mode-menu']); ?>
-        </div>
-        <div class="flex items-center justify-between py-2 border-t border-white/5">
-            <span class="text-xs text-muted"><?= sanitize((string)__('admin.theme_widget.title')) ?></span>
-            <button type="button" class="btn btn--ghost btn--icon btn--sm" data-theme-customizer-toggle aria-label="<?= sanitize((string)__('admin.theme_widget.title')) ?>" aria-expanded="false" aria-controls="theme-customizer-panel">
-                <i class="fa-solid fa-palette text-xs"></i>
-            </button>
-        </div>
+    <div class="mobile-nav-divider mobile-nav-divider--theme">
+        <button type="button"
+                class="mobile-nav-link mobile-nav-link--theme w-full text-left"
+                data-theme-customizer-toggle
+                aria-label="<?= sanitize((string)__('admin.theme_widget.title')) ?>"
+                aria-expanded="false"
+                aria-controls="theme-customizer-panel">
+            <i class="fa-solid fa-palette text-xs text-primary" aria-hidden="true"></i>
+            <span class="flex-1"><?= sanitize((string)__('admin.theme_widget.title')) ?></span>
+            <i class="fa-solid fa-chevron-right text-[10px] text-muted mobile-nav-link__arrow" aria-hidden="true"></i>
+        </button>
 
         <?php if ($currentUserId > 0): ?>
-            <div class="flex items-center gap-3 py-2">
+            <div class="mobile-nav-divider pt-2 mt-2">
+                <div class="flex items-center gap-3 py-2">
                 <?php if ($currentUserAvatar !== ''): ?>
                     <img src="<?= sanitize($currentUserAvatar) ?>" alt="<?= sanitize($currentUsername) ?>" class="avatar avatar-sm object-cover" />
                 <?php else: ?>
@@ -127,6 +128,10 @@ $isAdmin = current_user_has_capability(\App\Domain\Enums\SystemCapability::ADMIN
                         <span class="badge badge--primary"><?= $unreadNotificationsCount ?></span>
                     <?php endif; ?>
                 </a>
+                <a href="<?= sanitize(route('messages.index')) ?>" class="mobile-nav-link">
+                    <i class="fa-regular fa-envelope text-xs"></i>
+                    <span><?= sanitize((string)__('theme.header.messages')) ?></span>
+                </a>
                 <a href="<?= sanitize(route('bookmarks.index')) ?>" class="mobile-nav-link">
                     <i class="fa-regular fa-bookmark text-xs"></i>
                     <span><?= sanitize((string)__('theme.header.bookmarks')) ?></span>
@@ -141,7 +146,7 @@ $isAdmin = current_user_has_capability(\App\Domain\Enums\SystemCapability::ADMIN
                     'mobile' => true,
                 ]) ?>
                 <?php if ($isAdmin): ?>
-                    <a href="<?= sanitize(function_exists('route') ? route('admin.path') : admin_url()) ?>" class="mobile-nav-link text-primary">
+                    <a href="<?= sanitize(function_exists('route') ? route('admin.path') : admin_url()) ?>" class="mobile-nav-link text-primary" hx-boost="false" data-full-navigation="true" data-no-boost="true">
                         <i class="fa-solid fa-shield-halved text-xs"></i>
                         <span><?= sanitize((string)__('theme.header.admin_cp')) ?></span>
                     </a>
@@ -155,8 +160,9 @@ $isAdmin = current_user_has_capability(\App\Domain\Enums\SystemCapability::ADMIN
                     </button>
                 </form>
             </div>
+            </div>
         <?php else: ?>
-            <div class="flex items-center gap-2 pt-2">
+            <div class="mobile-nav-divider pt-2 mt-2 flex items-center gap-2">
                 <a href="<?= sanitize(route('login')) ?>" class="btn btn--ghost btn--sm flex-1 text-center">
                     <i class="fa-solid fa-right-to-bracket text-xs mr-1"></i>
                     <span><?= sanitize(__('components.navbar.login')) ?></span>

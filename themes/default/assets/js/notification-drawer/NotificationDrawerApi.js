@@ -25,7 +25,7 @@ export const fetchNotificationsData = async (drawerEl) => {
 };
 
 export const markSingleRead = async (drawerEl, id, csrfToken) => {
-  const readUrl = drawerEl?.dataset?.endpointRead ? drawerEl.dataset.endpointRead.replace(':id', encodeURIComponent(String(id))) : '';
+  const readUrl = drawerEl?.dataset?.endpointRead ? drawerEl.dataset.endpointRead.replace(/(:id|%3Aid)/gi, encodeURIComponent(String(id))) : '';
   if (!readUrl) return false;
   const resp = await fetch(readUrl, {
     method: 'POST',

@@ -6,15 +6,29 @@ namespace App\Services;
 
 final class TextPresenter
 {
-    public static function normalizeTitle(string $title): string
+    public static function normalizeTitle(string $title, ?string $locale = null): string
     {
         $decoded = html_entity_decode($title, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        if (function_exists('localized_value')) {
+            $decoded = localized_value($decoded, $locale);
+            if (is_string($decoded) && (str_contains($decoded, '&') || str_contains($decoded, '{'))) {
+                $decoded = html_entity_decode($decoded, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $decoded = localized_value($decoded, $locale);
+            }
+        }
         return sanitize($decoded);
     }
 
-    public static function safeText(string $text): string
+    public static function safeText(string $text, ?string $locale = null): string
     {
         $decoded = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        if (function_exists('localized_value')) {
+            $decoded = localized_value($decoded, $locale);
+            if (is_string($decoded) && (str_contains($decoded, '&') || str_contains($decoded, '{'))) {
+                $decoded = html_entity_decode($decoded, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $decoded = localized_value($decoded, $locale);
+            }
+        }
         return sanitize($decoded);
     }
 

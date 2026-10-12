@@ -21,7 +21,7 @@ final class ExtensionCompatibilityResolver implements ExtensionCompatibilityReso
         $conflicts = [];
 
         $contractVersion = (string)($manifestData['contractVersion'] ?? '1.0');
-        $isContractOk = version_compare($contractVersion, self::SUPPORTED_CONTRACT_VERSION, '>=');
+        $isContractOk = $contractVersion === self::SUPPORTED_CONTRACT_VERSION;
         if (!$isContractOk) {
             $warnings[] = "Extension contract version {$contractVersion} is not compatible with framework contract " . self::SUPPORTED_CONTRACT_VERSION;
         }

@@ -1,8 +1,8 @@
 {
     "version": "1.0.0",
-    "generated_at": "2026-10-12T16:55:05Z",
+    "generated_at": "2026-10-12T18:11:39Z",
     "total_permissions": 54,
-    "total_secured_routes": 500,
+    "total_secured_routes": 507,
     "permissions": [
         {
             "permission": "blog.edit_any",
@@ -629,6 +629,7 @@
                 "admin.maintenance.poster.upload",
                 "admin.maintenance.poster.delete",
                 "admin.maintenance.poster.reset",
+                "admin.maintenance.preview",
                 "admin.mail_templates",
                 "admin.mail_templates.create",
                 "admin.mail_templates.edit",
@@ -1964,6 +1965,48 @@
             "scope": "api",
             "methods": [
                 "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.dm.recipients",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.dm.messages",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.post.dm.delete",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.post.dm.read",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.post.dm.seen",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.post.dm.typing",
+            "scope": "api",
+            "methods": [
+                "POST"
             ]
         },
         {

@@ -32,7 +32,7 @@ final class DataSaverPluginTest extends TestCase
         $plugin = new DataSaverPlugin();
 
         self::assertSame('data_saver', $plugin->getSlug());
-        self::assertSame('1.0.0', $plugin->getVersion());
+        self::assertSame('1.1.0', $plugin->getVersion());
         self::assertNotEmpty($plugin->getName());
         self::assertNotEmpty($plugin->getAuthor());
         self::assertNotEmpty($plugin->getDescription());

@@ -15,7 +15,8 @@ final class ExtensionPackageStager
         private readonly string $pluginsDir = '',
         private readonly string $stagingDir = '',
         private readonly string $backupsDir = '',
-        private readonly string $configDir = ''
+        private readonly string $configDir = '',
+        private readonly ?ExtensionZipValidator $zipValidator = null
     ) {
     }
 
@@ -199,18 +200,18 @@ final class ExtensionPackageStager
             return false;
         }
 
+        $validator = $this->zipValidator ?? new ExtensionZipValidator();
+        if (!$validator->validateZipArchive($backupPath)['valid']) {
+            return false;
+        }
+
         if (is_dir($targetDir)) {
             $this->recursiveDelete($targetDir);
         }
 
-        mkdir($targetDir, 0755, true);
-        $zip = new ZipArchive();
-        if ($zip->open($backupPath) !== true) {
+        if (!$validator->extractValidatedArchive($backupPath, $targetDir)) {
             return false;
         }
-
-        $zip->extractTo($targetDir);
-        $zip->close();
 
         ExtensionAutoloader::getInstance()->clearCache();
         return true;

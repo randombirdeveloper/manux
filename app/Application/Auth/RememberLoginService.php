@@ -30,7 +30,7 @@ final class RememberLoginService
     public function setCookie(string $token): void
     {
         $expires = time() + self::TTL_SECONDS;
-        $isSecure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443);
+        $isSecure = function_exists('is_https') ? is_https() : ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443));
 
         setcookie(self::COOKIE_NAME, $token, [
             'expires' => $expires,
@@ -45,7 +45,7 @@ final class RememberLoginService
 
     public function clearCookie(): void
     {
-        $isSecure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443);
+        $isSecure = function_exists('is_https') ? is_https() : ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443));
 
         setcookie(self::COOKIE_NAME, '', [
             'expires' => time() - 3600,

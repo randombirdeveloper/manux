@@ -63,6 +63,7 @@ return [
     'source_id' => 'Kaynak ID',
     'message' => 'Açıklama',
     'errors' => [
+        'archive_invalid' => 'Geçiş arşivi geçersiz veya güvenli değil.',
         'analysis_failed' => 'Kaynak analizinde hata oluştu: :error',
         'creation_failed' => 'Geçiş oturumu oluşturulamadı: :error',
         'selection_failed' => 'Eşleme seçenekleri kaydedilemedi: :error',

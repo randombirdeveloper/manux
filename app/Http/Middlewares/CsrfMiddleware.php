@@ -143,7 +143,7 @@ class CsrfMiddleware implements MiddlewareInterface
                 session_set_cookie_params([
                     'httponly' => true,
                     'samesite' => 'Strict',
-                    'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+                    'secure' => function_exists('is_https') ? is_https() : (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
                 ]);
             }
             session_start();
@@ -159,6 +159,15 @@ class CsrfMiddleware implements MiddlewareInterface
             $appHost = strtolower(explode(':', $appHost)[0]);
 
             if ($originHost !== '' && $originHost !== $appHost) {
+                $forwardedHost = $request->getHeaderLine('X-Forwarded-Host') ?: ($_SERVER['HTTP_X_FORWARDED_HOST'] ?? '');
+                if ($forwardedHost !== '') {
+                    $candidates = explode(',', $forwardedHost);
+                    $firstCandidate = strtolower(explode(':', trim($candidates[0]))[0]);
+                    if ($firstCandidate === $originHost) {
+                        return true;
+                    }
+                }
+
                 $localHosts = ['localhost', '127.0.0.1', '::1'];
                 if (in_array($originHost, $localHosts, true) && in_array($appHost, $localHosts, true)) {
                     return true;

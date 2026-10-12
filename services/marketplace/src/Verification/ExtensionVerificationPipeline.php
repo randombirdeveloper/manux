@@ -14,6 +14,11 @@ final class ExtensionVerificationPipeline
     private const MAX_UNCOMPRESSED_SIZE_BYTES = 52428800;
     private const MAX_COMPRESSION_RATIO = 100;
     private const FORBIDDEN_EXTENSIONS = ['exe', 'bat', 'sh', 'bin', 'dll', 'so', 'dylib', 'cmd', 'vbs', 'ps1'];
+    private const SUPPORTED_CAPABILITIES = [
+        'admin_routes', 'ai', 'database', 'filesystem', 'moderation', 'monitoring',
+        'network', 'payment', 'queue', 'routes', 'search', 'system_settings',
+        'translations', 'views',
+    ];
 
     public function __construct(
         private readonly ?string $signingPrivateKey = null,
@@ -138,12 +143,26 @@ final class ExtensionVerificationPipeline
             }
 
             $name = str_replace('\\', '/', (string)$stat['name']);
+            $operatingSystem = 0;
+            $externalAttributes = 0;
+            $hasExternalAttributes = $zip->getExternalAttributesIndex($i, $operatingSystem, $externalAttributes);
             if (str_contains($name, '../') || str_starts_with($name, '/') || str_starts_with($name, '..')) {
                 $zip->close();
                 return [
                     'name' => 'archive_security',
                     'status' => 'failed',
                     'error_code' => 'PATH_TRAVERSAL_DETECTED',
+                    'details' => ['file' => $name],
+                ];
+            }
+
+            $fileType = ($externalAttributes >> 16) & 0170000;
+            if ($hasExternalAttributes && $operatingSystem === ZipArchive::OPSYS_UNIX && $fileType === 0120000) {
+                $zip->close();
+                return [
+                    'name' => 'archive_security',
+                    'status' => 'failed',
+                    'error_code' => 'SYMBOLIC_LINK_DETECTED',
                     'details' => ['file' => $name],
                 ];
             }
@@ -249,6 +268,15 @@ final class ExtensionVerificationPipeline
             ];
         }
 
+        if (($manifestData['contractVersion'] ?? null) !== '3.0') {
+            return [
+                'name' => 'manifest_schema',
+                'status' => 'failed',
+                'error_code' => 'UNSUPPORTED_CONTRACT_VERSION',
+                'details' => ['contract_version' => $manifestData['contractVersion']],
+            ];
+        }
+
         return [
             'name' => 'manifest_schema',
             'status' => 'passed',
@@ -270,7 +298,7 @@ final class ExtensionVerificationPipeline
             if ($file->isFile() && $file->getExtension() === 'php') {
                 $output = [];
                 $returnCode = 0;
-                exec(escapeshellarg(PHP_BINARY) . ' -l ' . escapeshellarg($file->getRealPath()), $output, $returnCode);
+                exec(escapeshellarg(PHP_BINARY) . ' -l ' . escapeshellarg($file->getRealPath()) . ' 2>&1', $output, $returnCode);
                 if ($returnCode !== 0) {
                     $syntaxErrors[] = [
                         'file' => substr($file->getRealPath(), strlen($dir) + 1),
@@ -322,6 +350,38 @@ final class ExtensionVerificationPipeline
     private function checkCapabilities(string $dir, array $manifest): array
     {
         $declaredCapabilities = (array)($manifest['capabilities'] ?? []);
+        $invalidCapabilities = array_values(array_filter(
+            $declaredCapabilities,
+            static fn (mixed $capability): bool => !is_string($capability) || !in_array($capability, self::SUPPORTED_CAPABILITIES, true)
+        ));
+        if ($invalidCapabilities !== [] || count($declaredCapabilities) !== count(array_unique($declaredCapabilities))) {
+            return [
+                'name' => 'capability_verification',
+                'status' => 'failed',
+                'error_code' => 'INVALID_CAPABILITY_DECLARATION',
+                'details' => ['invalid' => $invalidCapabilities],
+            ];
+        }
+
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($dir, RecursiveDirectoryIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::LEAVES_ONLY
+        );
+        foreach ($iterator as $file) {
+            if (!$file->isFile() || $file->getExtension() !== 'php') {
+                continue;
+            }
+            $code = (string)file_get_contents($file->getRealPath());
+            if (preg_match('/\b(?:exec|shell_exec|system|passthru|proc_open|popen)\s*\(/i', $code) === 1) {
+                return [
+                    'name' => 'capability_verification',
+                    'status' => 'failed',
+                    'error_code' => 'FORBIDDEN_PROCESS_EXECUTION',
+                    'details' => ['file' => substr($file->getRealPath(), strlen($dir) + 1)],
+                ];
+            }
+        }
+
         return [
             'name' => 'capability_verification',
             'status' => 'passed',

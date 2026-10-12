@@ -2,11 +2,18 @@
 
 declare(strict_types=1);
 
-$isSidebarLayoutActive = isset($isSidebarLayout) ? (bool)$isSidebarLayout : false;
+$isSidebarLayoutActive = isset($shellModel)
+    ? $shellModel->isSidebarLayout
+    : (isset($isSidebarLayout) ? (bool)$isSidebarLayout : false);
 $activeCommunityPos = isset($_COOKIE['community_layout_position']) && in_array($_COOKIE['community_layout_position'], ['side', 'bottom'], true)
     ? $_COOKIE['community_layout_position']
     : 'side';
-$isDataSaverActive = class_exists(\App\Plugins\DataSaverPlugin\DataSaverPlugin::class) && \App\Plugins\DataSaverPlugin\DataSaverPlugin::isAttached();
+$activeFontPreset = isset($headModel) && isset($headModel->fontPreset)
+    ? $headModel->fontPreset
+    : (isset($_COOKIE['theme_font_preset']) && in_array($_COOKIE['theme_font_preset'], ['modern', 'jakarta', 'editorial'], true)
+        ? $_COOKIE['theme_font_preset']
+        : 'modern');
+$isDataSaverActive = function_exists('plugin_active') && plugin_active('data_saver');
 ?>
 <button type="button" id="theme-customizer-toggle" data-theme-customizer-toggle aria-label="<?= sanitize(__('admin.theme_widget.title')) ?>" aria-expanded="false" aria-controls="theme-customizer-panel" title="<?= sanitize(__('admin.theme_widget.title')) ?>" class="theme-customizer-toggle">
     <i class="fa-solid fa-palette"></i>
@@ -77,6 +84,24 @@ $isDataSaverActive = class_exists(\App\Plugins\DataSaverPlugin\DataSaverPlugin::
                 </button>
                 <button type="button" data-theme-accent="cyan" aria-pressed="false" title="<?= sanitize(__('admin.theme_widget.cyber_blue')) ?>" class="theme-accent-btn">
                     <i class="fa-solid fa-check opacity-0 check-icon"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="theme-customizer-section">
+            <label class="theme-customizer-label"><?= sanitize(__('theme.customizer.font_preset_title')) ?></label>
+            <div class="theme-customizer-grid-3">
+                <button type="button" data-font-preset="modern" aria-pressed="<?= $activeFontPreset === 'modern' ? 'true' : 'false' ?>" class="theme-font-btn <?= $activeFontPreset === 'modern' ? 'active' : '' ?>">
+                    <span class="theme-font-btn__icon" aria-hidden="true"><?= sanitize(__('theme.customizer.font_preview_sample')) ?></span>
+                    <span class="theme-font-btn__label"><?= sanitize(__('theme.customizer.font_preset_modern')) ?></span>
+                </button>
+                <button type="button" data-font-preset="jakarta" aria-pressed="<?= $activeFontPreset === 'jakarta' ? 'true' : 'false' ?>" class="theme-font-btn <?= $activeFontPreset === 'jakarta' ? 'active' : '' ?>">
+                    <span class="theme-font-btn__icon" aria-hidden="true"><?= sanitize(__('theme.customizer.font_preview_sample')) ?></span>
+                    <span class="theme-font-btn__label"><?= sanitize(__('theme.customizer.font_preset_jakarta')) ?></span>
+                </button>
+                <button type="button" data-font-preset="editorial" aria-pressed="<?= $activeFontPreset === 'editorial' ? 'true' : 'false' ?>" class="theme-font-btn <?= $activeFontPreset === 'editorial' ? 'active' : '' ?>">
+                    <span class="theme-font-btn__icon" aria-hidden="true"><?= sanitize(__('theme.customizer.font_preview_sample')) ?></span>
+                    <span class="theme-font-btn__label"><?= sanitize(__('theme.customizer.font_preset_editorial')) ?></span>
                 </button>
             </div>
         </div>

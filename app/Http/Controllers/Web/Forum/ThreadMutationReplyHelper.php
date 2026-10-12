@@ -45,6 +45,20 @@ final class ThreadMutationReplyHelper
         $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
         $content = trim((string)($body['content'] ?? ''));
         if ($content === '') {
+            $isJson = str_contains($request->getHeaderLine('Accept'), 'application/json')
+                || str_contains((string)$request->getHeaderLine('Content-Type'), 'application/json')
+                || strtolower((string)$request->getHeaderLine('X-Requested-With')) === 'xmlhttprequest';
+            if ($isJson) {
+                return new Psr7Response(422, ['Content-Type' => 'application/json; charset=utf-8'], (string)json_encode([
+                    'success' => false,
+                    'error' => $this->translator->trans('errors.content_required'),
+                    'code' => 'content_required',
+                    'data' => [
+                        'code' => 'content_required',
+                        'error' => $this->translator->trans('errors.content_required'),
+                    ],
+                ], JSON_UNESCAPED_UNICODE));
+            }
             $_SESSION['flash_error'] = $this->translator->trans('errors.content_required');
             $redirectUrl = function_exists('thread_url') ? thread_url($thread) : route('threads.show', ['id' => $threadId]);
             return new Psr7Response(302, ['Location' => $redirectUrl], '');
@@ -119,7 +133,7 @@ final class ThreadMutationReplyHelper
     private function resolveUserId(Psr7Request $request, string $guestNickname): int
     {
         $userId = WebAuthHelper::getUserId() ?? (int)$request->getAttribute('auth_user_id', 0);
-        if ($userId <= 0 && $guestNickname !== '') {
+        if ($userId <= 0 && ($guestNickname !== '' || (bool)$request->getAttribute('is_guest_access', false))) {
             return 0;
         }
         if ($userId <= 0) {

@@ -64,8 +64,9 @@ class AdminCategoryController extends AbstractAdminController
     public function store(Psr7Request $request): Psr7Response
     {
         $body = $this->getRequestBody($request);
-        $uploadedPath = $this->handleImageUpload($request);
-        $category = $this->commands->create($this->toWriteData($body, $uploadedPath, true));
+        $uploadedPath = $this->handleImageUpload($request, 'image_file');
+        $uploadedBannerPath = $this->handleImageUpload($request, 'banner_file');
+        $category = $this->commands->create($this->toWriteData($body, $uploadedPath, $uploadedBannerPath, true));
 
         if ($category->id !== null) {
             $this->seoWriter->saveSeoForCategory($category->id, $body);
@@ -99,8 +100,9 @@ class AdminCategoryController extends AbstractAdminController
     public function update(Psr7Request $request, int $id): Psr7Response
     {
         $body = $this->getRequestBody($request);
-        $uploadedPath = $this->handleImageUpload($request);
-        $category = $this->commands->update($id, $this->toWriteData($body, $uploadedPath, false));
+        $uploadedPath = $this->handleImageUpload($request, 'image_file');
+        $uploadedBannerPath = $this->handleImageUpload($request, 'banner_file');
+        $category = $this->commands->update($id, $this->toWriteData($body, $uploadedPath, $uploadedBannerPath, false));
         if (!$category instanceof Category) {
             return $this->redirect(route('admin.categories'));
         }
@@ -178,11 +180,13 @@ class AdminCategoryController extends AbstractAdminController
         return $this->redirect(route('admin.categories'));
     }
 
-    private function toWriteData(array $body, ?string $uploadedPath, bool $creating): CategoryWriteData
+    private function toWriteData(array $body, ?string $uploadedPath, ?string $uploadedBannerPath, bool $creating): CategoryWriteData
     {
         $parentId = isset($body['parent_id']) ? (int)$body['parent_id'] : 0;
         $imageWasProvided = $creating || $uploadedPath !== null || array_key_exists('image', $body) || array_key_exists('image_url', $body);
         $imageValue = trim((string)($body['image'] ?? $body['image_url'] ?? ''));
+        $bannerImageWasProvided = $creating || $uploadedBannerPath !== null || array_key_exists('banner_image', $body) || array_key_exists('banner_image_url', $body);
+        $bannerImageValue = trim((string)($body['banner_image'] ?? $body['banner_image_url'] ?? ''));
         $accessType = isset($body['access_type']) && in_array($body['access_type'], ['whitelist', 'blacklist'], true)
             ? (string)$body['access_type']
             : null;
@@ -224,14 +228,22 @@ class AdminCategoryController extends AbstractAdminController
             active: $creating && !array_key_exists('is_active', $body) ? true : !empty($body['is_active']),
             roles: (array)($body['allowed_roles'] ?? []),
             rolesWereProvided: $creating || array_key_exists('allowed_roles', $body),
-            isPopular: !empty($body['is_popular'])
+            isPopular: !empty($body['is_popular']),
+            bannerImage: $uploadedBannerPath ?? ($bannerImageValue !== '' ? $bannerImageValue : null),
+            bannerImageWasProvided: $bannerImageWasProvided,
+            showOnHomepage: !empty($body['show_on_homepage']),
+            homepageOrder: isset($body['homepage_order']) ? (int)$body['homepage_order'] : 0,
+            homepageVariant: !empty($body['homepage_variant']) && in_array($body['homepage_variant'], ['standard', 'anime'], true) ? (string)$body['homepage_variant'] : 'standard',
+            homepageLabel: !empty($body['homepage_label']) ? trim((string)$body['homepage_label']) : null,
+            sectionKey: !empty($body['section_key']) ? trim((string)$body['section_key']) : null,
+            allowedContentTypes: !empty($body['allowed_content_types']) ? (is_array($body['allowed_content_types']) ? implode(',', $body['allowed_content_types']) : trim((string)$body['allowed_content_types'])) : null
         );
     }
 
-    private function handleImageUpload(Psr7Request $request): ?string
+    private function handleImageUpload(Psr7Request $request, string $field): ?string
     {
         $uploadedFiles = $request->getUploadedFiles();
-        $file = $uploadedFiles['image_file'] ?? null;
+        $file = $uploadedFiles[$field] ?? null;
         return $file instanceof UploadedFileInterface ? $this->imageUploader->upload($file) : null;
     }
 }

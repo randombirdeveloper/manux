@@ -36,31 +36,6 @@ class ForumController
         $page = max(1, (int)($request->getQueryParams()['page'] ?? 1));
         $threads = $this->threadProvider->getData(['limit' => 10, 'offset' => ($page - 1) * 10, 'enrich' => true]);
         $hasMore = count($threads) === 10;
-        $isBoosted = (bool)$request->getAttribute('is_boosted', false)
-            || strtolower($request->getHeaderLine('HX-Boosted')) === 'true';
-        $isHtmx = (bool)$request->getAttribute('is_htmx', false)
-            || strtolower($request->getHeaderLine('HX-Request')) === 'true';
-
-        if ($isHtmx && !$isBoosted) {
-            $html = $this->view->render('threads/page', [
-                'threads' => $threads,
-                'page' => $page,
-                'hasMore' => $hasMore,
-            ]);
-            $currentPath = $request->getUri()->getPath();
-            return new Psr7Response(200, [
-                'Content-Type' => 'text/html; charset=utf-8',
-                'HX-Push-Url' => ($currentPath !== '' ? $currentPath : route('forum.index')) . '?page=' . $page,
-            ], $html);
-        }
-
-        $contextData = [
-            'threads' => $threads,
-            'categories' => $this->categoryProvider->getData(),
-            'thread_page' => $page,
-            'has_more_threads' => $hasMore,
-        ];
-
         $routeName = (string)($request->getAttribute('route_name') ?? '');
         $path = '/' . trim($request->getUri()->getPath(), '/');
         $categoriesPaths = [];
@@ -74,6 +49,40 @@ class ForumController
             }
         }
         $isCategories = ($routeName === 'categories.index') || in_array($path, $categoriesPaths, true);
+
+        $isHistoryRestore = (bool)$request->getAttribute('is_history_restore', false)
+            || strtolower($request->getHeaderLine('HX-History-Restore-Request')) === 'true';
+        $isBoosted = (bool)$request->getAttribute('is_boosted', false)
+            || strtolower($request->getHeaderLine('HX-Boosted')) === 'true'
+            || $isHistoryRestore;
+        $isHtmx = (bool)$request->getAttribute('is_htmx', false)
+            || strtolower($request->getHeaderLine('HX-Request')) === 'true';
+
+        if (!$isCategories && !$isHistoryRestore && $isHtmx && !$isBoosted) {
+            $html = $this->view->render('threads/page', [
+                'threads' => $threads,
+                'page' => $page,
+                'hasMore' => $hasMore,
+            ]);
+            $currentPath = $request->getUri()->getPath();
+            return new Psr7Response(200, [
+                'Content-Type' => 'text/html; charset=utf-8',
+                'HX-Push-Url' => ($currentPath !== '' ? $currentPath : route('forum.index')) . '?page=' . $page,
+            ], $html);
+        }
+
+        $categories = $isCategories
+            ? $this->categoryProvider->getData(['scope' => 'all'])
+            : $this->categoryProvider->getData(['showcase' => true]);
+
+        $contextData = [
+            'threads' => $threads,
+            'categories' => $categories,
+            'is_categories' => $isCategories,
+            'thread_page' => $page,
+            'has_more_threads' => $hasMore,
+        ];
+
         $pageType = $isCategories ? PageType::CATEGORIES_INDEX : PageType::HOME;
         if ($isCategories) {
             $contextData['title'] = (string)__('theme.sidebar_nav.categories');

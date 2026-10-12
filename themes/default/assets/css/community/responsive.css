@@ -86,8 +86,8 @@
     .overview-item { padding-right: 0; padding-left: 0; }
     .category-card__inner { padding: 14px 10px; gap: 12px; }
     .category-card__icon { width: 36px; height: 36px; min-width: 36px; min-height: 36px; font-size: 15px; }
-    .category-section .panel__header { flex-wrap: wrap; }
-    .category-section .panel__actions { margin-left: auto; }
+    .category-section .panel__header { flex-wrap: nowrap; gap: 8px; }
+    .category-section .panel__actions { margin-left: auto; flex-shrink: 0; }
     .statistics-grid { gap: 8px; }
     .stat-metric-card { padding: 12px 10px; gap: 10px; }
     .stat-metric-icon { width: 36px; height: 36px; flex: 0 0 36px; font-size: 15px; border-radius: 10px; }

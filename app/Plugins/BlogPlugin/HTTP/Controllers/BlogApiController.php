@@ -128,7 +128,7 @@ class BlogApiController
     {
         $body = $request->getParsedBody();
         $content = (string)($body['content'] ?? '');
-        $html = $this->markdownFormatter->render($content);
+        $html = $this->markdownFormatter->renderBlog($content);
 
         return $this->json(['html' => $html]);
     }

@@ -58,7 +58,10 @@ document.addEventListener('DOMContentLoaded', function() {
     const inputCatIcon = document.getElementById('inputCatIcon');
     const inputCatImage = document.getElementById('inputCatImage');
     const inputCatImageFile = document.getElementById('image_file');
+    const inputCatBannerImage = document.getElementById('inputCatBannerImage');
+    const inputCatBannerFile = document.getElementById('banner_file');
     const iconPreviewContainer = document.getElementById('catIconPreviewBox');
+    const bannerPreviewContainer = document.getElementById('catBannerPreviewBox');
     const inputIconSearch = document.getElementById('searchIconInput');
     const iconItems = document.querySelectorAll('.btn-icon-select');
 
@@ -84,6 +87,49 @@ document.addEventListener('DOMContentLoaded', function() {
         } catch {
             return '';
         }
+    }
+
+    function renderBannerPreview(source) {
+        if (!bannerPreviewContainer) return;
+        const image = document.createElement('img');
+        image.src = source;
+        bannerPreviewContainer.replaceChildren(image);
+    }
+
+    function renderBannerPlaceholder() {
+        if (!bannerPreviewContainer) return;
+        const placeholder = document.createElement('div');
+        placeholder.classList.add('admin-cat-banner-placeholder');
+        const icon = document.createElement('i');
+        icon.classList.add('fa-regular', 'fa-image');
+        placeholder.appendChild(icon);
+        const label = document.createElement('span');
+        label.textContent = bannerPreviewContainer.dataset.placeholderLabel || '';
+        placeholder.appendChild(label);
+        bannerPreviewContainer.replaceChildren(placeholder);
+    }
+
+    function updateBannerPreview() {
+        if (!bannerPreviewContainer) return;
+        if (inputCatBannerFile && inputCatBannerFile.files && inputCatBannerFile.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const source = typeof e.target?.result === 'string' ? e.target.result : '';
+                if (source.startsWith('data:image/')) {
+                    renderBannerPreview(source);
+                }
+            };
+            reader.readAsDataURL(inputCatBannerFile.files[0]);
+            return;
+        }
+
+        const bannerValue = inputCatBannerImage ? inputCatBannerImage.value.trim() : '';
+        const safeBannerUrl = bannerValue !== '' ? resolvePreviewImageUrl(bannerValue) : '';
+        if (safeBannerUrl !== '') {
+            renderBannerPreview(safeBannerUrl);
+            return;
+        }
+        renderBannerPlaceholder();
     }
 
     function updatePreview() {
@@ -131,6 +177,12 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     if (inputCatImageFile) {
         inputCatImageFile.addEventListener('change', updatePreview);
+    }
+    if (inputCatBannerImage) {
+        inputCatBannerImage.addEventListener('input', updateBannerPreview);
+    }
+    if (inputCatBannerFile) {
+        inputCatBannerFile.addEventListener('change', updateBannerPreview);
     }
 
     if (inputIconSearch) {

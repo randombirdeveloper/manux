@@ -33,6 +33,9 @@ export class DesignerTreeRenderer {
       'hdr-search': window.ForumDesignerI18n?.node_quick_search || '',
       'header-user-menu': window.ForumDesignerI18n?.node_header_user_menu || '',
       'hdr-user-menu': window.ForumDesignerI18n?.node_header_user_menu || '',
+      blog_slider: window.ForumDesignerI18n?.widget_blog_slider || 'Blog Slider',
+      'blog-slider': window.ForumDesignerI18n?.widget_blog_slider || 'Blog Slider',
+      'sec-blog-slider': window.ForumDesignerI18n?.widget_blog_slider || 'Blog Slider',
     };
 
     const iconMap = {

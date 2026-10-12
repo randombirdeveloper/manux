@@ -27,7 +27,7 @@ declare(strict_types=1);
                 <div class="admin-field-group">
                     <label class="admin-field-label" for="ban_ip_address">
                         <span><?= sanitize(__('admin.modules.security_center.ip_address')) ?></span>
-                        <span class="admin-field-required" aria-hidden="true">*</span>
+                        <span class="admin-field-required required-tooltip" aria-hidden="true" data-tooltip="<?= sanitize((string)__('errors.required_field')) ?>">*</span>
                     </label>
                     <div class="admin-field-with-icon">
                         <span class="admin-field-icon" aria-hidden="true"><i class="fa-solid fa-network-wired"></i></span>

@@ -52,7 +52,11 @@ $profileUrl = $recipientId > 0 && function_exists('route')
          data-i18n-search-no-results="<?= sanitize((string)__('messages.dm_search_no_results')) ?>"
          data-i18n-send-failed="<?= sanitize((string)__('messages.dm_send_failed')) ?>"
          data-i18n-sending="<?= sanitize((string)__('messages.dm_sending')) ?>"
-         data-i18n-error-title="<?= sanitize((string)__('messages.error.title')) ?>">
+         data-i18n-error-title="<?= sanitize((string)__('messages.error.title')) ?>"
+         data-i18n-online="<?= sanitize((string)__('messages.dm_online')) ?>"
+         data-i18n-offline="<?= sanitize((string)__('messages.dm_offline')) ?>"
+         data-i18n-type-message="<?= sanitize((string)__('messages.dm_type_message')) ?>"
+         data-i18n-no-conversations="<?= sanitize((string)__('messages.dm_no_conversations')) ?>">
 
         <?php
         load_partial('messages/partials/sidebar', [

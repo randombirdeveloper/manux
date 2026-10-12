@@ -453,8 +453,8 @@ $renderedWidgets = ob_get_clean();
         <?php
         $isFirstPageUnfiltered = ($activeCategory === null && $activeTag === null && $activeAuthor === null && $search === '' && $currentPage === 1 && empty($dateFrom) && empty($dateTo));
 ?>
-        <?php if ($isFirstPageUnfiltered && $totalCount > 1): ?>
-            <div class="blog-hero-slot<?= $layoutMode === 'sidebar' ? ' hidden' : '' ?>" id="blog-hero-slot"<?= $layoutMode === 'sidebar' ? ' hidden' : '' ?>>
+        <?php if ($isFirstPageUnfiltered && $totalCount > 0): ?>
+            <div class="blog-hero-slot" id="blog-hero-slot">
                 <?= \App\View\Components\ComponentRegistry::getInstance()->get('blog_slider')?->render() ?? '' ?>
             </div>
         <?php endif; ?>

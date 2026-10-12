@@ -187,8 +187,8 @@ class ThreadListComponent extends AbstractComponent
                 false,
                 '#thread-list-region',
                 $widgetId,
-                $bodyId,
-                $storageKey
+                null,
+                null
             );
         }
 
@@ -244,20 +244,20 @@ class ThreadListComponent extends AbstractComponent
             $html .= "<nav class='pagination-nav' aria-label='{$navLabel}'>";
             if ($curPage > 1) {
                 $prevUrl = $buildPageUrl($curPage - 1);
-                $html .= "<a href='{$prevUrl}' class='btn btn--sm btn--outline' hx-get='{$prevUrl}' hx-target='#thread-list-region' hx-swap='outerHTML' hx-push-url='true'><i class='fa-solid fa-chevron-left mr-1'></i>{$prevLabel}</a>";
+                $html .= "<a href='{$prevUrl}' class='btn btn--sm btn--outline' hx-get='{$prevUrl}' hx-target='#thread-list-region' hx-swap='outerHTML' hx-push-url='true' data-pagination-nav='true'><i class='fa-solid fa-chevron-left mr-1'></i>{$prevLabel}</a>";
             }
             for ($pNum = 1; $pNum <= $totalPages; $pNum++) {
                 if ($pNum === 1 || $pNum === $totalPages || abs($pNum - $curPage) <= 2) {
                     $pUrl = $buildPageUrl($pNum);
                     $btnClass = $pNum === $curPage ? 'btn--primary' : 'btn--outline';
-                    $html .= "<a href='{$pUrl}' class='btn btn--sm {$btnClass}' hx-get='{$pUrl}' hx-target='#thread-list-region' hx-swap='outerHTML' hx-push-url='true'>{$pNum}</a>";
+                    $html .= "<a href='{$pUrl}' class='btn btn--sm {$btnClass}' hx-get='{$pUrl}' hx-target='#thread-list-region' hx-swap='outerHTML' hx-push-url='true' data-pagination-nav='true'>{$pNum}</a>";
                 } elseif (abs($pNum - $curPage) === 3) {
                     $html .= "<span class='text-xs text-muted px-1'>&hellip;</span>";
                 }
             }
             if ($curPage < $totalPages) {
                 $nextUrl = $buildPageUrl($curPage + 1);
-                $html .= "<a href='{$nextUrl}' class='btn btn--sm btn--outline' hx-get='{$nextUrl}' hx-target='#thread-list-region' hx-swap='outerHTML' hx-push-url='true'>{$nextLabel}<i class='fa-solid fa-chevron-right ml-1'></i></a>";
+                $html .= "<a href='{$nextUrl}' class='btn btn--sm btn--outline' hx-get='{$nextUrl}' hx-target='#thread-list-region' hx-swap='outerHTML' hx-push-url='true' data-pagination-nav='true'>{$nextLabel}<i class='fa-solid fa-chevron-right ml-1'></i></a>";
             }
             $html .= "</nav>";
         }
@@ -269,19 +269,20 @@ class ThreadListComponent extends AbstractComponent
             $html .= "<div class='py-3 text-center text-xs text-muted' hx-get='{$url}' hx-trigger='revealed' hx-swap='outerHTML' hx-indicator='this' aria-live='polite'><span class='htmx-indicator'>" . $this->sanitize((string)__('messages.loading')) . "</span></div>";
         }
 
-        $html .= "</section>";
-        $html .= "</div>";
-
-        return $html;
+        return $html . "</section></div>";
     }
 
     private function renderDiscussionIndex(
         array $p,
-        array $slots, array $threads, array $prefixes, string $widgetId,
-        mixed $cat, string $catBaseUrl, int $selectedPrefixId, int $totalCount
+        array $slots,
+        array $threads,
+        array $prefixes,
+        string $widgetId,
+        mixed $cat,
+        string $catBaseUrl,
+        int $selectedPrefixId,
+        int $totalCount
     ): string {
-        return (new DiscussionIndexRenderer())->render(
-            $p, $slots, $threads, $prefixes, $widgetId, $cat, $catBaseUrl, $selectedPrefixId, $totalCount
-        );
+        return (new DiscussionIndexRenderer())->render($p, $slots, $threads, $prefixes, $widgetId, $cat, $catBaseUrl, $selectedPrefixId, $totalCount);
     }
 }

@@ -60,6 +60,7 @@ describe('Sidebar Navigation Component', () => {
               <a href="/topics" class="sidebar-nav__link">Topics</a>
             </li>
           </ul>
+          <button type="button" data-theme-customizer-toggle data-sidebar-customizer-trigger>Theme editor</button>
         </nav>
 
         <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
@@ -140,6 +141,22 @@ describe('Sidebar Navigation Component', () => {
     backdrop.click();
     expect(document.body.hasAttribute('data-mobile-sidebar-open')).toBe(false);
     expect(layout.hasAttribute('data-mobile-sidebar-open')).toBe(false);
+  });
+
+  it('closes the mobile drawer before opening the theme customizer', () => {
+    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 768 });
+    initSidebarNav();
+
+    const toggle = document.getElementById('sidebar-toggle');
+    const customizerTrigger = document.querySelector('[data-sidebar-customizer-trigger]');
+
+    toggle.click();
+    expect(document.body.getAttribute('data-mobile-sidebar-open')).toBe('true');
+
+    customizerTrigger.click();
+    expect(document.body.hasAttribute('data-mobile-sidebar-open')).toBe(false);
+    expect(document.getElementById('app-layout').hasAttribute('data-mobile-sidebar-open')).toBe(false);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('closes mobile drawer when Escape key is pressed', () => {

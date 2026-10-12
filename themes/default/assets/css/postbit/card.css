@@ -17,6 +17,8 @@
     scroll-margin-top: 84px;
     animation: postbit-fade-in 0.35s ease-out both;
     position: relative;
+    content-visibility: auto;
+    contain-intrinsic-size: 1px 360px;
 }
 
 .postbit:hover {

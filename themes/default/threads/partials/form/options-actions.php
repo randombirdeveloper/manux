@@ -6,13 +6,15 @@ use App\View\Theme\ThemeHookEngine;
 
 ?>
 <div class="thread-composer__options" role="group">
-    <label class="thread-composer__checkbox-label thread-composer__option-card <?= $valPinned ? 'is-pinned-checked' : '' ?>">
-        <input type="checkbox" id="togglePinned" name="is_pinned" value="1" class="form-checkbox thread-composer__checkbox" <?= $valPinned ? 'checked' : '' ?> />
-        <span class="thread-composer__option-icon thread-composer__option-icon--pinned" aria-hidden="true">
-            <i class="fa-solid fa-thumbtack"></i>
-        </span>
-        <span class="thread-composer__option-text"><?= sanitize((string)__('messages.pinned')) ?></span>
-    </label>
+    <?php if (empty($isGuest)): ?>
+        <label class="thread-composer__checkbox-label thread-composer__option-card <?= $valPinned ? 'is-pinned-checked' : '' ?>">
+            <input type="checkbox" id="togglePinned" name="is_pinned" value="1" class="form-checkbox thread-composer__checkbox" <?= $valPinned ? 'checked' : '' ?> />
+            <span class="thread-composer__option-icon thread-composer__option-icon--pinned" aria-hidden="true">
+                <i class="fa-solid fa-thumbtack"></i>
+            </span>
+            <span class="thread-composer__option-text"><?= sanitize((string)__('messages.pinned')) ?></span>
+        </label>
+    <?php endif; ?>
 
     <label class="thread-composer__checkbox-label thread-composer__option-card <?= $valLocked ? 'is-locked-checked' : '' ?>">
         <input type="checkbox" id="toggleLocked" name="is_locked" value="1" class="form-checkbox thread-composer__checkbox" <?= $valLocked ? 'checked' : '' ?> />

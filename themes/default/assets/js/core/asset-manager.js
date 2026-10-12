@@ -18,13 +18,34 @@
 
   const loadedScriptUrls = new Set();
   const loadedScriptHandles = new Set();
+  const loadedScriptUrlByHandle = new Map();
   const navigationIdsByRequest = new WeakMap();
+  const manifestsByUrl = new Map();
   let activeNavigationId = 0;
   let activePageXhr = null;
-  let isInitialized = false;
+  let eventsBound = false;
+  const ASSET_LOAD_TIMEOUT_MS = 10000;
+  const VISUAL_READY_TIMEOUT_MS = 6000;
+  const DOM_QUIET_MS = 120;
 
-  function parseManifest(root) {
-    const container = root || (typeof document !== 'undefined' ? document : null);
+  function parseManifest(root, rawHtml) {
+    if (typeof rawHtml === 'string' && rawHtml.includes('navigation-assets')) {
+      try {
+        const match = rawHtml.match(/<script[^>]*id=["']navigation-assets["'][^>]*>([\s\S]*?)<\/script>/i);
+        if (match && match[1]) {
+          return JSON.parse(match[1]);
+        }
+      } catch (_) {}
+    }
+    if (typeof root === 'string') {
+      try {
+        const match = root.match(/<script[^>]*id=["']navigation-assets["'][^>]*>([\s\S]*?)<\/script>/i);
+        if (match && match[1]) {
+          return JSON.parse(match[1]);
+        }
+      } catch (_) {}
+    }
+    const container = root && typeof root === 'object' ? root : (typeof document !== 'undefined' ? document : null);
     if (!container) return null;
     const script =
       (container.querySelector ? container.querySelector('#navigation-assets') : null) ||
@@ -47,9 +68,20 @@
 
   function normalizeUrl(url) {
     try {
-      return new URL(url, document.baseURI).href;
+      const clean = String(url).replace(/&amp;/g, '&');
+      return new URL(clean, document.baseURI).href;
     } catch {
       return url;
+    }
+  }
+
+  function normalizePageUrl(url) {
+    try {
+      const normalized = new URL(String(url || ''), document.baseURI);
+      normalized.hash = '';
+      return normalized.href;
+    } catch {
+      return String(url || '');
     }
   }
 
@@ -66,6 +98,7 @@
     const link = document.createElement('link');
     link.rel = 'stylesheet';
     link.id = id;
+    link.dataset.navigationManaged = 'true';
     applyAttributes(link, styleInfo.attributes);
     link.href = styleInfo.url;
     return link;
@@ -73,6 +106,9 @@
 
   function syncStylesheets(manifestStyles, targetUrl, navId) {
     if (!Array.isArray(manifestStyles)) {
+      return Promise.resolve();
+    }
+    if (isSuperseded(navId)) {
       return Promise.resolve();
     }
 
@@ -103,8 +139,14 @@
           if (currentLink) {
             nextLink.remove();
           }
-          resolve();
-        }, 4000);
+          if (isSuperseded(navId)) {
+            nextLink.remove();
+            resolve();
+            return;
+          }
+          nextLink.remove();
+          reject(new Error(`Failed to load stylesheet: ${styleInfo.url}`));
+        }, ASSET_LOAD_TIMEOUT_MS);
 
         nextLink.onload = () => {
           clearTimeout(timeout);
@@ -134,7 +176,7 @@
     return Promise.all(cssPromises).then(() => {
       if (isSuperseded(navId)) return;
 
-      Array.from(head.querySelectorAll('link[rel="stylesheet"][id]')).forEach((link) => {
+      Array.from(head.querySelectorAll('link[data-navigation-managed="true"][rel="stylesheet"][id]')).forEach((link) => {
         if (!link.id.includes('--pending-') && !targetStyleMap.has(link.id)) {
           link.remove();
         }
@@ -169,22 +211,26 @@
       const url = scriptInfo.url;
       const handle = scriptInfo.handle || '';
       const id = scriptInfo.id || '';
+      const scriptById = id ? document.getElementById(id) : null;
 
       const alreadyLoaded =
-        loadedScriptUrls.has(url) ||
-        (handle && loadedScriptHandles.has(handle)) ||
-        (id && Boolean(document.getElementById(id))) ||
-        Boolean(document.querySelector(`script[src="${url}"]`));
+        loadedScriptUrls.has(normalizeUrl(url)) ||
+        (handle && loadedScriptUrlByHandle.get(handle) === normalizeUrl(url)) ||
+        Boolean(scriptById?.src && normalizeUrl(scriptById.src) === normalizeUrl(url)) ||
+        Array.from(document.querySelectorAll('script[src]')).some((script) => normalizeUrl(script.src) === normalizeUrl(url));
 
       if (alreadyLoaded) {
-        loadedScriptUrls.add(url);
-        if (handle) loadedScriptHandles.add(handle);
+        loadedScriptUrls.add(normalizeUrl(url));
+        if (handle) {
+          loadedScriptHandles.add(handle);
+          loadedScriptUrlByHandle.set(handle, normalizeUrl(url));
+        }
         continue;
       }
 
       await new Promise((resolve, reject) => {
         const script = document.createElement('script');
-        if (id) script.id = id;
+        if (id) script.id = scriptById ? `${id}--pending-${navId || activeNavigationId}` : id;
         const scriptType = scriptInfo.type || (scriptInfo.attributes && scriptInfo.attributes.type);
         if (scriptType) script.type = scriptType;
         if (scriptInfo.crossorigin) script.crossOrigin = scriptInfo.crossorigin;
@@ -199,20 +245,32 @@
         }
 
         const timeout = setTimeout(() => {
-          loadedScriptUrls.add(url);
-          if (handle) loadedScriptHandles.add(handle);
-          resolve();
-        }, 4000);
+          if (isSuperseded(navId)) {
+            script.remove();
+            resolve();
+            return;
+          }
+          script.remove();
+          reject(new Error(`Failed to load script: ${url}`));
+        }, ASSET_LOAD_TIMEOUT_MS);
 
         script.onload = () => {
           clearTimeout(timeout);
-          loadedScriptUrls.add(url);
-          if (handle) loadedScriptHandles.add(handle);
+          if (scriptById && scriptById !== script) {
+            scriptById.remove();
+            script.id = id;
+          }
+          loadedScriptUrls.add(normalizeUrl(url));
+          if (handle) {
+            loadedScriptHandles.add(handle);
+            loadedScriptUrlByHandle.set(handle, normalizeUrl(url));
+          }
           resolve();
         };
 
         script.onerror = () => {
           clearTimeout(timeout);
+          script.remove();
           reject(new Error(`Failed to load script: ${url}`));
         };
 
@@ -222,15 +280,139 @@
     }
   }
 
+  function nextPaint() {
+    return new Promise((resolve) => {
+      if (typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') {
+        setTimeout(resolve, 0);
+        return;
+      }
+      let resolved = false;
+      const finish = () => {
+        if (resolved) return;
+        resolved = true;
+        resolve();
+      };
+      window.requestAnimationFrame(() => window.requestAnimationFrame(finish));
+      setTimeout(finish, 100);
+    });
+  }
+
+  function waitForElementResource(element) {
+    if (element.tagName === 'IMG') {
+      if (element.loading === 'lazy') return Promise.resolve();
+      if (element.complete) {
+        return typeof element.decode === 'function' ? element.decode().catch(() => undefined) : Promise.resolve();
+      }
+      return new Promise((resolve) => {
+        element.addEventListener('load', resolve, { once: true });
+        element.addEventListener('error', resolve, { once: true });
+      });
+    }
+    if (element.tagName === 'VIDEO') {
+      if (element.readyState >= 2 || !element.currentSrc) return Promise.resolve();
+      return new Promise((resolve) => {
+        element.addEventListener('loadeddata', resolve, { once: true });
+        element.addEventListener('error', resolve, { once: true });
+      });
+    }
+    if (element.tagName === 'IFRAME') {
+      if (element.dataset.ready === 'true') return Promise.resolve();
+      return new Promise((resolve) => {
+        element.addEventListener('load', resolve, { once: true });
+        element.addEventListener('error', resolve, { once: true });
+      });
+    }
+    return Promise.resolve();
+  }
+
+  function isCriticalVisualResource(element) {
+    if (element.dataset.navigationCritical === 'true') return true;
+    if (element.hidden || element.closest('[hidden], [aria-hidden="true"]')) return false;
+    if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+      const style = window.getComputedStyle(element);
+      if (style.display === 'none' || style.visibility === 'hidden') return false;
+    }
+    if (typeof element.getBoundingClientRect !== 'function' || typeof window === 'undefined') return true;
+    const rect = element.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) return false;
+    return rect.bottom >= 0 && rect.top <= window.innerHeight * 1.25 && rect.right >= 0 && rect.left <= window.innerWidth;
+  }
+
+  function waitForDomQuiet(root) {
+    if (typeof MutationObserver === 'undefined' || !root) return Promise.resolve();
+    return new Promise((resolve) => {
+      let quietTimer = null;
+      const observer = new MutationObserver(() => {
+        clearTimeout(quietTimer);
+        quietTimer = setTimeout(finish, DOM_QUIET_MS);
+      });
+      const finish = () => {
+        clearTimeout(quietTimer);
+        observer.disconnect();
+        resolve();
+      };
+      observer.observe(root, { childList: true, subtree: true, attributes: true });
+      quietTimer = setTimeout(finish, DOM_QUIET_MS);
+    });
+  }
+
+  async function waitForVisualReadiness(rootElement, navId) {
+    if (isSuperseded(navId) || typeof document === 'undefined') return;
+    const root = rootElement?.querySelectorAll ? rootElement : (document.getElementById('main-content') || document.body);
+    const resources = root
+      ? Array.from(root.querySelectorAll('img, video, iframe')).filter(isCriticalVisualResource).map(waitForElementResource)
+      : [];
+
+    await Promise.race([
+      Promise.allSettled(resources),
+      new Promise((resolve) => setTimeout(resolve, VISUAL_READY_TIMEOUT_MS)),
+    ]);
+    if (isSuperseded(navId)) return;
+    await waitForDomQuiet(root);
+    await nextPaint();
+  }
+
+  async function preparePageForCommit(rootElement, navId) {
+    if (isSuperseded(navId)) return;
+    if (typeof window !== 'undefined' && typeof window.preparePageForCommit === 'function') {
+      await window.preparePageForCommit(rootElement || document, navId);
+    }
+  }
+
   function handleAssetLoadError(targetUrl, error) {
+    if (typeof document !== 'undefined') {
+      const bar = document.getElementById('spa-progress-bar');
+      if (bar) {
+        bar.classList.remove('is-active', 'is-loading', 'is-swapping', 'is-finished');
+        bar.classList.add('is-error');
+      }
+      const centerLoader = document.getElementById('spa-center-loader');
+      if (centerLoader) {
+        centerLoader.classList.add('is-visible');
+        centerLoader.setAttribute('aria-hidden', 'false');
+      }
+      document.dispatchEvent(
+        new CustomEvent('app:assetLoadError', {
+          bubbles: true,
+          detail: {
+            targetUrl: targetUrl || (typeof window !== 'undefined' ? window.location.href : ''),
+            error: error || null,
+          },
+        })
+      );
+    }
     if (targetUrl && typeof window !== 'undefined' && window.location) {
       window.location.href = targetUrl;
     }
   }
 
-  function triggerBeforePageChange(targetUrl, rootElement) {
-    activeNavigationId += 1;
-    const currentNavId = activeNavigationId;
+  function triggerBeforePageChange(targetUrl, rootElement, forcedNavId) {
+    if (forcedNavId !== undefined && forcedNavId !== null && forcedNavId !== 0) {
+      activeNavigationId = Math.max(activeNavigationId, forcedNavId);
+    } else {
+      activeNavigationId += 1;
+    }
+    const currentNavId = forcedNavId !== undefined && forcedNavId !== null && forcedNavId !== 0 ? forcedNavId : activeNavigationId;
     if (typeof document !== 'undefined') {
       const root = rootElement || document.getElementById('main-content') || document.body;
       document.dispatchEvent(
@@ -248,6 +430,7 @@
   }
 
   function triggerPageReady(targetUrl, rootElement, transitionType, navId) {
+    const currentNavId = navId !== undefined && navId !== null ? navId : activeNavigationId;
     if (typeof document !== 'undefined') {
       const root = rootElement || document.getElementById('main-content') || document.body;
       document.dispatchEvent(
@@ -257,19 +440,41 @@
             rootElement: root,
             targetUrl: targetUrl || (typeof window !== 'undefined' ? window.location.href : ''),
             transitionType: transitionType || 'htmx',
-            navigationId: navId !== undefined ? navId : activeNavigationId,
+            navigationId: currentNavId,
           },
         })
       );
     }
+    return currentNavId;
   }
 
-  async function handlePageTransition(targetElement, targetUrl, transitionType = 'htmx', forcedNavId) {
-    const navId = forcedNavId !== undefined ? forcedNavId : activeNavigationId;
+  async function handlePageTransition(targetElement, targetUrl, transitionType = 'htmx', forcedNavId, rawHtml) {
+    const navId = forcedNavId !== undefined && forcedNavId !== null ? forcedNavId : activeNavigationId;
     const url = targetUrl || (typeof window !== 'undefined' ? window.location.href : '');
-    const manifest = parseManifest(targetElement || document);
+    const pageUrl = normalizePageUrl(url);
+    const parsedManifest = parseManifest(targetElement || document, rawHtml);
+    const manifest = transitionType === 'history'
+      ? (manifestsByUrl.get(pageUrl) || parsedManifest)
+      : parsedManifest;
+
+    if (manifest) {
+      manifestsByUrl.set(pageUrl, manifest);
+    }
+
+    if (manifest && typeof document !== 'undefined') {
+      const existingScript = document.getElementById('navigation-assets');
+      if (existingScript) {
+        existingScript.textContent = JSON.stringify(manifest);
+      }
+    }
 
     if (!manifest) {
+      if (!isSuperseded(navId)) {
+        await preparePageForCommit(targetElement, navId);
+      }
+      if (!isSuperseded(navId)) {
+        await waitForVisualReadiness(targetElement, navId);
+      }
       if (!isSuperseded(navId)) {
         triggerPageReady(url, targetElement, transitionType, navId);
       }
@@ -277,16 +482,29 @@
     }
 
     try {
+      if (isSuperseded(navId)) {
+        return;
+      }
+
       await syncStylesheets(manifest.styles, url, navId);
-      if (isSuperseded(navId)) return;
+      if (isSuperseded(navId)) {
+        return;
+      }
 
       await syncScripts(manifest.scripts, url, navId);
+      if (isSuperseded(navId)) {
+        return;
+      }
+
+      await preparePageForCommit(targetElement, navId);
+      if (isSuperseded(navId)) return;
+
+      await waitForVisualReadiness(targetElement, navId);
       if (isSuperseded(navId)) return;
 
       triggerPageReady(url, targetElement, transitionType, navId);
     } catch (err) {
       if (isSuperseded(navId)) return;
-      triggerPageReady(url, targetElement, transitionType, navId);
       handleAssetLoadError(url, err);
     }
   }
@@ -346,28 +564,49 @@
     const scripts = document.querySelectorAll('script[src]');
     scripts.forEach((s) => {
       const src = s.getAttribute('src');
-      if (src) loadedScriptUrls.add(src);
+      if (src) loadedScriptUrls.add(normalizeUrl(src));
       if (s.id && s.id.startsWith('script-')) {
-        loadedScriptHandles.add(s.id.substring(7));
+        const handle = s.id.substring(7);
+        loadedScriptHandles.add(handle);
+        if (src) loadedScriptUrlByHandle.set(handle, normalizeUrl(src));
       }
     });
 
     const manifest = parseManifest(document);
     if (manifest && Array.isArray(manifest.scripts)) {
       manifest.scripts.forEach((s) => {
-        if (s.url) loadedScriptUrls.add(s.url);
-        if (s.handle) loadedScriptHandles.add(s.handle);
+        if (s.url) loadedScriptUrls.add(normalizeUrl(s.url));
+        if (s.handle) {
+          loadedScriptHandles.add(s.handle);
+          if (s.url) loadedScriptUrlByHandle.set(s.handle, normalizeUrl(s.url));
+        }
+      });
+    }
+
+    if (manifest) {
+      manifestsByUrl.set(normalizePageUrl(typeof window !== 'undefined' ? window.location.href : ''), manifest);
+    }
+
+    if (manifest && Array.isArray(manifest.styles)) {
+      manifest.styles.forEach((styleInfo) => {
+        if (!styleInfo?.id) return;
+        const link = document.getElementById(styleInfo.id);
+        if (link?.tagName === 'LINK') {
+          link.dataset.navigationManaged = 'true';
+        }
       });
     }
   }
 
   function init() {
-    if (isInitialized || typeof document === 'undefined') return;
-    isInitialized = true;
+    if (typeof document === 'undefined') return;
 
     registerInitialAssets();
 
-    document.addEventListener('htmx:beforeRequest', (event) => {
+    if (!eventsBound) {
+      eventsBound = true;
+
+      document.addEventListener('htmx:beforeRequest', (event) => {
       const isPageNav = isPageNavigation(event.detail);
       const isGetNav = isPageGetNavigation(event.detail);
 
@@ -386,10 +625,13 @@
 
       const url = extractRequestUrl(event.detail);
       const targetEl = event.detail?.target || document.getElementById('main-content') || document.body;
-      const navId = triggerBeforePageChange(url, targetEl);
+      const existingNavId = event.detail?.__navigationId ?? event.detail?.__progressNavId;
+      const navId = triggerBeforePageChange(url, targetEl, existingNavId);
       if (event.detail) {
+        event.detail.__navigationId = navId;
         event.detail.__assetNavId = navId;
         if (event.detail.requestConfig) {
+          event.detail.requestConfig.__navigationId = navId;
           event.detail.requestConfig.__assetNavId = navId;
         }
         if (event.detail.xhr && typeof event.detail.xhr === 'object') {
@@ -400,7 +642,9 @@
 
     document.addEventListener('htmx:beforeSwap', (event) => {
       if (!isPageNavigation(event.detail)) return;
-      const requestNavId = event.detail?.__assetNavId
+      const requestNavId = event.detail?.__navigationId
+        ?? event.detail?.__assetNavId
+        ?? event.detail?.requestConfig?.__navigationId
         ?? event.detail?.requestConfig?.__assetNavId
         ?? (event.detail?.xhr && typeof event.detail.xhr === 'object' ? navigationIdsByRequest.get(event.detail.xhr) : undefined);
 
@@ -409,6 +653,27 @@
           event.detail.shouldSwap = false;
         }
         return;
+      }
+
+      const xhr = event.detail?.xhr;
+      const resp = xhr ? xhr.responseText : '';
+      const target = event.detail?.target;
+      const isTargetingMain = target && (target.id === 'main-content' || (target.classList && target.classList.contains('site-main')));
+      if (isTargetingMain && resp && !resp.includes('id="main-content"') && !resp.includes("id='main-content'") && !resp.includes('<main')) {
+        if (event.detail) {
+          event.detail.shouldSwap = false;
+        }
+        const targetUrl = extractRequestUrl(event.detail) || xhr?.responseURL || (typeof window !== 'undefined' ? window.location.href : '');
+        if (targetUrl && typeof window !== 'undefined' && window.location) {
+          window.location.href = targetUrl;
+        }
+        return;
+      }
+
+      const manifest = parseManifest(document, resp);
+      const targetUrl = extractRequestUrl(event.detail) || xhr?.responseURL || (typeof window !== 'undefined' ? window.location.href : '');
+      if (manifest) {
+        manifestsByUrl.set(normalizePageUrl(targetUrl), manifest);
       }
     });
 
@@ -419,7 +684,11 @@
       const requestNavId = event.detail?.xhr && typeof event.detail.xhr === 'object'
         ? navigationIdsByRequest.get(event.detail.xhr)
         : undefined;
-      const navId = event.detail?.__assetNavId ?? event.detail?.requestConfig?.__assetNavId ?? requestNavId;
+      const navId = event.detail?.__navigationId
+        ?? event.detail?.__assetNavId
+        ?? event.detail?.requestConfig?.__navigationId
+        ?? event.detail?.requestConfig?.__assetNavId
+        ?? requestNavId;
 
       if (navId !== undefined && navId < activeNavigationId) {
         return;
@@ -429,7 +698,16 @@
         activePageXhr = null;
       }
 
-      handlePageTransition(targetEl, url, 'htmx', navId);
+      const mainEl = typeof document !== 'undefined' ? document.getElementById('main-content') : null;
+      if (mainEl && !mainEl.classList.contains('page-content-pending')) {
+        mainEl.classList.add('page-content-pending');
+      }
+      if (document.body && !document.body.classList.contains('is-page-assets-pending')) {
+        document.body.classList.add('is-page-assets-pending');
+      }
+
+      const rawHtml = event.detail?.xhr?.responseText || '';
+      handlePageTransition(targetEl, url, 'htmx', navId, rawHtml);
     });
 
     const handleRequestEnd = (event) => {
@@ -440,14 +718,27 @@
     document.addEventListener('htmx:afterRequest', handleRequestEnd);
     document.addEventListener('htmx:abort', handleRequestEnd);
     document.addEventListener('htmx:sendAbort', handleRequestEnd);
+    document.addEventListener('htmx:responseError', handleRequestEnd);
+    document.addEventListener('htmx:sendError', handleRequestEnd);
+    document.addEventListener('htmx:timeout', handleRequestEnd);
 
-    document.addEventListener('htmx:historyRestore', () => {
-      activeNavigationId += 1;
-      const url = typeof window !== 'undefined' ? window.location.href : '';
-      handlePageTransition(document.body, url, 'history', activeNavigationId);
+    document.addEventListener('htmx:beforeHistorySave', () => {
+      const mainEl = typeof document !== 'undefined' ? document.getElementById('main-content') : null;
+      if (mainEl) mainEl.classList.remove('page-content-swapping');
     });
 
-    triggerPageReady(typeof window !== 'undefined' ? window.location.href : '', document, 'initial', activeNavigationId);
+    document.addEventListener('htmx:historyRestore', () => {
+      const url = typeof window !== 'undefined' ? window.location.href : '';
+      const navId = triggerBeforePageChange(url, document.body);
+      handlePageTransition(document.body, url, 'history', navId);
+    });
+    }
+
+    const initialNavigationId = activeNavigationId;
+    waitForVisualReadiness(document, initialNavigationId).then(() => {
+      if (activeNavigationId !== initialNavigationId) return;
+      triggerPageReady(typeof window !== 'undefined' ? window.location.href : '', document, 'initial', initialNavigationId);
+    });
   }
 
   if (typeof document !== 'undefined') {
@@ -462,17 +753,20 @@
     parseManifest,
     syncStylesheets,
     syncScripts,
+    waitForVisualReadiness,
     handleAssetLoadError,
     triggerBeforePageChange,
     triggerPageReady,
     handlePageTransition,
+    getActiveNavigationId: () => activeNavigationId,
     getLoadedScripts: () => ({ urls: Array.from(loadedScriptUrls), handles: Array.from(loadedScriptHandles) }),
     clearLoadedState: () => {
       loadedScriptUrls.clear();
       loadedScriptHandles.clear();
+      loadedScriptUrlByHandle.clear();
+      manifestsByUrl.clear();
       activeNavigationId = 0;
       activePageXhr = null;
-      isInitialized = false;
     },
     init,
   };

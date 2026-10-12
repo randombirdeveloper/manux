@@ -17,6 +17,7 @@ final readonly class HeadViewModel
     public string $themeMode;
     public string $themeAccent;
     public string $accentClass;
+    public string $fontPreset;
     public string $csrfToken;
     public int $currentUserId;
     public int $tenantId;
@@ -35,7 +36,7 @@ final readonly class HeadViewModel
     ) {
         $this->locale = $locale ?? (string)($_SESSION['locale'] ?? ($_GET['lang'] ?? 'tr'));
         $this->siteTitle = (string)Config::get('app.name', 'Manux Forum');
-        $rawTitle = trim((string)$title);
+        $rawTitle = trim(localized_value((string)$title, $this->locale));
         $this->pageTitle = ($rawTitle !== '' && $rawTitle !== $this->siteTitle) ? $rawTitle : '';
         $this->fullTitle = $this->pageTitle !== '' ? "{$this->pageTitle} - {$this->siteTitle}" : $this->siteTitle;
 
@@ -46,6 +47,7 @@ final readonly class HeadViewModel
         $themeDefaults = $resolver->resolveThemeDefaults((string)$this->tenantId, $this->currentUserId > 0 ? $this->currentUserId : null);
         $this->themeMode = (string)($themeDefaults['mode'] ?? 'dark');
         $this->themeAccent = (string)($themeDefaults['accent'] ?? 'crimson');
+        $this->fontPreset = (string)($themeDefaults['font_preset'] ?? 'modern');
 
         $isCustomHex = (bool)preg_match('/^#[0-9a-fA-F]{6}$/', $this->themeAccent);
         $this->accentClass = $isCustomHex ? 'accent-custom' : 'accent-' . preg_replace('/[^a-zA-Z0-9_-]/', '', $this->themeAccent);

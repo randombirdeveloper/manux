@@ -55,13 +55,23 @@ if (!function_exists('renderStatCard')) {
 }
 
 if (!function_exists('render_status_card')) {
-    function render_status_card(array $props = []): string
+    function render_status_card(array $props = [], ?bool $minimal = null): string
     {
+        if ($minimal !== null) {
+            $props['minimal'] = $minimal;
+        }
         static $alertComp = null;
         if ($alertComp === null) {
             $alertComp = new \App\View\Components\AlertComponent();
         }
         return $alertComp->render($props);
+    }
+}
+
+if (!function_exists('renderStatusCard')) {
+    function renderStatusCard(array $props = [], ?bool $minimal = null): string
+    {
+        return render_status_card($props, $minimal);
     }
 }
 

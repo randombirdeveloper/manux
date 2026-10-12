@@ -19,6 +19,10 @@ const isEligibleLink = (anchor) => {
   const pathLower = url.pathname.toLowerCase();
   if (pathLower.includes('logout') || pathLower.includes('cikis') || pathLower.includes('abmelden')) return false;
 
+  if (url.pathname.includes('%7B') || url.pathname.includes('{') || url.pathname.includes('}') || url.pathname.includes('%7D')) {
+    return false;
+  }
+
   if (document.documentElement.classList.contains('data-saver-high') || document.documentElement.classList.contains('data-saver-medium')) {
     return false;
   }

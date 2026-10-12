@@ -53,6 +53,14 @@ describe('Status Card Width and Layout Policy', () => {
     expect(css).not.toMatch(/\.status-card--compact\s*\{[^}]*max-width:\s*\d+px/);
   });
 
+  it('.status-card--minimal provides minimal padding, compact icon wrap and maintains full width', () => {
+    const css = readResolvedCss(componentsCssPath);
+
+    expect(css).toMatch(/\.status-card--minimal\s*\{[^}]*padding:\s*6px\s*12px;/);
+    expect(css).toMatch(/\.status-card--minimal\s*\{[^}]*width:\s*100%;/);
+    expect(css).not.toMatch(/\.status-card--minimal\s*\{[^}]*max-width:\s*\d+px/);
+  });
+
   it('status-card responsive styles wrap actions cleanly on small screens', () => {
     const css = readResolvedCss(componentsCssPath);
 

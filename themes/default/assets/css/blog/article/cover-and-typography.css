@@ -28,6 +28,12 @@
     font-size: 26px;
 }
 
+.blog-cover-placeholder--large .blog-cover-placeholder__load-btn {
+    padding: 12px 24px;
+    font-size: 15px;
+    gap: 10px;
+}
+
 .blog-article__reading-column {
     width: 100%;
     max-width: 100%;

@@ -17,6 +17,11 @@ final class ThemeHookEngine
         $this->hooks[$hookName][$priority][] = $callback;
     }
 
+    public function hasHook(string $hookName): bool
+    {
+        return !empty($this->hooks[$hookName]);
+    }
+
     public function renderHook(string $hookName, mixed $args = []): string
     {
         if (!isset($this->hooks[$hookName])) {

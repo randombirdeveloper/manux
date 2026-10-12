@@ -148,6 +148,65 @@ class GuestIdentityMiddlewareTest extends TestCase
 
         $response = $middleware->process($request, $handler);
         $this->assertSame(422, $response->getStatusCode());
+        $payload = json_decode((string)$response->getBody(), true);
+        $this->assertSame('guest_nickname_required', $payload['code']);
+        $this->assertSame('guest_nickname_required', $payload['data']['code']);
+    }
+
+    public function testGuestMutationWithoutNicknamePreservesOldInputAndFlashesError(): void
+    {
+        $middleware = new GuestIdentityMiddleware(
+            'thread.create',
+            new GuestIdentityService(),
+            $this->createRbac(true),
+            new Translator()
+        );
+
+        $request = (new Psr7Request('POST', route_path('threads.store')))
+            ->withParsedBody(['title' => 'Sample Title', 'content' => 'Sample content']);
+
+        $handler = new class () implements RequestHandlerInterface {
+            public function handle(ServerRequestInterface $request): ResponseInterface
+            {
+                return new Psr7Response(200, [], 'OK');
+            }
+        };
+
+        $response = $middleware->process($request, $handler);
+        $this->assertSame(302, $response->getStatusCode());
+        $this->assertNotEmpty($_SESSION['flash_error']);
+        $this->assertSame('Sample Title', $_SESSION['old_input']['title']);
+        $this->assertSame('Sample content', $_SESSION['old_input']['content']);
+    }
+
+    public function testGuestMutationWithInvalidNicknamePreservesOldInputAndFlashesError(): void
+    {
+        $middleware = new GuestIdentityMiddleware(
+            'thread.create',
+            new GuestIdentityService(),
+            $this->createRbac(true),
+            new Translator()
+        );
+
+        $request = (new Psr7Request('POST', route_path('threads.store')))
+            ->withParsedBody([
+                'title' => 'Sample Title',
+                'content' => 'Sample content',
+                'guest_nickname' => 'a',
+            ]);
+
+        $handler = new class () implements RequestHandlerInterface {
+            public function handle(ServerRequestInterface $request): ResponseInterface
+            {
+                return new Psr7Response(200, [], 'OK');
+            }
+        };
+
+        $response = $middleware->process($request, $handler);
+        $this->assertSame(302, $response->getStatusCode());
+        $this->assertNotEmpty($_SESSION['flash_error']);
+        $this->assertSame('Sample Title', $_SESSION['old_input']['title']);
+        $this->assertSame('a', $_SESSION['old_input']['guest_nickname']);
     }
 
     public function testGuestMutationWithValidNicknamePassesThrough(): void

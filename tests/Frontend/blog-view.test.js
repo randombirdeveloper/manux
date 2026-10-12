@@ -212,19 +212,19 @@ describe('Blog View Mode Component', () => {
     expect(layout.getAttribute('data-layout-mode')).toBe('sidebar');
   });
 
-  it('hides hero slot in sidebar mode and restores it in top mode', () => {
+  it('preserves hero slot visibility across view mode switches', () => {
     initBlogViewMode(document);
 
     const heroSlot = document.querySelector('#blog-hero-slot');
     const sidebarBtn = document.querySelector('[data-blog-view-mode="sidebar"]');
     const topBtn = document.querySelector('[data-blog-view-mode="top"]');
 
-    expect(heroSlot.style.display).toBe('');
+    expect(heroSlot.style.display).not.toBe('none');
 
     sidebarBtn.click();
-    expect(heroSlot.style.display).toBe('none');
+    expect(heroSlot.style.display).not.toBe('none');
 
     topBtn.click();
-    expect(heroSlot.style.display).toBe('');
+    expect(heroSlot.style.display).not.toBe('none');
   });
 });

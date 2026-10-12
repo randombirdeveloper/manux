@@ -6,6 +6,8 @@ namespace Tests\Unit;
 
 use App\Core\Container;
 use App\Plugins\SocialMediaPlugin\SocialMediaPlugin;
+use App\Plugins\SocialMediaPlugin\SocialMediaPluginServiceProvider;
+use Framework\Contracts\Extension\RuntimeContext;
 use PHPUnit\Framework\TestCase;
 
 final class SocialMediaPluginTest extends TestCase
@@ -38,5 +40,15 @@ final class SocialMediaPluginTest extends TestCase
         $this->plugin->detach();
         $this->assertFalse(SocialMediaPlugin::isAttached());
         $this->assertSame('', SocialMediaPlugin::render());
+    }
+
+    public function testFeatureProviderAttachesPluginDuringBoot(): void
+    {
+        $this->plugin->detach();
+
+        $provider = new SocialMediaPluginServiceProvider();
+        $provider->boot($this->createMock(RuntimeContext::class));
+
+        $this->assertTrue(SocialMediaPlugin::isAttached());
     }
 }

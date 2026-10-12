@@ -26,9 +26,9 @@ declare(strict_types=1);
     </div>
     <div class="profile-header">
         <div class="profile-header__main">
-            <div class="profile-avatar-wrap image-loader-wrap <?= $uAvatar === '' ? 'is-loaded' : 'is-loading' ?>" id="profile-avatar-wrap">
-                <div class="avatar-fallback <?= $uAvatar !== '' ? 'hidden' : '' ?>" id="profile-avatar-fallback"><?= sanitize($initials) ?></div>
-                <img src="<?= sanitize($uAvatar) ?>" alt="<?= sanitize($uName) ?>" class="profile-avatar <?= $uAvatar === '' ? 'hidden' : '' ?>" id="profile-avatar-img" loading="lazy" />
+            <div class="profile-avatar-wrap image-loader-wrap <?= $uAvatar === '' ? 'is-loaded' : 'is-loading' ?>" id="profile-avatar-wrap" data-user-avatar>
+                <div class="avatar-fallback <?= $uAvatar !== '' ? 'hidden' : '' ?>" id="profile-avatar-fallback" data-avatar-fallback><?= sanitize($initials) ?></div>
+                <img src="<?= sanitize($uAvatar) ?>" alt="<?= sanitize($uName) ?>" data-avatar-img class="profile-avatar user-avatar-img <?= $uAvatar === '' ? 'hidden' : '' ?>" id="profile-avatar-img" loading="lazy" />
                 <div class="image-loader-retry hidden" id="profile-avatar-retry" role="status">
                     <button type="button" class="btn btn--xs btn--glass" title="<?= sanitize(__('theme.profile.retry_image')) ?>" aria-label="<?= sanitize(__('theme.profile.retry_image')) ?>">
                         <i class="fa-solid fa-rotate-right"></i>

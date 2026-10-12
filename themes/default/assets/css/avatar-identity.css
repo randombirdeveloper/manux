@@ -44,6 +44,27 @@
     object-fit: cover;
 }
 
+.user-avatar-wrap > .avatar-fallback,
+.user-avatar-wrap > .user-avatar-fallback,
+.user-avatar-wrap > img,
+.user-avatar-wrap > .user-avatar-img,
+.thread-card__avatar-col > .avatar-fallback,
+.thread-card__avatar-col > .user-avatar-fallback,
+.thread-card__avatar-col > img,
+.thread-card__avatar-col > .user-avatar-img,
+.thread-row__avatar-col > .avatar-fallback,
+.thread-row__avatar-col > .user-avatar-fallback,
+.thread-row__avatar-col > img,
+.thread-row__avatar-col > .user-avatar-img {
+    position: absolute;
+    inset: 0;
+}
+
+.avatar-fallback.hidden,
+.user-avatar-fallback.hidden {
+    display: none !important;
+}
+
 .avatar-fallback--palette-1 { background-color: rgba(244, 63, 94, 0.16); color: #f43f5e; border: 1px solid rgba(244, 63, 94, 0.35); }
 .avatar-fallback--palette-2 { background-color: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
 .avatar-fallback--palette-3 { background-color: rgba(192, 132, 252, 0.16); color: #c084fc; border: 1px solid rgba(192, 132, 252, 0.35); }

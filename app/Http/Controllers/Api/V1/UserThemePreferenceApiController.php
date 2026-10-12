@@ -151,6 +151,18 @@ class UserThemePreferenceApiController extends ApiController
             }
         }
 
+        if (array_key_exists('font_preset', $incoming)) {
+            if ($incoming['font_preset'] === null) {
+                $cleanPrefs['font_preset'] = null;
+            } else {
+                $fontPreset = (string)$incoming['font_preset'];
+                if (!in_array($fontPreset, ['modern', 'jakarta', 'editorial'], true)) {
+                    throw new \App\Exceptions\ValidationException(['font_preset' => [__('validation.in', ['attribute' => 'font_preset'])]]);
+                }
+                $cleanPrefs['font_preset'] = $fontPreset;
+            }
+        }
+
         $this->preferences->savePreferences($userId, $cleanPrefs, $tenantId, $themeName);
 
         return $this->jsonResponse([

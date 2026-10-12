@@ -70,4 +70,28 @@ describe('GuestNicknameManager', () => {
 
         fetchSpy.mockRestore();
     });
+
+    it('submits pending form via requestSubmit after modal saves nickname', async () => {
+        const manager = new GuestNicknameManager();
+        const composerForm = document.getElementById('test-composer-form');
+        const requestSubmitSpy = vi.fn();
+        composerForm.requestSubmit = requestSubmitSpy;
+
+        composerForm.dispatchEvent(new Event('submit', { cancelable: true }));
+        expect(manager.isOpen()).toBe(true);
+        expect(manager.pendingForm).toBe(composerForm);
+
+        const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValueOnce({
+            ok: true,
+            json: async () => ({ success: true, nickname: 'NewGuest' }),
+        });
+
+        manager.input.value = 'NewGuest';
+        await manager.handleSubmit(new Event('submit', { cancelable: true }));
+
+        expect(requestSubmitSpy).toHaveBeenCalled();
+        expect(manager.isOpen()).toBe(false);
+
+        fetchSpy.mockRestore();
+    });
 });

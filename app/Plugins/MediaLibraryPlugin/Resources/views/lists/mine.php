@@ -46,7 +46,7 @@ $activeSort = $filters->getSort();
                     <?= sanitize(__('media.discovery.create_collection')) ?>
                 </button>
                 <?php if ($tierAvailable): ?>
-                    <a href="<?= sanitize(route('media.tierlists.create')) ?>" class="media-btn media-btn--secondary">
+                    <a href="<?= sanitize(route('media.tierlists.new')) ?>" class="media-btn media-btn--secondary">
                         <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
                         <?= sanitize(__('media.discovery.create_tierlist')) ?>
                     </a>
@@ -155,11 +155,11 @@ $activeSort = $filters->getSort();
     <div class="media-discovery-grid media-discovery-skeleton hidden" id="mediaDiscoverySkeleton" aria-hidden="true" role="status" aria-label="<?= sanitize(__('media.discovery.aria_loading')) ?>">
         <?php for ($i = 0; $i < 8; $i++): ?>
             <div class="media-skeleton-card">
-                <div class="media-skeleton-box" style="height: 169px; width: 100%;"></div>
-                <div style="padding: 1rem; display: flex; flex-direction: column; gap: 0.5rem;">
-                    <div class="media-skeleton-box" style="height: 1.25rem; width: 80%; border-radius: 4px;"></div>
-                    <div class="media-skeleton-box" style="height: 0.875rem; width: 60%; border-radius: 4px;"></div>
-                    <div class="media-skeleton-box" style="height: 0.75rem; width: 40%; border-radius: 4px; margin-top: 0.5rem;"></div>
+                <div class="media-skeleton-box media-skeleton-box--cover"></div>
+                <div class="media-skeleton-content">
+                    <div class="media-skeleton-box media-skeleton-box--title"></div>
+                    <div class="media-skeleton-box media-skeleton-box--summary"></div>
+                    <div class="media-skeleton-box media-skeleton-box--meta"></div>
                 </div>
             </div>
         <?php endfor; ?>

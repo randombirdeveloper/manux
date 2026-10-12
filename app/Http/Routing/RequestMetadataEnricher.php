@@ -27,8 +27,28 @@ final class RequestMetadataEnricher
             $enrichedRequest = $enrichedRequest->withAttribute('seo_profile', $seoProfile);
         }
 
+        $routeParams = [];
+        $internalAttributes = [
+            'route_name',
+            'route_metadata',
+            'navigation',
+            'scope',
+            'seo_profile',
+            'idempotency_key',
+            'client_ip',
+            'user',
+            'session',
+        ];
+        foreach ($request->getAttributes() as $attrKey => $attrVal) {
+            if (!in_array($attrKey, $internalAttributes, true) && (is_string($attrVal) || is_numeric($attrVal))) {
+                $routeParams[$attrKey] = (string)$attrVal;
+            }
+        }
+
         TemplateEngine::share([
             'currentRouteName' => $routeName,
+            'currentRouteParams' => $routeParams,
+            'routeParams' => $routeParams,
             'routeMetadata' => $metadata,
             'navigation' => $navigation,
             'seoProfile' => $seoProfile,

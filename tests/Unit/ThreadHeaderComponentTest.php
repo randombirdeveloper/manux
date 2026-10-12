@@ -77,4 +77,36 @@ final class ThreadHeaderComponentTest extends TestCase
 
         unset($_SESSION['user_id']);
     }
+
+    public function testRendersGuestAuthorWithoutHovercard(): void
+    {
+        $component = new ThreadHeaderComponent();
+        $thread = (object)[
+            'id' => 11,
+            'title' => 'Misafir Konusu',
+            'slug' => 'misafir-konusu-11',
+            'user_id' => 0,
+            'author_name' => 'MisafirAli',
+            'created_at' => '2026-09-12 15:00:00',
+            'views' => 10,
+        ];
+        $category = (object)[
+            'id' => 2,
+            'name' => 'Genel',
+            'slug' => 'genel',
+            'color' => '#ef4444',
+        ];
+
+        $html = $component->render([], [
+            'thread' => $thread,
+            'category' => $category,
+            'totalReplies' => 0,
+            'isSubscribed' => false,
+            'isThreadDetail' => true,
+        ]);
+
+        $this->assertStringContainsString('MisafirAli', $html);
+        $this->assertStringNotContainsString('data-user-card-hover', $html);
+        $this->assertStringNotContainsString('data-user-id=\'0\'', $html);
+    }
 }

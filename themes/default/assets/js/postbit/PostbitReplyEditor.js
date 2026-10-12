@@ -15,13 +15,11 @@ export class PostbitReplyEditor {
     const threadId = explicitThreadId || (threadIdMatch ? threadIdMatch[1] : 'current');
     const userIdMeta = document.querySelector('meta[name="user-id"]');
     const currentUserId = userIdMeta ? (userIdMeta.getAttribute('content') || '0') : '0';
-    if (currentUserId === '0') {
-      return;
-    }
     const tenantMeta = document.querySelector('meta[name="tenant-id"]');
     const tenantId = tenantMeta ? (tenantMeta.getAttribute('content') || '0') : '0';
     const tenantPrefix = tenantId !== '0' && tenantId !== '' ? `t${tenantId}_` : '';
-    const draftStorageKey = `forum_reply_draft_${tenantPrefix}u${currentUserId}_thread_${threadId}`;
+    const draftOwner = currentUserId === '0' ? 'guest' : `u${currentUserId}`;
+    const draftStorageKey = `forum_reply_draft_${tenantPrefix}${draftOwner}_thread_${threadId}`;
 
     let previewDebounceTimer = null;
 
@@ -79,6 +77,15 @@ export class PostbitReplyEditor {
     if (replyForm && !replyForm.dataset.submitBound) {
       replyForm.dataset.submitBound = 'true';
       replyForm.addEventListener('submit', (e) => PostbitReplyEditor.handleReplySubmit(e, replyForm, draftStorageKey));
+      document.addEventListener('guest:nickname-saved', (evt) => {
+        const nick = evt.detail?.nickname;
+        if (nick) {
+          const inp = replyForm.querySelector('input[name="guest_nickname"]');
+          if (inp) {
+            inp.value = nick;
+          }
+        }
+      });
     }
   }
 
@@ -106,6 +113,24 @@ export class PostbitReplyEditor {
       PostbitNotificationHelper.showStatusCard('warning', warningText);
       PostbitNotificationHelper.showToastNotification('warning', warningText);
       textarea.focus();
+      return;
+    }
+
+    const guestNicknameInput = replyForm.querySelector('input[name="guest_nickname"]');
+    const isGuestRequired = replyForm.dataset.requireGuestNickname === 'true' || !!guestNicknameInput;
+    if (isGuestRequired && guestNicknameInput && (!guestNicknameInput.value.trim() || guestNicknameInput.value.trim().length < 3)) {
+      e.preventDefault();
+      const guestModal = document.getElementById('guest-nickname-modal');
+      if (guestModal) {
+        guestModal.classList.remove('hidden');
+        const modalInput = document.getElementById('modal-guest-nickname-input');
+        if (modalInput) {
+          modalInput.focus();
+          modalInput.select();
+        }
+        return;
+      }
+      guestNicknameInput.focus();
       return;
     }
 
@@ -140,13 +165,31 @@ export class PostbitReplyEditor {
           errorData = await response.json();
         } catch (_) {}
 
-        const errorCode = errorData?.error?.code || '';
-        const errorMsg = errorData?.error?.message || replyFailedMsg;
+        const errorCode = errorData?.code || errorData?.error?.code || errorData?.data?.code || '';
+        const errorMsg = (typeof errorData?.error === 'string' ? errorData.error : errorData?.error?.message) || errorData?.message || replyFailedMsg;
 
         replyForm.dataset.submitting = 'false';
         if (submitBtn) {
           submitBtn.disabled = false;
           submitBtn.innerHTML = originalBtnText;
+        }
+
+        if (errorCode === 'guest_nickname_required' || errorCode === 'guest_nickname_invalid') {
+          const guestModal = document.getElementById('guest-nickname-modal');
+          if (guestModal) {
+            guestModal.classList.remove('hidden');
+            const feedback = document.getElementById('guest-nickname-feedback');
+            if (feedback && errorMsg) {
+              feedback.textContent = errorMsg;
+              feedback.classList.remove('hidden');
+            }
+            const modalInput = document.getElementById('modal-guest-nickname-input');
+            if (modalInput) {
+              modalInput.focus();
+              modalInput.select();
+            }
+            return;
+          }
         }
 
         if (errorCode === 'thread_locked') {

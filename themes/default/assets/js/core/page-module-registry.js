@@ -11,61 +11,40 @@ export function registerPageModule(name, definition) {
     loader: typeof definition.loader === 'function' ? definition.loader : null,
     unmount: typeof definition.unmount === 'function' ? definition.unmount : null,
     mountedRoots: new WeakSet(),
-    loadedModule: null
+    loadedModule: null,
+    loaderPromise: null
   });
 }
 
-export function mountModules(root = document) {
+export async function mountModules(root = document) {
   const container = root instanceof Element || root instanceof Document ? root : document;
+  const mounts = [];
 
   registeredModules.forEach((mod, name) => {
-    try {
-      if (mod.selector) {
-        const match = container.querySelector(mod.selector) || (container instanceof Element && container.matches(mod.selector) ? container : null);
-        if (match) {
-          if (mod.loader && !mod.loadedModule) {
-            mod.loader().then((moduleExport) => {
-              mod.loadedModule = moduleExport;
-              const mountFn = mod.mount || moduleExport.mount || moduleExport.default || moduleExport.init;
-              if (typeof mountFn === 'function') {
-                mountFn(container);
-                mod.mountedRoots.add(container);
-              }
-            }).catch((err) => {
-              console.warn(`[PageModuleRegistry] Error loading module ${name}:`, err);
-            });
-          } else {
-            const mountFn = mod.mount || (mod.loadedModule && (mod.loadedModule.mount || mod.loadedModule.default || mod.loadedModule.init));
-            if (typeof mountFn === 'function') {
-              mountFn(container);
-              mod.mountedRoots.add(container);
-            }
-          }
-        }
-      } else {
+    const mountModule = async () => {
+      try {
+        if (mod.mountedRoots.has(container)) return;
+        const match = !mod.selector || container.querySelector(mod.selector) || (container instanceof Element && container.matches(mod.selector));
+        if (!match) return;
         if (mod.loader && !mod.loadedModule) {
-          mod.loader().then((moduleExport) => {
-            mod.loadedModule = moduleExport;
-            const mountFn = mod.mount || moduleExport.mount || moduleExport.default || moduleExport.init;
-            if (typeof mountFn === 'function') {
-              mountFn(container);
-              mod.mountedRoots.add(container);
-            }
-          }).catch((err) => {
-            console.warn(`[PageModuleRegistry] Error loading module ${name}:`, err);
-          });
-        } else {
-          const mountFn = mod.mount || (mod.loadedModule && (mod.loadedModule.mount || mod.loadedModule.default || mod.loadedModule.init));
-          if (typeof mountFn === 'function') {
-            mountFn(container);
-            mod.mountedRoots.add(container);
-          }
+          mod.loaderPromise = mod.loaderPromise || Promise.resolve(mod.loader());
+          mod.loadedModule = await mod.loaderPromise;
+          mod.loaderPromise = null;
         }
+        const mountFn = mod.mount || (mod.loadedModule && (mod.loadedModule.mount || mod.loadedModule.default || mod.loadedModule.init));
+        if (typeof mountFn === 'function') {
+          await Promise.resolve(mountFn(container));
+          mod.mountedRoots.add(container);
+        }
+      } catch (e) {
+        console.warn(`[PageModuleRegistry] Error mounting module ${name}:`, e);
+        throw e;
       }
-    } catch (e) {
-      console.warn(`[PageModuleRegistry] Error mounting module ${name}:`, e);
-    }
+    };
+    mounts.push(mountModule());
   });
+
+  await Promise.all(mounts);
 }
 
 export function unmountModules(root = document) {

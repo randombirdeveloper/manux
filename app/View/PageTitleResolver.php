@@ -29,7 +29,7 @@ final class PageTitleResolver
         $siteName = $this->getSiteName();
 
         if ($title !== null && trim($title) !== '' && trim($title) !== $siteName) {
-            $cleaned = trim($title);
+            $cleaned = trim(localized_value($title));
             if (str_contains($cleaned, ' | ') || str_contains($cleaned, ' - ')) {
                 return $cleaned;
             }
@@ -37,11 +37,11 @@ final class PageTitleResolver
         }
 
         if (isset($context['thread']) && $context['thread'] instanceof Thread) {
-            return $this->format((string)$context['thread']->title, $siteName);
+            return $this->format(localized_value((string)$context['thread']->title), $siteName);
         }
 
         if (isset($context['category']) && $context['category'] instanceof Category) {
-            return $this->format((string)$context['category']->name, $siteName);
+            return $this->format($context['category']->getName(), $siteName);
         }
 
         if (isset($context['user']) && $context['user'] instanceof User) {

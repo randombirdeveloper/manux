@@ -274,6 +274,7 @@ return [
         'list_slider_enabled' => 'Slider auf der Blog-Übersichtsseite anzeigen',
         'slider_enabled' => 'Slider-Anzeige',
         'slider_limit' => 'Maximale Beitragsanzahl im Slider',
+        'slider_period' => 'Beliebtheitszeitraum',
         'slider_autoplay' => 'Automatische Wiedergabe des Sliders',
         'home_hero_notice' => 'Das Layout und die Einstellungen des Startseiten-Heros werden über den PageBuilder verwaltet.',
         'go_to_page_builder' => 'Zum PageBuilder-Editor',

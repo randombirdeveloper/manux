@@ -18,9 +18,13 @@ if (!$isRenderingSharedFooter) {
     }
 }
 
-if ($customFooterHtml !== null && $customFooterHtml !== '') {
+$showShellFooter = !isset($shellModel) || !$shellModel instanceof \App\View\ViewModels\ShellViewModel || $shellModel->isShellNodeVisible('shell-footer', 'footer');
+
+if (!$showShellFooter) {
+    $customFooterHtml = '';
+} elseif ($customFooterHtml !== null && $customFooterHtml !== '') {
     echo $customFooterHtml;
-} else {
+} elseif ($showShellFooter) {
     load_partial('footer-content', get_defined_vars());
 }
 

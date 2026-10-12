@@ -34,8 +34,8 @@ export function getMediaRegionId(region) {
 }
 
 export function getBlockedImages(regionId = '') {
-    return Array.from(document.querySelectorAll('img[data-data-saver-adapted="1"]')).filter(img => {
-        return regionId === '' || img.dataset.saverRegionId === regionId;
+    return Array.from(document.querySelectorAll('img[data-data-saver-adapted="1"], [data-saver-nonvisual-deferred]')).filter(media => {
+        return regionId === '' || media.dataset.saverRegionId === regionId;
     });
 }
 

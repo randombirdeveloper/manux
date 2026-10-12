@@ -43,6 +43,7 @@ final class CategoryTableFactory
             ->addStatCard($this->translator->trans('admin.modules.categories.title'), count($categories), 'fa-folder-tree', 'brand')
             ->addStatCard($this->translator->trans('admin.modules.categories.parent'), count(array_filter($categories, static fn ($c) => empty($c->parent_id))), 'fa-folder', 'emerald')
             ->addStatCard($this->translator->trans('admin.modules.categories.subcategory'), count(array_filter($categories, static fn ($c) => !empty($c->parent_id))), 'fa-folder-minus', 'amber')
+            ->addStatCard('Vitrin', count(array_filter($categories, static fn ($c) => !empty($c->show_on_homepage))), 'fa-star', 'indigo')
             ->addColumn('order', $this->translator->trans('admin.modules.categories.order'), static function ($val, $row) use ($dragLabel, $moveUpLabel, $moveDownLabel) {
                 $id = (int)$row['id'];
                 $upUrl = route('admin.categories.move_up', ['id' => $id]);
@@ -83,12 +84,16 @@ final class CategoryTableFactory
                 $popularBadge = !empty($row['is_popular'])
                     ? "<span class='category-table__badge-popular'><i class='fa-solid fa-fire'></i><span>{$popularBadgeLabel}</span></span>"
                     : "";
+                $showcaseBadge = !empty($row['show_on_homepage'])
+                    ? "<span class='category-table__badge-showcase inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30' title='Ana Sayfa Vitrini (Sıra: #" . (int)($row['homepage_order'] ?? 0) . ")'><i class='fa-solid fa-star text-amber-400'></i><span>Vitrin #" . (int)($row['homepage_order'] ?? 0) . "</span></span>"
+                    : "";
                 $nameClass = $depth === 0 ? "category-table__name-title category-table__name-title--root" : "category-table__name-title category-table__name-title--sub";
 
-                return "<div class='category-table__name-cell tree-node-cell py-0.5 {$depthClass}'>
+                return "<div class='category-table__name-cell tree-node-cell py-0.5 {$depthClass} flex items-center gap-2 flex-wrap'>
                     {$connector}
                     <span class='{$nameClass}'>" . sanitize((string)$val) . "</span>
                     {$popularBadge}
+                    {$showcaseBadge}
                 </div>";
             })
             ->addColumn('parent_id', $this->translator->trans('admin.modules.categories.parent_hierarchy'), static function ($val, $row) use ($categories, $mainCategoryLabel) {
@@ -215,6 +220,8 @@ final class CategoryTableFactory
                     'child_count' => $childCountMap[$catId] ?? 0,
                     'is_active' => $cat->is_active ?? true,
                     'is_popular' => (bool)($cat->is_popular ?? false),
+                    'show_on_homepage' => (bool)($cat->show_on_homepage ?? false),
+                    'homepage_order' => (int)($cat->homepage_order ?? 0),
                     'access_type' => $cat->access_type ?? 'whitelist',
                     'roles' => $roleAccessMap[$catId] ?? [],
                 ]);

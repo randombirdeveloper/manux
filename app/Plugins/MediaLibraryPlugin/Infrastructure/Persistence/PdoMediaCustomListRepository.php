@@ -104,9 +104,9 @@ class PdoMediaCustomListRepository implements MediaCustomListRepositoryInterface
             ->insert([
                 'tenant_id' => $list->getTenantId(),
                 'user_id' => $list->getUserId(),
-                'title' => $list->getTitle(),
+                'title' => $list->getRawTitle(),
                 'slug' => $list->getSlug(),
-                'description' => $list->getDescription(),
+                'description' => $list->getRawDescription(),
                 'visibility' => $list->getVisibility()->value,
                 'is_ranked' => $list->isRanked() ? 1 : 0,
                 'entries_count' => $list->getEntriesCount(),
@@ -134,9 +134,9 @@ class PdoMediaCustomListRepository implements MediaCustomListRepositoryInterface
             ->update([
                 'tenant_id' => $list->getTenantId(),
                 'user_id' => $list->getUserId(),
-                'title' => $list->getTitle(),
+                'title' => $list->getRawTitle(),
                 'slug' => $list->getSlug(),
-                'description' => $list->getDescription(),
+                'description' => $list->getRawDescription(),
                 'visibility' => $list->getVisibility()->value,
                 'is_ranked' => $list->isRanked() ? 1 : 0,
                 'entries_count' => $list->getEntriesCount(),

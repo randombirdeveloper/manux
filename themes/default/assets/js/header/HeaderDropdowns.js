@@ -20,7 +20,8 @@ export class HeaderDropdowns {
   static setup(root) {
     const dropdownToggles = (root || document).querySelectorAll('.dropdown-toggle, [data-dropdown-toggle]');
     dropdownToggles.forEach((toggle) => {
-      if (toggle.dataset.headerBound) return;
+      if (toggle.__headerBound) return;
+      toggle.__headerBound = true;
       toggle.dataset.headerBound = 'true';
 
       toggle.addEventListener('click', (e) => {

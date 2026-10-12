@@ -6,8 +6,8 @@ export const SlashCommandPluginKey = new PluginKey('slashCommand');
 export const getSlashCommands = (labels = {}) => [
   {
     id: 'heading1',
-    title: labels.heading1 || 'Heading 1',
-    description: labels.heading1_desc || 'Big section heading',
+    title: labels.heading1 ?? '',
+    description: labels.heading1_desc ?? '',
     icon: 'H1',
     command: ({ editor, range }) => {
       editor.chain().focus().deleteRange(range).setHeading({ level: 1 }).run();
@@ -15,8 +15,8 @@ export const getSlashCommands = (labels = {}) => [
   },
   {
     id: 'heading2',
-    title: labels.heading2 || 'Heading 2',
-    description: labels.heading2_desc || 'Medium section heading',
+    title: labels.heading2 ?? '',
+    description: labels.heading2_desc ?? '',
     icon: 'H2',
     command: ({ editor, range }) => {
       editor.chain().focus().deleteRange(range).setHeading({ level: 2 }).run();
@@ -24,8 +24,8 @@ export const getSlashCommands = (labels = {}) => [
   },
   {
     id: 'heading3',
-    title: labels.heading3 || 'Heading 3',
-    description: labels.heading3_desc || 'Small section heading',
+    title: labels.heading3 ?? '',
+    description: labels.heading3_desc ?? '',
     icon: 'H3',
     command: ({ editor, range }) => {
       editor.chain().focus().deleteRange(range).setHeading({ level: 3 }).run();
@@ -33,8 +33,8 @@ export const getSlashCommands = (labels = {}) => [
   },
   {
     id: 'bullet_list',
-    title: labels.bullet_list || 'Bullet List',
-    description: labels.bullet_list_desc || 'Create a simple bulleted list',
+    title: labels.bullet_list ?? '',
+    description: labels.bullet_list_desc ?? '',
     icon: '•',
     command: ({ editor, range }) => {
       editor.chain().focus().deleteRange(range).toggleBulletList().run();
@@ -42,8 +42,8 @@ export const getSlashCommands = (labels = {}) => [
   },
   {
     id: 'ordered_list',
-    title: labels.ordered_list || 'Numbered List',
-    description: labels.ordered_list_desc || 'Create a list with numbering',
+    title: labels.ordered_list ?? '',
+    description: labels.ordered_list_desc ?? '',
     icon: '1.',
     command: ({ editor, range }) => {
       editor.chain().focus().deleteRange(range).toggleOrderedList().run();
@@ -51,8 +51,8 @@ export const getSlashCommands = (labels = {}) => [
   },
   {
     id: 'tasklist',
-    title: labels.task_list || 'Task List',
-    description: labels.task_list_desc || 'Track tasks with a todo list',
+    title: labels.task_list ?? '',
+    description: labels.task_list_desc ?? '',
     icon: '☑',
     command: ({ editor, range }) => {
       editor.chain().focus().deleteRange(range).toggleTaskList().run();
@@ -60,8 +60,8 @@ export const getSlashCommands = (labels = {}) => [
   },
   {
     id: 'quote',
-    title: labels.quote || 'Quote',
-    description: labels.quote_desc || 'Capture a quote or citation',
+    title: labels.quote ?? '',
+    description: labels.quote_desc ?? '',
     icon: '❝',
     command: ({ editor, range }) => {
       editor.chain().focus().deleteRange(range).toggleBlockquote().run();
@@ -69,8 +69,8 @@ export const getSlashCommands = (labels = {}) => [
   },
   {
     id: 'code',
-    title: labels.code || 'Code Block',
-    description: labels.code_desc || 'Display a code snippet with syntax highlighting',
+    title: labels.code ?? '',
+    description: labels.code_desc ?? '',
     icon: '</>',
     command: ({ editor, range }) => {
       editor.chain().focus().deleteRange(range).toggleCodeBlock().run();
@@ -78,8 +78,8 @@ export const getSlashCommands = (labels = {}) => [
   },
   {
     id: 'table',
-    title: labels.table || 'Table',
-    description: labels.table_desc || 'Insert a 3x3 table',
+    title: labels.table ?? '',
+    description: labels.table_desc ?? '',
     icon: '⊞',
     command: ({ editor, range }) => {
       editor.chain().focus().deleteRange(range).insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
@@ -87,8 +87,8 @@ export const getSlashCommands = (labels = {}) => [
   },
   {
     id: 'divider',
-    title: labels.divider || 'Divider',
-    description: labels.divider_desc || 'Visually divide sections',
+    title: labels.divider ?? '',
+    description: labels.divider_desc ?? '',
     icon: '—',
     command: ({ editor, range }) => {
       editor.chain().focus().deleteRange(range).setHorizontalRule().run();

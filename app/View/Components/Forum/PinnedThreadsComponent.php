@@ -108,12 +108,17 @@ final class PinnedThreadsComponent extends AbstractComponent
                     </button>
                 </div>
             </div>
-            <div id='{$bodyId}' class='profile-thread-list w-full'>";
+            <div id='{$bodyId}' class='pinned-threads-list w-full'>";
+
+        $repliesLabel = sanitize((string)__('messages.replies'));
 
         foreach ($pinnedThreads as $thread) {
             $tId = (int)($thread->id ?? 0);
-            $tTitle = $this->sanitize((string)($thread->title ?? ''));
-            $authorName = $this->sanitize((string)($thread->author_name ?? ($thread->username ?? __('admin.common.admin_user'))));
+            $tTitle = $this->sanitize(localized_value((string)($thread->title ?? '')));
+            $rawAuthorName = !empty($thread->author_name)
+                ? (string)$thread->author_name
+                : (!empty($thread->username) ? (string)$thread->username : (string)__('threads.anonymous_author'));
+            $authorName = $this->sanitize($rawAuthorName);
             $authorAvatar = \App\Core\UploadPathConfig::getAvatarUrl((string)($thread->author_avatar ?? ($thread->avatar ?? '')));
             $initials = mb_strtoupper(mb_substr($authorName !== '' ? $authorName : 'M', 0, 2, 'UTF-8'), 'UTF-8');
             $threadUrl = thread_url($thread);
@@ -125,45 +130,47 @@ final class PinnedThreadsComponent extends AbstractComponent
             $isSolved = !empty($thread->is_solved) || !empty($thread->has_solution);
 
             $avatarHtml = $authorAvatar !== ''
-                ? "<img src='" . sanitize($authorAvatar) . "' alt='{$authorName}' class='thread-card__avatar' />"
-                : "<span class='avatar-fallback avatar-fallback--md'>{$initials}</span>";
+                ? "<div class='thread-card__avatar-col user-avatar-wrap'><span class='avatar-fallback avatar-fallback--md hidden' data-avatar-fallback aria-hidden='true'>{$initials}</span><img src='" . sanitize($authorAvatar) . "' alt='{$authorName}' class='thread-card__avatar user-avatar-img avatar' data-media-type='avatar' data-avatar-img /></div>"
+                : "<div class='thread-card__avatar-col user-avatar-wrap'><span class='avatar-fallback avatar-fallback--md' data-avatar-fallback>{$initials}</span></div>";
+
+            $badgesHtml = "<span class='badge badge--primary'><i class='fa-solid fa-thumbtack mr-1'></i>" . sanitize((string)__('messages.pinned')) . "</span>";
+            if ($prefixName !== null) {
+                $badgesHtml .= "<span class='badge badge--outline'>{$prefixName}</span>";
+            }
+            if ($isSolved) {
+                $badgesHtml .= "<span class='badge badge--success'><i class='fa-solid fa-check mr-1'></i>" . sanitize((string)__('threads.solution_badge')) . "</span>";
+            }
+            if ($isLocked) {
+                $badgesHtml .= "<span class='badge badge--warning'><i class='fa-solid fa-lock mr-1'></i>" . sanitize((string)__('admin.common.locked')) . "</span>";
+            }
 
             $html .= "<div class='thread-card thread-card--pinned' data-item-id='{$tId}'>
                 <div class='thread-card__body'>
                     {$avatarHtml}
                     <div class='thread-card__content'>
-                        <div class='thread-card__header'>
-                            <span class='badge badge--primary'>
-                                <i class='fa-solid fa-thumbtack mr-1'></i>" . sanitize((string)__('messages.pinned')) . "
-                            </span>";
-
-            if ($prefixName !== null) {
-                $html .= "<span class='badge badge--outline'>{$prefixName}</span>";
-            }
-            if ($isSolved) {
-                $html .= "<span class='badge badge--success'><i class='fa-solid fa-check mr-1'></i>" . sanitize((string)__('threads.solution_badge')) . "</span>";
-            }
-            if ($isLocked) {
-                $html .= "<span class='badge badge--warning'><i class='fa-solid fa-lock mr-1'></i>" . sanitize((string)__('admin.common.locked')) . "</span>";
-            }
-
-            $html .= "<h3 class='thread-card__title'>
+                        <div class='thread-card__badges'>
+                            {$badgesHtml}
+                        </div>
+                        <h3 class='thread-card__title'>
                             <a href='{$threadUrl}'>{$tTitle}</a>
                         </h3>
-                    </div>
-                    <div class='thread-card__meta'>
-                        <span>{$authorName}</span>
-                        <span>&bull;</span>
-                        <span>{$createdAt}</span>
+                        <div class='thread-card__meta'>
+                            <span class='thread-card__author'>{$authorName}</span>
+                            <span>&bull;</span>
+                            <span>{$createdAt}</span>
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div class='thread-card__stats'>
-                <div class='thread-card__replies'>
-                    <span class='thread-card__replies-count'>{$replyCount}</span> " . sanitize((string)__('messages.replies')) . "
+                <div class='thread-card__stats'>
+                    <div class='thread-card__replies'>
+                        <span class='thread-card__replies-count'>" . number_format($replyCount) . "</span> {$repliesLabel}
+                    </div>
+                    <span class='thread-card__views-badge'>
+                        <i class='fa-solid fa-eye text-primary'></i>
+                        <span>" . number_format($viewCount) . "</span>
+                    </span>
                 </div>
-            </div>
-        </div>";
+            </div>";
         }
 
         $html .= "</div></section>";

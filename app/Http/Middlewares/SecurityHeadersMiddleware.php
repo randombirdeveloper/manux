@@ -57,6 +57,14 @@ class SecurityHeadersMiddleware implements MiddlewareInterface
             );
         }
 
+        $isHttps = function_exists('is_https') ? is_https($request) : false;
+        if ($isHttps && isset($headers['Content-Security-Policy'])) {
+            $csp = (string)$headers['Content-Security-Policy'];
+            if (!str_contains($csp, 'upgrade-insecure-requests')) {
+                $headers['Content-Security-Policy'] = 'upgrade-insecure-requests; ' . $csp;
+            }
+        }
+
         $isDebug = false;
         if (isset($_ENV['APP_DEBUG'])) {
             $isDebug = filter_var($_ENV['APP_DEBUG'], FILTER_VALIDATE_BOOLEAN);

@@ -78,7 +78,7 @@ enum SystemCapability: string implements PermissionKeyInterface
     #[PermissionMetadata(group: 'threads', labelKey: 'permissions.thread.view', defaultRoles: ['super_admin', 'administrator', 'moderator', 'vip', 'member', 'guest'])]
     case THREAD_VIEW = 'thread.view';
 
-    #[PermissionMetadata(group: 'threads', labelKey: 'permissions.thread.create', defaultRoles: ['super_admin', 'administrator', 'moderator', 'vip', 'member'])]
+    #[PermissionMetadata(group: 'threads', labelKey: 'permissions.thread.create', defaultRoles: ['super_admin', 'administrator', 'moderator', 'vip', 'member', 'guest'])]
     case THREAD_CREATE = 'thread.create';
 
     #[PermissionMetadata(group: 'threads', labelKey: 'permissions.thread.edit', defaultRoles: ['super_admin', 'administrator', 'moderator', 'vip', 'member'])]
@@ -105,7 +105,7 @@ enum SystemCapability: string implements PermissionKeyInterface
     #[PermissionMetadata(group: 'posts', labelKey: 'permissions.post.view', defaultRoles: ['super_admin', 'administrator', 'moderator', 'vip', 'member', 'guest'])]
     case POST_VIEW = 'post.view';
 
-    #[PermissionMetadata(group: 'posts', labelKey: 'permissions.post.create', defaultRoles: ['super_admin', 'administrator', 'moderator', 'vip', 'member'])]
+    #[PermissionMetadata(group: 'posts', labelKey: 'permissions.post.create', defaultRoles: ['super_admin', 'administrator', 'moderator', 'vip', 'member', 'guest'])]
     case POST_CREATE = 'post.create';
 
     #[PermissionMetadata(group: 'posts', labelKey: 'permissions.post.edit', defaultRoles: ['super_admin', 'administrator', 'moderator', 'vip', 'member'])]

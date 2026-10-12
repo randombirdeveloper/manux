@@ -1,7 +1,7 @@
 {
     "version": "1.0.0",
-    "generated_at": "2026-10-12T16:55:05Z",
-    "total_routes": 707,
+    "generated_at": "2026-10-12T18:11:39Z",
+    "total_routes": 720,
     "routes": [
         {
             "name": "forum.index",
@@ -1502,6 +1502,18 @@
             "scope": "web",
             "methods": [
                 "POST"
+            ],
+            "authenticated": false,
+            "permission": "settings.view",
+            "plugin": null,
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.maintenance.preview",
+            "path": "/admin/maintenance/preview",
+            "scope": "web",
+            "methods": [
+                "GET"
             ],
             "authenticated": false,
             "permission": "settings.view",
@@ -4600,11 +4612,35 @@
             "policy_type": "stable_machine"
         },
         {
+            "name": "api.v1.post.dm.delete",
+            "path": "/api/v1/dm/delete",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "direct_message",
+            "policy_type": "stable_machine"
+        },
+        {
             "name": "api.v1.post.dm.delete.id",
             "path": "/api/v1/dm/delete/{id}",
             "scope": "api",
             "methods": [
                 "POST"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "direct_message",
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.get.dm.messages",
+            "path": "/api/v1/dm/messages",
+            "scope": "api",
+            "methods": [
+                "GET"
             ],
             "authenticated": false,
             "permission": null,
@@ -4624,8 +4660,44 @@
             "policy_type": "stable_machine"
         },
         {
+            "name": "api.v1.post.dm.read",
+            "path": "/api/v1/dm/read",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "direct_message",
+            "policy_type": "stable_machine"
+        },
+        {
             "name": "api.v1.post.dm.read.id",
             "path": "/api/v1/dm/read/{id}",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "direct_message",
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.get.dm.recipients",
+            "path": "/api/v1/dm/recipients",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "direct_message",
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.post.dm.seen",
+            "path": "/api/v1/dm/seen",
             "scope": "api",
             "methods": [
                 "POST"
@@ -4665,6 +4737,18 @@
             "scope": "api",
             "methods": [
                 "GET"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "direct_message",
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.post.dm.typing",
+            "path": "/api/v1/dm/typing",
+            "scope": "api",
+            "methods": [
+                "POST"
             ],
             "authenticated": false,
             "permission": null,
@@ -5503,6 +5587,78 @@
         {
             "name": "api.v1.post.posts.post_id.vote",
             "path": "/api/v1/posts/{postId}/vote",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": true,
+            "permission": null,
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.post.profile.ban",
+            "path": "/api/v1/profile/{id}/ban",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": true,
+            "permission": null,
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.post.profile.change_role",
+            "path": "/api/v1/profile/{id}/change-role",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": true,
+            "permission": null,
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.get.profile.moderation_info",
+            "path": "/api/v1/profile/{id}/moderation-info",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": true,
+            "permission": null,
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.post.profile.revoke_ban",
+            "path": "/api/v1/profile/{id}/revoke-ban/{banId}",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": true,
+            "permission": null,
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.post.profile.revoke_warning",
+            "path": "/api/v1/profile/{id}/revoke-warning/{warningId}",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": true,
+            "permission": null,
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.post.profile.warn",
+            "path": "/api/v1/profile/{id}/warn",
             "scope": "api",
             "methods": [
                 "POST"

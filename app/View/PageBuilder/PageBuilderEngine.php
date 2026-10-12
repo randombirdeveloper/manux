@@ -146,6 +146,9 @@ class PageBuilderEngine
 
     public function renderSection(array $section, array $contextData = []): string
     {
+        if (($section['settings']['visible'] ?? true) === false) {
+            return '';
+        }
         $rows = $section['rows'] ?? [];
         $style = $section['settings']['background'] ?? 'transparent';
         $fullWidth = !empty($section['settings']['full_width']);
@@ -166,6 +169,9 @@ class PageBuilderEngine
 
     public function renderRow(array $row, array $contextData = []): string
     {
+        if (($row['settings']['visible'] ?? true) === false) {
+            return '';
+        }
         $columns = $row['columns'] ?? [];
         $colCount = count($columns);
         $settings = $row['settings'] ?? [];
@@ -213,6 +219,9 @@ class PageBuilderEngine
 
     public function renderColumn(array $column, array $contextData = [], int $colCount = 1, int $colIndex = 0): string
     {
+        if (($column['settings']['visible'] ?? true) === false) {
+            return '';
+        }
         $widgets = $column['widgets'] ?? ($column['components'] ?? []);
         $settings = $column['settings'] ?? [];
         $spanClass = '';
@@ -254,7 +263,6 @@ class PageBuilderEngine
         if (!empty($widgets) && trim($widgetsHtml) === '') {
             return '';
         }
-
         $colId = (string)($column['id'] ?? uniqid('col_', false));
         return "<div class='{$colClasses}' data-shell-container='{$colId}' data-builder-col='{$colId}'>{$widgetsHtml}</div>";
     }
@@ -263,32 +271,30 @@ class PageBuilderEngine
     {
         $componentName = $widget['component'] ?? ($widget['name'] ?? '');
         $props = $widget['props'] ?? [];
+        if (($props['visible'] ?? true) === false) {
+            return '';
+        }
         $widgetId = (string)($widget['id'] ?? uniqid('w_', false));
         $props['widget_id'] = $widgetId;
 
-        $component = $this->registry->get($componentName);
-        if ($component === null && str_contains($componentName, '-')) {
-            $component = $this->registry->get(str_replace('-', '_', $componentName));
-        } elseif ($component === null && str_contains($componentName, '_')) {
-            $component = $this->registry->get(str_replace('_', '-', $componentName));
-        }
+        $component = $this->registry->get($componentName)
+            ?? (str_contains($componentName, '-') ? $this->registry->get(str_replace('-', '_', $componentName)) : null)
+            ?? (str_contains($componentName, '_') ? $this->registry->get(str_replace('_', '-', $componentName)) : null);
+
         if ($component === null) {
             if ($componentName === 'forum-overview' || $componentName === 'forum_overview') {
                 $fallback = $this->registry->get('last-topics') ?? $this->registry->get('thread-list');
                 if ($fallback !== null) {
-                    $widgetContext = array_merge($contextData, ['widget_id' => $widgetId]);
-                    $fallbackOutput = $fallback->render($props, $widgetContext);
-                    return trim($fallbackOutput) !== '' ? "<div class='builder-widget-wrapper' data-shell-widget='{$widgetId}' data-widget-id='{$widgetId}' data-component='{$componentName}'>{$fallbackOutput}</div>" : '';
+                    $out = $fallback->render($props, array_merge($contextData, ['widget_id' => $widgetId]));
+                    return trim($out) !== '' ? "<div class='builder-widget-wrapper' data-shell-widget='{$widgetId}' data-widget-id='{$widgetId}' data-component='{$componentName}'>{$out}</div>" : '';
                 }
             }
             return '';
         }
 
-        $widgetContext = array_merge($contextData, ['widget_id' => $widgetId]);
-        $rendered = $component->render($props, $widgetContext);
-        if (trim($rendered) === '') {
-            return '';
-        }
-        return "<div class='builder-widget-wrapper' data-shell-widget='{$widgetId}' data-widget-id='{$widgetId}' data-component='{$componentName}'>{$rendered}</div>";
+        $rendered = $component->render($props, array_merge($contextData, ['widget_id' => $widgetId]));
+        return trim($rendered) !== ''
+            ? "<div class='builder-widget-wrapper' data-shell-widget='{$widgetId}' data-widget-id='{$widgetId}' data-component='{$componentName}'>{$rendered}</div>"
+            : '';
     }
 }

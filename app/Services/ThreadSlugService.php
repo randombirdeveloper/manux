@@ -17,6 +17,9 @@ final class ThreadSlugService
 
     public static function slugify(string $title): string
     {
+        if (function_exists('localized_value')) {
+            $title = localized_value($title);
+        }
         $text = strtr($title, self::TURKISH_MAP);
         $text = mb_strtolower($text, 'UTF-8');
         $text = (string)preg_replace('/[^a-z0-9]+/i', '-', $text);

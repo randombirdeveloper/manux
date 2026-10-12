@@ -1,7 +1,23 @@
 import { initAvatarFallbacks } from '../common/avatar-fallback.js';
 
 export const initAppUiEvents = () => {
+  if (typeof window !== 'undefined' && window.__appUiEventsAttached) {
+    return;
+  }
+  if (typeof window !== 'undefined') {
+    window.__appUiEventsAttached = true;
+  }
+
   document.addEventListener('click', (e) => {
+    const dismissButton = e.target.closest('[data-dismiss="alert"]');
+    if (dismissButton) {
+      const alert = dismissButton.closest('.status-card, .alert');
+      if (alert) {
+        alert.remove();
+      }
+      return;
+    }
+
     const btn = e.target.closest('[data-collapse-target]:not([data-overview-collapse])');
     if (!btn) return;
     const targetSelector = btn.getAttribute('data-collapse-target');
@@ -21,9 +37,10 @@ export const initAppUiEvents = () => {
     if (icon) {
       icon.classList.toggle('rotate-180', isHidden);
     }
-    const card = btn.closest('.forum-card, .panel');
+    const card = btn.closest('.forum-card, .panel, .category-group');
     if (card) {
       card.classList.toggle('panel--collapsed', isHidden);
+      card.classList.toggle('category-group--collapsed', isHidden);
     }
     if (storageKey) {
       try {
@@ -33,29 +50,60 @@ export const initAppUiEvents = () => {
   });
 
   document.addEventListener('click', (e) => {
+    const header = e.target.closest('.category-group__header');
+    if (!header) return;
+    if (e.target.closest('a, button, input, select, textarea, .category-group__count, .badge, [data-prevent-collapse]')) {
+      return;
+    }
+    const collapseBtn = header.querySelector('.category-group__collapse-btn, [data-collapse-target]');
+    if (collapseBtn) {
+      collapseBtn.click();
+    }
+  });
+
+  document.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-category-view]');
     if (!btn) return;
-    const mode = btn.dataset.categoryView;
+    const rawMode = btn.dataset.categoryView;
+    const isSingle = rawMode === 'single' || rawMode === 'list';
+    const mode = isSingle ? 'single' : 'double';
     const targetSelector = btn.dataset.target;
-    const target = targetSelector ? document.querySelector(targetSelector) : btn.closest('.category-section')?.querySelector('.category-grid');
-    if (!target) return;
+    const targetContainer = targetSelector ? document.querySelector(targetSelector) : btn.closest('.category-section');
+    if (!targetContainer) return;
 
-    const switcher = btn.closest('.view-mode-switcher');
-    if (switcher) {
+    targetContainer.dataset.categoryLayout = mode;
+    document.documentElement.dataset.categoryViewMode = mode;
+
+    const grids = targetContainer.classList.contains('category-grid')
+      ? [targetContainer]
+      : Array.from(targetContainer.querySelectorAll('.category-grid'));
+    if (grids.length === 0) {
+      grids.push(targetContainer);
+    }
+
+    grids.forEach((grid) => {
+      grid.dataset.categoryLayout = mode;
+      if (isSingle) {
+        grid.classList.remove('category-grid--cols-2', 'category-grid--cols-3');
+        grid.classList.add('category-grid--cols-1', 'category-grid--list');
+      } else {
+        grid.classList.remove('category-grid--cols-1', 'category-grid--list', 'category-grid--cols-3');
+        grid.classList.add('category-grid--cols-2');
+      }
+    });
+
+    const switchers = targetSelector
+      ? Array.from(document.querySelectorAll('.view-mode-switcher')).filter((switcher) => switcher.querySelector('[data-category-view]')?.dataset.target === targetSelector)
+      : [btn.closest('.view-mode-switcher')].filter(Boolean);
+    switchers.forEach((switcher) => {
       switcher.querySelectorAll('[data-category-view]').forEach((b) => {
-        const isActive = b === btn;
+        const bMode = b.dataset.categoryView;
+        const bIsSingle = bMode === 'single' || bMode === 'list';
+        const isActive = (isSingle && bIsSingle) || (!isSingle && !bIsSingle);
         b.classList.toggle('view-mode-btn--active', isActive);
         b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
       });
-    }
-
-    if (mode === 'list') {
-      target.classList.remove('category-grid--cols-2', 'category-grid--cols-3');
-      target.classList.add('category-grid--cols-1', 'category-grid--list');
-    } else {
-      target.classList.remove('category-grid--cols-1', 'category-grid--list', 'category-grid--cols-3');
-      target.classList.add('category-grid--cols-2');
-    }
+    });
 
     try {
       localStorage.setItem('category_view_mode', mode);
@@ -255,13 +303,29 @@ export const initAppUiEvents = () => {
     }
   });
 
+  let lastFilterSubmitTime = 0;
+  let lastFilterSubmittedForm = null;
+
   document.addEventListener('change', (e) => {
+    if (e.target && e.target.matches && e.target.matches('[data-select-hidden-input]')) {
+      const customSelect = e.target.closest('[data-custom-select]');
+      if (customSelect && customSelect._nativeSelect) {
+        return;
+      }
+    }
     const form = e.target.closest('form[data-threads-filters]');
     if (!form) return;
     const pageInput = form.querySelector('input[name="page"]');
     if (pageInput) {
       pageInput.value = '1';
     }
+    const now = Date.now();
+    if (lastFilterSubmittedForm === form && now - lastFilterSubmitTime < 60) {
+      return;
+    }
+    lastFilterSubmittedForm = form;
+    lastFilterSubmitTime = now;
+
     if (window.htmx && typeof window.htmx.trigger === 'function') {
       window.htmx.trigger(form, 'submit');
     } else if (typeof form.requestSubmit === 'function') {
@@ -333,4 +397,105 @@ export const initAppUiEvents = () => {
       window.location.reload();
     }
   });
+  document.addEventListener('click', (e) => {
+    const pill = e.target.closest('[data-cat-filter]');
+    if (!pill) return;
+    const root = pill.closest('[data-category-filter-root]');
+    if (!root) return;
+
+    const pills = root.querySelectorAll('[data-cat-filter]');
+    pills.forEach((p) => {
+      const isActive = p === pill;
+      p.classList.toggle('category-filter-pill--active', isActive);
+      p.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    });
+
+    applyCategoryFilter(root);
+  });
+
+  document.addEventListener('click', (e) => {
+    const clearBtn = e.target.closest('[data-category-filter-clear], .category-archive-search__clear');
+    if (!clearBtn) return;
+    const root = clearBtn.closest('[data-category-filter-root]');
+    if (!root) return;
+
+    const input = root.querySelector('[data-category-filter-search], .category-archive-search__input');
+    if (input) {
+      input.value = '';
+      input.focus();
+    }
+    applyCategoryFilter(root);
+  });
+
+  document.addEventListener('input', (e) => {
+    const input = e.target.closest('[data-category-filter-search], .category-archive-search__input');
+    if (!input) return;
+    const root = input.closest('[data-category-filter-root]');
+    if (!root) return;
+
+    applyCategoryFilter(root);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const input = e.target.closest('[data-category-filter-search], .category-archive-search__input');
+      if (input && input.value) {
+        input.value = '';
+        const root = input.closest('[data-category-filter-root]');
+        if (root) {
+          applyCategoryFilter(root);
+        }
+      }
+    }
+  });
+};
+
+export const applyCategoryFilter = (root) => {
+  if (!root) return;
+  const activePill = root.querySelector('[data-cat-filter].category-filter-pill--active')
+    || root.querySelector('[data-cat-filter="all"]');
+  const activeFilter = activePill?.getAttribute('data-cat-filter') || 'all';
+
+  const input = root.querySelector('[data-category-filter-search], .category-archive-search__input');
+  const query = input?.value ? input.value.trim().toLowerCase() : '';
+
+  const clearBtn = root.querySelector('[data-category-filter-clear], .category-archive-search__clear');
+  if (clearBtn) {
+    clearBtn.hidden = query === '';
+  }
+
+  const groups = root.querySelectorAll('.category-group[data-category-group]');
+  let totalVisibleCards = 0;
+
+  groups.forEach((g) => {
+    const gKey = g.getAttribute('data-category-group') || '';
+    const gMatch = (activeFilter === 'all')
+      || (activeFilter === 'community' && (gKey === 'community' || gKey === 'daily' || gKey === 'culture'))
+      || (activeFilter === 'technology' && (gKey === 'technology' || gKey === 'gaming'))
+      || (activeFilter === 'anime' && (gKey === 'anime_general' || gKey === 'anime_titles' || gKey === 'anime'));
+
+    const cards = g.querySelectorAll('.category-card');
+    let visibleCount = 0;
+
+    cards.forEach((c) => {
+      const tEl = c.querySelector('.category-card__title');
+      const dEl = c.querySelector('.category-card__desc');
+      const text = `${tEl ? tEl.textContent : ''} ${dEl ? dEl.textContent : ''}`.toLowerCase();
+      const qMatch = !query || text.includes(query);
+      const show = gMatch && qMatch;
+
+      c.hidden = !show;
+      if (show) {
+        visibleCount++;
+      }
+    });
+
+    g.hidden = visibleCount === 0;
+    totalVisibleCards += visibleCount;
+  });
+
+  const emptyEl = root.querySelector('[data-category-filter-empty]');
+  if (emptyEl) {
+    emptyEl.hidden = totalVisibleCards > 0 || groups.length === 0;
+  }
 };

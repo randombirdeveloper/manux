@@ -277,6 +277,7 @@ final class CoreCommandMap
         });
 
         \App\Modules\Migration\Infrastructure\Console\MigrationConsoleRegistrar::register($registry, $container, $translator);
+        \App\Console\Registrars\InventoryConsoleRegistrar::register($registry, $container, $translator);
     }
 
     private static function resolveConnection(Container $container): Connection

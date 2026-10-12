@@ -75,6 +75,14 @@ class LocaleMiddleware implements MiddlewareInterface
 
     public function detectLocale(ServerRequestInterface $request): string
     {
+        $queryParams = $request->getQueryParams();
+        if (!empty($queryParams['lang']) && in_array($queryParams['lang'], $this->supportedLocales, true)) {
+            return (string)$queryParams['lang'];
+        }
+        if (!empty($queryParams['locale']) && in_array($queryParams['locale'], $this->supportedLocales, true)) {
+            return (string)$queryParams['locale'];
+        }
+
         $path = $request->getUri()->getPath();
         $trimmedPath = trim($path, '/');
         $segments = explode('/', $trimmedPath);
@@ -84,19 +92,14 @@ class LocaleMiddleware implements MiddlewareInterface
         }
 
         $lowerPath = strtolower($trimmedPath);
-        if (str_contains($lowerPath, 'sifremi-unuttum') || str_contains($lowerPath, 'giris') || str_contains($lowerPath, 'yer-imleri') || str_contains($lowerPath, 'takip-edilenler') || str_starts_with($lowerPath, 'yonetim')) {
+        if (str_contains($lowerPath, 'sifremi-unuttum') || str_contains($lowerPath, 'giris') || str_contains($lowerPath, 'yer-imleri') || str_contains($lowerPath, 'takip-edilenler') || str_starts_with($lowerPath, 'yonetim') || str_starts_with($lowerPath, 'konu/') || str_starts_with($lowerPath, 'kategori/')) {
             return 'tr';
         }
-        if (str_contains($lowerPath, 'passwort-vergessen') || str_contains($lowerPath, 'anmelden')) {
+        if (str_contains($lowerPath, 'passwort-vergessen') || str_contains($lowerPath, 'anmelden') || str_starts_with($lowerPath, 'thema/') || str_starts_with($lowerPath, 'kategorie/')) {
             return 'de';
         }
-
-        $queryParams = $request->getQueryParams();
-        if (!empty($queryParams['lang']) && in_array($queryParams['lang'], $this->supportedLocales, true)) {
-            return (string)$queryParams['lang'];
-        }
-        if (!empty($queryParams['locale']) && in_array($queryParams['locale'], $this->supportedLocales, true)) {
-            return (string)$queryParams['locale'];
+        if (str_contains($lowerPath, 'forgot-password') || str_contains($lowerPath, 'login') || str_starts_with($lowerPath, 'thread/') || str_starts_with($lowerPath, 'category/')) {
+            return 'en';
         }
 
         if (session_status() === PHP_SESSION_NONE && !headers_sent()) {

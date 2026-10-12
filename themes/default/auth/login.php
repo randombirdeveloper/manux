@@ -37,7 +37,7 @@ $captchaRequired = !empty($captchaRequired);
         <div class="auth-field <?= $error !== null ? 'auth-field--error' : '' ?>">
             <label for="login-identifier" class="auth-field__label">
                 <?= sanitize((string)__('auth.identifier')) ?>
-                <span class="auth-field__required" aria-hidden="true">*</span>
+                <span class="auth-field__required required-tooltip" aria-hidden="true" data-tooltip="<?= sanitize((string)__('errors.required_field')) ?>">*</span>
             </label>
             <div class="auth-field__control">
                 <i class="fa-solid fa-user auth-field__icon" aria-hidden="true"></i>
@@ -59,7 +59,7 @@ $captchaRequired = !empty($captchaRequired);
             <div class="auth-field__header">
                 <label for="login-password" class="auth-field__label">
                     <?= sanitize((string)__('auth.password')) ?>
-                    <span class="auth-field__required" aria-hidden="true">*</span>
+                    <span class="auth-field__required required-tooltip" aria-hidden="true" data-tooltip="<?= sanitize((string)__('errors.required_field')) ?>">*</span>
                 </label>
                 <a href="<?= sanitize(route('password.request')) ?>" class="auth-link auth-link--sm">
                     <?= sanitize((string)__('auth.forgot_password_link')) ?>

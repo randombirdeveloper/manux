@@ -84,4 +84,14 @@ class Thread
         $this->deleted_at = $deleted_at;
         return $this;
     }
+
+    public function getTitle(?string $locale = null): string
+    {
+        return function_exists('localized_value') ? localized_value($this->title, $locale) : $this->title;
+    }
+
+    public function getContent(?string $locale = null): string
+    {
+        return function_exists('localized_value') ? localized_value($this->content, $locale) : $this->content;
+    }
 }

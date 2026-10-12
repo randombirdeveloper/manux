@@ -6,6 +6,8 @@ namespace App\View\Components\Forum;
 
 use App\Modules\Forum\Application\Presenter\ForumStatsPresenter;
 use App\Modules\Forum\Application\Query\ForumStatsResultDto;
+use App\Modules\Forum\Application\Query\GetForumStatsQuery;
+use App\Modules\Forum\Application\Query\GetForumStatsQueryHandler;
 use App\View\Components\AbstractComponent;
 use App\View\ViewModels\Metrics\MetricCardViewModel;
 use App\View\ViewModels\Metrics\MetricGridViewModel;
@@ -45,12 +47,33 @@ final class ForumStatsComponent extends AbstractComponent
 
     public static function getGlobalStats(): array
     {
-        return [
+        $emptyStats = [
+            'threads' => 0,
+            'posts' => 0,
+            'members' => 0,
+            'latest_member' => '',
             'threads_count' => 0,
             'posts_count' => 0,
             'members_count' => 0,
-            'latest_member' => '',
         ];
+
+        if (!function_exists('app') || !app()->has(GetForumStatsQueryHandler::class)) {
+            return $emptyStats;
+        }
+
+        try {
+            $stats = app(GetForumStatsQueryHandler::class)
+                ->handle(new GetForumStatsQuery())
+                ->toArray();
+
+            return array_merge($emptyStats, $stats, [
+                'threads_count' => (int)($stats['threads'] ?? 0),
+                'posts_count' => (int)($stats['posts'] ?? 0),
+                'members_count' => (int)($stats['members'] ?? 0),
+            ]);
+        } catch (\Throwable) {
+            return $emptyStats;
+        }
     }
 
     public function render(array $props = [], array $slots = []): string
@@ -60,10 +83,13 @@ final class ForumStatsComponent extends AbstractComponent
 
         $grid = $slots['grid'] ?? null;
         if (!$grid instanceof MetricGridViewModel) {
-            $stats = (array)($slots['forumStats'] ?? ($slots['stats'] ?? []));
-            $threadsCount = (int)($stats['threads'] ?? ($stats['threads_count'] ?? 0));
-            $postsCount = (int)($stats['posts'] ?? ($stats['posts_count'] ?? 0));
-            $membersCount = (int)($stats['members'] ?? ($stats['members_count'] ?? 0));
+            $hasStatsSlot = array_key_exists('forumStats', $slots) || array_key_exists('stats', $slots);
+            $stats = $hasStatsSlot
+                ? (array)($slots['forumStats'] ?? ($slots['stats'] ?? []))
+                : self::getGlobalStats();
+            $threadsCount = (int)($stats['threads'] ?? ($stats['threads_count'] ?? ($stats['total_threads'] ?? 0)));
+            $postsCount = (int)($stats['posts'] ?? ($stats['posts_count'] ?? ($stats['total_posts'] ?? 0)));
+            $membersCount = (int)($stats['members'] ?? ($stats['members_count'] ?? ($stats['total_users'] ?? 0)));
             $latestMemberName = (string)($stats['latest_member'] ?? ($stats['latest_member_name'] ?? ''));
             if ($latestMemberName === '' && isset($slots['latest_member'])) {
                 $lm = $slots['latest_member'];

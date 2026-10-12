@@ -132,14 +132,33 @@ describe('SPA Top Progress Bar (spa-progress-bar)', () => {
     expect(bar.classList.contains('is-active')).toBe(false);
   });
 
-  it('history restore and popstate cleanly reset the bar', () => {
+  it('rejects stale pageReady before changing loader or pending visibility', () => {
+    const detail1 = { boosted: true, target: document.getElementById('main-content') };
+    const detail2 = { boosted: true, target: document.getElementById('main-content') };
+
+    document.dispatchEvent(new CustomEvent('htmx:beforeRequest', { detail: detail1 }));
+    document.dispatchEvent(new CustomEvent('htmx:beforeRequest', { detail: detail2 }));
+    document.dispatchEvent(new CustomEvent('htmx:afterSwap', { detail: detail2 }));
+    document.dispatchEvent(new CustomEvent('app:pageReady', { detail: detail1 }));
+
+    expect(document.body.classList.contains('is-page-assets-pending')).toBe(true);
+    expect(document.getElementById('main-content').classList.contains('page-content-pending')).toBe(true);
+    expect(document.getElementById('spa-center-loader').classList.contains('is-visible')).toBe(true);
+
+    document.dispatchEvent(new CustomEvent('app:pageReady', { detail: detail2 }));
+
+    expect(document.body.classList.contains('is-page-assets-pending')).toBe(false);
+    expect(document.getElementById('main-content').classList.contains('page-content-pending')).toBe(false);
+    expect(document.getElementById('spa-center-loader').classList.contains('is-visible')).toBe(false);
+  });
+
+  it('does not expose content when a history event interrupts an active navigation', () => {
     const detail = { boosted: true, target: document.getElementById('main-content') };
     document.dispatchEvent(new CustomEvent('htmx:beforeRequest', { detail }));
     expect(bar.classList.contains('is-active')).toBe(true);
 
     document.dispatchEvent(new CustomEvent('htmx:historyRestore'));
-    expect(bar.classList.contains('is-active')).toBe(false);
-    expect(bar.classList.contains('is-loading')).toBe(false);
+    expect(bar.classList.contains('is-active')).toBe(true);
   });
 
   it('allows swap and updates history on 404 boosted navigation', () => {
@@ -211,15 +230,12 @@ describe('SPA Top Progress Bar (spa-progress-bar)', () => {
     document.dispatchEvent(new CustomEvent('htmx:beforeRequest', { detail: detail2 }));
     expect(bar.classList.contains('is-active')).toBe(true);
 
-    // detail1 gets aborted via sendAbort
     document.dispatchEvent(new CustomEvent('htmx:sendAbort', { detail: detail1 }));
     expect(bar.classList.contains('is-active')).toBe(true);
 
-    // detail1 gets aborted via htmx:abort
     document.dispatchEvent(new CustomEvent('htmx:abort', { detail: detail1 }));
     expect(bar.classList.contains('is-active')).toBe(true);
 
-    // active navigation finishes properly
     document.dispatchEvent(new CustomEvent('htmx:afterSwap', { detail: detail2 }));
     document.dispatchEvent(new CustomEvent('app:pageReady', { detail: detail2 }));
     vi.advanceTimersByTime(200);

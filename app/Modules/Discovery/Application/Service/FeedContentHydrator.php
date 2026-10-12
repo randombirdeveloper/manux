@@ -183,6 +183,7 @@ class FeedContentHydrator
                 'c.name as category_name',
                 'c.slug as category_slug',
                 'f.author_id',
+                't.author_name as guest_author_name',
                 'u.username as author_name',
                 'u.avatar as author_avatar'
             )
@@ -210,6 +211,10 @@ class FeedContentHydrator
         $rows = $qb->get();
         $map = [];
         foreach ($rows as $row) {
+            $authorName = !empty($row['guest_author_name'])
+                ? (string)$row['guest_author_name']
+                : (!empty($row['author_name']) ? (string)$row['author_name'] : '');
+            $row['author_name'] = $authorName;
             $map[(int)$row['thread_id']] = array_merge($row, [
                 'content_type' => 'thread',
                 'content_id' => (int)$row['thread_id'],

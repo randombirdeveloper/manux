@@ -55,4 +55,5 @@ return [
     'invalid_host' => 'Geçersiz sunucu adresi.',
     'dns_resolution_failed' => 'Alan adı çözümlenemedi.',
     'private_ip_forbidden' => 'Özel ve yerel ağ adreslerine erişim yasaktır.',
+    'given_data_invalid' => 'Verilen veriler geçersizdir.',
 ];

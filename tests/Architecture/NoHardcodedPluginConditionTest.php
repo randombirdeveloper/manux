@@ -13,6 +13,7 @@ final class NoHardcodedPluginConditionTest extends TestCase
     private const FORBIDDEN_PATTERNS = [
         'isPluginAttached',
         'isPluginActive',
+        '::isAttached',
     ];
 
     public function testThemesContainNoPluginConditionalChecks(): void

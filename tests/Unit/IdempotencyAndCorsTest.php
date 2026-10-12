@@ -64,6 +64,8 @@ class IdempotencyAndCorsTest extends TestCase
 
     public function testCorsMiddlewareSupportsCredentialsWithOriginReflection(): void
     {
+        \App\Core\Config::set('cors.allowed_origins', ['*']);
+        \App\Core\Config::set('cors.supports_credentials', true);
         $cors = new CorsMiddleware();
         $request = (new Psr7Request('GET', '/api/v1/threads'))->withHeader('Origin', 'https://frontend.example.com');
 

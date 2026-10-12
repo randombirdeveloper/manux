@@ -40,6 +40,23 @@ $recipientInitials = (string)($recipientInitials ?? 'U');
                    placeholder="<?= sanitize((string)__('messages.dm_search_placeholder')) ?>"
                    autocomplete="off" />
         </div>
+        <div class="dm-tabs-nav" role="tablist" aria-label="<?= sanitize((string)__('messages.dm_conversations')) ?>">
+            <button type="button" class="dm-tab-btn is-active" data-tab="all" role="tab" aria-selected="true">
+                <span><?= sanitize((string)__('messages.dm_tab_all')) ?></span>
+            </button>
+            <button type="button" class="dm-tab-btn" data-tab="unread" role="tab" aria-selected="false">
+                <span><?= sanitize((string)__('messages.dm_tab_unread')) ?></span>
+                <?php if ($totalUnread > 0): ?>
+                    <span class="dm-tab-count" id="dm-tab-unread-count"><?= $totalUnread ?></span>
+                <?php else: ?>
+                    <span class="dm-tab-count hidden" id="dm-tab-unread-count">0</span>
+                <?php endif; ?>
+            </button>
+            <button type="button" class="dm-tab-btn" data-tab="new" role="tab" aria-selected="false" data-action="new-chat">
+                <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
+                <span><?= sanitize((string)__('messages.dm_tab_new')) ?></span>
+            </button>
+        </div>
     </div>
 
     <div id="dm-conv-skeleton" class="dm-skeleton-list hidden" aria-hidden="true">
@@ -104,6 +121,10 @@ $recipientInitials = (string)($recipientInitials ?? 'U');
                 $cTime = function_exists('format_localized_date')
                     ? format_localized_date((string)($conv['updated_at'] ?? ''))
                     : substr((string)($conv['updated_at'] ?? ''), 11, 5);
+                $cRecipientId = (int)($cRecipient['id'] ?? 0);
+                $cProfileUrl = $cRecipientId > 0 && function_exists('route')
+                    ? route('user.profile', ['username' => $cUsername, 'id' => (string)$cRecipientId])
+                    : '#';
                 $isActive = $cId === $activeConversationId;
                 ?>
                 <a href="?c=<?= $cId ?>"
@@ -111,13 +132,17 @@ $recipientInitials = (string)($recipientInitials ?? 'U');
                    data-cid="<?= $cId ?>"
                    data-username="<?= sanitize($cUsername) ?>"
                    data-unread="<?= $cUnread ?>"
+                   data-avatar="<?= sanitize($cAvatar) ?>"
+                   data-initials="<?= sanitize($cInitials) ?>"
+                   data-user-id="<?= $cRecipientId ?>"
+                   data-profile-url="<?= sanitize($cProfileUrl) ?>"
                    role="listitem">
                     <div class="dm-avatar-wrap user-avatar-wrap relative overflow-hidden inline-flex items-center justify-center" data-user-avatar>
                         <div class="dm-avatar-initials avatar-fallback" data-avatar-fallback aria-hidden="true"><?= sanitize($cInitials) ?></div>
                         <?php if ($cAvatar !== '' && $cAvatar !== '/assets/avatars/default.png'): ?>
                             <img src="<?= sanitize($cAvatar) ?>" alt="<?= sanitize($cUsername) ?>" class="dm-avatar-img user-avatar-img opacity-0" data-avatar-img width="44" height="44" loading="lazy" />
                         <?php endif; ?>
-                        <span class="dm-status-dot is-offline" data-user-status-dot="<?= (int)($cRecipient['id'] ?? 0) ?>"></span>
+                        <span class="dm-status-dot is-offline" data-user-status-dot="<?= $cRecipientId ?>"></span>
                     </div>
                     <div class="dm-conv-body">
                         <div class="dm-conv-top">
@@ -135,4 +160,7 @@ $recipientInitials = (string)($recipientInitials ?? 'U');
             <?php endforeach; ?>
         <?php endif; ?>
     </div>
+    <button type="button" id="dm-fab-new-chat" class="dm-fab-new-chat" data-action="new-chat" aria-label="<?= sanitize((string)__('messages.dm_new_conversation')) ?>" title="<?= sanitize((string)__('messages.dm_new_conversation')) ?>">
+        <i class="fa-solid fa-comment-dots" aria-hidden="true"></i>
+    </button>
 </aside>

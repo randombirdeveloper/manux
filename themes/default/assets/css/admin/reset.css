@@ -1,6 +1,9 @@
 html.admin-ui {
     color: var(--admin-text);
-    background: var(--admin-bg);
+    background:
+        radial-gradient(circle at 8% 0%, color-mix(in srgb, var(--brand-primary) 9%, transparent), transparent 30rem),
+        radial-gradient(circle at 92% 8%, rgba(99, 102, 241, 0.1), transparent 26rem),
+        var(--admin-bg);
 }
 
 html.admin-ui *,

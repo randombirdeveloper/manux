@@ -108,7 +108,7 @@ final class ThreadListEnricher
             $tid = (int)($t->id ?? 0);
             $uid = (int)($t->user_id ?? 0);
             $u = $authorsMap[$uid] ?? null;
-            $fallbackAuthor = !empty($t->author_name) ? (string)$t->author_name : (!empty($t->username) ? (string)$t->username : $translator->trans('admin.common.unknown_author'));
+            $fallbackAuthor = !empty($t->author_name) ? (string)$t->author_name : (!empty($t->username) ? (string)$t->username : $translator->trans('threads.anonymous_author'));
             $authorName = $u !== null ? (string)$u->username : $fallbackAuthor;
             $rawAvatar = $u !== null ? (string)($u->avatar ?? '') : (string)($t->author_avatar ?? $t->avatar ?? '');
             $authorAvatar = \App\Core\UploadPathConfig::getAvatarUrl($rawAvatar);
@@ -122,6 +122,7 @@ final class ThreadListEnricher
 
             $lastPostInfo = $lastPosts[$tid] ?? null;
             $lastPostAuthor = !empty($lastPostInfo['username']) ? (string)$lastPostInfo['username'] : $authorName;
+            $lastPostAuthorId = !empty($lastPostInfo['user_id']) ? (int)$lastPostInfo['user_id'] : $uid;
             $updatedAt = !empty($lastPostInfo['created_at']) ? (string)$lastPostInfo['created_at'] : (string)($t->updated_at ?? ($t->created_at ?? ''));
 
             $cObj = $categoriesMap[(int)($t->category_id ?? 0)] ?? null;
@@ -148,6 +149,7 @@ final class ThreadListEnricher
                 createdAt: (string)($t->created_at ?? ''),
                 updatedAt: $updatedAt,
                 lastPostAuthor: $lastPostAuthor,
+                lastPostAuthorId: $lastPostAuthorId,
                 categoryName: $catName,
                 categorySlug: $catSlug,
                 isAdult: !empty($adultMap[$tid])

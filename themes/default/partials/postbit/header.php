@@ -6,7 +6,8 @@ declare(strict_types=1);
 <div class="postbit__header">
     <div class="postbit__header-user">
         <?php if (!empty($visibleUserFields['avatar'])): ?>
-            <div class="postbit__avatar-wrap" data-user-card-hover data-user-id="<?= $postAuthorId ?>">
+            <div class="postbit__avatar-wrap" <?= $postAuthorId > 0 ? 'data-user-card-hover data-user-id="' . $postAuthorId . '"' : '' ?>>
+                <?php if ($postAuthorId > 0): ?>
                 <a href="<?= sanitize($authorProfileUrl) ?>" class="block" aria-label="<?= sanitize($postAuthorName) ?>">
                     <?php load_partial('avatar', [
                         'username' => $postAuthorName,
@@ -17,7 +18,19 @@ declare(strict_types=1);
                         'class' => 'rounded-xl',
                     ]); ?>
                 </a>
-                <?php if (!empty($visibleUserFields['online_status']) && $hasVerifiedOnline): ?>
+                <?php else: ?>
+                <div class="block" aria-label="<?= sanitize($postAuthorName) ?>">
+                    <?php load_partial('avatar', [
+                        'username' => $postAuthorName,
+                        'avatarUrl' => $postAuthorAvatar,
+                        'userId' => 0,
+                        'size' => 44,
+                        'loading' => $postNumber > 1 ? 'lazy' : 'eager',
+                        'class' => 'rounded-xl',
+                    ]); ?>
+                </div>
+                <?php endif; ?>
+                <?php if ($postAuthorId > 0 && !empty($visibleUserFields['online_status']) && $hasVerifiedOnline): ?>
                     <span class="postbit__online-dot <?= $postIsOnline ? 'postbit__online-dot--online' : 'postbit__online-dot--offline' ?>" title="<?= sanitize($postIsOnline ? (string)__('theme.postbit.online') : (string)__('theme.postbit.offline')) ?>"></span>
                 <?php endif; ?>
             </div>
@@ -26,16 +39,24 @@ declare(strict_types=1);
         <div class="postbit__user-info">
             <div class="postbit__user-main">
                 <?php if (!empty($visibleUserFields['username'])): ?>
+                    <?php if ($postAuthorId > 0): ?>
                     <a href="<?= sanitize($authorProfileUrl) ?>" class="postbit__username hover:text-primary font-bold" data-user-card-hover data-user-id="<?= $postAuthorId ?>" title="<?= sanitize($postAuthorName) ?>">
                         <?= sanitize($postAuthorName) ?>
                     </a>
+                    <?php else: ?>
+                    <span class="postbit__username font-bold" title="<?= sanitize($postAuthorName) ?>">
+                        <?= sanitize($postAuthorName) ?>
+                    </span>
+                    <?php endif; ?>
                 <?php endif; ?>
 
                 <?php if ($isThreadOp): ?>
                     <span class="postbit__op-badge" title="<?= sanitize((string)__('theme.thread_view.op_badge')) ?>"><i class="fa-solid fa-crown text-[9px] mr-1" aria-hidden="true"></i><?= sanitize((string)__('theme.thread_view.op_badge')) ?></span>
                 <?php endif; ?>
 
-                <?php if ($showRoleBadge): ?>
+                <?php if ($postAuthorId <= 0): ?>
+                    <span class="postbit__user-badge postbit__user-badge--guest"><?= sanitize((string)__('threads.guest_author_prefix')) ?></span>
+                <?php elseif ($showRoleBadge): ?>
                     <span class="postbit__user-badge"><?= sanitize($postAuthorRole) ?></span>
                 <?php endif; ?>
 
@@ -58,6 +79,7 @@ declare(strict_types=1);
                 <?php endif; ?>
             </div>
         </div>
+        <?php if ($postAuthorId > 0): ?>
         <div class="postbit__user-action">
             <button type="button"
                     class="postbit__member-info-btn postbit__member-info-btn--header"
@@ -81,6 +103,7 @@ declare(strict_types=1);
                 <span><?= sanitize((string)__('threads.member_info')) ?></span>
             </button>
         </div>
+        <?php endif; ?>
     </div>
 
     <div class="postbit__header-actions">

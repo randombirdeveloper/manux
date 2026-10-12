@@ -71,6 +71,7 @@ return [
     'unauthorized' => 'Authentication is required to access this resource',
     'unhandled_exception' => 'An unhandled application exception occurred.',
     'validation_failed' => 'The submitted data is invalid.',
+    'required_field' => 'This field is required.',
     'webhook_delivery_failed' => 'Webhook delivery failed.',
     'webhook_target_rejected' => 'The webhook target is not allowed.',
     'not_found_404_subtitle' => 'The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.',

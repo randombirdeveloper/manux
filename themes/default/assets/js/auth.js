@@ -7,6 +7,7 @@
             const centerLoader = document.getElementById('spa-center-loader');
             if (centerLoader) {
                 centerLoader.classList.remove('is-visible');
+                centerLoader.setAttribute('aria-hidden', 'true');
             }
             const progressBar = document.getElementById('spa-progress-bar');
             if (progressBar) {

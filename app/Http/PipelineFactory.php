@@ -98,20 +98,6 @@ final class PipelineFactory
             throw new RuntimeException('Invalid middleware type provided.');
         }
 
-        if ($this->container->has($middleware)) {
-            $instance = $this->container->get($middleware);
-            if ($instance instanceof MiddlewareInterface) {
-                return $instance;
-            }
-        }
-
-        if (class_exists($middleware)) {
-            $instance = new $middleware();
-            if ($instance instanceof MiddlewareInterface) {
-                return $instance;
-            }
-        }
-
-        throw new RuntimeException("Cannot resolve middleware '{$middleware}' to MiddlewareInterface.");
+        return new LazyMiddleware($this->container, $middleware);
     }
 }

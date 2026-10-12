@@ -46,6 +46,15 @@ class ViewHelpersTest extends TestCase
 
         $emptyHtml = render_empty_state(['message' => 'No items found']);
         self::assertNotEmpty($emptyHtml);
+
+        $minimalHtml = render_status_card(['message' => 'Minimal notice', 'minimal' => true]);
+        self::assertStringContainsString('status-card--minimal', $minimalHtml);
+
+        $aliasHtml = renderStatusCard(['message' => 'Alias notice', 'minimal' => true]);
+        self::assertStringContainsString('status-card--minimal', $aliasHtml);
+
+        $paramHtml = renderStatusCard(['message' => 'Param notice'], true);
+        self::assertStringContainsString('status-card--minimal', $paramHtml);
     }
 
     public function testFeedEmptyStateRendersStatusCardNotice(): void

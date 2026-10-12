@@ -120,6 +120,22 @@ class HeroComponent extends AbstractComponent
         $actionUrl = $this->sanitize($customUrl !== '' ? url($customUrl) : $defaultRegisterUrl);
         $actionText = $this->sanitize($customText !== '' ? $customText : (string)__('components.hero.cta_primary'));
 
+        $customImage = !empty($props['image']) ? (string)$props['image'] : (!empty($props['hero_image']) ? (string)$props['hero_image'] : '');
+        if ($customImage !== '') {
+            $safeImage = $this->sanitize($customImage);
+            $heroArtHtml = "<div class='hero-art hero-art--community' aria-hidden='true'>
+                    <img src='{$safeImage}' alt='' loading='eager' fetchpriority='high' width='1916' height='821' />
+                </div>";
+        } else {
+            $heroArtHtml = "<div class='hero-art' aria-hidden='true'>
+                    <div class='hero-art__orbit'></div>
+                    <div class='hero-art__tile hero-art__tile--back'><i class='fa-solid fa-code' aria-hidden='true'></i></div>
+                    <div class='hero-art__tile hero-art__tile--main'><i class='fa-regular fa-comments' aria-hidden='true'></i><span></span><span></span></div>
+                    <div class='hero-art__tile hero-art__tile--front'><i class='fa-solid fa-bolt' aria-hidden='true'></i></div>
+                    <span class='hero-art__spark'></span>
+                </div>";
+        }
+
         return "<section class='hero-card hero-card--community' data-hero-guest>
             <div class='hero-card__body'>
                 <div class='hero-card__content'>
@@ -134,13 +150,7 @@ class HeroComponent extends AbstractComponent
                         <a href='{$exploreUrl}' class='hero-card__link'>{$exploreText}</a>
                     </div>
                 </div>
-                <div class='hero-art' aria-hidden='true'>
-                    <div class='hero-art__orbit'></div>
-                    <div class='hero-art__tile hero-art__tile--back'><i class='fa-solid fa-code'></i></div>
-                    <div class='hero-art__tile hero-art__tile--main'><i class='fa-regular fa-comments'></i><span></span><span></span></div>
-                    <div class='hero-art__tile hero-art__tile--front'><i class='fa-solid fa-bolt'></i></div>
-                    <span class='hero-art__spark'></span>
-                </div>
+                {$heroArtHtml}
             </div>
         </section>";
     }

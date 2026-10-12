@@ -1,10 +1,10 @@
 export class LiveDesignerCanvasSync {
   static syncCanvasFromDraft(draft, currentViewport) {
-    if (!draft?.documents?.shell?.nodes) return;
+    if (!draft?.documents) return;
     const currentVp = currentViewport || 'desktop';
-    const vpOverrides = draft.documents.shell.responsive_overrides?.[currentVp] || {};
+    const documents = Object.values(draft.documents).filter((documentData) => Array.isArray(documentData?.nodes));
 
-    for (const node of draft.documents.shell.nodes) {
+    for (const node of draft.documents.shell?.nodes || []) {
       const secEl = document.querySelector(`[data-shell-section="${node.id}"], #${node.id}, [data-shell-section="${node.name || ''}"]`)
         || (node.id === 'shell-header' ? document.querySelector('#site-header') : (node.id === 'shell-footer' ? document.querySelector('#site-footer') : null));
       if (secEl && secEl.parentElement) {
@@ -12,7 +12,7 @@ export class LiveDesignerCanvasSync {
       }
     }
 
-    const traverse = (item) => {
+    const traverse = (item, vpOverrides) => {
       if (!item) return;
       const el = document.querySelector(`[data-shell-widget="${item.id}"], [data-widget-id="${item.id}"], [data-node-id="${item.id}"], [data-builder-section="${item.id}"], [data-builder-col="${item.id}"]`);
       if (el) {
@@ -34,10 +34,13 @@ export class LiveDesignerCanvasSync {
             if (childEl) containerEl.appendChild(childEl);
           }
         }
-        item.children.forEach(traverse);
+        item.children.forEach((child) => traverse(child, vpOverrides));
       }
     };
-    draft.documents.shell.nodes.forEach(traverse);
+    documents.forEach((documentData) => {
+      const vpOverrides = documentData.responsive_overrides?.[currentVp] || {};
+      documentData.nodes.forEach((node) => traverse(node, vpOverrides));
+    });
   }
 
   static updateCanvasWidgetPreview(node, inspector) {

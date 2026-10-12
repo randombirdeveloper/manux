@@ -7,14 +7,14 @@ use App\Modules\Forum\Application\Presenter\ForumStatsPresenter;
 use App\Modules\Forum\Application\Query\ForumStatsResultDto;
 
 $forumStats = $forumStats ?? ($stats ?? []);
-if (empty($forumStats['threads']) && empty($forumStats['posts']) && empty($forumStats['members'])) {
+if (!is_array($forumStats) || $forumStats === []) {
     $forumStats = \App\View\Components\Forum\ForumStatsComponent::getGlobalStats();
 }
 
 $dto = new ForumStatsResultDto(
-    threadsCount: (int)($forumStats['threads'] ?? 0),
-    postsCount: (int)($forumStats['posts'] ?? 0),
-    membersCount: (int)($forumStats['members'] ?? 0),
+    threadsCount: (int)($forumStats['threads'] ?? ($forumStats['threads_count'] ?? ($forumStats['total_threads'] ?? 0))),
+    postsCount: (int)($forumStats['posts'] ?? ($forumStats['posts_count'] ?? ($forumStats['total_posts'] ?? 0))),
+    membersCount: (int)($forumStats['members'] ?? ($forumStats['members_count'] ?? ($forumStats['total_users'] ?? 0))),
     latestMemberName: (string)($forumStats['latest_member'] ?? '')
 );
 

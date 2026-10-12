@@ -55,4 +55,5 @@ return [
     'invalid_host' => 'Der URL-Host ist ungültig.',
     'dns_resolution_failed' => 'Der Domainname konnte nicht aufgelöst werden.',
     'private_ip_forbidden' => 'Private und lokale Netzwerkadressen sind verboten.',
+    'given_data_invalid' => 'Die angegebenen Daten waren ungültig.',
 ];

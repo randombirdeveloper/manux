@@ -179,7 +179,7 @@ trait HasWhereClauses
         return $this;
     }
 
-    public function whereExists(self|Closure $callback, string $boolean = 'AND', bool $not = false): self
+    public function whereExists(QueryBuilderInterface|Closure $callback, string $boolean = 'AND', bool $not = false): self
     {
         if ($callback instanceof Closure) {
             $sub = $this->newQuery();
@@ -204,7 +204,7 @@ trait HasWhereClauses
         return $this;
     }
 
-    public function whereNotExists(self|Closure $callback, string $boolean = 'AND'): self
+    public function whereNotExists(QueryBuilderInterface|Closure $callback, string $boolean = 'AND'): self
     {
         return $this->whereExists($callback, $boolean, true);
     }

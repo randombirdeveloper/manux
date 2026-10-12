@@ -124,10 +124,13 @@ final class AdminCategoryCommandServiceTest extends TestCase
             active: true,
             roles: [],
             rolesWereProvided: true,
-            isPopular: true
+            isPopular: true,
+            bannerImage: '/uploads/categories/naruto-banner.webp',
+            bannerImageWasProvided: true
         ));
 
         self::assertTrue($created->is_popular);
+        self::assertSame('/uploads/categories/naruto-banner.webp', $created->banner_image);
 
         $updated = $service->update((int)$created->id, new CategoryWriteData(
             name: 'Popüler Yazılım',
@@ -148,6 +151,7 @@ final class AdminCategoryCommandServiceTest extends TestCase
         ));
 
         self::assertFalse($updated->is_popular);
+        self::assertSame('/uploads/categories/naruto-banner.webp', $updated->banner_image);
 
         $service->bulk('set_popular', [(int)$created->id], []);
         $refreshed = $store->find(Category::class, (int)$created->id);

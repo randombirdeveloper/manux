@@ -13,7 +13,8 @@ export class HeaderShortcuts {
   static setupSearchInputs(root) {
     const searchInputs = (root || document).querySelectorAll('#global-search-input, [data-debounce-search], input[name="q"]');
     searchInputs.forEach((input) => {
-      if (input.dataset.headerBound) return;
+      if (input.__headerBound) return;
+      input.__headerBound = true;
       input.dataset.headerBound = 'true';
 
       let timer = null;
@@ -42,7 +43,8 @@ export class HeaderShortcuts {
 
     const langButtons = (root || document).querySelectorAll('.language-selection-btn');
     langButtons.forEach((btnEl) => {
-      if (btnEl.dataset.headerBound) return;
+      if (btnEl.__headerBound) return;
+      btnEl.__headerBound = true;
       btnEl.dataset.headerBound = 'true';
 
       btnEl.addEventListener('click', () => {
@@ -72,7 +74,7 @@ export class HeaderShortcuts {
       }
 
       const toggle = e.target.closest('.dropdown-toggle, [data-dropdown-toggle]');
-      if (toggle && !toggle.dataset.headerBound) {
+      if (toggle && !toggle.__headerBound) {
         const parent = toggle.closest('.dropdown');
         if (parent) {
           const isExpanded = parent.classList.contains('is-active');

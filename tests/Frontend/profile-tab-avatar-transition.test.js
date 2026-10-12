@@ -256,4 +256,35 @@ describe('Profile Tab Avatar Transition and Data Saver Integration', () => {
     expect(noImgFallback.textContent).toBe('N1');
     expect(noImgFallback.classList.contains('hidden')).toBe(false);
   });
+
+  it('defers profile hero avatar in high mode and prevents eager reveal', () => {
+    const heroContainer = document.createElement('div');
+    heroContainer.innerHTML = `
+      <div class="profile-hero">
+        <div class="profile-cover">
+          <div class="profile-cover__img-wrap" id="profile-cover-img-wrap">
+            <img src="https://example.com/cover.jpg" class="profile-cover__img" id="profile-cover-img" />
+          </div>
+        </div>
+        <div class="profile-avatar-wrap" id="profile-avatar-wrap" data-user-avatar>
+          <div class="avatar-fallback" id="profile-avatar-fallback" data-avatar-fallback>SY</div>
+          <img src="https://example.com/avatar.jpg" class="profile-avatar user-avatar-img" id="profile-avatar-img" data-avatar-img />
+        </div>
+      </div>
+    `;
+    document.body.appendChild(heroContainer);
+
+    window.DataSaver = {
+      getEffectiveLevel: () => 'high',
+    };
+
+    initAvatarFallbacks(heroContainer);
+
+    const avatarImg = heroContainer.querySelector('#profile-avatar-img');
+    const avatarFallback = heroContainer.querySelector('#profile-avatar-fallback');
+
+    expect(avatarImg.classList.contains('is-loaded')).toBe(false);
+    expect(avatarImg.classList.contains('hidden')).toBe(true);
+    expect(avatarFallback.classList.contains('hidden')).toBe(false);
+  });
 });

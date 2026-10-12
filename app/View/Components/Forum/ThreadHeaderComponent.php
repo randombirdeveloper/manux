@@ -59,7 +59,7 @@ final class ThreadHeaderComponent extends AbstractComponent
 
         $p = $this->mergeProps($props);
         $tId = is_object($thread) ? (int)($thread->id ?? 0) : (int)($thread['id'] ?? 0);
-        $tTitle = $this->sanitize(is_object($thread) ? (string)($thread->title ?? '') : (string)($thread['title'] ?? ''));
+        $tTitle = $this->sanitize(localized_value(is_object($thread) ? (string)($thread->title ?? '') : (string)($thread['title'] ?? '')));
 
         $anonFallback = (string)__('threads.anonymous_author');
         $authorName = $this->sanitize(is_object($thread)
@@ -98,7 +98,8 @@ final class ThreadHeaderComponent extends AbstractComponent
         $categoryColor = 'var(--color-primary)';
         if ($category !== null) {
             $catId = is_object($category) ? ($category->id ?? 0) : ($category['id'] ?? 0);
-            $categoryName = $this->sanitize(is_object($category) ? (string)($category->name ?? '') : (string)($category['name'] ?? ''));
+            $rawCategoryName = is_object($category) ? (string)($category->name ?? '') : (string)($category['name'] ?? '');
+            $categoryName = $this->sanitize(localized_value($rawCategoryName));
             $categoryColor = $this->sanitize(is_object($category) ? (string)($category->color ?? 'var(--color-primary)') : (string)($category['color'] ?? 'var(--color-primary)'));
             if ($catId > 0 && function_exists('route')) {
                 $categoryUrl = $this->sanitize(route('categories.show', ['id' => $catId]));
@@ -149,15 +150,25 @@ final class ThreadHeaderComponent extends AbstractComponent
         $roleHtml = $showRole ? "<span class='postbit__user-badge text-[11px] font-medium ml-1'>{$roleName}</span>" : '';
         $authorAvatarHtml = $this->renderAuthorAvatar($authorName, $avatarUrl, $authorId);
 
+        if ($authorId > 0 && $authorUrl !== '#') {
+            $authorHtml = "<a href='{$authorUrl}' class='thread-header-meta__item thread-header-meta__author' data-user-card-hover data-user-id='{$authorId}'>
+                {$authorAvatarHtml}
+                <span class='font-semibold'>{$authorName}</span>
+                {$roleHtml}
+            </a>";
+        } else {
+            $authorHtml = "<span class='thread-header-meta__item thread-header-meta__author'>
+                {$authorAvatarHtml}
+                <span class='font-semibold'>{$authorName}</span>
+                {$roleHtml}
+            </span>";
+        }
+
         $html .= "</div>
             </div>
             <h1 class='thread-header-title'>{$tTitle}</h1>
             <div class='thread-header-meta'>
-                <a href='{$authorUrl}' class='thread-header-meta__item thread-header-meta__author' data-user-card-hover data-user-id='{$authorId}'>
-                    {$authorAvatarHtml}
-                    <span class='font-semibold'>{$authorName}</span>
-                    {$roleHtml}
-                </a>
+                {$authorHtml}
                 <span class='thread-header-meta__sep' aria-hidden='true'>&bull;</span>
                 <time datetime='{$this->sanitize($createdAtRaw)}' class='thread-header-meta__item'>
                     <i class='fa-regular fa-calendar' aria-hidden='true'></i>

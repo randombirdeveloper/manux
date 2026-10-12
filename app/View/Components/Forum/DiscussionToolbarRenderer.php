@@ -124,14 +124,38 @@ class DiscussionToolbarRenderer
 
         $advancedPanelHtml = $this->renderAdvancedPanel($baseUrl, $result, $hasAdvancedFilters, $targetRegionId);
 
+        $viewModeSwitcherHtml = "<div class='threads-view-mode-switcher' role='group' aria-label='" . $this->sanitize($viewModeLabel) . "'>
+            <button type='button' class='btn btn--icon btn--sm view-mode-btn view-mode-btn--active' data-threads-view='single' aria-pressed='true' title='{$viewSingleLabel}' aria-label='{$viewSingleLabel}'>
+                <i class='fa-solid fa-bars'></i>
+            </button>
+            <button type='button' class='btn btn--icon btn--sm view-mode-btn' data-threads-view='double' aria-pressed='false' title='{$viewDoubleLabel}' aria-label='{$viewDoubleLabel}'>
+                <i class='fa-solid fa-table-columns'></i>
+            </button>
+        </div>";
+
+        $actionsHtml = "<div class='threads-toolbar__actions'>
+            {$viewModeSwitcherHtml}
+            {$collapseBtnHtml}
+        </div>";
+
+        $topClass = 'threads-toolbar__top';
+        if ($searchHtml === '' && $collapseBtnHtml === '') {
+            $topClass .= ' threads-toolbar__top--switcher-only';
+        }
+
+        $topHtml = "<div class='{$topClass}'>
+            {$searchHtml}
+            {$actionsHtml}
+        </div>";
+
         return "<div class='threads-toolbar-wrapper'>
             <div class='threads-toolbar'>
-                {$searchHtml}
+                {$topHtml}
                 <div class='threads-toolbar__controls'>
                     <button type='button' class='btn btn--outline btn--sm threads-toolbar__filter-toggle{$toggleActive}' data-threads-filter-toggle aria-expanded='{$toggleExpanded}' aria-controls='threads-advanced-filters'>
                         <i class='fa-solid fa-sliders mr-1.5'></i><span>{$advancedToggleText}</span>
                     </button>
-                    <form action='{$baseUrl}' method='GET' class='threads-toolbar__filters' data-threads-filters hx-get='{$baseUrl}' hx-target='{$targetRegionId}' hx-swap='outerHTML' hx-push-url='true'>
+                    <form action='{$baseUrl}' method='GET' class='threads-toolbar__filters' data-threads-filters hx-get='{$baseUrl}' hx-target='{$targetRegionId}' hx-swap='outerHTML' hx-push-url='true' hx-sync='this:replace'>
                         {$hiddenInputs}
                         {$categorySelect}
                         {$sortSelect}
@@ -139,15 +163,6 @@ class DiscussionToolbarRenderer
                         {$prefixSelect}
                         <noscript><button type='submit' class='btn btn--sm btn--secondary'>" . $this->sanitize($filterBtnLabel) . "</button></noscript>
                     </form>
-                    <div class='threads-view-mode-switcher' role='group' aria-label='" . $this->sanitize($viewModeLabel) . "'>
-                        <button type='button' class='btn btn--icon btn--sm view-mode-btn view-mode-btn--active' data-threads-view='single' aria-pressed='true' title='{$viewSingleLabel}' aria-label='{$viewSingleLabel}'>
-                            <i class='fa-solid fa-bars'></i>
-                        </button>
-                        <button type='button' class='btn btn--icon btn--sm view-mode-btn' data-threads-view='double' aria-pressed='false' title='{$viewDoubleLabel}' aria-label='{$viewDoubleLabel}'>
-                            <i class='fa-solid fa-table-columns'></i>
-                        </button>
-                    </div>
-                    {$collapseBtnHtml}
                 </div>
             </div>
             {$advancedPanelHtml}

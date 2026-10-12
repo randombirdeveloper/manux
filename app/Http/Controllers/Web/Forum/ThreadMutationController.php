@@ -81,19 +81,40 @@ class ThreadMutationController
         $prefixes = $this->viewRenderer->resolvePrefixes($categoryId, $roleId);
         $attachmentSettings = $this->attachmentHelper->getAttachmentSettings($this->settings);
 
-        $isGuest = (bool)$request->getAttribute('is_guest_access', false) || WebAuthHelper::getUserId() === null;
+        $isGuest = $this->isGuestRequest($request);
         $guestNickname = (string)$request->getAttribute('guest_nickname', '');
         $guestNicknameRequired = (bool)$request->getAttribute('guest_nickname_required', false);
+
+        $oldInput = is_array($_SESSION['old_input'] ?? null) ? $_SESSION['old_input'] : [];
+        unset($_SESSION['old_input']);
+        $flashError = isset($_SESSION['flash_error']) ? (string)$_SESSION['flash_error'] : null;
+        unset($_SESSION['flash_error']);
+
+        $oldTitle = (string)($oldInput['title'] ?? '');
+        $oldContent = (string)($oldInput['content'] ?? '');
+        $oldCatId = isset($oldInput['category_id']) && (int)$oldInput['category_id'] > 0
+            ? (int)$oldInput['category_id']
+            : ($categoryId > 0 ? $categoryId : null);
+        $oldPrefixId = isset($oldInput['prefix_id']) && (int)$oldInput['prefix_id'] > 0
+            ? (int)$oldInput['prefix_id']
+            : null;
+        if (!empty($oldInput['guest_nickname'])) {
+            $guestNickname = (string)$oldInput['guest_nickname'];
+        }
 
         $html = $this->view->render('threads/create', [
             'categories' => $categories,
             'prefixes' => $prefixes,
             'title' => $this->translator->trans('messages.create_thread'),
-            'oldCategoryId' => $categoryId > 0 ? $categoryId : null,
+            'oldTitle' => $oldTitle !== '' ? $oldTitle : null,
+            'oldContent' => $oldContent !== '' ? $oldContent : null,
+            'oldCategoryId' => $oldCatId,
+            'oldPrefixId' => $oldPrefixId,
             'attachmentSettings' => $attachmentSettings,
             'isGuest' => $isGuest,
             'guestNickname' => $guestNickname,
             'guestNicknameRequired' => $guestNicknameRequired,
+            'error' => $flashError,
         ], 'layouts/main');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
@@ -104,10 +125,10 @@ class ThreadMutationController
         $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
         $title = trim((string)($body['title'] ?? ''));
         $content = trim((string)($body['content'] ?? ''));
-        $categoryId = (int)($body['category_id'] ?? 1);
+        $categoryId = (int)($body['category_id'] ?? 0);
         $prefixId = isset($body['prefix_id']) && $body['prefix_id'] !== '' ? (int)$body['prefix_id'] : null;
 
-        if ($title === '' || $content === '') {
+        if ($title === '' || !$this->hasMeaningfulContent($content) || $categoryId <= 0) {
             if (str_contains($request->getHeaderLine('Accept'), 'application/json')) {
                 return new Psr7Response(422, ['Content-Type' => 'application/json; charset=utf-8'], (string)json_encode([
                     'success' => false,
@@ -254,12 +275,21 @@ class ThreadMutationController
     private function resolveUserId(Psr7Request $request, string $guestNickname): int
     {
         $userId = WebAuthHelper::getUserId() ?? (int)$request->getAttribute('auth_user_id', 0);
-        if ($userId <= 0 && $guestNickname !== '') {
+        if ($userId <= 0 && ($guestNickname !== '' || (bool)$request->getAttribute('is_guest_access', false))) {
             return 0;
         }
-        if ($userId <= 0) {
-            return WebAuthHelper::resolveUserId();
-        }
-        return $userId;
+        return $userId <= 0 ? WebAuthHelper::resolveUserId() : $userId;
+    }
+
+    private function isGuestRequest(Psr7Request $request): bool
+    {
+        return (int)$request->getAttribute('auth_user_id', 0) <= 0
+            && ((bool)$request->getAttribute('is_guest_access', false) || WebAuthHelper::getUserId() === null);
+    }
+
+    private function hasMeaningfulContent(string $content): bool
+    {
+        $text = preg_replace('/[\x{200B}-\x{200D}\x{FEFF}\s]+/u', '', html_entity_decode(strip_tags($content), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '';
+        return $text !== '';
     }
 }

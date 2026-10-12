@@ -233,50 +233,41 @@ return  [
     'permission' => 'system.settings',
     'plugin' => null,
   ],
-  'admin.maintenance.poster.delete' =>
-   [
+  'admin.maintenance.poster.delete' => [
     'name' => 'admin.maintenance.poster.delete',
-    'callback' =>
-     [
-      0 => 'App\\Http\\Controllers\\Admin\\AdminMaintenanceController',
-      1 => 'deletePoster',
-    ],
-    'methods' =>
-     [
-      0 => 'DELETE',
-    ],
+    'callback' => ['App\\Http\\Controllers\\Admin\\AdminMaintenanceController', 'deletePoster'],
+    'methods' => ['DELETE'],
     'href' => 'routes.maintenance_poster_delete',
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/maintenance/poster/delete',
     'prefix_slug' => '/admin',
-    'middlewares' =>
-     [
-      0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
-    ],
+    'middlewares' => ['App\\Http\\Middlewares\\AdminAuthMiddleware'],
     'permission' => 'system.settings',
     'plugin' => null,
   ],
-  'admin.maintenance.poster.reset' =>
-   [
+  'admin.maintenance.poster.reset' => [
     'name' => 'admin.maintenance.poster.reset',
-    'callback' =>
-     [
-      0 => 'App\\Http\\Controllers\\Admin\\AdminMaintenanceController',
-      1 => 'resetPosters',
-    ],
-    'methods' =>
-     [
-      0 => 'POST',
-    ],
+    'callback' => ['App\\Http\\Controllers\\Admin\\AdminMaintenanceController', 'resetPosters'],
+    'methods' => ['POST'],
     'href' => 'routes.maintenance_poster_reset',
     'prefix_href' => 'routes.admin_prefix',
     'slug' => '/maintenance/poster/reset',
     'prefix_slug' => '/admin',
-    'middlewares' =>
-     [
-      0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
-    ],
+    'middlewares' => ['App\\Http\\Middlewares\\AdminAuthMiddleware'],
+    'permission' => 'system.settings',
+    'plugin' => null,
+  ],
+  'admin.maintenance.preview' => [
+    'name' => 'admin.maintenance.preview',
+    'callback' => ['App\\Http\\Controllers\\Web\\MaintenancePreviewWebController', 'show'],
+    'methods' => ['GET'],
+    'href' => 'routes.maintenance_preview',
+    'prefix_href' => 'routes.admin_prefix',
+    'slug' => '/maintenance/preview',
+    'prefix_slug' => '/admin',
+    'middlewares' => ['App\\Http\\Middlewares\\AdminAuthMiddleware'],
     'permission' => 'system.settings',
     'plugin' => null,
   ],
 ];
+

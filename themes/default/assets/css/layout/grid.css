@@ -235,6 +235,12 @@
     width: 100%;
 }
 
+.builder-widget-wrapper {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+
 @media (min-width: 1024px) {
     .builder-column {
         gap: var(--gap-desktop, 24px);

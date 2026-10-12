@@ -120,9 +120,9 @@ class PdoBlogCategoryRepository implements BlogCategoryRepositoryInterface
             ->insertGetId([
                 'tenant_id' => $category->getTenantId(),
                 'parent_id' => $category->getParentId(),
-                'name' => $category->getName(),
+                'name' => $category->getRawName(),
                 'slug' => $category->getSlug(),
-                'description' => $category->getDescription(),
+                'description' => $category->getRawDescription(),
                 'color' => $category->getColor(),
                 'display_order' => $category->getDisplayOrder(),
                 'created_at' => $category->getCreatedAt(),
@@ -146,9 +146,9 @@ class PdoBlogCategoryRepository implements BlogCategoryRepositoryInterface
             ->update([
                 'tenant_id' => $category->getTenantId(),
                 'parent_id' => $category->getParentId(),
-                'name' => $category->getName(),
+                'name' => $category->getRawName(),
                 'slug' => $category->getSlug(),
-                'description' => $category->getDescription(),
+                'description' => $category->getRawDescription(),
                 'color' => $category->getColor(),
                 'display_order' => $category->getDisplayOrder(),
                 'updated_at' => $category->getUpdatedAt(),

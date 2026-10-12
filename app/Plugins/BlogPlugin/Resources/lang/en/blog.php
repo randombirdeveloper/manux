@@ -274,6 +274,7 @@ return [
         'list_slider_enabled' => 'Show Slider on Blog List Page',
         'slider_enabled' => 'Slider Display',
         'slider_limit' => 'Maximum Slider Posts Count',
+        'slider_period' => 'Popularity Period',
         'slider_autoplay' => 'Autoplay Slider',
         'home_hero_notice' => 'Home page hero layout and settings are managed via PageBuilder.',
         'go_to_page_builder' => 'Go to PageBuilder Editor',

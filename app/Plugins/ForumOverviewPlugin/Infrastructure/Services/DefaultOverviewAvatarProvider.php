@@ -11,7 +11,7 @@ final class DefaultOverviewAvatarProvider implements OverviewAvatarProviderInter
 {
     public function getAvatar(int $userId, string $username, string $size = 'sm', ?string $photoUrl = null): string
     {
-        $displayName = trim($username) !== '' ? trim($username) : (string)(function_exists('__') ? __('admin.common.unknown_author') : '?');
+        $displayName = trim($username) !== '' ? trim($username) : (string)(function_exists('__') ? __('threads.anonymous_author') : '?');
         $escapedUsername = htmlspecialchars($displayName, ENT_QUOTES, 'UTF-8');
         $resolvedUrl = $photoUrl ?? $this->getAvatarUrl($userId, $displayName);
 

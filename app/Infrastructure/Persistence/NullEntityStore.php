@@ -170,6 +170,34 @@ final class NullEntityStore implements EntityStoreInterface
             {
                 return $this;
             }
+            public function whereColumn(string $first, mixed $operator = null, ?string $second = null, string $boolean = 'AND'): QueryBuilderInterface
+            {
+                return $this;
+            }
+            public function whereExists(QueryBuilderInterface|Closure $callback, string $boolean = 'AND', bool $not = false): QueryBuilderInterface
+            {
+                return $this;
+            }
+            public function whereNotExists(QueryBuilderInterface|Closure $callback, string $boolean = 'AND'): QueryBuilderInterface
+            {
+                return $this;
+            }
+            public function orderBy(string $column, string $direction = 'ASC'): QueryBuilderInterface
+            {
+                return $this;
+            }
+            public function selectSub(QueryBuilderInterface|Closure|string $query, string $as): QueryBuilderInterface
+            {
+                return $this;
+            }
+            public function limit(int $limit): QueryBuilderInterface
+            {
+                return $this;
+            }
+            public function offset(int $offset): QueryBuilderInterface
+            {
+                return $this;
+            }
             public function pluck(string $column, ?string $key = null): array
             {
                 return [];

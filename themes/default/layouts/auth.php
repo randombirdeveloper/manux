@@ -30,7 +30,7 @@ $languagesList = function_exists('supported_languages')
     : [];
 ?>
 <!DOCTYPE html>
-<html lang="<?= sanitize($currentLocale) ?>" data-theme="<?= sanitize($themeMode) ?>" data-theme-accent="<?= sanitize($themeAccent) ?>" class="<?= sanitize($themeMode) ?> <?= $themeMode === 'light' ? 'light' : 'dark' ?> <?= $accentClass ?>">
+<html lang="<?= sanitize($currentLocale) ?>" data-theme="<?= sanitize($themeMode) ?>" data-theme-accent="<?= sanitize($themeAccent) ?>" class="<?= sanitize($themeMode) ?> <?= $themeMode === 'light' ? 'light' : 'dark' ?> <?= $accentClass ?>" hidden>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -78,6 +78,8 @@ $languagesList = function_exists('supported_languages')
                             ?>
                             <a href="<?= sanitize($langUrl) ?>"
                                class="auth-lang-btn <?= $isActive ? 'auth-lang-btn--active' : '' ?>"
+                               hx-boost="false"
+                               data-full-navigation="true"
                                <?= $isActive ? 'aria-current="true"' : '' ?>
                                title="<?= sanitize((string)($lang['name'] ?? $langLabel)) ?>">
                                 <?= sanitize($langLabel) ?>

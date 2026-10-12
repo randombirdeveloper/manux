@@ -11,6 +11,23 @@ return [
         'token_lifetime' => 3600,
         'header_name' => 'X-CSRF-TOKEN',
     ],
+    'trusted_proxies' => !empty($_ENV['TRUSTED_PROXIES'])
+        ? array_map('trim', explode(',', (string)$_ENV['TRUSTED_PROXIES']))
+        : [
+            '127.0.0.1',
+            '::1',
+            '10.0.0.0/8',
+            '172.16.0.0/12',
+            '192.168.0.0/16',
+        ],
+    'trusted_headers' => [
+        'cf-connecting-ip',
+        'x-forwarded-for',
+        'x-real-ip',
+        'x-forwarded-proto',
+        'x-forwarded-host',
+        'x-forwarded-port',
+    ],
     'headers' => [
         'X-Content-Type-Options' => 'nosniff',
         'X-Frame-Options' => 'SAMEORIGIN',

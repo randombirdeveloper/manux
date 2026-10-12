@@ -22,10 +22,12 @@ final class HtmxMiddleware implements MiddlewareInterface
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         $isHtmx = strtolower($request->getHeaderLine('HX-Request')) === 'true';
-        $isBoosted = strtolower($request->getHeaderLine('HX-Boosted')) === 'true';
+        $isHistoryRestore = strtolower($request->getHeaderLine('HX-History-Restore-Request')) === 'true';
+        $isBoosted = strtolower($request->getHeaderLine('HX-Boosted')) === 'true' || $isHistoryRestore;
         $response = $handler->handle(
             $request->withAttribute('is_htmx', $isHtmx)
                     ->withAttribute('is_boosted', $isBoosted)
+                    ->withAttribute('is_history_restore', $isHistoryRestore)
         );
         $pushUrl = $request->getAttribute('htmx_push_url');
 

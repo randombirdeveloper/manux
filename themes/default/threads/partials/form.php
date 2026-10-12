@@ -23,13 +23,21 @@ $formAction = $formAction ?? ($isEdit
     ? (route('threads.update', ['id' => (string)($thread->id ?? 0)]))
     : (route('threads.store')));
 
-$valTitle = (string)($oldTitle ?? ($thread->title ?? ''));
+$rawValTitle = (string)($oldTitle ?? ($thread->title ?? ''));
+$valTitle = function_exists('localized_value') ? localized_value($rawValTitle) : $rawValTitle;
 $valCategoryId = (int)($oldCategoryId ?? ($selectedCategoryId ?? ($selectedCategory ?? ($thread->category_id ?? 0))));
 $valPrefixId = (int)($oldPrefixId ?? ($selectedPrefixId ?? ($selectedPrefix ?? ($thread->prefix_id ?? 0))));
 $valPinned = !empty($isPinned ?? ($thread->is_pinned ?? false));
 $valLocked = !empty($isLocked ?? ($thread->is_locked ?? false));
 $valAdult = !empty($isAdult ?? ($thread->is_adult ?? false));
-$valContent = (string)($oldContent ?? ($content ?? ($thread->content ?? '')));
+$rawValContent = (string)($oldContent ?? ($content ?? ($thread->content ?? '')));
+$valContent = function_exists('localized_value') ? localized_value($rawValContent) : $rawValContent;
+$isGuest = !empty($isGuest);
+$guestNickname = (string)($guestNickname ?? ($oldGuestNickname ?? ''));
+if (empty($error) && !empty($_SESSION['flash_error'])) {
+    $error = (string)$_SESSION['flash_error'];
+    unset($_SESSION['flash_error']);
+}
 
 $selectedCategoryObj = null;
 if ($valCategoryId > 0) {
@@ -76,7 +84,7 @@ if ($isEdit) {
             ? route('categories.show', ['slug' => $cSlug, 'id' => (string)($selectedCategoryObj->id ?? 0)])
             : route('categories.show', ['slug' => $cSlug]);
         $breadcrumbsList[] = [
-            'label' => (string)($selectedCategoryObj->name ?? ''),
+            'label' => localized_value((string)($selectedCategoryObj->name ?? '')),
             'url' => $catUrl,
             'active' => false,
         ];
@@ -84,7 +92,7 @@ if ($isEdit) {
     if ($thread !== null) {
         $tUrl = thread_url($thread);
         $breadcrumbsList[] = [
-            'label' => (string)($thread->title ?? ''),
+            'label' => localized_value((string)($thread->title ?? '')),
             'url' => $tUrl,
             'active' => false,
         ];
@@ -101,7 +109,7 @@ if ($isEdit) {
             ? route('categories.show', ['slug' => $cSlug, 'id' => (string)($selectedCategoryObj->id ?? 0)])
             : route('categories.show', ['slug' => $cSlug]);
         $breadcrumbsList[] = [
-            'label' => (string)($selectedCategoryObj->name ?? ''),
+            'label' => localized_value((string)($selectedCategoryObj->name ?? '')),
             'url' => $catUrl,
             'active' => false,
         ];
@@ -125,7 +133,7 @@ if ($isEdit) {
             <p class="thread-composer__desc"><?= sanitize((string)$pageHeaderDesc) ?></p>
         </div>
 
-        <form id="<?= $isEdit ? 'threadEditForm' : 'threadForm' ?>" action="<?= sanitize($formAction) ?>" method="POST" enctype="multipart/form-data" class="thread-composer__card">
+        <form id="<?= $isEdit ? 'threadEditForm' : 'threadForm' ?>" action="<?= sanitize($formAction) ?>" method="POST" enctype="multipart/form-data" class="thread-composer__card"<?= (!$isEdit && $isGuest) ? ' data-require-guest-nickname="true"' : '' ?>>
             <?= csrf_field() ?>
             <?php if ($isEdit): ?>
                 <input type="hidden" name="_method" value="PUT">

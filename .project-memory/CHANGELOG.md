@@ -1,6 +1,36 @@
-> Son güncelleme: 2026-10-06
+> Son güncelleme: 2026-10-10
 
 # Hafıza Güncelleme Geçmişi
+
+## [2026-10-10] WhatsApp Tarzı Mobil Sohbet Arayüzü, Sekmeli Navigasyon, Konsol Hata Giderimleri ve Çoklu Dil Paritesi
+
+- **WhatsApp Tarzı Mobil Sohbet Deneyimi ve Sekmeli Arayüz**:
+  - Mobil ekranlarda (<= 768px) WhatsApp benzeri edge-to-edge (100dvh) düzen, üst filtre sekmeleri (`dm-tabs-nav`: Tümü, Okunmamış, Yeni Sohbet) ve Floating Action Button (`#dm-fab-new-chat`).
+  - Tıklanan sohbete sayfa yenilenmeksizin (SPA) dinamik geçiş, okunmamış rozetinin anında güncellenmesi, URL `?c={id}` senkronizasyonu ve SSE gerçek zamanlı mesajlaşma akışına bağlanma.
+  - Geri butonu (`#dm-back-btn`) ve donanım/tarayıcı `popstate` desteğiyle sohbet listesine pürüzsüz dönüş ve URL temizliği.
+  - Aktif sohbet durumunda `.mobile-bottom-bar` gizlenerek mesaj composer'ının ekran altında engelsiz kalması ve güvenli alan (`env(safe-area-inset-bottom)`) entegrasyonu.
+  - Bildirim çekmecesi `%3Aid` router kodlama hatası (`NotificationDrawerApi.js`) ve avatar 404 hatası (`public/assets/avatars/`) giderildi.
+  - `dm_tab_all`, `dm_tab_unread`, `dm_tab_new` çeviri anahtarları TR, EN ve DE sözlüklerine eklenerek `translation_snapshot.json` senkronize edildi.
+  - `tests/Frontend/dm-whatsapp-responsive.test.js` eklendi; Vitest (118 test dosyası, 681 test %100 yeşil) ve PHPUnit DirectMessage (26 test, 125 assertions %100 yeşil) doğrulandı. Sıfır yorum ve temiz mimari standartları eksiksiz korundu.
+
+## [2026-10-10] Telif Uyumlu Tipografi (SIL OFL 1.1), Lazy Middleware Pipeline, Şablon Eklenti İzolasyonu ve Hibrit Yanıt Sıralaması
+
+- SIL Open Font License 1.1 uyumlu Inter Variable, Outfit Variable ve JetBrains Mono Variable font dosyaları yerel olarak eklendi (Latin & Latin-Extended / TR-DE karakter desteği).
+- `themes/default/assets/css/fonts.css` sıfır yorum satırı, swap display ve zero-CLS metrik fallbacks (`size-adjust`, `ascent-override`) ile güncellendi.
+- `themes/default/partials/head.php` içine font önyükleme (`<link rel="preload">`) `asset()` yardımcı fonksiyonuyla entegre edildi.
+- `themes/default/assets/js/core/app.js` kart tıklamalarında tam sayfa yenileme yerine `window.htmx.ajax` çağrısına geçilerek SPA durumu korundu.
+- `App\Http\LazyMiddleware` geliştirilerek middleware sınıflarının pipeline çağrısına kadar ertelenmesi (lazy instantiation) sağlandı; `PipelineFactory` güncellendi ve `tests/Unit/Core/PipelineFactoryTest.php` eklendi.
+- Şablonlardaki somut eklenti bağımlılıkları (`SpoilerPlugin::isAttached()`) kaldırılarak `ThemeHookEngine::renderHook()` ve `plugin_active()` sözleşmelerine bağlandı.
+- `PluginHookDispatcher` ve `Hook` sınıflarına eklenti çökmesini izole eden Circuit Breaker eklendi; `tests/Unit/HookCircuitBreakerTest.php` eklendi.
+- `DiscussionQueryService` içinde yanıt sıralaması (`ThreadSortMode::REPLIES`) `calc_reply_count` alt sorgusu ve standart `QueryBuilder->orderBy` ile mimari `RawSqlAllowlistTest` kurallarına tam uyumlu hale getirildi.
+- PHPStan Level 8 (3.284 dosya 0 hata), Vitest (117 dosya, 676 test %100), PHPUnit Parallel Runner (8 görev %100 yeşil) eksiksiz doğrulandı.
+
+- Extension kurulum, güncelleme, rollback ve yedek geri yükleme yolları ortak ZIP doğrulama ve güvenli girdi-temelli çıkarma mekanizmasına alındı.
+- ZIP Slip, sembolik bağ, yasak yürütülebilir uzantı, dosya sayısı, boyut ve sıkıştırma oranı kontrolleri eklendi.
+- Marketplace doğrulaması yalnızca extension contract v3 kabul edecek şekilde sıkılaştırıldı; bilinmeyen capability bildirimleri ve süreç çalıştırma çağrıları reddediliyor.
+- Migration arşiv çıkarıcısında TAR/GZip için doğrudan extract API kullanımı kaldırıldı; traversal, bağlantı ve boyut kontrolleriyle güvenli kopyalama uygulandı.
+- CORS varsayılanı fail-closed hale getirildi.
+- PHPStan, yorum, inline asset ve i18n denetimleri değişiklikler sonrasında temiz doğrulandı.
 
 ## [2026-10-05 / 2026-10-06] Forum Çekirdeği İzolasyonu, Manifest v2 ve Atomik Mimari Dönüşümü Tamamlandı
 

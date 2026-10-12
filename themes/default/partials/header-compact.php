@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 load_partial('head', get_defined_vars());
 
+if (isset($shellModel) && $shellModel instanceof \App\View\ViewModels\ShellViewModel && !$shellModel->isShellNodeVisible('shell-header', 'shell-header-compact', 'header')) {
+    return;
+}
+
 $currentUserId = current_user_id() ?? 0;
 $currentUsername = (string)($_SESSION['username'] ?? ($_SESSION['user']['username'] ?? ''));
 $currentUserAvatar = !empty($currentUserAvatar)
@@ -30,6 +34,8 @@ $toggleAriaLabel = $currentSidebarState === 'full'
     : ($currentSidebarState === 'icons'
         ? (string)__('theme.sidebar_nav.hide_menu', [], $currentLocale)
         : (string)__('theme.sidebar_nav.show_menu', [], $currentLocale));
+$showHeaderSearch = !isset($shellModel) || !$shellModel instanceof \App\View\ViewModels\ShellViewModel || $shellModel->isShellNodeVisible('hdr-compact-search', 'hdr-search', 'quick-search', 'header-search');
+$showHeaderUtilities = !isset($shellModel) || !$shellModel instanceof \App\View\ViewModels\ShellViewModel || $shellModel->isShellNodeVisible('hdr-compact-user', 'hdr-user', 'header-user-menu', 'header-account-menu');
 ?>
 <a href="#main-content" class="skip-to-content sr-only">
     <?= sanitize($skipText) ?>
@@ -49,15 +55,13 @@ $toggleAriaLabel = $currentSidebarState === 'full'
             <?php load_partial('header-brand', get_defined_vars()); ?>
         </div>
 
-        <div class="header-compact__search site-header__search" role="search">
+        <div class="header-compact__search site-header__search<?= $showHeaderSearch ? '' : ' hidden' ?>" role="search">
             <i class="fa-solid fa-magnifying-glass site-header__search-icon" aria-hidden="true"></i>
             <input type="search" name="q" id="global-search-input" class="site-header__search-input" placeholder="<?= sanitize((string)__('theme.header.search_placeholder')) ?>" autocomplete="off" data-action="open-spotlight" />
             <button type="button" class="site-header__search-kbd cursor-pointer" data-action="open-spotlight" aria-label="<?= sanitize((string)__('command_palette.placeholder')) ?>" title="<?= sanitize((string)__('command_palette.placeholder')) ?>"><?= '⌘K' ?></button>
         </div>
 
-        <div class="header-compact__utilities site-header__utilities">
-            <?php load_partial('theme-mode-toggle', get_defined_vars()); ?>
-
+        <div class="header-compact__utilities site-header__utilities<?= $showHeaderUtilities ? '' : ' hidden' ?>">
             <?php if ($currentUserId > 0): ?>
                 <?php if (!empty($utilityConfig['notifications'])): ?>
                     <button type="button" class="btn btn--ghost btn--icon relative" data-action="open-notifications-drawer" title="<?= sanitize(__('notifications.center.title')) ?>" aria-label="<?= sanitize((string)__('theme.header.notifications')) ?>">
@@ -125,7 +129,7 @@ $toggleAriaLabel = $currentSidebarState === 'full'
                             ]) ?>
                             <?php if ($isAdmin): ?>
                                 <div class="dropdown-divider"></div>
-                                <a href="<?= sanitize(function_exists('route') ? route('admin.path') : admin_url()) ?>" class="dropdown-item">
+                                <a href="<?= sanitize(function_exists('route') ? route('admin.path') : admin_url()) ?>" hx-boost="false" data-full-navigation="true" data-no-boost="true" class="dropdown-item">
                                     <i class="fa-solid fa-shield-halved text-xs text-primary"></i>
                                     <span><?= sanitize((string)__('theme.header.admin_cp')) ?></span>
                                 </a>

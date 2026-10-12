@@ -9,9 +9,7 @@ declare(strict_types=1);
     ->enqueue('poll_css')
     ->enqueue('poll_js');
 
-if (\App\Plugins\SpoilerPlugin\SpoilerPlugin::isAttached()) {
-    \App\View\Theme\StyleLoader::getInstance()->enqueue('spoiler_css')->enqueue('spoiler_js');
-}
+\App\View\Theme\ThemeHookEngine::getInstance()->renderHook('thread_detail_head');
 
 $postbitOrientation = (string)($postbitOrientation ?? 'vertical');
 $postbitOrientation = in_array($postbitOrientation, ['horizontal', 'vertical'], true) ? $postbitOrientation : 'vertical';
@@ -60,7 +58,7 @@ $componentSlots = [
     'reactions' => $reactions ?? [],
     'aiSummary' => $aiSummary ?? null,
     'aiEnabled' => $aiEnabled ?? false,
-    'title' => $thread->title ?? '',
+    'title' => localized_value((string)($thread->title ?? '')),
     'threadUrl' => $threadUrl,
     'replyAvailability' => $replyAvailability ?? [],
     'postsPermissions' => $postsPermissions ?? [],

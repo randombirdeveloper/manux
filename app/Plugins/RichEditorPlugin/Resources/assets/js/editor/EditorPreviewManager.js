@@ -71,7 +71,11 @@ export class EditorPreviewManager {
         .catch(err => {
           if (err.name === 'AbortError') return;
           const errorDoc = new DOMParser().parseFromString(
-            '<div class="rich-editor-preview-error"><p>' + this.labels.preview_error + '</p><button type="button" class="rich-editor-retry-btn">' + this.labels.retry + '</button></div>',
+            '<div class="rich-editor-preview-error" role="alert">' +
+              '<span class="rich-editor-preview-error__icon" aria-hidden="true"><i class="fa-solid fa-triangle-exclamation"></i></span>' +
+              '<div class="rich-editor-preview-error__content"><p>' + this.labels.preview_error + '</p></div>' +
+              '<button type="button" class="rich-editor-retry-btn"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i><span>' + this.labels.retry + '</span></button>' +
+            '</div>',
             'text/html'
           );
           this.previewSurface.replaceChildren(...errorDoc.body.childNodes);

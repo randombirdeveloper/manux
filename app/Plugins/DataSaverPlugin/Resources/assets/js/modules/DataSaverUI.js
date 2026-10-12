@@ -18,14 +18,17 @@ const LEVEL_VARIANTS = {
 
 function getLevelLabel(level) {
     const i18n = (typeof window !== 'undefined' && window.DataSaverI18n) || {};
-    const map = {
-        off: i18n.level_off || 'Off',
-        low: i18n.level_low || 'Low',
-        medium: i18n.level_medium || 'Medium',
-        high: i18n.level_high || 'High',
-        auto: i18n.level_auto || 'Auto'
-    };
-    return map[level] || level;
+    const translated = i18n[`level_${level}`];
+    if (translated) return translated;
+    const detailCard = document.querySelector('[data-saver-detail-card]');
+    const detailLabel = detailCard?.getAttribute(`data-label-${level}`);
+    if (detailLabel) return detailLabel;
+    const tickLabel = document.querySelector(`[data-level-key="${level}"] .perf-slider-tick__label`)?.textContent?.trim();
+    if (tickLabel) return tickLabel;
+    const optionLabel = document.querySelector(`[data-saver-select] option[value="${level}"]`)?.textContent?.trim();
+    if (optionLabel) return optionLabel;
+    const badgeLabel = document.querySelector('[data-saver-badge]')?.textContent?.trim();
+    return badgeLabel || level;
 }
 
 export function syncAllControls(configured, effective, blockedCount, updateBlockedCounterFn) {

@@ -179,7 +179,7 @@
 .forum-row__stats {
     display: none;
     flex-direction: column;
-    gap: 2px;
+    gap: 4px;
     font-size: 12px;
     text-align: right;
     color: var(--color-text);
@@ -193,10 +193,40 @@
     }
 }
 
-.forum-row__stats span {
-    font-weight: var(--font-weight-normal);
+.forum-row__metric {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    line-height: 1.2;
+}
+
+.forum-stat-icon--replies {
+    color: var(--color-primary);
+    font-size: 11.5px;
+}
+
+.forum-stat-icon--views {
+    color: #38bdf8;
+    font-size: 11.5px;
+}
+
+.forum-row__metric-val {
+    font-weight: 700;
+    color: var(--color-text);
+}
+
+.forum-row__metric-lbl {
+    font-weight: 400;
     color: var(--color-text-dim);
     font-size: 11px;
+}
+
+.thread-row__mobile-stats {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    color: var(--color-text-muted);
 }
 
 .forum-row__last-post {

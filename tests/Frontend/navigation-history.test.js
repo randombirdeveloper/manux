@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setupProgressBar } from '../../themes/default/assets/js/core/progress-bar.js';
-import '../../themes/default/assets/js/core/app.js';
+import { configureHtmx } from '../../themes/default/assets/js/core/app.js';
+import NavigationAssetManager from '../../themes/default/assets/js/core/asset-manager.js';
 
 describe('Navigation and History Ownership', () => {
   beforeEach(() => {
@@ -21,9 +22,12 @@ describe('Navigation and History Ownership', () => {
     window.scrollTo = vi.fn();
     window.htmx = {
       ajax: vi.fn(),
+      config: {},
     };
 
+    configureHtmx();
     setupProgressBar();
+    NavigationAssetManager.init();
   });
 
   afterEach(() => {
@@ -83,5 +87,38 @@ describe('Navigation and History Ownership', () => {
 
     expect(detail.shouldSwap).toBe(true);
     expect(pushStateSpy).toHaveBeenCalledWith({}, '', '/not-found-page');
+  });
+
+  it('configures htmx with refreshOnHistoryMiss and historyCacheSize', () => {
+    expect(window.htmx?.config?.refreshOnHistoryMiss).toBe(true);
+    expect(window.htmx?.config?.historyCacheSize).toBe(20);
+  });
+
+  it('rejects swap and falls back to full navigation if main-content response lacks main element', () => {
+    const originalLocation = window.location.href;
+    const detail = {
+      target: document.getElementById('main-content'),
+      shouldSwap: true,
+      xhr: {
+        status: 200,
+        responseText: '<div class="only-a-fragment">No main content here</div>',
+        responseURL: '/categories/general',
+      },
+    };
+
+    document.dispatchEvent(new CustomEvent('htmx:beforeSwap', { detail }));
+
+    expect(detail.shouldSwap).toBe(false);
+  });
+
+  it('keeps navigation visibility gated while saving history', () => {
+    const main = document.getElementById('main-content');
+    main.classList.add('page-content-pending');
+    document.body.classList.add('is-page-transitioning');
+
+    document.dispatchEvent(new CustomEvent('htmx:beforeHistorySave'));
+
+    expect(main.classList.contains('page-content-pending')).toBe(true);
+    expect(document.body.classList.contains('is-page-transitioning')).toBe(true);
   });
 });

@@ -7,12 +7,13 @@ Bu dosya, projenin teknoloji yığınını, katmanlı mimari yapısını, i18n �
 ## 🛠️ Teknoloji Yığını
 
 - **Dil**: PHP 8.3+ (`declare(strict_types=1);`)
-- **Mimari**: Hexagonal (Ports & Adapters) / Clean Architecture + CQRS + Outbox Pattern
-- **HTTP ve Pipeline**: PSR-7 (`Psr7Request`, `Psr7Response`) ve PSR-15 Middleware zinciri
-- **Veritabanı ve Sürücü**: SQLite (`:memory:` & file), PDO, Özel `EntityManager` ve ORM Katmanı
+- **Mimari**: Hexagonal (Ports & Adapters) / Clean Architecture + CQRS + Outbox Pattern + Manifest v3 Eklenti Sözleşmesi
+- **HTTP ve Pipeline**: PSR-7 (`Psr7Request`, `Psr7Response`) ve PSR-15 Middleware zinciri + Trusted Proxies & Early Rate Limiting
+- **Veritabanı ve Sürücü**: MariaDB 11.4+ (Prod/Dev), SQLite (`:memory:` & file - Test), PDO, Özel `EntityManager` ve QueryBuilder
+- **API**: REST (/api/v1, /api/v2, /api/v3) ve GraphQL (/graphql)
 - **Önbellek ve Dağıtık Kilit**: Redis Redlock & In-memory Fallback
 - **Arama Motoru**: Meilisearch Driver & SQL LIKE Fallback
-- **Test Çerçevesi**: Özel PHPUnit Uyumlu Test Runner (`tests/runner.php`)
+- **Test Çerçevesi**: Özel PHPUnit Uyumlu Test Runner (`tests/runner.php`), Vitest (Frontend), Playwright (E2E)
 - **Konteynerleştirme & Araçlar**: Docker, Docker Compose, GNU Makefile, OpenAPI 3.0 Spec
 
 ---

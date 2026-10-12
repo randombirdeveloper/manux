@@ -21,6 +21,7 @@ final class ExtensionUpdateOrchestrator implements ExtensionUpdateOrchestratorIn
 {
     private string $lockFile;
     private ExtensionBackupManager $backupManager;
+    private ExtensionZipValidator $zipValidator;
 
     public function __construct(
         private readonly ExtensionOperationRepositoryInterface $repository,
@@ -30,10 +31,12 @@ final class ExtensionUpdateOrchestrator implements ExtensionUpdateOrchestratorIn
         private readonly string $pluginsDir = '',
         private readonly string $stagingDir = '',
         private readonly string $backupsDir = '',
-        ?ExtensionBackupManager $backupManager = null
+        ?ExtensionBackupManager $backupManager = null,
+        ?ExtensionZipValidator $zipValidator = null
     ) {
         $this->lockFile = Path::storage('framework/cache/extension-update.lock');
         $this->backupManager = $backupManager ?? new ExtensionBackupManager($this->backupsDir);
+        $this->zipValidator = $zipValidator ?? new ExtensionZipValidator();
     }
 
     public function generatePlan(string $extensionId, string $targetVersion, ?string $packageZipPath = null): ExtensionOperationPlan
@@ -154,12 +157,9 @@ final class ExtensionUpdateOrchestrator implements ExtensionUpdateOrchestratorIn
             }
             mkdir($incomingDir, 0755, true);
 
-            $zip = new ZipArchive();
-            if ($zip->open($packagePath) !== true) {
+            if (!$this->zipValidator->extractValidatedArchive($packagePath, $incomingDir)) {
                 throw new RuntimeException('Could not extract package archive');
             }
-            $zip->extractTo($incomingDir);
-            $zip->close();
 
             $this->normalizeIncomingDirectory($incomingDir);
 

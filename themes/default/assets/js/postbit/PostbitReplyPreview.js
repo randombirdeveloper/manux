@@ -107,7 +107,9 @@ export class PostbitReplyPreview {
     let htmlContent = '';
     try {
       const previewEndpoint = window.__appConfig?.api?.markdownPreview || '';
-      if (previewEndpoint) {
+      const replyForm = document.querySelector('#reply-form');
+      const isGuestReply = Boolean(replyForm?.querySelector('[name="guest_nickname"]'));
+      if (previewEndpoint && !isGuestReply) {
         const res = await fetch(previewEndpoint, {
           method: 'POST',
           headers: {

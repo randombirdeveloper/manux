@@ -18,6 +18,7 @@ return  [
     'href' => 'routes.spotlight',
     'prefix_href' => '',
     'slug' => '/api/v1/admin/spotlight',
+    'path' => '/api/v1/admin/spotlight',
     'prefix_slug' => '',
     'middlewares' =>
      [

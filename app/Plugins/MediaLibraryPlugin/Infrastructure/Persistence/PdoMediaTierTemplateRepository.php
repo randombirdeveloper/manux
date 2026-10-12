@@ -79,9 +79,9 @@ class PdoMediaTierTemplateRepository implements MediaTierTemplateRepositoryInter
             ->insert([
                 'tenant_id' => $template->getTenantId(),
                 'created_by' => $template->getCreatedBy(),
-                'title' => $template->getTitle(),
+                'title' => $template->getRawTitle(),
                 'slug' => $template->getSlug(),
-                'description' => $template->getDescription(),
+                'description' => $template->getRawDescription(),
                 'category' => $template->getCategory(),
                 'default_tiers_json' => json_encode($template->getDefaultTiers()),
                 'entry_pool_json' => json_encode($template->getEntryPool()),
@@ -112,9 +112,9 @@ class PdoMediaTierTemplateRepository implements MediaTierTemplateRepositoryInter
             ->update([
                 'tenant_id' => $template->getTenantId(),
                 'created_by' => $template->getCreatedBy(),
-                'title' => $template->getTitle(),
+                'title' => $template->getRawTitle(),
                 'slug' => $template->getSlug(),
-                'description' => $template->getDescription(),
+                'description' => $template->getRawDescription(),
                 'category' => $template->getCategory(),
                 'default_tiers_json' => json_encode($template->getDefaultTiers()),
                 'entry_pool_json' => json_encode($template->getEntryPool()),

@@ -6,6 +6,7 @@ namespace Tests\Integration;
 
 use App\Auth\RbacEngine;
 use App\Auth\JwtManager;
+use App\Core\Config;
 use App\Database\EntityManager;
 use App\Http\Middlewares\AdminAuthMiddleware;
 use App\Http\Middlewares\ApiAuthMiddleware;
@@ -49,6 +50,9 @@ class MiddlewaresDummyHandler implements RequestHandlerInterface
 
 class MiddlewaresExhaustiveEdgeCasesTest extends TestCase
 {
+    private array $corsAllowedOrigins;
+    private bool $corsSupportsCredentials;
+
     private function adminMiddleware(): AdminAuthMiddleware
     {
         $entityManager = new EntityManager();
@@ -68,6 +72,15 @@ class MiddlewaresExhaustiveEdgeCasesTest extends TestCase
             session_start();
         }
         $_SESSION = [];
+        $this->corsAllowedOrigins = (array)Config::get('cors.allowed_origins', []);
+        $this->corsSupportsCredentials = (bool)Config::get('cors.supports_credentials', false);
+    }
+
+    protected function tearDown(): void
+    {
+        Config::set('cors.allowed_origins', $this->corsAllowedOrigins);
+        Config::set('cors.supports_credentials', $this->corsSupportsCredentials);
+        parent::tearDown();
     }
 
     public function testAdminAuthMiddlewareNonAdminPathPassthrough(): void
@@ -192,6 +205,8 @@ class MiddlewaresExhaustiveEdgeCasesTest extends TestCase
 
     public function testCorsMiddlewarePreflightOptions(): void
     {
+        Config::set('cors.allowed_origins', ['http://example.com']);
+        Config::set('cors.supports_credentials', false);
         $middleware = new CorsMiddleware();
         $request = new Psr7Request('OPTIONS', route_path('api.v1.post.threads'), ['Origin' => 'http://example.com']);
         $handler = new MiddlewaresDummyHandler();
@@ -205,6 +220,8 @@ class MiddlewaresExhaustiveEdgeCasesTest extends TestCase
 
     public function testCorsMiddlewareAddsHeadersToNormalResponse(): void
     {
+        Config::set('cors.allowed_origins', ['http://example.com']);
+        Config::set('cors.supports_credentials', false);
         $middleware = new CorsMiddleware();
         $request = new Psr7Request('GET', route_path('api.v1.post.threads'), ['Origin' => 'http://example.com']);
         $handler = new MiddlewaresDummyHandler();

@@ -35,12 +35,14 @@ describe('NavigationAssetManager Contract and Lifecycle', () => {
     link1.rel = 'stylesheet';
     link1.id = 'style-theme_core';
     link1.href = '/css/style.css';
+    link1.dataset.navigationManaged = 'true';
     document.head.appendChild(link1);
 
     const link2 = document.createElement('link');
     link2.rel = 'stylesheet';
     link2.id = 'style-profile_css';
     link2.href = '/css/profile.css';
+    link2.dataset.navigationManaged = 'true';
     document.head.appendChild(link2);
 
     const manifestStyles = [
@@ -71,6 +73,32 @@ describe('NavigationAssetManager Contract and Lifecycle', () => {
       'style-theme_core',
       'style-leaderboard_css',
     ]);
+  });
+
+  it('does not remove stylesheets outside navigation asset ownership', async () => {
+    const runtimeStyle = document.createElement('link');
+    runtimeStyle.rel = 'stylesheet';
+    runtimeStyle.id = 'plugin-runtime-style';
+    runtimeStyle.href = '/plugins/runtime.css';
+    document.head.appendChild(runtimeStyle);
+
+    await NavigationAssetManager.syncStylesheets([], '/next', 0);
+
+    expect(document.getElementById('plugin-runtime-style')).toBe(runtimeStyle);
+  });
+
+  it('does not emit initial readiness with a newer navigation id', async () => {
+    const readyEvents = [];
+    const onReady = (event) => readyEvents.push(event.detail);
+    document.addEventListener('app:pageReady', onReady);
+    document.body.innerHTML = '<main id="main-content"></main>';
+
+    NavigationAssetManager.init();
+    const navigationId = NavigationAssetManager.triggerBeforePageChange('/next', document.body);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+
+    expect(readyEvents.some((event) => event.transitionType === 'initial' && event.navigationId === navigationId)).toBe(false);
+    document.removeEventListener('app:pageReady', onReady);
   });
 
   it('keeps the current stylesheet active until its replacement loads', async () => {
@@ -157,6 +185,8 @@ describe('NavigationAssetManager Contract and Lifecycle', () => {
 
     NavigationAssetManager.init();
 
+    await new Promise((r) => setTimeout(r, 300));
+
     expect(pageReadySpy).toHaveBeenCalledWith(
       expect.objectContaining({
         detail: expect.objectContaining({
@@ -187,6 +217,10 @@ describe('NavigationAssetManager Contract and Lifecycle', () => {
     const transitionPromise = NavigationAssetManager.handlePageTransition(mainContent, '/threads/1', 'htmx');
 
     await new Promise((r) => setTimeout(r, 10));
+    const appLink = document.getElementById('style-theme_core');
+    if (appLink && typeof appLink.onload === 'function') {
+      appLink.onload();
+    }
     const appScript = document.getElementById('script-theme_app_js');
     if (appScript && typeof appScript.onload === 'function') {
       appScript.onload();
@@ -208,6 +242,11 @@ describe('NavigationAssetManager Contract and Lifecycle', () => {
     const originalLocation = window.location;
     delete window.location;
     window.location = { href: 'http://localhost/old', assign: vi.fn() };
+    document.body.classList.add('is-page-transitioning', 'is-page-assets-pending');
+    const mainContent = document.createElement('main');
+    mainContent.id = 'main-content';
+    mainContent.classList.add('page-content-pending');
+    document.body.appendChild(mainContent);
 
     const manifestStyles = [
       { handle: 'broken_css', id: 'style-broken_css', url: '/css/broken.css', attributes: {} },
@@ -226,6 +265,8 @@ describe('NavigationAssetManager Contract and Lifecycle', () => {
 
     NavigationAssetManager.handleAssetLoadError('/broken-page', new Error('Failed to load'));
     expect(window.location.href).toBe('/broken-page');
+    expect(document.body.classList.contains('is-page-assets-pending')).toBe(true);
+    expect(mainContent.classList.contains('page-content-pending')).toBe(true);
 
     window.location = originalLocation;
   });
@@ -273,11 +314,14 @@ describe('NavigationAssetManager Contract and Lifecycle', () => {
     });
     document.head.appendChild(scriptTag);
 
-    NavigationAssetManager.init();
-
     document.dispatchEvent(new CustomEvent('htmx:historyRestore'));
 
-    await new Promise((r) => setTimeout(r, 20));
+    const link = document.querySelector('link[id^="style-theme_core"]');
+    if (link && typeof link.onload === 'function') {
+      link.onload();
+    }
+
+    await new Promise((r) => setTimeout(r, 300));
 
     expect(pageReadySpy).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -395,7 +439,6 @@ describe('NavigationAssetManager Contract and Lifecycle', () => {
     const abortSpyPost = vi.fn();
     const xhrPost = { abort: abortSpyPost };
 
-    // POST request should not abort active GET or be aborted
     document.dispatchEvent(new CustomEvent('htmx:beforeRequest', {
       bubbles: true,
       detail: {
@@ -410,7 +453,6 @@ describe('NavigationAssetManager Contract and Lifecycle', () => {
     expect(abortSpyGet).not.toHaveBeenCalled();
     expect(abortSpyPost).not.toHaveBeenCalled();
 
-    // Component GET request should also not abort page GET
     const componentDiv = document.createElement('div');
     componentDiv.id = 'dropdown-menu';
     document.body.appendChild(componentDiv);
@@ -462,11 +504,9 @@ describe('NavigationAssetManager Contract and Lifecycle', () => {
     };
     document.dispatchEvent(new CustomEvent('htmx:beforeRequest', { bubbles: true, detail: detail2 }));
 
-    // Request 1 arrives late and attempts beforeSwap
     document.dispatchEvent(new CustomEvent('htmx:beforeSwap', { bubbles: true, detail: detail1 }));
     expect(detail1.shouldSwap).toBe(false);
 
-    // Request 2 arrives and attempts beforeSwap
     document.dispatchEvent(new CustomEvent('htmx:beforeSwap', { bubbles: true, detail: detail2 }));
     expect(detail2.shouldSwap).toBe(true);
   });

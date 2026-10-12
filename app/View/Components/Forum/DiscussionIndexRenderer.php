@@ -180,7 +180,7 @@ class DiscussionIndexRenderer
 
             if ($curPage > 1) {
                 $prevUrl = $buildPageUrl($curPage - 1);
-                $html .= "<li class='page-item'><a href='{$prevUrl}' class='page-link' rel='prev' aria-label='{$prevLabel}' hx-get='{$prevUrl}' hx-target='#thread-list-region' hx-swap='outerHTML' hx-push-url='true'><i class='fa-solid fa-chevron-left'></i></a></li>";
+                $html .= "<li class='page-item'><a href='{$prevUrl}' class='page-link' rel='prev' aria-label='{$prevLabel}' hx-get='{$prevUrl}' hx-target='#thread-list-region' hx-swap='outerHTML' hx-push-url='true' data-pagination-nav='true'><i class='fa-solid fa-chevron-left'></i></a></li>";
             } else {
                 $html .= "<li class='page-item page-item--disabled' aria-disabled='true'><span class='page-link'><i class='fa-solid fa-chevron-left'></i></span></li>";
             }
@@ -190,7 +190,7 @@ class DiscussionIndexRenderer
                     $isActive = $pNum === $curPage;
                     $pUrl = $buildPageUrl($pNum);
                     $activeClass = $isActive ? " page-item--active' aria-current='page'" : "'";
-                    $html .= "<li class='page-item{$activeClass}><a href='{$pUrl}' class='page-link' hx-get='{$pUrl}' hx-target='#thread-list-region' hx-swap='outerHTML' hx-push-url='true'>{$pNum}</a></li>";
+                    $html .= "<li class='page-item{$activeClass}><a href='{$pUrl}' class='page-link' hx-get='{$pUrl}' hx-target='#thread-list-region' hx-swap='outerHTML' hx-push-url='true' data-pagination-nav='true'>{$pNum}</a></li>";
                 } elseif (abs($pNum - $curPage) === 3) {
                     $html .= "<li class='page-item page-item--disabled' aria-disabled='true'><span class='page-link'>&hellip;</span></li>";
                 }
@@ -198,7 +198,7 @@ class DiscussionIndexRenderer
 
             if ($curPage < $totalPages) {
                 $nextUrl = $buildPageUrl($curPage + 1);
-                $html .= "<li class='page-item'><a href='{$nextUrl}' class='page-link' rel='next' aria-label='{$nextLabel}' hx-get='{$nextUrl}' hx-target='#thread-list-region' hx-swap='outerHTML' hx-push-url='true'><i class='fa-solid fa-chevron-right'></i></a></li>";
+                $html .= "<li class='page-item'><a href='{$nextUrl}' class='page-link' rel='next' aria-label='{$nextLabel}' hx-get='{$nextUrl}' hx-target='#thread-list-region' hx-swap='outerHTML' hx-push-url='true' data-pagination-nav='true'><i class='fa-solid fa-chevron-right'></i></a></li>";
             } else {
                 $html .= "<li class='page-item page-item--disabled' aria-disabled='true'><span class='page-link'><i class='fa-solid fa-chevron-right'></i></span></li>";
             }

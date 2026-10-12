@@ -52,10 +52,9 @@ class RichEditorPlugin implements PluginInterface
 
         if (class_exists(\App\View\Theme\StyleLoader::class)) {
             \App\View\Theme\StyleLoader::getInstance()
-                ->register('rich_editor_js', 'asset:js/rich-editor.js', 'js', ['defer' => 'defer'], true)
-                ->register('rich_editor_css', 'theme_asset:css/rich-editor.css')
-                ->enqueue('rich_editor_css')
-                ->enqueue('rich_editor_js');
+                ->register('rich_editor_js', 'theme_asset:js/rich-editor.js', 'js', ['type' => 'module'], true)
+                ->register('rich_editor_lazy_js', 'asset:js/rich-editor-lazy.js', 'js', ['defer' => 'defer'], true)
+                ->register('rich_editor_css', 'theme_asset:css/rich-editor.css');
         }
 
         ThemeHookEngine::getInstance()->addHook('rich_editor_toolbar', function (): string {

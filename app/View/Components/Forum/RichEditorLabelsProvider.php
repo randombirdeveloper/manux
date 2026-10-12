@@ -24,6 +24,8 @@ final class RichEditorLabelsProvider
         'table_desc', 'divider_desc',
         'draft_found', 'draft_restored', 'draft_discarded', 'draft_confirm_title',
         'draft_confirm_yes', 'draft_confirm_no',
+        'loading_editor', 'editor_load_error', 'use_plain_editor', 'click_to_reply',
+        'login_required_to_upload', 'guest_upload_disabled',
     ];
 
     public static function getLabels(): array

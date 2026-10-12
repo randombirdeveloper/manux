@@ -15,7 +15,9 @@ class DatabaseSeeder extends Seeder
         private readonly CategorySeeder $categorySeeder = new CategorySeeder(),
         private readonly GamificationSeeder $gamificationSeeder = new GamificationSeeder(),
         private readonly ThreadPostSeeder $threadPostSeeder = new ThreadPostSeeder(),
-        private readonly InteractionSeeder $interactionSeeder = new InteractionSeeder()
+        private readonly InteractionSeeder $interactionSeeder = new InteractionSeeder(),
+        private readonly CommunityTaxonomySeeder $communityTaxonomySeeder = new CommunityTaxonomySeeder(),
+        private readonly ResearchBlogSeeder $researchBlogSeeder = new ResearchBlogSeeder()
     ) {
     }
 
@@ -37,5 +39,8 @@ class DatabaseSeeder extends Seeder
 
         $this->interactionSeeder->seedTestConversations($em, $adminUser, $testUsers);
         $this->interactionSeeder->seedTestNotifications($em, $adminUser);
+
+        $this->communityTaxonomySeeder->run($em);
+        $this->researchBlogSeeder->run($em);
     }
 }

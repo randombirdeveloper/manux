@@ -49,6 +49,22 @@
     border: 1px solid var(--color-border);
     border-radius: 12px;
     margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.threads-toolbar__top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.threads-toolbar__actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
 }
 
 .threads-toolbar__search {
@@ -107,15 +123,15 @@
     display: inline-flex;
     align-items: center;
     flex-direction: row;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: 8px;
     margin: 0;
 }
 
 .threads-toolbar__filters .custom-select-container {
-    min-width: 120px;
+    min-width: 130px;
     width: auto;
-    max-width: 170px;
+    max-width: none;
     flex-shrink: 0;
     margin: 0;
 }
@@ -123,8 +139,20 @@
 .threads-toolbar__filters .custom-select-trigger {
     min-height: 38px;
     height: 38px;
-    padding: 6px 12px;
+    padding: 6px 34px 6px 12px;
     font-size: 13px;
+    white-space: nowrap;
+    width: 100%;
+}
+
+.threads-toolbar__filters .custom-select-dropdown {
+    min-width: 100%;
+    width: max-content;
+    max-width: 380px;
+    right: auto;
+}
+
+.threads-toolbar__filters .custom-select-option {
     white-space: nowrap;
 }
 
@@ -135,6 +163,9 @@
     border: 1px solid var(--color-border);
     border-radius: 8px;
     color: var(--color-text);
+    width: auto;
+    min-width: fit-content;
+    max-width: none;
 }
 
 .discussion-pagination {

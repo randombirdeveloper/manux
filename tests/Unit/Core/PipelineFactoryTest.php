@@ -49,4 +49,28 @@ final class PipelineFactoryTest extends TestCase
         self::assertSame(200, $response->getStatusCode());
         self::assertSame('from_custom_middleware', (string)$response->getBody());
     }
+
+    public function testPipelineFactoryDefersMiddlewareInstantiation(): void
+    {
+        $container = new Container();
+        $factory = new PipelineFactory($container);
+
+        $instantiated = false;
+        $container->bind('DeferredMiddleware', function () use (&$instantiated): MiddlewareInterface {
+            $instantiated = true;
+            return new class () implements MiddlewareInterface {
+                public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
+                {
+                    return new Psr7Response(204);
+                }
+            };
+        });
+
+        $pipeline = $factory->create(['DeferredMiddleware']);
+        self::assertFalse($instantiated);
+
+        $response = $pipeline->handle(new Psr7Request());
+        self::assertTrue($instantiated);
+        self::assertSame(204, $response->getStatusCode());
+    }
 }

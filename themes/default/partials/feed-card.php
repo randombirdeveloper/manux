@@ -53,11 +53,21 @@ $reasonTooltip = function_exists('__')
          data-author-id="<?= $authorId ?>">
   <div class="feed-card__header">
     <div class="feed-card__author-info">
-      <a href="<?= $authorUrl ?>" class="feed-card__avatar-link" title="<?= $authorName ?>">
-        <img src="<?= $authorAvatar ?>" alt="<?= $authorName ?>" class="feed-card__avatar" loading="lazy" />
-      </a>
+      <?php if ($authorId > 0 && $authorUrl !== '' && $authorUrl !== '#'): ?>
+        <a href="<?= $authorUrl ?>" class="feed-card__avatar-link" title="<?= $authorName ?>">
+          <img src="<?= $authorAvatar ?>" alt="<?= $authorName ?>" class="feed-card__avatar" loading="lazy" />
+        </a>
+      <?php else: ?>
+        <span class="feed-card__avatar-link" title="<?= $authorName ?>">
+          <img src="<?= $authorAvatar ?>" alt="<?= $authorName ?>" class="feed-card__avatar" loading="lazy" />
+        </span>
+      <?php endif; ?>
       <div class="feed-card__meta">
-        <a href="<?= $authorUrl ?>" class="feed-card__author-name"><?= $authorName ?></a>
+        <?php if ($authorId > 0 && $authorUrl !== '' && $authorUrl !== '#'): ?>
+          <a href="<?= $authorUrl ?>" class="feed-card__author-name"><?= $authorName ?></a>
+        <?php else: ?>
+          <span class="feed-card__author-name"><?= $authorName ?></span>
+        <?php endif; ?>
         <div class="feed-card__submeta">
           <?php if ($contentType === 'blog'): ?>
             <span class="feed-card__type-badge feed-card__type-badge--blog"><?= sanitize((string)__('feeds.badge_blog')) ?></span>

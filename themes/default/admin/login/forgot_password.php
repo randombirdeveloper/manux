@@ -42,7 +42,7 @@ $cardCornerClass = $loginConfig->cardCorners === 'soft' ? 'admin-login-card--sof
 $currentLocale = (string)($_GET['lang'] ?? ($_SESSION['locale'] ?? 'tr'));
 ?>
 <!DOCTYPE html>
-<html lang="<?= sanitize($currentLocale) ?>" class="mode-<?= sanitize($loginConfig->themeMode) ?> <?= $loginConfig->themeMode === 'light' ? 'light' : 'dark' ?> <?= $safeAccentClass ?> admin-ui" data-theme="<?= sanitize($loginConfig->themeMode) ?>" data-theme-accent="<?= sanitize($loginConfig->themeAccent) ?>" data-card-width="<?= (int)$loginConfig->cardWidth ?>" data-overlay-opacity="<?= $opacityDecimal ?>" data-anim-speed="<?= sanitize($loginConfig->animationSpeed) ?>">
+<html lang="<?= sanitize($currentLocale) ?>" class="mode-<?= sanitize($loginConfig->themeMode) ?> <?= $loginConfig->themeMode === 'light' ? 'light' : 'dark' ?> <?= $safeAccentClass ?> admin-ui" data-theme="<?= sanitize($loginConfig->themeMode) ?>" data-theme-accent="<?= sanitize($loginConfig->themeAccent) ?>" data-card-width="<?= (int)$loginConfig->cardWidth ?>" data-overlay-opacity="<?= $opacityDecimal ?>" data-anim-speed="<?= sanitize($loginConfig->animationSpeed) ?>" hidden>
 <head>
     <?php FileLoader::include($headPartial, array_merge(get_defined_vars(), ['styleScope' => 'admin_login'])); ?>
 </head>

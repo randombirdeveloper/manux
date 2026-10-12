@@ -34,8 +34,8 @@ class FeedCardPresenter
         $rawAvatar = (string)($row['author_avatar'] ?? '');
         $authorAvatar = !empty($rawAvatar) ? UploadPathConfig::getAvatarUrl($rawAvatar) : '/assets/images/default-avatar.png';
         $authorUrl = function_exists('route') && $authorId > 0
-            ? route('user.profile', ['username' => $authorName, 'id' => (string)$authorId])
-            : '/profil/' . rawurlencode($authorName);
+            ? route('user.profile', ['username' => $authorName !== '' ? $authorName : 'user', 'id' => (string)$authorId])
+            : '';
 
         $categoryId = (int)($row['category_id'] ?? 0);
         $categoryName = (string)($row['category_name'] ?? (function_exists('__') ? __('feeds.general_category') : ''));

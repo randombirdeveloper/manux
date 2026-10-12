@@ -50,7 +50,7 @@ $invalidToken = !empty($invalidToken);
             <div class="auth-field <?= $error !== null ? 'auth-field--error' : '' ?>">
                 <label for="new-password" class="auth-field__label">
                     <?= sanitize((string)__('auth.new_password')) ?>
-                    <span class="auth-field__required" aria-hidden="true">*</span>
+                    <span class="auth-field__required required-tooltip" aria-hidden="true" data-tooltip="<?= sanitize((string)__('errors.required_field')) ?>">*</span>
                 </label>
                 <div class="auth-field__control">
                     <i class="fa-solid fa-lock auth-field__icon" aria-hidden="true"></i>
@@ -85,7 +85,7 @@ $invalidToken = !empty($invalidToken);
             <div class="auth-field <?= $error !== null ? 'auth-field--error' : '' ?>">
                 <label for="new-password-confirmation" class="auth-field__label">
                     <?= sanitize((string)__('auth.password_confirmation')) ?>
-                    <span class="auth-field__required" aria-hidden="true">*</span>
+                    <span class="auth-field__required required-tooltip" aria-hidden="true" data-tooltip="<?= sanitize((string)__('errors.required_field')) ?>">*</span>
                 </label>
                 <div class="auth-field__control">
                     <i class="fa-solid fa-shield-halved auth-field__icon" aria-hidden="true"></i>

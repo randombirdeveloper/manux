@@ -103,7 +103,7 @@ $resolvedSubtitle = (string)($pageContent ?? ($message ?? __('errors.not_found_4
 
                 <div class="notfound-search-section error-entrance error-entrance-delay-4">
                     <div class="notfound-search-label">
-                        <i class="fa-solid fa-magnifying-glass text-primary mr-1.5" aria-hidden="true"></i>
+                        <i class="fa-solid fa-magnifying-glass text-primary" aria-hidden="true"></i>
                         <span><?= sanitize(__('errors.quick_search_title')) ?></span>
                     </div>
                     <div id="notfound-search-feedback" class="notfound-search-feedback hidden">

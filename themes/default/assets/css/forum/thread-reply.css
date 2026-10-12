@@ -1,3 +1,16 @@
+.thread-detail__reply,
+.thread-reply-card,
+.reply-card__form,
+.reply-composer-wrapper {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.thread-reply-card {
+    margin-inline: 0;
+}
+
 .reply-toolbar {
     display: flex;
     align-items: center;

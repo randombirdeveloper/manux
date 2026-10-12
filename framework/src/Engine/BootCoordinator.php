@@ -193,12 +193,7 @@ final class BootCoordinator
             $this->scope
         );
 
-        $sortedMiddlewares = [];
-        try {
-            $sortedMiddlewares = $this->middlewareSorter->sort($this->aggregator->getAllMiddlewares());
-        } catch (\Throwable) {
-            $sortedMiddlewares = $this->aggregator->getAllMiddlewares();
-        }
+        $sortedMiddlewares = $this->middlewareSorter->sort($this->aggregator->getAllMiddlewares());
 
         $this->currentCompiledSnapshot = new CompiledRuntimeSnapshot(
             $stateSnapshot->getRevision(),

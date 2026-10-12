@@ -4,6 +4,10 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
     gap: 0.5rem;
     padding: 0.5rem 0.75rem;
     border-bottom: 1px solid color-mix(in srgb, var(--color-border) 60%, transparent);
@@ -17,6 +21,9 @@
     display: flex;
     align-items: center;
     gap: 0.25rem;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
     flex-wrap: wrap;
 }
 
@@ -24,6 +31,9 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    min-width: 0;
+    max-width: 100%;
+    flex: 0 1 auto;
     margin-left: auto;
 }
 
@@ -31,6 +41,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.125rem;
+    flex: 0 0 auto;
 }
 
 .rich-editor-divider {
@@ -212,4 +223,76 @@
     color: var(--color-text-muted);
     background-color: color-mix(in srgb, var(--color-surface-elevated) 60%, transparent);
     border: 1px solid color-mix(in srgb, var(--color-border) 60%, transparent);
+}
+
+@container rich-editor (max-width: 719px) {
+    .rich-editor-toolbar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-items: center;
+        padding: 0.5rem;
+    }
+
+    .rich-editor-toolbar-left {
+        width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overscroll-behavior-inline: contain;
+        scrollbar-width: thin;
+        padding-bottom: 0.125rem;
+    }
+
+    .rich-editor-toolbar-right {
+        width: 100%;
+        margin-left: 0;
+        justify-content: flex-end;
+    }
+
+    .rich-editor-tabs {
+        max-width: 100%;
+    }
+
+    .rich-editor-tab-btn {
+        min-width: 0;
+    }
+}
+
+@media (max-width: 719px) {
+    .rich-editor-toolbar {
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow: hidden;
+        padding: 0.375rem 0.5rem;
+    }
+
+    .rich-editor-toolbar > div:first-child {
+        display: flex;
+        flex: 1 1 auto;
+        gap: 0.125rem;
+        overflow: hidden;
+    }
+
+    .rich-editor-toolbar > div:last-child {
+        display: none;
+    }
+
+    .rich-editor-toolbar [data-editor-action="link"],
+    .rich-editor-toolbar [data-editor-action="code"],
+    .rich-editor-toolbar [data-editor-action="quote"],
+    .rich-editor-toolbar [data-editor-action="image"],
+    .rich-editor-toolbar [data-editor-action="emoji"] {
+        display: none;
+    }
+
+    .rich-editor-toolbar [data-editor-action="code"],
+    .rich-editor-toolbar [data-editor-action="quote"] {
+        display: none;
+    }
+
+    .rich-editor-toolbar .btn {
+        min-width: 2.125rem;
+        min-height: 2.125rem;
+        padding: 0 0.625rem;
+    }
 }

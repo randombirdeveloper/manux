@@ -163,7 +163,11 @@ export class GuestNicknameManager {
             this.close();
 
             if (formToSubmit) {
-                formToSubmit.submit();
+                if (typeof formToSubmit.requestSubmit === 'function') {
+                    formToSubmit.requestSubmit();
+                } else {
+                    formToSubmit.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+                }
             }
         } catch (err) {
             this.showFeedback(err.message || document.querySelector('[data-swal-config]')?.dataset?.swalError || '');

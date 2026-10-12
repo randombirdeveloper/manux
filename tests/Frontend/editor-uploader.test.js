@@ -61,4 +61,35 @@ describe('EditorUploader', () => {
     textarea.dispatchEvent(dropEvent);
     expect(container.classList.contains('is-dragover')).toBe(false);
   });
+
+  it('triggers SweetAlert2 on 401 unauthorized status', () => {
+    const swalFire = vi.fn();
+    window.Swal = { fire: swalFire };
+    mockInstance.labels.login_required_to_upload = 'Login required';
+
+    let lastInstance = null;
+    class MockXhr {
+      constructor() {
+        this.open = vi.fn();
+        this.setRequestHeader = vi.fn();
+        this.send = vi.fn();
+        this.upload = {};
+        this.status = 401;
+        this.responseText = JSON.stringify({ message: 'Unauthorized upload' });
+        this.onload = null;
+        lastInstance = this;
+      }
+    }
+    vi.stubGlobal('XMLHttpRequest', MockXhr);
+
+    const file = new File(['1'], 'img.png', { type: 'image/png' });
+    uploader.uploadFile(file);
+    lastInstance.onload();
+
+    expect(mockInstance.setSyncStatus).toHaveBeenCalledWith('error');
+    expect(swalFire).toHaveBeenCalledWith({
+      icon: 'warning',
+      text: 'Unauthorized upload',
+    });
+  });
 });

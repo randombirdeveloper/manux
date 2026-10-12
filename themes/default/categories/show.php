@@ -11,26 +11,44 @@ $prefixes = $prefixes ?? [];
 $selectedPrefixId = (int)($selectedPrefixId ?? ($_GET['prefix'] ?? 0));
 $selectedCat = $category ?? ($categories[0] ?? null);
 $catTitle = is_object($selectedCat)
-    ? (string)$selectedCat->name
-    : (is_array($selectedCat) ? (string)($selectedCat['name'] ?? '') : (string)__('components.navbar.categories'));
+    ? localized_value((string)$selectedCat->name)
+    : (is_array($selectedCat) ? localized_value((string)($selectedCat['name'] ?? '')) : (string)__('components.navbar.categories'));
 $catDesc = is_object($selectedCat)
-    ? (string)($selectedCat->description ?? '')
-    : (is_array($selectedCat) ? (string)($selectedCat['description'] ?? '') : '');
+    ? localized_value((string)($selectedCat->description ?? ''))
+    : (is_array($selectedCat) ? localized_value((string)($selectedCat['description'] ?? '')) : '');
 $catId = is_object($selectedCat)
     ? (int)($selectedCat->id ?? 0)
     : (is_array($selectedCat) ? (int)($selectedCat['id'] ?? 0) : 0);
 $catSlug = is_object($selectedCat)
     ? (string)($selectedCat->slug ?? (string)$catId)
     : (is_array($selectedCat) ? (string)($selectedCat['slug'] ?? (string)$catId) : (string)$catId);
+$catImage = trim(is_object($selectedCat)
+    ? (string)($selectedCat->image ?? '')
+    : (is_array($selectedCat) ? (string)($selectedCat['image'] ?? '') : ''));
+$catBannerImage = trim(is_object($selectedCat)
+    ? (string)($selectedCat->banner_image ?? '')
+    : (is_array($selectedCat) ? (string)($selectedCat['banner_image'] ?? '') : ''));
+$catIcon = trim(is_object($selectedCat)
+    ? (string)($selectedCat->icon ?? 'fa-folder-open')
+    : (is_array($selectedCat) ? (string)($selectedCat['icon'] ?? 'fa-folder-open') : 'fa-folder-open'));
 $catBaseUrl = route('categories.show', ['slug' => $catSlug, 'id' => (string)$catId]);
 ?>
 <div class="site-container py-6">
     <?php \App\Core\FileLoader::include(\App\Core\Path::themePartial('default', 'breadcrumbs.php'), get_defined_vars()); ?>
-    <div class="forum-card category-header-card w-full">
+    <div class="forum-card category-header-card <?= $catBannerImage !== '' ? 'category-header-card--with-banner' : '' ?> w-full">
+        <?php if ($catBannerImage !== ''): ?>
+            <img src="<?= sanitize($catBannerImage) ?>" alt="" class="category-header__banner-image" fetchpriority="high">
+            <div class="category-header__banner-overlay" aria-hidden="true"></div>
+        <?php endif; ?>
         <div class="category-header__content">
             <div class="category-header__left">
                 <div class="category-header__icon-box">
-                    <i class="fa-solid fa-folder-open"></i>
+                    <?php if ($catImage !== ''): ?>
+                        <img src="<?= sanitize($catImage) ?>" alt="<?= sanitize($catTitle) ?>" class="category-header__thumbnail">
+                        <span class="category-header__fallback-icon" aria-hidden="true"><i class="<?= sanitize(normalize_fa_icon($catIcon, 'fa-folder-open')) ?>"></i></span>
+                    <?php else: ?>
+                        <i class="<?= sanitize(normalize_fa_icon($catIcon, 'fa-folder-open')) ?>"></i>
+                    <?php endif; ?>
                 </div>
                 <div class="category-header__meta">
                     <h1 class="category-header__title"><?= sanitize($catTitle) ?></h1>
@@ -104,8 +122,8 @@ $catBaseUrl = route('categories.show', ['slug' => $catSlug, 'id' => (string)$cat
                         <?php
                         $isFObj = is_object($forum);
                         $fId = (int)($isFObj ? ($forum->id ?? 0) : ($forum['id'] ?? 0));
-                        $fName = (string)($isFObj ? ($forum->name ?? '') : ($forum['name'] ?? ''));
-                        $fDesc = (string)($isFObj ? ($forum->description ?? '') : ($forum['description'] ?? ''));
+                        $fName = localized_value((string)($isFObj ? ($forum->name ?? '') : ($forum['name'] ?? '')));
+                        $fDesc = localized_value((string)($isFObj ? ($forum->description ?? '') : ($forum['description'] ?? '')));
                         $fIcon = (string)($isFObj ? ($forum->icon ?? 'fa-comments') : ($forum['icon'] ?? 'fa-comments'));
                         $fThreads = (int)($isFObj ? ($forum->thread_count ?? 0) : ($forum['thread_count'] ?? 0));
                         $fPosts = (int)($isFObj ? ($forum->post_count ?? 0) : ($forum['post_count'] ?? 0));
@@ -133,7 +151,7 @@ $catBaseUrl = route('categories.show', ['slug' => $catSlug, 'id' => (string)$cat
                                             <?php
                                              $isSubObj = is_object($sub);
                                             $subId = $isSubObj ? $sub->id : ($sub['id'] ?? 0);
-                                            $subName = $isSubObj ? $sub->name : ($sub['name'] ?? '');
+                                            $subName = localized_value((string)($isSubObj ? $sub->name : ($sub['name'] ?? '')));
                                             $subSlug = (string)($isSubObj ? ($sub->slug ?? $subId) : ($sub['slug'] ?? $subId));
                                             $subUrl = route('categories.show', ['slug' => $subSlug, 'id' => (string)$subId]);
                                             ?>
@@ -153,7 +171,7 @@ $catBaseUrl = route('categories.show', ['slug' => $catSlug, 'id' => (string)$cat
                             <div class="forum-row__last-post">
                                 <div class="forum-row__last-post-info">
                                     <span class="forum-row__last-post-title"><?= sanitize((string)($isFObj ? ($forum->last_thread_title ?? __('messages.forum_discussions')) : ($forum['last_thread_title'] ?? __('messages.forum_discussions')))) ?></span>
-                                    <span class="forum-row__last-post-meta"><?= sanitize((string)($isFObj ? ($forum->last_post_author ?? __('admin.common.admin_user')) : ($forum['last_post_author'] ?? __('admin.common.admin_user')))) ?></span>
+                                    <span class="forum-row__last-post-meta"><?= sanitize((string)($isFObj ? (!empty($forum->last_post_author) ? $forum->last_post_author : __('threads.anonymous_author')) : (!empty($forum['last_post_author']) ? $forum['last_post_author'] : __('threads.anonymous_author')))) ?></span>
                                 </div>
                             </div>
                         </div>
@@ -199,10 +217,10 @@ $catBaseUrl = route('categories.show', ['slug' => $catSlug, 'id' => (string)$cat
                     <?php
                     $isTObj = is_object($thread);
                     $tId = (int)($isTObj ? ($thread->id ?? 0) : ($thread['id'] ?? 0));
-                    $tTitle = (string)($isTObj ? ($thread->title ?? '') : ($thread['title'] ?? ''));
+                    $tTitle = localized_value((string)($isTObj ? ($thread->title ?? '') : ($thread['title'] ?? '')));
                     $authorName = (string)($isTObj
-                        ? ($thread->author_name ?? ($thread->username ?? __('admin.common.admin_user')))
-                        : ($thread['author_name'] ?? ($thread['username'] ?? __('admin.common.admin_user'))));
+                        ? (!empty($thread->author_name) ? $thread->author_name : (!empty($thread->username) ? $thread->username : __('threads.anonymous_author')))
+                        : (!empty($thread['author_name']) ? $thread['author_name'] : (!empty($thread['username']) ? $thread['username'] : __('threads.anonymous_author'))));
                     $authorAvatar = \App\Core\UploadPathConfig::getAvatarUrl((string)($isTObj
                         ? ($thread->author_avatar ?? ($thread->avatar ?? ''))
                         : ($thread['author_avatar'] ?? ($thread['avatar'] ?? ''))));
@@ -214,16 +232,21 @@ $catBaseUrl = route('categories.show', ['slug' => $catSlug, 'id' => (string)$cat
                     $createdAt = (string)($isTObj ? ($thread->created_at ?? '') : ($thread['created_at'] ?? ''));
                     $updatedAt = (string)($isTObj ? ($thread->updated_at ?? $createdAt) : ($thread['updated_at'] ?? $createdAt));
                     $lastAuthor = (string)($isTObj ? ($thread->last_post_author ?? $authorName) : ($thread['last_post_author'] ?? $authorName));
+                    $lastAuthorId = (int)($isTObj ? ($thread->last_post_author_id ?? ($thread->user_id ?? 0)) : ($thread['last_post_author_id'] ?? ($thread['user_id'] ?? 0)));
+                    $lastAuthorProfileUrl = $lastAuthorId > 0 && function_exists('route')
+                        ? route('user.profile', ['username' => $lastAuthor !== '' ? $lastAuthor : 'user', 'id' => (string)$lastAuthorId])
+                        : '';
                     $isLocked = !empty($isTObj ? ($thread->is_locked ?? false) : ($thread['is_locked'] ?? false));
                     $isPinned = !empty($isTObj ? ($thread->is_pinned ?? false) : ($thread['is_pinned'] ?? false));
                     $isSolved = !empty($isTObj ? ($thread->is_solved ?? false) : ($thread['is_solved'] ?? false));
                     ?>
                     <div class="thread-row <?= $isPinned ? 'thread-row--pinned' : '' ?>">
-                        <div>
+                        <div class="thread-row__avatar-col user-avatar-wrap">
                             <?php if ($authorAvatar !== ''): ?>
-                                <img src="<?= sanitize($authorAvatar) ?>" alt="<?= sanitize($authorName) ?>" class="thread-row__avatar" />
+                                <img src="<?= sanitize($authorAvatar) ?>" alt="<?= sanitize($authorName) ?>" class="thread-row__avatar user-avatar-img avatar" data-media-type="avatar" data-avatar-img />
+                                <span class="avatar-fallback avatar-fallback--md hidden" data-avatar-fallback aria-hidden="true"><?= sanitize($initials) ?></span>
                             <?php else: ?>
-                                <div class="avatar-fallback avatar-fallback--md"><?= sanitize($initials) ?></div>
+                                <span class="avatar-fallback avatar-fallback--md" data-avatar-fallback><?= sanitize($initials) ?></span>
                             <?php endif; ?>
                         </div>
 
@@ -255,18 +278,33 @@ $catBaseUrl = route('categories.show', ['slug' => $catSlug, 'id' => (string)$cat
                                 <span><?= sanitize($authorName) ?></span>
                                 <span>&bull;</span>
                                 <span><?= sanitize(function_exists('format_localized_date') ? format_localized_date($createdAt) : substr($createdAt, 0, 10)) ?></span>
-                                <span class="thread-row__mobile-stats"><i class="fa-regular fa-comment text-[10px]"></i> <?= number_format($replyCount) ?></span>
+                                <span class="thread-row__mobile-stats">
+                                    <i class="fa-regular fa-comment-dots forum-stat-icon--replies" aria-hidden="true"></i>
+                                    <strong><?= number_format($replyCount) ?></strong>
+                                </span>
                             </div>
                         </div>
 
                         <div class="forum-row__stats">
-                            <div><?= number_format($replyCount) ?> <span><?= sanitize((string)__('messages.replies')) ?></span></div>
-                            <div><?= number_format($viewCount) ?> <span><?= sanitize((string)__('messages.views')) ?></span></div>
+                            <div class="forum-row__metric forum-row__metric--replies" title="<?= sanitize((string)__('messages.replies')) ?>: <?= number_format($replyCount) ?>">
+                                <i class="fa-regular fa-comment-dots forum-stat-icon--replies" aria-hidden="true"></i>
+                                <span class="forum-row__metric-val"><?= number_format($replyCount) ?></span>
+                                <span class="forum-row__metric-lbl"><?= sanitize((string)__('messages.replies')) ?></span>
+                            </div>
+                            <div class="forum-row__metric forum-row__metric--views" title="<?= sanitize((string)__('messages.views')) ?>: <?= number_format($viewCount) ?>">
+                                <i class="fa-regular fa-eye forum-stat-icon--views" aria-hidden="true"></i>
+                                <span class="forum-row__metric-val"><?= number_format($viewCount) ?></span>
+                                <span class="forum-row__metric-lbl"><?= sanitize((string)__('messages.views')) ?></span>
+                            </div>
                         </div>
 
                         <div class="forum-row__last-post">
                             <div class="forum-row__last-post-info">
-                                <span class="forum-row__last-post-title"><?= sanitize($lastAuthor) ?></span>
+                                <?php if ($lastAuthorProfileUrl !== ''): ?>
+                                    <a href="<?= sanitize($lastAuthorProfileUrl) ?>" class="forum-row__last-post-title" title="<?= sanitize($lastAuthor) ?>"><?= sanitize($lastAuthor) ?></a>
+                                <?php else: ?>
+                                    <span class="forum-row__last-post-title" title="<?= sanitize($lastAuthor) ?>"><?= sanitize($lastAuthor) ?></span>
+                                <?php endif; ?>
                                 <span class="forum-row__last-post-meta"><?= sanitize(function_exists('format_localized_date') ? format_localized_date($updatedAt) : substr($updatedAt, 0, 10)) ?></span>
                             </div>
                         </div>

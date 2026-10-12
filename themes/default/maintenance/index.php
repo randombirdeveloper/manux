@@ -85,7 +85,7 @@ $bgModeOptions = [
     'auto' => __('maintenance.bg_modes.auto'), 'scrolling' => __('maintenance.bg_modes.scrolling'),
     'static' => __('maintenance.bg_modes.static'), 'solid' => __('maintenance.bg_modes.solid'),
 ];
-$dataSaverAttached = class_exists(\App\Plugins\DataSaverPlugin\DataSaverPlugin::class) && \App\Plugins\DataSaverPlugin\DataSaverPlugin::isAttached();
+$dataSaverAttached = function_exists('plugin_active') && plugin_active('data_saver');
 $dataSaverLevels = [
     'off' => __('maintenance.data_saver_levels.off'), 'low' => __('maintenance.data_saver_levels.low'),
     'medium' => __('maintenance.data_saver_levels.medium'), 'high' => __('maintenance.data_saver_levels.high'),

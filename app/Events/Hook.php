@@ -35,7 +35,11 @@ class Hook
         foreach (self::$sortedActions[$tag] as $priorityGroup) {
             foreach ($priorityGroup as $entry) {
                 $callback = is_array($entry) && isset($entry['callback']) ? $entry['callback'] : $entry;
-                call_user_func_array($callback, $args);
+                try {
+                    call_user_func_array($callback, $args);
+                } catch (\Throwable $e) {
+                    error_log(sprintf('Hook action error [%s]: %s', $tag, $e->getMessage()));
+                }
             }
         }
     }
@@ -64,7 +68,11 @@ class Hook
         foreach (self::$sortedFilters[$tag] as $priorityGroup) {
             foreach ($priorityGroup as $entry) {
                 $callback = is_array($entry) && isset($entry['callback']) ? $entry['callback'] : $entry;
-                $value = call_user_func_array($callback, array_merge([$value], $args));
+                try {
+                    $value = call_user_func_array($callback, array_merge([$value], $args));
+                } catch (\Throwable $e) {
+                    error_log(sprintf('Hook filter error [%s]: %s', $tag, $e->getMessage()));
+                }
             }
         }
 
@@ -113,5 +121,10 @@ class Hook
         self::$filters = [];
         self::$sortedActions = [];
         self::$sortedFilters = [];
+    }
+
+    public static function clear(): void
+    {
+        self::clearHooks();
     }
 }

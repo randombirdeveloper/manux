@@ -43,7 +43,7 @@ final class StyleHtmlRenderer
             $renderedUrls[$url] = true;
             $attrStr = $this->renderAttributes((array)($asset['attributes'] ?? []));
             $safeHandle = sanitize($handle);
-            $html .= "<link rel=\"stylesheet\" id=\"style-{$safeHandle}\" href=\"{$url}\"{$attrStr}>\n";
+            $html .= "<link rel=\"stylesheet\" id=\"style-{$safeHandle}\" href=\"{$url}\" data-navigation-managed=\"true\"{$attrStr}>\n";
         }
 
         return $html;

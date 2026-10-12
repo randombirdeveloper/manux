@@ -108,8 +108,8 @@ export class LiveDesignerApp {
   switchTab(t) { this.dockAndViewport.switchTab(t) }
 
   onViewportChanged() {
-    if (this.selectedNodeId && this.draft?.documents?.shell?.nodes) {
-      const node = this.stateManager.findNodeById(this.draft.documents.shell.nodes, this.selectedNodeId)
+    if (this.selectedNodeId) {
+      const { node } = this.stateManager.findNode(this.draft, this.selectedNodeId, this.selectedScope)
       if (node) this.renderPropertyEditor(node)
     }
     this.syncCanvasFromDraft()
@@ -173,10 +173,45 @@ export class LiveDesignerApp {
   }
 
   renderTree() {
-    this.treeRenderer.renderTree(this.panel.querySelector('#designer-tree-container'), this.draft?.documents?.shell?.nodes, this.selectedNodeId, {
+    const treeContainer = this.panel.querySelector('#designer-tree-container')
+    if (!treeContainer) return
+    const documents = this.draft?.documents || {}
+    const scopes = Object.keys(documents).filter((scope) => Array.isArray(documents[scope]?.nodes))
+    if (!documents[this.selectedScope] && scopes.length > 0) this.selectedScope = scopes[0]
+    treeContainer.replaceChildren()
+
+    if (scopes.length > 1) {
+      const scopeBar = document.createElement('div')
+      scopeBar.className = 'designer-scope-switcher flex gap-1 mb-2 overflow-x-auto'
+      scopes.forEach((scope) => {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.className = `btn btn--xs ${scope === this.selectedScope ? 'btn--primary' : 'btn--ghost'}`
+        button.dataset.designerScope = scope
+        const documentData = documents[scope]
+        const prefix = scope === 'shell' ? (window.ForumDesignerI18n?.scope_shell || '') : (window.ForumDesignerI18n?.scope_page || '')
+        button.textContent = scope === 'shell' ? prefix : `${prefix}: ${documentData.scope_key || scope}`
+        button.addEventListener('click', () => this.selectScope(scope))
+        scopeBar.appendChild(button)
+      })
+      treeContainer.appendChild(scopeBar)
+    }
+
+    const treeRoot = document.createElement('div')
+    treeRoot.className = 'designer-scope-tree'
+    treeContainer.appendChild(treeRoot)
+    this.treeRenderer.renderTree(treeRoot, documents[this.selectedScope]?.nodes, this.selectedNodeId, {
       onSelect: (id) => this.selectNode(id),
       onToggleVisibility: (id) => this.toggleNodeVisibility(id),
     })
+  }
+
+  selectScope(scope) {
+    if (!this.draft?.documents?.[scope]) return
+    this.clearSelection()
+    this.selectedScope = scope
+    this.renderTree()
+    this.renderPropertyEditor(null)
   }
 
   renderCatalog() {
@@ -275,8 +310,9 @@ export class LiveDesignerApp {
       onRefresh: (n) => { this.renderPropertyEditor(n); this.updateCanvasWidgetPreview(n); this.triggerAutoSave() },
       onListItemChange: (n) => { this.updateCanvasWidgetPreview(n); this.triggerAutoSave() },
       onResetOverride: (n) => {
-        if (this.draft?.documents?.shell?.responsive_overrides?.[this.currentViewport]?.[n.id]) {
-          delete this.draft.documents.shell.responsive_overrides[this.currentViewport][n.id]
+        const activeDocument = this.draft?.documents?.[this.selectedScope]
+        if (activeDocument?.responsive_overrides?.[this.currentViewport]?.[n.id]) {
+          delete activeDocument.responsive_overrides[this.currentViewport][n.id]
           this.renderPropertyEditor(n)
           this.syncCanvasFromDraft()
           this.triggerAutoSave()

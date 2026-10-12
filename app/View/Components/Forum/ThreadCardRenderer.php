@@ -10,11 +10,14 @@ class ThreadCardRenderer
 {
     public function renderCard(mixed $thread): string
     {
-        $threadTitle = TextPresenter::normalizeTitle((string)($thread->title ?? ''));
+        $threadTitle = TextPresenter::normalizeTitle(localized_value((string)($thread->title ?? '')));
         $views = (int)($thread->views ?? 0);
         $replyCount = (int)($thread->reply_count ?? ($thread->posts_count ?? 0));
         $createdAt = TextPresenter::safeText(substr((string)($thread->created_at ?? ''), 0, 10));
-        $authorName = TextPresenter::safeText((string)($thread->author_name ?? ($thread->username ?? __('admin.common.admin_user'))));
+        $rawAuthorName = !empty($thread->author_name)
+            ? (string)$thread->author_name
+            : (!empty($thread->username) ? (string)$thread->username : (string)__('threads.anonymous_author'));
+        $authorName = TextPresenter::safeText($rawAuthorName);
         $authorAvatar = \App\Core\UploadPathConfig::getAvatarUrl((string)($thread->author_avatar ?? ($thread->avatar ?? '')));
         $initials = mb_strtoupper(mb_substr($authorName !== '' ? $authorName : 'M', 0, 2, 'UTF-8'), 'UTF-8');
         $prefixName = !empty($thread->prefix_name) ? TextPresenter::safeText((string)$thread->prefix_name) : null;
@@ -24,9 +27,18 @@ class ThreadCardRenderer
 
         $threadUrl = thread_url($thread);
 
-        $avatarMarkup = $authorAvatar !== ''
-            ? "<img src='" . sanitize($authorAvatar) . "' alt='{$authorName}' class='thread-card__avatar avatar' data-media-type='avatar' />"
-            : "<span class='avatar-fallback avatar-fallback--md'>{$initials}</span>";
+        $authorId = (int)($thread->user_id ?? 0);
+        $authorProfileUrl = $authorId > 0 && function_exists('route')
+            ? route('user.profile', ['username' => $authorName !== '' ? $authorName : 'user', 'id' => (string)$authorId])
+            : '';
+        $authorAvatarInner = $authorAvatar !== ''
+            ? "<span class='avatar-fallback avatar-fallback--md hidden' data-avatar-fallback aria-hidden='true'>{$initials}</span><img src='" . sanitize($authorAvatar) . "' alt='{$authorName}' class='thread-card__avatar user-avatar-img avatar' data-media-type='avatar' data-avatar-img />"
+            : "<span class='avatar-fallback avatar-fallback--md' data-avatar-fallback>{$initials}</span>";
+        $avatarMarkup = "<div class='thread-card__avatar-col user-avatar-wrap'>" . (
+            $authorProfileUrl !== ''
+                ? "<a href='{$authorProfileUrl}' class='thread-card__avatar-link' title='{$authorName}'>{$authorAvatarInner}</a>"
+                : $authorAvatarInner
+        ) . "</div>";
 
         $pinnedBadge = $isPinned ? "<span class='badge badge--primary text-[10px]'><i class='fa-solid fa-thumbtack mr-1'></i>" . sanitize((string)__('messages.pinned')) . "</span>" : "";
         $solvedBadge = $isSolved ? "<span class='badge badge--success text-[10px]'><i class='fa-solid fa-check mr-1'></i>" . sanitize((string)__('threads.solution_badge')) . "</span>" : "";
@@ -49,7 +61,7 @@ class ThreadCardRenderer
                         {$lockedBadge}
                     </div>
                     <div class='thread-card__meta'>
-                        <span>{$authorName}</span>
+                        " . ($authorProfileUrl !== '' ? "<a href='{$authorProfileUrl}' class='thread-card__author'>{$authorName}</a>" : "<span>{$authorName}</span>") . "
                         <span>&bull;</span>
                         <span>{$createdAt}</span>
                     </div>

@@ -152,8 +152,11 @@ class ThreadWebController
             'pagination' => $queryResult->toPaginationArray(),
         ];
 
+        $isHistoryRestore = (bool)$request->getAttribute('is_history_restore', false)
+            || strtolower($request->getHeaderLine('HX-History-Restore-Request')) === 'true';
         $isBoosted = (bool)$request->getAttribute('is_boosted', false)
-            || strtolower($request->getHeaderLine('HX-Boosted')) === 'true';
+            || strtolower($request->getHeaderLine('HX-Boosted')) === 'true'
+            || $isHistoryRestore;
         $isHtmxPartial = ((bool)$request->getAttribute('is_htmx', false) || strtolower($request->getHeaderLine('HX-Request')) === 'true') && !$isBoosted;
 
         $html = $isHtmxPartial

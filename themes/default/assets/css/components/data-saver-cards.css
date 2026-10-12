@@ -4,10 +4,11 @@
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .data-saver-image-card--avatar {
-    width: 100%;
-    height: 100%;
-    min-width: 100%;
-    min-height: 100%;
+    width: 40px;
+    height: 40px;
+    max-width: 44px;
+    max-height: 44px;
+    aspect-ratio: 1 / 1;
     border-radius: inherit;
     background: var(--color-surface-2, rgba(255, 255, 255, 0.08));
     border: 1px solid var(--color-border, rgba(255, 255, 255, 0.2));
@@ -17,6 +18,7 @@
     vertical-align: middle;
     position: relative;
     overflow: visible;
+    flex-shrink: 0;
 }
 .data-saver-image-card--avatar:hover {
     border-color: var(--color-primary, #e11d48);
@@ -43,8 +45,39 @@
     overflow: hidden;
     transition: border-color 0.2s ease;
 }
+[data-saver-avatar-deferred] img,
+[data-saver-avatar-deferred] .user-avatar-img,
+[data-saver-avatar-deferred] .profile-avatar,
+.tab-pane [data-saver-avatar-deferred] img,
+.tab-pane [data-saver-avatar-deferred] .user-avatar-img {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+[data-saver-avatar-deferred] [data-avatar-fallback],
+[data-saver-avatar-deferred] .avatar-fallback,
+[data-saver-avatar-deferred] .user-avatar-fallback,
+.tab-pane [data-saver-avatar-deferred] [data-avatar-fallback],
+.tab-pane [data-saver-avatar-deferred] .avatar-fallback {
+    display: flex !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
 [data-saver-avatar-deferred] .user-avatar-img {
     border-radius: inherit;
+}
+[data-saver-category-deferred] img {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+[data-saver-category-deferred] .category-card__fallback-icon,
+[data-saver-category-deferred] .category-header__fallback-icon {
+    display: flex !important;
+    opacity: 1 !important;
+    visibility: visible !important;
 }
 [data-saver-avatar-deferred]:hover [data-avatar-fallback],
 [data-saver-avatar-deferred]:focus-visible [data-avatar-fallback] {

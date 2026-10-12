@@ -170,4 +170,33 @@ class ThreadSidebarComponentTest extends TestCase
         $this->assertStringContainsString('Array Kategori', $html);
         $this->assertStringContainsString('ArrayUser', $html);
     }
+
+    public function testRendersTopicSummaryCardForGuestAuthor(): void
+    {
+        $component = new ThreadSidebarComponent();
+        $thread = (object)[
+            'id' => 102,
+            'title' => 'Misafir Konusu',
+            'user_id' => 0,
+            'author_name' => 'MisafirZiyaretci',
+            'created_at' => '2026-09-15 14:30:00',
+            'reply_count' => 0,
+            'views' => 12,
+        ];
+        $category = (object)[
+            'id' => 5,
+            'name' => 'Yazılım ve Teknoloji',
+            'color' => '#10b981',
+        ];
+
+        $html = $component->render(['show_participants' => false, 'show_headings' => false, 'show_similar' => false], [
+            'thread' => $thread,
+            'category' => $category,
+            'totalReplies' => 0,
+        ]);
+
+        $this->assertStringContainsString('sidebar-card--summary', $html);
+        $this->assertStringContainsString('MisafirZiyaretci', $html);
+        $this->assertStringNotContainsString('href=\'#\'', $html);
+    }
 }

@@ -189,6 +189,13 @@ final class LanguageManager
 
     public function getCurrentLocale(): string
     {
+        if (class_exists(\App\Domain\LocaleContext::class)) {
+            $loc = \App\Domain\LocaleContext::get();
+            if ($loc !== '' && isset($this->languages[$loc])) {
+                return $loc;
+            }
+        }
+
         if (session_status() === PHP_SESSION_ACTIVE || isset($_SESSION)) {
             if (!empty($_SESSION['locale']) && is_string($_SESSION['locale']) && isset($this->languages[$_SESSION['locale']])) {
                 return (string)$_SESSION['locale'];
@@ -235,25 +242,32 @@ final class LanguageManager
         }
 
         unset($params['_csrf'], $params['csrf_token'], $params['token']);
+        $params['lang'] = $code;
+        unset($params['locale']);
 
         if ($currentRouteName !== null && function_exists('route')) {
             try {
                 $url = route($currentRouteName, $routeParams, $code);
-                unset($params['lang'], $params['locale']);
-                if (!empty($params)) {
-                    $sep = str_contains($url, '?') ? '&' : '?';
-                    return $url . $sep . http_build_query($params);
+                if (str_contains($url, '{') || str_contains($url, '%7B') || str_contains($url, '}')) {
+                    throw new \InvalidArgumentException('Unresolved route parameters in URL: ' . $url);
                 }
-                return $url;
+                $parts = explode('?', $url, 2);
+                $baseUrl = $parts[0];
+                $path = parse_url($baseUrl, PHP_URL_PATH);
+                if ($path === null || $path === '') {
+                    $baseUrl = rtrim($baseUrl, '/') . '/';
+                }
+                if (isset($parts[1])) {
+                    $urlParams = [];
+                    parse_str($parts[1], $urlParams);
+                    $params = array_merge($urlParams, $params);
+                }
+                return $baseUrl . '?' . http_build_query($params);
             } catch (\Throwable) {
-                $params['lang'] = $code;
-                unset($params['locale']);
                 return '?' . http_build_query($params);
             }
         }
 
-        $params['lang'] = $code;
-        unset($params['locale']);
         return '?' . http_build_query($params);
     }
 

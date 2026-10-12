@@ -13,6 +13,16 @@ export function getStoredBlogViewMode() {
         }
     } catch (e) {}
 
+    if (typeof document !== 'undefined') {
+        const layout = document.querySelector('.blog-layout');
+        if (layout) {
+            const initialMode = layout.getAttribute('data-layout-mode');
+            if (initialMode === 'top' || initialMode === 'sidebar') {
+                return initialMode;
+            }
+        }
+    }
+
     return 'top';
 }
 
@@ -61,11 +71,6 @@ export function applyBlogViewMode(mode, save = true) {
 
     const targetMode = mode === 'sidebar' ? 'sidebar' : 'top';
     layout.setAttribute('data-layout-mode', targetMode);
-
-    const heroSlot = document.querySelector('#blog-hero-slot');
-    if (heroSlot) {
-        heroSlot.style.display = targetMode === 'sidebar' ? 'none' : '';
-    }
 
     const buttons = document.querySelectorAll('[data-blog-view-mode]');
     buttons.forEach((btn) => {

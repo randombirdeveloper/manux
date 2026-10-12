@@ -1,6 +1,6 @@
 {
   "../../app/Plugins/BlogPlugin/Resources/assets/css/blog-hero.css": {
-    "file": "assets/blog-css-blog-hero-DxeumSp9.css",
+    "file": "assets/blog-css-blog-hero-6-D-sHrp.css",
     "name": "blog-css-blog-hero",
     "names": [
       "blog-css-blog-hero.css"
@@ -18,7 +18,7 @@
     ]
   },
   "../../app/Plugins/DataSaverPlugin/Resources/assets/js/data-saver.js": {
-    "file": "assets/data_saver-js-data-saver-DhZZt3uN.js",
+    "file": "assets/data_saver-js-data-saver-D95fE3me.js",
     "name": "data_saver-js-data-saver",
     "src": "../../app/Plugins/DataSaverPlugin/Resources/assets/js/data-saver.js",
     "isEntry": true
@@ -39,7 +39,7 @@
     "isEntry": true
   },
   "../../app/Plugins/RichEditorPlugin/Resources/assets/css/rich-editor.css": {
-    "file": "assets/rich_editor-css-rich-editor-VhWf7SR1.css",
+    "file": "assets/rich_editor-css-rich-editor-AmTh3ZmX.css",
     "name": "rich_editor-css-rich-editor",
     "names": [
       "rich_editor-css-rich-editor.css"
@@ -48,13 +48,14 @@
     "isEntry": true
   },
   "../../app/Plugins/RichEditorPlugin/Resources/assets/js/rich-editor.js": {
-    "file": "assets/rich_editor-js-rich-editor-B1sSaG8b.js",
+    "file": "assets/rich_editor-js-rich-editor-B584IZKG.js",
     "name": "rich_editor-js-rich-editor",
     "src": "../../app/Plugins/RichEditorPlugin/Resources/assets/js/rich-editor.js",
     "isEntry": true,
     "imports": [
       "_vendor-syntax-highlighting-CMyh9rKv.js",
-      "_vendor-tiptap-CLwLFphk.js"
+      "_vendor-prosemirror-YeN6C1oA.js",
+      "_vendor-tiptap-CuBhR0Ly.js"
     ]
   },
   "../../app/Plugins/SpoilerPlugin/Resources/assets/css/spoiler.css": {
@@ -120,8 +121,8 @@
       "_vendor-prosemirror-YeN6C1oA.js"
     ]
   },
-  "_vendor-tiptap-CLwLFphk.js": {
-    "file": "assets/vendor-tiptap-CLwLFphk.js",
+  "_vendor-tiptap-CuBhR0Ly.js": {
+    "file": "assets/vendor-tiptap-CuBhR0Ly.js",
     "name": "vendor-tiptap",
     "imports": [
       "_vendor-syntax-highlighting-CMyh9rKv.js",
@@ -129,7 +130,7 @@
     ]
   },
   "assets/css/admin.css": {
-    "file": "assets/admin-style-BZa9JfHK.css",
+    "file": "assets/admin-style-BCQYfRaP.css",
     "name": "admin-style",
     "names": [
       "admin-style.css"
@@ -147,7 +148,7 @@
     "isEntry": true
   },
   "assets/css/auth.css": {
-    "file": "assets/auth-style-CMqAnMkJ.css",
+    "file": "assets/auth-style-C-3GEhnn.css",
     "name": "auth-style",
     "names": [
       "auth-style.css"
@@ -156,7 +157,7 @@
     "isEntry": true
   },
   "assets/css/blog.css": {
-    "file": "assets/blog-style-PsCrTtua.css",
+    "file": "assets/blog-style-CaoWBAdG.css",
     "name": "blog-style",
     "names": [
       "blog-style.css"
@@ -165,7 +166,7 @@
     "isEntry": true
   },
   "assets/css/critical.css": {
-    "file": "assets/critical-style-Dxc4wvOn.css",
+    "file": "assets/critical-style-DCJ05EGk.css",
     "name": "critical-style",
     "names": [
       "critical-style.css"
@@ -201,7 +202,7 @@
     "isEntry": true
   },
   "assets/css/pages/errors.css": {
-    "file": "assets/errors-style-BxSS1T7h.css",
+    "file": "assets/errors-style-CZ09t3uK.css",
     "name": "errors-style",
     "names": [
       "errors-style.css"
@@ -219,7 +220,7 @@
     "isEntry": true
   },
   "assets/css/pages/messages.css": {
-    "file": "assets/messages-style-DTgC2-ml.css",
+    "file": "assets/messages-style-B7_ONND8.css",
     "name": "messages-style",
     "names": [
       "messages-style.css"
@@ -237,7 +238,7 @@
     "isEntry": true
   },
   "assets/css/profile.css": {
-    "file": "assets/profile-style-CDHILb0p.css",
+    "file": "assets/profile-style-DrO396ns.css",
     "name": "profile-style",
     "names": [
       "profile-style.css"
@@ -246,16 +247,58 @@
     "isEntry": true
   },
   "assets/css/style.css": {
-    "file": "assets/style-BLxynufx.css",
+    "file": "assets/style-D2jmNf7X.css",
     "name": "style",
     "names": [
       "style.css"
     ],
     "src": "assets/css/style.css",
-    "isEntry": true
+    "isEntry": true,
+    "assets": [
+      "assets/inter-var-latin-ext-DO1Apj_S.woff2",
+      "assets/inter-var-latin-Dx4kXJAl.woff2",
+      "assets/outfit-var-latin-ext-DdQaqQDo.woff2",
+      "assets/outfit-var-latin-Bc-8i84L.woff2",
+      "assets/jetbrains-mono-var-latin-ext-DBQx-q_a.woff2",
+      "assets/jetbrains-mono-var-latin-B9CIFXIH.woff2",
+      "assets/plus-jakarta-sans-var-latin-ext-DmpS2jIq.woff2",
+      "assets/plus-jakarta-sans-var-latin-eXO_dkmS.woff2"
+    ]
+  },
+  "assets/fonts/inter-var-latin-ext.woff2": {
+    "file": "assets/inter-var-latin-ext-DO1Apj_S.woff2",
+    "src": "assets/fonts/inter-var-latin-ext.woff2"
+  },
+  "assets/fonts/inter-var-latin.woff2": {
+    "file": "assets/inter-var-latin-Dx4kXJAl.woff2",
+    "src": "assets/fonts/inter-var-latin.woff2"
+  },
+  "assets/fonts/jetbrains-mono-var-latin-ext.woff2": {
+    "file": "assets/jetbrains-mono-var-latin-ext-DBQx-q_a.woff2",
+    "src": "assets/fonts/jetbrains-mono-var-latin-ext.woff2"
+  },
+  "assets/fonts/jetbrains-mono-var-latin.woff2": {
+    "file": "assets/jetbrains-mono-var-latin-B9CIFXIH.woff2",
+    "src": "assets/fonts/jetbrains-mono-var-latin.woff2"
+  },
+  "assets/fonts/outfit-var-latin-ext.woff2": {
+    "file": "assets/outfit-var-latin-ext-DdQaqQDo.woff2",
+    "src": "assets/fonts/outfit-var-latin-ext.woff2"
+  },
+  "assets/fonts/outfit-var-latin.woff2": {
+    "file": "assets/outfit-var-latin-Bc-8i84L.woff2",
+    "src": "assets/fonts/outfit-var-latin.woff2"
+  },
+  "assets/fonts/plus-jakarta-sans-var-latin-ext.woff2": {
+    "file": "assets/plus-jakarta-sans-var-latin-ext-DmpS2jIq.woff2",
+    "src": "assets/fonts/plus-jakarta-sans-var-latin-ext.woff2"
+  },
+  "assets/fonts/plus-jakarta-sans-var-latin.woff2": {
+    "file": "assets/plus-jakarta-sans-var-latin-eXO_dkmS.woff2",
+    "src": "assets/fonts/plus-jakarta-sans-var-latin.woff2"
   },
   "assets/js/auth.js": {
-    "file": "assets/auth-CQX9O-dQ.js",
+    "file": "assets/auth-foL5O7bb.js",
     "name": "auth",
     "src": "assets/js/auth.js",
     "isEntry": true,
@@ -289,7 +332,7 @@
     ]
   },
   "assets/js/builder/live-designer.js": {
-    "file": "assets/live-designer-Czt4ERhA.js",
+    "file": "assets/live-designer-BwpDwOx5.js",
     "name": "live-designer",
     "src": "assets/js/builder/live-designer.js",
     "isEntry": true,
@@ -301,13 +344,13 @@
     ]
   },
   "assets/js/builder/page-builder.js": {
-    "file": "assets/page-builder-C2XYh5ex.js",
+    "file": "assets/page-builder-C30ef8tH.js",
     "name": "page-builder",
     "src": "assets/js/builder/page-builder.js",
     "isEntry": true
   },
   "assets/js/core/app.js": {
-    "file": "assets/main-QOPeJs7a.js",
+    "file": "assets/main-CYplQHcw.js",
     "name": "main",
     "src": "assets/js/core/app.js",
     "isEntry": true,
@@ -324,7 +367,7 @@
     ]
   },
   "assets/js/core/asset-manager.js": {
-    "file": "assets/asset-manager-x7UH4ZsN.js",
+    "file": "assets/asset-manager-29I-sZ7-.js",
     "name": "asset-manager",
     "src": "assets/js/core/asset-manager.js",
     "isEntry": true,
@@ -345,7 +388,7 @@
     "isEntry": true
   },
   "assets/js/header.js": {
-    "file": "assets/header-Dwfuk3nG.js",
+    "file": "assets/header-dYa8CZOu.js",
     "name": "header",
     "src": "assets/js/header.js",
     "isEntry": true
@@ -357,13 +400,13 @@
     "isEntry": true
   },
   "assets/js/pages/messages.js": {
-    "file": "assets/messages-D7gCrUoU.js",
+    "file": "assets/messages-BTzfLNik.js",
     "name": "messages",
     "src": "assets/js/pages/messages.js",
     "isEntry": true
   },
   "assets/js/postbit.js": {
-    "file": "assets/postbit-DsJdGieR.js",
+    "file": "assets/postbit-0TPh01Ko.js",
     "name": "postbit",
     "src": "assets/js/postbit.js",
     "isEntry": true,

@@ -300,15 +300,23 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
 
     public function testCategoryMoveUpAndMoveDown(): void
     {
+        $parent = new Category();
+        $parent->name = 'Category Order Parent';
+        $parent->slug = 'cat-order-parent-' . uniqid();
+        $this->em->persist($parent);
+        $this->em->flush();
+
         $c1 = new Category();
         $c1->name = 'Cat Order 1';
         $c1->slug = 'cat-ord-1-' . uniqid();
+        $c1->parent_id = (int)$parent->id;
         $c1->order_position = 10;
         $this->em->persist($c1);
 
         $c2 = new Category();
         $c2->name = 'Cat Order 2';
         $c2->slug = 'cat-ord-2-' . uniqid();
+        $c2->parent_id = (int)$parent->id;
         $c2->order_position = 20;
         $this->em->persist($c2);
         $this->em->flush();

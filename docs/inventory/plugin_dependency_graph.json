@@ -1,0 +1,1894 @@
+{
+    "total_plugins": 98,
+    "nodes": {
+        "discovery": {
+            "id": "discovery",
+            "name": "Discovery",
+            "type": "module",
+            "version": "2.0.0",
+            "path": "app/Modules/Discovery",
+            "capabilities": [
+                "database",
+                "routes",
+                "views",
+                "translations",
+                "search"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "engagement": {
+            "id": "engagement",
+            "name": "Engagement",
+            "type": "module",
+            "version": "2.0.0",
+            "path": "app/Modules/Engagement",
+            "capabilities": [
+                "database",
+                "routes",
+                "views",
+                "translations"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "experience": {
+            "id": "experience",
+            "name": "Experience",
+            "type": "module",
+            "version": "2.0.0",
+            "path": "app/Modules/Experience",
+            "capabilities": [
+                "database",
+                "routes",
+                "views",
+                "translations"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "forum": {
+            "id": "forum",
+            "name": "Forum",
+            "type": "module",
+            "version": "2.0.0",
+            "path": "app/Modules/Forum",
+            "capabilities": [
+                "database",
+                "routes",
+                "views",
+                "translations"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [
+                "experience",
+                "engagement"
+            ],
+            "conflicts": []
+        },
+        "identity_access": {
+            "id": "identity_access",
+            "name": "Identity & Access",
+            "type": "module",
+            "version": "2.0.0",
+            "path": "app/Modules/IdentityAccess",
+            "capabilities": [
+                "database",
+                "routes",
+                "views",
+                "translations",
+                "authentication"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "messaging": {
+            "id": "messaging",
+            "name": "Messaging",
+            "type": "module",
+            "version": "2.0.0",
+            "path": "app/Modules/Messaging",
+            "capabilities": [
+                "database",
+                "routes",
+                "views",
+                "translations"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "migration": {
+            "id": "migration",
+            "name": "Cross-Platform Migration Center",
+            "type": "module",
+            "version": "1.0.0",
+            "path": "app/Modules/Migration",
+            "capabilities": [
+                "database",
+                "routes",
+                "views",
+                "translations"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [
+                "forum",
+                "messaging",
+                "engagement",
+                "moderation",
+                "experience"
+            ],
+            "conflicts": []
+        },
+        "moderation": {
+            "id": "moderation",
+            "name": "Moderation",
+            "type": "module",
+            "version": "2.0.0",
+            "path": "app/Modules/Moderation",
+            "capabilities": [
+                "database",
+                "routes",
+                "views",
+                "translations",
+                "moderation"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "operations": {
+            "id": "operations",
+            "name": "Operations",
+            "type": "module",
+            "version": "2.0.0",
+            "path": "app/Modules/Operations",
+            "capabilities": [
+                "database",
+                "routes",
+                "views",
+                "translations",
+                "monitoring"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "adult_content": {
+            "id": "adult_content",
+            "name": "Adult Content",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/AdultContentPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "forum"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "ai_assistant": {
+            "id": "ai_assistant",
+            "name": "Ai Assistant",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/AiAssistantPlugin",
+            "capabilities": [
+                "database",
+                "admin_routes",
+                "ai",
+                "network"
+            ],
+            "required": [
+                "forum",
+                "operations"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "ai_moderator": {
+            "id": "ai_moderator",
+            "name": "Ai Moderator",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/AiModeratorPlugin",
+            "capabilities": [
+                "ai",
+                "network"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "analytics_dashboard": {
+            "id": "analytics_dashboard",
+            "name": "Analytics Dashboard",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/AnalyticsDashboardPlugin",
+            "capabilities": [
+                "admin_routes"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "anilist": {
+            "id": "anilist",
+            "name": "Anilist",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/AniListPlugin",
+            "capabilities": [
+                "network"
+            ],
+            "required": [],
+            "optional": [
+                "media-library"
+            ],
+            "conflicts": []
+        },
+        "anime_emotes": {
+            "id": "anime_emotes",
+            "name": "Anime Emotes & Reaction GIFs",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/AnimeEmotesPlugin",
+            "capabilities": [
+                "database",
+                "filesystem",
+                "admin_routes"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "announcement": {
+            "id": "announcement",
+            "name": "Announcement",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/AnnouncementPlugin",
+            "capabilities": [
+                "admin_routes"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "anti_spam": {
+            "id": "anti_spam",
+            "name": "Anti Spam",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/AntiSpamPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "attachment": {
+            "id": "attachment",
+            "name": "Attachment",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/AttachmentPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "experience"
+            ],
+            "optional": [
+                "forum"
+            ],
+            "conflicts": []
+        },
+        "badge": {
+            "id": "badge",
+            "name": "Badge",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/BadgePlugin",
+            "capabilities": [
+                "admin_routes"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "blog": {
+            "id": "blog",
+            "name": "Blog",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/BlogPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "bookmarks": {
+            "id": "bookmarks",
+            "name": "Bookmarks",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/BookmarksPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "content_shield": {
+            "id": "content_shield",
+            "name": "Content Shield & Moderation Guard",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/ContentShieldPlugin",
+            "capabilities": [
+                "database",
+                "admin_routes"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "data_saver": {
+            "id": "data_saver",
+            "name": "Data Saver",
+            "type": "plugin",
+            "version": "1.1.0",
+            "path": "app/Plugins/DataSaverPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "direct_message": {
+            "id": "direct_message",
+            "name": "Direct Message",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/DirectMessagePlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "bot_notifier": {
+            "id": "bot_notifier",
+            "name": "Bot Notifier",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/DiscordTelegramNotifierPlugin",
+            "capabilities": [
+                "admin_routes"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "discovery_feed": {
+            "id": "discovery_feed",
+            "name": "Discovery Feed",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/DiscoveryFeedPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "episode-discussion": {
+            "id": "episode-discussion",
+            "name": "Episode Discussion",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/EpisodeDiscussionPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [],
+            "optional": [
+                "media-library"
+            ],
+            "conflicts": []
+        },
+        "forum_overview": {
+            "id": "forum_overview",
+            "name": "Forum Overview",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/ForumOverviewPlugin",
+            "capabilities": [
+                "database",
+                "admin_routes"
+            ],
+            "required": [
+                "forum"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "honeypot": {
+            "id": "honeypot",
+            "name": "Honeypot",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/HoneypotAuthPlugin",
+            "capabilities": [
+                "database",
+                "admin_routes"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "kitsu": {
+            "id": "kitsu",
+            "name": "Kitsu",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/KitsuPlugin",
+            "capabilities": [
+                "network"
+            ],
+            "required": [],
+            "optional": [
+                "media-library"
+            ],
+            "conflicts": []
+        },
+        "knowledge_base": {
+            "id": "knowledge_base",
+            "name": "Knowledge Base",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/KnowledgeBasePlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "live_interactions": {
+            "id": "live_interactions",
+            "name": "Live Interactions",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/LiveInteractionsPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "forum",
+                "engagement"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "lore-archive": {
+            "id": "lore-archive",
+            "name": "Lore Archive",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/LoreArchivePlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [],
+            "optional": [
+                "media-library"
+            ],
+            "conflicts": []
+        },
+        "mail-tester": {
+            "id": "mail-tester",
+            "name": "Mail Tester",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/MailTesterPlugin",
+            "capabilities": [
+                "admin_routes",
+                "ai",
+                "network"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "media-discovery": {
+            "id": "media-discovery",
+            "name": "Media Discovery",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/MediaDiscoveryPlugin",
+            "capabilities": [
+                "filesystem"
+            ],
+            "required": [],
+            "optional": [
+                "media-library"
+            ],
+            "conflicts": []
+        },
+        "media-library": {
+            "id": "media-library",
+            "name": "Media Library",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/MediaLibraryPlugin",
+            "capabilities": [
+                "database",
+                "admin_routes",
+                "filesystem"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "mention": {
+            "id": "mention",
+            "name": "Mention",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/MentionPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "minireview": {
+            "id": "minireview",
+            "name": "Minireview",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/MiniReviewPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [],
+            "optional": [
+                "media-library"
+            ],
+            "conflicts": []
+        },
+        "multi_lang_content": {
+            "id": "multi_lang_content",
+            "name": "Multi Lang Content",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/MultiLanguageContentPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "my_anime_list": {
+            "id": "my_anime_list",
+            "name": "My Anime List",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/MyAnimeListPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "experience"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "newsletter": {
+            "id": "newsletter",
+            "name": "Newsletter",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/NewsletterPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "messaging"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "oauth_google": {
+            "id": "oauth_google",
+            "name": "Oauth Google",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/OAuthPlugins",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "page_builder": {
+            "id": "page_builder",
+            "name": "Page Builder",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/PageBuilderPlugin",
+            "capabilities": [
+                "admin_routes"
+            ],
+            "required": [
+                "experience"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "poll": {
+            "id": "poll",
+            "name": "Poll",
+            "type": "plugin",
+            "version": "1.1.0",
+            "path": "app/Plugins/PollPlugin",
+            "capabilities": [
+                "admin_routes",
+                "database"
+            ],
+            "required": [
+                "forum"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "profile_decoration": {
+            "id": "profile_decoration",
+            "name": "Profile Decoration",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/ProfileDecorationPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "experience"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "profile_visitors": {
+            "id": "profile_visitors",
+            "name": "Profile Visitors",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/ProfileVisitorsPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "pwa": {
+            "id": "pwa",
+            "name": "Pwa",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/PwaPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "reactions": {
+            "id": "reactions",
+            "name": "Reactions",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/ReactionsPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "realtime_stream": {
+            "id": "realtime_stream",
+            "name": "Realtime Stream",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/RealtimeLiveStreamPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "reputation_conceal": {
+            "id": "reputation_conceal",
+            "name": "Reputation Conceal",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/ReputationContentConcealPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "reputation_store": {
+            "id": "reputation_store",
+            "name": "Reputation Store",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/ReputationStorePlugin",
+            "capabilities": [
+                "admin_routes"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "rich_editor": {
+            "id": "rich_editor",
+            "name": "Rich Editor",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/RichEditorPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "saved_search": {
+            "id": "saved_search",
+            "name": "Saved Search",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/SavedSearchPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "scene-finder": {
+            "id": "scene-finder",
+            "name": "Scene Finder",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/SceneFinderPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "season_hub": {
+            "id": "season_hub",
+            "name": "Season Hub",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/SeasonHubPlugin",
+            "capabilities": [
+                "database",
+                "network"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "security_enhancements": {
+            "id": "security_enhancements",
+            "name": "Security Enhancements",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/SecurityEnhancementsPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "similar_topics": {
+            "id": "similar_topics",
+            "name": "Similar Topics",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/SimilarTopicDetectorPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "forum"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "site_seo": {
+            "id": "site_seo",
+            "name": "Site Seo",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/SiteSeoPlugin",
+            "capabilities": [
+                "database",
+                "admin_routes"
+            ],
+            "required": [
+                "experience"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "social_media": {
+            "id": "social_media",
+            "name": "Social Media",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/SocialMediaPlugin",
+            "capabilities": [
+                "admin_routes",
+                "filesystem"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "social_relations": {
+            "id": "social_relations",
+            "name": "Social Relations",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/SocialRelationsPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "social_share": {
+            "id": "social_share",
+            "name": "Social Share",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/SocialSharePlugin",
+            "capabilities": [
+                "network"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "spa_navigation": {
+            "id": "spa_navigation",
+            "name": "Spa Navigation",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/SpaNavigationPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "spoiler": {
+            "id": "spoiler",
+            "name": "Spoiler",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/SpoilerPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "spotlight": {
+            "id": "spotlight",
+            "name": "Spotlight",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/SpotlightPlugin",
+            "capabilities": [
+                "admin_routes"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "thread_seo": {
+            "id": "thread_seo",
+            "name": "Thread Seo",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/ThreadSeoPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "experience"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "thread_subscriptions": {
+            "id": "thread_subscriptions",
+            "name": "Thread Subscriptions",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/ThreadSubscriptionsPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "forum"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "tierlist": {
+            "id": "tierlist",
+            "name": "Tierlist",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/TierListPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [],
+            "optional": [
+                "media-library"
+            ],
+            "conflicts": []
+        },
+        "topic_draft": {
+            "id": "topic_draft",
+            "name": "Topic Draft",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/TopicDraftPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "forum"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "topic_templates": {
+            "id": "topic_templates",
+            "name": "Topic Templates",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/TopicTemplatesPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "forum"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "two-factor-auth": {
+            "id": "two-factor-auth",
+            "name": "Two Factor Auth",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/TwoFactorAuthPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "user_block": {
+            "id": "user_block",
+            "name": "User Block",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/UserBlockPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "engagement"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "versus": {
+            "id": "versus",
+            "name": "Versus",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/VersusPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [],
+            "optional": [
+                "poll"
+            ],
+            "conflicts": []
+        },
+        "warning_system": {
+            "id": "warning_system",
+            "name": "Warning System",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/WarningSystemPlugin",
+            "capabilities": [
+                "database"
+            ],
+            "required": [
+                "moderation"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "web_push": {
+            "id": "web_push",
+            "name": "Web Push",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/WebPushPlugin",
+            "capabilities": [
+                "network"
+            ],
+            "required": [
+                "identity_access"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "webhook": {
+            "id": "webhook",
+            "name": "Webhook",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/WebhookPlugin",
+            "capabilities": [
+                "admin_routes",
+                "network"
+            ],
+            "required": [
+                "operations"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "platform_authentication": {
+            "id": "platform_authentication",
+            "name": "Platform Authentication",
+            "type": "platform",
+            "version": "2.0.0",
+            "path": "extensions/platform/authentication",
+            "capabilities": [
+                "authentication"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "platform_broadcasting": {
+            "id": "platform_broadcasting",
+            "name": "Platform Broadcasting",
+            "type": "platform",
+            "version": "2.0.0",
+            "path": "extensions/platform/broadcasting",
+            "capabilities": [
+                "broadcasting"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "platform_cache": {
+            "id": "platform_cache",
+            "name": "Platform Cache",
+            "type": "platform",
+            "version": "2.0.0",
+            "path": "extensions/platform/cache",
+            "capabilities": [
+                "cache"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "platform_cqrs": {
+            "id": "platform_cqrs",
+            "name": "Platform CQRS",
+            "type": "platform",
+            "version": "2.0.0",
+            "path": "extensions/platform/cqrs",
+            "capabilities": [
+                "cqrs",
+                "events"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "platform_database": {
+            "id": "platform_database",
+            "name": "Platform Database",
+            "type": "platform",
+            "version": "2.0.0",
+            "path": "extensions/platform/database",
+            "capabilities": [
+                "database"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "platform_http_kernel": {
+            "id": "platform_http_kernel",
+            "name": "Platform HTTP Kernel",
+            "type": "platform",
+            "version": "2.0.0",
+            "path": "extensions/platform/http_kernel",
+            "capabilities": [],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "platform_infrastructure": {
+            "id": "platform_infrastructure",
+            "name": "Platform Infrastructure",
+            "type": "platform",
+            "version": "2.0.0",
+            "path": "extensions/platform/infrastructure",
+            "capabilities": [],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "platform_logging": {
+            "id": "platform_logging",
+            "name": "Platform Logging",
+            "type": "platform",
+            "version": "2.0.0",
+            "path": "extensions/platform/logging",
+            "capabilities": [
+                "logging"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "platform_mail": {
+            "id": "platform_mail",
+            "name": "Platform Mail",
+            "type": "platform",
+            "version": "2.0.0",
+            "path": "extensions/platform/mail",
+            "capabilities": [
+                "mail"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "platform_monitoring": {
+            "id": "platform_monitoring",
+            "name": "Platform Monitoring",
+            "type": "platform",
+            "version": "2.0.0",
+            "path": "extensions/platform/monitoring",
+            "capabilities": [
+                "monitoring"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "platform_presentation": {
+            "id": "platform_presentation",
+            "name": "Platform Presentation",
+            "type": "platform",
+            "version": "2.0.0",
+            "path": "extensions/platform/presentation",
+            "capabilities": [
+                "views",
+                "translations",
+                "components",
+                "assets"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "platform_queue": {
+            "id": "platform_queue",
+            "name": "Platform Queue",
+            "type": "platform",
+            "version": "2.0.0",
+            "path": "extensions/platform/queue",
+            "capabilities": [
+                "queue"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "platform_search": {
+            "id": "platform_search",
+            "name": "Platform Search",
+            "type": "platform",
+            "version": "2.0.0",
+            "path": "extensions/platform/search",
+            "capabilities": [
+                "search"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "platform_seo": {
+            "id": "platform_seo",
+            "name": "Platform SEO",
+            "type": "platform",
+            "version": "2.0.0",
+            "path": "extensions/platform/seo",
+            "capabilities": [
+                "seo"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "graphql_api": {
+            "id": "graphql_api",
+            "name": "GraphQL API",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "extensions/official/graphql_api",
+            "capabilities": [
+                "routes",
+                "translations"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "meilisearch_search": {
+            "id": "meilisearch_search",
+            "name": "Meilisearch Search",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "extensions/official/meilisearch_search",
+            "capabilities": [
+                "routes",
+                "translations"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "mercure_realtime": {
+            "id": "mercure_realtime",
+            "name": "Mercure Realtime Hub",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "extensions/official/mercure_realtime",
+            "capabilities": [
+                "routes",
+                "translations"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "migration_mybb": {
+            "id": "migration_mybb",
+            "name": "MyBB 1.8 Migration Source Adapter",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "extensions/official/migration_mybb",
+            "capabilities": [
+                "routes",
+                "translations"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "migration_vbulletin34": {
+            "id": "migration_vbulletin34",
+            "name": "vBulletin 3.x / 4.x Migration Source Adapter",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "extensions/official/migration_vbulletin34",
+            "capabilities": [
+                "routes",
+                "translations"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "migration_vbulletin56": {
+            "id": "migration_vbulletin56",
+            "name": "vBulletin 5.x / 6.x Migration Source Adapter",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "extensions/official/migration_vbulletin56",
+            "capabilities": [
+                "routes",
+                "translations"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "migration_xenforo": {
+            "id": "migration_xenforo",
+            "name": "XenForo 2.x Migration Source Adapter",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "extensions/official/migration_xenforo",
+            "capabilities": [
+                "routes",
+                "translations"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "redis_infrastructure": {
+            "id": "redis_infrastructure",
+            "name": "Redis Infrastructure",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "extensions/official/redis_infrastructure",
+            "capabilities": [
+                "routes",
+                "translations"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "s3_storage": {
+            "id": "s3_storage",
+            "name": "S3 Compatible Object Storage",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "extensions/official/s3_storage",
+            "capabilities": [
+                "routes",
+                "translations"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        }
+    },
+    "edges": [
+        {
+            "source": "discovery",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "engagement",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "experience",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "forum",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "forum",
+            "target": "experience",
+            "type": "optional"
+        },
+        {
+            "source": "forum",
+            "target": "engagement",
+            "type": "optional"
+        },
+        {
+            "source": "messaging",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "migration",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "migration",
+            "target": "forum",
+            "type": "optional"
+        },
+        {
+            "source": "migration",
+            "target": "messaging",
+            "type": "optional"
+        },
+        {
+            "source": "migration",
+            "target": "engagement",
+            "type": "optional"
+        },
+        {
+            "source": "migration",
+            "target": "moderation",
+            "type": "optional"
+        },
+        {
+            "source": "migration",
+            "target": "experience",
+            "type": "optional"
+        },
+        {
+            "source": "moderation",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "operations",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "adult_content",
+            "target": "forum",
+            "type": "required"
+        },
+        {
+            "source": "ai_assistant",
+            "target": "forum",
+            "type": "required"
+        },
+        {
+            "source": "ai_assistant",
+            "target": "operations",
+            "type": "required"
+        },
+        {
+            "source": "ai_moderator",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "analytics_dashboard",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "anilist",
+            "target": "media-library",
+            "type": "optional"
+        },
+        {
+            "source": "announcement",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "anti_spam",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "attachment",
+            "target": "experience",
+            "type": "required"
+        },
+        {
+            "source": "attachment",
+            "target": "forum",
+            "type": "optional"
+        },
+        {
+            "source": "badge",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "blog",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "bookmarks",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "direct_message",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "bot_notifier",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "discovery_feed",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "episode-discussion",
+            "target": "media-library",
+            "type": "optional"
+        },
+        {
+            "source": "forum_overview",
+            "target": "forum",
+            "type": "required"
+        },
+        {
+            "source": "honeypot",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "kitsu",
+            "target": "media-library",
+            "type": "optional"
+        },
+        {
+            "source": "knowledge_base",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "live_interactions",
+            "target": "forum",
+            "type": "required"
+        },
+        {
+            "source": "live_interactions",
+            "target": "engagement",
+            "type": "required"
+        },
+        {
+            "source": "lore-archive",
+            "target": "media-library",
+            "type": "optional"
+        },
+        {
+            "source": "mail-tester",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "media-discovery",
+            "target": "media-library",
+            "type": "optional"
+        },
+        {
+            "source": "media-library",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "mention",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "minireview",
+            "target": "media-library",
+            "type": "optional"
+        },
+        {
+            "source": "my_anime_list",
+            "target": "experience",
+            "type": "required"
+        },
+        {
+            "source": "newsletter",
+            "target": "messaging",
+            "type": "required"
+        },
+        {
+            "source": "oauth_google",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "page_builder",
+            "target": "experience",
+            "type": "required"
+        },
+        {
+            "source": "poll",
+            "target": "forum",
+            "type": "required"
+        },
+        {
+            "source": "profile_decoration",
+            "target": "experience",
+            "type": "required"
+        },
+        {
+            "source": "profile_visitors",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "pwa",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "reactions",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "realtime_stream",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "reputation_conceal",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "reputation_store",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "rich_editor",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "saved_search",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "security_enhancements",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "similar_topics",
+            "target": "forum",
+            "type": "required"
+        },
+        {
+            "source": "site_seo",
+            "target": "experience",
+            "type": "required"
+        },
+        {
+            "source": "social_media",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "social_relations",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "spa_navigation",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "spotlight",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "thread_seo",
+            "target": "experience",
+            "type": "required"
+        },
+        {
+            "source": "thread_subscriptions",
+            "target": "forum",
+            "type": "required"
+        },
+        {
+            "source": "tierlist",
+            "target": "media-library",
+            "type": "optional"
+        },
+        {
+            "source": "topic_draft",
+            "target": "forum",
+            "type": "required"
+        },
+        {
+            "source": "topic_templates",
+            "target": "forum",
+            "type": "required"
+        },
+        {
+            "source": "two-factor-auth",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "user_block",
+            "target": "engagement",
+            "type": "required"
+        },
+        {
+            "source": "versus",
+            "target": "poll",
+            "type": "optional"
+        },
+        {
+            "source": "warning_system",
+            "target": "moderation",
+            "type": "required"
+        },
+        {
+            "source": "web_push",
+            "target": "identity_access",
+            "type": "required"
+        },
+        {
+            "source": "webhook",
+            "target": "operations",
+            "type": "required"
+        }
+    ],
+    "cycles": [],
+    "conflicts": [],
+    "missing_dependencies": [],
+    "dormant_plugins": [
+        "anilist",
+        "anime_emotes",
+        "content_shield",
+        "data_saver",
+        "episode-discussion",
+        "kitsu",
+        "lore-archive",
+        "media-discovery",
+        "minireview",
+        "multi_lang_content",
+        "scene-finder",
+        "season_hub",
+        "social_share",
+        "spoiler",
+        "tierlist",
+        "versus",
+        "graphql_api",
+        "meilisearch_search",
+        "mercure_realtime",
+        "migration_mybb",
+        "migration_vbulletin34",
+        "migration_vbulletin56",
+        "migration_xenforo",
+        "redis_infrastructure",
+        "s3_storage"
+    ]
+}

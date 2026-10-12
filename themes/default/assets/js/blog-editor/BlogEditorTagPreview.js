@@ -9,11 +9,11 @@ export function createBlogTagPreview({ editor, input, onDirty }) {
   const countBadge = widget.querySelector('#blog-tag-count');
   const clearBtn = widget.querySelector('#blog-tag-clear-btn');
 
-  const removeLabel = widget.dataset.removeLabel || 'Sil';
-  const moveLeftLabel = widget.dataset.moveLeftLabel || 'Sola taşı';
-  const moveRightLabel = widget.dataset.moveRightLabel || 'Sağa taşı';
-  const emptyLabel = widget.dataset.emptyLabel || 'Henüz etiket eklenmedi';
-  const countPattern = widget.dataset.countPattern || ':count etiket';
+  const removeLabel = widget.dataset.removeLabel ?? '';
+  const moveLeftLabel = widget.dataset.moveLeftLabel ?? '';
+  const moveRightLabel = widget.dataset.moveRightLabel ?? '';
+  const emptyLabel = widget.dataset.emptyLabel ?? '';
+  const countPattern = widget.dataset.countPattern ?? '';
 
   function parseTags(str) {
     if (!str || typeof str !== 'string') {

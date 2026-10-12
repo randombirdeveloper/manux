@@ -34,7 +34,6 @@ export class DesignerStateManager {
 
   getAllDraftWidgets(draft) {
     const widgets = [];
-    const nodes = draft?.documents?.shell?.nodes || [];
     const traverse = (item) => {
       if (!item) return;
       if (item.type !== 'container' && item.type !== 'section' && item.type !== 'column' && item.type !== 'row') {
@@ -44,7 +43,9 @@ export class DesignerStateManager {
         item.children.forEach(traverse);
       }
     };
-    nodes.forEach(traverse);
+    Object.values(draft?.documents || {}).forEach((documentData) => {
+      (documentData?.nodes || []).forEach(traverse);
+    });
     return widgets;
   }
 
@@ -162,8 +163,9 @@ export class DesignerStateManager {
         }
         return null;
       };
-      if (draft?.documents?.shell?.nodes) {
-        removeRecursive(draft.documents.shell.nodes, nodeId);
+      const fallbackDocument = draft?.documents?.[scope || this.selectedScope || 'shell'];
+      if (fallbackDocument?.nodes) {
+        removeRecursive(fallbackDocument.nodes, nodeId);
       }
     }
 
@@ -193,14 +195,17 @@ export class DesignerStateManager {
   }
 
   updateNodeProp(draft, nodeId, propKey, value, currentViewport) {
-    const node = this.findNodeById(draft?.documents?.shell?.nodes || [], nodeId);
+    const { node, scope } = this.findNode(draft, nodeId, this.selectedScope);
     if (!node) return null;
 
+    const targetDocument = draft?.documents?.[scope || this.selectedScope || 'shell'];
+    if (!targetDocument) return null;
+
     if (currentViewport !== 'desktop') {
-      draft.documents.shell.responsive_overrides = draft.documents.shell.responsive_overrides || {};
-      draft.documents.shell.responsive_overrides[currentViewport] = draft.documents.shell.responsive_overrides[currentViewport] || {};
-      draft.documents.shell.responsive_overrides[currentViewport][nodeId] = draft.documents.shell.responsive_overrides[currentViewport][nodeId] || {};
-      draft.documents.shell.responsive_overrides[currentViewport][nodeId][propKey] = value;
+      targetDocument.responsive_overrides = targetDocument.responsive_overrides || {};
+      targetDocument.responsive_overrides[currentViewport] = targetDocument.responsive_overrides[currentViewport] || {};
+      targetDocument.responsive_overrides[currentViewport][nodeId] = targetDocument.responsive_overrides[currentViewport][nodeId] || {};
+      targetDocument.responsive_overrides[currentViewport][nodeId][propKey] = value;
     } else {
       node.props = node.props || {};
       node.props[propKey] = value;

@@ -150,7 +150,7 @@ final class FormComponentsRenderer
 
         $textHtml = '<span class="custom-control-text">';
         if ($label !== null) {
-            $reqStar = !empty($props['required']) ? ' <span class="form-label-required text-danger" aria-hidden="true">*</span>' : '';
+            $reqStar = !empty($props['required']) ? ' <span class="form-label-required text-danger required-tooltip" aria-hidden="true" data-tooltip="' . sanitize((string)__('errors.required_field')) . '">*</span>' : '';
             $textHtml .= '<span class="custom-control-title">' . sanitize($label) . $reqStar . '</span>';
         }
         if ($description !== null) {
@@ -283,7 +283,7 @@ final class FormComponentsRenderer
 
     private static function wrapLabelGroup(string $id, string $label, string $controlHtml, bool $required, ?string $help, ?string $error, string $groupClass): string
     {
-        $reqStar = $required ? ' <span class="form-label-required text-danger" aria-hidden="true">*</span>' : '';
+        $reqStar = $required ? ' <span class="form-label-required text-danger required-tooltip" aria-hidden="true" data-tooltip="' . sanitize((string)__('errors.required_field')) . '">*</span>' : '';
         $labelHtml = '<label for="' . sanitize($id) . '" class="block text-sm font-semibold text-color">' . sanitize($label) . $reqStar . '</label>';
         $helpHtml = $help !== null ? '<p class="text-xs text-muted mt-1">' . sanitize((string)$help) . '</p>' : '';
         $errorHtml = $error !== null ? '<p class="form-error text-xs text-danger mt-1">' . sanitize((string)$error) . '</p>' : '';

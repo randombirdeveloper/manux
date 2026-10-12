@@ -45,7 +45,7 @@ describe('RichEditor V2 Frontend Component', () => {
         data-mention-url="/api/v1/users/mention-search"
         data-emoji-url="/api/v1/emojis"
         data-active-tab="visual"
-        data-i18n='{"bold":"Bold","italic":"Italic","heading":"Heading","preview_ready":"Ready","synced":"Synced","syncing":"Syncing","mode_visual":"Visual","mode_markdown":"Markdown","mode_preview":"Preview","words":"words","characters":"chars"}'>
+        data-i18n='{"bold":"Bold","italic":"Italic","heading":"Heading","format_paragraph":"Paragraph (Normal)","preview_ready":"Ready","synced":"Synced","syncing":"Syncing","mode_visual":"Visual","mode_markdown":"Markdown","mode_preview":"Preview","words":"words","characters":"chars"}'>
         <input type="hidden" name="content_format" value="markdown_v1" data-rich-editor-format="true">
         <div class="rich-editor-toolbar" data-rich-editor-toolbar="true">
           <div class="rich-editor-toolbar-left">
@@ -54,7 +54,7 @@ describe('RichEditor V2 Frontend Component', () => {
             <button type="button" class="rich-editor-tool-btn" data-action="underline">U</button>
             <div class="rich-editor-dropdown" data-rich-editor-dropdown="heading">
               <button type="button" class="rich-editor-dropdown-btn" data-dropdown-trigger="heading">
-                <span data-heading-label="true">Paragraph</span>
+                <span data-heading-label="true">Paragraph (Normal)</span>
               </button>
               <div class="rich-editor-dropdown-menu" data-dropdown-menu="heading">
                 <button type="button" class="rich-editor-dropdown-item" data-action="format-p">P</button>
@@ -282,6 +282,9 @@ describe('RichEditor V2 Frontend Component', () => {
 
     const retryBtn = previewSurface.querySelector('.rich-editor-retry-btn');
     expect(retryBtn).toBeDefined();
+    expect(previewSurface.querySelector('.fa-triangle-exclamation')).not.toBeNull();
+    expect(previewSurface.querySelector('.fa-rotate-right')).not.toBeNull();
+    expect(previewSurface.querySelector('[role="alert"]')).not.toBeNull();
 
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
@@ -458,7 +461,7 @@ describe('RichEditor V2 Frontend Component', () => {
 
     trigger.click();
     pItem.click();
-    expect(label.textContent).toBe('Paragraph');
+    expect(label.textContent).toBe('Paragraph (Normal)');
     expect(inst.getValue().trim()).toBe('My Title');
 
     inst.setMode('markdown');

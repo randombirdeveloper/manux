@@ -78,7 +78,7 @@ final class BreadcrumbComponent extends AbstractComponent
             if (isset($slots['thread'])) {
                 $thread = $slots['thread'];
                 $tId = is_object($thread) ? (int)($thread->id ?? 0) : (int)($thread['id'] ?? 0);
-                $tTitle = is_object($thread) ? (string)($thread->title ?? '') : (string)($thread['title'] ?? '');
+                $tTitle = localized_value(is_object($thread) ? (string)($thread->title ?? '') : (string)($thread['title'] ?? ''));
                 $tUrl = thread_url($thread);
                 $breadcrumbs[] = ['label' => $tTitle, 'url' => $tUrl, 'active' => true];
             }

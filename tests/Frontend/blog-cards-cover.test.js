@@ -128,4 +128,40 @@ describe('Blog Cards Cover Fallback', () => {
         placeholders = coverLink.querySelectorAll('.blog-cover-placeholder');
         expect(placeholders.length).toBe(1);
     });
+
+    it('triggers retry when clicking the cover container on error and prevents link navigation', () => {
+        const card = document.querySelector('#card-1');
+        const coverLink = card.querySelector('.blog-card__cover-link');
+        coverLink.dataset.retryText = 'Yeniden Dene';
+        coverLink.dataset.loadingText = 'Yükleniyor...';
+
+        let linkClicked = false;
+        coverLink.addEventListener('click', () => {
+            linkClicked = true;
+        });
+
+        initAvatarFallbacks(document);
+
+        const img = card.querySelector('img[data-cover-img]');
+        img.dispatchEvent(new Event('error'));
+
+        expect(coverLink.classList.contains('is-retryable')).toBe(true);
+        const placeholder = coverLink.querySelector('.blog-cover-placeholder');
+        expect(placeholder.classList.contains('has-load-btn')).toBe(true);
+
+        const retryBtn = coverLink.querySelector('.blog-cover-placeholder__load-btn');
+        expect(retryBtn.textContent).toContain('Yeniden Dene');
+
+        placeholder.click();
+
+        expect(linkClicked).toBe(false);
+        expect(retryBtn.disabled).toBe(true);
+        expect(retryBtn.textContent).toContain('Yükleniyor...');
+        expect(img.classList.contains('hidden')).toBe(false);
+
+        img.dispatchEvent(new Event('load'));
+        expect(coverLink.classList.contains('is-retryable')).toBe(false);
+        expect(placeholder.style.display).toBe('none');
+        expect(img.classList.contains('is-loaded')).toBe(true);
+    });
 });

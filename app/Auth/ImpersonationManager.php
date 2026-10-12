@@ -6,6 +6,7 @@ namespace App\Auth;
 
 use App\Database\Connection;
 use App\Database\Query\QueryBuilder;
+use Psr\Log\LoggerInterface;
 
 final class ImpersonationManager
 {
@@ -13,7 +14,8 @@ final class ImpersonationManager
     private const SESSION_IMPERSONATED_USER = 'impersonated_user_id';
 
     public function __construct(
-        private readonly ?Connection $connection = null
+        private readonly ?Connection $connection = null,
+        private readonly ?LoggerInterface $logger = null
     ) {
     }
 
@@ -112,8 +114,8 @@ final class ImpersonationManager
                 'ip_address' => $ipAddress ?? '127.0.0.1',
                 'created_at' => date('Y-m-d H:i:s'),
             ]);
-        } catch (\Throwable $e) {
-            \App\Logging\Logger::channel('security')->warning(__('errors.general'), ['error' => $e->getMessage()]);
+        } catch (\Throwable $exception) {
+            ($this->logger ?? new \App\Logging\Logger())->warning(__('errors.general'), ['error' => $exception->getMessage()]);
         }
     }
 }

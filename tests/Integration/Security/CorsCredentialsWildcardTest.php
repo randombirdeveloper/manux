@@ -53,6 +53,27 @@ final class CorsCredentialsWildcardTest extends TestCase
         $this->assertFalse($response->hasHeader('Access-Control-Allow-Credentials'));
     }
 
+    public function testEmptyOriginAllowlistRejectsCrossOriginRequest(): void
+    {
+        Config::set('cors.allowed_origins', []);
+        Config::set('cors.supports_credentials', false);
+
+        $middleware = new CorsMiddleware();
+        $request = (new Psr7Request('GET', '/api/v1/user/preferences'))->withHeader('Origin', 'https://unconfigured.example');
+
+        $handler = new class () implements RequestHandlerInterface {
+            public function handle(ServerRequestInterface $request): ResponseInterface
+            {
+                return new Psr7Response(200, ['Content-Type' => 'application/json'], '{"ok":true}');
+            }
+        };
+
+        $response = $middleware->process($request, $handler);
+
+        $this->assertFalse($response->hasHeader('Access-Control-Allow-Origin'));
+        $this->assertFalse($response->hasHeader('Access-Control-Allow-Credentials'));
+    }
+
     public function testExplicitAllowedOriginIsPermittedWithCredentials(): void
     {
         Config::set('cors.allowed_origins', ['https://trusted.example.com']);

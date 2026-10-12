@@ -10,7 +10,7 @@ $swalSuccess = $flash?->get('success') ?? null;
 $swalError = $flash?->get('error') ?? null;
 ?>
 <!DOCTYPE html>
-<html lang="<?= sanitize($_SESSION['locale'] ?? $locale ?? 'tr') ?>" class="dark">
+<html lang="<?= sanitize($_SESSION['locale'] ?? $locale ?? 'tr') ?>" class="dark" hidden>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

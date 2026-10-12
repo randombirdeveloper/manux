@@ -85,4 +85,56 @@ class PageBuilderEngineTest extends TestCase
         $manager->deleteLayout('home');
         $this->assertTrue($manager->getLayoutBySlug('home') === null);
     }
+
+    public function testHiddenBuilderNodesAreNotRendered(): void
+    {
+        $engine = new PageBuilderEngine();
+        $layoutData = [
+            'sections' => [
+                [
+                    'id' => 'visible-section',
+                    'settings' => [],
+                    'rows' => [
+                        [
+                            'id' => 'visible-row',
+                            'settings' => [],
+                            'columns' => [
+                                [
+                                    'id' => 'visible-column',
+                                    'settings' => [],
+                                    'widgets' => [
+                                        ['id' => 'hidden-widget', 'component' => 'hero', 'props' => ['visible' => false, 'title' => 'Hidden Hero']],
+                                        ['id' => 'visible-widget', 'component' => 'hero', 'props' => ['title' => 'Visible Hero']],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+                [
+                    'id' => 'hidden-section',
+                    'settings' => ['visible' => false],
+                    'rows' => [
+                        [
+                            'id' => 'hidden-row',
+                            'columns' => [
+                                [
+                                    'id' => 'hidden-column',
+                                    'widgets' => [
+                                        ['id' => 'hidden-section-widget', 'component' => 'hero', 'props' => ['title' => 'Hidden Section Hero']],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+        ];
+
+        $html = $engine->renderPage($layoutData);
+
+        $this->assertStringContainsString('Visible Hero', $html);
+        $this->assertStringNotContainsString('Hidden Hero', $html);
+        $this->assertStringNotContainsString('Hidden Section Hero', $html);
+    }
 }

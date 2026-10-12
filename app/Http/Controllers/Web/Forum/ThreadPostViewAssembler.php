@@ -79,7 +79,7 @@ final class ThreadPostViewAssembler
                 isOnline: $isOnline,
                 createdAt: (string)($post->created_at ?? ''),
                 isSolution: !empty($post->is_solution),
-                content: (string)($post->content ?? ''),
+                content: localized_value((string)($post->content ?? '')),
                 signature: (string)($post->signature ?? ($u->signature ?? '')),
                 authorStats: $authorStats
             );

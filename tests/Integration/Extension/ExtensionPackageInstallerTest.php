@@ -72,6 +72,21 @@ final class ExtensionPackageInstallerTest extends TestCase
         self::assertFalse($validation['valid']);
     }
 
+    public function testRejectsZipWithSymbolicLinkEntry(): void
+    {
+        $zipPath = $this->tempRoot . '/symbolic_link_package.zip';
+        $zip = new ZipArchive();
+        $zip->open($zipPath, ZipArchive::CREATE);
+        $zip->addFromString('extension.json', (string)json_encode(['id' => 'symbolic_link_pkg']));
+        $zip->addFromString('linked-file', 'target-file');
+        $zip->setExternalAttributesName('linked-file', ZipArchive::OPSYS_UNIX, 0120777 << 16);
+        $zip->close();
+
+        $validation = $this->installer->validateZipArchive($zipPath);
+
+        self::assertFalse($validation['valid']);
+    }
+
     public function testInstallValidPackageSuccessfully(): void
     {
         $zipPath = $this->tempRoot . '/good_pkg.zip';
@@ -81,7 +96,7 @@ final class ExtensionPackageInstallerTest extends TestCase
             'id' => 'sample_addon',
             'name' => 'Sample Addon',
             'version' => '1.0.0',
-            'contractVersion' => '2.0',
+            'contractVersion' => '3.0',
             'provider' => 'Sample\\Provider',
         ];
         $zip->addFromString('extension.json', (string)json_encode($manifest));
@@ -93,6 +108,23 @@ final class ExtensionPackageInstallerTest extends TestCase
         self::assertDirectoryExists($this->pluginsDir . '/sample_addon');
         self::assertFileExists($this->pluginsDir . '/sample_addon/extension.json');
         self::assertFileExists($this->pluginsDir . '/sample_addon/src/SampleProvider.php');
+    }
+
+    public function testRejectsLegacyContractPackage(): void
+    {
+        $zipPath = $this->tempRoot . '/legacy_pkg.zip';
+        $zip = new ZipArchive();
+        $zip->open($zipPath, ZipArchive::CREATE);
+        $zip->addFromString('extension.json', (string)json_encode([
+            'id' => 'legacy_addon',
+            'name' => 'Legacy Addon',
+            'version' => '1.0.0',
+            'contractVersion' => '2.0',
+        ]));
+        $zip->close();
+
+        $this->expectException(ValidationException::class);
+        $this->installer->installFromZip($zipPath, false);
     }
 
     public function testEncryptedConfigSaveAndLoad(): void
@@ -123,6 +155,23 @@ final class ExtensionPackageInstallerTest extends TestCase
 
         $content = (string)file_get_contents($addonDir . '/src/FileV1.php');
         self::assertSame('<?php class V1 {}', $content);
+    }
+
+    public function testRollbackRejectsInvalidBackupWithoutDeletingCurrentExtension(): void
+    {
+        $addonDir = $this->pluginsDir . '/sample_addon';
+        @mkdir($addonDir, 0755, true);
+        file_put_contents($addonDir . '/current.php', '<?php class CurrentVersion {}');
+
+        $backupPath = $this->backupsDir . '/invalid_backup.zip';
+        $zip = new ZipArchive();
+        $zip->open($backupPath, ZipArchive::CREATE);
+        $zip->addFromString('extension.json', '{"id":"sample_addon"}');
+        $zip->addFromString('malicious.sh', 'exit 1');
+        $zip->close();
+
+        self::assertFalse($this->installer->rollback('sample_addon', $backupPath, $addonDir));
+        self::assertFileExists($addonDir . '/current.php');
     }
 
     public function testUninstallRemovesFilesAndConfig(): void

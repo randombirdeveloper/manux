@@ -14,7 +14,7 @@ export const resetNavigationInteractionState = () => {
 
   const body = document.body;
   if (body) {
-    body.classList.remove('is-page-transitioning', 'overflow-hidden', 'has-custom-select-open');
+    body.classList.remove('overflow-hidden', 'has-custom-select-open', 'menu-open');
     body.style.removeProperty('overflow');
     body.removeAttribute('data-mobile-sidebar-open');
   }
@@ -27,9 +27,35 @@ export const resetNavigationInteractionState = () => {
     toggle.setAttribute('aria-expanded', 'false');
   });
 
-  document.querySelectorAll('[data-dropdown].open, .dropdown.open').forEach((dropdown) => {
-    dropdown.classList.remove('open');
+  document.querySelectorAll('[data-dropdown].open, .dropdown.open, .dropdown.is-active').forEach((dropdown) => {
+    dropdown.classList.remove('open', 'is-active');
   });
+
+  document.querySelectorAll('.dropdown-menu.show').forEach((menu) => {
+    menu.classList.remove('show');
+  });
+
+  document.querySelectorAll('.dropdown-toggle[aria-expanded="true"], [data-dropdown-toggle][aria-expanded="true"]').forEach((t) => {
+    t.setAttribute('aria-expanded', 'false');
+  });
+
+  const mobileMenu = document.getElementById('mobile-nav-menu');
+  if (mobileMenu) {
+    mobileMenu.classList.add('hidden');
+  }
+  const mobileToggle = document.getElementById('mobile-menu-toggle');
+  if (mobileToggle) {
+    mobileToggle.setAttribute('aria-expanded', 'false');
+  }
+
+  const mobileSearch = document.getElementById('mobile-search-bar');
+  if (mobileSearch) {
+    mobileSearch.classList.add('hidden');
+  }
+  const mobileSearchToggle = document.getElementById('mobile-search-toggle');
+  if (mobileSearchToggle) {
+    mobileSearchToggle.setAttribute('aria-expanded', 'false');
+  }
 
   document.querySelectorAll('.modal:not(.hidden)').forEach((modal) => {
     modal.classList.add('hidden');
@@ -40,6 +66,11 @@ export const resetNavigationInteractionState = () => {
   document.querySelectorAll('.modal-backdrop.is-open, .profile-mod-overlay.is-open, .profile-mod-modal.is-open').forEach((overlay) => {
     closeElement(overlay);
   });
+
+  const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+  if (sidebarBackdrop) {
+    closeElement(sidebarBackdrop);
+  }
 
   closeElement(document.getElementById('notification-drawer'));
   closeElement(document.getElementById('notification-drawer-backdrop'), true);
@@ -62,11 +93,6 @@ export const resetNavigationInteractionState = () => {
 
   closeAllCustomSelects();
 
-  const main = document.getElementById('main-content');
-  if (main) {
-    main.removeAttribute('aria-busy');
-    main.removeAttribute('inert');
-  }
 };
 
 export const setNavigationBusy = () => {
@@ -77,3 +103,8 @@ export const setNavigationBusy = () => {
     main.removeAttribute('inert');
   }
 };
+
+if (typeof window !== 'undefined') {
+  window.resetNavigationInteractionState = resetNavigationInteractionState;
+  window.setNavigationBusy = setNavigationBusy;
+}

@@ -7,6 +7,18 @@ import { applyStoredStates, bindFormValidation } from './app-helpers.js';
 import { resetNavigationInteractionState } from './interaction-state.js';
 
 export const initHtmxLifecycle = () => {
+  window.preparePageForCommit = async (rootElement) => {
+    const target = rootElement instanceof Element || rootElement instanceof Document ? rootElement : document;
+    initOverview(target);
+    initSearchPage(target);
+    initAvatarFallbacks(target);
+    applyStoredStates(target);
+    bindFormValidation(target);
+    initBlogHero(target);
+    await mountModules(target);
+    window.ThemeManager?.syncControls(target);
+  };
+
   document.addEventListener('app:beforePageChange', (event) => {
     resetNavigationInteractionState();
     const root = event.detail?.rootElement || document.getElementById('main-content') || document.body;
@@ -20,17 +32,7 @@ export const initHtmxLifecycle = () => {
 
   document.addEventListener('app:pageReady', (event) => {
     resetNavigationInteractionState();
-    const target = event.detail?.rootElement instanceof Element ? event.detail.rootElement : document;
-    initOverview(target);
-    initSearchPage(target);
-    initAvatarFallbacks(target);
-    applyStoredStates(target);
-    bindFormValidation(target);
-    initBlogHero(target);
-    mountModules(target);
-    window.ThemeManager?.syncControls(target);
-
-    if (event.detail?.transitionType === 'htmx' || event.detail?.targetUrl) {
+    if (event.detail?.transitionType === 'htmx' || event.detail?.transitionType === 'history') {
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
   });
@@ -49,24 +51,7 @@ export const initHtmxLifecycle = () => {
     const target = event.target instanceof Element ? event.target : document;
     initAvatarFallbacks(target);
     initBlogHero(target);
-  });
-
-  document.addEventListener('htmx:historyRestore', () => {
-    resetNavigationInteractionState();
-    initBlogHero(document);
-    mountModules(document);
-  });
-
-  document.addEventListener('htmx:afterSwap', (event) => {
-    const target = event.target instanceof Element ? event.target : document;
-    initOverview(target);
-    initSearchPage(target);
-    initAvatarFallbacks(target);
     applyStoredStates(target);
-    bindFormValidation(target);
-    initBlogHero(target);
-    mountModules(target);
-    window.ThemeManager?.syncControls(target);
-
   });
+
 };

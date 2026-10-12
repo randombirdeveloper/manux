@@ -49,6 +49,13 @@ class TenantResolver
                 return $this->defaultTenant;
             }
 
+            $tunnelDomains = ['ngrok-free.app', 'ngrok.io', 'ngrok.app', 'loca.lt', 'trycloudflare.com'];
+            foreach ($tunnelDomains as $td) {
+                if ($cleanHost === $td || str_ends_with($cleanHost, '.' . $td)) {
+                    return $this->defaultTenant;
+                }
+            }
+
             $parts = explode('.', $hostName);
             if (count($parts) > 2) {
                 $subdomain = strtolower($parts[0]);

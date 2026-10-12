@@ -49,6 +49,11 @@ class MediaCustomList
 
     public function getTitle(): string
     {
+        return localized_value($this->title);
+    }
+
+    public function getRawTitle(): string
+    {
         return $this->title;
     }
 
@@ -68,6 +73,11 @@ class MediaCustomList
     }
 
     public function getDescription(): ?string
+    {
+        return $this->description !== null ? localized_value($this->description) : null;
+    }
+
+    public function getRawDescription(): ?string
     {
         return $this->description;
     }

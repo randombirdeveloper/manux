@@ -42,15 +42,16 @@ final class ProfileModerationApiController extends ApiController
         ?AuditLoggerInterface $auditLogger = null
     ) {
         parent::__construct();
-        $this->permissions = $permissions ?? app(ModerationPermissionService::class);
-        $this->bans = $bans ?? app(BanEnforcementService::class);
-        $this->users = $users ?? app(UserRepositoryInterface::class);
-        $this->translator = $translator ?? app(Translator::class);
-        $this->warningEngine = $warningEngine ?? (function_exists('app') && app()->has(WarningEngine::class) ? app(WarningEngine::class) : new WarningEngine());
-        $this->warningRepository = $warningRepository ?? (function_exists('app') && app()->has(WarningRepositoryInterface::class) ? app(WarningRepositoryInterface::class) : null);
-        $this->banRepository = $banRepository ?? (function_exists('app') && app()->has(UserBanRepositoryInterface::class) ? app(UserBanRepositoryInterface::class) : null);
-        $this->roles = $roles ?? (function_exists('app') && app()->has(RoleRepositoryInterface::class) ? app(RoleRepositoryInterface::class) : null);
-        $this->auditLogger = $auditLogger ?? (function_exists('app') && app()->has(AuditLoggerInterface::class) ? app(AuditLoggerInterface::class) : null);
+        $c = class_exists(\App\Core\Container::class) ? \App\Core\Container::getInstance() : null;
+        $this->permissions = $permissions ?? ($c?->has(ModerationPermissionService::class) ? $c->get(ModerationPermissionService::class) : new ModerationPermissionService());
+        $this->bans = $bans ?? ($c?->has(BanEnforcementService::class) ? $c->get(BanEnforcementService::class) : new BanEnforcementService());
+        $this->users = $users ?? ($c?->has(UserRepositoryInterface::class) ? $c->get(UserRepositoryInterface::class) : null);
+        $this->translator = $translator ?? ($c?->has(Translator::class) ? $c->get(Translator::class) : new Translator());
+        $this->warningEngine = $warningEngine ?? ($c?->has(WarningEngine::class) ? $c->get(WarningEngine::class) : new WarningEngine());
+        $this->warningRepository = $warningRepository ?? ($c?->has(WarningRepositoryInterface::class) ? $c->get(WarningRepositoryInterface::class) : null);
+        $this->banRepository = $banRepository ?? ($c?->has(UserBanRepositoryInterface::class) ? $c->get(UserBanRepositoryInterface::class) : null);
+        $this->roles = $roles ?? ($c?->has(RoleRepositoryInterface::class) ? $c->get(RoleRepositoryInterface::class) : null);
+        $this->auditLogger = $auditLogger ?? ($c?->has(AuditLoggerInterface::class) ? $c->get(AuditLoggerInterface::class) : null);
     }
 
     public function info(ServerRequestInterface $request, int $userId): Psr7Response

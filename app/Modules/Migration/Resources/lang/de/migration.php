@@ -63,6 +63,7 @@ return [
     'source_id' => 'Quell-ID',
     'message' => 'Nachricht',
     'errors' => [
+        'archive_invalid' => 'Das Migrationsarchiv ist ungültig oder unsicher.',
         'analysis_failed' => 'Quellanalyse fehlgeschlagen: :error',
         'creation_failed' => 'Erstellung des Migrationslaufs fehlgeschlagen: :error',
         'selection_failed' => 'Speichern der Auswahl fehlgeschlagen: :error',

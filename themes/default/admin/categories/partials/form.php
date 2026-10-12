@@ -16,11 +16,17 @@ $popularIcons = [
 
 $currentIcon = $isEdit ? ($category->icon ?? 'fa-folder') : 'fa-folder';
 $currentImage = $isEdit ? ($category->image ?? '') : '';
+$currentBannerImage = $isEdit ? ($category->banner_image ?? '') : '';
 $currentAccessType = $isEdit ? ($category->access_type ?? 'whitelist') : 'whitelist';
 $currentLayoutType = $isEdit ? ($category->layout_type ?? 'large') : 'large';
 $currentParentId = $isEdit ? (int)($category->parent_id ?? 0) : 0;
 $isActive = $isEdit ? (bool)($category->is_active ?? true) : true;
 $isPopular = $isEdit ? (bool)($category->is_popular ?? false) : false;
+$showOnHomepage = $isEdit ? (bool)($category->show_on_homepage ?? false) : false;
+$homepageOrder = $isEdit ? (int)($category->homepage_order ?? 0) : 0;
+$homepageVariant = $isEdit ? ($category->homepage_variant ?? 'standard') : 'standard';
+$homepageLabel = $isEdit ? ($category->homepage_label ?? '') : '';
+$currentSectionKey = $isEdit ? ($category->section_key ?? '') : '';
 $currentRoles = is_array($selectedRoles ?? null) ? $selectedRoles : [];
 $roleOptions = [
     'admin' => ['label' => __('admin.bulk_dialogs.administrator_role'), 'icon' => 'fa-user-shield', 'class' => 'text-rose-400 border-rose-500/40 bg-rose-500/10'],
@@ -91,6 +97,58 @@ $roleOptions = [
 <div class="admin-panel">
     <div class="admin-panel__header">
         <div class="admin-panel__icon">
+            <i class="fa-solid fa-panorama"></i>
+        </div>
+        <div>
+            <h2 class="admin-panel__title"><?= sanitize(__('admin.modules.categories.banner_title')) ?></h2>
+            <p class="admin-panel__subtitle"><?= sanitize(__('admin.modules.categories.banner_subtitle')) ?></p>
+        </div>
+    </div>
+
+    <div class="admin-cat-banner-grid">
+        <div class="admin-cat-banner-preview" id="catBannerPreviewBox" data-placeholder-label="<?= sanitize(__('admin.modules.categories.banner_preview')) ?>">
+            <?php if ($currentBannerImage !== ''): ?>
+                <img src="<?= sanitize($currentBannerImage) ?>" alt="<?= sanitize(__('admin.modules.categories.banner_preview')) ?>">
+            <?php else: ?>
+                <div class="admin-cat-banner-placeholder">
+                    <i class="fa-regular fa-image"></i>
+                    <span><?= sanitize(__('admin.modules.categories.banner_preview')) ?></span>
+                </div>
+            <?php endif; ?>
+        </div>
+
+        <div class="admin-field-group">
+            <div>
+                <span class="admin-field-label"><?= sanitize(__('admin.modules.categories.banner_preview')) ?></span>
+                <p class="admin-field-help"><?= sanitize(__('admin.modules.categories.banner_recommendation')) ?></p>
+                <p class="admin-field-help text-xs text-amber-400/90 mt-1 flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span><?= sanitize(__('admin.modules.categories.banner_usage_note')) ?></span>
+                </p>
+            </div>
+            <div class="fb-upload-zone" id="zone_banner_file">
+                <input type="file" name="banner_file" id="banner_file" accept=".jpg,.jpeg,.png,.gif,.webp" class="fb-upload-input" tabindex="-1">
+                <div class="fb-upload-idle">
+                    <div class="fb-upload-icon-ring"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                    <p class="fb-upload-title"><?= sanitize(__('admin.modules.categories.banner_browse_device')) ?></p>
+                    <p class="fb-upload-hint"><?= sanitize(__('admin.modules.categories.image_limits')) ?></p>
+                </div>
+                <div class="fb-upload-filled hidden">
+                    <div class="fb-upload-thumb-wrap"><img class="fb-upload-thumb" src="" alt=""></div>
+                    <div class="fb-upload-meta"><span class="fb-upload-fname"></span></div>
+                </div>
+            </div>
+            <div class="admin-field-with-icon">
+                <span class="admin-field-icon"><i class="fa-solid fa-link"></i></span>
+                <input type="text" id="inputCatBannerImage" name="banner_image_url" value="<?= sanitize($currentBannerImage) ?>" placeholder="<?= sanitize(__('admin.modules.categories.banner_url')) ?>" class="admin-field admin-field--with-icon">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="admin-panel">
+    <div class="admin-panel__header">
+        <div class="admin-panel__icon">
             <i class="fa-solid fa-icons"></i>
         </div>
         <div>
@@ -129,6 +187,9 @@ $roleOptions = [
 
             <div class="admin-field-group">
                 <label class="admin-field-label" for="image_file"><?= sanitize(__('admin.modules.categories.custom_image')) ?></label>
+                <p class="admin-field-help text-xs text-slate-400 mb-2">
+                    <?= sanitize(__('admin.modules.categories.custom_image_usage_note')) ?>
+                </p>
                 <div class="fb-upload-zone" id="zone_image_file">
                     <input type="file" name="image_file" id="image_file" accept=".jpg,.jpeg,.png,.gif,.webp" class="fb-upload-input" tabindex="-1">
                     <div class="fb-upload-idle">
@@ -223,6 +284,87 @@ $roleOptions = [
                 <span class="admin-field-icon"><i class="fa-solid fa-arrow-down-1-9"></i></span>
                 <input type="number" id="inputCatOrder" name="order_position" value="<?= (int)($isEdit ? ($category->order_position ?? 0) : 0) ?>" min="0" class="admin-field admin-field--with-icon">
             </div>
+        </div>
+    </div>
+</div>
+
+<div class="admin-panel">
+    <div class="admin-panel__header">
+        <div class="admin-panel__icon">
+            <i class="fa-solid fa-star"></i>
+        </div>
+        <div>
+            <h2 class="admin-panel__title"><?= sanitize(__('admin.modules.categories.showcase_title')) ?></h2>
+            <p class="admin-panel__subtitle"><?= sanitize(__('admin.modules.categories.showcase_subtitle')) ?></p>
+        </div>
+    </div>
+
+    <div class="admin-field-group">
+        <label class="admin-toggle-row mb-4" for="cat_show_on_homepage">
+            <div>
+                <h3 class="admin-panel__title flex items-center gap-2">
+                    <span><?= sanitize(__('admin.modules.categories.show_on_homepage')) ?></span>
+                    <i class="fa-solid fa-star text-amber-400"></i>
+                </h3>
+                <p class="admin-panel__subtitle"><?= sanitize(__('admin.modules.categories.show_on_homepage_help')) ?></p>
+            </div>
+            <span class="admin-toggle">
+                <input type="checkbox" name="show_on_homepage" id="cat_show_on_homepage" value="1" <?= $showOnHomepage ? 'checked' : '' ?> class="admin-toggle__input">
+                <span class="admin-toggle__track" aria-hidden="true"></span>
+            </span>
+        </label>
+
+        <div class="admin-grid-3">
+            <div class="admin-field-group">
+                <label class="admin-field-label" for="inputHomepageOrder"><?= sanitize(__('admin.modules.categories.homepage_order')) ?></label>
+                <div class="admin-field-with-icon">
+                    <span class="admin-field-icon"><i class="fa-solid fa-arrow-down-1-9"></i></span>
+                    <input type="number" id="inputHomepageOrder" name="homepage_order" value="<?= (int)$homepageOrder ?>" min="0" class="admin-field admin-field--with-icon">
+                </div>
+                <p class="admin-field-help"><?= sanitize(__('admin.modules.categories.homepage_order_help')) ?></p>
+            </div>
+
+            <div class="admin-field-group">
+                <label class="admin-field-label" for="selectHomepageVariant"><?= sanitize(__('admin.modules.categories.homepage_variant')) ?></label>
+                <div class="admin-select-wrap admin-field-with-icon">
+                    <span class="admin-field-icon"><i class="fa-solid fa-layer-group"></i></span>
+                    <select name="homepage_variant" id="selectHomepageVariant" class="admin-select admin-select--with-icon">
+                        <option value="standard" <?= $homepageVariant === 'standard' ? 'selected' : '' ?>><?= sanitize(__('admin.modules.categories.variant_standard')) ?></option>
+                        <option value="anime" <?= $homepageVariant === 'anime' ? 'selected' : '' ?>><?= sanitize(__('admin.modules.categories.variant_anime')) ?></option>
+                    </select>
+                    <span class="admin-select-chevron"><i class="fa-solid fa-chevron-down"></i></span>
+                </div>
+                <p class="admin-field-help"><?= sanitize(__('admin.modules.categories.variant_help')) ?></p>
+            </div>
+
+            <div class="admin-field-group">
+                <label class="admin-field-label" for="inputHomepageLabel"><?= sanitize(__('admin.modules.categories.homepage_label')) ?></label>
+                <div class="admin-field-with-icon">
+                    <span class="admin-field-icon"><i class="fa-solid fa-tag"></i></span>
+                    <input type="text" id="inputHomepageLabel" name="homepage_label" value="<?= sanitize($homepageLabel) ?>" placeholder="<?= sanitize(__('admin.modules.categories.homepage_label_placeholder')) ?>" class="admin-field admin-field--with-icon">
+                </div>
+                <p class="admin-field-help"><?= sanitize(__('admin.modules.categories.homepage_label_help')) ?></p>
+            </div>
+        </div>
+
+        <div class="admin-field-group mt-3">
+            <label class="admin-field-label" for="selectSectionKey"><?= sanitize(__('admin.modules.categories.section_group')) ?></label>
+            <div class="admin-select-wrap admin-field-with-icon">
+                <span class="admin-field-icon"><i class="fa-solid fa-folder-tree"></i></span>
+                <select name="section_key" id="selectSectionKey" class="admin-select admin-select--with-icon">
+                    <option value="" <?= $currentSectionKey === '' ? 'selected' : '' ?>>-- <?= sanitize(__('admin.modules.categories.section_auto')) ?> --</option>
+                    <option value="community" <?= $currentSectionKey === 'community' ? 'selected' : '' ?>><?= sanitize(__('admin.modules.categories.section_community')) ?></option>
+                    <option value="daily" <?= $currentSectionKey === 'daily' ? 'selected' : '' ?>><?= sanitize(__('admin.modules.categories.section_daily')) ?></option>
+                    <option value="technology" <?= $currentSectionKey === 'technology' ? 'selected' : '' ?>><?= sanitize(__('admin.modules.categories.section_technology')) ?></option>
+                    <option value="culture" <?= $currentSectionKey === 'culture' ? 'selected' : '' ?>><?= sanitize(__('admin.modules.categories.section_culture')) ?></option>
+                    <option value="gaming" <?= $currentSectionKey === 'gaming' ? 'selected' : '' ?>><?= sanitize(__('admin.modules.categories.section_gaming')) ?></option>
+                    <option value="anime_general" <?= $currentSectionKey === 'anime_general' ? 'selected' : '' ?>><?= sanitize(__('admin.modules.categories.section_anime_general')) ?></option>
+                    <option value="anime_titles" <?= $currentSectionKey === 'anime_titles' ? 'selected' : '' ?>><?= sanitize(__('admin.modules.categories.section_anime_titles')) ?></option>
+                    <option value="other" <?= $currentSectionKey === 'other' ? 'selected' : '' ?>><?= sanitize(__('admin.modules.categories.section_other')) ?></option>
+                </select>
+                <span class="admin-select-chevron"><i class="fa-solid fa-chevron-down"></i></span>
+            </div>
+            <p class="admin-field-help"><?= sanitize(__('admin.modules.categories.section_group_help')) ?></p>
         </div>
     </div>
 </div>

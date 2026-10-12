@@ -16,7 +16,6 @@ class UserSeeder extends Seeder
         $rolePermissionSeeder = new RolePermissionSeeder();
         $roles = $rolePermissionSeeder->seedRoles($em);
         $this->seedAdminUser($em, $roles);
-        $this->seedTestUsers($em, $roles);
     }
 
     public function seedAdminUser(EntityManager $em, array $roles): User

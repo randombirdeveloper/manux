@@ -147,4 +147,33 @@ final class HtmxMiddlewareTest extends TestCase
         self::assertTrue($response->hasHeader('X-Layout-Version'));
         self::assertSame('3', $response->getHeaderLine('X-Layout-Version'));
     }
+
+    public function testHtmxHistoryRestoreRequestSetsIsBoostedAndPageKind(): void
+    {
+        $headers = [
+            'HX-Request' => 'true',
+            'HX-History-Restore-Request' => 'true',
+        ];
+        $request = new Psr7Request('GET', '/categories', $headers);
+
+        $handler = new class () implements RequestHandlerInterface {
+            public ?bool $capturedIsHtmx = null;
+            public ?bool $capturedIsBoosted = null;
+            public ?bool $capturedIsHistoryRestore = null;
+            public function handle(ServerRequestInterface $request): ResponseInterface
+            {
+                $this->capturedIsHtmx = $request->getAttribute('is_htmx');
+                $this->capturedIsBoosted = $request->getAttribute('is_boosted');
+                $this->capturedIsHistoryRestore = $request->getAttribute('is_history_restore');
+                return new Psr7Response(200, [], 'full_html');
+            }
+        };
+
+        $response = $this->middleware->process($request, $handler);
+
+        self::assertTrue($handler->capturedIsHtmx);
+        self::assertTrue($handler->capturedIsBoosted);
+        self::assertTrue($handler->capturedIsHistoryRestore);
+        self::assertSame('page', $response->getHeaderLine('X-View-Kind'));
+    }
 }

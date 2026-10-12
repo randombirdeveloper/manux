@@ -81,7 +81,11 @@ class ArchitectureAuditCommand implements CommandInterface
                 continue;
             }
 
-            $relative = ltrim(str_replace($root, '', $pathname), '/');
+            $relativePath = str_replace($root, '', $pathname);
+            if (!is_string($relativePath)) {
+                continue;
+            }
+            $relative = ltrim($relativePath, '/');
             if (isset(self::ALLOWLIST[$relative])) {
                 continue;
             }

@@ -36,7 +36,7 @@ final class DynamicOgImageController
         $author = $this->findUser((int)($thread->user_id ?? 0));
 
         $title = (string)($thread->title ?? '');
-        $categoryName = (string)($category->name ?? __('messages.general'));
+        $categoryName = localized_value((string)($category->name ?? __('messages.general')));
         $categoryColor = (string)($category->color ?? '#E0233F');
         $authorName = (string)($author->username ?? $thread->author_name ?? __('threads.anonymous_author'));
         $siteName = (string)config('app.name', 'Manux');

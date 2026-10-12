@@ -58,6 +58,10 @@ describe('DataSaver Avatar Compact Placement & Zero Nick Overlap Test', () => {
             clear: vi.fn(() => { storageStore.clear(); }),
         };
         Object.defineProperty(window, 'localStorage', { value: mockStorage, configurable: true, writable: true });
+        window.DataSaverI18n = {
+            image_load_tooltip: 'Görseli Yükle',
+            media_label: 'Görsel'
+        };
 
         window.eval(scriptSource);
         document.dispatchEvent(new window.Event('DOMContentLoaded'));

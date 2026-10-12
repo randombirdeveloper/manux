@@ -230,6 +230,7 @@ class AdminBlogController extends AbstractAdminController
         $settings = [
             'slider_enabled' => !empty($body['slider_enabled']),
             'slider_limit' => max(1, (int)($body['slider_limit'] ?? 5)),
+            'slider_period' => in_array($body['slider_period'] ?? '', ['7d', '30d', 'all'], true) ? (string)$body['slider_period'] : '30d',
             'slider_autoplay' => !empty($body['slider_autoplay']),
             'posts_per_page' => max(1, (int)($body['posts_per_page'] ?? 10)),
             'comments_enabled' => !empty($body['comments_enabled']),

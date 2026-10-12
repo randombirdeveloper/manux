@@ -83,6 +83,27 @@ final class MarketplaceVerificationPipelineTest extends TestCase
         self::assertSame('automated_rejected', $result['status']);
     }
 
+    public function testPipelineRejectsSymbolicLinkEntry(): void
+    {
+        $zipPath = $this->tempDir . '/symbolic_link.zip';
+        $zip = new ZipArchive();
+        $zip->open($zipPath, ZipArchive::CREATE);
+        $zip->addFromString('extension.json', (string)json_encode([
+            'id' => 'symbolic-link',
+            'name' => 'Symbolic Link',
+            'version' => '1.0.0',
+            'contractVersion' => '3.0',
+        ]));
+        $zip->addFromString('linked-file', 'target-file');
+        $zip->setExternalAttributesName('linked-file', ZipArchive::OPSYS_UNIX, 0120777 << 16);
+        $zip->close();
+
+        $result = (new ExtensionVerificationPipeline())->runPipeline($zipPath);
+
+        self::assertFalse($result['passed']);
+        self::assertSame('SYMBOLIC_LINK_DETECTED', $result['checks'][0]['error_code']);
+    }
+
     public function testPipelineRejectsInvalidPhpSyntax(): void
     {
         $zipPath = $this->tempDir . '/broken_syntax.zip';
@@ -104,5 +125,46 @@ final class MarketplaceVerificationPipelineTest extends TestCase
 
         self::assertFalse($result['passed']);
         self::assertSame('automated_rejected', $result['status']);
+    }
+
+    public function testPipelineRejectsUnsupportedCapability(): void
+    {
+        $zipPath = $this->tempDir . '/unsupported_capability.zip';
+        $zip = new ZipArchive();
+        $zip->open($zipPath, ZipArchive::CREATE);
+        $zip->addFromString('extension.json', (string)json_encode([
+            'id' => 'unsupported-capability',
+            'name' => 'Unsupported Capability',
+            'version' => '1.0.0',
+            'contractVersion' => '3.0',
+            'capabilities' => ['unbounded_runtime'],
+        ]));
+        $zip->close();
+
+        $result = (new ExtensionVerificationPipeline())->runPipeline($zipPath);
+
+        self::assertFalse($result['passed']);
+        self::assertSame('INVALID_CAPABILITY_DECLARATION', $result['checks'][4]['error_code']);
+    }
+
+    public function testPipelineRejectsProcessExecutionCall(): void
+    {
+        $zipPath = $this->tempDir . '/process_execution.zip';
+        $zip = new ZipArchive();
+        $zip->open($zipPath, ZipArchive::CREATE);
+        $zip->addFromString('extension.json', (string)json_encode([
+            'id' => 'process-execution',
+            'name' => 'Process Execution',
+            'version' => '1.0.0',
+            'contractVersion' => '3.0',
+            'capabilities' => [],
+        ]));
+        $zip->addFromString('src/ProcessRunner.php', '<?php declare(strict_types=1); shell_exec($command);');
+        $zip->close();
+
+        $result = (new ExtensionVerificationPipeline())->runPipeline($zipPath);
+
+        self::assertFalse($result['passed']);
+        self::assertSame('FORBIDDEN_PROCESS_EXECUTION', $result['checks'][4]['error_code']);
     }
 }

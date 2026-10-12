@@ -38,6 +38,11 @@ final class DirectMessagePluginServiceProvider implements FeatureProviderInterfa
         $apiFile = \App\Core\Path::plugin('DirectMessagePlugin', 'Infrastructure/Http/Routes/api.php');
         $definitions = array_merge($definitions, \App\Core\Routing\RouteFileLoader::load($apiFile, RouteScope::API, 'direct_message'));
 
+        $actionsFile = \App\Core\Path::plugin('DirectMessagePlugin', 'Infrastructure/Http/Routes/api_actions.php');
+        if (file_exists($actionsFile)) {
+            $definitions = array_merge($definitions, \App\Core\Routing\RouteFileLoader::load($actionsFile, RouteScope::API, 'direct_message'));
+        }
+
         return $definitions;
     }
 

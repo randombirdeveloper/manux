@@ -23,10 +23,19 @@ $settings = $settings ?? [];
                     <span class="text-sm font-medium"><?= sanitize(__('blog.settings.slider_enabled')) ?></span>
                 </label>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
                     <div>
                         <label for="slider_limit" class="admin-form-label"><?= sanitize(__('blog.settings.slider_limit')) ?></label>
                         <input type="number" name="slider_limit" id="slider_limit" value="<?= (int)($settings['slider_limit'] ?? 5) ?>" min="1" max="10" class="admin-form-input" />
+                    </div>
+
+                    <div>
+                        <label for="slider_period" class="admin-form-label"><?= sanitize(__('blog.settings.slider_period') ?: __('blog.page_builder.prop_period')) ?></label>
+                        <select name="slider_period" id="slider_period" class="admin-form-input">
+                            <option value="7d" <?= ($settings['slider_period'] ?? '30d') === '7d' ? 'selected' : '' ?>><?= sanitize(__('blog.page_builder.period_7d') ?: '7 Gün') ?></option>
+                            <option value="30d" <?= ($settings['slider_period'] ?? '30d') === '30d' ? 'selected' : '' ?>><?= sanitize(__('blog.page_builder.period_30d') ?: '30 Gün') ?></option>
+                            <option value="all" <?= ($settings['slider_period'] ?? '30d') === 'all' ? 'selected' : '' ?>><?= sanitize(__('blog.page_builder.period_all') ?: 'Tüm Zamanlar') ?></option>
+                        </select>
                     </div>
 
                     <div class="flex items-center pt-6">

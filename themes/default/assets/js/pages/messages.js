@@ -58,6 +58,8 @@ export function initMessagesPage() {
   const selectedRecipientCard = document.getElementById('dm-selected-recipient-card');
   const removeRecipientBtn = document.getElementById('dm-remove-recipient-btn');
 
+  const endpointMessages = appEl.dataset.endpointMessages || window.__appConfig?.api?.dmMessages || '/api/v1/dm/messages';
+
   MessagesDomUtils.scrollToBottom(messagesContainer, false);
 
   const showNewChatMode = () => {
@@ -83,14 +85,210 @@ export function initMessagesPage() {
     if (MessagesState.state.activeCid > 0 || MessagesState.state.recipientId > 0) {
       if (activeChatWrapper) activeChatWrapper.classList.remove('hidden');
     } else {
-      if (noChatSelected) noChatSelected.classList.remove('hidden');
+      if (noChatSelected && window.innerWidth > 768) noChatSelected.classList.remove('hidden');
       appEl.classList.remove('dm-show-chat');
     }
   };
 
+  const streamConfig = {
+    endpointStream,
+    endpointSeen,
+    csrfToken,
+    currentUserId,
+    messagesContainer,
+    scrollBottomBtn,
+    scrollBadge,
+    convList,
+    typingIndicator,
+    statusText,
+    i18nDeleted,
+  };
+
+  const openConversation = async (cId, meta = {}, pushState = true) => {
+    if (cId <= 0) return;
+    MessagesState.state.activeCid = cId;
+    MessagesState.state.recipientId = meta.userId || 0;
+
+    const cidInput = document.getElementById('dm-composer-cid');
+    if (cidInput) cidInput.value = String(cId);
+    const rInput = document.getElementById('dm-composer-recipient-id');
+    if (rInput && meta.userId) rInput.value = String(meta.userId);
+
+    if (newChatView) newChatView.classList.add('hidden');
+    if (noChatSelected) noChatSelected.classList.add('hidden');
+    if (activeChatWrapper) activeChatWrapper.classList.remove('hidden');
+    appEl.classList.add('dm-show-chat');
+
+    if (convList) {
+      convList.querySelectorAll('.dm-conv-item').forEach((item) => {
+        if (parseInt(item.dataset.cid || '0', 10) === cId) {
+          item.classList.add('is-active');
+          const unreadCount = parseInt(item.dataset.unread || '0', 10);
+          if (unreadCount > 0) {
+            item.dataset.unread = '0';
+            item.classList.remove('is-unread');
+            const unreadBadge = item.querySelector('.dm-unread-badge');
+            if (unreadBadge) unreadBadge.remove();
+
+            const totalBadge = document.getElementById('dm-total-unread-badge');
+            const tabUnreadBadge = document.getElementById('dm-tab-unread-count');
+            if (totalBadge) {
+              const currentTotal = Math.max(0, parseInt(totalBadge.textContent || '0', 10) - unreadCount);
+              totalBadge.textContent = String(currentTotal);
+              if (currentTotal === 0) totalBadge.classList.add('hidden');
+            }
+            if (tabUnreadBadge) {
+              const currentTotal = Math.max(0, parseInt(tabUnreadBadge.textContent || '0', 10) - unreadCount);
+              tabUnreadBadge.textContent = String(currentTotal);
+              if (currentTotal === 0) tabUnreadBadge.classList.add('hidden');
+            }
+          }
+        } else {
+          item.classList.remove('is-active');
+        }
+      });
+    }
+
+    if (meta.username) {
+      const headerName = document.getElementById('dm-header-user-name');
+      if (headerName) headerName.textContent = meta.username;
+    }
+    if (meta.initials) {
+      const headerInitials = document.getElementById('dm-header-avatar-initials');
+      if (headerInitials) headerInitials.textContent = meta.initials;
+    }
+    const headerImg = document.getElementById('dm-header-avatar-img');
+    if (headerImg) {
+      if (meta.avatar && meta.avatar !== '/assets/avatars/default.png') {
+        headerImg.src = meta.avatar;
+        headerImg.alt = meta.username || '';
+        headerImg.classList.remove('hidden', 'opacity-0');
+      } else {
+        headerImg.classList.add('hidden');
+      }
+    }
+    const profileLink = document.getElementById('dm-header-profile-link');
+    if (profileLink && meta.profileUrl && meta.profileUrl !== '#') {
+      profileLink.href = meta.profileUrl;
+      profileLink.classList.remove('hidden');
+    }
+
+    if (pushState) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('c', String(cId));
+      url.searchParams.delete('user');
+      url.searchParams.delete('to');
+      window.history.pushState({ cid: cId }, '', url.toString());
+    }
+
+    const messagesSkeleton = document.getElementById('dm-messages-skeleton');
+    if (messagesSkeleton) messagesSkeleton.classList.remove('hidden');
+
+    try {
+      const res = await fetch(`${endpointMessages}/${cId}`, {
+        headers: {
+          'Accept': 'application/json',
+          'X-CSRF-TOKEN': csrfToken,
+        },
+      });
+      if (res.ok) {
+        const json = await res.json();
+        const msgList = json.messages || json.data?.messages || [];
+        if (messagesContainer) {
+          messagesContainer.innerHTML = '';
+          msgList.forEach((m) => {
+            const row = MessagesDomUtils.renderMessageRow(m, {
+              currentUserId,
+              recipientInitials: meta.initials || 'U',
+              recipientAvatar: meta.avatar || '',
+              recipientName: meta.username || '',
+              i18nDeleteConfirm,
+              i18nDeleted,
+            });
+            if (row) messagesContainer.appendChild(row);
+          });
+          MessagesDomUtils.scrollToBottom(messagesContainer, false);
+        }
+      }
+    } catch (_) {
+    } finally {
+      if (messagesSkeleton) messagesSkeleton.classList.add('hidden');
+    }
+
+    MessagesStreamManager.connectStream(cId, streamConfig);
+
+    if (endpointSeen) {
+      fetch(`${endpointSeen}/${cId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': csrfToken,
+          'Accept': 'application/json',
+        },
+        body: JSON.stringify({ conversation_id: cId }),
+      }).catch(() => {});
+    }
+
+    if (window.initAvatarFallbacks) {
+      window.initAvatarFallbacks(document.getElementById('dm-messenger-app'));
+    }
+  };
+
+  const tabBtns = document.querySelectorAll('.dm-tab-btn');
+  tabBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      if (tab === 'new') {
+        showNewChatMode();
+        return;
+      }
+      tabBtns.forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+
+      if (convList) {
+        const items = convList.querySelectorAll('.dm-conv-item');
+        items.forEach((item) => {
+          if (tab === 'all') {
+            item.classList.remove('hidden');
+          } else if (tab === 'unread') {
+            const unread = parseInt(item.dataset.unread || '0', 10);
+            if (unread > 0) {
+              item.classList.remove('hidden');
+            } else {
+              item.classList.add('hidden');
+            }
+          }
+        });
+      }
+    });
+  });
+
+  const fabNewChat = document.getElementById('dm-fab-new-chat');
+  if (fabNewChat) {
+    fabNewChat.addEventListener('click', showNewChatMode);
+  }
+
+  if (convList) {
+    convList.addEventListener('click', (e) => {
+      const item = e.target.closest('.dm-conv-item');
+      if (!item) return;
+      const cId = parseInt(item.dataset.cid || '0', 10);
+      if (cId <= 0) return;
+      e.preventDefault();
+      const meta = {
+        username: item.dataset.username || '',
+        avatar: item.dataset.avatar || '',
+        initials: item.dataset.initials || 'U',
+        userId: parseInt(item.dataset.userId || '0', 10),
+        profileUrl: item.dataset.profileUrl || '#',
+      };
+      openConversation(cId, meta, true);
+    });
+  }
+
   if (newChatBtn) newChatBtn.addEventListener('click', showNewChatMode);
   document.querySelectorAll('[data-action="new-chat"]').forEach((btn) => {
-    if (btn !== newChatBtn) btn.addEventListener('click', showNewChatMode);
+    if (btn !== newChatBtn && btn !== fabNewChat) btn.addEventListener('click', showNewChatMode);
   });
   if (newChatBackBtn) newChatBackBtn.addEventListener('click', hideNewChatMode);
 
@@ -145,8 +343,54 @@ export function initMessagesPage() {
         MessagesState.state.sseSource.close();
         MessagesState.state.sseSource = null;
       }
+      MessagesState.state.activeCid = 0;
+      if (convList) {
+        convList.querySelectorAll('.dm-conv-item').forEach((i) => i.classList.remove('is-active'));
+      }
+      if (window.innerWidth <= 768) {
+        if (noChatSelected) noChatSelected.classList.add('hidden');
+      } else {
+        if (noChatSelected) noChatSelected.classList.remove('hidden');
+      }
+      if (activeChatWrapper) activeChatWrapper.classList.add('hidden');
     });
   }
+
+  const handlePopState = () => {
+    const params = new URLSearchParams(window.location.search);
+    const cId = parseInt(params.get('c') || '0', 10);
+    if (cId > 0) {
+      const item = convList?.querySelector(`.dm-conv-item[data-cid="${cId}"]`);
+      if (item) {
+        const meta = {
+          username: item.dataset.username || '',
+          avatar: item.dataset.avatar || '',
+          initials: item.dataset.initials || 'U',
+          userId: parseInt(item.dataset.userId || '0', 10),
+          profileUrl: item.dataset.profileUrl || '#',
+        };
+        openConversation(cId, meta, false);
+      } else {
+        openConversation(cId, {}, false);
+      }
+    } else {
+      appEl.classList.remove('dm-show-chat');
+      if (newChatView) newChatView.classList.add('hidden');
+      if (activeChatWrapper) activeChatWrapper.classList.add('hidden');
+      if (noChatSelected && window.innerWidth > 768) noChatSelected.classList.remove('hidden');
+      if (MessagesState.state.sseSource) {
+        MessagesState.state.sseSource.close();
+        MessagesState.state.sseSource = null;
+      }
+      MessagesState.state.activeCid = 0;
+      if (convList) {
+        convList.querySelectorAll('.dm-conv-item').forEach((i) => i.classList.remove('is-active'));
+      }
+    }
+  };
+
+  MessagesState.state.popstateHandler = handlePopState;
+  window.addEventListener('popstate', handlePopState);
 
   MessagesSearchManager.initConversationFilter(searchInput, convList);
 
@@ -174,20 +418,6 @@ export function initMessagesPage() {
     i18nConfirmYes,
     i18nCancel,
   });
-
-  const streamConfig = {
-    endpointStream,
-    endpointSeen,
-    csrfToken,
-    currentUserId,
-    messagesContainer,
-    scrollBottomBtn,
-    scrollBadge,
-    convList,
-    typingIndicator,
-    statusText,
-    i18nDeleted,
-  };
 
   MessagesActionManager.initComposer({
     composerForm,

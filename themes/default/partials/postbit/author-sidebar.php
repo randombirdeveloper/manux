@@ -5,9 +5,10 @@ declare(strict_types=1);
 ?>
 <aside class="postbit__side-panel">
     <?php if (!empty($visibleUserFields['avatar'])): ?>
-        <div class="postbit__avatar-frame" data-user-card-hover data-user-id="<?= $postAuthorId ?>">
+        <div class="postbit__avatar-frame" <?= $postAuthorId > 0 ? 'data-user-card-hover data-user-id="' . $postAuthorId . '"' : '' ?>>
             <span class="postbit__avatar-accent postbit__avatar-accent--tl" aria-hidden="true"></span>
             <span class="postbit__avatar-accent postbit__avatar-accent--br" aria-hidden="true"></span>
+            <?php if ($postAuthorId > 0): ?>
             <a href="<?= sanitize($authorProfileUrl) ?>" class="postbit__avatar-link" aria-label="<?= sanitize($postAuthorName) ?>">
                 <?php load_partial('avatar', [
                     'username' => $postAuthorName,
@@ -18,7 +19,19 @@ declare(strict_types=1);
                     'class' => 'rounded-[14px]',
                 ]); ?>
             </a>
-            <?php if (!empty($visibleUserFields['online_status']) && $hasVerifiedOnline): ?>
+            <?php else: ?>
+            <div class="postbit__avatar-link" aria-label="<?= sanitize($postAuthorName) ?>">
+                <?php load_partial('avatar', [
+                    'username' => $postAuthorName,
+                    'avatarUrl' => $postAuthorAvatar,
+                    'userId' => 0,
+                    'size' => 112,
+                    'loading' => $postNumber > 1 ? 'lazy' : 'eager',
+                    'class' => 'rounded-[14px]',
+                ]); ?>
+            </div>
+            <?php endif; ?>
+            <?php if ($postAuthorId > 0 && !empty($visibleUserFields['online_status']) && $hasVerifiedOnline): ?>
                 <span class="postbit__online-dot <?= $postIsOnline ? 'postbit__online-dot--online' : 'postbit__online-dot--offline' ?>" title="<?= sanitize($postIsOnline ? (string)__('theme.postbit.online') : (string)__('theme.postbit.offline')) ?>"></span>
             <?php endif; ?>
         </div>
@@ -27,16 +40,28 @@ declare(strict_types=1);
     <div class="postbit__side-details">
         <?php if (!empty($visibleUserFields['username'])): ?>
             <div class="postbit__side-name-wrap">
+                <?php if ($postAuthorId > 0): ?>
                 <a href="<?= sanitize($authorProfileUrl) ?>" class="postbit__username postbit__side-username hover:text-primary" data-user-card-hover data-user-id="<?= $postAuthorId ?>" title="<?= sanitize($postAuthorName) ?>">
                     <?= sanitize($postAuthorName) ?>
                 </a>
+                <?php else: ?>
+                <span class="postbit__username postbit__side-username" title="<?= sanitize($postAuthorName) ?>">
+                    <?= sanitize($postAuthorName) ?>
+                </span>
+                <?php endif; ?>
                 <?php if ($isThreadOp): ?>
                     <span class="postbit__op-badge" title="<?= sanitize((string)__('theme.thread_view.op_badge')) ?>"><i class="fa-solid fa-crown text-[9px] mr-1" aria-hidden="true"></i><?= sanitize((string)__('theme.thread_view.op_badge')) ?></span>
                 <?php endif; ?>
             </div>
         <?php endif; ?>
 
-        <?php if ($showRoleBadge): ?>
+        <?php if ($postAuthorId <= 0): ?>
+            <div class="postbit__rank-band postbit__rank-band--guest" title="<?= sanitize((string)__('threads.guest_author_prefix')) ?>">
+                <span class="postbit__rank-icon" aria-hidden="true"><i class="fa-solid fa-user-secret"></i></span>
+                <span class="postbit__rank-divider" aria-hidden="true"></span>
+                <span class="postbit__rank-label"><?= sanitize((string)__('threads.guest_author_prefix')) ?></span>
+            </div>
+        <?php elseif ($showRoleBadge): ?>
             <div class="postbit__rank-band" title="<?= sanitize($postAuthorRole) ?>">
                 <span class="postbit__rank-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>
                 <span class="postbit__rank-divider" aria-hidden="true"></span>
@@ -49,7 +74,7 @@ declare(strict_types=1);
         <?php endif; ?>
     </div>
 
-    <?php if ($hasExtraStats || !empty($postAuthorStats)): ?>
+    <?php if ($postAuthorId > 0 && ($hasExtraStats || !empty($postAuthorStats))): ?>
         <div class="postbit__tabs" data-postbit-tabs>
             <div class="postbit__tabs-nav" role="tablist" aria-label="<?= sanitize((string)__('theme.postbit.posts')) ?>">
                 <button type="button"
@@ -199,6 +224,7 @@ declare(strict_types=1);
         </div>
     <?php endif; ?>
 
+    <?php if ($postAuthorId > 0): ?>
     <div class="postbit__side-action">
         <button type="button"
                 class="postbit__member-info-btn postbit__member-info-btn--side"
@@ -222,4 +248,5 @@ declare(strict_types=1);
             <span><?= sanitize((string)__('threads.member_actions')) ?></span>
         </button>
     </div>
+    <?php endif; ?>
 </aside>

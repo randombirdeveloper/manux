@@ -24,6 +24,7 @@ final class StyleScopeDefaults
     ];
 
     public const array ALL_SCOPE_DEFAULT_SCRIPTS = [
+        'page_ready_js',
         'sweetalert2_js',
         'htmx',
         'htmx_ext_head_support',
@@ -120,7 +121,7 @@ final class StyleScopeDefaults
 
         if ($scope === 'auth') {
             $defaultStyles = ['theme_tokens', 'theme_critical', 'fontawesome', 'sweetalert2', 'outfit', 'inter', 'theme_auth_css'];
-            $defaultScripts = ['sweetalert2_js', 'theme_auth_js'];
+            $defaultScripts = ['page_ready_js', 'sweetalert2_js', 'theme_auth_js'];
             foreach ($defaultStyles as $handle) {
                 $enqueue($handle);
             }
@@ -132,7 +133,7 @@ final class StyleScopeDefaults
 
         if ($scope === 'admin_login') {
             $defaultStyles = ['theme_tokens', 'admin_login_css', 'fontawesome', 'sweetalert2', 'outfit', 'inter', 'jetbrains_mono'];
-            $defaultScripts = ['sweetalert2_js', 'admin_login_js'];
+            $defaultScripts = ['page_ready_js', 'sweetalert2_js', 'admin_login_js'];
             foreach ($defaultStyles as $handle) {
                 $enqueue($handle);
             }
@@ -145,6 +146,7 @@ final class StyleScopeDefaults
         if ($scope === \App\Domain\Enums\RouteScope::ADMIN->value) {
             $defaultStyles = ['admin_css', 'fontawesome', 'sweetalert2', 'outfit', 'inter'];
             $defaultScripts = [
+                'page_ready_js',
                 'sweetalert2_js',
                 'htmx',
                 'htmx_ext_head_support',
@@ -165,7 +167,7 @@ final class StyleScopeDefaults
             ];
         } else {
             $defaultStyles = ['theme_critical', 'theme_core', 'fontawesome', 'sweetalert2', 'outfit'];
-            $defaultScripts = ['sweetalert2_js', 'htmx', 'htmx_ext_head_support', 'asset_manager_js', 'theme_app_js', 'theme_header_js', 'theme_mobile_bar_js', 'theme_customizer_js'];
+            $defaultScripts = ['page_ready_js', 'sweetalert2_js', 'htmx', 'htmx_ext_head_support', 'asset_manager_js', 'theme_app_js', 'theme_header_js', 'theme_mobile_bar_js', 'theme_customizer_js'];
         }
 
         foreach ($defaultStyles as $handle) {

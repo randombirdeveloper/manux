@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use App\View\ThemeManager;
 use PHPUnit\Framework\TestCase;
 
 final class RichEditorThemeIntegrityTest extends TestCase
@@ -38,6 +39,23 @@ final class RichEditorThemeIntegrityTest extends TestCase
         $this->assertStringContainsString('container-name: rich-editor;', $css);
         $this->assertStringContainsString('@container rich-editor (min-width: 720px)', $css);
         $this->assertStringContainsString('@container rich-editor (max-width: 719px)', $css);
+    }
+
+    public function testEditorGeometryStaysInsideItsContainer(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $paths = [
+            $root . '/resources/assets/css/rich-editor.css',
+            $root . '/app/Plugins/RichEditorPlugin/Resources/assets/css/rich-editor.css',
+        ];
+
+        foreach ($paths as $cssPath) {
+            $css = $this->getCssContent($cssPath);
+
+            $this->assertStringContainsString('grid-template-columns: minmax(0, 1fr);', $css);
+            $this->assertStringContainsString('overscroll-behavior-inline: contain;', $css);
+            $this->assertStringContainsString('box-sizing: border-box;', $css);
+        }
     }
 
     public function testCssHasZeroGlobalButtonOrBadgeClasses(): void
@@ -86,7 +104,17 @@ final class RichEditorThemeIntegrityTest extends TestCase
             || str_contains($code, "'rich_editor_css' => ['type' => 'css', 'src' => 'asset:css/rich-editor.css'"),
             'StyleRegistry must register rich_editor_css'
         );
-        $this->assertStringContainsString("'rich_editor_js' => ['type' => 'js', 'src' => 'asset:js/rich-editor.js'", $code);
+        $this->assertStringContainsString("'rich_editor_js' => ['type' => 'js', 'src' => 'theme_asset:js/rich-editor.js'", $code);
+    }
+
+    public function testThemeManifestResolvesCompiledEditorCss(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $manager = new ThemeManager('default', $root . '/themes');
+        $url = $manager->themeAsset('assets/css/rich-editor.css');
+
+        $this->assertMatchesRegularExpression('#^/build/assets/rich_editor-css-rich-editor-[A-Za-z0-9_-]+\.css$#', $url);
+        $this->assertFileExists($root . '/public' . $url);
     }
 
     public function testThreadsFormHasNoEditorVisualReference(): void

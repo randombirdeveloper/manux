@@ -20,6 +20,14 @@ $hasFooterBg = $footerBgUrl !== null && $footerBgUrl !== '';
 
 $showSocial = !isset($show_social) || (bool)$show_social;
 $showQuickLinks = !isset($show_quick_links) || (bool)$show_quick_links;
+$footerBrandProps = isset($shellModel) && $shellModel instanceof \App\View\ViewModels\ShellViewModel
+    ? $shellModel->getShellNodeProps('footer-brand')
+    : [];
+$footerDescriptionProps = isset($shellModel) && $shellModel instanceof \App\View\ViewModels\ShellViewModel
+    ? $shellModel->getShellNodeProps('footer-description')
+    : [];
+$appFullName = (string)($footerBrandProps['title'] ?? $appFullName);
+$footerDescription = (string)($footerBrandProps['tagline'] ?? ($footerDescriptionProps['text'] ?? $footerDescription));
 ?>
 <footer class="site-footer<?= $hasFooterBg ? ' site-footer--has-bg' : '' ?>" id="site-footer" data-shell-section="shell-footer" role="contentinfo"<?= $hasFooterBg ? ' data-footer-bg="' . sanitize($footerBgUrl) . '"' : '' ?>>
     <?php if ($hasFooterBg): ?>
@@ -41,48 +49,24 @@ $showQuickLinks = !isset($show_quick_links) || (bool)$show_quick_links;
                 </p>
             </div>
 
-            <?php if ($showQuickLinks || $showSocial): ?>
-            <div class="site-footer__col" data-shell-col="links">
-                <?php if ($showQuickLinks): ?>
-                <div>
-                    <h3 class="site-footer__title">
-                        <?= sanitize((string)__('theme.footer.quick_links')) ?>
-                    </h3>
-                    <ul class="footer-nav-list">
-                        <li>
-                            <a href="<?= sanitize(route('forum.index')) ?>" class="inline-flex items-center gap-2">
-                                <i class="fa-solid fa-angle-right text-[10px] text-primary"></i>
-                                <span><?= sanitize((string)__('theme.breadcrumbs.home')) ?></span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="<?= sanitize(route('threads.index')) ?>" class="inline-flex items-center gap-2">
-                                <i class="fa-solid fa-angle-right text-[10px] text-primary"></i>
-                                <span><?= sanitize((string)__('theme.breadcrumbs.prefix')) ?></span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="<?= sanitize(route('leaderboard.index')) ?>" class="inline-flex items-center gap-2">
-                                <i class="fa-solid fa-angle-right text-[10px] text-primary"></i>
-                                <span><?= sanitize((string)__('components.forum.leaderboard')) ?></span>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-                <?php endif; ?>
-
-                <?php if ($showSocial): ?>
-                <div>
-                    <h3 class="site-footer__title">
-                        <?= sanitize((string)__('theme.footer.follow_us')) ?>
-                    </h3>
-                    <?php if (class_exists('\App\View\Theme\ThemeHookEngine')): ?>
-                        <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('footer_social') ?>
-                    <?php endif; ?>
-                </div>
-                <?php endif; ?>
+            <?php
+            $footerConfig = footer_config();
+            $footerSections = $footerConfig->getNavigationSections($currentLocale ?? null);
+            foreach ($footerSections as $section):
+            ?>
+            <div class="site-footer__col" data-shell-col="<?= sanitize((string)($section['shell_col'] ?? 'links')) ?>">
+                <h3 class="site-footer__title">
+                    <?= sanitize((string)__((string)($section['title_key'] ?? 'theme.footer.quick_links'))) ?>
+                </h3>
+                <ul class="footer-nav-list">
+                    <?php foreach (($section['links'] ?? []) as $link): ?>
+                    <li>
+                        <?= $footerConfig->renderLink($link) ?>
+                    </li>
+                    <?php endforeach; ?>
+                </ul>
             </div>
-            <?php endif; ?>
+            <?php endforeach; ?>
 
             <div class="site-footer__col" data-shell-col="newsletter">
                 <?php $isAuthPage = in_array($currentRouteName ?? '', ['login', 'login.post', 'register', 'register.post'], true) || (function_exists('route') && (str_contains((string)($_SERVER['REQUEST_URI'] ?? ''), route('login')) || str_contains((string)($_SERVER['REQUEST_URI'] ?? ''), route('register')))); ?>

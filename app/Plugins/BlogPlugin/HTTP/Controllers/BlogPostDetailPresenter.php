@@ -84,10 +84,14 @@ final class BlogPostDetailPresenter
         $popularPosts = $statsService->getPopularPosts($tenantId, 4, 30);
         $totalCommentsCount = $this->countComments($comments);
 
+        $formatter = new \App\View\Editor\MarkdownEditorFormatter();
+        $renderedContent = $formatter->renderBlog($revision->getContent());
+
         $html = $view->render('plugin.blog::frontend/show', [
             'pageTitle' => $revision->getTitle(),
             'post' => $post,
             'revision' => $revision,
+            'renderedContent' => $renderedContent,
             'comments' => $comments,
             'totalCommentsCount' => $totalCommentsCount,
             'postUrl' => $postUrl,

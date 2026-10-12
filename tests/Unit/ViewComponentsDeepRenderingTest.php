@@ -85,11 +85,18 @@ class ViewComponentsDeepRenderingTest extends TestCase
             ],
         ]);
 
+        $htmlMinimal = $alert->render([
+            'type' => 'info',
+            'title' => 'Minimal Notice',
+            'minimal' => true,
+        ]);
+
         $this->assertStringContainsString('badge--success', $htmlSuccess);
         $this->assertStringContainsString('Operation successful!', $htmlSuccess);
         $this->assertStringContainsString('badge--danger', $htmlDanger);
         $this->assertStringContainsString('status-card--compact', $htmlAdvanced);
         $this->assertStringContainsString('status-card--motion', $htmlAdvanced);
+        $this->assertStringContainsString('status-card--minimal', $htmlMinimal);
         $this->assertStringContainsString('fa-lock', $htmlAdvanced);
         $this->assertStringContainsString('Konu Kilitlendi', $htmlAdvanced);
         $this->assertStringContainsString("href='/help'", $htmlAdvanced);
@@ -218,6 +225,14 @@ class ViewComponentsDeepRenderingTest extends TestCase
 
         $this->assertStringContainsString('Welcome to Forum', $html);
         $this->assertStringContainsString('Enterprise PHP Framework', $html);
+        $this->assertStringContainsString('hero-art__orbit', $html);
+        $this->assertStringContainsString('hero-art__tile--main', $html);
+        $this->assertStringContainsString('fa-comments', $html);
+        $this->assertStringContainsString('hero-art__tile--back', $html);
+        $this->assertStringContainsString('fa-code', $html);
+        $this->assertStringContainsString('hero-art__tile--front', $html);
+        $this->assertStringContainsString('fa-bolt', $html);
+        $this->assertStringContainsString('hero-art__spark', $html);
     }
 
     public function testHeroComponentMemberAvatarRendering(): void

@@ -22,6 +22,7 @@ use League\CommonMark\MarkdownConverter;
 final class RichContentRenderer implements RichContentRendererInterface
 {
     private MarkdownConverter $converter;
+    private MarkdownConverter $htmlConverter;
     private EmbedContentProcessor $embedProcessor;
     private SpoilerContentProcessor $spoilerProcessor;
     private LegacyContentProcessor $legacyProcessor;
@@ -47,6 +48,22 @@ final class RichContentRenderer implements RichContentRendererInterface
         $environment->addExtension(new AutolinkExtension());
 
         $this->converter = new MarkdownConverter($environment);
+
+        $htmlConfig = [
+            'html_input' => 'allow',
+            'allow_unsafe_links' => false,
+            'max_nesting_level' => 15,
+        ];
+
+        $htmlEnvironment = new Environment($htmlConfig);
+        $htmlEnvironment->addExtension(new CommonMarkCoreExtension());
+        $htmlEnvironment->addExtension(new TableExtension());
+        $htmlEnvironment->addExtension(new TaskListExtension());
+        $htmlEnvironment->addExtension(new StrikethroughExtension());
+        $htmlEnvironment->addExtension(new AutolinkExtension());
+
+        $this->htmlConverter = new MarkdownConverter($htmlEnvironment);
+
         $registry = $embedRegistry ?? (function_exists('app') && app()->has(EmbedProviderRegistryInterface::class) ? app(EmbedProviderRegistryInterface::class) : new EmbedProviderRegistry());
         $this->embedProcessor = new EmbedContentProcessor($registry);
         $this->spoilerProcessor = $spoilerProcessor ?? new SpoilerContentProcessor();
@@ -62,6 +79,10 @@ final class RichContentRenderer implements RichContentRendererInterface
         }
 
         $format = $context?->contentFormat ?? 'legacy_auto';
+        if ($format === 'blog' || $format === 'html' || $format === 'rich_html') {
+            return $this->renderBlog($trimmed, $context);
+        }
+
         if ($format === 'markdown_v1') {
             return $this->renderMarkdownV1($trimmed, $context);
         }
@@ -93,6 +114,36 @@ final class RichContentRenderer implements RichContentRendererInterface
         $stripped = (string)preg_replace('/[*_~`#]/', '', $stripped);
         $stripped = strip_tags($stripped);
         return trim((string)preg_replace('/\s+/', ' ', $stripped));
+    }
+
+    private function renderBlog(string $content, ?RichContentContext $context): string
+    {
+        $placeholders = [];
+        $content = (string)preg_replace_callback(
+            '/<(p|h[1-6]|div)\s+(?:style=[\'"]text-align:\s*(left|center|right|justify);?[\'"]|align=[\'"](left|center|right|justify)[\'"])>([\s\S]*?)<\/\1>/i',
+            function (array $m) use (&$placeholders): string {
+                $tag = strtolower($m[1]);
+                $dir = strtolower($m[2] !== '' ? $m[2] : ($m[3] ?? 'left'));
+                $inner = $m[4];
+                $key = '##ALIGN_BLOCK_' . count($placeholders) . '##';
+                $placeholders[$key] = "<{$tag} class=\"text-{$dir}\" align=\"{$dir}\">{$inner}</{$tag}>";
+                return $key;
+            },
+            $content
+        );
+
+        $html = (string)$this->htmlConverter->convert($content);
+        foreach ($placeholders as $key => $raw) {
+            $html = str_replace(['<p>' . $key . '</p>', $key], $raw, $html);
+        }
+        $html = $this->legacyProcessor->processQuotes($html);
+        $html = $this->legacyProcessor->processAlignments($html);
+        $html = $this->embedProcessor->process($html, $context);
+        $html = $this->spoilerProcessor->process($html, $context);
+        $html = $this->legacyProcessor->processMentions($html, $context);
+        $html = $this->enhanceHtmlElements($html);
+
+        return $this->sanitizer->sanitize($html);
     }
 
     private function renderMarkdownV1(string $markdown, ?RichContentContext $context): string

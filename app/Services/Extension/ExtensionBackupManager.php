@@ -12,8 +12,10 @@ use RuntimeException;
 
 final class ExtensionBackupManager
 {
-    public function __construct(private readonly string $backupsDir = '')
-    {
+    public function __construct(
+        private readonly string $backupsDir = '',
+        private readonly ?ExtensionZipValidator $zipValidator = null
+    ) {
     }
 
     public function createBackup(string $extensionId, string $targetDir): string
@@ -70,16 +72,15 @@ final class ExtensionBackupManager
             return;
         }
 
+        $validator = $this->zipValidator ?? new ExtensionZipValidator();
+        if (!$validator->validateZipArchive($backupPath)['valid']) {
+            return;
+        }
+
         if (is_dir($targetDir)) {
             $this->recursiveDelete($targetDir);
         }
-        mkdir($targetDir, 0755, true);
-
-        $zip = new ZipArchive();
-        if ($zip->open($backupPath) === true) {
-            $zip->extractTo($targetDir);
-            $zip->close();
-        }
+        $validator->extractValidatedArchive($backupPath, $targetDir);
     }
 
     public function recursiveDelete(string $dir): void

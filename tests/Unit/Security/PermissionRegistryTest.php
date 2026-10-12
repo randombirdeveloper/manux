@@ -127,6 +127,7 @@ final class PermissionRegistryTest extends TestCase
         self::assertContains('moderation.panel_access', $matrix['moderator']);
         self::assertContains('thread.create', $matrix['member']);
         self::assertContains('thread.view', $matrix['guest']);
-        self::assertNotContains('thread.create', $matrix['guest']);
+        self::assertContains('thread.create', $matrix['guest']);
+        self::assertContains('post.create', $matrix['guest']);
     }
 }

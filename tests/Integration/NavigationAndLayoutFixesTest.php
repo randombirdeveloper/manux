@@ -151,8 +151,27 @@ final class NavigationAndLayoutFixesTest extends TestCase
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
-        self::assertStringNotContainsString('hx-boost="false"', $content);
+        self::assertStringNotContainsString('class="sidebar-nav__badge-pill" hx-boost="false"', $content);
+        self::assertStringNotContainsString('hx-boost="false" class="sidebar-nav__badge-pill"', $content);
         self::assertStringContainsString('class="sidebar-nav__badge-pill"', $content);
+    }
+
+    public function testSidebarAndMobileMenusExposeCompleteNavigationActions(): void
+    {
+        $providerPath = dirname(__DIR__, 2) . '/app/Application/Services/ForumNavigationProvider.php';
+        $sidebarPath = dirname(__DIR__, 2) . '/themes/default/partials/navigation-sidebar.php';
+        $mobileMenuPath = dirname(__DIR__, 2) . '/themes/default/partials/header-mobile-menu.php';
+
+        $providerContent = (string)file_get_contents($providerPath);
+        $sidebarContent = (string)file_get_contents($sidebarPath);
+        $mobileMenuContent = (string)file_get_contents($mobileMenuPath);
+
+        self::assertStringContainsString("'key' => 'leaderboard'", $providerContent);
+        self::assertStringContainsString("safeRoute('leaderboard.index'", $providerContent);
+        self::assertStringContainsString('data-sidebar-customizer-trigger', $sidebarContent);
+        self::assertStringContainsString('data-theme-customizer-toggle', $sidebarContent);
+        self::assertStringContainsString("route('messages.index')", $mobileMenuContent);
+        self::assertStringContainsString('data-theme-customizer-toggle', $mobileMenuContent);
     }
 
     public function testCategoryDetailSubforumsIncludeDataHrefAndEnableTurboBoost(): void

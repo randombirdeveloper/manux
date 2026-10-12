@@ -100,4 +100,29 @@ describe('universal avatar and image fallback', () => {
     expect(validImg.classList.contains('opacity-100')).toBe(true);
     expect(validImg.classList.contains('is-loaded')).toBe(true);
   });
+
+  it('hides thread-card initial fallback when avatar image loads and reveals on error', () => {
+    const threadCardHtml = `
+      <div class="thread-card__avatar-col user-avatar-wrap" id="thread-card-avatar">
+        <span class="avatar-fallback avatar-fallback--md hidden" data-avatar-fallback aria-hidden="true">JD</span>
+        <img src="https://example.com/avatar.png" class="thread-card__avatar user-avatar-img avatar" data-media-type="avatar" data-avatar-img />
+      </div>
+    `;
+    const div = document.createElement('div');
+    div.innerHTML = threadCardHtml;
+    document.body.appendChild(div);
+
+    initAvatarFallbacks(div);
+    const img = div.querySelector('img');
+    const fallback = div.querySelector('[data-avatar-fallback]');
+
+    expect(fallback.classList.contains('hidden')).toBe(true);
+
+    img.dispatchEvent(new Event('load'));
+    expect(img.classList.contains('is-loaded')).toBe(true);
+    expect(fallback.classList.contains('hidden')).toBe(true);
+
+    img.dispatchEvent(new Event('error'));
+    expect(fallback.classList.contains('hidden')).toBe(false);
+  });
 });

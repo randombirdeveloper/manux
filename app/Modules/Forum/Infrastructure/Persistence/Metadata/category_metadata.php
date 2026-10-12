@@ -17,6 +17,18 @@ return  [
         'type' => 'int',
         'nullable' => true,
       ],
+      'stable_key' =>
+       [
+        'name' => 'stable_key',
+        'type' => 'string',
+        'nullable' => true,
+      ],
+      'section_key' =>
+       [
+        'name' => 'section_key',
+        'type' => 'string',
+        'nullable' => true,
+      ],
       'name' =>
        [
         'name' => 'name',
@@ -53,6 +65,30 @@ return  [
         'type' => 'string',
         'nullable' => true,
       ],
+      'banner_image' =>
+       [
+        'name' => 'banner_image',
+        'type' => 'string',
+        'nullable' => true,
+      ],
+      'image_alt' =>
+       [
+        'name' => 'image_alt',
+        'type' => 'string',
+        'nullable' => true,
+      ],
+      'allowed_content_types' =>
+       [
+        'name' => 'allowed_content_types',
+        'type' => 'string',
+        'nullable' => false,
+      ],
+      'is_adult' =>
+       [
+        'name' => 'is_adult',
+        'type' => 'boolean',
+        'nullable' => false,
+      ],
       'icon_type' =>
        [
         'name' => 'icon_type',
@@ -88,6 +124,30 @@ return  [
         'name' => 'is_popular',
         'type' => 'boolean',
         'nullable' => false,
+      ],
+      'show_on_homepage' =>
+       [
+        'name' => 'show_on_homepage',
+        'type' => 'boolean',
+        'nullable' => false,
+      ],
+      'homepage_order' =>
+       [
+        'name' => 'homepage_order',
+        'type' => 'int',
+        'nullable' => false,
+      ],
+      'homepage_variant' =>
+       [
+        'name' => 'homepage_variant',
+        'type' => 'string',
+        'nullable' => false,
+      ],
+      'homepage_label' =>
+       [
+        'name' => 'homepage_label',
+        'type' => 'string',
+        'nullable' => true,
       ],
       'auto_close_after_days' =>
        [

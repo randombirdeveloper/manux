@@ -693,9 +693,17 @@
                     "preview": "Preview",
                     "popular_icons": "FontAwesome Icon Picker",
                     "custom_image": "Upload Custom Image",
+                    "custom_image_usage_note": "Used as a small vertical cover image in list and showcase cards, especially for Anime & Manga categories at 56×72 px, or in place of the icon.",
+                    "banner_title": "Category Banner",
+                    "banner_subtitle": "Add a separate wide cover image for the category page",
+                    "banner_preview": "Banner Preview",
+                    "banner_recommendation": "For the clearest result, use a horizontal image around 1600 × 500 px. The center area stays visible on mobile.",
+                    "banner_usage_note": "This banner appears only at the top of the category detail page in a 3:1 ratio. It is not used in list or showcase cards.",
+                    "banner_browse_device": "Upload Banner from Device",
+                    "banner_url": "Banner Image Address (URL)",
                     "browse_device": "Upload Image File from Device",
                     "drag_browse": "Browse or drag to upload an image",
-                    "image_limits": "JPG, PNG, GIF, WebP, SVG · max. 5 MB",
+                    "image_limits": "JPG, PNG, GIF, WebP · max. 5 MB",
                     "external_url": "OR EXTERNAL IMAGE URL",
                     "image_url": "Image Address (URL)",
                     "hierarchy_settings": "Hierarchy and Layout Settings",
@@ -710,7 +718,32 @@
                     "status_popular": "Popular Category",
                     "status_popular_help": "Category will be featured in the header quick bar and popular lists",
                     "new_category_subtitle": "Add a new forum category, configure hierarchy and access permissions",
-                    "edit_category_subtitle": "Update category info, icon and hierarchy permissions"
+                    "edit_category_subtitle": "Update category info, icon and hierarchy permissions",
+                    "showcase_title": "Homepage Showcase & Group",
+                    "showcase_subtitle": "Configure whether category is featured on homepage showcase, its card variant, and section group.",
+                    "show_on_homepage": "Show on Homepage",
+                    "show_on_homepage_help": "Feature this category in the homepage showcase area (Max 8-10 recommended).",
+                    "homepage_order": "Showcase Order",
+                    "homepage_order_help": "Showcase sorting order (lower numbers appear first).",
+                    "homepage_variant": "Showcase Card Variant",
+                    "variant_standard": "Standard / Community (Icon)",
+                    "variant_anime": "Anime & Manga (Cover Image)",
+                    "variant_help": "Community card with icon or vertical card with small cover image.",
+                    "homepage_label": "Showcase Badge / Label",
+                    "homepage_label_placeholder": "For example: Popular, New Season",
+                    "homepage_label_help": "Optional badge text displayed on the showcase card.",
+                    "section_group": "Category Section / Group",
+                    "section_auto": "Auto / Unspecified",
+                    "section_community": "Community (community)",
+                    "section_daily": "Daily Life (daily)",
+                    "section_technology": "Technology & Science (technology)",
+                    "section_culture": "Culture & Arts (culture)",
+                    "section_gaming": "Gaming World (gaming)",
+                    "section_anime_general": "Anime & Manga General (anime_general)",
+                    "section_anime_titles": "Anime & Manga Titles (anime_titles)",
+                    "section_other": "Other (other)",
+                    "section_group_help": "Determines which section header this category appears under in the full categories archive.",
+                    "showcase_badge": "Showcase"
                 },
                 "topics": {
                     "add_sample_reply": "Add Sample Reply",
@@ -2361,6 +2394,7 @@
                 "list_slider_enabled": "Show Slider on Blog List Page",
                 "slider_enabled": "Slider Display",
                 "slider_limit": "Maximum Slider Posts Count",
+                "slider_period": "Popularity Period",
                 "slider_autoplay": "Autoplay Slider",
                 "home_hero_notice": "Home page hero layout and settings are managed via PageBuilder.",
                 "go_to_page_builder": "Go to PageBuilder Editor",
@@ -3371,7 +3405,22 @@
                 "migrate_dry_run_pending": "Found :count pending migration(s):",
                 "migrate_dry_run_none": "No pending migrations. Database schema is up to date.",
                 "migrate_dry_run_warning": "[DESTRUCTIVE WARNING] :migration contains destructive operations!",
-                "migrate_dry_run_safe": "[SAFE] :migration"
+                "migrate_dry_run_safe": "[SAFE] :migration",
+                "inventory_plugins_title": "Plugin Dependency & Inventory Analysis",
+                "inventory_plugins_desc": "Inspect complete plugin dependency graph, conflicts, and circular dependencies",
+                "inventory_routes_title": "API and Route Inventory",
+                "inventory_routes_desc": "Analyze all API and web routes by scope, permission, and versioning",
+                "inventory_metrics_title": "Source Code Metrics & Line Limit Analysis",
+                "inventory_metrics_desc": "Detect source files exceeding 300 lines and generate refactoring backlog",
+                "perf_budget_title": "Performance Budget & Bundle Size Validation",
+                "perf_budget_desc": "Validate critical page CSS/JS and DOM budgets against established targets",
+                "perf_budget_pass": "[PASS] :metric (:actual <= :target)",
+                "perf_budget_fail": "[FAIL] :metric (:actual > :target)",
+                "total_plugins": "Total Plugin Count: :count",
+                "total_routes": "Total Route Count: :count",
+                "backlog_files_count": "Files Exceeding 300 Lines: :count",
+                "telemetry_funnel_title": "Product Funnel Telemetry Indicators",
+                "telemetry_funnel_desc": "Provides visitor to 30-day active user conversion funnel and community health metrics"
             },
             "alerts": {
                 "firing": "Alert [:name] is FIRING: :message",
@@ -3460,6 +3509,7 @@
             "unauthorized": "Authentication is required to access this resource",
             "unhandled_exception": "An unhandled application exception occurred.",
             "validation_failed": "The submitted data is invalid.",
+            "required_field": "This field is required.",
             "webhook_delivery_failed": "Webhook delivery failed.",
             "webhook_target_rejected": "The webhook target is not allowed.",
             "not_found_404_subtitle": "The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.",
@@ -4072,6 +4122,217 @@
                 "stay_on_page": "Stay on Maintenance Page"
             }
         },
+        "manux_seed": {
+            "categories": {
+                "hub": {
+                    "name": "Manux Hub",
+                    "description": "Rules, announcements and the community guide."
+                },
+                "introductions": {
+                    "name": "Introductions & New Members",
+                    "description": "A welcoming lounge for new community members to introduce themselves."
+                },
+                "feedback": {
+                    "name": "Forum Feedback & Suggestions",
+                    "description": "Share feature ideas, suggestions and community feedback for Manux."
+                },
+                "anime": {
+                    "name": "Anime World",
+                    "description": "Seasonal shows, classics and anime discussions."
+                },
+                "naruto": {
+                    "name": "Naruto Universe",
+                    "description": "Naruto, Shippuden, characters, techniques and theories."
+                },
+                "bleach": {
+                    "name": "Bleach Universe",
+                    "description": "Ichigo, Soul Society, Bankai and TYBW discussions."
+                },
+                "shounen": {
+                    "name": "Shounen & Action",
+                    "description": "Jujutsu Kaisen, Demon Slayer, Hunter x Hunter and more."
+                },
+                "seinen": {
+                    "name": "Seinen & Psychological",
+                    "description": "Dark themes, science fiction and psychological anime reviews."
+                },
+                "anime_recommendations": {
+                    "name": "Anime Recommendations",
+                    "description": "Discover new anime series and recommendations across genres."
+                },
+                "manga": {
+                    "name": "Manga & Manhwa",
+                    "description": "A reading club for manga, manhwa, manhua and webtoons."
+                },
+                "manga_classics": {
+                    "name": "Manga Guide & Classics",
+                    "description": "Print and digital manga recommendations, reviews and reading orders."
+                },
+                "manhwa": {
+                    "name": "Manhwa & Webtoon",
+                    "description": "Solo Leveling, Eleceed, ORV and rising Korean series."
+                },
+                "manga_recommendations": {
+                    "name": "Manga & Webtoon Recommendations",
+                    "description": "Engaging recommendations for manga, manhwa and webtoons."
+                },
+                "lists": {
+                    "name": "Lists & Rankings",
+                    "description": "Tier lists, recommendations, watch logs and reading journals."
+                },
+                "tierlists": {
+                    "name": "Tier Lists",
+                    "description": "Rank anime and manga characters, seasons and series."
+                },
+                "journals": {
+                    "name": "Watch & Reading Journals",
+                    "description": "Spoiler-free progress notes, monthly goals and personal lists."
+                },
+                "community": {
+                    "name": "Community & Life",
+                    "description": "Chat, technology, gaming and creative discussions."
+                },
+                "off_topic": {
+                    "name": "Off-Topic Lounge",
+                    "description": "Casual conversations, daily life and non-anime discussions."
+                },
+                "tech_gaming": {
+                    "name": "Tech & Gaming",
+                    "description": "Hardware, software, video games, devices and tech talk."
+                },
+                "creative_art": {
+                    "name": "Fan Art & Creative Corner",
+                    "description": "Share digital illustrations, fan art and creative design works."
+                }
+            },
+            "threads": {
+                "rules": {
+                    "title": "Manux Forum Rules",
+                    "content": "<h2>Manux community rules</h2><ol><li>Debate ideas without attacking people.</li><li>Clearly mark any section containing spoilers.</li><li>Piracy links, hate speech and harassment are prohibited.</li><li>Open topics in the relevant anime or manga category.</li><li>Credit creators and link sources when using references.</li></ol><p>These rules keep the community safe, spoiler-aware and enjoyable.</p>"
+                },
+                "welcome": {
+                    "title": "Welcome to Manux: Anime and Manga Guide",
+                    "content": "<p>Manux is built for anime, manga, manhwa and webtoon fans. Discuss titles, track progress in your media lists and browse community tier lists.</p><p>Start with the pinned rules, then choose Naruto, Bleach, shounen, seinen or manhwa.</p>"
+                },
+                "intro": {
+                    "title": "New Members Introduction: Introduce Yourself!",
+                    "content": "<p>Welcome to the Manux community! Feel free to introduce yourself here, share your all-time favorite anime and manga, and connect with other fans.</p><p>Which series are you currently watching or reading?</p>"
+                },
+                "feedback": {
+                    "title": "Forum Suggestions and Feature Requests",
+                    "content": "<p>We want to improve Manux together. Share your feature requests, category suggestions and general feedback for the forum in this thread.</p>"
+                },
+                "naruto": {
+                    "title": "A Beginner’s Guide and Watch Order for Naruto",
+                    "content": "<p>Naruto begins with the original series and continues with Shippuden. This is the main spoiler-controlled hub for watch order, filler choices, character development and favorite battles.</p><p>Add the episode or arc name before posting spoilers.</p>"
+                },
+                "bleach": {
+                    "title": "Bleach Guide: From Soul Society to TYBW",
+                    "content": "<p>Bleach discussions are organized by arc: Shinigami foundations, Soul Society, Arrancar and Thousand-Year Blood War. Discuss favorite Bankai, character writing and adaptation changes here.</p>"
+                },
+                "shounen": {
+                    "title": "Modern Shounen Compared: JJK, Demon Slayer and HxH",
+                    "content": "<p>Compare Jujutsu Kaisen, Demon Slayer and Hunter x Hunter through power systems, fight choreography and character development. Support your view with specific scenes and arcs.</p>"
+                },
+                "seinen": {
+                    "title": "Psychological Anime Club: Evangelion and Psycho-Pass",
+                    "content": "<p>We discuss works about identity, trauma, technology and social order. Neon Genesis Evangelion and Psycho-Pass are strong starting points; add similar recommendations with spoiler warnings.</p>"
+                },
+                "anime_rec": {
+                    "title": "Must-Watch Starter Anime Recommendations",
+                    "content": "<p>A curated guide of standout anime series by genre for newcomers and seasoned viewers seeking fresh experiences.</p>"
+                },
+                "manga": {
+                    "title": "A Road Map for New Manga Readers",
+                    "content": "<p>Find beginner recommendations by genre, publication status and chapter length. Compare print and digital reading, and share legal publishing platforms.</p>"
+                },
+                "manga_rec": {
+                    "title": "Gripping Manga and Webtoon Recommendations",
+                    "content": "<p>High-tempo, binge-worthy manga and webtoons you won’t be able to put down. Share your top hidden gems here.</p>"
+                },
+                "manhwa": {
+                    "title": "Manhwa Starter List: From Solo Leveling to Eleceed",
+                    "content": "<p>Try Solo Leveling for action, Omniscient Reader for layered storytelling, The Greatest Estate Developer for comedy and world-building, and Eleceed for character chemistry.</p>"
+                },
+                "tiers": {
+                    "title": "Popular Anime and Manhwa Tier Lists Are Live",
+                    "content": "<p>Popular titles were grouped into two starter tier lists using community scores and popularity data. Create your own ranking and compare it with the community.</p>"
+                },
+                "offtopic": {
+                    "title": "Casual Lounge & Daily Coffee Corner",
+                    "content": "<p>Relax, discuss daily life, listen to music or talk about anything outside the realm of anime and manga.</p>"
+                },
+                "tech": {
+                    "title": "Devices and Apps You Use to Track Anime & Manga",
+                    "content": "<p>Do you read manga on an e-reader or tablet? Share your hardware setup, monitors, headphones and favorite tracking apps.</p>"
+                }
+            },
+            "blogs": {
+                "evangelion": {
+                    "title": "Rewatching Evangelion Today",
+                    "excerpt": "Loneliness, responsibility and fear of intimacy beneath the mecha shell.",
+                    "content": "<p>Neon Genesis Evangelion endures less because of giant-robot action than because its characters repeatedly fail to reach one another. Shinji’s hesitation is not simple weakness; it reflects the burden placed on him.</p><p>On a rewatch, focusing on the bonds the characters build and break can be more rewarding than decoding every symbol first.</p><p><em>Inspired by Anime Günlüğüm; written originally for Manux.</em></p>"
+                },
+                "psychopass": {
+                    "title": "Psycho-Pass and the Price of a Safe Society",
+                    "excerpt": "Free will, surveillance and justice through the Sibyl System.",
+                    "content": "<p>Psycho-Pass asks whether a society that measures risk before a crime creates peace or obedience. Akane’s journey is a struggle to preserve moral responsibility inside a flawed system.</p><p>The series does not declare technology inherently evil; it examines the cost of surrendering judgment to an unquestionable structure.</p>"
+                },
+                "historical": {
+                    "title": "Why Historical Romance Manga Works",
+                    "excerpt": "The power of period atmosphere, political tension and slow-burn relationships.",
+                    "content": "<p>In historical romance manga, setting is more than decoration. Court rules, class differences and political alliances determine which feelings characters may express and when.</p><p>A strong series builds romantic tension together with social pressure. Works such as Sora wa Akai Kawa no Hotori are a compelling place to begin.</p>"
+                },
+                "orv": {
+                    "title": "Solo Leveling or Omniscient Reader?",
+                    "excerpt": "How two popular manhwa approach pacing, heroism and world-building.",
+                    "content": "<p>Solo Leveling offers clear goals and a fast power fantasy. Omniscient Reader constantly redefines the roles of narrator, reader and hero.</p><p>Choose the former for spectacle and momentum, or the latter for layered plotting and team dynamics. The better choice depends on the rhythm you want.</p>"
+                },
+                "eleceed": {
+                    "title": "Eleceed: Speed, Humor and Found Family",
+                    "excerpt": "A closer look at the character chemistry that gives the action warmth.",
+                    "content": "<p>Eleceed’s greatest strength is not only its ability battles but the unlikely student-mentor relationship between Jiwoo and Kayden. Humor humanizes the cast between dangerous encounters.</p><p>Growth means more than becoming stronger; it also means building a circle of trust.</p>"
+                },
+                "northern_blade": {
+                    "title": "Quiet Strength in Legend of the Northern Blade",
+                    "excerpt": "Visual storytelling, revenge and patient character growth.",
+                    "content": "<p>The Legend of the Northern Blade does not rush its hero into invincibility. Jin Mu-Won’s progress is shaped by loss and discipline, making each action scene feel earned.</p><p>Sharp silhouettes and open space keep movement readable while preserving the story’s loneliness.</p><p><em>Inspired by Harshit Sagar’s manhwa writing; written originally for Manux.</em></p>"
+                }
+            },
+            "blog_categories": {
+                "anime": {
+                    "name": "Anime Reviews",
+                    "description": "Classics, seasonal shows and thematic anime essays."
+                },
+                "manga": {
+                    "name": "Manga Features",
+                    "description": "Manga reading guides and genre reviews."
+                },
+                "manhwa": {
+                    "name": "Manhwa & Webtoon",
+                    "description": "Korean comics, webtoons and reading lists."
+                }
+            },
+            "lists": {
+                "anime_title": "Popular Anime Picks",
+                "anime_description": "A community-curated starter list of popular anime.",
+                "manga_title": "Popular Manga & Manhwa Picks",
+                "manga_description": "A community-curated selection of popular manga, manhwa and webtoons.",
+                "anime_tier_title": "Popular Anime Tier List",
+                "anime_tier_description": "A starter ranking based on community scores and popularity.",
+                "manga_tier_title": "Popular Manhwa & Manga Tier List",
+                "manga_tier_description": "A community starter ranking of popular reads."
+            },
+            "seo": {
+                "description": "Manux is a community platform for anime, manga, manhwa and webtoon discussions, tier lists, watch lists and original reviews.",
+                "keywords": "anime forum, manga forum, manhwa, webtoon, tier list, Naruto, Bleach, anime recommendations, manga recommendations, Manux",
+                "home_title": "Manux | Anime, Manga and Manhwa Community",
+                "forum_title": "Anime & Manga Forum | Manux",
+                "blog_title": "Anime, Manga and Manhwa Articles | Manux",
+                "library_title": "Anime & Manga Catalog | Manux",
+                "tierlists_title": "Anime & Manhwa Tier Lists | Manux"
+            }
+        },
         "media": {
             "nav": {
                 "media": "Media Library",
@@ -4451,6 +4712,9 @@
             "dm_send": "Send",
             "dm_send_failed": "Failed to send message. Please retry.",
             "dm_sending": "Sending...",
+            "dm_tab_all": "All",
+            "dm_tab_new": "New Chat",
+            "dm_tab_unread": "Unread",
             "dm_title": "My Messages",
             "dm_type_message": "Type a message...",
             "dm_typing": ":username is typing...",
@@ -4643,6 +4907,7 @@
             "source_id": "Source ID",
             "message": "Message",
             "errors": {
+                "archive_invalid": "The migration archive is invalid or unsafe.",
                 "analysis_failed": "Source analysis failed: :error",
                 "creation_failed": "Failed to create migration run: :error",
                 "selection_failed": "Failed to save feature selection: :error",
@@ -5078,7 +5343,9 @@
                 "downloads": "downloads",
                 "file_missing": "Attachment file is missing from storage.",
                 "file_too_large": "The file exceeds the maximum allowed size of :max MB.",
+                "guest_upload_disabled": "Guest users cannot upload files or images. Please log in.",
                 "invalid_extension": "Files with extension :ext are not permitted.",
+                "login_required_to_upload": "You must log in to upload files or images.",
                 "max_file_size_mb": "Maximum File Size (MB)",
                 "max_file_size_mb_help": "Maximum allowed file size per uploaded attachment in megabytes.",
                 "max_per_post": "Maximum Attachments Per Post",
@@ -5585,6 +5852,7 @@
                 "format_paragraph": "Paragraph (Normal)",
                 "heading": "Heading",
                 "image_prompt": "Image URL:",
+                "guest_upload_disabled": "Guest users cannot upload files or images. Please log in.",
                 "insert": "Insert",
                 "insert_spoiler": "Insert Spoiler",
                 "insert_table": "Insert Table",
@@ -5594,6 +5862,7 @@
                 "italic": "Italic",
                 "link": "Link",
                 "link_prompt": "Link URL:",
+                "login_required_to_upload": "You must log in to upload files or images.",
                 "mention_placeholder": "Type @ to mention users",
                 "mode_markdown": "Markdown Source",
                 "mode_preview": "Live Preview",
@@ -5660,7 +5929,11 @@
                 "draft_discarded": "Draft discarded.",
                 "draft_confirm_title": "Unsaved Draft Found",
                 "draft_confirm_yes": "Restore Draft",
-                "draft_confirm_no": "Discard Draft"
+                "draft_confirm_no": "Discard Draft",
+                "loading_editor": "Loading editor...",
+                "editor_load_error": "Failed to load rich editor. You can retry or use the plain editor.",
+                "use_plain_editor": "Continue with Plain Editor",
+                "click_to_reply": "Click to write a reply..."
             },
             "scene_finder": {
                 "name": "Scene Finder",
@@ -6554,6 +6827,14 @@
                 "announcement_welcome": "Welcome to our community! You can join discussions, share your experiences, and ask questions.",
                 "stats": "Statistics"
             },
+            "home": {
+                "featured_community_title": "Featured Community Categories",
+                "featured_community_desc": "Trending conversations, general discussions, and community gathering places.",
+                "popular_anime_title": "Popular Anime & Manga Titles",
+                "popular_anime_desc": "Focused, compact discussion rooms for the most talked-about titles.",
+                "view_all_categories": "View all categories",
+                "view_all_anime": "View all anime & manga titles"
+            },
             "compiled_success": "Theme CSS stylesheet compiled successfully",
             "customizer": {
                 "tab_colors": "Color Scheme",
@@ -6567,7 +6848,12 @@
                 "mode_dark": "Gray Mode",
                 "mode_gray": "Gray Mode",
                 "mode_light": "Light Mode",
-                "mode_ocean": "Ocean Blue Mode"
+                "mode_ocean": "Ocean Blue Mode",
+                "font_preset_title": "Typography Scheme",
+                "font_preset_modern": "Modern",
+                "font_preset_jakarta": "Dynamic",
+                "font_preset_editorial": "Editorial",
+                "font_preview_sample": "Aa"
             },
             "data_saver": {
                 "title": "Data Saver",
@@ -6728,7 +7014,8 @@
             "mobile_menu": "Main Menu",
             "navigation": {
                 "popular": "Popular",
-                "community": "Community"
+                "community": "Community",
+                "loading_page": "Loading page…"
             },
             "orientation_horizontal": "Compact",
             "orientation_vertical": "Author column",
@@ -7275,7 +7562,8 @@
             "too_many_redirects": "The URL resulted in too many redirects.",
             "invalid_host": "The URL host is invalid.",
             "dns_resolution_failed": "Could not resolve the domain name.",
-            "private_ip_forbidden": "Private and local network addresses are forbidden."
+            "private_ip_forbidden": "Private and local network addresses are forbidden.",
+            "given_data_invalid": "The given data was invalid."
         },
         "visitors": {
             "title": "Recent Profile Visitors",
@@ -7987,9 +8275,17 @@
                     "preview": "Önizleme",
                     "popular_icons": "FontAwesome İkon Seçici",
                     "custom_image": "Özel Görsel / Resim Yükle",
+                    "custom_image_usage_note": "Liste ve vitrin kartlarında, özellikle Anime & Manga kategorileri için 56×72 px boyutunda küçük dikey kapak görseli veya ikon yerine kullanılır.",
+                    "banner_title": "Kategori Bannerı",
+                    "banner_subtitle": "Kategori sayfası için küçük görselden bağımsız geniş bir kapak ekleyin",
+                    "banner_preview": "Banner Önizlemesi",
+                    "banner_recommendation": "En net sonuç için yaklaşık 1600 × 500 px yatay görsel kullanın. Mobilde orta alan görünür kalır.",
+                    "banner_usage_note": "Bu banner yalnızca kategori detay sayfasının üstünde 3:1 oranında görüntülenir. Liste veya vitrin kartlarında kullanılmaz.",
+                    "banner_browse_device": "Cihazdan Banner Yükle",
+                    "banner_url": "Banner Görsel Adresi (URL)",
                     "browse_device": "Cihazdan Görsel Dosyası Yükle",
                     "drag_browse": "Görsel yüklemek için göz atın veya sürükleyin",
-                    "image_limits": "JPG, PNG, GIF, WebP, SVG · maks. 5 MB",
+                    "image_limits": "JPG, PNG, GIF, WebP · maks. 5 MB",
                     "external_url": "VEYA HARİCİ RESİM URL",
                     "image_url": "Resim Adresi (URL)",
                     "hierarchy_settings": "Hiyerarşi ve Düzen Ayarları",
@@ -8004,7 +8300,32 @@
                     "status_popular": "Popüler Kategori",
                     "status_popular_help": "Kategori üst başlıktaki popüler kategoriler barında ve öne çıkan listelerde gösterilir",
                     "new_category_subtitle": "Yeni forum kategorisi ekleyin, hiyerarşiyi ve erişim izinlerini düzenleyin",
-                    "edit_category_subtitle": "Kategori bilgilerini, ikonunu ve hiyerarşi izinlerini güncelleyin"
+                    "edit_category_subtitle": "Kategori bilgilerini, ikonunu ve hiyerarşi izinlerini güncelleyin",
+                    "showcase_title": "Ana Sayfa Vitrini ve Kategori Grubu",
+                    "showcase_subtitle": "Kategorinin ana sayfa vitrininde öne çıkarılmasını, vitrin görünüm tipini ve grup aidiyetini belirleyin.",
+                    "show_on_homepage": "Ana Sayfada Göster",
+                    "show_on_homepage_help": "Bu kategori ana sayfa vitrin alanında gösterilsin (Maks. 8-10 kategori önerilir).",
+                    "homepage_order": "Vitrin Sırası",
+                    "homepage_order_help": "Vitrin sıralaması (küçük sayılar önce gösterilir).",
+                    "homepage_variant": "Vitrin Görünümü",
+                    "variant_standard": "Standart / Topluluk (İkonlu)",
+                    "variant_anime": "Anime & Manga (Küçük Kapak)",
+                    "variant_help": "Topluluk veya dikey küçük kapaklı anime kartı.",
+                    "homepage_label": "Vitrin Rozeti (Etiket)",
+                    "homepage_label_placeholder": "Örneğin: Popüler, Yeni Sezon",
+                    "homepage_label_help": "Vitrin kartında görünecek isteğe bağlı küçük rozet metni.",
+                    "section_group": "Kategori Grubu / Bölümü",
+                    "section_auto": "Otomatik / Belirtilmemiş",
+                    "section_community": "Topluluk (community)",
+                    "section_daily": "Günlük Yaşam (daily)",
+                    "section_technology": "Teknoloji & Bilim (technology)",
+                    "section_culture": "Kültür & Sanat (culture)",
+                    "section_gaming": "Oyun Dünyası (gaming)",
+                    "section_anime_general": "Anime & Manga Genel (anime_general)",
+                    "section_anime_titles": "Anime & Manga Yapımları (anime_titles)",
+                    "section_other": "Diğer (other)",
+                    "section_group_help": "Tüm kategoriler arşivinde kategorinin hangi grup başlığı altında gruplanacağını belirler.",
+                    "showcase_badge": "Vitrin"
                 },
                 "topics": {
                     "add_sample_reply": "Örnek Cevap Ekle",
@@ -9655,6 +9976,7 @@
                 "list_slider_enabled": "Blog Liste Sayfasında Slider Göster",
                 "slider_enabled": "Slider Gösterimi",
                 "slider_limit": "Slider Yazı Sayısı (En Fazla)",
+                "slider_period": "Popülerlik Dönemi",
                 "slider_autoplay": "Otomatik Oynatma (Autoplay)",
                 "home_hero_notice": "Anasayfa hero yerleşimi ve ayarları PageBuilder üzerinden yönetilmektedir.",
                 "go_to_page_builder": "PageBuilder Düzenleyicisine Git",
@@ -10665,7 +10987,22 @@
                 "migrate_dry_run_pending": ":count bekleyen migrasyon bulundu:",
                 "migrate_dry_run_none": "Bekleyen migrasyon yok. Veritabanı şeması güncel.",
                 "migrate_dry_run_warning": "[YIKICI İŞLEM UYARISI] :migration yıkıcı şema işlemleri içeriyor!",
-                "migrate_dry_run_safe": "[GÜVENLİ] :migration"
+                "migrate_dry_run_safe": "[GÜVENLİ] :migration",
+                "inventory_plugins_title": "Eklenti Bağımlılık ve Envanter Analizi",
+                "inventory_plugins_desc": "Tüm eklenti bağımlılık grafiğini, çakışmaları ve döngüsel bağımlılıkları inceler",
+                "inventory_routes_title": "API ve Rota Envanteri",
+                "inventory_routes_desc": "Tüm API ve web rotalarını kapsam, yetki ve versiyonlarına göre analiz eder",
+                "inventory_metrics_title": "Kaynak Kod Metrikleri ve Satır Sınırı Analizi",
+                "inventory_metrics_desc": "300 satırı aşan kaynak kod dosyalarını tespit edip yeniden düzenleme backlog listesi oluşturur",
+                "perf_budget_title": "Performans Bütçesi ve Paket Boyutu Doğrulaması",
+                "perf_budget_desc": "Kritik sayfaların CSS/JS ve DOM bütçelerini tanımlı hedeflere göre doğrular",
+                "perf_budget_pass": "[GEÇTİ] :metric (:actual <= :target)",
+                "perf_budget_fail": "[BAŞARISIZ] :metric (:actual > :target)",
+                "total_plugins": "Toplam Eklenti Sayısı: :count",
+                "total_routes": "Toplam Rota Sayısı: :count",
+                "backlog_files_count": "300 Satırı Aşan Dosya Sayısı: :count",
+                "telemetry_funnel_title": "Ürün Hunisi Telemetri Göstergeleri",
+                "telemetry_funnel_desc": "Ziyaretçiden 30 günlük aktif kullanıcıya dönüşüm hunisi ve topluluk metriklerini sunar"
             },
             "alerts": {
                 "firing": "Alarm [:name] TETİKLENDİ: :message",
@@ -10754,6 +11091,7 @@
             "unauthorized": "Bu kaynağa erişmek için kimlik doğrulaması gereklidir",
             "unhandled_exception": "İşlenmeyen bir uygulama hatası oluştu.",
             "validation_failed": "Gönderilen veri geçersizdir.",
+            "required_field": "Bu alan zorunludur.",
             "webhook_delivery_failed": "Webhook teslimat? ba?ar?s?z oldu.",
             "webhook_target_rejected": "Webhook hedefi i?in eri?ime izin verilmiyor.",
             "not_found_404_subtitle": "Aradığınız sayfa silinmiş, taşınmış veya bağlantı adresi yanlış yazılmış olabilir.",
@@ -11366,6 +11704,217 @@
                 "stay_on_page": "Bakım Ekranında Kal"
             }
         },
+        "manux_seed": {
+            "categories": {
+                "hub": {
+                    "name": "Manux Merkezi",
+                    "description": "Kurallar, duyurular ve topluluk rehberi."
+                },
+                "introductions": {
+                    "name": "Tanışma & Yeni Üyeler",
+                    "description": "Topluluğa yeni katılan üyelerin tanışma ve hoş geldin alanı."
+                },
+                "feedback": {
+                    "name": "Forum Önerileri & Geri Bildirim",
+                    "description": "Forum özelliklerine dair öneriler, istekler ve topluluk geri bildirimleri."
+                },
+                "anime": {
+                    "name": "Anime Dünyası",
+                    "description": "Sezonlar, klasikler ve anime tartışmaları."
+                },
+                "naruto": {
+                    "name": "Naruto Evreni",
+                    "description": "Naruto, Shippuden, karakterler, teknikler ve teoriler."
+                },
+                "bleach": {
+                    "name": "Bleach Evreni",
+                    "description": "İçigo, Soul Society, Bankai ve TYBW tartışmaları."
+                },
+                "shounen": {
+                    "name": "Shounen & Aksiyon",
+                    "description": "Jujutsu Kaisen, Kimetsu no Yaiba, Hunter x Hunter ve daha fazlası."
+                },
+                "seinen": {
+                    "name": "Seinen & Psikolojik",
+                    "description": "Karanlık temalar, bilim kurgu ve psikolojik anime incelemeleri."
+                },
+                "anime_recommendations": {
+                    "name": "Anime Önerileri",
+                    "description": "Türlere ve temalara göre anime tavsiyeleri ve yeni keşifler."
+                },
+                "manga": {
+                    "name": "Manga & Manhwa",
+                    "description": "Manga, manhwa, manhua ve webtoon okuma kulübü."
+                },
+                "manga_classics": {
+                    "name": "Manga Rehberi & Klasikler",
+                    "description": "Basılı ve dijital manga önerileri, incelemeleri ve okuma sıraları."
+                },
+                "manhwa": {
+                    "name": "Manhwa & Webtoon",
+                    "description": "Solo Leveling, Eleceed, ORV ve yükselen Kore serileri."
+                },
+                "manga_recommendations": {
+                    "name": "Manga & Webtoon Önerileri",
+                    "description": "Sürükleyici manga, manhwa ve webtoon tavsiyeleri."
+                },
+                "lists": {
+                    "name": "Listeler & Sıralamalar",
+                    "description": "Tier listeler, öneriler, okuma ve izleme günlükleri."
+                },
+                "tierlists": {
+                    "name": "Tier Listeler",
+                    "description": "Anime ve manga karakterlerini, sezonlarını ve serilerini sırala."
+                },
+                "journals": {
+                    "name": "İzleme & Okuma Günlükleri",
+                    "description": "Spoilersız ilerleme notları, aylık hedefler ve kişisel listeler."
+                },
+                "community": {
+                    "name": "Topluluk & Yaşam",
+                    "description": "Sohbet, teknoloji, oyun ve yaratıcı paylaşımlar."
+                },
+                "off_topic": {
+                    "name": "Konu Dışı & Kafe",
+                    "description": "Anime ve manga dışındaki serbest sohbetler, günlük konular ve kahve köşesi."
+                },
+                "tech_gaming": {
+                    "name": "Teknoloji & Oyun",
+                    "description": "Donanım, yazılım, oyunlar, cihazlar ve teknoloji sohbetleri."
+                },
+                "creative_art": {
+                    "name": "Çizim & Yaratıcı Tasarım",
+                    "description": "Fan art çalışmaları, dijital çizimler ve görsel tasarım paylaşımları."
+                }
+            },
+            "threads": {
+                "rules": {
+                    "title": "Manux Forum Kuralları",
+                    "content": "<h2>Manux topluluk kuralları</h2><ol><li>Fikirleri tartışın, kişilere saldırmayın.</li><li>Spoiler içeren bölümleri açıkça işaretleyin.</li><li>Korsan indirme bağlantıları, nefret söylemi ve taciz yasaktır.</li><li>Konu başlıklarını ilgili anime veya manga kategorisinde açın.</li><li>Kaynak kullandığınızda eser sahibini ve bağlantıyı belirtin.</li></ol><p>Kurallar topluluğu güvenli, spoiler konusunda dikkatli ve keyifli tutmak için uygulanır.</p>"
+                },
+                "welcome": {
+                    "title": "Manux’a Hoş Geldin: Anime ve Manga Rehberi",
+                    "content": "<p>Manux; anime, manga, manhwa ve webtoon meraklıları için kuruldu. Eser sayfalarında tartışabilir, medya listelerinde ilerlemeni tutabilir ve topluluk tier listelerini inceleyebilirsin.</p><p>Yeniysen sabitlenmiş kuralları oku; ardından Naruto, Bleach, shounen, seinen veya manhwa alanlarından birini seç.</p>"
+                },
+                "intro": {
+                    "title": "Yeni Üyeler Tanışma Alanı: Kendinizi Tanıtın!",
+                    "content": "<p>Manux topluluğuna hoş geldiniz! Bu başlık altında kendinizi tanıtabilir, favori anime ve mangalarınızı paylaşabilir ve diğer üyelerle kaynaşabilirsiniz.</p><p>Hangi serileri takip ediyorsunuz? İzlemeyi en çok sevdiğiniz türler hangileri?</p>"
+                },
+                "feedback": {
+                    "title": "Forum Hakkında Öneriler ve İstekleriniz",
+                    "content": "<p>Manux’u birlikte geliştirmek istiyoruz. Forumda görmek istediğiniz yeni özellikler, kategori fikirleri ve arayüz önerilerinizi bu başlık altından paylaşabilirsiniz.</p>"
+                },
+                "naruto": {
+                    "title": "Naruto Evrenine Başlangıç ve İzleme Sırası",
+                    "content": "<p>Naruto’nun ana hikâyesi klasik seriyle başlar ve Shippuden ile devam eder. Bu başlık; spoiler kontrollü izleme sırası, dolgu bölüm tercihleri, karakter gelişimi ve favori dövüş tartışmaları için ana merkezdir.</p><p>Spoiler yazarken ilgili bölüm veya arc adını başa ekleyin.</p>"
+                },
+                "bleach": {
+                    "title": "Bleach Rehberi: Soul Society’den TYBW’ye",
+                    "content": "<p>Bleach tartışmalarını arc bazında düzenliyoruz: Shinigami temelleri, Soul Society, Arrancar ve Thousand-Year Blood War. Favori Bankai, karakter yazımı ve anime uyarlamasındaki değişiklikler bu ana başlıkta toplanır.</p>"
+                },
+                "shounen": {
+                    "title": "Modern Shounen Karşılaştırması: JJK, Kimetsu ve HxH",
+                    "content": "<p>Güç sistemleri, dövüş koreografisi ve karakter gelişimi açısından Jujutsu Kaisen, Kimetsu no Yaiba ve Hunter x Hunter’ı karşılaştırıyoruz. Yorumunuzu somut sahne ve arc örnekleriyle destekleyin.</p>"
+                },
+                "seinen": {
+                    "title": "Psikolojik Anime Kulübü: Evangelion ve Psycho-Pass",
+                    "content": "<p>Kimlik, travma, teknoloji ve toplum düzeni temalarını işleyen yapımları burada konuşuyoruz. Neon Genesis Evangelion ile Psycho-Pass iyi bir başlangıç ikilisi; benzer önerilerinizi spoiler etiketiyle ekleyin.</p>"
+                },
+                "anime_rec": {
+                    "title": "Mutlaka İzlenmesi Gereken Başlangıç Animeleri",
+                    "content": "<p>Anime dünyasına adım atanlar veya yeni bir soluk arayanlar için türlerine göre öne çıkan serileri derledik. Hikâyesi, animasyon kalitesi ve temposuyla iz bırakan önerilerinizi ekleyebilirsiniz.</p>"
+                },
+                "manga": {
+                    "title": "Manga Okumaya Yeni Başlayanlar İçin Yol Haritası",
+                    "content": "<p>Tür, yayın durumu ve bölüm uzunluğuna göre başlangıç önerileri burada. Basılı cilt ve dijital okuma deneyimlerini karşılaştırabilir, yasal yayın platformlarını paylaşabilirsiniz.</p>"
+                },
+                "manga_rec": {
+                    "title": "Sürükleyici Manga ve Webtoon Önerileri",
+                    "content": "<p>Sayfalarını elinizden bırakamayacağınız, temposu yüksek ve merak uyandıran manga ve webtoon tavsiyelerini bu başlık altında topluyoruz.</p>"
+                },
+                "manhwa": {
+                    "title": "Manhwa Başlangıç Listesi: Solo Leveling’den Eleceed’e",
+                    "content": "<p>Aksiyon için Solo Leveling, katmanlı anlatı için Omniscient Reader, mizah ve dünya kurulumuyla The Greatest Estate Developer, karakter kimyası için Eleceed iyi başlangıç noktalarıdır.</p><p>Seçki, topluluk puanları ve genel popülerlik verileri dikkate alınarak hazırlandı.</p>"
+                },
+                "tiers": {
+                    "title": "Popüler Anime ve Manhwa Tier Listeleri Yayında",
+                    "content": "<p>Popüler eserler, topluluk puanları ve genel popülerlik sırası birlikte değerlendirilerek iki başlangıç tier listesine ayrıldı. Kendi listenizi oluşturup toplulukla karşılaştırabilirsiniz.</p>"
+                },
+                "offtopic": {
+                    "title": "Serbest Sohbet ve Günlük Kahve Köşesi",
+                    "content": "<p>Günün yorgunluğunu atmak, müzik dinlemek, havadan sudan konuşmak veya güncel konularda sohbet etmek için serbest sohbet alanımızdasınız.</p>"
+                },
+                "tech": {
+                    "title": "Anime ve Manga Takibi İçin Kullandığınız Cihaz ve Uygulamalar",
+                    "content": "<p>Manga okurken e-kitap okuyucu mu yoksa tablet mi tercih ediyorsunuz? Anime izlerken kullandığınız monitör, kulaklık ve takip uygulamaları hakkında deneyimlerinizi paylaşın.</p>"
+                }
+            },
+            "blogs": {
+                "evangelion": {
+                    "title": "Evangelion’u Bugün Yeniden İzlemek",
+                    "excerpt": "Mecha kabuğunun altındaki yalnızlık, sorumluluk ve yakınlık korkusu.",
+                    "content": "<p>Neon Genesis Evangelion, dev robot aksiyonundan çok karakterlerinin birbirine ulaşma konusundaki başarısızlıklarıyla kalıcıdır. Shinji’nin kararsızlığı bir zayıflık değil, omuzlarına yüklenen sorumluluğun sonucudur.</p><p>Seriyi yeniden izlerken sembollerden önce karakterlerin kurduğu ve bozduğu bağlara odaklanmak daha verimli bir okuma sunar.</p><p><em>İlham kaynağı: Anime Günlüğüm; bu yazı Manux için özgün olarak hazırlanmıştır.</em></p>"
+                },
+                "psychopass": {
+                    "title": "Psycho-Pass ve Güvenli Toplumun Bedeli",
+                    "excerpt": "Sibyl Sistemi üzerinden özgür irade, denetim ve adalet tartışması.",
+                    "content": "<p>Psycho-Pass, suç gerçekleşmeden riski ölçen bir toplumun huzur mu yoksa itaat mi ürettiğini sorar. Akane’nin yolculuğu, kusurlu bir sistem içinde ahlaki sorumluluğu koruma mücadelesidir.</p><p>Dizi, teknolojiyi tek başına kötü ilan etmez; karar verme yetkisini sorgulanamaz bir yapıya devretmenin bedelini gösterir.</p>"
+                },
+                "historical": {
+                    "title": "Tarihî Romantizm Mangaları Neden Etkileyici?",
+                    "excerpt": "Dönem atmosferi, politik gerilim ve yavaş gelişen ilişkilerin gücü.",
+                    "content": "<p>Tarihî romantizm mangalarında mekân yalnızca dekor değildir. Saray kuralları, sınıf farkları ve siyasi ittifaklar karakterlerin hangi duyguyu ne zaman ifade edebileceğini belirler.</p><p>Bu nedenle iyi bir seri, romantik gerilimi dönemin toplumsal baskısıyla birlikte kurar. Sora wa Akai Kawa no Hotori gibi eserler bu kesişimi tartışmak için güçlü bir başlangıçtır.</p>"
+                },
+                "orv": {
+                    "title": "Solo Leveling mi Omniscient Reader mı?",
+                    "excerpt": "İki popüler manhwanın tempo, kahramanlık ve dünya kurulumuna bakışı.",
+                    "content": "<p>Solo Leveling, net hedefler ve yüksek tempolu güç fantezisiyle hızlı bir okuma sunar. Omniscient Reader ise anlatıcı, okur ve kahraman rollerini sürekli yeniden tanımlar.</p><p>Gösteri ve akıcılık arayanlar ilkini; katmanlı kurgu ve ekip dinamiği isteyenler ikincisini tercih edebilir. En iyi seçim, okurun hikâyeden beklediği ritme bağlıdır.</p>"
+                },
+                "eleceed": {
+                    "title": "Eleceed: Hız, Mizah ve Bulunmuş Aile",
+                    "excerpt": "Aksiyon serisini sıcak yapan karakter kimyasına yakın bakış.",
+                    "content": "<p>Eleceed’in en güçlü yanı yalnızca yetenek savaşları değil, Jiwoo ile Kayden arasındaki beklenmedik öğrenci-mentor ilişkisidir. Mizah, tehlikeli karşılaşmalar arasında karakterleri insanileştirir.</p><p>Seri büyümeyi tek başına daha güçlü olmak olarak değil, güvenilecek bir çevre kurmak olarak da ele alır.</p>"
+                },
+                "northern_blade": {
+                    "title": "Legend of the Northern Blade’de Sessiz Güç",
+                    "excerpt": "Görsel anlatım, intikam ve sabırlı karakter gelişimi.",
+                    "content": "<p>The Legend of the Northern Blade, kahramanını aceleyle yenilmez yapmaz. Jin Mu-Won’un ilerleyişi, kayıp ve disiplinle şekillenir; aksiyon sahneleri de bu birikimin sonucu gibi hissedilir.</p><p>Keskin silüetler ve geniş boşluklar kullanan çizim dili, hareketi kolay takip edilir kılarken serinin yalnızlık duygusunu da korur.</p><p><em>İlham kaynağı: Harshit Sagar’ın manhwa yazıları; metin Manux için özgün yazılmıştır.</em></p>"
+                }
+            },
+            "blog_categories": {
+                "anime": {
+                    "name": "Anime İncelemeleri",
+                    "description": "Klasikler, sezonluk yapımlar ve tematik anime yazıları."
+                },
+                "manga": {
+                    "name": "Manga Dosyaları",
+                    "description": "Manga okuma rehberleri ve tür incelemeleri."
+                },
+                "manhwa": {
+                    "name": "Manhwa & Webtoon",
+                    "description": "Kore çizgi romanları, webtoonlar ve okuma listeleri."
+                }
+            },
+            "lists": {
+                "anime_title": "Popüler Anime Seçkisi",
+                "anime_description": "Topluluk tarafından derlenen başlangıç için popüler anime listesi.",
+                "manga_title": "Popüler Manga & Manhwa Seçkisi",
+                "manga_description": "Topluluk tarafından derlenen popüler manga, manhwa ve webtoon okuma listesi.",
+                "anime_tier_title": "Popüler Anime Tier Listesi",
+                "anime_tier_description": "Topluluk puanlarına dayalı başlangıç anime sıralaması.",
+                "manga_tier_title": "Popüler Manhwa & Manga Tier Listesi",
+                "manga_tier_description": "En çok okunan manhwa ve mangaların topluluk kademe sıralaması."
+            },
+            "seo": {
+                "description": "Manux; anime, manga, manhwa ve webtoon tartışmaları, tier listeler, izleme listeleri ve özgün incelemeler sunan Türkçe topluluk platformudur.",
+                "keywords": "anime forum, manga forum, manhwa, webtoon, tier list, Naruto, Bleach, anime önerileri, manga önerileri, Manux",
+                "home_title": "Manux | Anime, Manga ve Manhwa Topluluğu",
+                "forum_title": "Anime & Manga Forumu | Manux",
+                "blog_title": "Anime, Manga ve Manhwa Yazıları | Manux",
+                "library_title": "Anime & Manga Kataloğu | Manux",
+                "tierlists_title": "Anime & Manhwa Tier Listeleri | Manux"
+            }
+        },
         "media": {
             "nav": {
                 "media": "Medya Kütüphanesi",
@@ -11745,6 +12294,9 @@
             "dm_send": "Gönder",
             "dm_send_failed": "Mesaj gönderilemedi. Tekrar deneyin.",
             "dm_sending": "Gönderiliyor...",
+            "dm_tab_all": "Tümü",
+            "dm_tab_new": "Yeni Sohbet",
+            "dm_tab_unread": "Okunmamış",
             "dm_title": "Özel Mesajlarım",
             "dm_type_message": "Bir mesaj yazın...",
             "dm_typing": ":username yazıyor...",
@@ -11937,6 +12489,7 @@
             "source_id": "Kaynak ID",
             "message": "Açıklama",
             "errors": {
+                "archive_invalid": "Geçiş arşivi geçersiz veya güvenli değil.",
                 "analysis_failed": "Kaynak analizinde hata oluştu: :error",
                 "creation_failed": "Geçiş oturumu oluşturulamadı: :error",
                 "selection_failed": "Eşleme seçenekleri kaydedilemedi: :error",
@@ -12372,7 +12925,9 @@
                 "downloads": "indirme",
                 "file_missing": "Dosya fiziksel depolamada bulunamadı.",
                 "file_too_large": "Dosya boyutu izin verilen maksimum :max MB sınırını aşıyor.",
+                "guest_upload_disabled": "Misafir kullanıcılar dosya veya görsel yükleyemez. Lütfen giriş yapın.",
                 "invalid_extension": ".:ext uzantılı dosya yüklenmesine izin verilmiyor.",
+                "login_required_to_upload": "Dosya veya görsel yüklemek için giriş yapmalısınız.",
                 "max_file_size_mb": "Maksimum Dosya Boyutu (MB)",
                 "max_file_size_mb_help": "Her bir ek dosya için izin verilen en yüksek boyut (MB cinsinden).",
                 "max_per_post": "Mesaj Başına Maksimum Dosya Sayısı",
@@ -12879,6 +13434,7 @@
                 "format_paragraph": "Paragraf (Normal)",
                 "heading": "Başlık",
                 "image_prompt": "Görsel adresi (URL):",
+                "guest_upload_disabled": "Misafir kullanıcılar dosya veya görsel yükleyemez. Lütfen giriş yapın.",
                 "insert": "Ekle",
                 "insert_spoiler": "Spoiler Ekle",
                 "insert_table": "Tablo Ekle",
@@ -12888,6 +13444,7 @@
                 "italic": "İtalik",
                 "link": "Bağlantı",
                 "link_prompt": "Bağlantı adresi (URL):",
+                "login_required_to_upload": "Dosya veya görsel yüklemek için giriş yapmalısınız.",
                 "mention_placeholder": "Kullanıcı etiketlemek için @ yazın",
                 "mode_markdown": "Markdown Kaynağı",
                 "mode_preview": "Canlı Önizleme",
@@ -12954,7 +13511,11 @@
                 "draft_discarded": "Taslak silindi.",
                 "draft_confirm_title": "Kaydedilmemiş Taslak",
                 "draft_confirm_yes": "Geri Yükle",
-                "draft_confirm_no": "Taslağı Sil"
+                "draft_confirm_no": "Taslağı Sil",
+                "loading_editor": "Editör yükleniyor...",
+                "editor_load_error": "Zengin editör yüklenemedi. Yeniden deneyebilir veya sade editörü kullanabilirsiniz.",
+                "use_plain_editor": "Sade Editör ile Devam Et",
+                "click_to_reply": "Cevap yazmak için tıklayın..."
             },
             "scene_finder": {
                 "name": "Sahne Bulucu",
@@ -13848,6 +14409,14 @@
                 "announcement_welcome": "Topluluğumuza hoş geldiniz! Yeni tartışmalara katılabilir, deneyimlerinizi paylaşabilir ve sorularınızı sorabilirsiniz.",
                 "stats": "İstatistikler"
             },
+            "home": {
+                "featured_community_title": "Öne Çıkan Topluluk Kategorileri",
+                "featured_community_desc": "Gündemdeki sohbetler, genel tartışmalar ve topluluk buluşma noktaları.",
+                "popular_anime_title": "Popüler Anime & Manga Yapımları",
+                "popular_anime_desc": "En çok konuşulan yapımlar için özel ve kompakt tartışma odaları.",
+                "view_all_categories": "Tüm kategorileri gör",
+                "view_all_anime": "Tüm anime & manga yapımlarını gör"
+            },
             "compiled_success": "Tema CSS stil dosyası başarıyla derlendi",
             "customizer": {
                 "tab_colors": "Renk Şeması",
@@ -13861,7 +14430,12 @@
                 "mode_dark": "Gri Mod",
                 "mode_gray": "Gri Mod",
                 "mode_light": "Açık Mod",
-                "mode_ocean": "Mavi Mod"
+                "mode_ocean": "Mavi Mod",
+                "font_preset_title": "Yazı Tipi Şeması",
+                "font_preset_modern": "Modern",
+                "font_preset_jakarta": "Dinamik",
+                "font_preset_editorial": "Editoryal",
+                "font_preview_sample": "Aa"
             },
             "data_saver": {
                 "title": "Veri Tasarrufu",
@@ -14022,7 +14596,8 @@
             "mobile_menu": "Ana Menü",
             "navigation": {
                 "popular": "Popüler",
-                "community": "Topluluk"
+                "community": "Topluluk",
+                "loading_page": "Sayfa yükleniyor…"
             },
             "orientation_horizontal": "Kompakt",
             "orientation_vertical": "Yazar sütunu",
@@ -14569,7 +15144,8 @@
             "too_many_redirects": "Bağlantı çok fazla yönlendirme içeriyor.",
             "invalid_host": "Geçersiz sunucu adresi.",
             "dns_resolution_failed": "Alan adı çözümlenemedi.",
-            "private_ip_forbidden": "Özel ve yerel ağ adreslerine erişim yasaktır."
+            "private_ip_forbidden": "Özel ve yerel ağ adreslerine erişim yasaktır.",
+            "given_data_invalid": "Verilen veriler geçersizdir."
         },
         "visitors": {
             "title": "Son Profil Ziyaretçileri",
@@ -15281,9 +15857,17 @@
                     "preview": "Vorschau",
                     "popular_icons": "FontAwesome-Icon-Auswahl",
                     "custom_image": "Benutzerdefiniertes Bild hochladen",
+                    "custom_image_usage_note": "Wird in Listen- und Vitrinenkarten als kleines vertikales Titelbild verwendet, besonders für Anime- & Manga-Kategorien mit 56×72 px, oder ersetzt das Icon.",
+                    "banner_title": "Kategorie-Banner",
+                    "banner_subtitle": "Fügen Sie ein separates breites Titelbild für die Kategorieseite hinzu",
+                    "banner_preview": "Banner-Vorschau",
+                    "banner_recommendation": "Verwenden Sie für ein klares Ergebnis ein horizontales Bild mit etwa 1600 × 500 px. Der mittlere Bereich bleibt auf Mobilgeräten sichtbar.",
+                    "banner_usage_note": "Dieses Banner erscheint nur oben auf der Kategoriedetailseite im Verhältnis 3:1. Es wird nicht in Listen- oder Vitrinenkarten verwendet.",
+                    "banner_browse_device": "Banner vom Gerät hochladen",
+                    "banner_url": "Banner-Bildadresse (URL)",
                     "browse_device": "Bilddatei vom Gerät hochladen",
                     "drag_browse": "Durchsuchen Sie oder ziehen Sie, um ein Bild hochzuladen",
-                    "image_limits": "JPG, PNG, GIF, WebP, SVG · max. 5 MB",
+                    "image_limits": "JPG, PNG, GIF, WebP · max. 5 MB",
                     "external_url": "ODER EXTERNE BILD-URL",
                     "image_url": "Bildadresse (URL)",
                     "hierarchy_settings": "Hierarchie- und Layouteinstellungen",
@@ -15298,7 +15882,32 @@
                     "status_popular": "Beliebte Kategorie",
                     "status_popular_help": "Kategorie wird in der Kopfzeilenleiste und in beliebten Listen hervorgehoben",
                     "new_category_subtitle": "Fügen Sie eine neue Forumkategorie hinzu, konfigurieren Sie Hierarchie und Zugriffsrechte",
-                    "edit_category_subtitle": "Aktualisieren Sie Kategorieinformationen, Icon und Hierarchie-Zugriffsrechte"
+                    "edit_category_subtitle": "Aktualisieren Sie Kategorieinformationen, Icon und Hierarchie-Zugriffsrechte",
+                    "showcase_title": "Startseiten-Vitrine & Gruppe",
+                    "showcase_subtitle": "Legen Sie fest, ob die Kategorie in der Startseiten-Vitrine angezeigt wird, sowie deren Kartenvariante und Gruppenbereich.",
+                    "show_on_homepage": "Auf der Startseite anzeigen",
+                    "show_on_homepage_help": "Kategorie in der Startseiten-Vitrine hervorheben (Max. 8-10 empfohlen).",
+                    "homepage_order": "Vitrinen-Reihenfolge",
+                    "homepage_order_help": "Vitrinen-Sortierung (niedrigere Zahlen werden zuerst angezeigt).",
+                    "homepage_variant": "Vitrinen-Kartenvariante",
+                    "variant_standard": "Standard / Community (Icon)",
+                    "variant_anime": "Anime & Manga (Cover-Bild)",
+                    "variant_help": "Community-Karte mit Icon oder vertikale Karte mit kleinem Cover-Bild.",
+                    "homepage_label": "Vitrinen-Badge / Label",
+                    "homepage_label_placeholder": "Zum Beispiel: Beliebt, Neue Saison",
+                    "homepage_label_help": "Optionaler Text auf der Vitrinenkarte.",
+                    "section_group": "Kategorie-Bereich / Gruppe",
+                    "section_auto": "Automatisch / Nicht angegeben",
+                    "section_community": "Community (community)",
+                    "section_daily": "Alltag (daily)",
+                    "section_technology": "Technologie & Wissenschaft (technology)",
+                    "section_culture": "Kultur & Kunst (culture)",
+                    "section_gaming": "Spielewelt (gaming)",
+                    "section_anime_general": "Anime & Manga Allgemein (anime_general)",
+                    "section_anime_titles": "Anime- & Manga-Titel (anime_titles)",
+                    "section_other": "Sonstiges (other)",
+                    "section_group_help": "Bestimmt die Gruppenüberschrift im vollständigen Kategoriearchiv.",
+                    "showcase_badge": "Vitrine"
                 },
                 "topics": {
                     "add_sample_reply": "Beispiel-Antwort hinzufügen",
@@ -16949,6 +17558,7 @@
                 "list_slider_enabled": "Slider auf der Blog-Übersichtsseite anzeigen",
                 "slider_enabled": "Slider-Anzeige",
                 "slider_limit": "Maximale Beitragsanzahl im Slider",
+                "slider_period": "Beliebtheitszeitraum",
                 "slider_autoplay": "Automatische Wiedergabe des Sliders",
                 "home_hero_notice": "Das Layout und die Einstellungen des Startseiten-Heros werden über den PageBuilder verwaltet.",
                 "go_to_page_builder": "Zum PageBuilder-Editor",
@@ -17959,7 +18569,22 @@
                 "migrate_dry_run_pending": ":count ausstehende Migration(en) gefunden:",
                 "migrate_dry_run_none": "Keine ausstehenden Migrationen. Datenbankschema ist aktuell.",
                 "migrate_dry_run_warning": "[DESTRUKTIVE WARNUNG] :migration enthält destruktive Operationen!",
-                "migrate_dry_run_safe": "[SICHER] :migration"
+                "migrate_dry_run_safe": "[SICHER] :migration",
+                "inventory_plugins_title": "Plugin-Abhängigkeits- und Inventaranalyse",
+                "inventory_plugins_desc": "Vollständigen Plugin-Abhängigkeitsgraphen, Konflikte und zirkuläre Abhängigkeiten prüfen",
+                "inventory_routes_title": "API- und Routeninventar",
+                "inventory_routes_desc": "Alle API- und Webrouten nach Geltungsbereich, Berechtigung und Versionierung analysieren",
+                "inventory_metrics_title": "Quellcode-Metriken & Zeilenbegrenzungsanalyse",
+                "inventory_metrics_desc": "Quelldateien mit mehr als 300 Zeilen erkennen und Refactoring-Backlog erstellen",
+                "perf_budget_title": "Leistungsbudget- und Paketgrößenüberprüfung",
+                "perf_budget_desc": "CSS/JS- und DOM-Budgets kritischer Seiten anhand festgelegter Ziele überprüfen",
+                "perf_budget_pass": "[BESTANDEN] :metric (:actual <= :target)",
+                "perf_budget_fail": "[FEHLGESCHLAGEN] :metric (:actual > :target)",
+                "total_plugins": "Gesamtzahl der Plugins: :count",
+                "total_routes": "Gesamtzahl der Routen: :count",
+                "backlog_files_count": "Dateien mit mehr als 300 Zeilen: :count",
+                "telemetry_funnel_title": "Produkt-Trichter-Telemetrieindikatoren",
+                "telemetry_funnel_desc": "Bietet Konvertierungstrichter vom Besucher zum 30-Tage-aktiven Benutzer sowie Community-Metriken"
             },
             "alerts": {
                 "firing": "Alarm [:name] WURDE AUSGELÖST: :message",
@@ -18048,6 +18673,7 @@
             "unauthorized": "Authentifizierung ist erforderlich, um auf diese Ressource zuzugreifen",
             "unhandled_exception": "Eine unbehandelte Anwendungsausnahme ist aufgetreten.",
             "validation_failed": "Die übermittelten Daten sind ungültig.",
+            "required_field": "Dieses Feld ist erforderlich.",
             "webhook_delivery_failed": "Die Webhook-Zustellung ist fehlgeschlagen.",
             "webhook_target_rejected": "Das Webhook-Ziel ist nicht zul?ssig.",
             "not_found_404_subtitle": "Die von Ihnen gesuchte Seite wurde möglicherweise entfernt, umbenannt oder ist vorübergehend nicht erreichbar.",
@@ -18660,6 +19286,217 @@
                 "stay_on_page": "Auf Wartungsseite bleiben"
             }
         },
+        "manux_seed": {
+            "categories": {
+                "hub": {
+                    "name": "Manux-Zentrale",
+                    "description": "Regeln, Ankündigungen und der Community-Leitfaden."
+                },
+                "introductions": {
+                    "name": "Vorstellung & Neue Mitglieder",
+                    "description": "Der Willkommensbereich für neue Mitglieder der Community."
+                },
+                "feedback": {
+                    "name": "Foren-Vorschläge & Feedback",
+                    "description": "Ideen für Funktionen, Vorschläge und Feedback aus der Community."
+                },
+                "anime": {
+                    "name": "Anime-Welt",
+                    "description": "Aktuelle Serien, Klassiker und Anime-Diskussionen."
+                },
+                "naruto": {
+                    "name": "Naruto-Universum",
+                    "description": "Naruto, Shippuden, Figuren, Techniken und Theorien."
+                },
+                "bleach": {
+                    "name": "Bleach-Universum",
+                    "description": "Ichigo, Soul Society, Bankai und TYBW-Diskussionen."
+                },
+                "shounen": {
+                    "name": "Shounen & Action",
+                    "description": "Jujutsu Kaisen, Demon Slayer, Hunter x Hunter und mehr."
+                },
+                "seinen": {
+                    "name": "Seinen & Psychologie",
+                    "description": "Dunkle Themen, Science-Fiction und psychologische Anime-Analysen."
+                },
+                "anime_recommendations": {
+                    "name": "Anime-Empfehlungen",
+                    "description": "Entdecke neue Anime-Serien und Empfehlungen nach Genres geordnet."
+                },
+                "manga": {
+                    "name": "Manga & Manhwa",
+                    "description": "Ein Leseklub für Manga, Manhwa, Manhua und Webtoons."
+                },
+                "manga_classics": {
+                    "name": "Manga-Leitfaden & Klassiker",
+                    "description": "Empfehlungen, Rezensionen und Lesereihenfolgen für gedruckte und digitale Manga."
+                },
+                "manhwa": {
+                    "name": "Manhwa & Webtoon",
+                    "description": "Solo Leveling, Eleceed, ORV und aufstrebende koreanische Serien."
+                },
+                "manga_recommendations": {
+                    "name": "Manga- & Webtoon-Empfehlungen",
+                    "description": "Fesselnde Empfehlungen für Manga, Manhwa und Webtoons."
+                },
+                "lists": {
+                    "name": "Listen & Ranglisten",
+                    "description": "Tier-Listen, Empfehlungen, Anime- und Lesetagebücher."
+                },
+                "tierlists": {
+                    "name": "Tier-Listen",
+                    "description": "Bewerte Figuren, Staffeln und Serien aus Anime und Manga."
+                },
+                "journals": {
+                    "name": "Anime- & Lesetagebücher",
+                    "description": "Spoilerfreie Notizen, Monatsziele und persönliche Listen."
+                },
+                "community": {
+                    "name": "Community & Leben",
+                    "description": "Plauderecke, Technologie, Gaming und kreative Inhalte."
+                },
+                "off_topic": {
+                    "name": "Off-Topic & Café",
+                    "description": "Freie Gespräche, Alltagsthemen und Kaffeeklatsch abseits von Anime und Manga."
+                },
+                "tech_gaming": {
+                    "name": "Technik & Gaming",
+                    "description": "Hardware, Software, Videospiele, Geräte und Technik-Talk."
+                },
+                "creative_art": {
+                    "name": "Fan-Art & Kreativecke",
+                    "description": "Teilt digitale Zeichnungen, Fan-Art und kreative Werke."
+                }
+            },
+            "threads": {
+                "rules": {
+                    "title": "Manux-Forenregeln",
+                    "content": "<h2>Regeln der Manux-Community</h2><ol><li>Diskutiert Ideen, ohne Personen anzugreifen.</li><li>Kennzeichnet Abschnitte mit Spoilern eindeutig.</li><li>Raubkopie-Links, Hassrede und Belästigung sind verboten.</li><li>Erstellt Themen in der passenden Anime- oder Manga-Kategorie.</li><li>Nennt Urheber und Quellen, wenn ihr Referenzen verwendet.</li></ol><p>Diese Regeln halten die Community sicher, spoilerbewusst und angenehm.</p>"
+                },
+                "welcome": {
+                    "title": "Willkommen bei Manux: Anime- und Manga-Leitfaden",
+                    "content": "<p>Manux ist für Fans von Anime, Manga, Manhwa und Webtoons gemacht. Diskutiert Werke, verfolgt euren Fortschritt und entdeckt Tier-Listen der Community.</p><p>Lest zuerst die angehefteten Regeln und wählt dann Naruto, Bleach, Shounen, Seinen oder Manhwa.</p>"
+                },
+                "intro": {
+                    "title": "Vorstellungsbereich: Stellt euch vor!",
+                    "content": "<p>Willkommen in der Manux-Community! Hier könnt ihr euch vorstellen, eure liebsten Anime und Manga teilen und euch mit anderen Mitgliedern vernetzen.</p><p>Welche Serien verfolgt ihr zurzeit am liebsten?</p>"
+                },
+                "feedback": {
+                    "title": "Vorschläge und Wünsche fürs Forum",
+                    "content": "<p>Wir möchten Manux gemeinsam weiterentwickeln. Teilt hier eure Vorschläge für neue Funktionen, Kategorien und allgemeines Feedback.</p>"
+                },
+                "naruto": {
+                    "title": "Naruto für Einsteiger: Leitfaden und Reihenfolge",
+                    "content": "<p>Naruto beginnt mit der Originalserie und wird mit Shippuden fortgesetzt. Hier geht es spoilerkontrolliert um Reihenfolge, Filler, Figurenentwicklung und Lieblingskämpfe.</p><p>Gebt vor Spoilern die Folge oder den Arc an.</p>"
+                },
+                "bleach": {
+                    "title": "Bleach-Leitfaden: Von Soul Society bis TYBW",
+                    "content": "<p>Bleach-Diskussionen sind nach Arcs geordnet: Shinigami-Grundlagen, Soul Society, Arrancar und Thousand-Year Blood War. Sprecht hier über Bankai, Figuren und Änderungen der Adaption.</p>"
+                },
+                "shounen": {
+                    "title": "Moderner Shounen-Vergleich: JJK, Demon Slayer und HxH",
+                    "content": "<p>Vergleicht Jujutsu Kaisen, Demon Slayer und Hunter x Hunter anhand ihrer Kraftsysteme, Kampfchoreografie und Figurenentwicklung. Begründet eure Meinung mit konkreten Szenen und Arcs.</p>"
+                },
+                "seinen": {
+                    "title": "Psychologie-Anime-Klub: Evangelion und Psycho-Pass",
+                    "content": "<p>Wir sprechen über Identität, Trauma, Technologie und Gesellschaft. Neon Genesis Evangelion und Psycho-Pass sind starke Einstiege; weitere Empfehlungen bitte mit Spoilerwarnung.</p>"
+                },
+                "anime_rec": {
+                    "title": "Unverzichtbare Anime-Empfehlungen für Einsteiger",
+                    "content": "<p>Eine kuratierte Auswahl herausragender Anime-Serien nach Genre – perfekt für Neulinge und erfahrene Fans auf der Suche nach Neuem.</p>"
+                },
+                "manga": {
+                    "title": "Ein Wegweiser für neue Manga-Leser",
+                    "content": "<p>Findet Empfehlungen nach Genre, Veröffentlichungsstatus und Kapitellänge. Vergleicht Print und Digital und teilt legale Plattformen.</p>"
+                },
+                "manga_rec": {
+                    "title": "Fesselnde Manga- und Webtoon-Empfehlungen",
+                    "content": "<p>Spannende Manga und Webtoons mit hohem Tempo, die man nicht aus der Hand legen kann. Teilt hier eure Favoriten.</p>"
+                },
+                "manhwa": {
+                    "title": "Manhwa-Einstieg: Von Solo Leveling bis Eleceed",
+                    "content": "<p>Solo Leveling bietet Action, Omniscient Reader vielschichtige Erzählung, The Greatest Estate Developer Humor und Weltenbau, Eleceed starke Figurenchemie.</p>"
+                },
+                "tiers": {
+                    "title": "Beliebte Anime- und Manhwa-Tier-Listen sind online",
+                    "content": "<p>Beliebte Werke wurden anhand von Community-Wertungen und Popularität in zwei Einstiegslisten eingeordnet. Erstellt eure eigene Rangliste und vergleicht sie mit der Community.</p>"
+                },
+                "offtopic": {
+                    "title": "Freier Plausch und tägliche Kaffeeecke",
+                    "content": "<p>Abschalten, den Alltag besprechen, Musik teilen oder einfach über alles außerhalb von Anime und Manga plaudern.</p>"
+                },
+                "tech": {
+                    "title": "Geräte und Apps für Anime & Manga",
+                    "content": "<p>Lest ihr Manga auf dem E-Reader oder Tablet? Teilt euer Hardware-Setup, Monitore, Kopfhörer und nützliche Tracking-Apps.</p>"
+                }
+            },
+            "blogs": {
+                "evangelion": {
+                    "title": "Evangelion heute erneut ansehen",
+                    "excerpt": "Einsamkeit, Verantwortung und Angst vor Nähe unter der Mecha-Oberfläche.",
+                    "content": "<p>Neon Genesis Evangelion bleibt weniger wegen der Roboterkämpfe als wegen der Figuren in Erinnerung, die einander immer wieder nicht erreichen. Shinjis Zögern ist keine einfache Schwäche, sondern eine Folge seiner Last.</p><p>Beim erneuten Ansehen lohnt es sich, zuerst auf aufgebaute und zerstörte Beziehungen zu achten, statt jedes Symbol entschlüsseln zu wollen.</p><p><em>Inspiriert von Anime Günlüğüm; eigens für Manux geschrieben.</em></p>"
+                },
+                "psychopass": {
+                    "title": "Psycho-Pass und der Preis einer sicheren Gesellschaft",
+                    "excerpt": "Freier Wille, Überwachung und Gerechtigkeit im Sibyl-System.",
+                    "content": "<p>Psycho-Pass fragt, ob eine Gesellschaft, die Risiken vor einer Tat misst, Frieden oder Gehorsam schafft. Akanes Weg ist der Versuch, in einem fehlerhaften System moralische Verantwortung zu bewahren.</p><p>Die Serie erklärt Technologie nicht pauschal zum Bösen, sondern untersucht den Preis abgegebener Urteilskraft.</p>"
+                },
+                "historical": {
+                    "title": "Warum historische Romance-Manga fesseln",
+                    "excerpt": "Epochenstimmung, politische Spannung und langsam wachsende Beziehungen.",
+                    "content": "<p>In historischen Romance-Manga ist der Schauplatz mehr als Dekoration. Hofregeln, Klassenunterschiede und politische Bündnisse bestimmen, welche Gefühle wann gezeigt werden dürfen.</p><p>Eine starke Serie verbindet romantische Spannung mit gesellschaftlichem Druck. Sora wa Akai Kawa no Hotori ist dafür ein guter Einstieg.</p>"
+                },
+                "orv": {
+                    "title": "Solo Leveling oder Omniscient Reader?",
+                    "excerpt": "Wie zwei beliebte Manhwa Tempo, Heldentum und Weltenbau behandeln.",
+                    "content": "<p>Solo Leveling bietet klare Ziele und eine schnelle Machtfantasie. Omniscient Reader definiert die Rollen von Erzähler, Leser und Held immer wieder neu.</p><p>Wer Spektakel und Tempo sucht, wählt Ersteres; wer vielschichtige Handlung und Teamdynamik möchte, eher Letzteres.</p>"
+                },
+                "eleceed": {
+                    "title": "Eleceed: Tempo, Humor und gefundene Familie",
+                    "excerpt": "Die Figurenchemie, die der Action Wärme gibt.",
+                    "content": "<p>Eleceeds größte Stärke sind nicht nur die Fähigkeitskämpfe, sondern auch die unerwartete Schüler-Mentor-Beziehung zwischen Jiwoo und Kayden. Humor macht die Figuren zwischen gefährlichen Begegnungen menschlich.</p><p>Wachstum bedeutet hier auch, einen Kreis des Vertrauens aufzubauen.</p>"
+                },
+                "northern_blade": {
+                    "title": "Stille Stärke in Legend of the Northern Blade",
+                    "excerpt": "Visuelles Erzählen, Rache und geduldige Figurenentwicklung.",
+                    "content": "<p>The Legend of the Northern Blade macht seinen Helden nicht vorschnell unbesiegbar. Jin Mu-Wons Weg wird von Verlust und Disziplin geprägt, wodurch die Kämpfe verdient wirken.</p><p>Scharfe Silhouetten und freie Flächen halten Bewegungen lesbar und bewahren zugleich das Gefühl der Einsamkeit.</p><p><em>Inspiriert von Harshit Sagars Manhwa-Texten; eigens für Manux geschrieben.</em></p>"
+                }
+            },
+            "blog_categories": {
+                "anime": {
+                    "name": "Anime-Rezensionen",
+                    "description": "Klassiker, aktuelle Serien und thematische Anime-Essays."
+                },
+                "manga": {
+                    "name": "Manga-Dossiers",
+                    "description": "Manga-Leseführer und Genreanalysen."
+                },
+                "manhwa": {
+                    "name": "Manhwa & Webtoon",
+                    "description": "Koreanische Comics, Webtoons und Leselisten."
+                }
+            },
+            "lists": {
+                "anime_title": "Beliebte Anime-Auswahl",
+                "anime_description": "Eine von der Community zusammengestellte Einstiegsliste beliebter Anime.",
+                "manga_title": "Beliebte Manga- & Manhwa-Auswahl",
+                "manga_description": "Eine Community-Auswahl beliebter Manga, Manhwa und Webtoons.",
+                "anime_tier_title": "Beliebte Anime-Tier-Liste",
+                "anime_tier_description": "Eine Einstiegsrangliste auf Basis von Community-Wertungen und Popularität.",
+                "manga_tier_title": "Beliebte Manhwa- & Manga-Tier-Liste",
+                "manga_tier_description": "Eine Einstiegsrangliste beliebter Werke aus der Community."
+            },
+            "seo": {
+                "description": "Manux ist eine Community-Plattform für Anime-, Manga-, Manhwa- und Webtoon-Diskussionen, Tier-Listen, Merklisten und eigene Rezensionen.",
+                "keywords": "Anime-Forum, Manga-Forum, Manhwa, Webtoon, Tier-Liste, Naruto, Bleach, Anime-Empfehlungen, Manga-Empfehlungen, Manux",
+                "home_title": "Manux | Anime-, Manga- und Manhwa-Community",
+                "forum_title": "Anime- & Manga-Forum | Manux",
+                "blog_title": "Anime-, Manga- und Manhwa-Artikel | Manux",
+                "library_title": "Anime- & Manga-Katalog | Manux",
+                "tierlists_title": "Anime- & Manhwa-Tier-Listen | Manux"
+            }
+        },
         "media": {
             "nav": {
                 "media": "Medienbibliothek",
@@ -19039,6 +19876,9 @@
             "dm_send": "Senden",
             "dm_send_failed": "Nachricht konnte nicht gesendet werden. Bitte erneut versuchen.",
             "dm_sending": "Wird gesendet...",
+            "dm_tab_all": "Alle",
+            "dm_tab_new": "Neuer Chat",
+            "dm_tab_unread": "Ungelesen",
             "dm_title": "Meine Nachrichten",
             "dm_type_message": "Nachricht schreiben...",
             "dm_typing": ":username schreibt...",
@@ -19231,6 +20071,7 @@
             "source_id": "Quell-ID",
             "message": "Nachricht",
             "errors": {
+                "archive_invalid": "Das Migrationsarchiv ist ungültig oder unsicher.",
                 "analysis_failed": "Quellanalyse fehlgeschlagen: :error",
                 "creation_failed": "Erstellung des Migrationslaufs fehlgeschlagen: :error",
                 "selection_failed": "Speichern der Auswahl fehlgeschlagen: :error",
@@ -19666,7 +20507,9 @@
                 "downloads": "Downloads",
                 "file_missing": "Anhangsdatei im Speicher nicht auffindbar.",
                 "file_too_large": "Die Datei überschreitet die maximale Größe von :max MB.",
+                "guest_upload_disabled": "Gastbenutzer können keine Dateien oder Bilder hochladen. Bitte melden Sie sich an.",
                 "invalid_extension": "Dateien mit der Endung :ext sind nicht zulässig.",
+                "login_required_to_upload": "Sie müssen sich anmelden, um Dateien oder Bilder hochzuladen.",
                 "max_file_size_mb": "Maximale Dateigröße (MB)",
                 "max_file_size_mb_help": "Maximal zulässige Dateigröße pro hochgeladenem Anhang in Megabyte.",
                 "max_per_post": "Maximale Anhänge pro Beitrag",
@@ -20173,6 +21016,7 @@
                 "format_paragraph": "Absatz (Normal)",
                 "heading": "Überschrift",
                 "image_prompt": "Bild-URL:",
+                "guest_upload_disabled": "Gastbenutzer können keine Dateien oder Bilder hochladen. Bitte melden Sie sich an.",
                 "insert": "Einfügen",
                 "insert_spoiler": "Spoiler einfügen",
                 "insert_table": "Tabelle einfügen",
@@ -20182,6 +21026,7 @@
                 "italic": "Kursiv",
                 "link": "Link",
                 "link_prompt": "Link-URL:",
+                "login_required_to_upload": "Sie müssen sich anmelden, um Dateien oder Bilder hochzuladen.",
                 "mention_placeholder": "@ eingeben, um Benutzer zu erwähnen",
                 "mode_markdown": "Markdown-Quelle",
                 "mode_preview": "Live-Vorschau",
@@ -20248,7 +21093,11 @@
                 "draft_discarded": "Entwurf verworfen.",
                 "draft_confirm_title": "Nicht gespeicherter Entwurf",
                 "draft_confirm_yes": "Wiederherstellen",
-                "draft_confirm_no": "Verwerfen"
+                "draft_confirm_no": "Verwerfen",
+                "loading_editor": "Editor wird geladen...",
+                "editor_load_error": "Rich-Editor konnte nicht geladen werden. Sie können es erneut versuchen oder den einfachen Editor verwenden.",
+                "use_plain_editor": "Mit einfachem Editor fortfahren",
+                "click_to_reply": "Klicken Sie, um eine Antwort zu schreiben..."
             },
             "scene_finder": {
                 "name": "Szenen-Finder",
@@ -21142,6 +21991,14 @@
                 "announcement_welcome": "Willkommen in unserer Community! Sie können an Diskussionen teilnehmen, Ihre Erfahrungen austauschen und Fragen stellen.",
                 "stats": "Statistiken"
             },
+            "home": {
+                "featured_community_title": "Ausgewählte Community-Kategorien",
+                "featured_community_desc": "Aktuelle Gespräche, allgemeine Diskussionen und Treffpunkte der Community.",
+                "popular_anime_title": "Beliebte Anime- & Manga-Titel",
+                "popular_anime_desc": "Kompakte Diskussionsräume für die meistdiskutierten Titel.",
+                "view_all_categories": "Alle Kategorien anzeigen",
+                "view_all_anime": "Alle Anime- & Manga-Titel anzeigen"
+            },
             "compiled_success": "Theme-CSS-Stylesheet erfolgreich kompiliert",
             "customizer": {
                 "tab_colors": "Farbschema",
@@ -21155,7 +22012,12 @@
                 "mode_dark": "Grau-Modus",
                 "mode_gray": "Grau-Modus",
                 "mode_light": "Heller Modus",
-                "mode_ocean": "Blauer Modus"
+                "mode_ocean": "Blauer Modus",
+                "font_preset_title": "Schriftart-Schema",
+                "font_preset_modern": "Modern",
+                "font_preset_jakarta": "Dynamisch",
+                "font_preset_editorial": "Editorial",
+                "font_preview_sample": "Aa"
             },
             "data_saver": {
                 "title": "Datensparmodus",
@@ -21316,7 +22178,8 @@
             "mobile_menu": "Hauptmenü",
             "navigation": {
                 "popular": "Beliebt",
-                "community": "Community"
+                "community": "Community",
+                "loading_page": "Seite wird geladen…"
             },
             "orientation_horizontal": "Kompakt",
             "orientation_vertical": "Autorenspalte",
@@ -21863,7 +22726,8 @@
             "too_many_redirects": "Die URL führte zu zu vielen Weiterleitungen.",
             "invalid_host": "Der URL-Host ist ungültig.",
             "dns_resolution_failed": "Der Domainname konnte nicht aufgelöst werden.",
-            "private_ip_forbidden": "Private und lokale Netzwerkadressen sind verboten."
+            "private_ip_forbidden": "Private und lokale Netzwerkadressen sind verboten.",
+            "given_data_invalid": "Die angegebenen Daten waren ungültig."
         },
         "visitors": {
             "title": "Neueste Profilbesucher",

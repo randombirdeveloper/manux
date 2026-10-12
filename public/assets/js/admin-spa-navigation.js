@@ -59,7 +59,7 @@
         if (!link || link.tagName !== 'A') return false;
         if (link.hasAttribute('target') && link.getAttribute('target') !== '_self') return false;
         if (link.hasAttribute('download')) return false;
-        if (link.hasAttribute('data-no-spa') || link.getAttribute('data-admin-spa') === 'off' || link.hasAttribute('data-no-boost')) return false;
+        if (link.hasAttribute('data-no-spa') || link.getAttribute('data-admin-spa') === 'off' || link.hasAttribute('data-no-boost') || link.getAttribute('data-full-navigation') === 'true') return false;
         if (link.dataset.method && link.dataset.method.toUpperCase() !== 'GET') return false;
         return isQualifyingUrl(link.getAttribute('href'));
     }

@@ -423,6 +423,40 @@
     animation: media-skeleton-loading 1.5s infinite;
 }
 
+.media-skeleton-box--cover {
+    width: 100%;
+    height: 169px;
+}
+
+.media-skeleton-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem;
+}
+
+.media-skeleton-box--title,
+.media-skeleton-box--summary,
+.media-skeleton-box--meta {
+    border-radius: 4px;
+}
+
+.media-skeleton-box--title {
+    width: 80%;
+    height: 1.25rem;
+}
+
+.media-skeleton-box--summary {
+    width: 60%;
+    height: 0.875rem;
+}
+
+.media-skeleton-box--meta {
+    width: 40%;
+    height: 0.75rem;
+    margin-top: 0.5rem;
+}
+
 @keyframes media-skeleton-loading {
     0% {
         background-position: 200% 0;

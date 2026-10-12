@@ -40,6 +40,14 @@ return [
         'announcement_welcome' => 'Topluluğumuza hoş geldiniz! Yeni tartışmalara katılabilir, deneyimlerinizi paylaşabilir ve sorularınızı sorabilirsiniz.',
         'stats' => 'İstatistikler',
     ],
+    'home' => [
+        'featured_community_title' => 'Öne Çıkan Topluluk Kategorileri',
+        'featured_community_desc' => 'Gündemdeki sohbetler, genel tartışmalar ve topluluk buluşma noktaları.',
+        'popular_anime_title' => 'Popüler Anime & Manga Yapımları',
+        'popular_anime_desc' => 'En çok konuşulan yapımlar için özel ve kompakt tartışma odaları.',
+        'view_all_categories' => 'Tüm kategorileri gör',
+        'view_all_anime' => 'Tüm anime & manga yapımlarını gör',
+    ],
     'compiled_success' => 'Tema CSS stil dosyası başarıyla derlendi',
     'customizer' => [
         'tab_colors' => 'Renk Şeması',
@@ -54,6 +62,11 @@ return [
         'mode_gray' => 'Gri Mod',
         'mode_light' => 'Açık Mod',
         'mode_ocean' => 'Mavi Mod',
+        'font_preset_title' => 'Yazı Tipi Şeması',
+        'font_preset_modern' => 'Modern',
+        'font_preset_jakarta' => 'Dinamik',
+        'font_preset_editorial' => 'Editoryal',
+        'font_preview_sample' => 'Aa',
     ],
     'data_saver' => [
         'title' => 'Veri Tasarrufu',
@@ -215,6 +228,7 @@ return [
     'navigation' => [
         'popular' => 'Popüler',
         'community' => 'Topluluk',
+        'loading_page' => 'Sayfa yükleniyor…',
     ],
     'orientation_horizontal' => 'Kompakt',
     'orientation_vertical' => 'Yazar sütunu',

@@ -46,6 +46,39 @@ final class DataSaverMediaFilterTest extends TestCase
         self::assertStringContainsString('data-src="https://example.com/avatar.png"', $result);
     }
 
+    public function testFilterCapturesResponsivePictureSources(): void
+    {
+        $html = '<picture><source media="(min-width: 800px)" srcset="https://example.com/wide.webp 1x, https://example.com/wide-2x.webp 2x"><img src="https://example.com/base.jpg" srcset="https://example.com/base-2x.jpg 2x" alt="Responsive"></picture>';
+        $result = DataSaverMediaFilter::filterHtml($html);
+        $withoutNoscript = (string)preg_replace('/<noscript>.*?<\/noscript>/s', '', $result);
+
+        self::assertStringNotContainsString(' srcset=', $withoutNoscript);
+        self::assertStringContainsString('data-srcset="https://example.com/wide.webp 1x, https://example.com/wide-2x.webp 2x"', $result);
+        self::assertStringContainsString('data-srcset="https://example.com/base-2x.jpg 2x"', $result);
+    }
+
+    public function testFilterCapturesProfileMediaPreviouslyExemptedByPath(): void
+    {
+        $html = '<img src="/assets/media/avatars/member.webp" class="sidebar-user-avatar-img" alt="Member">';
+        $result = DataSaverMediaFilter::filterHtml($html);
+        $withoutNoscript = (string)preg_replace('/<noscript>.*?<\/noscript>/s', '', $result);
+
+        self::assertStringNotContainsString(' src="/assets/media/avatars/member.webp"', $withoutNoscript);
+        self::assertStringContainsString('data-src="/assets/media/avatars/member.webp"', $result);
+        self::assertStringContainsString('data-media-type="avatar"', $result);
+    }
+
+    public function testFilterCapturesSvgAndImageInputSources(): void
+    {
+        $html = '<svg><image href="https://example.com/map.png" /></svg><input type="image" src="https://example.com/submit.png">';
+        $result = DataSaverMediaFilter::filterHtml($html);
+
+        self::assertStringContainsString('data-saver-href="https://example.com/map.png"', $result);
+        self::assertStringContainsString('data-saver-svg-image="1"', $result);
+        self::assertStringContainsString('data-src="https://example.com/submit.png"', $result);
+        self::assertStringContainsString('data-saver-input-image="1"', $result);
+    }
+
     public function testFilterVideoAndAudio(): void
     {
         $videoHtml = '<video src="https://example.com/clip.mp4" poster="https://example.com/preview.jpg" autoplay><source src="https://example.com/alt.mp4" /></video>';
@@ -85,10 +118,21 @@ final class DataSaverMediaFilterTest extends TestCase
         self::assertStringContainsString('data-saver-bg', $result);
     }
 
+    public function testFilterBackgroundShorthandImage(): void
+    {
+        $html = '<section style="background: #111 url(\'https://example.com/hero.webp\') center/cover no-repeat; min-height: 10rem"></section>';
+        $result = DataSaverMediaFilter::filterHtml($html);
+
+        self::assertStringNotContainsString('background:', $result);
+        self::assertStringContainsString('data-bg-image="https://example.com/hero.webp"', $result);
+        self::assertStringContainsString('min-height: 10rem', $result);
+    }
+
     public function testExemptionsAreNotModified(): void
     {
         $logoHtml = '<img src="/assets/img/logo.svg" class="site-logo" alt="Logo" />';
-        self::assertSame($logoHtml, DataSaverMediaFilter::filterHtml($logoHtml));
+        $logoResult = DataSaverMediaFilter::filterHtml($logoHtml);
+        self::assertStringContainsString('data-src="/assets/img/logo.svg"', $logoResult);
 
         $exemptHtml = '<img src="https://example.com/badge.png" data-no-data-saver alt="Exempt Badge" />';
         self::assertSame($exemptHtml, DataSaverMediaFilter::filterHtml($exemptHtml));

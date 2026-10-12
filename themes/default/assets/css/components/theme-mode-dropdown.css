@@ -104,11 +104,16 @@
     transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
-.theme-mode-option:hover,
+.theme-mode-option:hover {
+    background-color: var(--color-surface-hover);
+    color: var(--color-text);
+}
+
 .theme-mode-option:focus-visible {
     background-color: var(--color-surface-hover);
     color: var(--color-text);
-    outline: none;
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
 }
 
 .theme-mode-option[aria-checked="true"],

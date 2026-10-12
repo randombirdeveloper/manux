@@ -15,7 +15,7 @@ $siteAuthor = (string)($siteAuthor ?? '');
     ->enqueue('admin_login_js');
 ?>
 <!DOCTYPE html>
-<html lang="<?= htmlspecialchars($_SESSION['locale'] ?? 'en') ?>" class="dark admin-ui">
+<html lang="<?= htmlspecialchars($_SESSION['locale'] ?? 'en') ?>" class="dark admin-ui" hidden>
 <head>
     <?php \App\View\ViewRenderer::include($headPartial, get_defined_vars()); ?>
 </head>

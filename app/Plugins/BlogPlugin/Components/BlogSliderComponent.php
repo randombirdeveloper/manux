@@ -51,10 +51,10 @@ final class BlogSliderComponent extends AbstractComponent
     public function getEditableProps(): array
     {
         return [
-            'enabled' => 'boolean',
-            'period' => 'select',
+            'enabled' => 'toggle',
+            'period' => 'select:7d,30d,all',
             'limit' => 'number',
-            'autoplay' => 'boolean',
+            'autoplay' => 'toggle',
         ];
     }
 
@@ -105,9 +105,23 @@ final class BlogSliderComponent extends AbstractComponent
             $tenantId = 'default';
         }
 
-        $enabled = isset($props['enabled'])
-            ? (bool)$props['enabled']
-            : (bool)$settingsService->get('slider_enabled', true, $tenantId);
+        if (empty($props)) {
+            $pbProps = $this->resolvePageBuilderProps($tenantId);
+            if ($pbProps !== null) {
+                $props = $pbProps;
+            }
+        }
+
+        $enabled = true;
+        if (isset($props['enabled'])) {
+            $enabled = (bool)$props['enabled'];
+        } elseif ($settingsService !== null) {
+            $enabled = (bool)$settingsService->get('slider_enabled', true, $tenantId);
+        }
+
+        if (isset($props['visible']) && !(bool)$props['visible']) {
+            $enabled = false;
+        }
 
         if (!$enabled) {
             return '';
@@ -159,14 +173,27 @@ final class BlogSliderComponent extends AbstractComponent
                 default => __('blog.slider.views_period_30d', ['views' => (string)($post->getPeriodViews() ?? $post->getViewCount())]),
             };
 
-            $html .= '<div class="swiper-slide blog-hero-slide" role="group" aria-roledescription="slide" aria-label="' . htmlspecialchars(__('blog.slider.slide_number', ['number' => $index + 1])) . '" data-slide-index="' . $index . '">';
+            $coverType = $this->determineCoverType($post, $cover);
+
+            $html .= '<div class="swiper-slide blog-hero-slide" role="group" aria-roledescription="slide" aria-label="' . htmlspecialchars(__('blog.slider.slide_number', ['number' => $index + 1])) . '" data-slide-index="' . $index . '" data-cover-type="' . $coverType . '">';
             $html .= '<div class="blog-hero-slide__inner">';
 
-            if ($cover !== '') {
+            if ($coverType === 'poster') {
                 $loadingAttr = $index === 0 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
-                $html .= '<div class="blog-hero-slide__cover-wrap"><img src="' . $cover . '" alt="' . $title . '" class="blog-hero-slide__cover" ' . $loadingAttr . ' /></div>';
+                $html .= '<div class="blog-hero-slide__cover-wrap blog-hero-slide__cover-wrap--poster" data-cover-type="poster">';
+                $html .= '<div class="blog-hero-slide__cover-backdrop" style="background-image: url(\'' . $cover . '\');" aria-hidden="true"></div>';
+                $html .= '<img src="' . $cover . '" alt="' . $title . '" class="blog-hero-slide__cover blog-hero-slide__cover--poster" width="600" height="360" ' . $loadingAttr . ' onerror="this.onerror=null;this.closest(\'.blog-hero-slide__cover-wrap\').classList.add(\'blog-hero-slide__cover-wrap--placeholder\');this.style.display=\'none\';" />';
+                $html .= '</div>';
+            } elseif ($coverType === 'landscape') {
+                $loadingAttr = $index === 0 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+                $html .= '<div class="blog-hero-slide__cover-wrap blog-hero-slide__cover-wrap--landscape" data-cover-type="landscape">';
+                $html .= '<img src="' . $cover . '" alt="' . $title . '" class="blog-hero-slide__cover blog-hero-slide__cover--landscape" width="600" height="360" ' . $loadingAttr . ' onerror="this.onerror=null;this.closest(\'.blog-hero-slide__cover-wrap\').classList.add(\'blog-hero-slide__cover-wrap--placeholder\');this.style.display=\'none\';" />';
+                $html .= '</div>';
             } else {
-                $html .= '<div class="blog-hero-slide__cover-wrap blog-hero-slide__cover-wrap--placeholder"><i class="fa-solid fa-newspaper" aria-hidden="true"></i></div>';
+                $placeholderHtml = function_exists('render_blog_cover_placeholder')
+                    ? render_blog_cover_placeholder($post->getId() ?? $index, $title, 'normal')
+                    : '<i class="fa-solid fa-newspaper" aria-hidden="true"></i>';
+                $html .= '<div class="blog-hero-slide__cover-wrap blog-hero-slide__cover-wrap--placeholder" data-cover-type="placeholder">' . $placeholderHtml . '</div>';
             }
 
             $html .= '<div class="blog-hero-slide__content">';
@@ -276,6 +303,106 @@ final class BlogSliderComponent extends AbstractComponent
             return Container::getInstance()->get(BlogSettingsService::class);
         }
 
+        return null;
+    }
+
+    private function determineCoverType(BlogPost $post, string $cover): string
+    {
+        if ($cover === '') {
+            return 'placeholder';
+        }
+
+        $posterKeywords = ['anime', 'manga', 'manhwa', 'webtoon', 'light-novel', 'web-novel', 'novel', 'doujinshi', 'donghua'];
+
+        $categories = $post->getCategories();
+        foreach ($categories as $cat) {
+            $slug = strtolower((string)(method_exists($cat, 'getSlug') ? $cat->getSlug() : ($cat->slug ?? '')));
+            foreach ($posterKeywords as $keyword) {
+                if (str_contains($slug, $keyword)) {
+                    return 'poster';
+                }
+            }
+        }
+
+        $tags = $post->getTags();
+        foreach ($tags as $tag) {
+            $slug = strtolower((string)(method_exists($tag, 'getSlug') ? $tag->getSlug() : ($tag->slug ?? '')));
+            foreach ($posterKeywords as $keyword) {
+                if (str_contains($slug, $keyword)) {
+                    return 'poster';
+                }
+            }
+        }
+
+        return 'landscape';
+    }
+
+    private function resolvePageBuilderProps(string $tenantId): ?array
+    {
+        try {
+            if (function_exists('app') && app()->has(\App\View\PageBuilder\LayoutManager::class)) {
+                $layoutManager = app(\App\View\PageBuilder\LayoutManager::class);
+                $blogLayout = $layoutManager->getLayoutBySlug('blog', $tenantId);
+                if ($blogLayout !== null && !empty($blogLayout['layout_data'])) {
+                    $widgetProps = $this->findWidgetPropsInLayoutData($blogLayout['layout_data']);
+                    if ($widgetProps !== null) {
+                        return $widgetProps;
+                    }
+                }
+            }
+
+            if (function_exists('app') && app()->has(\App\View\Shell\ForumShell::class)) {
+                $forumShell = app(\App\View\Shell\ForumShell::class);
+                $shellDoc = $forumShell->resolveShellDocument($tenantId, 'default');
+                if (!empty($shellDoc->nodes)) {
+                    $widgetProps = $this->findWidgetPropsInNodes($shellDoc->nodes);
+                    if ($widgetProps !== null) {
+                        return $widgetProps;
+                    }
+                }
+            }
+        } catch (\Throwable $exception) {
+            error_log($exception->getMessage());
+        }
+
+        return null;
+    }
+
+    private function findWidgetPropsInNodes(array $nodes): ?array
+    {
+        foreach ($nodes as $node) {
+            $name = (string)($node['name'] ?? ($node['component'] ?? ''));
+            if ($name === 'blog_slider' || $name === 'blog-slider') {
+                return (array)($node['props'] ?? []);
+            }
+            if (!empty($node['children']) && is_array($node['children'])) {
+                $found = $this->findWidgetPropsInNodes($node['children']);
+                if ($found !== null) {
+                    return $found;
+                }
+            }
+        }
+        return null;
+    }
+
+    private function findWidgetPropsInLayoutData(array $layoutData): ?array
+    {
+        $sections = $layoutData['sections'] ?? [];
+        foreach ($sections as $section) {
+            $rows = $section['rows'] ?? [];
+            foreach ($rows as $row) {
+                $columns = $row['columns'] ?? [];
+                foreach ($columns as $column) {
+                    $widgets = $column['widgets'] ?? ($column['components'] ?? []);
+                    foreach ($widgets as $widget) {
+                        $name = (string)($widget['component'] ?? ($widget['name'] ?? ''));
+                        if ($name === 'blog_slider' || $name === 'blog-slider') {
+                            return (array)($widget['props'] ?? []);
+                        }
+                    }
+                }
+            }
+        }
         return null;
     }
 }

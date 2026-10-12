@@ -32,9 +32,11 @@ class ProductionBootstrapSeeder extends Seeder
             ? (int)$roles['super_admin']->id
             : 1;
 
-        $adminUser = $this->seedSuperAdmin($em, $superAdminRoleId);
-        $this->seedDefaultCategory($em);
+        $this->seedSuperAdmin($em, $superAdminRoleId);
         $this->seedInitialSettings($em);
+        (new ManuxCommunitySeeder())->run($em);
+        (new CommunityTaxonomySeeder())->run($em);
+        (new ResearchBlogSeeder())->run($em);
     }
 
     private function seedSuperAdmin(EntityManager $em, int $roleId): User
@@ -91,13 +93,13 @@ class ProductionBootstrapSeeder extends Seeder
     private function seedInitialSettings(EntityManager $em): void
     {
         $settings = [
-            'site_name' => $this->siteName ?: ($_ENV['APP_NAME'] ?? 'Manux Forum'),
+            'site_name' => $this->siteName ?: ($_ENV['APP_NAME'] ?? 'Manux'),
             'site_url' => $this->siteUrl ?: ($_ENV['APP_URL'] ?? 'http://127.0.0.1:8000'),
             'registration_open' => '1',
             'threads_per_page' => '20',
             'posts_per_page' => '15',
             'theme' => 'default',
-            'default_locale' => 'en',
+            'default_locale' => 'tr',
             'cache_driver' => 'file',
             'queue_driver' => 'file',
             'search_driver' => 'sql',

@@ -90,6 +90,37 @@ class ThemeResolutionService
         return 'crimson';
     }
 
+    public function resolveFontPreset(string $tenantId = 'default', ?int $userId = null): string
+    {
+        $themeName = $this->resolveTheme($tenantId, $userId);
+
+        if ($userId !== null && $userId > 0) {
+            $userPrefsRepo = $this->userPrefs ?? (function_exists('app') && app()->has(UserThemePreferenceRepositoryInterface::class) ? app(UserThemePreferenceRepositoryInterface::class) : null);
+            if ($userPrefsRepo !== null) {
+                $prefs = $userPrefsRepo->getPreferences($userId, $tenantId, $themeName);
+                if (!empty($prefs['font_preset']) && in_array($prefs['font_preset'], ['modern', 'jakarta', 'editorial'], true)) {
+                    return (string)$prefs['font_preset'];
+                }
+            }
+        }
+
+        $cookiePreset = $_COOKIE['theme_font_preset'] ?? null;
+        if (is_string($cookiePreset)) {
+            $cleanCookiePreset = strtolower(trim($cookiePreset));
+            if (in_array($cleanCookiePreset, ['modern', 'jakarta', 'editorial'], true)) {
+                return $cleanCookiePreset;
+            }
+        }
+
+        $defaultsService = $this->themeDefaultsService ?? (function_exists('app') && app()->has(\App\Modules\Experience\Application\Service\ThemeDefaultsService::class) ? app(\App\Modules\Experience\Application\Service\ThemeDefaultsService::class) : new \App\Modules\Experience\Application\Service\ThemeDefaultsService());
+        $siteDefaults = $defaultsService->getDefaults($themeName, $tenantId);
+        if (!empty($siteDefaults['font_preset']) && in_array($siteDefaults['font_preset'], ['modern', 'jakarta', 'editorial'], true)) {
+            return (string)$siteDefaults['font_preset'];
+        }
+
+        return 'modern';
+    }
+
     public function resolveThemeDefaults(string $tenantId = 'default', ?int $userId = null): array
     {
         $themeName = $this->resolveTheme($tenantId, $userId);
@@ -98,6 +129,7 @@ class ThemeResolutionService
 
         $siteDefaults['mode'] = $this->resolveMode($tenantId, $userId);
         $siteDefaults['accent'] = $this->resolveAccent($tenantId, $userId);
+        $siteDefaults['font_preset'] = $this->resolveFontPreset($tenantId, $userId);
 
         return $siteDefaults;
     }

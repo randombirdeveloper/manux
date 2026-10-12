@@ -102,6 +102,23 @@ final class PermissionSynchronizerTest extends TestCase
         self::assertSame(1, (int)$stmt->fetchColumn());
     }
 
+    public function testGuestRoleCanCreateThreadsAndPosts(): void
+    {
+        $this->synchronizer->sync($this->connection);
+        $pdo = $this->connection->getPdo();
+
+        $statement = $pdo->query(
+            "SELECT COUNT(*)
+             FROM role_permissions rp
+             INNER JOIN roles r ON r.id = rp.role_id
+             INNER JOIN permissions p ON p.id = rp.permission_id
+             WHERE (r.code = 'guest' OR r.slug = 'guest')
+             AND p.slug IN ('thread.create', 'post.create')"
+        );
+
+        self::assertSame(2, (int)$statement->fetchColumn());
+    }
+
     public function testLegacyAliasRoleAssignmentsAreCopiedToCanonical(): void
     {
         $pdo = $this->connection->getPdo();

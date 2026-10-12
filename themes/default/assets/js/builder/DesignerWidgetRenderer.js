@@ -189,6 +189,35 @@ export class DesignerWidgetRenderer {
       return `<div class="p-4 mb-3 rounded-xl border border-border bg-surface shadow-sm space-y-2.5"><p class="text-xs italic text-text-muted leading-relaxed">"${comment}"</p><div class="flex items-center gap-2 pt-2 border-t border-border/50"><div class="w-6 h-6 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center">${author.charAt(0)}</div><div><span class="font-bold text-xs block text-text-main">${author}</span>${role}</div></div></div>`;
     }
 
+    if (name === 'blog_slider' || name === 'blog-slider') {
+      const enabled = p.enabled !== false && p.enabled !== 'false' && p.enabled !== 0 && p.enabled !== '0';
+      const isVisible = p.visible !== false && p.visible !== 'false';
+      const isActive = enabled && isVisible;
+      const period = esc(p.period || '30d');
+      const limit = esc(p.limit || 5);
+      const autoplayBadge = (p.autoplay && p.autoplay !== 'false') ? '<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] bg-primary/10 text-primary border border-primary/20"><i class="fa-solid fa-play mr-1 text-[8px]"></i>Auto</span>' : '';
+      const statusBadge = isActive
+        ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"><i class="fa-solid fa-circle text-[6px] mr-1"></i>Active</span>'
+        : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-500/10 text-slate-400 border border-slate-500/20"><i class="fa-solid fa-circle text-[6px] mr-1"></i>Disabled</span>';
+
+      return `
+        <div class="p-3.5 mb-3 rounded-xl border border-border bg-surface shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-newspaper text-emerald-400 text-sm"></i>
+              <span class="font-bold text-xs">Blog Hero Slider</span>
+            </div>
+            ${statusBadge}
+          </div>
+          <div class="flex items-center gap-2 text-[11px] text-text-muted">
+            <span class="bg-base-200 px-2 py-0.5 rounded text-[10px]"><i class="fa-regular fa-clock mr-1"></i>${period}</span>
+            <span class="bg-base-200 px-2 py-0.5 rounded text-[10px]"><i class="fa-solid fa-list mr-1"></i>max ${limit}</span>
+            ${autoplayBadge}
+          </div>
+        </div>
+      `;
+    }
+
     const icon = displayInfo.icon || 'fa-cube text-brand-500';
     const label = displayInfo.label || node?.name || node?.id || '';
     return `<div class="p-4 rounded-xl border border-border bg-surface mb-3 flex items-center gap-3"><i class="fa-solid ${icon} text-lg text-primary"></i><div><h4 class="font-bold text-xs">${label}</h4><p class="text-[10px] text-text-muted mb-0">${node?.id || ''}</p></div></div>`;

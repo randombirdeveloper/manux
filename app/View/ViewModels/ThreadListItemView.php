@@ -6,9 +6,12 @@ namespace App\View\ViewModels;
 
 final class ThreadListItemView
 {
+    public readonly string $title;
+    public readonly ?string $categoryName;
+
     public function __construct(
         public readonly int $id,
-        public readonly string $title,
+        string $title,
         public readonly string $slug,
         public readonly int $categoryId,
         public readonly int $userId,
@@ -26,17 +29,20 @@ final class ThreadListItemView
         public readonly string $createdAt,
         public readonly string $updatedAt,
         public readonly string $lastPostAuthor,
-        public readonly ?string $categoryName = null,
+        public readonly int $lastPostAuthorId = 0,
+        ?string $categoryName = null,
         public readonly ?string $categorySlug = null,
         public readonly bool $isAdult = false
     ) {
+        $this->title = localized_value($title);
+        $this->categoryName = $categoryName !== null ? localized_value($categoryName) : null;
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
             'id' => $this->id,
-            'title' => $this->title,
+            'title' => localized_value($this->title),
             'slug' => $this->slug,
             'category_id' => $this->categoryId,
             'user_id' => $this->userId,
@@ -57,7 +63,8 @@ final class ThreadListItemView
             'created_at' => $this->createdAt,
             'updated_at' => $this->updatedAt,
             'last_post_author' => $this->lastPostAuthor,
-            'category_name' => $this->categoryName,
+            'last_post_author_id' => $this->lastPostAuthorId,
+            'category_name' => $this->categoryName !== null ? localized_value($this->categoryName) : null,
             'category_slug' => $this->categorySlug,
             default => null,
         };

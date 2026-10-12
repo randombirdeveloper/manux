@@ -77,6 +77,15 @@ class SpoilerPlugin implements PluginInterface
                 . '<script src="/plugins/spoiler/spoiler.js" defer></script>';
         });
 
+        ThemeHookEngine::getInstance()->addHook('thread_detail_head', function (): string {
+            if (!self::$attached) {
+                return '';
+            }
+
+            \App\View\Theme\StyleLoader::getInstance()->enqueue('spoiler_css')->enqueue('spoiler_js');
+            return '';
+        });
+
         Hook::addFilter('post.content.filter', function (string $content, array $context = []) use ($parser): string {
             if (!self::$attached) {
                 return $parser->stripSpoilers($content);

@@ -67,19 +67,15 @@ describe('Blog Anonymous Comment Card', () => {
 
         expect(checkbox.checked).toBe(false);
 
-        // Clicking the card label toggles
         card.click();
         expect(checkbox.checked).toBe(true);
 
-        // Clicking icon toggles back
         icon.click();
         expect(checkbox.checked).toBe(false);
 
-        // Clicking description toggles
         desc.click();
         expect(checkbox.checked).toBe(true);
 
-        // Clicking indicator toggles back
         indicator.click();
         expect(checkbox.checked).toBe(false);
     });
@@ -96,7 +92,6 @@ describe('Blog Anonymous Comment Card', () => {
         expect(nameInput.disabled).toBe(false);
         expect(nameInput.hasAttribute('required')).toBe(true);
 
-        // Toggle anonymous ON
         checkbox.checked = true;
         checkbox.dispatchEvent(new Event('change', { bubbles: true }));
 
@@ -105,7 +100,6 @@ describe('Blog Anonymous Comment Card', () => {
         expect(emailInput.disabled).toBe(true);
         expect(nameInput.hasAttribute('required')).toBe(false);
 
-        // Toggle anonymous OFF
         checkbox.checked = false;
         checkbox.dispatchEvent(new Event('change', { bubbles: true }));
 
@@ -119,43 +113,35 @@ describe('Blog Anonymous Comment Card', () => {
         const form = document.querySelector('form');
         const checkbox = document.querySelector('#is_anonymous');
 
-        // When unchecked
         checkbox.checked = false;
         let formData = new FormData(form);
         expect(formData.get('is_anonymous')).toBeNull();
 
-        // When checked
         checkbox.checked = true;
         formData = new FormData(form);
         expect(formData.get('is_anonymous')).toBe('1');
     });
 
     it('includes all required CSS card rules and states in form-and-toolbar.css', () => {
-        // Base card styling
         expect(cssContent).toContain('.blog-anon-card {');
         expect(cssContent).toContain('var(--color-surface-elevated)');
         expect(cssContent).toContain('var(--color-border)');
         expect(cssContent).toContain('var(--shadow-sm');
 
-        // Hover state
         expect(cssContent).toMatch(/\.blog-anon-card:hover\s*\{[^}]*border-color:\s*var\(--brand-border\)/);
         expect(cssContent).toMatch(/\.blog-anon-card:hover\s*\{[^}]*transform:\s*translateY\(-1px\)/);
 
-        // Checked state
         expect(cssContent).toContain('.blog-anon-card:has(.blog-anon-card__input:checked)');
         expect(cssContent).toContain('var(--brand-muted-bg)');
         expect(cssContent).toContain('var(--color-primary)');
 
-        // Keyboard focus
         expect(cssContent).toContain('.blog-anon-card:has(.blog-anon-card__input:focus-visible)');
         expect(cssContent).toMatch(/outline:\s*2px solid var\(--color-primary\)/);
 
-        // Reduced motion
         expect(cssContent).toContain('@media (prefers-reduced-motion: reduce)');
         expect(cssContent).toContain('transition: none !important');
         expect(cssContent).toContain('transform: none !important');
 
-        // Mobile responsiveness
         expect(cssContent).toContain('@media (max-width: 480px)');
     });
 });

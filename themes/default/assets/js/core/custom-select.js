@@ -242,6 +242,11 @@ export function renderCustomSelectDisplay(display, option, fallbackValue) {
     const icon = createCustomSelectIcon(iconName);
     display.replaceChildren();
 
+    const trigger = display.closest('[data-select-trigger]');
+    if (trigger && label) {
+        trigger.title = label;
+    }
+
     if (!icon) {
         display.textContent = label;
         return;
@@ -289,11 +294,10 @@ export function syncCustomSelect(container, skipEvent = false) {
             firstInp = inp;
         }
 
-        if (firstInp && !skipEvent) {
+        const nativeSelect = container._nativeSelect || (container.nextElementSibling?.tagName === 'SELECT' ? container.nextElementSibling : null);
+        if (firstInp && !skipEvent && !nativeSelect) {
             firstInp.dispatchEvent(new Event('change', { bubbles: true }));
         }
-
-        const nativeSelect = container._nativeSelect || (container.nextElementSibling?.tagName === 'SELECT' ? container.nextElementSibling : null);
         if (nativeSelect && nativeSelect.tagName === 'SELECT') {
             Array.from(nativeSelect.options).forEach(opt => {
                 opt.selected = selectedValues.includes(opt.value);
@@ -678,6 +682,30 @@ export function convertNativeSelectsToCustomSelects(root = document) {
         container._nativeSelect = nativeSelect;
         nativeSelect._customContainer = container;
         nativeSelect.parentNode?.insertBefore(container, nativeSelect);
+
+        if (options.length > 0 && typeof document !== 'undefined') {
+            try {
+                let maxTextWidth = 0;
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                if (ctx) {
+                    ctx.font = '13px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+                    options.forEach(o => {
+                        if (o.label) {
+                            const w = ctx.measureText(o.label).width;
+                            if (w > maxTextWidth) maxTextWidth = w;
+                        }
+                    });
+                }
+                if (maxTextWidth > 0) {
+                    const calculatedMinWidth = Math.ceil(maxTextWidth + 56);
+                    if (container.closest('.threads-toolbar__filters') || nativeSelect.closest('.threads-toolbar__filters')) {
+                        container.style.minWidth = calculatedMinWidth + 'px';
+                    }
+                }
+            } catch (_) {}
+        }
+
         syncCustomSelect(container, true);
 
         nativeSelect.addEventListener('focus', () => {

@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 load_partial('head', get_defined_vars());
 
+if (isset($shellModel) && $shellModel instanceof \App\View\ViewModels\ShellViewModel && !$shellModel->isShellNodeVisible('shell-header', 'shell-header-compact', 'header')) {
+    return;
+}
+
 $currentUserId = current_user_id() ?? 0;
 $currentUsername = (string)($_SESSION['username'] ?? ($_SESSION['user']['username'] ?? ''));
 $currentUserAvatar = !empty($currentUserAvatar)
@@ -34,9 +38,9 @@ if ($customHeaderHtml !== null && $customHeaderHtml !== '') {
 </a>
 <?php
 $impersonationMgr = new \App\Auth\ImpersonationManager();
-if ($impersonationMgr->isImpersonating()):
-    $impersonatedName = $currentUsername !== '' ? $currentUsername : ('#' . $currentUserId);
-?>
+    if ($impersonationMgr->isImpersonating()):
+        $impersonatedName = $currentUsername !== '' ? $currentUsername : ('#' . $currentUserId);
+        ?>
 <div class="bg-gradient-to-r from-purple-700 to-indigo-800 text-white px-4 py-2.5 flex items-center justify-between shadow-lg text-xs font-semibold z-50 sticky top-0" role="alert">
     <div class="flex items-center gap-2">
         <i class="fa-solid fa-user-secret text-sm animate-pulse"></i>

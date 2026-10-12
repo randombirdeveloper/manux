@@ -2,6 +2,9 @@
     container-type: inline-size;
     container-name: rich-editor;
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
     border-radius: var(--radius-xl, 1rem);
     border: 1px solid color-mix(in srgb, var(--color-border) 80%, transparent);
     background-color: var(--color-surface-elevated);
@@ -20,6 +23,69 @@
 .rich-editor-container.is-drag-over {
     border-color: var(--color-primary);
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 35%, transparent);
+}
+
+.rich-editor-lazy-status {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    border-radius: inherit;
+    color: var(--color-text-primary);
+    background: color-mix(in srgb, var(--color-surface-elevated) 90%, transparent);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+}
+
+.rich-editor-lazy-status.hidden {
+    display: none;
+    pointer-events: none;
+}
+
+@media (max-width: 719px) {
+    .rich-editor-container {
+        display: block;
+        overflow: visible;
+        border: 1px solid color-mix(in srgb, var(--color-border) 80%, transparent);
+        box-shadow: none;
+    }
+
+    .rich-editor-container:focus-within {
+        border-color: var(--color-primary);
+        box-shadow: none;
+    }
+
+    .rich-editor-body,
+    .rich-editor-split-grid,
+    .rich-editor-pane--markdown {
+        display: block !important;
+        position: relative;
+        z-index: 1;
+        min-height: 220px;
+        height: 100%;
+    }
+
+    .rich-editor-pane--visual,
+    .rich-editor-pane--preview {
+        display: none !important;
+    }
+
+    .rich-editor-source-textarea {
+        display: block !important;
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        height: 100%;
+        min-height: 220px !important;
+        border: none !important;
+        border-radius: 0;
+        box-shadow: none !important;
+        pointer-events: auto !important;
+        touch-action: manipulation;
+    }
 }
 
 .rich-editor-tabs {

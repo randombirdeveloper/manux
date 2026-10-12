@@ -1,7 +1,8 @@
 export function bindCategoryToggle() {
   var catToggleBtn = document.getElementById('sidebar-categories-toggle');
   var catExtraWrap = document.getElementById('sidebar-extra-categories');
-  if (catToggleBtn && catExtraWrap && !catToggleBtn.dataset.sidebarBound) {
+  if (catToggleBtn && catExtraWrap && !catToggleBtn.__catBound) {
+    catToggleBtn.__catBound = true;
     catToggleBtn.dataset.sidebarBound = 'true';
     catToggleBtn.addEventListener('click', function(e) {
       e.preventDefault();

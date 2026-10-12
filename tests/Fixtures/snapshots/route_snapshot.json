@@ -4141,6 +4141,35 @@
         "permission": "settings.view",
         "plugin": null
     },
+    "admin.maintenance.preview": {
+        "name": "admin.maintenance.preview",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Web\\MaintenancePreviewWebController",
+            "show"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.maintenance_preview",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/maintenance/preview",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "settings.view",
+        "plugin": null
+    },
     "admin.maintenance.prune": {
         "name": "admin.maintenance.prune",
         "scope": "web",
@@ -11013,6 +11042,40 @@
             ]
         }
     },
+    "api.v1.get.dm.messages": {
+        "name": "api.v1.get.dm.messages",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\DmChatApiController",
+            "messages"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/dm/messages",
+        "authenticated": false,
+        "permission": null,
+        "plugin": "direct_message",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                404,
+                422
+            ]
+        }
+    },
     "api.v1.get.dm.messages.id": {
         "name": "api.v1.get.dm.messages.id",
         "scope": "api",
@@ -11044,6 +11107,39 @@
                 400,
                 404,
                 422
+            ]
+        }
+    },
+    "api.v1.get.dm.recipients": {
+        "name": "api.v1.get.dm.recipients",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\DmChatApiController",
+            "recipients"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/dm/recipients",
+        "authenticated": false,
+        "permission": null,
+        "plugin": "direct_message",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401
             ]
         }
     },
@@ -11697,6 +11793,40 @@
                 404,
                 422,
                 401
+            ]
+        }
+    },
+    "api.v1.get.profile.moderation_info": {
+        "name": "api.v1.get.profile.moderation_info",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\ProfileModerationApiController",
+            "info"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/profile/{id}/moderation-info",
+        "authenticated": true,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                401,
+                403,
+                404
             ]
         }
     },
@@ -14578,6 +14708,41 @@
             ]
         }
     },
+    "api.v1.post.dm.delete": {
+        "name": "api.v1.post.dm.delete",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\DmChatApiController",
+            "delete"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/dm/delete",
+        "authenticated": false,
+        "permission": null,
+        "plugin": "direct_message",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403,
+                404
+            ]
+        }
+    },
     "api.v1.post.dm.delete.id": {
         "name": "api.v1.post.dm.delete.id",
         "scope": "api",
@@ -14613,6 +14778,40 @@
             ]
         }
     },
+    "api.v1.post.dm.read": {
+        "name": "api.v1.post.dm.read",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\DmChatApiController",
+            "read"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/dm/read",
+        "authenticated": false,
+        "permission": null,
+        "plugin": "direct_message",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                404,
+                422
+            ]
+        }
+    },
     "api.v1.post.dm.read.id": {
         "name": "api.v1.post.dm.read.id",
         "scope": "api",
@@ -14644,6 +14843,39 @@
                 400,
                 404,
                 422
+            ]
+        }
+    },
+    "api.v1.post.dm.seen": {
+        "name": "api.v1.post.dm.seen",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\DmChatApiController",
+            "seen"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/dm/seen",
+        "authenticated": false,
+        "permission": null,
+        "plugin": "direct_message",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401
             ]
         }
     },
@@ -14711,6 +14943,39 @@
                 400,
                 404,
                 422
+            ]
+        }
+    },
+    "api.v1.post.dm.typing": {
+        "name": "api.v1.post.dm.typing",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\DmChatApiController",
+            "typing"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/dm/typing",
+        "authenticated": false,
+        "permission": null,
+        "plugin": "direct_message",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401
             ]
         }
     },
@@ -15554,6 +15819,184 @@
                 404,
                 422,
                 401
+            ]
+        }
+    },
+    "api.v1.post.profile.ban": {
+        "name": "api.v1.post.profile.ban",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\ProfileModerationApiController",
+            "ban"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/profile/{id}/ban",
+        "authenticated": true,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403,
+                404,
+                422
+            ]
+        }
+    },
+    "api.v1.post.profile.change_role": {
+        "name": "api.v1.post.profile.change_role",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\ProfileModerationApiController",
+            "changeRole"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/profile/{id}/change-role",
+        "authenticated": true,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403,
+                404,
+                422
+            ]
+        }
+    },
+    "api.v1.post.profile.revoke_ban": {
+        "name": "api.v1.post.profile.revoke_ban",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\ProfileModerationApiController",
+            "revokeBan"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/profile/{id}/revoke-ban/{banId}",
+        "authenticated": true,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403,
+                404
+            ]
+        }
+    },
+    "api.v1.post.profile.revoke_warning": {
+        "name": "api.v1.post.profile.revoke_warning",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\ProfileModerationApiController",
+            "revokeWarning"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/profile/{id}/revoke-warning/{warningId}",
+        "authenticated": true,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403,
+                404
+            ]
+        }
+    },
+    "api.v1.post.profile.warn": {
+        "name": "api.v1.post.profile.warn",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\ProfileModerationApiController",
+            "warn"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/profile/{id}/warn",
+        "authenticated": true,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403,
+                404,
+                422
             ]
         }
     },

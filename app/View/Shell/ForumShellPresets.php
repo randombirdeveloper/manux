@@ -225,6 +225,23 @@ final class ForumShellPresets
                 ],
             ],
             [
+                'id' => 'sec-blog-slider', 'type' => 'container', 'role' => 'section',
+                'props' => ['background' => 'transparent', 'full_width' => false],
+                'children' => [
+                    [
+                        'id' => 'row-blog-slider', 'type' => 'container', 'role' => 'row', 'props' => ['gap' => 'md', 'align' => 'stretch'],
+                        'children' => [
+                            [
+                                'id' => 'col-blog-slider', 'type' => 'container', 'role' => 'column', 'props' => ['span' => 12],
+                                'children' => [
+                                    ['id' => 'w-blog-slider', 'type' => 'component', 'name' => 'blog_slider', 'props' => ['enabled' => true, 'period' => '30d', 'limit' => 5, 'autoplay' => false]],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+            [
                 'id' => 'sec-main', 'type' => 'container', 'role' => 'section',
                 'props' => ['background' => 'transparent', 'full_width' => false],
                 'children' => [
@@ -235,7 +252,7 @@ final class ForumShellPresets
                                 'id' => 'col-content', 'type' => 'container', 'role' => 'column', 'props' => ['span' => 8, 'span_wide' => 8],
                                 'children' => [
                                     ['id' => 'w-overview', 'type' => 'component', 'name' => 'forum-overview', 'props' => ['mode' => 'tabs']],
-                                    ['id' => 'w-categories', 'type' => 'component', 'name' => 'category-list', 'props' => ['show_icons' => true, 'show_subcategories' => true, 'columns' => 1, 'layout' => 'list']],
+                                    ['id' => 'w-categories', 'type' => 'component', 'name' => 'category-list', 'props' => ['show_icons' => true, 'show_subcategories' => false, 'columns' => 3, 'layout' => 'grid', 'limit' => 0]],
                                 ],
                             ],
                             [

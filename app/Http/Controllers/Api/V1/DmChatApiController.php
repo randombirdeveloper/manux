@@ -97,7 +97,7 @@ final class DmChatApiController extends ApiController
             return $this->jsonError('errors.unauthorized', 401);
         }
 
-        $cId = (int)$id;
+        $cId = (int)$id ?: (int)($request->getQueryParams()['id'] ?? $request->getQueryParams()['conversation_id'] ?? 0);
         $tenantId = (int)$request->getAttribute('tenant_id', 0);
 
         if (method_exists($this->manager, 'isParticipant') && !$this->manager->isParticipant($cId, $userId)) {
@@ -157,7 +157,8 @@ final class DmChatApiController extends ApiController
             return $this->jsonError('errors.unauthorized', 401);
         }
 
-        $cId = (int)$id;
+        $body = (array)$request->getParsedBody();
+        $cId = (int)$id ?: (int)($body['conversation_id'] ?? $body['id'] ?? 0);
         $tenantId = (int)$request->getAttribute('tenant_id', 0);
 
         if (method_exists($this->manager, 'isParticipant') && !$this->manager->isParticipant($cId, $userId)) {
@@ -180,7 +181,8 @@ final class DmChatApiController extends ApiController
             return $this->jsonError('errors.unauthorized', 401);
         }
 
-        $messageId = (int)$id;
+        $body = (array)$request->getParsedBody();
+        $messageId = (int)$id ?: (int)($body['message_id'] ?? $body['id'] ?? 0);
         if ($messageId <= 0) {
             return $this->jsonError('messages.dm_message_not_found', 404);
         }
@@ -200,8 +202,8 @@ final class DmChatApiController extends ApiController
             return $this->jsonError('errors.unauthorized', 401);
         }
 
-        $cId = (int)$id;
         $body = (array)$request->getParsedBody();
+        $cId = (int)$id ?: (int)($body['conversation_id'] ?? $body['id'] ?? 0);
         $isTyping = isset($body['is_typing']) ? (bool)$body['is_typing'] : true;
 
         $success = $this->manager->setTyping($cId, $userId, $isTyping);
@@ -215,8 +217,8 @@ final class DmChatApiController extends ApiController
             return $this->jsonError('errors.unauthorized', 401);
         }
 
-        $cId = (int)$id;
         $body = (array)$request->getParsedBody();
+        $cId = (int)$id ?: (int)($body['conversation_id'] ?? $body['id'] ?? 0);
         $lastSeenId = (int)($body['last_seen_message_id'] ?? $body['message_id'] ?? 0);
 
         $success = $this->manager->markSeen($cId, $userId, $lastSeenId);

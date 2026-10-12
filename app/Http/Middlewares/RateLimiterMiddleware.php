@@ -7,6 +7,8 @@ namespace App\Http\Middlewares;
 use App\Cache\Cache;
 use App\Exceptions\ExceptionHandler;
 use App\Exceptions\RateLimitExceededException;
+use App\Security\ClientIpResolver;
+use App\Security\ClientIpResolverInterface;
 use App\Tenancy\TenantContext;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -19,13 +21,20 @@ class RateLimiterMiddleware implements MiddlewareInterface
     private int $maxAttempts;
     private int $decaySeconds;
     private string $prefix;
+    private ClientIpResolverInterface $ipResolver;
 
-    public function __construct(?Cache $cache = null, int $maxAttempts = 1000, int $decaySeconds = 60, string $prefix = 'global')
-    {
+    public function __construct(
+        ?Cache $cache = null,
+        int $maxAttempts = 1000,
+        int $decaySeconds = 60,
+        string $prefix = 'global',
+        ?ClientIpResolverInterface $ipResolver = null
+    ) {
         $this->cache = $cache ?? new Cache();
         $this->maxAttempts = $maxAttempts;
         $this->decaySeconds = $decaySeconds;
         $this->prefix = $prefix;
+        $this->ipResolver = $ipResolver ?? new ClientIpResolver();
     }
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
@@ -36,7 +45,7 @@ class RateLimiterMiddleware implements MiddlewareInterface
         }
 
         $tenantId = (string)($request->getAttribute('tenant_id') ?? (TenantContext::getCurrentTenant() ?? 'global'));
-        $clientIp = $request->getServerParams()['REMOTE_ADDR'] ?? '127.0.0.1';
+        $clientIp = $this->ipResolver->resolve($request);
         $userId = $request->getAttribute('user_id');
         $isAuthenticated = is_numeric($userId) && (int)$userId > 0;
         $roleId = $isAuthenticated ? $request->getAttribute('role_id') : null;

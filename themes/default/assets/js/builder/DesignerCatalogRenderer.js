@@ -92,6 +92,8 @@ export class DesignerCatalogRenderer {
       'post-list': { title: 'text' },
       'search-box': { title: 'text' },
       'category-header': { title: 'text' },
+      blog_slider: { enabled: 'toggle', period: 'select:7d,30d,all', limit: 'number', autoplay: 'toggle' },
+      'blog-slider': { enabled: 'toggle', period: 'select:7d,30d,all', limit: 'number', autoplay: 'toggle' },
     };
     return defaults[componentName] || { title: 'text' };
   }

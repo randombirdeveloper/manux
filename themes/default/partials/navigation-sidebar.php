@@ -174,7 +174,10 @@ $sidebarNavState = in_array((string)($_COOKIE['sidebar_state'] ?? ($initialSideb
                     <li class="sidebar-nav__item">
                         <a href="<?= sanitize(function_exists('route') && \App\Core\Routing\RouteCatalog::getDefaultInstance()->has('admin.dashboard') ? route('admin.dashboard', [], $currentLocale) : (function_exists('admin_url') ? admin_url('') : route('admin.dashboard'))) ?>"
                             class="sidebar-nav__link"
-                            data-tooltip="<?= sanitize((string)__('theme.sidebar_nav.admin_cp', [], $currentLocale)) ?>">
+                            data-tooltip="<?= sanitize((string)__('theme.sidebar_nav.admin_cp', [], $currentLocale)) ?>"
+                            hx-boost="false"
+                            data-full-navigation="true"
+                            data-no-boost="true">
                             <i class="fa-solid fa-shield-halved sidebar-nav__icon text-primary"></i>
                             <span class="sidebar-nav__text"><?= sanitize((string)__('theme.sidebar_nav.admin_cp', [], $currentLocale)) ?></span>
                         </a>
@@ -183,6 +186,24 @@ $sidebarNavState = in_array((string)($_COOKIE['sidebar_state'] ?? ($initialSideb
             </ul>
         </div>
     <?php endif; ?>
+
+    <div class="sidebar-nav__section sidebar-nav__section--utilities">
+        <ul class="sidebar-nav__list">
+            <li class="sidebar-nav__item">
+                <button type="button"
+                        class="sidebar-nav__link sidebar-nav__link--button sidebar-nav__theme-customizer"
+                        data-theme-customizer-toggle
+                        data-sidebar-customizer-trigger
+                        data-tooltip="<?= sanitize((string)__('admin.theme_widget.title', [], $currentLocale)) ?>"
+                        aria-label="<?= sanitize((string)__('admin.theme_widget.title', [], $currentLocale)) ?>"
+                        aria-expanded="false"
+                        aria-controls="theme-customizer-panel">
+                    <i class="fa-solid fa-palette sidebar-nav__icon text-primary" aria-hidden="true"></i>
+                    <span class="sidebar-nav__text"><?= sanitize((string)__('admin.theme_widget.title', [], $currentLocale)) ?></span>
+                </button>
+            </li>
+        </ul>
+    </div>
 
     <div class="sidebar-nav__footer">
         <div class="sidebar-nav__badge-card">

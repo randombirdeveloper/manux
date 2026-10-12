@@ -37,7 +37,7 @@ $updateUrl = route('admin.topics.update', ['id' => $thread->id]);
                     <div class="admin-field-group">
                         <label class="admin-field-label" for="adminInputTitle">
                             <span><?= sanitize(__('admin.modules.topics.topic_title')) ?></span>
-                            <span class="admin-field-required" aria-hidden="true">*</span>
+                            <span class="admin-field-required required-tooltip" aria-hidden="true" data-tooltip="<?= sanitize((string)__('errors.required_field')) ?>">*</span>
                         </label>
                         <div class="admin-field-with-icon">
                             <span class="admin-field-icon" aria-hidden="true"><i class="fa-solid fa-heading"></i></span>

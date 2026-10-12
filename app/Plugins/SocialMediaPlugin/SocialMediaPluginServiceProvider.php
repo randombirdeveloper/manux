@@ -27,6 +27,7 @@ final class SocialMediaPluginServiceProvider implements FeatureProviderInterface
 
     public function boot(RuntimeContext $context): void
     {
+        SocialMediaPlugin::bootPlugin();
     }
 
     public function routes(): array

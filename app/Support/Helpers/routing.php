@@ -5,6 +5,72 @@ declare(strict_types=1);
 use App\Core\Container;
 use App\I18n\Translator;
 
+if (!function_exists('is_https')) {
+    function is_https(?\Psr\Http\Message\ServerRequestInterface $request = null): bool
+    {
+        $serverParams = $request?->getServerParams() ?? $_SERVER;
+
+        if (isset($serverParams['HTTPS']) && ($serverParams['HTTPS'] === 'on' || $serverParams['HTTPS'] === '1')) {
+            return true;
+        }
+
+        if (isset($serverParams['SERVER_PORT']) && (int)$serverParams['SERVER_PORT'] === 443) {
+            return true;
+        }
+
+        if ($request !== null && strtolower($request->getUri()->getScheme()) === 'https') {
+            return true;
+        }
+
+        $remoteAddr = (string)($serverParams['REMOTE_ADDR'] ?? '127.0.0.1');
+        $ipResolver = new \App\Security\ClientIpResolver();
+        if ($ipResolver->isTrustedProxy($remoteAddr)) {
+            $proto = $request?->getHeaderLine('X-Forwarded-Proto')
+                ?: ($serverParams['HTTP_X_FORWARDED_PROTO'] ?? ($serverParams['HTTP_X_FORWARDED_SCHEME'] ?? ''));
+            if ($proto !== '') {
+                $protos = explode(',', $proto);
+                if (strtolower(trim($protos[0])) === 'https') {
+                    return true;
+                }
+            }
+
+            $forwardedSsl = $request?->getHeaderLine('X-Forwarded-Ssl') ?: ($serverParams['HTTP_X_FORWARDED_SSL'] ?? '');
+            if (strtolower((string)$forwardedSsl) === 'on') {
+                return true;
+            }
+
+            $frontEndHttps = $request?->getHeaderLine('Front-End-Https') ?: ($serverParams['HTTP_FRONT_END_HTTPS'] ?? '');
+            if (strtolower((string)$frontEndHttps) === 'on') {
+                return true;
+            }
+
+            $forwardedPort = $request?->getHeaderLine('X-Forwarded-Port') ?: ($serverParams['HTTP_X_FORWARDED_PORT'] ?? '');
+            if ((int)$forwardedPort === 443) {
+                return true;
+            }
+
+            $cfVisitor = $request?->getHeaderLine('CF-Visitor') ?: ($serverParams['HTTP_CF_VISITOR'] ?? '');
+            if ($cfVisitor !== '') {
+                $visitor = json_decode((string)$cfVisitor, true);
+                if (is_array($visitor) && ($visitor['scheme'] ?? '') === 'https') {
+                    return true;
+                }
+            }
+        }
+
+        if (isset($_ENV['FORCE_HTTPS']) && filter_var($_ENV['FORCE_HTTPS'], FILTER_VALIDATE_BOOLEAN)) {
+            return true;
+        }
+
+        $appUrl = (string)(getenv('APP_URL') ?: '');
+        if (str_starts_with(strtolower($appUrl), 'https://')) {
+            return true;
+        }
+
+        return false;
+    }
+}
+
 if (!function_exists('site_url')) {
     function site_url(string $path = ''): string
     {
@@ -12,9 +78,22 @@ if (!function_exists('site_url')) {
             return $path;
         }
 
-        if (isset($_SERVER['HTTP_HOST']) && $_SERVER['HTTP_HOST'] !== '') {
-            $scheme = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ? 'https://' : 'http://';
-            $baseUrl = rtrim($scheme . $_SERVER['HTTP_HOST'], '/');
+        $remoteAddr = (string)($_SERVER['REMOTE_ADDR'] ?? '127.0.0.1');
+        $ipResolver = new \App\Security\ClientIpResolver();
+        $isTrusted = $ipResolver->isTrustedProxy($remoteAddr);
+
+        $host = '';
+        if ($isTrusted && !empty($_SERVER['HTTP_X_FORWARDED_HOST'])) {
+            $forwardedHosts = explode(',', (string)$_SERVER['HTTP_X_FORWARDED_HOST']);
+            $host = trim($forwardedHosts[0]);
+        }
+        if ($host === '' && !empty($_SERVER['HTTP_HOST'])) {
+            $host = (string)$_SERVER['HTTP_HOST'];
+        }
+
+        if ($host !== '') {
+            $scheme = is_https() ? 'https://' : 'http://';
+            $baseUrl = rtrim($scheme . $host, '/');
         } elseif (getenv('APP_URL') !== false && getenv('APP_URL') !== '') {
             $baseUrl = rtrim((string)getenv('APP_URL'), '/');
         } else {

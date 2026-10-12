@@ -177,6 +177,7 @@ class ImageProcessor
             return null;
         }
 
+        $size = max(1, $size);
         $target = imagecreatetruecolor($size, $size);
         imagealphablending($target, false);
         imagesavealpha($target, true);

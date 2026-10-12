@@ -12,11 +12,16 @@ import {
     getIntersectionObserver,
     activateSingleMedia,
     restoreMediaElements,
+    applyEcoMode,
     adaptMediaElements,
-    getBlockedCount,
-    setBlockedCount,
-    updateBlockedMediaCounter
+    loadImage,
+    loadImagesConcurrently
 } from './modules/DataSaverMediaAdapter.js';
+
+import {
+    getBlockedCount,
+    updateBlockedMediaCounter
+} from './modules/DataSaverMediaMetrics.js';
 
 import {
     openDatabase,
@@ -27,8 +32,17 @@ import {
 
 import {
     initMediaRegions,
-    restoreRegionMedia
+    restoreRegionMedia,
+    resolveMediaRegion,
+    getMediaRegionId,
+    getBlockedImages,
+    ensureRegionLoadButtons
 } from './modules/DataSaverRegionManager.js';
+
+import {
+    startMediaObserver,
+    stopMediaObserver
+} from './modules/DataSaverMediaObserver.js';
 
 import {
     syncAllControls,
@@ -39,13 +53,19 @@ export function applyOptimizationLevel(level) {
     applyLevelStyles(level);
 
     if (level === 'off') {
+        stopMediaObserver();
         restoreMediaElements(document, updateBlockedMediaCounter);
+    } else if (level === 'low') {
+        startMediaObserver(refreshMedia);
+        applyEcoMode(document, updateBlockedMediaCounter);
     } else {
-        adaptMediaElements(level, document, updateBlockedMediaCounter);
+        startMediaObserver(refreshMedia);
+        adaptMediaElements(document, true, createMediaOptions(level));
     }
 
-    initMediaRegions();
+    initMediaRegions('', loadImagesForRegion);
     syncAllControls(getSavedLevel(), level, getBlockedCount(), updateBlockedMediaCounter);
+    dispatchLevelEvents(level);
 }
 
 export function setLevel(lvl) {
@@ -60,20 +80,13 @@ export function init() {
         onSetLevel: setLevel,
         onSaveThread: saveThreadForOffline,
         onHtmxSwap: () => {
-            const eff = getEffectiveLevel();
-            if (eff !== 'off') {
-                adaptMediaElements(eff, document, updateBlockedMediaCounter);
-            }
-            initMediaRegions();
+            refreshMedia(document);
         },
         onSyncControls: () => {
             syncAllControls(getSavedLevel(), getEffectiveLevel(), getBlockedCount(), updateBlockedMediaCounter);
         },
         onRefreshMedia: (container) => {
-            const eff = getEffectiveLevel();
-            if (eff !== 'off') {
-                adaptMediaElements(eff, container, updateBlockedMediaCounter);
-            }
+            refreshMedia(container);
         },
         onNetworkChange: (isOffline) => {
             evaluateOptimization(isOffline, applyOptimizationLevel);
@@ -83,28 +96,71 @@ export function init() {
 
 export function refreshMedia(scope = document) {
     const eff = getEffectiveLevel();
-    if (eff !== 'off') {
-        adaptMediaElements(eff, scope, updateBlockedMediaCounter);
+    if (eff === 'off') {
+        restoreMediaElements(scope, updateBlockedMediaCounter);
+    } else if (eff === 'low') {
+        applyEcoMode(scope, updateBlockedMediaCounter);
+    } else {
+        adaptMediaElements(scope, false, createMediaOptions(eff));
     }
-    initMediaRegions();
+    initMediaRegions('', loadImagesForRegion);
 }
 
 export function processContainer(scope = document) {
     refreshMedia(scope);
 }
 
+function createMediaOptions(level) {
+    return {
+        effectiveLevel: level,
+        resolveMediaRegion,
+        getMediaRegionId,
+        callbacks: {
+            ensureRegionLoadButtons: (regionId = '') => ensureRegionLoadButtons(regionId, loadImagesForRegion)
+        }
+    };
+}
+
+function loadImagesForRegion(images, onComplete = null) {
+    loadImagesConcurrently(images, onComplete, createMediaOptions(getEffectiveLevel()).callbacks);
+}
+
+function loadAllImages() {
+    loadImagesForRegion(getBlockedImages());
+}
+
+function dispatchLevelEvents(level) {
+    if (typeof window === 'undefined' || typeof window.CustomEvent !== 'function') return;
+    const configured = getSavedLevel();
+    const blockedCount = getBlockedCount();
+    window.dispatchEvent(new CustomEvent('data-saver-level-changed', {
+        detail: { level, configured, blockedCount }
+    }));
+    window.dispatchEvent(new CustomEvent('data-saver:change', {
+        detail: { level: configured, appliedLevel: level, blockedCount }
+    }));
+}
+
 if (typeof window !== 'undefined') {
     window.DataSaver = {
         init,
         setLevel,
+        getLevel: getEffectiveLevel,
+        getAppliedLevel: getEffectiveLevel,
+        getConfiguredLevel: getSavedLevel,
+        getRawLevel: getSavedLevel,
         getSavedLevel,
         getEffectiveLevel,
+        getBlockedCount,
         applyOptimizationLevel,
         saveThreadForOffline,
         getAllSavedThreads,
         deleteSavedThread,
         restoreRegionMedia,
         activateSingleMedia,
+        loadSingleMedia: loadImage,
+        loadAllImages,
+        syncControls: () => syncAllControls(getSavedLevel(), getEffectiveLevel(), getBlockedCount(), updateBlockedMediaCounter),
         restoreMediaElements: (scope) => restoreMediaElements(scope, updateBlockedMediaCounter),
         refreshMedia,
         processContainer

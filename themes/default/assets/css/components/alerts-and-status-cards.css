@@ -139,6 +139,52 @@
     font-size: 15px;
 }
 
+.status-card--minimal {
+    padding: 6px 12px;
+    gap: 10px;
+    border-radius: 8px;
+    border-left-width: 3px;
+    box-shadow: none;
+    font-size: 12px;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+}
+
+.status-card--minimal .status-card__icon-wrap {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    font-size: 11px;
+    border-radius: 6px;
+}
+
+.status-card--minimal .status-card__title {
+    font-size: 12px;
+    font-weight: 600;
+    margin: 0;
+    line-height: 1.35;
+}
+
+.status-card--minimal .status-card__message {
+    font-size: 11.5px;
+    line-height: 1.35;
+}
+
+.status-card--minimal .status-card__secondary {
+    font-size: 11px;
+    margin-top: 2px;
+}
+
+.status-card--minimal .status-card__actions {
+    gap: 6px;
+}
+
+.status-card--minimal .status-card__close {
+    padding: 4px;
+    font-size: 11px;
+}
+
 .status-card--warning {
     border-left-color: #f59e0b;
     border-color: rgba(245, 158, 11, 0.3);

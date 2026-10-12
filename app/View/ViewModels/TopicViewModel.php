@@ -8,9 +8,12 @@ use JsonSerializable;
 
 final class TopicViewModel implements JsonSerializable
 {
+    public readonly string $title;
+    public readonly string $categoryName;
+
     public function __construct(
         public readonly int $id,
-        public readonly string $title,
+        string $title,
         public readonly string $slug,
         public readonly string $contentHtml,
         public readonly string $authorName,
@@ -22,17 +25,19 @@ final class TopicViewModel implements JsonSerializable
         public readonly bool $isLocked = false,
         public readonly bool $isPinned = false,
         public readonly array $tags = [],
-        public readonly string $categoryName = '',
+        string $categoryName = '',
         public readonly string $categoryUrl = '',
         public readonly string $tenantId = 'default'
     ) {
+        $this->title = localized_value($title);
+        $this->categoryName = localized_value($categoryName);
     }
 
     public static function fromArray(array $data): self
     {
         return new self(
             (int)($data['id'] ?? 0),
-            (string)($data['title'] ?? ''),
+            localized_value((string)($data['title'] ?? '')),
             (string)($data['slug'] ?? ''),
             (string)($data['content_html'] ?? ($data['content'] ?? '')),
             (string)($data['author_name'] ?? ($data['username'] ?? '')),
@@ -44,7 +49,7 @@ final class TopicViewModel implements JsonSerializable
             (bool)($data['is_locked'] ?? false),
             (bool)($data['is_pinned'] ?? false),
             (array)($data['tags'] ?? []),
-            (string)($data['category_name'] ?? ''),
+            localized_value((string)($data['category_name'] ?? '')),
             (string)($data['category_url'] ?? ''),
             (string)($data['tenant_id'] ?? 'default')
         );

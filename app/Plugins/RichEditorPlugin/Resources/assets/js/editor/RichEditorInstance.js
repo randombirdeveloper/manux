@@ -8,6 +8,7 @@ import { TableCell } from '@tiptap/extension-table-cell';
 import { TaskList } from '@tiptap/extension-task-list';
 import { TaskItem } from '@tiptap/extension-task-item';
 import { Image } from '@tiptap/extension-image';
+import Placeholder from '@tiptap/extension-placeholder';
 import {
   lowlight,
   ForumParagraph,
@@ -51,7 +52,7 @@ export class RichEditorInstance {
     this.emojiUrl = container.dataset.emojiUrl || window.__appConfig?.api?.emojis || '';
 
     this.labels = this.parseLabels();
-    this.currentMode = container.dataset.activeTab || 'visual';
+    this.currentMode = this.isMobileViewport() ? 'markdown' : (container.dataset.activeTab || 'visual');
     this.editor = null;
 
     this.toolbarHandler = new EditorToolbarHandler(this);
@@ -60,6 +61,10 @@ export class RichEditorInstance {
     this.draftManager = new DraftManager(this);
 
     this.init();
+  }
+
+  isMobileViewport() {
+    return typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 719px)').matches;
   }
 
   parseLabels() {
@@ -81,6 +86,7 @@ export class RichEditorInstance {
       'table_rows_prompt', 'table_cols_prompt', 'cancel', 'insert',
       'drag_drop_hint', 'bold', 'italic', 'underline', 'strike',
       'code', 'quote', 'heading', 'bullet_list', 'ordered_list', 'task_list',
+      'text_style', 'format_paragraph', 'format_h1', 'format_h2', 'format_h3', 'format_h4',
       'insert_table', 'insert_video', 'insert_spoiler', 'upload_image',
       'emoji_picker', 'source_mode', 'visual_mode', 'format_markdown', 'link',
       'heading1', 'heading2', 'heading3', 'table', 'divider',
@@ -88,7 +94,8 @@ export class RichEditorInstance {
       'ordered_list_desc', 'task_list_desc', 'quote_desc', 'code_desc',
       'table_desc', 'divider_desc',
       'draft_found', 'draft_restored', 'draft_discarded', 'draft_confirm_title',
-      'draft_confirm_yes', 'draft_confirm_no'
+      'draft_confirm_yes', 'draft_confirm_no',
+      'upload_failed', 'login_required_to_upload', 'guest_upload_disabled'
     ];
     const labels = {};
     keys.forEach(k => {
@@ -169,6 +176,9 @@ export class RichEditorInstance {
           TaskList,
           TaskItem.configure({ nested: true }),
           Image,
+          Placeholder.configure({
+            placeholder: this.container.dataset.placeholder || '',
+          }),
           Markdown,
           SlashCommandExtension.configure({
             labels: this.labels,

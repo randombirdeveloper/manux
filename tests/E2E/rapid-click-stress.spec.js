@@ -10,7 +10,6 @@ test.describe('Rapid Click and Last-Click-Wins Navigation Stress Test', () => {
             }
         });
 
-        // Add artificial network delay on navigation requests to simulate race conditions
         await page.route('**/*', async (route) => {
             const url = route.request().url();
             if (url.includes('/threads') || url.includes('/categories') || url.includes('/leaderboard')) {
@@ -24,8 +23,6 @@ test.describe('Rapid Click and Last-Click-Wins Navigation Stress Test', () => {
         const threadsLink = page.locator('a[href*="/threads"]').first();
         await expect(threadsLink).toBeVisible();
 
-        // 1. Rapid successive clicks between Threads and Home: Threads clicked, then Home clicked quickly
-        // Home is clicked last, so Home ("/") must win and settle
         const homeLink = page.locator('a[href="/"], .site-header__brand, .site-logo a').first();
         await expect(homeLink).toBeVisible();
 
@@ -35,12 +32,10 @@ test.describe('Rapid Click and Last-Click-Wins Navigation Stress Test', () => {
         await expect(page).toHaveURL(/\/$/, { timeout: 10000 });
         await expect(page.locator('#main-content')).toBeVisible();
 
-        // Ensure no lingering busy/inert or transitioning states
         await expect(page.locator('body')).not.toHaveClass(/is-page-transitioning/, { timeout: 5000 });
         await expect(page.locator('#main-content')).not.toHaveAttribute('aria-busy', 'true');
         await expect(page.locator('#main-content')).not.toHaveAttribute('inert', '');
 
-        // 2. Rapid repeated clicks on the exact same link (multi-click)
         for (let i = 0; i < 4; i++) {
             threadsLink.click({ delay: 5 }).catch(() => {});
         }
@@ -52,7 +47,6 @@ test.describe('Rapid Click and Last-Click-Wins Navigation Stress Test', () => {
         await expect(page.locator('#main-content')).not.toHaveAttribute('aria-busy', 'true');
         await expect(page.locator('#main-content')).not.toHaveAttribute('inert', '');
 
-        // 3. Verify no invisible overlay blocks clicks
         const isBlocked = await page.evaluate(() => {
             const point = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2);
             if (!point) return false;
@@ -61,7 +55,6 @@ test.describe('Rapid Click and Last-Click-Wins Navigation Stress Test', () => {
         });
         expect(isBlocked).toBe(false);
 
-        // 4. Normal subsequent navigation works smoothly without refresh
         await homeLink.click();
         await expect(page).toHaveURL(/\/$/, { timeout: 10000 });
         await expect(page.locator('#main-content')).toBeVisible();

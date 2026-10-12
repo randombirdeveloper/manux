@@ -3,7 +3,8 @@ export class HeaderMobileMenu {
     const btn = root.querySelector ? root.querySelector('#mobile-menu-toggle') : document.getElementById('mobile-menu-toggle');
     const menu = root.querySelector ? root.querySelector('#mobile-nav-menu') : document.getElementById('mobile-nav-menu');
 
-    if (btn && menu && !btn.dataset.headerBound) {
+    if (btn && menu && !btn.__headerBound) {
+      btn.__headerBound = true;
       btn.dataset.headerBound = 'true';
       const focusableSelectors = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -41,7 +42,8 @@ export class HeaderMobileMenu {
     const searchClose = root.querySelector ? root.querySelector('#mobile-search-close') : document.getElementById('mobile-search-close');
     const searchInput = root.querySelector ? root.querySelector('#mobile-search-input') : document.getElementById('mobile-search-input');
 
-    if (searchToggle && searchBar && !searchToggle.dataset.headerBound) {
+    if (searchToggle && searchBar && !searchToggle.__headerBound) {
+      searchToggle.__headerBound = true;
       searchToggle.dataset.headerBound = 'true';
 
       const openSearchBar = () => {
@@ -69,7 +71,8 @@ export class HeaderMobileMenu {
         }
       });
 
-      if (searchClose && !searchClose.dataset.headerBound) {
+      if (searchClose && !searchClose.__headerBound) {
+        searchClose.__headerBound = true;
         searchClose.dataset.headerBound = 'true';
         searchClose.addEventListener('click', (e) => {
           e.stopPropagation();

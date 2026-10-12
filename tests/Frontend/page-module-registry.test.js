@@ -64,7 +64,7 @@ describe('PageModuleRegistry', () => {
     expect(mountFn).not.toHaveBeenCalled();
   });
 
-  it('unmounts module when unmount is called on mounted root', () => {
+  it('unmounts module when unmount is called on mounted root', async () => {
     const mountFn = vi.fn();
     const unmountFn = vi.fn();
     document.body.innerHTML = '<div class="unmount-target"></div>';
@@ -75,7 +75,7 @@ describe('PageModuleRegistry', () => {
       unmount: unmountFn
     });
 
-    mountModules(document.body);
+    await mountModules(document.body);
     expect(mountFn).toHaveBeenCalled();
 
     unmountModules(document.body);
@@ -95,10 +95,9 @@ describe('PageModuleRegistry', () => {
       loader: asyncLoader
     });
 
-    mountModules(document.body);
+    await mountModules(document.body);
     expect(asyncLoader).toHaveBeenCalled();
 
-    await Promise.resolve();
     expect(asyncMount).toHaveBeenCalledWith(document.body);
   });
 });

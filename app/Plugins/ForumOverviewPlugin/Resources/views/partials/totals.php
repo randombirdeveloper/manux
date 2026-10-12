@@ -80,7 +80,9 @@ $showAvatar = $settings->shouldShowAvatarForBlock('forum_totals');
                 <div class="overview-total__latest">
                     <?php if ($showAvatar): ?>
                         <div class="overview-avatar-wrap">
-                            <?= $avatarProvider->getAvatar($latestId, $displayLatestName, 'xs') ?>
+                            <a href="<?= htmlspecialchars($latestUrl) ?>" class="overview-avatar-link" title="<?= htmlspecialchars($displayLatestName) ?>">
+                                <?= $avatarProvider->getAvatar($latestId, $displayLatestName, 'xs') ?>
+                            </a>
                         </div>
                     <?php endif; ?>
                     <a href="<?= htmlspecialchars($latestUrl) ?>">

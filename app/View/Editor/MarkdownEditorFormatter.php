@@ -33,6 +33,16 @@ class MarkdownEditorFormatter implements RichEditorFormatterInterface
         return $this->renderer->render($content, $ctx);
     }
 
+    public function renderBlog(string $content, ?RichContentContext $context = null): string
+    {
+        if (trim($content) === '') {
+            return '';
+        }
+
+        $ctx = $context ?? new RichContentContext(contentFormat: 'blog');
+        return $this->renderer->render($content, $ctx);
+    }
+
     public function sanitize(string $html): string
     {
         return $this->renderer->sanitize($html);

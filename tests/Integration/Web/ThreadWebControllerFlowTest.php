@@ -505,4 +505,127 @@ final class ThreadWebControllerFlowTest extends TestCase
         $body = (string)$response->getBody();
         self::assertStringContainsString('return_to=', $body);
     }
+
+    public function testStoreReplyGuestWithEmptyContentReturns422ForJsonRequest(): void
+    {
+        $thread = new Thread();
+        $thread->id = 74;
+        $thread->user_id = 10;
+        $thread->title = 'Guest Reply Thread';
+        $thread->content = 'Initial post content';
+        $thread->is_locked = false;
+        $this->store->save($thread);
+
+        $request = RouteFixtureFactory::createRequest(
+            method: 'POST',
+            path: route_path('posts.store', ['threadId' => 74]),
+            queryParams: [],
+            parsedBody: ['content' => '   '],
+            headers: ['Accept' => 'application/json'],
+            userId: null
+        )->withAttribute('is_guest_access', true)->withAttribute('guest_nickname', 'GuestTester');
+
+        $response = $this->controller->storeReply($request, 74);
+
+        self::assertSame(422, $response->getStatusCode());
+        $data = json_decode((string)$response->getBody(), true);
+        self::assertFalse($data['success']);
+        self::assertSame('content_required', $data['code']);
+    }
+
+    public function testStoreReplyGuestWithEmptyContentReturnsRedirectForHtmlRequest(): void
+    {
+        $thread = new Thread();
+        $thread->id = 75;
+        $thread->user_id = 10;
+        $thread->title = 'Guest Reply Thread Html';
+        $thread->content = 'Initial post content';
+        $thread->is_locked = false;
+        $this->store->save($thread);
+
+        $request = RouteFixtureFactory::createRequest(
+            method: 'POST',
+            path: route_path('posts.store', ['threadId' => 75]),
+            queryParams: [],
+            parsedBody: ['content' => ''],
+            headers: ['Accept' => 'text/html'],
+            userId: null
+        )->withAttribute('is_guest_access', true)->withAttribute('guest_nickname', 'GuestTester');
+
+        $response = $this->controller->storeReply($request, 75);
+
+        self::assertSame(302, $response->getStatusCode());
+        self::assertNotEmpty($_SESSION['flash_error'] ?? null);
+    }
+
+    public function testStoreReplyGuestWithNicknameCreatesPostWithAuthorName(): void
+    {
+        $thread = new Thread();
+        $thread->id = 76;
+        $thread->user_id = 10;
+        $thread->title = 'Guest Replying Thread';
+        $thread->content = 'Initial post content';
+        $thread->is_locked = false;
+        $this->store->save($thread);
+
+        $request = RouteFixtureFactory::createRequest(
+            method: 'POST',
+            path: route_path('posts.store', ['threadId' => 76]),
+            queryParams: [],
+            parsedBody: ['content' => 'Valid guest reply content'],
+            headers: [],
+            userId: null
+        )->withAttribute('is_guest_access', true)->withAttribute('guest_nickname', 'FriendlyGuest');
+
+        $response = $this->controller->storeReply($request, 76);
+
+        self::assertSame(302, $response->getStatusCode());
+        $posts = $this->store->findAll(Post::class);
+        $created = null;
+        foreach ($posts as $post) {
+            if ($post->content === 'Valid guest reply content') {
+                $created = $post;
+                break;
+            }
+        }
+        self::assertNotNull($created);
+        self::assertSame(0, $created->user_id);
+        self::assertSame('FriendlyGuest', $created->author_name);
+    }
+
+    public function testStoreThreadGuestWithNicknameCreatesThreadWithAuthorName(): void
+    {
+        $category = new Category();
+        $category->id = 1;
+        $category->name = 'General';
+        $this->store->save($category);
+
+        $request = RouteFixtureFactory::createRequest(
+            method: 'POST',
+            path: route_path('threads.store'),
+            queryParams: [],
+            parsedBody: [
+                'title' => 'Guest Topic Title',
+                'content' => 'This is a discussion created by a guest author',
+                'category_id' => 1,
+            ],
+            headers: [],
+            userId: null
+        )->withAttribute('is_guest_access', true)->withAttribute('guest_nickname', 'GuestAuthor');
+
+        $response = $this->controller->store($request);
+
+        self::assertSame(302, $response->getStatusCode());
+        $threads = $this->store->findAll(Thread::class);
+        $createdThread = null;
+        foreach ($threads as $t) {
+            if ($t->title === 'Guest Topic Title') {
+                $createdThread = $t;
+                break;
+            }
+        }
+        self::assertNotNull($createdThread);
+        self::assertSame(0, $createdThread->user_id);
+        self::assertSame('GuestAuthor', $createdThread->author_name);
+    }
 }

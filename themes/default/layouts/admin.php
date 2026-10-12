@@ -24,7 +24,7 @@ $safeAccentClass = in_array($defaultAccent, ['crimson', 'emerald', 'indigo', 'am
 $activeRouteName = (string)($activeRoute ?? '');
 ?>
 <!DOCTYPE html>
-<html lang="<?= sanitize($_SESSION['locale'] ?? $locale ?? 'tr') ?>" class="<?= $defaultMode === 'light' ? 'light' : 'dark' ?> <?= $safeAccentClass ?> admin-ui" data-theme="<?= sanitize($defaultMode) ?>" data-theme-accent="<?= sanitize($defaultAccent) ?>" data-default-mode="<?= sanitize($defaultMode) ?>" data-default-accent="<?= sanitize($defaultAccent) ?>">
+<html lang="<?= sanitize($_SESSION['locale'] ?? $locale ?? 'tr') ?>" class="<?= $defaultMode === 'light' ? 'light' : 'dark' ?> <?= $safeAccentClass ?> admin-ui" data-theme="<?= sanitize($defaultMode) ?>" data-theme-accent="<?= sanitize($defaultAccent) ?>" data-default-mode="<?= sanitize($defaultMode) ?>" data-default-accent="<?= sanitize($defaultAccent) ?>" hidden>
 <head<?php if ($spaAdminEnabled): ?> hx-head="merge"<?php endif; ?>>
     <?php \App\Core\FileLoader::include($headPartial, get_defined_vars()); ?>
 </head>

@@ -16,7 +16,13 @@ $showAvatar = $settings->shouldShowAvatarForBlock($blockKey ?? 'online_members')
       <div class="overview-item__identity">
         <?php if ($showAvatar): ?>
             <div class="overview-avatar-wrap">
-                <?= $avatarProvider->getAvatar($userId, $displayUsername, $settings->avatarSize) ?>
+                <?php if ($userUrl !== ''): ?>
+                    <a href="<?= sanitize($userUrl) ?>" class="overview-avatar-link" title="<?= htmlspecialchars($displayUsername) ?>">
+                        <?= $avatarProvider->getAvatar($userId, $displayUsername, $settings->avatarSize) ?>
+                    </a>
+                <?php else: ?>
+                    <?= $avatarProvider->getAvatar($userId, $displayUsername, $settings->avatarSize) ?>
+                <?php endif; ?>
             </div>
         <?php endif; ?>
 

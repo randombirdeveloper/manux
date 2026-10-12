@@ -35,7 +35,7 @@ $deleteUrl = route('admin.maintenance.poster.delete');
             </div>
         </div>
         <div class="admin-page-hero__actions">
-            <a href="/test/maintenance" target="_blank" class="admin-btn admin-btn--secondary">
+            <a href="<?= sanitize(route('admin.maintenance.preview')) ?>" target="_blank" class="admin-btn admin-btn--secondary">
                 <i class="fa-solid fa-arrow-up-right-from-square"></i>
                 <span><?= sanitize(__('admin.modules.maintenance.preview_btn')) ?></span>
             </a>

@@ -35,6 +35,12 @@ final class ThreadMutationViewRenderer
         $roleId = (int)$request->getAttribute('auth_role_id', 0);
         $prefixes = $this->resolvePrefixes($categoryId, $roleId);
 
+        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
+        $guestNickname = (string)$request->getAttribute('guest_nickname', '');
+        if ($guestNickname === '' && !empty($body['guest_nickname'])) {
+            $guestNickname = (string)$body['guest_nickname'];
+        }
+
         $html = $this->view->render('threads/create', [
             'categories' => $categories,
             'prefixes' => $prefixes,
@@ -44,6 +50,8 @@ final class ThreadMutationViewRenderer
             'oldContent' => $content,
             'oldCategoryId' => $categoryId,
             'oldPrefixId' => $prefixId,
+            'isGuest' => (bool)$request->getAttribute('is_guest_access', false),
+            'guestNickname' => $guestNickname,
         ], 'layouts/main');
         return new Psr7Response(400, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
     }

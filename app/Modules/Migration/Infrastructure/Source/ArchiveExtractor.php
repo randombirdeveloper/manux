@@ -27,7 +27,7 @@ final class ArchiveExtractor
     public function extractArchive(string $archiveFilePath, string $runUuid): string
     {
         if (!file_exists($archiveFilePath)) {
-            throw new RuntimeException("Archive file does not exist: {$archiveFilePath}");
+            throw new RuntimeException(__('errors.general'));
         }
 
         $targetDir = "{$this->scratchDir}/extracted_{$runUuid}";
@@ -37,7 +37,7 @@ final class ArchiveExtractor
 
         $realTargetDir = realpath($targetDir);
         if ($realTargetDir === false) {
-            throw new RuntimeException("Failed to resolve target directory: {$targetDir}");
+            throw new RuntimeException(__('errors.general'));
         }
 
         if (str_ends_with(strtolower($archiveFilePath), '.zip')) {
@@ -45,7 +45,7 @@ final class ArchiveExtractor
         } elseif (str_ends_with(strtolower($archiveFilePath), '.tar.gz') || str_ends_with(strtolower($archiveFilePath), '.tgz')) {
             $this->extractTarGz($archiveFilePath, $realTargetDir);
         } else {
-            throw new RuntimeException("Unsupported archive format: {$archiveFilePath}");
+            throw new RuntimeException(__('errors.general'));
         }
 
         return $realTargetDir;
@@ -62,13 +62,13 @@ final class ArchiveExtractor
     private function extractZip(string $zipPath, string $targetDir): void
     {
         if (!class_exists(ZipArchive::class)) {
-            throw new RuntimeException('ZipArchive extension is required to extract zip archives.');
+            throw new RuntimeException(__('errors.general'));
         }
 
         $zip = new ZipArchive();
         $res = $zip->open($zipPath);
         if ($res !== true) {
-            throw new RuntimeException("Failed to open zip archive, error code: {$res}");
+            throw new RuntimeException(__('errors.general'));
         }
 
         $totalBytes = 0;
@@ -76,7 +76,7 @@ final class ArchiveExtractor
 
         if ($numFiles > self::MAX_FILES_COUNT) {
             $zip->close();
-            throw new RuntimeException("Archive contains too many files ({$numFiles}), maximum allowed is " . self::MAX_FILES_COUNT);
+            throw new RuntimeException(__('errors.general'));
         }
 
         for ($i = 0; $i < $numFiles; $i++) {
@@ -92,13 +92,13 @@ final class ArchiveExtractor
 
             if ($entrySize > self::MAX_SINGLE_FILE_BYTES) {
                 $zip->close();
-                throw new RuntimeException("Single file in archive exceeds maximum allowed size: {$entryName}");
+                throw new RuntimeException(__('errors.general'));
             }
 
             $totalBytes += $entrySize;
             if ($totalBytes > self::MAX_TOTAL_UNCOMPRESSED_BYTES) {
                 $zip->close();
-                throw new RuntimeException("Total uncompressed size of archive exceeds safety limit (decompression bomb protection).");
+                throw new RuntimeException(__('errors.general'));
             }
         }
 
@@ -141,15 +141,47 @@ final class ArchiveExtractor
 
     private function extractTarGz(string $tarPath, string $targetDir): void
     {
-        $p = new \PharData($tarPath);
-        $p->extractTo($targetDir, null, true);
+        $archive = new \PharData($tarPath);
+        $totalBytes = 0;
+        $filesCount = 0;
+        $iterator = new \RecursiveIteratorIterator($archive, \RecursiveIteratorIterator::LEAVES_ONLY);
+
+        foreach ($iterator as $file) {
+            if (!$file instanceof \PharFileInfo) {
+                continue;
+            }
+
+            $relativePath = $iterator->getSubPathName();
+            $this->assertSafePath($relativePath);
+            if ($file->isLink() || ++$filesCount > self::MAX_FILES_COUNT || $file->getSize() > self::MAX_SINGLE_FILE_BYTES) {
+                throw new RuntimeException(__('errors.general'));
+            }
+
+            $totalBytes += $file->getSize();
+            if ($totalBytes > self::MAX_TOTAL_UNCOMPRESSED_BYTES) {
+                throw new RuntimeException(__('errors.general'));
+            }
+
+            $destination = $targetDir . '/' . $relativePath;
+            if ($file->isDir()) {
+                @mkdir($destination, 0775, true);
+                continue;
+            }
+            $destinationDir = dirname($destination);
+            if (!is_dir($destinationDir)) {
+                @mkdir($destinationDir, 0775, true);
+            }
+            if (!copy($file->getPathname(), $destination)) {
+                throw new RuntimeException(__('errors.general'));
+            }
+        }
     }
 
     private function assertSafePath(string $path): void
     {
         $normalized = str_replace('\\', '/', $path);
         if (str_starts_with($normalized, '/') || str_starts_with($normalized, '..') || str_contains($normalized, '/../')) {
-            throw new RuntimeException("Malicious path detected in archive (Zip-Slip attempt): {$path}");
+            throw new RuntimeException(__('errors.general'));
         }
     }
 

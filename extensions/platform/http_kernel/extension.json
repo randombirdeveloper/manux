@@ -154,8 +154,8 @@
             {
                 "alias": "security.rate_limit",
                 "service": "App\\Http\\Middlewares\\RateLimiterMiddleware",
-                "stage": "security",
-                "priority": 150,
+                "stage": "early",
+                "priority": 820,
                 "before": [],
                 "after": []
             },
