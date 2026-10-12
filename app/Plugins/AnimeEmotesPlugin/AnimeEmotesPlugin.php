@@ -106,11 +106,11 @@ final class AnimeEmotesPlugin implements PluginInterface, ConfigurablePluginInte
         $router->post('/admin/anime-emotes/store', [AdminAnimeEmotesController::class, 'store'], [], 'admin.anime_emotes.store');
         $router->get('/admin/anime-emotes/edit/{id}', [AdminAnimeEmotesController::class, 'edit'], [], 'admin.anime_emotes.edit');
         $router->post('/admin/anime-emotes/update/{id}', [AdminAnimeEmotesController::class, 'update'], [], 'admin.anime_emotes.update');
-        $router->post('/admin/anime-emotes/delete/{id}', [AdminAnimeEmotesController::class, 'destroy'], [], 'admin.anime_emotes.delete');
+        $router->delete('/admin/anime-emotes/delete/{id}', [AdminAnimeEmotesController::class, 'destroy'], [], 'admin.anime_emotes.delete');
 
         $router->get('/admin/anime-emotes/categories', [AdminAnimeEmotesController::class, 'categories'], [], 'admin.anime_emotes.categories');
         $router->post('/admin/anime-emotes/categories/store', [AdminAnimeEmotesController::class, 'storeCategory'], [], 'admin.anime_emotes.categories.store');
-        $router->post('/admin/anime-emotes/categories/delete/{id}', [AdminAnimeEmotesController::class, 'destroyCategory'], [], 'admin.anime_emotes.categories.delete');
+        $router->delete('/admin/anime-emotes/categories/delete/{id}', [AdminAnimeEmotesController::class, 'destroyCategory'], [], 'admin.anime_emotes.categories.delete');
         $router->post('/admin/anime-emotes/reorder', [AdminAnimeEmotesController::class, 'reorder'], [], 'admin.anime_emotes.reorder');
 
         $router->get('/api/v1/emotes/catalog', [AnimeEmotesApiController::class, 'catalog'], [], 'api.v1.emotes.catalog');

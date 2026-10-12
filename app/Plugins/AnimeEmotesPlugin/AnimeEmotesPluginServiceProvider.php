@@ -9,6 +9,8 @@ use App\Core\Features\FeatureProviderInterface;
 use App\Core\Features\FeatureType;
 use App\Core\I18n\TranslationSource;
 use App\Core\Path;
+use App\Core\Routing\RouteFileLoader;
+use App\Core\Routing\RouteScope;
 use App\Core\View\ViewSource;
 use Framework\Contracts\Extension\MigrationContributorInterface;
 use Framework\Contracts\Extension\RegistrationContext;
@@ -37,7 +39,10 @@ final class AnimeEmotesPluginServiceProvider implements FeatureProviderInterface
 
     public function routes(): array
     {
-        return [];
+        return array_merge(
+            RouteFileLoader::load(Path::plugin('AnimeEmotesPlugin', 'Infrastructure/Http/Routes/web.php'), RouteScope::WEB, 'anime_emotes'),
+            RouteFileLoader::load(Path::plugin('AnimeEmotesPlugin', 'Infrastructure/Http/Routes/api.php'), RouteScope::API, 'anime_emotes')
+        );
     }
 
     public function translations(): array

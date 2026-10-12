@@ -1,8 +1,8 @@
 {
     "version": "1.0.0",
-    "generated_at": "2026-10-08T20:07:48Z",
+    "generated_at": "2026-10-12T16:55:05Z",
     "total_permissions": 54,
-    "total_secured_routes": 453,
+    "total_secured_routes": 500,
     "permissions": [
         {
             "permission": "blog.edit_any",
@@ -418,18 +418,71 @@
                 "admin.plugins.toggle",
                 "admin.plugins.uninstall",
                 "admin.plugins.bulk",
+                "admin.plugins.check_updates",
+                "admin.plugins.test_connection",
+                "admin.plugins.marketplace_install",
+                "admin.plugins.marketplace_update",
+                "admin.antispam",
+                "admin.antispam.update",
+                "admin.attachments.settings",
+                "admin.attachments.settings.update",
                 "admin.plugins.forum_overview",
                 "admin.plugins.forum_overview.save",
                 "admin.plugins.forum_overview.reset",
+                "admin.plugins.multi_lang.settings",
+                "admin.plugins.multi_lang.update",
+                "admin.oauth.settings",
+                "admin.oauth.settings.update",
+                "admin.conceal.settings",
+                "admin.conceal.settings.update",
                 "admin.plugins.site_seo",
-                "admin.plugins.site_seo.update"
+                "admin.plugins.site_seo.update",
+                "admin.spa",
+                "admin.spa.update",
+                "admin.drafts.settings",
+                "admin.drafts.settings.update",
+                "admin.warnings",
+                "admin.warnings.reasons.store",
+                "admin.warnings.reasons.edit",
+                "admin.warnings.reasons.update",
+                "admin.warnings.reasons.delete",
+                "admin.anime_emotes.index",
+                "admin.anime_emotes.create",
+                "admin.anime_emotes.store",
+                "admin.anime_emotes.edit",
+                "admin.anime_emotes.update",
+                "admin.anime_emotes.delete",
+                "admin.anime_emotes.categories",
+                "admin.anime_emotes.categories.store",
+                "admin.anime_emotes.categories.delete",
+                "admin.anime_emotes.reorder",
+                "admin.content_shield.index",
+                "admin.content_shield.rules",
+                "admin.content_shield.rules.store",
+                "admin.content_shield.rules.delete",
+                "admin.content_shield.whitelist",
+                "admin.content_shield.whitelist.store",
+                "admin.content_shield.whitelist.delete",
+                "admin.content_shield.sandbox",
+                "admin.content_shield.incidents.confirm",
+                "admin.content_shield.incidents.dismiss"
             ],
             "scopes": [
                 "web"
             ],
             "plugins": [
+                "anti_spam",
+                "attachment",
                 "forum_overview",
-                "site_seo"
+                "multi_lang_content",
+                "oauth_google",
+                "reputation_conceal",
+                "site_seo",
+                "spa_navigation",
+                "topic_draft",
+                "warning_system",
+                "anime_emotes",
+                "content_shield"
             ]
         },
         {
@@ -1353,6 +1406,20 @@
             ]
         },
         {
+            "name": "api.v1.post.auth.passkey.login.options",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.post.auth.passkey.login.verify",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
             "name": "api.v1.get.social.followers",
             "scope": "api",
             "methods": [
@@ -1441,6 +1508,13 @@
             "scope": "web",
             "methods": [
                 "GET"
+            ]
+        },
+        {
+            "name": "api.v1.post.webhooks.inbound_reply",
+            "scope": "api",
+            "methods": [
+                "POST"
             ]
         },
         {
@@ -1620,6 +1694,27 @@
             ]
         },
         {
+            "name": "api.v1.get.maintenance.status",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.post.maintenance.bypass",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.post.telemetry.web_vitals",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
             "name": "threads.summarize",
             "scope": "web",
             "methods": [
@@ -1628,6 +1723,76 @@
         },
         {
             "name": "api.v1.moderation.ai.check",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.get.captcha.generate",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.post.captcha.verify",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.attachments.download",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "attachments.private.download",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "attachments.image",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.attachments.store",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.attachments.upload",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.attachments.import",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.attachments.destroy",
+            "scope": "api",
+            "methods": [
+                "DELETE"
+            ]
+        },
+        {
+            "name": "api.v1.attachments.delete",
             "scope": "api",
             "methods": [
                 "POST"
@@ -2159,6 +2324,27 @@
             ]
         },
         {
+            "name": "api.v1.get.drafts",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.post.drafts.save",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.post.drafts.delete",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
             "name": "2fa.setup",
             "scope": "web",
             "methods": [
@@ -2194,10 +2380,66 @@
             ]
         },
         {
+            "name": "api.v1.get.warnings.reasons",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.get.warnings.user",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.post.warnings.issue",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.post.warnings.revoke",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
             "name": "api.v1.get.push.key",
             "scope": "api",
             "methods": [
                 "GET"
+            ]
+        },
+        {
+            "name": "api.v1.emotes.catalog",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.emotes.search",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.content_shield.analyze",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.content_shield.incidents.action",
+            "scope": "api",
+            "methods": [
+                "POST"
             ]
         }
     ]

@@ -27,7 +27,7 @@ declare(strict_types=1);
                     <?= sanitize(__('auth.login_submit')) ?>
                 </a>
             <?php elseif (($reason ?? '') === \App\Domain\Enums\RestrictionReason::BIRTHDAY_MISSING->value): ?>
-                <a href="<?= sanitize(route('user.settings'), 'url') ?>" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-xl transition">
+                <a href="<?= sanitize(route('user.settings.index'), 'url') ?>" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-xl transition">
                     <?= sanitize(__('adult_content.update_birthday_action')) ?>
                 </a>
             <?php endif; ?>

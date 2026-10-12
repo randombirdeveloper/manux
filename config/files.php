@@ -8,6 +8,7 @@ return [
     'routes.web' => 'routes/web.php',
     'routes.api' => 'routes/api.php',
     'routes.registry' => 'routes/route_registry.php',
+    'routes.identity_access.auth_passkey_api' => 'app/Modules/IdentityAccess/Infrastructure/Http/Routes/auth_passkey_api.php',
     'database.seeder' => 'database/seeders/DatabaseSeeder.php',
     'database.migrations' => 'database/migrations',
     'storage.database' => 'storage/database.sqlite',

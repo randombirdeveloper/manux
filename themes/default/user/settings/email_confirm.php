@@ -23,7 +23,7 @@ $csrfToken = (string)($csrfToken ?? \App\Http\Middlewares\CsrfMiddleware::getTok
                 </p>
             </div>
 
-            <form method="POST" action="<?= sanitize(route('user.email_change.confirm_post')) ?>" class="space-y-4">
+            <form method="POST" action="<?= sanitize(route('user.email_change.confirm.post', ['token' => $token])) ?>" class="space-y-4">
                 <input type="hidden" name="csrf_token" value="<?= sanitize($csrfToken) ?>" />
                 <input type="hidden" name="token" value="<?= sanitize($token) ?>" />
 

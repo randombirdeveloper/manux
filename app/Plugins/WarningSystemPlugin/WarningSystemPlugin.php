@@ -81,7 +81,7 @@ class WarningSystemPlugin implements PluginInterface
         $router->post('/admin/warnings/reasons', [AdminWarningController::class, 'storeReason']);
         $router->get('/admin/warnings/reasons/edit/{id}', [AdminWarningController::class, 'editReason']);
         $router->post('/admin/warnings/reasons/update/{id}', [AdminWarningController::class, 'updateReason']);
-        $router->post('/admin/warnings/reasons/delete/{id}', [AdminWarningController::class, 'destroyReason']);
+        $router->delete('/admin/warnings/reasons/delete/{id}', [AdminWarningController::class, 'destroyReason']);
 
         $router->get('/api/v1/warnings/reasons', [WarningApiController::class, 'reasons']);
         $router->get('/api/v1/warnings/user/{id}', [WarningApiController::class, 'userWarnings']);

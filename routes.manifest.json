@@ -1,7 +1,7 @@
 {
     "version": "1.0.0",
-    "generated_at": "2026-10-08T20:07:48Z",
-    "total_routes": 633,
+    "generated_at": "2026-10-12T16:55:05Z",
+    "total_routes": 707,
     "routes": [
         {
             "name": "forum.index",
@@ -125,6 +125,126 @@
             "policy_type": "stable_admin"
         },
         {
+            "name": "admin.anime_emotes.index",
+            "path": "/admin/anime-emotes",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "anime_emotes",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.anime_emotes.categories",
+            "path": "/admin/anime-emotes/categories",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "anime_emotes",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.anime_emotes.categories.delete",
+            "path": "/admin/anime-emotes/categories/delete/{id}",
+            "scope": "web",
+            "methods": [
+                "DELETE"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "anime_emotes",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.anime_emotes.categories.store",
+            "path": "/admin/anime-emotes/categories/store",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "anime_emotes",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.anime_emotes.create",
+            "path": "/admin/anime-emotes/create",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "anime_emotes",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.anime_emotes.delete",
+            "path": "/admin/anime-emotes/delete/{id}",
+            "scope": "web",
+            "methods": [
+                "DELETE"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "anime_emotes",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.anime_emotes.edit",
+            "path": "/admin/anime-emotes/edit/{id}",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "anime_emotes",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.anime_emotes.reorder",
+            "path": "/admin/anime-emotes/reorder",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "anime_emotes",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.anime_emotes.store",
+            "path": "/admin/anime-emotes/store",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "anime_emotes",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.anime_emotes.update",
+            "path": "/admin/anime-emotes/update/{id}",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "anime_emotes",
+            "policy_type": "stable_admin"
+        },
+        {
             "name": "admin.announcements",
             "path": "/admin/announcements",
             "scope": "web",
@@ -170,6 +290,54 @@
             "authenticated": false,
             "permission": "settings.view",
             "plugin": "announcement",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.antispam",
+            "path": "/admin/antispam",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "anti_spam",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.antispam.update",
+            "path": "/admin/antispam",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "anti_spam",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.attachments.settings",
+            "path": "/admin/attachments/settings",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "attachment",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.attachments.settings.update",
+            "path": "/admin/attachments/settings",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "attachment",
             "policy_type": "stable_admin"
         },
         {
@@ -607,6 +775,30 @@
             "policy_type": "stable_admin"
         },
         {
+            "name": "admin.conceal.settings",
+            "path": "/admin/conceal/settings",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "reputation_conceal",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.conceal.settings.update",
+            "path": "/admin/conceal/settings",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "reputation_conceal",
+            "policy_type": "stable_admin"
+        },
+        {
             "name": "admin.contact",
             "path": "/admin/contact",
             "scope": "web",
@@ -628,6 +820,126 @@
             "authenticated": false,
             "permission": "settings.edit",
             "plugin": null,
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.content_shield.index",
+            "path": "/admin/content-shield",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "content_shield",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.content_shield.incidents.confirm",
+            "path": "/admin/content-shield/incidents/confirm/{id}",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "content_shield",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.content_shield.incidents.dismiss",
+            "path": "/admin/content-shield/incidents/dismiss/{id}",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "content_shield",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.content_shield.rules",
+            "path": "/admin/content-shield/rules",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "content_shield",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.content_shield.rules.delete",
+            "path": "/admin/content-shield/rules/delete/{id}",
+            "scope": "web",
+            "methods": [
+                "DELETE"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "content_shield",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.content_shield.rules.store",
+            "path": "/admin/content-shield/rules/store",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "content_shield",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.content_shield.sandbox",
+            "path": "/admin/content-shield/sandbox",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "content_shield",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.content_shield.whitelist",
+            "path": "/admin/content-shield/whitelist",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "content_shield",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.content_shield.whitelist.delete",
+            "path": "/admin/content-shield/whitelist/delete/{id}",
+            "scope": "web",
+            "methods": [
+                "DELETE"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "content_shield",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.content_shield.whitelist.store",
+            "path": "/admin/content-shield/whitelist/store",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "content_shield",
             "policy_type": "stable_admin"
         },
         {
@@ -712,6 +1024,30 @@
             "authenticated": false,
             "permission": "settings.view",
             "plugin": "page_builder",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.drafts.settings",
+            "path": "/admin/drafts/settings",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "topic_draft",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.drafts.settings.update",
+            "path": "/admin/drafts/settings",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "topic_draft",
             "policy_type": "stable_admin"
         },
         {
@@ -1944,6 +2280,18 @@
             "policy_type": "stable_admin"
         },
         {
+            "name": "admin.plugins.check_updates",
+            "path": "/admin/plugins/check-updates",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": null,
+            "policy_type": "stable_admin"
+        },
+        {
             "name": "admin.plugins.edit",
             "path": "/admin/plugins/edit/{id}",
             "scope": "web",
@@ -2017,6 +2365,78 @@
             "policy_type": "stable_admin"
         },
         {
+            "name": "admin.plugins.marketplace_install",
+            "path": "/admin/plugins/marketplace/install",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": null,
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.plugins.marketplace_update",
+            "path": "/admin/plugins/marketplace/update",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": null,
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.plugins.multi_lang.settings",
+            "path": "/admin/plugins/multi-language/settings",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "multi_lang_content",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.plugins.multi_lang.update",
+            "path": "/admin/plugins/multi-language/settings",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "multi_lang_content",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.oauth.settings",
+            "path": "/admin/plugins/oauth/{provider}",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "oauth_google",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.oauth.settings.update",
+            "path": "/admin/plugins/oauth/{provider}",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "oauth_google",
+            "policy_type": "stable_admin"
+        },
+        {
             "name": "admin.plugins.site_seo",
             "path": "/admin/plugins/site-seo",
             "scope": "web",
@@ -2038,6 +2458,42 @@
             "authenticated": false,
             "permission": "plugin.manage",
             "plugin": "site_seo",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.spa",
+            "path": "/admin/plugins/spa-navigation",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "spa_navigation",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.spa.update",
+            "path": "/admin/plugins/spa-navigation",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "spa_navigation",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.plugins.test_connection",
+            "path": "/admin/plugins/test-connection",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": null,
             "policy_type": "stable_admin"
         },
         {
@@ -3136,6 +3592,66 @@
             "policy_type": "stable_admin"
         },
         {
+            "name": "admin.warnings",
+            "path": "/admin/warnings",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "warning_system",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.warnings.reasons.store",
+            "path": "/admin/warnings/reasons",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "warning_system",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.warnings.reasons.delete",
+            "path": "/admin/warnings/reasons/delete/{id}",
+            "scope": "web",
+            "methods": [
+                "DELETE"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "warning_system",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.warnings.reasons.edit",
+            "path": "/admin/warnings/reasons/edit/{id}",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "warning_system",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.warnings.reasons.update",
+            "path": "/admin/warnings/reasons/update/{id}",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "warning_system",
+            "policy_type": "stable_admin"
+        },
+        {
             "name": "admin.webhook_deliveries",
             "path": "/admin/webhook-deliveries",
             "scope": "web",
@@ -3316,6 +3832,66 @@
             "policy_type": "localized_public"
         },
         {
+            "name": "api.v1.attachments.store",
+            "path": "/api/v1/attachments",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "attachment",
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.attachments.delete",
+            "path": "/api/v1/attachments/delete/{id}",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "attachment",
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.attachments.import",
+            "path": "/api/v1/attachments/import",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "attachment",
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.attachments.upload",
+            "path": "/api/v1/attachments/upload",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "attachment",
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.attachments.destroy",
+            "path": "/api/v1/attachments/{id}",
+            "scope": "api",
+            "methods": [
+                "DELETE"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "attachment",
+            "policy_type": "stable_machine"
+        },
+        {
             "name": "api.v1.post.auth.2fa.verify",
             "path": "/api/v1/auth/2fa/verify",
             "scope": "api",
@@ -3381,6 +3957,78 @@
             "scope": "api",
             "methods": [
                 "GET"
+            ],
+            "authenticated": true,
+            "permission": null,
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.post.auth.passkey.login.options",
+            "path": "/api/v1/auth/passkey/login/options",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.post.auth.passkey.login.verify",
+            "path": "/api/v1/auth/passkey/login/verify",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.post.auth.passkey.register.options",
+            "path": "/api/v1/auth/passkey/register/options",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": true,
+            "permission": null,
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.post.auth.passkey.register.verify",
+            "path": "/api/v1/auth/passkey/register/verify",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": true,
+            "permission": null,
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.get.auth.passkeys",
+            "path": "/api/v1/auth/passkeys",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": true,
+            "permission": null,
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.delete.auth.passkeys.id",
+            "path": "/api/v1/auth/passkeys/{id}",
+            "scope": "api",
+            "methods": [
+                "DELETE"
             ],
             "authenticated": true,
             "permission": null,
@@ -3592,6 +4240,30 @@
             "policy_type": "stable_machine"
         },
         {
+            "name": "api.v1.get.captcha.generate",
+            "path": "/api/v1/captcha/generate",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "anti_spam",
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.post.captcha.verify",
+            "path": "/api/v1/captcha/verify",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "anti_spam",
+            "policy_type": "stable_machine"
+        },
+        {
             "name": "api.v1.get.categories",
             "path": "/api/v1/categories",
             "scope": "api",
@@ -3769,6 +4441,30 @@
             "authenticated": true,
             "permission": null,
             "plugin": "media-library",
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.content_shield.analyze",
+            "path": "/api/v1/content-shield/analyze",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "content_shield",
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.content_shield.incidents.action",
+            "path": "/api/v1/content-shield/incidents/{id}/action",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "content_shield",
             "policy_type": "stable_machine"
         },
         {
@@ -3988,6 +4684,42 @@
             "policy_type": "stable_machine"
         },
         {
+            "name": "api.v1.post.drafts.delete",
+            "path": "/api/v1/drafts/delete",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "topic_draft",
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.get.drafts",
+            "path": "/api/v1/drafts/get",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "topic_draft",
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.post.drafts.save",
+            "path": "/api/v1/drafts/save",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "topic_draft",
+            "policy_type": "stable_machine"
+        },
+        {
             "name": "api.v1.get.emojis",
             "path": "/api/v1/emojis",
             "scope": "api",
@@ -3997,6 +4729,30 @@
             "authenticated": false,
             "permission": null,
             "plugin": "rich_editor",
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.emotes.catalog",
+            "path": "/api/v1/emotes/catalog",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "anime_emotes",
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.emotes.search",
+            "path": "/api/v1/emotes/search",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "anime_emotes",
             "policy_type": "stable_machine"
         },
         {
@@ -4262,6 +5018,30 @@
             "authenticated": true,
             "permission": null,
             "plugin": "media-library",
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.post.maintenance.bypass",
+            "path": "/api/v1/maintenance/bypass",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.get.maintenance.status",
+            "path": "/api/v1/maintenance/status",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": null,
             "policy_type": "stable_machine"
         },
         {
@@ -5274,6 +6054,18 @@
             "policy_type": "stable_machine"
         },
         {
+            "name": "api.v1.post.telemetry.web_vitals",
+            "path": "/api/v1/telemetry/web-vitals",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
             "name": "api.v1.get.theme.available",
             "path": "/api/v1/theme/available",
             "scope": "api",
@@ -6211,6 +7003,66 @@
             "policy_type": "stable_machine"
         },
         {
+            "name": "api.v1.post.warnings.issue",
+            "path": "/api/v1/warnings/issue",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "warning_system",
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.get.warnings.reasons",
+            "path": "/api/v1/warnings/reasons",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "warning_system",
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.post.warnings.revoke",
+            "path": "/api/v1/warnings/revoke/{id}",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "warning_system",
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.get.warnings.user",
+            "path": "/api/v1/warnings/user/{id}",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "warning_system",
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.post.webhooks.inbound_reply",
+            "path": "/api/v1/webhooks/inbound-reply",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
             "name": "api.v2.get.version",
             "path": "/api/v2/version",
             "scope": "api",
@@ -6232,6 +7084,42 @@
             "authenticated": false,
             "permission": null,
             "plugin": null,
+            "policy_type": "localized_public"
+        },
+        {
+            "name": "attachments.private.download",
+            "path": "/attachments/private/{id}/download",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "attachment",
+            "policy_type": "localized_public"
+        },
+        {
+            "name": "api.attachments.download",
+            "path": "/attachments/{id}/download",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "attachment",
+            "policy_type": "localized_public"
+        },
+        {
+            "name": "attachments.image",
+            "path": "/attachments/{id}/image/{variant}",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "attachment",
             "policy_type": "localized_public"
         },
         {

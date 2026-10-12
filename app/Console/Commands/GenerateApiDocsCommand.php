@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Console\CommandInterface;
+use App\Core\Routing\Export\OpenApiExporter;
+use App\Core\Routing\RouteCatalog;
 use App\Infrastructure\Documentation\OpenApiGenerator;
 use App\I18n\Translator;
 
@@ -29,34 +31,8 @@ class GenerateApiDocsCommand implements CommandInterface
         $written = file_put_contents($targetFile, $contents);
 
         $jsonFile = \App\Core\Path::public('openapi.json');
-        $jsonPayload = [
-            'openapi' => '3.0.0',
-            'info' => [
-                'title' => 'Forum API Documentation',
-                'version' => '3.0.0',
-                'description' => 'Enterprise Forum Platform API Specification',
-            ],
-            'paths' => [
-                '/api/v3/threads' => [
-                    'get' => [
-                        'summary' => 'List forum threads (API V3)',
-                        'responses' => [
-                            '200' => ['description' => 'Success'],
-                        ],
-                    ],
-                ],
-                '/api/health' => [
-                    'get' => [
-                        'summary' => 'System Health & Diagnostics',
-                        'responses' => [
-                            '200' => ['description' => 'Healthy'],
-                            '503' => ['description' => 'Unhealthy'],
-                        ],
-                    ],
-                ],
-            ],
-        ];
-        @file_put_contents($jsonFile, json_encode($jsonPayload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        $jsonPayload = (new OpenApiExporter())->export(RouteCatalog::getDefaultInstance());
+        file_put_contents($jsonFile, json_encode($jsonPayload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . PHP_EOL);
 
         if ($written === false) {
             echo __('cli.command_result', ['status' => __('cli.status_error'), 'message' => __('cli.apidocs_generation_failed')]) . PHP_EOL;

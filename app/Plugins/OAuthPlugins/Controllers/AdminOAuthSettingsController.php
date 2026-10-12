@@ -35,7 +35,7 @@ class AdminOAuthSettingsController
         $enabled = (bool)$this->settings->getSetting("oauth_{$providerKey}_enabled", true);
         $redirectUri = site_url("/auth/{$providerKey}/callback");
 
-        $form = FormBuilder::create(route("admin.oauth.{$providerKey}.update"), 'POST')
+        $form = FormBuilder::create(route('admin.oauth.settings.update', ['provider' => $providerKey]), 'POST')
             ->setSubmitLabel($this->translator->trans('admin.common.save'))
             ->toggle("oauth_{$providerKey}_enabled", [
                 'label' => $this->translator->trans('plugins.oauth.enable_provider', ['provider' => ucfirst($providerKey)]),
@@ -78,6 +78,6 @@ class AdminOAuthSettingsController
         $this->settings->setSetting("oauth_{$providerKey}_client_id", trim((string)($body["oauth_{$providerKey}_client_id"] ?? '')));
         $this->settings->setSetting("oauth_{$providerKey}_client_secret", trim((string)($body["oauth_{$providerKey}_client_secret"] ?? '')));
 
-        return new Psr7Response(302, ['Location' => route("admin.oauth.{$providerKey}")]);
+        return new Psr7Response(302, ['Location' => route('admin.oauth.settings', ['provider' => $providerKey])]);
     }
 }

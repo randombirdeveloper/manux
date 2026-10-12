@@ -30,8 +30,8 @@ final class Phase4ScenariosTest extends TestCase
         self::assertNotEmpty($jsonContent);
         $data = json_decode((string)$jsonContent, true);
         self::assertIsArray($data);
-        self::assertSame('3.0.0', $data['openapi']);
-        self::assertArrayHasKey('/api/v3/threads', $data['paths']);
+        self::assertSame('3.0.3', $data['openapi']);
+        self::assertArrayHasKey('/api/v1/threads', $data['paths']);
     }
 
     public function testMakePluginCommandScaffoldsPluginDirectoryStructure(): void

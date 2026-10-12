@@ -115,11 +115,11 @@ final class ContentShieldPlugin implements PluginInterface, ConfigurablePluginIn
         $router->get('/admin/content-shield', [AdminContentShieldController::class, 'index'], [], 'admin.content_shield.index');
         $router->get('/admin/content-shield/rules', [AdminContentShieldController::class, 'rules'], [], 'admin.content_shield.rules');
         $router->post('/admin/content-shield/rules/store', [AdminContentShieldController::class, 'storeRule'], [], 'admin.content_shield.rules.store');
-        $router->post('/admin/content-shield/rules/delete/{id}', [AdminContentShieldController::class, 'destroyRule'], [], 'admin.content_shield.rules.delete');
+        $router->delete('/admin/content-shield/rules/delete/{id}', [AdminContentShieldController::class, 'destroyRule'], [], 'admin.content_shield.rules.delete');
 
         $router->get('/admin/content-shield/whitelist', [AdminContentShieldController::class, 'whitelist'], [], 'admin.content_shield.whitelist');
         $router->post('/admin/content-shield/whitelist/store', [AdminContentShieldController::class, 'storeWhitelist'], [], 'admin.content_shield.whitelist.store');
-        $router->post('/admin/content-shield/whitelist/delete/{id}', [AdminContentShieldController::class, 'destroyWhitelist'], [], 'admin.content_shield.whitelist.delete');
+        $router->delete('/admin/content-shield/whitelist/delete/{id}', [AdminContentShieldController::class, 'destroyWhitelist'], [], 'admin.content_shield.whitelist.delete');
 
         $router->get('/admin/content-shield/sandbox', [AdminContentShieldController::class, 'sandbox'], [], 'admin.content_shield.sandbox');
         $router->post('/admin/content-shield/incidents/confirm/{id}', [AdminContentShieldController::class, 'confirmIncident'], [], 'admin.content_shield.incidents.confirm');

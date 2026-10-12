@@ -161,6 +161,151 @@
                 }
             }
         },
+        "/api/v1/attachments": {
+            "post": {
+                "operationId": "api.v1.attachments.store",
+                "summary": "Api v1 attachments store",
+                "tags": [
+                    "Attachment"
+                ],
+                "security": [],
+                "x-plugin": "attachment",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/attachments/delete/{id}": {
+            "post": {
+                "operationId": "api.v1.attachments.delete",
+                "summary": "Api v1 attachments delete",
+                "tags": [
+                    "Attachment"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "security": [],
+                "x-plugin": "attachment",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/attachments/import": {
+            "post": {
+                "operationId": "api.v1.attachments.import",
+                "summary": "Api v1 attachments import",
+                "tags": [
+                    "Attachment"
+                ],
+                "security": [],
+                "x-plugin": "attachment",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/attachments/upload": {
+            "post": {
+                "operationId": "api.v1.attachments.upload",
+                "summary": "Api v1 attachments upload",
+                "tags": [
+                    "Attachment"
+                ],
+                "security": [],
+                "x-plugin": "attachment",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/attachments/{id}": {
+            "delete": {
+                "operationId": "api.v1.attachments.destroy",
+                "summary": "Api v1 attachments destroy",
+                "tags": [
+                    "Attachment"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "security": [],
+                "x-plugin": "attachment",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
         "/api/v1/auth/2fa/verify": {
             "post": {
                 "operationId": "api.v1.post.auth.2fa.verify",
@@ -313,6 +458,176 @@
                         "$ref": "#/components/responses/Problem"
                     },
                     "401": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/passkey/login/options": {
+            "post": {
+                "operationId": "api.v1.post.auth.passkey.login.options",
+                "summary": "Api v1 post auth passkey login options",
+                "tags": [
+                    "Api"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/passkey/login/verify": {
+            "post": {
+                "operationId": "api.v1.post.auth.passkey.login.verify",
+                "summary": "Api v1 post auth passkey login verify",
+                "tags": [
+                    "Api"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/passkey/register/options": {
+            "post": {
+                "operationId": "api.v1.post.auth.passkey.register.options",
+                "summary": "Api v1 post auth passkey register options",
+                "tags": [
+                    "Api"
+                ],
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/passkey/register/verify": {
+            "post": {
+                "operationId": "api.v1.post.auth.passkey.register.verify",
+                "summary": "Api v1 post auth passkey register verify",
+                "tags": [
+                    "Api"
+                ],
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/passkeys": {
+            "get": {
+                "operationId": "api.v1.get.auth.passkeys",
+                "summary": "Api v1 get auth passkeys",
+                "tags": [
+                    "Api"
+                ],
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/passkeys/{id}": {
+            "delete": {
+                "operationId": "api.v1.delete.auth.passkeys.id",
+                "summary": "Api v1 delete auth passkeys id",
+                "tags": [
+                    "Api"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
                         "$ref": "#/components/responses/Problem"
                     }
                 }
@@ -861,6 +1176,56 @@
                         "$ref": "#/components/responses/Problem"
                     },
                     "403": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/captcha/generate": {
+            "get": {
+                "operationId": "api.v1.get.captcha.generate",
+                "summary": "Api v1 get captcha generate",
+                "tags": [
+                    "Anti_spam"
+                ],
+                "security": [],
+                "x-plugin": "anti_spam",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/captcha/verify": {
+            "post": {
+                "operationId": "api.v1.post.captcha.verify",
+                "summary": "Api v1 post captcha verify",
+                "tags": [
+                    "Anti_spam"
+                ],
+                "security": [],
+                "x-plugin": "anti_spam",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
                         "$ref": "#/components/responses/Problem"
                     }
                 }
@@ -1445,6 +1810,66 @@
                 }
             }
         },
+        "/api/v1/content-shield/analyze": {
+            "post": {
+                "operationId": "api.v1.content_shield.analyze",
+                "summary": "Api v1 content shield analyze",
+                "tags": [
+                    "Content_shield"
+                ],
+                "security": [],
+                "x-plugin": "content_shield",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/content-shield/incidents/{id}/action": {
+            "post": {
+                "operationId": "api.v1.content_shield.incidents.action",
+                "summary": "Api v1 content shield incidents action",
+                "tags": [
+                    "Content_shield"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "security": [],
+                "x-plugin": "content_shield",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
         "/api/v1/conversations": {
             "get": {
                 "operationId": "api.v1.get.conversations",
@@ -2002,6 +2427,81 @@
                 }
             }
         },
+        "/api/v1/drafts/delete": {
+            "post": {
+                "operationId": "api.v1.post.drafts.delete",
+                "summary": "Api v1 post drafts delete",
+                "tags": [
+                    "Topic_draft"
+                ],
+                "security": [],
+                "x-plugin": "topic_draft",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/drafts/get": {
+            "get": {
+                "operationId": "api.v1.get.drafts",
+                "summary": "Api v1 get drafts",
+                "tags": [
+                    "Topic_draft"
+                ],
+                "security": [],
+                "x-plugin": "topic_draft",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/drafts/save": {
+            "post": {
+                "operationId": "api.v1.post.drafts.save",
+                "summary": "Api v1 post drafts save",
+                "tags": [
+                    "Topic_draft"
+                ],
+                "security": [],
+                "x-plugin": "topic_draft",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
         "/api/v1/emojis": {
             "get": {
                 "operationId": "api.v1.get.emojis",
@@ -2011,6 +2511,56 @@
                 ],
                 "security": [],
                 "x-plugin": "rich_editor",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/emotes/catalog": {
+            "get": {
+                "operationId": "api.v1.emotes.catalog",
+                "summary": "Api v1 emotes catalog",
+                "tags": [
+                    "Anime_emotes"
+                ],
+                "security": [],
+                "x-plugin": "anime_emotes",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/emotes/search": {
+            "get": {
+                "operationId": "api.v1.emotes.search",
+                "summary": "Api v1 emotes search",
+                "tags": [
+                    "Anime_emotes"
+                ],
+                "security": [],
+                "x-plugin": "anime_emotes",
                 "responses": {
                     "200": {
                         "description": "Successful response"
@@ -2828,6 +3378,54 @@
                         "$ref": "#/components/responses/Problem"
                     },
                     "403": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/maintenance/bypass": {
+            "post": {
+                "operationId": "api.v1.post.maintenance.bypass",
+                "summary": "Api v1 post maintenance bypass",
+                "tags": [
+                    "Api"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/maintenance/status": {
+            "get": {
+                "operationId": "api.v1.get.maintenance.status",
+                "summary": "Api v1 get maintenance status",
+                "tags": [
+                    "Api"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
                         "$ref": "#/components/responses/Problem"
                     },
                     "404": {
@@ -5664,6 +6262,30 @@
                 }
             }
         },
+        "/api/v1/telemetry/web-vitals": {
+            "post": {
+                "operationId": "api.v1.post.telemetry.web_vitals",
+                "summary": "Api v1 post telemetry web vitals",
+                "tags": [
+                    "Api"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
         "/api/v1/theme/available": {
             "get": {
                 "operationId": "api.v1.get.theme.available",
@@ -8397,6 +9019,150 @@
                 ],
                 "security": [],
                 "x-plugin": "badge",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/warnings/issue": {
+            "post": {
+                "operationId": "api.v1.post.warnings.issue",
+                "summary": "Api v1 post warnings issue",
+                "tags": [
+                    "Warning_system"
+                ],
+                "security": [],
+                "x-plugin": "warning_system",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/warnings/reasons": {
+            "get": {
+                "operationId": "api.v1.get.warnings.reasons",
+                "summary": "Api v1 get warnings reasons",
+                "tags": [
+                    "Warning_system"
+                ],
+                "security": [],
+                "x-plugin": "warning_system",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/warnings/revoke/{id}": {
+            "post": {
+                "operationId": "api.v1.post.warnings.revoke",
+                "summary": "Api v1 post warnings revoke",
+                "tags": [
+                    "Warning_system"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "security": [],
+                "x-plugin": "warning_system",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/warnings/user/{id}": {
+            "get": {
+                "operationId": "api.v1.get.warnings.user",
+                "summary": "Api v1 get warnings user",
+                "tags": [
+                    "Warning_system"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "security": [],
+                "x-plugin": "warning_system",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem"
+                    }
+                }
+            }
+        },
+        "/api/v1/webhooks/inbound-reply": {
+            "post": {
+                "operationId": "api.v1.post.webhooks.inbound_reply",
+                "summary": "Api v1 post webhooks inbound reply",
+                "tags": [
+                    "Api"
+                ],
+                "security": [],
                 "responses": {
                     "200": {
                         "description": "Successful response"

@@ -64,7 +64,7 @@ final class LegacyContentProcessor
                 $profileUrl = '/u/' . urlencode($safeUser);
                 if (function_exists('route')) {
                     try {
-                        $profileUrl = route('users.profile', ['username' => $safeUser]);
+                        $profileUrl = route('user.profile', ['username' => $safeUser]);
                     } catch (\Throwable) {
                         $profileUrl = '/u/' . urlencode($safeUser);
                     }

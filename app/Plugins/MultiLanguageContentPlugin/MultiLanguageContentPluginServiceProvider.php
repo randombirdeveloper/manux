@@ -11,6 +11,8 @@ use App\Core\Features\FeatureProviderInterface;
 use App\Core\Features\FeatureType;
 use App\Core\I18n\TranslationSource;
 use App\Core\Path;
+use App\Core\Routing\RouteFileLoader;
+use App\Core\Routing\RouteScope;
 use App\Core\View\ViewSource;
 
 final class MultiLanguageContentPluginServiceProvider implements FeatureProviderInterface
@@ -30,7 +32,11 @@ final class MultiLanguageContentPluginServiceProvider implements FeatureProvider
 
     public function routes(): array
     {
-        return [];
+        return RouteFileLoader::load(
+            Path::plugin('MultiLanguageContentPlugin', 'Infrastructure/Http/Routes/web.php'),
+            RouteScope::WEB,
+            'multi_lang_content'
+        );
     }
 
     public function translations(): array

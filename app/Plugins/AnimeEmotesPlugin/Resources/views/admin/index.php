@@ -120,7 +120,7 @@ $totalEmotes = (int)($totalEmotes ?? 0);
                                         <a href="<?= sanitize(route('admin.anime_emotes.edit', ['id' => $emote->id])) ?>" class="btn btn--ghost btn--xs" title="<?= sanitize((string)__('anime_emotes.edit')) ?>">
                                             <i class="fa-solid fa-pen-to-square text-xs"></i>
                                         </a>
-                                        <form action="<?= sanitize(route('admin.anime_emotes.delete', ['id' => $emote->id])) ?>" method="POST" class="inline" data-confirm="<?= sanitize((string)__('anime_emotes.delete_confirm_title')) ?>" <?= confirmation_dataset(route('admin.anime_emotes.delete', ['id' => $emote->id]), 'POST') ?>>
+                                        <form action="<?= sanitize(route('admin.anime_emotes.delete', ['id' => $emote->id])) ?>" method="POST" class="inline" data-confirm="<?= sanitize((string)__('anime_emotes.delete_confirm_title')) ?>" <?= confirmation_dataset(route('admin.anime_emotes.delete', ['id' => $emote->id]), 'DELETE') ?>>
                                             <button type="submit" class="btn btn--ghost btn--xs text-danger hover:text-red-400" title="<?= sanitize((string)__('anime_emotes.delete')) ?>">
                                                 <i class="fa-solid fa-trash-can text-xs"></i>
                                             </button>

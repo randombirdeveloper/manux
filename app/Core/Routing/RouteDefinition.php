@@ -63,7 +63,9 @@ final class RouteDefinition
             : null;
         $this->plugin = $plugin;
         $this->authenticated = $authenticated;
-        $this->responses = $responses;
+        $this->responses = $responses !== [] || $scope !== RouteScope::API
+            ? $responses
+            : ['success' => [200], 'errors' => [400, 404, 422]];
 
         $defaultNavigation = [
             'home' => false,

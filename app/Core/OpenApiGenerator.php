@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Core\Routing\Export\OpenApiExporter;
+use App\Core\Routing\RouteCatalog;
+
 class OpenApiGenerator implements OpenApiGeneratorInterface
 {
     private string $title;
@@ -17,33 +20,7 @@ class OpenApiGenerator implements OpenApiGeneratorInterface
 
     public function generateSpecArray(): array
     {
-        return [
-            'openapi' => '3.0.3',
-            'info' => [
-                'title' => $this->title,
-                'version' => $this->version,
-            ],
-            'paths' => [
-                '/api/v1/health' => [
-                    'get' => [
-                        'summary' => 'System Health Check',
-                        'responses' => [
-                            '200' => [
-                                'description' => 'Healthy',
-                            ],
-                        ],
-                    ],
-                ],
-            ],
-            'components' => [
-                'securitySchemes' => [
-                    'BearerAuth' => [
-                        'type' => 'http',
-                        'scheme' => 'bearer',
-                    ],
-                ],
-            ],
-        ];
+        return (new OpenApiExporter($this->title, $this->version))->export(RouteCatalog::getDefaultInstance());
     }
 
     public function generateJson(): string

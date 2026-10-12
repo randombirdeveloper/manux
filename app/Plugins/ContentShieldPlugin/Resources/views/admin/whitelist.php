@@ -77,7 +77,7 @@ $whitelist = $whitelist ?? [];
                                             <?= sanitize($item->reason ?? '-') ?>
                                         </td>
                                         <td class="py-2.5 px-4 text-right">
-                                            <form action="<?= sanitize(route('admin.content_shield.whitelist.delete', ['id' => $item->id])) ?>" method="POST" class="inline" data-confirm="<?= sanitize((string)__('content_shield.delete_whitelist_title')) ?>" <?= confirmation_dataset(route('admin.content_shield.whitelist.delete', ['id' => $item->id]), 'POST') ?>>
+                                            <form action="<?= sanitize(route('admin.content_shield.whitelist.delete', ['id' => $item->id])) ?>" method="POST" class="inline" data-confirm="<?= sanitize((string)__('content_shield.delete_whitelist_title')) ?>" <?= confirmation_dataset(route('admin.content_shield.whitelist.delete', ['id' => $item->id]), 'DELETE') ?>>
                                                 <button type="submit" class="btn btn--ghost btn--xs text-danger hover:text-red-400">
                                                     <i class="fa-solid fa-trash-can text-xs"></i>
                                                 </button>

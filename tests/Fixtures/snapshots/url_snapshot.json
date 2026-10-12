@@ -39,6 +39,56 @@
         "tr": "http://localhost:8080/admin/analitik/veri",
         "de": "http://localhost:8080/admin/analytik/daten"
     },
+    "admin.anime_emotes.categories": {
+        "en": "http://localhost:8080/admin/anime-emotes/categories",
+        "tr": "http://localhost:8080/admin/anime-emotes/categories",
+        "de": "http://localhost:8080/admin/anime-emotes/categories"
+    },
+    "admin.anime_emotes.categories.delete": {
+        "en": "http://localhost:8080/admin/anime-emotes/categories/delete/{id}",
+        "tr": "http://localhost:8080/admin/anime-emotes/categories/delete/{id}",
+        "de": "http://localhost:8080/admin/anime-emotes/categories/delete/{id}"
+    },
+    "admin.anime_emotes.categories.store": {
+        "en": "http://localhost:8080/admin/anime-emotes/categories/store",
+        "tr": "http://localhost:8080/admin/anime-emotes/categories/store",
+        "de": "http://localhost:8080/admin/anime-emotes/categories/store"
+    },
+    "admin.anime_emotes.create": {
+        "en": "http://localhost:8080/admin/anime-emotes/create",
+        "tr": "http://localhost:8080/admin/anime-emotes/create",
+        "de": "http://localhost:8080/admin/anime-emotes/create"
+    },
+    "admin.anime_emotes.delete": {
+        "en": "http://localhost:8080/admin/anime-emotes/delete/{id}",
+        "tr": "http://localhost:8080/admin/anime-emotes/delete/{id}",
+        "de": "http://localhost:8080/admin/anime-emotes/delete/{id}"
+    },
+    "admin.anime_emotes.edit": {
+        "en": "http://localhost:8080/admin/anime-emotes/edit/{id}",
+        "tr": "http://localhost:8080/admin/anime-emotes/edit/{id}",
+        "de": "http://localhost:8080/admin/anime-emotes/edit/{id}"
+    },
+    "admin.anime_emotes.index": {
+        "en": "http://localhost:8080/admin/anime-emotes",
+        "tr": "http://localhost:8080/admin/anime-emotes",
+        "de": "http://localhost:8080/admin/anime-emotes"
+    },
+    "admin.anime_emotes.reorder": {
+        "en": "http://localhost:8080/admin/anime-emotes/reorder",
+        "tr": "http://localhost:8080/admin/anime-emotes/reorder",
+        "de": "http://localhost:8080/admin/anime-emotes/reorder"
+    },
+    "admin.anime_emotes.store": {
+        "en": "http://localhost:8080/admin/anime-emotes/store",
+        "tr": "http://localhost:8080/admin/anime-emotes/store",
+        "de": "http://localhost:8080/admin/anime-emotes/store"
+    },
+    "admin.anime_emotes.update": {
+        "en": "http://localhost:8080/admin/anime-emotes/update/{id}",
+        "tr": "http://localhost:8080/admin/anime-emotes/update/{id}",
+        "de": "http://localhost:8080/admin/anime-emotes/update/{id}"
+    },
     "admin.announcements": {
         "en": "http://localhost:8080/admin/announcements",
         "tr": "http://localhost:8080/admin/announcements",
@@ -58,6 +108,26 @@
         "en": "http://localhost:8080/admin/announcements/delete/{id}",
         "tr": "http://localhost:8080/admin/announcements/delete/{id}",
         "de": "http://localhost:8080/admin/announcements/delete/{id}"
+    },
+    "admin.antispam": {
+        "en": "http://localhost:8080/admin/antispam",
+        "tr": "http://localhost:8080/admin/antispam",
+        "de": "http://localhost:8080/admin/antispam"
+    },
+    "admin.antispam.update": {
+        "en": "http://localhost:8080/admin/antispam",
+        "tr": "http://localhost:8080/admin/antispam",
+        "de": "http://localhost:8080/admin/antispam"
+    },
+    "admin.attachments.settings": {
+        "en": "http://localhost:8080/admin/attachments/settings",
+        "tr": "http://localhost:8080/admin/attachments/settings",
+        "de": "http://localhost:8080/admin/attachments/settings"
+    },
+    "admin.attachments.settings.update": {
+        "en": "http://localhost:8080/admin/attachments/settings",
+        "tr": "http://localhost:8080/admin/attachments/settings",
+        "de": "http://localhost:8080/admin/attachments/settings"
     },
     "admin.audit": {
         "en": "http://localhost:8080/admin/audit",
@@ -314,6 +384,16 @@
         "tr": "http://localhost:8080/admin/categories/update/{id}",
         "de": "http://localhost:8080/admin/categories/update/{id}"
     },
+    "admin.conceal.settings": {
+        "en": "http://localhost:8080/admin/conceal/settings",
+        "tr": "http://localhost:8080/admin/conceal/settings",
+        "de": "http://localhost:8080/admin/conceal/settings"
+    },
+    "admin.conceal.settings.update": {
+        "en": "http://localhost:8080/admin/conceal/settings",
+        "tr": "http://localhost:8080/admin/conceal/settings",
+        "de": "http://localhost:8080/admin/conceal/settings"
+    },
     "admin.contact": {
         "en": "http://localhost:8080/admin/contact",
         "tr": "http://localhost:8080/admin/iletisim",
@@ -323,6 +403,56 @@
         "en": "http://localhost:8080/admin/contact",
         "tr": "http://localhost:8080/admin/contact",
         "de": "http://localhost:8080/admin/contact"
+    },
+    "admin.content_shield.incidents.confirm": {
+        "en": "http://localhost:8080/admin/content-shield/incidents/confirm/{id}",
+        "tr": "http://localhost:8080/admin/content-shield/incidents/confirm/{id}",
+        "de": "http://localhost:8080/admin/content-shield/incidents/confirm/{id}"
+    },
+    "admin.content_shield.incidents.dismiss": {
+        "en": "http://localhost:8080/admin/content-shield/incidents/dismiss/{id}",
+        "tr": "http://localhost:8080/admin/content-shield/incidents/dismiss/{id}",
+        "de": "http://localhost:8080/admin/content-shield/incidents/dismiss/{id}"
+    },
+    "admin.content_shield.index": {
+        "en": "http://localhost:8080/admin/content-shield",
+        "tr": "http://localhost:8080/admin/content-shield",
+        "de": "http://localhost:8080/admin/content-shield"
+    },
+    "admin.content_shield.rules": {
+        "en": "http://localhost:8080/admin/content-shield/rules",
+        "tr": "http://localhost:8080/admin/content-shield/rules",
+        "de": "http://localhost:8080/admin/content-shield/rules"
+    },
+    "admin.content_shield.rules.delete": {
+        "en": "http://localhost:8080/admin/content-shield/rules/delete/{id}",
+        "tr": "http://localhost:8080/admin/content-shield/rules/delete/{id}",
+        "de": "http://localhost:8080/admin/content-shield/rules/delete/{id}"
+    },
+    "admin.content_shield.rules.store": {
+        "en": "http://localhost:8080/admin/content-shield/rules/store",
+        "tr": "http://localhost:8080/admin/content-shield/rules/store",
+        "de": "http://localhost:8080/admin/content-shield/rules/store"
+    },
+    "admin.content_shield.sandbox": {
+        "en": "http://localhost:8080/admin/content-shield/sandbox",
+        "tr": "http://localhost:8080/admin/content-shield/sandbox",
+        "de": "http://localhost:8080/admin/content-shield/sandbox"
+    },
+    "admin.content_shield.whitelist": {
+        "en": "http://localhost:8080/admin/content-shield/whitelist",
+        "tr": "http://localhost:8080/admin/content-shield/whitelist",
+        "de": "http://localhost:8080/admin/content-shield/whitelist"
+    },
+    "admin.content_shield.whitelist.delete": {
+        "en": "http://localhost:8080/admin/content-shield/whitelist/delete/{id}",
+        "tr": "http://localhost:8080/admin/content-shield/whitelist/delete/{id}",
+        "de": "http://localhost:8080/admin/content-shield/whitelist/delete/{id}"
+    },
+    "admin.content_shield.whitelist.store": {
+        "en": "http://localhost:8080/admin/content-shield/whitelist/store",
+        "tr": "http://localhost:8080/admin/content-shield/whitelist/store",
+        "de": "http://localhost:8080/admin/content-shield/whitelist/store"
     },
     "admin.custom_pages": {
         "en": "http://localhost:8080/admin/custom-pages",
@@ -363,6 +493,16 @@
         "en": "http://localhost:8080/admin",
         "tr": "http://localhost:8080/admin",
         "de": "http://localhost:8080/admin"
+    },
+    "admin.drafts.settings": {
+        "en": "http://localhost:8080/admin/drafts/settings",
+        "tr": "http://localhost:8080/admin/drafts/settings",
+        "de": "http://localhost:8080/admin/drafts/settings"
+    },
+    "admin.drafts.settings.update": {
+        "en": "http://localhost:8080/admin/drafts/settings",
+        "tr": "http://localhost:8080/admin/drafts/settings",
+        "de": "http://localhost:8080/admin/drafts/settings"
     },
     "admin.honeypot": {
         "en": "http://localhost:8080/admin/honeypot",
@@ -769,6 +909,16 @@
         "tr": "http://localhost:8080/admin/bildirim-sablonlari/guncelle/{id}",
         "de": "http://localhost:8080/admin/benachrichtigungsvorlagen/aktualisieren/{id}"
     },
+    "admin.oauth.settings": {
+        "en": "http://localhost:8080/admin/plugins/oauth/{provider}",
+        "tr": "http://localhost:8080/admin/plugins/oauth/{provider}",
+        "de": "http://localhost:8080/admin/plugins/oauth/{provider}"
+    },
+    "admin.oauth.settings.update": {
+        "en": "http://localhost:8080/admin/plugins/oauth/{provider}",
+        "tr": "http://localhost:8080/admin/plugins/oauth/{provider}",
+        "de": "http://localhost:8080/admin/plugins/oauth/{provider}"
+    },
     "admin.outbox": {
         "en": "http://localhost:8080/admin/outbox",
         "tr": "http://localhost:8080/admin/outbox",
@@ -829,6 +979,11 @@
         "tr": "http://localhost:8080/admin/plugins/bulk",
         "de": "http://localhost:8080/admin/plugins/bulk"
     },
+    "admin.plugins.check_updates": {
+        "en": "http://localhost:8080/admin/plugins/check-updates",
+        "tr": "http://localhost:8080/admin/plugins/check-updates",
+        "de": "http://localhost:8080/admin/plugins/check-updates"
+    },
     "admin.plugins.edit": {
         "en": "http://localhost:8080/admin/plugins/edit/{id}",
         "tr": "http://localhost:8080/admin/plugins/edit/{id}",
@@ -849,6 +1004,26 @@
         "tr": "http://localhost:8080/admin/eklentiler/forum-genel-bakis",
         "de": "http://localhost:8080/admin/plugins/forum-uebersicht"
     },
+    "admin.plugins.marketplace_install": {
+        "en": "http://localhost:8080/admin/plugins/marketplace/install",
+        "tr": "http://localhost:8080/admin/plugins/marketplace/install",
+        "de": "http://localhost:8080/admin/plugins/marketplace/install"
+    },
+    "admin.plugins.marketplace_update": {
+        "en": "http://localhost:8080/admin/plugins/marketplace/update",
+        "tr": "http://localhost:8080/admin/plugins/marketplace/update",
+        "de": "http://localhost:8080/admin/plugins/marketplace/update"
+    },
+    "admin.plugins.multi_lang.settings": {
+        "en": "http://localhost:8080/admin/plugins/multi-language/settings",
+        "tr": "http://localhost:8080/admin/plugins/multi-language/settings",
+        "de": "http://localhost:8080/admin/plugins/multi-language/settings"
+    },
+    "admin.plugins.multi_lang.update": {
+        "en": "http://localhost:8080/admin/plugins/multi-language/settings",
+        "tr": "http://localhost:8080/admin/plugins/multi-language/settings",
+        "de": "http://localhost:8080/admin/plugins/multi-language/settings"
+    },
     "admin.plugins.site_seo": {
         "en": "http://localhost:8080/admin/plugins/site-seo",
         "tr": "http://localhost:8080/admin/eklentiler/site-seo",
@@ -863,6 +1038,11 @@
         "en": "http://localhost:8080/admin/plugins",
         "tr": "http://localhost:8080/admin/plugins",
         "de": "http://localhost:8080/admin/plugins"
+    },
+    "admin.plugins.test_connection": {
+        "en": "http://localhost:8080/admin/plugins/test-connection",
+        "tr": "http://localhost:8080/admin/plugins/test-connection",
+        "de": "http://localhost:8080/admin/plugins/test-connection"
     },
     "admin.plugins.toggle": {
         "en": "http://localhost:8080/admin/plugins/toggle/{id}",
@@ -1134,6 +1314,16 @@
         "tr": "http://localhost:8080/admin/sosyal-medya/guncelle/{id}",
         "de": "http://localhost:8080/admin/soziale-medien/aktualisieren/{id}"
     },
+    "admin.spa": {
+        "en": "http://localhost:8080/admin/plugins/spa-navigation",
+        "tr": "http://localhost:8080/admin/plugins/spa-navigation",
+        "de": "http://localhost:8080/admin/plugins/spa-navigation"
+    },
+    "admin.spa.update": {
+        "en": "http://localhost:8080/admin/plugins/spa-navigation",
+        "tr": "http://localhost:8080/admin/plugins/spa-navigation",
+        "de": "http://localhost:8080/admin/plugins/spa-navigation"
+    },
     "admin.system": {
         "en": "http://localhost:8080/admin/system",
         "tr": "http://localhost:8080/admin/system",
@@ -1289,6 +1479,31 @@
         "tr": "http://localhost:8080/admin/ui-vitrini",
         "de": "http://localhost:8080/admin/ui-showcase"
     },
+    "admin.warnings": {
+        "en": "http://localhost:8080/admin/warnings",
+        "tr": "http://localhost:8080/admin/warnings",
+        "de": "http://localhost:8080/admin/warnings"
+    },
+    "admin.warnings.reasons.delete": {
+        "en": "http://localhost:8080/admin/warnings/reasons/delete/{id}",
+        "tr": "http://localhost:8080/admin/warnings/reasons/delete/{id}",
+        "de": "http://localhost:8080/admin/warnings/reasons/delete/{id}"
+    },
+    "admin.warnings.reasons.edit": {
+        "en": "http://localhost:8080/admin/warnings/reasons/edit/{id}",
+        "tr": "http://localhost:8080/admin/warnings/reasons/edit/{id}",
+        "de": "http://localhost:8080/admin/warnings/reasons/edit/{id}"
+    },
+    "admin.warnings.reasons.store": {
+        "en": "http://localhost:8080/admin/warnings/reasons",
+        "tr": "http://localhost:8080/admin/warnings/reasons",
+        "de": "http://localhost:8080/admin/warnings/reasons"
+    },
+    "admin.warnings.reasons.update": {
+        "en": "http://localhost:8080/admin/warnings/reasons/update/{id}",
+        "tr": "http://localhost:8080/admin/warnings/reasons/update/{id}",
+        "de": "http://localhost:8080/admin/warnings/reasons/update/{id}"
+    },
     "admin.webhook_deliveries": {
         "en": "http://localhost:8080/admin/webhook-deliveries",
         "tr": "http://localhost:8080/admin/webhook-teslimatlari",
@@ -1339,10 +1554,40 @@
         "tr": "http://localhost:8080/api/v1/admin/spotlight",
         "de": "http://localhost:8080/api/v1/admin/spotlight"
     },
+    "api.attachments.download": {
+        "en": "http://localhost:8080/attachments/{id}/download",
+        "tr": "http://localhost:8080/attachments/{id}/download",
+        "de": "http://localhost:8080/attachments/{id}/download"
+    },
     "api.v1.admin.media.providers.test": {
         "en": "http://localhost:8080/admin/media/providers/test",
         "tr": "http://localhost:8080/admin/media/providers/test",
         "de": "http://localhost:8080/admin/media/providers/test"
+    },
+    "api.v1.attachments.delete": {
+        "en": "http://localhost:8080/api/v1/attachments/delete/{id}",
+        "tr": "http://localhost:8080/api/v1/attachments/delete/{id}",
+        "de": "http://localhost:8080/api/v1/attachments/delete/{id}"
+    },
+    "api.v1.attachments.destroy": {
+        "en": "http://localhost:8080/api/v1/attachments/{id}",
+        "tr": "http://localhost:8080/api/v1/attachments/{id}",
+        "de": "http://localhost:8080/api/v1/attachments/{id}"
+    },
+    "api.v1.attachments.import": {
+        "en": "http://localhost:8080/api/v1/attachments/import",
+        "tr": "http://localhost:8080/api/v1/attachments/import",
+        "de": "http://localhost:8080/api/v1/attachments/import"
+    },
+    "api.v1.attachments.store": {
+        "en": "http://localhost:8080/api/v1/attachments",
+        "tr": "http://localhost:8080/api/v1/attachments",
+        "de": "http://localhost:8080/api/v1/attachments"
+    },
+    "api.v1.attachments.upload": {
+        "en": "http://localhost:8080/api/v1/attachments/upload",
+        "tr": "http://localhost:8080/api/v1/attachments/upload",
+        "de": "http://localhost:8080/api/v1/attachments/upload"
     },
     "api.v1.blog.autosave": {
         "en": "http://localhost:8080/api/v1/blog/autosave",
@@ -1414,6 +1659,16 @@
         "tr": "http://localhost:8080/api/v1/collections/users/{userId}",
         "de": "http://localhost:8080/api/v1/collections/users/{userId}"
     },
+    "api.v1.content_shield.analyze": {
+        "en": "http://localhost:8080/api/v1/content-shield/analyze",
+        "tr": "http://localhost:8080/api/v1/content-shield/analyze",
+        "de": "http://localhost:8080/api/v1/content-shield/analyze"
+    },
+    "api.v1.content_shield.incidents.action": {
+        "en": "http://localhost:8080/api/v1/content-shield/incidents/{id}/action",
+        "tr": "http://localhost:8080/api/v1/content-shield/incidents/{id}/action",
+        "de": "http://localhost:8080/api/v1/content-shield/incidents/{id}/action"
+    },
     "api.v1.csrf_token": {
         "en": "http://localhost:8080/api/v1/csrf-token",
         "tr": "http://localhost:8080/api/v1/csrf-token",
@@ -1433,6 +1688,11 @@
         "en": "http://localhost:8080/api/v1/decorations/frames",
         "tr": "http://localhost:8080/api/v1/decorations/frames",
         "de": "http://localhost:8080/api/v1/decorations/frames"
+    },
+    "api.v1.delete.auth.passkeys.id": {
+        "en": "http://localhost:8080/api/v1/auth/passkeys/{id}",
+        "tr": "http://localhost:8080/api/v1/auth/passkeys/{id}",
+        "de": "http://localhost:8080/api/v1/auth/passkeys/{id}"
     },
     "api.v1.delete.builder.layouts.slug": {
         "en": "http://localhost:8080/api/v1/builder/layouts/{slug}",
@@ -1494,6 +1754,16 @@
         "tr": "http://localhost:8080/api/v1/user-blocks/{id}",
         "de": "http://localhost:8080/api/v1/user-blocks/{id}"
     },
+    "api.v1.emotes.catalog": {
+        "en": "http://localhost:8080/api/v1/emotes/catalog",
+        "tr": "http://localhost:8080/api/v1/emotes/catalog",
+        "de": "http://localhost:8080/api/v1/emotes/catalog"
+    },
+    "api.v1.emotes.search": {
+        "en": "http://localhost:8080/api/v1/emotes/search",
+        "tr": "http://localhost:8080/api/v1/emotes/search",
+        "de": "http://localhost:8080/api/v1/emotes/search"
+    },
     "api.v1.get.activities.feed": {
         "en": "http://localhost:8080/api/v1/activities/feed",
         "tr": "http://localhost:8080/api/v1/activities/feed",
@@ -1508,6 +1778,11 @@
         "en": "http://localhost:8080/api/v1/auth/me",
         "tr": "http://localhost:8080/api/v1/auth/me",
         "de": "http://localhost:8080/api/v1/auth/me"
+    },
+    "api.v1.get.auth.passkeys": {
+        "en": "http://localhost:8080/api/v1/auth/passkeys",
+        "tr": "http://localhost:8080/api/v1/auth/passkeys",
+        "de": "http://localhost:8080/api/v1/auth/passkeys"
     },
     "api.v1.get.badges": {
         "en": "http://localhost:8080/api/v1/badges",
@@ -1533,6 +1808,11 @@
         "en": "http://localhost:8080/api/v1/builder/layouts/{slug}",
         "tr": "http://localhost:8080/api/v1/builder/layouts/{slug}",
         "de": "http://localhost:8080/api/v1/builder/layouts/{slug}"
+    },
+    "api.v1.get.captcha.generate": {
+        "en": "http://localhost:8080/api/v1/captcha/generate",
+        "tr": "http://localhost:8080/api/v1/captcha/generate",
+        "de": "http://localhost:8080/api/v1/captcha/generate"
     },
     "api.v1.get.categories": {
         "en": "http://localhost:8080/api/v1/categories",
@@ -1574,6 +1854,11 @@
         "tr": "http://localhost:8080/api/v1/dm/status/{id}",
         "de": "http://localhost:8080/api/v1/dm/status/{id}"
     },
+    "api.v1.get.drafts": {
+        "en": "http://localhost:8080/api/v1/drafts/get",
+        "tr": "http://localhost:8080/api/v1/drafts/get",
+        "de": "http://localhost:8080/api/v1/drafts/get"
+    },
     "api.v1.get.emojis": {
         "en": "http://localhost:8080/api/v1/emojis",
         "tr": "http://localhost:8080/api/v1/emojis",
@@ -1603,6 +1888,11 @@
         "en": "http://localhost:8080/api/v1/forum-design/releases",
         "tr": "http://localhost:8080/api/v1/forum-design/releases",
         "de": "http://localhost:8080/api/v1/forum-design/releases"
+    },
+    "api.v1.get.maintenance.status": {
+        "en": "http://localhost:8080/api/v1/maintenance/status",
+        "tr": "http://localhost:8080/api/v1/maintenance/status",
+        "de": "http://localhost:8080/api/v1/maintenance/status"
     },
     "api.v1.get.migration.runs.uuid.status": {
         "en": "http://localhost:8080/api/v1/migration/runs/{uuid}/status",
@@ -1839,6 +2129,16 @@
         "tr": "http://localhost:8080/api/v1/users/{userId}/badges/progress",
         "de": "http://localhost:8080/api/v1/users/{userId}/badges/progress"
     },
+    "api.v1.get.warnings.reasons": {
+        "en": "http://localhost:8080/api/v1/warnings/reasons",
+        "tr": "http://localhost:8080/api/v1/warnings/reasons",
+        "de": "http://localhost:8080/api/v1/warnings/reasons"
+    },
+    "api.v1.get.warnings.user": {
+        "en": "http://localhost:8080/api/v1/warnings/user/{id}",
+        "tr": "http://localhost:8080/api/v1/warnings/user/{id}",
+        "de": "http://localhost:8080/api/v1/warnings/user/{id}"
+    },
     "api.v1.health": {
         "en": "http://localhost:8080/api/health",
         "tr": "http://localhost:8080/api/health",
@@ -1984,6 +2284,26 @@
         "tr": "http://localhost:8080/api/v1/auth/logout",
         "de": "http://localhost:8080/api/v1/auth/logout"
     },
+    "api.v1.post.auth.passkey.login.options": {
+        "en": "http://localhost:8080/api/v1/auth/passkey/login/options",
+        "tr": "http://localhost:8080/api/v1/auth/passkey/login/options",
+        "de": "http://localhost:8080/api/v1/auth/passkey/login/options"
+    },
+    "api.v1.post.auth.passkey.login.verify": {
+        "en": "http://localhost:8080/api/v1/auth/passkey/login/verify",
+        "tr": "http://localhost:8080/api/v1/auth/passkey/login/verify",
+        "de": "http://localhost:8080/api/v1/auth/passkey/login/verify"
+    },
+    "api.v1.post.auth.passkey.register.options": {
+        "en": "http://localhost:8080/api/v1/auth/passkey/register/options",
+        "tr": "http://localhost:8080/api/v1/auth/passkey/register/options",
+        "de": "http://localhost:8080/api/v1/auth/passkey/register/options"
+    },
+    "api.v1.post.auth.passkey.register.verify": {
+        "en": "http://localhost:8080/api/v1/auth/passkey/register/verify",
+        "tr": "http://localhost:8080/api/v1/auth/passkey/register/verify",
+        "de": "http://localhost:8080/api/v1/auth/passkey/register/verify"
+    },
     "api.v1.post.auth.register": {
         "en": "http://localhost:8080/api/v1/auth/register",
         "tr": "http://localhost:8080/api/v1/auth/register",
@@ -2018,6 +2338,11 @@
         "en": "http://localhost:8080/api/v1/builder/preview",
         "tr": "http://localhost:8080/api/v1/builder/preview",
         "de": "http://localhost:8080/api/v1/builder/preview"
+    },
+    "api.v1.post.captcha.verify": {
+        "en": "http://localhost:8080/api/v1/captcha/verify",
+        "tr": "http://localhost:8080/api/v1/captcha/verify",
+        "de": "http://localhost:8080/api/v1/captcha/verify"
     },
     "api.v1.post.categories": {
         "en": "http://localhost:8080/api/v1/categories",
@@ -2064,6 +2389,16 @@
         "tr": "http://localhost:8080/api/v1/dm/typing/{id}",
         "de": "http://localhost:8080/api/v1/dm/typing/{id}"
     },
+    "api.v1.post.drafts.delete": {
+        "en": "http://localhost:8080/api/v1/drafts/delete",
+        "tr": "http://localhost:8080/api/v1/drafts/delete",
+        "de": "http://localhost:8080/api/v1/drafts/delete"
+    },
+    "api.v1.post.drafts.save": {
+        "en": "http://localhost:8080/api/v1/drafts/save",
+        "tr": "http://localhost:8080/api/v1/drafts/save",
+        "de": "http://localhost:8080/api/v1/drafts/save"
+    },
     "api.v1.post.feed.events": {
         "en": "http://localhost:8080/api/v1/feed/events",
         "tr": "http://localhost:8080/api/v1/feed/events",
@@ -2098,6 +2433,11 @@
         "en": "http://localhost:8080/api/v1/forum-design/releases/{id}/restore-draft",
         "tr": "http://localhost:8080/api/v1/forum-design/releases/{id}/restore-draft",
         "de": "http://localhost:8080/api/v1/forum-design/releases/{id}/restore-draft"
+    },
+    "api.v1.post.maintenance.bypass": {
+        "en": "http://localhost:8080/api/v1/maintenance/bypass",
+        "tr": "http://localhost:8080/api/v1/maintenance/bypass",
+        "de": "http://localhost:8080/api/v1/maintenance/bypass"
     },
     "api.v1.post.markdown.preview": {
         "en": "http://localhost:8080/api/v1/markdown/preview",
@@ -2259,6 +2599,11 @@
         "tr": "http://localhost:8080/api/v1/tags",
         "de": "http://localhost:8080/api/v1/tags"
     },
+    "api.v1.post.telemetry.web_vitals": {
+        "en": "http://localhost:8080/api/v1/telemetry/web-vitals",
+        "tr": "http://localhost:8080/api/v1/telemetry/web-vitals",
+        "de": "http://localhost:8080/api/v1/telemetry/web-vitals"
+    },
     "api.v1.post.theme.compile": {
         "en": "http://localhost:8080/api/v1/theme/compile",
         "tr": "http://localhost:8080/api/v1/theme/compile",
@@ -2398,6 +2743,21 @@
         "en": "http://localhost:8080/api/v1/user-blocks",
         "tr": "http://localhost:8080/api/v1/user-blocks",
         "de": "http://localhost:8080/api/v1/user-blocks"
+    },
+    "api.v1.post.warnings.issue": {
+        "en": "http://localhost:8080/api/v1/warnings/issue",
+        "tr": "http://localhost:8080/api/v1/warnings/issue",
+        "de": "http://localhost:8080/api/v1/warnings/issue"
+    },
+    "api.v1.post.warnings.revoke": {
+        "en": "http://localhost:8080/api/v1/warnings/revoke/{id}",
+        "tr": "http://localhost:8080/api/v1/warnings/revoke/{id}",
+        "de": "http://localhost:8080/api/v1/warnings/revoke/{id}"
+    },
+    "api.v1.post.webhooks.inbound_reply": {
+        "en": "http://localhost:8080/api/v1/webhooks/inbound-reply",
+        "tr": "http://localhost:8080/api/v1/webhooks/inbound-reply",
+        "de": "http://localhost:8080/api/v1/webhooks/inbound-reply"
     },
     "api.v1.put.categories.id": {
         "en": "http://localhost:8080/api/v1/categories/{id}",
@@ -2568,6 +2928,16 @@
         "en": "http://localhost:8080/api/v2/version",
         "tr": "http://localhost:8080/api/v2/version",
         "de": "http://localhost:8080/api/v2/version"
+    },
+    "attachments.image": {
+        "en": "http://localhost:8080/attachments/{id}/image/{variant}",
+        "tr": "http://localhost:8080/attachments/{id}/image/{variant}",
+        "de": "http://localhost:8080/attachments/{id}/image/{variant}"
+    },
+    "attachments.private.download": {
+        "en": "http://localhost:8080/attachments/private/{id}/download",
+        "tr": "http://localhost:8080/attachments/private/{id}/download",
+        "de": "http://localhost:8080/attachments/private/{id}/download"
     },
     "auth.oauth.callback": {
         "en": "http://localhost:8080/auth/oauth/{provider}/callback",

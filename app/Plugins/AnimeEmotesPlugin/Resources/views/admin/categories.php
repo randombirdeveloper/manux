@@ -94,7 +94,7 @@ $categories = $categories ?? [];
                                         </td>
                                         <td class="py-3 px-4 text-center font-mono"><?= $cat->orderNum ?></td>
                                         <td class="py-3 px-4 text-right">
-                                            <form action="<?= sanitize(route('admin.anime_emotes.categories.delete', ['id' => $cat->id])) ?>" method="POST" class="inline" data-confirm="<?= sanitize((string)__('anime_emotes.delete_category_confirm_title')) ?>" <?= confirmation_dataset(route('admin.anime_emotes.categories.delete', ['id' => $cat->id]), 'POST') ?>>
+                                            <form action="<?= sanitize(route('admin.anime_emotes.categories.delete', ['id' => $cat->id])) ?>" method="POST" class="inline" data-confirm="<?= sanitize((string)__('anime_emotes.delete_category_confirm_title')) ?>" <?= confirmation_dataset(route('admin.anime_emotes.categories.delete', ['id' => $cat->id]), 'DELETE') ?>>
                                                 <button type="submit" class="btn btn--ghost btn--xs text-danger hover:text-red-400">
                                                     <i class="fa-solid fa-trash-can text-xs"></i>
                                                 </button>
