@@ -23,10 +23,20 @@ final class NewsletterPluginServiceProvider implements FeatureProviderInterface
 
     public function register(RegistrationContext $context): void
     {
+        $context->singleton(\App\Plugins\NewsletterPlugin\Services\NewsletterDispatcher::class, function () {
+            return new \App\Plugins\NewsletterPlugin\Services\NewsletterDispatcher();
+        });
+        $context->singleton(\App\Plugins\NewsletterPlugin\Controllers\AdminNewsletterController::class, function () {
+            return new \App\Plugins\NewsletterPlugin\Controllers\AdminNewsletterController();
+        });
+        $context->singleton(\App\Plugins\NewsletterPlugin\Controllers\NewsletterWebController::class, function () {
+            return new \App\Plugins\NewsletterPlugin\Controllers\NewsletterWebController();
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
+        NewsletterPlugin::setAttached(true);
     }
 
     public function routes(): array

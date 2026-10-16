@@ -7,7 +7,6 @@
         "psr-4": {
             "Framework\\": "framework/src/",
             "App\\": "app/",
-            "Plugins\\": "plugins/",
             "Database\\Seeders\\": "database/seeders/",
             "Marketplace\\": "services/marketplace/src/"
         },

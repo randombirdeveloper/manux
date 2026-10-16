@@ -8,11 +8,10 @@ use App\Core\Container;
 use App\Plugins\Contracts\ContentBlockContributorInterface;
 use App\Plugins\MiniReviewPlugin\Migrations\CreateMiniReviewsTable;
 use App\Plugins\MiniReviewPlugin\Services\MiniReviewService;
-use App\Plugins\PluginInterface;
 use App\Plugins\Registry\ContentBlockRegistry;
 use App\Security\XssFilter;
 
-final class MiniReviewPlugin implements PluginInterface, ContentBlockContributorInterface
+final class MiniReviewPlugin implements ContentBlockContributorInterface
 {
     private static bool $attached = false;
 
@@ -48,8 +47,12 @@ final class MiniReviewPlugin implements PluginInterface, ContentBlockContributor
 
     public function boot(Container $container): void
     {
-        self::$attached = true;
-        ContentBlockRegistry::getInstance()->registerBlock('minireview', $this, 'minireview');
+        (new MiniReviewPluginServiceProvider())->boot($container);
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function attach(?Container $container = null): void

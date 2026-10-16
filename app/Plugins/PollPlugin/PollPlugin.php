@@ -8,11 +8,10 @@ use App\Core\Container;
 use App\Http\Controllers\Admin\AdminPollController;
 use App\Http\Controllers\Api\V1\PollApiController;
 use App\Http\Router;
-use App\Plugins\PluginInterface;
 use App\View\Form\ThemeInputRenderer;
 use App\View\Theme\ThemeHookEngine;
 
-class PollPlugin implements PluginInterface
+class PollPlugin
 {
     private static bool $attached = false;
 
@@ -43,58 +42,14 @@ class PollPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(AdminPollController::class, function (Container $c) {
-            $polls = $c->has(\App\Modules\Forum\Domain\Repository\PollRepositoryInterface::class)
-                ? $c->get(\App\Modules\Forum\Domain\Repository\PollRepositoryInterface::class)
-                : null;
-            $options = $c->has(\App\Modules\Forum\Domain\Repository\PollOptionRepositoryInterface::class)
-                ? $c->get(\App\Modules\Forum\Domain\Repository\PollOptionRepositoryInterface::class)
-                : null;
-            $translator = $c->get(\App\I18n\Translator::class);
-            $responder = $c->get(\App\Http\Responders\AdminResponder::class);
-
-            return new AdminPollController(
-                new \App\Application\Admin\Polls\PollCommandService($polls, $options),
-                new \App\Application\Admin\Polls\PollQueryService($polls, $options),
-                $responder,
-                $translator
-            );
-        });
-        $container->singleton(PollApiController::class, function () {
-            return new PollApiController();
-        });
+        (new PollPluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
         self::$attached = true;
 
-        \App\View\SlotRegistry::register('thread.composer.after_content', \App\Plugins\PollPlugin\Components\ThreadPollComposerComponent::class, 10, [], 'poll');
-        \App\View\SlotRegistry::register('thread.detail.header_actions', \App\Plugins\PollPlugin\Components\ThreadPollHeaderActionComponent::class, 10, [], 'poll');
-        \App\View\SlotRegistry::register('thread.detail.before_posts', \App\Plugins\PollPlugin\Components\ThreadPollCardComponent::class, 10, [], 'poll');
-        \App\View\SlotRegistry::register('thread.detail.modals', \App\Plugins\PollPlugin\Components\ThreadPollModalComponent::class, 10, [], 'poll');
-
-        ThemeHookEngine::getInstance()->addHook('thread_form_poll', function (): string {
-            if (!self::$attached) {
-                return '';
-            }
-
-            $pollTitle = __('plugins.poll.create_poll');
-            $questionLabel = __('plugins.poll.question');
-            $optionsLabel = __('plugins.poll.options_placeholder');
-
-            $qInput = ThemeInputRenderer::text('poll_question', '', ['placeholder' => $questionLabel]);
-            $qGroup = ThemeInputRenderer::group($questionLabel, $qInput);
-
-            $optInput = ThemeInputRenderer::textarea('poll_options', '', 3, ['placeholder' => $optionsLabel]);
-            $optGroup = ThemeInputRenderer::group(__('plugins.poll.options'), $optInput, __('plugins.poll.options_help'));
-
-            $multiCheck = ThemeInputRenderer::checkbox('poll_allow_multiple', false, ['label' => __('plugins.poll.allow_multiple')]);
-
-            $content = $qGroup . $optGroup . '<div class="mt-2">' . $multiCheck . '</div>';
-
-            return ThemeInputRenderer::card($pollTitle, 'fa-solid fa-square-poll-vertical', $content);
-        });
+        (new PollPluginServiceProvider())->boot($container);
 
         if ($container->has(Router::class)) {
             $router = $container->get(Router::class);
@@ -123,6 +78,11 @@ class PollPlugin implements PluginInterface
         $router->post('/api/v1/threads/{threadId}/poll/close', [PollApiController::class, 'closeForThread']);
         $router->post('/api/v1/threads/{threadId}/poll/reopen', [PollApiController::class, 'reopenForThread']);
         $router->delete('/api/v1/threads/{threadId}/poll', [PollApiController::class, 'deleteForThread']);
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

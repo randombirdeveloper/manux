@@ -53,7 +53,8 @@ class PageBuilderRenderer
             $shellResolver = function_exists('app') && app()->has(\App\View\Shell\ForumShell::class) ? app(\App\View\Shell\ForumShell::class) : new \App\View\Shell\ForumShell();
             $previewData = $shellResolver->getPreviewTokenData();
             if ($previewData !== null) {
-                $draftDoc = $shellResolver->resolveShellDocument($tenantId, 'default', (int)$previewData['user_id'], true);
+                $activeTheme = $this->templateEngine->getThemeManager()->getActiveTheme();
+                $draftDoc = $shellResolver->resolveShellDocument($tenantId, $activeTheme, (int)$previewData['user_id'], true);
                 $converted = \App\Modules\Experience\Domain\Model\LayoutDocumentV3::convertNodesToSections($draftDoc->nodes);
                 if (!empty($converted)) {
                     $layoutData['sections'] = $converted;

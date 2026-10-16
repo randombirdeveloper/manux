@@ -44,8 +44,8 @@ final class PostbitMetadataRenderingTest extends TestCase
 
     public function testPostbitTemplateIncludesTitleTooltipForJoinDate(): void
     {
-        $templatePath = dirname(__DIR__, 3) . '/themes/default/partials/postbit.php';
-        $sidebarPath = dirname(__DIR__, 3) . '/themes/default/partials/postbit/author-sidebar.php';
+        $templatePath = dirname(__DIR__, 3) . '/themes/default/partials/postbit.twig';
+        $sidebarPath = dirname(__DIR__, 3) . '/themes/default/partials/postbit/author-sidebar.twig';
         $this->assertFileExists($templatePath);
 
         $templateContent = (string)file_get_contents($templatePath);
@@ -53,6 +53,6 @@ final class PostbitMetadataRenderingTest extends TestCase
             $templateContent .= (string)file_get_contents($sidebarPath);
         }
 
-        $this->assertStringContainsString('<dd class="postbit__meta-val" title="<?= sanitize($authorJoinedFormatted) ?>"><?= sanitize($authorJoinedFormatted) ?></dd>', $templateContent);
+        $this->assertStringContainsString('<dd class="postbit__meta-val" title="{{ sanitize(authorJoinedFormatted) }}">{{ sanitize(authorJoinedFormatted) }}</dd>', $templateContent);
     }
 }

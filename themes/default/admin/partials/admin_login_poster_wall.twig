@@ -1,0 +1,32 @@
+{% set presentation = loginPresentation ?? _context %}
+{% set effectiveBgType = (presentation['effective_bg_type'] ?? (effective_bg_type ?? 'moving_posters')) %}
+{% set posterTracks = (presentation['poster_tracks'] ?? (poster_tracks ?? (presentation['desktop_tracks'] ?? (desktop_tracks ?? [])))) %}
+{% set sakuraEnabled = (presentation['sakura_enabled'] is not defined or presentation['sakura_enabled'] is null) or (presentation['sakura_enabled'] is not empty) %}
+{% set isWallActive = in_array(effectiveBgType, ['moving_posters', 'static_posters', 'auto'], true) %}
+{% set wallVisibilityClass = isWallActive ? '' : 'is-hidden' %}
+{% set canvasVisibilityClass = (effectiveBgType == 'stars') ? '' : 'is-hidden' %}
+
+<div class="admin-login-wall-viewport" aria-hidden="true">
+    <div class="anime-bg-wall admin-login-wall {{ wallVisibilityClass }}" id="anime-bg-wall" aria-hidden="true">
+        {% for track in posterTracks %}
+            <div class="anime-row">
+                <div class="anime-row-track poster-track {{ sanitize(track['class'] ?? '') }}">
+                    {% set items = (track['items'] ?? []) %}
+{% set half = ceil(count(items) / 2) %}
+{% for idx, posterUrl in items %}
+{% set cycle = idx >= half ? '2' : '1' %}
+                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='250'%3E%3Crect width='100%25' height='100%25' fill='%2312141a'/%3E%3C/svg%3E" data-src="{{ sanitize(posterUrl) }}" data-cycle="{{ cycle }}" alt="" class="anime-poster-img admin-login-poster-img poster-lazy" loading="lazy" decoding="async" width="170" height="250">
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="anime-bg-overlay admin-login-overlay {{ wallVisibilityClass }}" aria-hidden="true"></div>
+    <div class="ambient-glow admin-login-spotlight {{ wallVisibilityClass }}" aria-hidden="true"></div>
+
+    <canvas id="particles-canvas" class="admin-login-particles-canvas {{ canvasVisibilityClass }}" aria-hidden="true"></canvas>
+    {% if sakuraEnabled %}
+        <canvas id="sakura-canvas" class="admin-login-sakura-canvas" aria-hidden="true"></canvas>
+    {% endif %}
+</div>

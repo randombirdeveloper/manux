@@ -24,10 +24,42 @@ final class MultiLanguageContentPluginServiceProvider implements FeatureProvider
 
     public function register(RegistrationContext $context): void
     {
+        $context->singleton(\App\Plugins\MultiLanguageContentPlugin\Services\MultiLanguageContentService::class, function () {
+            return new \App\Plugins\MultiLanguageContentPlugin\Services\MultiLanguageContentService();
+        });
+
+        $context->singleton(\App\Plugins\MultiLanguageContentPlugin\Controllers\AdminMultiLanguageSettingsController::class, function () {
+            return new \App\Plugins\MultiLanguageContentPlugin\Controllers\AdminMultiLanguageSettingsController();
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
+        MultiLanguageContentPlugin::setAttached(true);
+
+        \App\View\Theme\ThemeHookEngine::getInstance()->addHook('category_form_name_tabs', function (mixed $category = null, mixed $isEdit = false): string {
+            if (!MultiLanguageContentPlugin::isAttached()) {
+                return '';
+            }
+
+            $ctx = is_array($category) && (isset($category['category']) || isset($category['isEdit']))
+                ? $category
+                : ['category' => $category, 'isEdit' => (bool)$isEdit];
+
+            return \App\Core\FileLoader::capture('plugin.multi_lang.views.category_tabs', $ctx);
+        });
+
+        \App\View\Theme\ThemeHookEngine::getInstance()->addHook('blog_editor_content_tabs', function (mixed $revision = null): string {
+            if (!MultiLanguageContentPlugin::isAttached()) {
+                return '';
+            }
+
+            $ctx = is_array($revision) && isset($revision['revision'])
+                ? $revision
+                : ['revision' => $revision];
+
+            return \App\Core\FileLoader::capture('plugin.multi_lang.views.blog_tabs', $ctx);
+        });
     }
 
     public function routes(): array

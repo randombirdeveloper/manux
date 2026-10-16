@@ -1,0 +1,5 @@
+{% set targetBodyId = targetBodyId ?? '' %}
+{% set content = content ?? '' %}
+<div id="{{ sanitize(targetBodyId) }}" class="content-shield-masked content-shield-masked--hidden">
+    {{ content }}
+</div>

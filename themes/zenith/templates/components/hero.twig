@@ -1,0 +1,23 @@
+{% set p = props ?? _context %}
+{% set heroTitle = p.title ?? trans('components.hero.title') %}
+{% set heroSubtitle = p.subtitle ?? trans('components.hero.subtitle') %}
+{% set heroEyebrow = p.eyebrow is defined and p.eyebrow != '' ? p.eyebrow : 'ZENITH COMMUNITY' %}
+{% set primaryText = p.cta_primary_text ?? trans('components.hero.cta_primary') %}
+{% set primaryUrl = p.cta_primary_url ?? route('register') %}
+{% set secondaryText = p.cta_secondary_text ?? trans('components.hero.cta_secondary') %}
+{% set secondaryUrl = p.cta_secondary_url ?? route('categories.index') %}
+<section class="hero-card hero-card--community hero--zenith" data-theme="zenith" data-hero-guest>
+    <div class="hero-card__body">
+        <div class="hero-card__content">
+            <span class="hero-card__eyebrow"><span></span>{{ heroEyebrow }}</span>
+            <h1 class="hero-card__title">{{ heroTitle }}</h1>
+            <p class="hero-card__subtitle">{{ heroSubtitle }}</p>
+            <div class="hero-card__actions">
+                <a href="{{ primaryUrl }}" class="btn btn--primary">
+                    <i class="fa-solid fa-bolt" aria-hidden="true"></i><span>{{ primaryText }}</span>
+                </a>
+                <a href="{{ secondaryUrl }}" class="hero-card__link">{{ secondaryText }}</a>
+            </div>
+        </div>
+    </div>
+</section>

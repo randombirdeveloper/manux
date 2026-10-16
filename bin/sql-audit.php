@@ -89,6 +89,7 @@ final class SqlAuditScanner
         'app/Installer/Services/DatabaseTester.php',
         'app/Infrastructure/Persistence/DatabaseExtensionOperationRepository.php',
         'app/Infrastructure/Persistence/DatabaseExtensionTrustStore.php',
+        'app/Infrastructure/Persistence/DatabaseExtensionSelectionRepository.php',
         'app/Security/PermissionSynchronizer.php',
     ];
 

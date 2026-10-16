@@ -1,0 +1,163 @@
+{% set primaryNav = header_config().getPrimaryNav() %}
+{% set currentUri = (server_get('REQUEST_URI') ?? '/') %}
+{% set currentLocale = (currentLocale ?? (request_get('lang') ?? (session_get('locale') ?? 'tr'))) %}
+{% set currentUserId = (currentUserId ?? (current_user_id() ?? 0)) %}
+{% set currentUsername = (session_get('username') ?? (session_get('user')['username'] ?? '')) %}
+{% set currentUserAvatar = (currentUserAvatar is not empty)
+    ? currentUserAvatar
+    : (true ? current_user_avatar(currentUserId) : current_user_avatar(currentUserId)) %}
+{% set userInitials = mb_strtoupper(mb_substr(currentUsername != '' ? currentUsername : 'M', 0, 2, 'UTF-8'), 'UTF-8') %}
+{% set unreadNotificationsCount = (unreadNotificationsCount ?? (true ? unread_notifications_count(currentUserId) : 0)) %}
+{% set isAdmin = current_user_has_capability('admin.access', currentUserId)
+    or current_user_has_capability('system.root', currentUserId) %}
+<nav id="mobile-nav-menu" class="mobile-nav-menu hidden" role="navigation" aria-label="{{ sanitize(__('theme.mobile_menu')) }}">
+    <form action="{{ sanitize(route('search.results')) }}" method="get" class="site-header__search" role="search">
+        <i class="fa-solid fa-magnifying-glass site-header__search-icon" aria-hidden="true"></i>
+        <input type="search" name="q" class="site-header__search-input" placeholder="{{ sanitize(__('theme.header.search_placeholder')) }}" autocomplete="off" />
+    </form>
+
+    <div>
+        {% for navItem in primaryNav %}
+            {% set navRoute = (navItem['route'] ?? '') %}
+{% set navUrl = (navItem['url'] ?? '/') %}
+{% set navLabel = (navItem['label_key'] is not empty) ? __(navItem['label_key']) : (navItem['label'] ?? '') %}
+{% set navIcon = (navItem['icon'] ?? '') %}
+{% set navPath = parse_url(navUrl, PHP_URL_PATH) %}
+{% set cleanCurrentPath = preg_replace('#^/(?:tr|en|de|fr|es|it)(?=/|$)#', '', parse_url(currentUri, PHP_URL_PATH)) %}
+{% set cleanCurrentPath = rtrim(cleanCurrentPath, '/') ?: '/' %}
+{% set cleanNavPath = preg_replace('#^/(?:tr|en|de|fr|es|it)(?=/|$)#', '', navPath) %}
+{% set cleanNavPath = rtrim(cleanNavPath, '/') ?: '/' %}
+{% set currentRouteName = (currentRoute ?? (current_route_name ?? (routeName ?? ''))) %}
+{% set isActive = false %}
+{% if navRoute != '' and currentRouteName != '' %}
+{% if navRoute == 'forum.index' or navRoute == 'home' %}
+{% set isActive = (currentRouteName == 'forum.index' or currentRouteName == 'home') %}
+{% else %}
+{% set routePrefix = preg_replace('/\.index$/', '', navRoute) %}
+{% set isActive = (currentRouteName == navRoute or str_starts_with(currentRouteName, routePrefix  ~  '.')) %}
+{% endif %}
+{% else %}
+{% if cleanNavPath == '/' %}
+{% set isActive = (cleanCurrentPath == '/') %}
+{% else %}
+{% set isActive = (cleanCurrentPath == cleanNavPath or str_starts_with(cleanCurrentPath, cleanNavPath  ~  '/')) %}
+{% endif %}
+{% endif %}
+{% set hasChildren = (navItem['children'] is not empty) and is_array(navItem['children']) %}
+            <a href="{{ sanitize(url(navUrl)) }}"
+               class="mobile-nav-link {{ isActive ? 'mobile-nav-link--active' : '' }}"
+               {{ isActive ? 'aria-current="page"' : '' }}
+               data-nav-item-id="{{ sanitize(navRoute ?: cleanNavPath) }}"
+               data-nav-route="{{ sanitize(navRoute) }}"
+               data-nav-path="{{ sanitize(cleanNavPath) }}">
+                {% if navIcon != '' %}
+                    <i class="fa-solid {{ sanitize(navIcon) }} text-xs {{ isActive ? 'text-primary' : 'text-dim' }}"></i>
+                {% endif %}
+                <span>{{ sanitize(navLabel) }}</span>
+            </a>
+            {% if hasChildren %}
+                <div class="mobile-nav-sublist">
+                    {% for child in navItem['children'] %}
+                        {% set childUrl = (child['url'] ?? '#') %}
+{% set childLabel = (child['label_key'] is not empty) ? __(child['label_key']) : (child['label'] ?? '') %}
+{% set childIcon = (child['icon'] ?? '') %}
+                        <a href="{{ sanitize(url(childUrl)) }}" class="mobile-nav-link text-xs">
+                            {% if childIcon != '' %}
+                                <i class="fa-solid {{ sanitize(childIcon) }} text-[10px]"></i>
+                            {% endif %}
+                            <span>{{ sanitize(childLabel) }}</span>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    <div class="mobile-nav-divider mobile-nav-divider--theme">
+        <button type="button"
+                class="mobile-nav-link mobile-nav-link--theme w-full text-left"
+                data-theme-customizer-toggle
+                aria-label="{{ sanitize(__('admin.theme_widget.title')) }}"
+                aria-expanded="false"
+                aria-controls="theme-customizer-panel">
+            <i class="fa-solid fa-palette text-xs text-primary" aria-hidden="true"></i>
+            <span class="flex-1">{{ sanitize(__('admin.theme_widget.title')) }}</span>
+            <i class="fa-solid fa-chevron-right text-[10px] text-muted mobile-nav-link__arrow" aria-hidden="true"></i>
+        </button>
+
+        {% if currentUserId > 0 %}
+            <div class="mobile-nav-divider pt-2 mt-2">
+                <div class="flex items-center gap-3 py-2">
+                {% if currentUserAvatar != '' %}
+                    <img src="{{ sanitize(currentUserAvatar) }}" alt="{{ sanitize(currentUsername) }}" class="avatar avatar-sm object-cover" />
+                {% else %}
+                    <div class="avatar-fallback avatar-fallback--sm">
+                        {{ sanitize(userInitials) }}
+                    </div>
+                {% endif %}
+                <div class="min-w-0 flex-1">
+                    <span class="text-xs font-bold text-white block truncate">{{ sanitize(currentUsername) }}</span>
+                </div>
+            </div>
+
+            <div>
+                <a href="{{ sanitize(route('user.profile', {'username': currentUsername, 'id': currentUserId})) }}" class="mobile-nav-link">
+                    <i class="fa-solid fa-user text-xs"></i>
+                    <span>{{ sanitize(__('theme.header.profile')) }}</span>
+                </a>
+                <a href="{{ sanitize(route('user.settings.index')) }}" class="mobile-nav-link">
+                    <i class="fa-solid fa-gear text-xs"></i>
+                    <span>{{ sanitize(__('theme.header.settings')) }}</span>
+                </a>
+                <a href="{{ sanitize(route('notifications.index')) }}" class="mobile-nav-link justify-between">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-regular fa-bell text-xs"></i>
+                        <span>{{ sanitize(__('notifications.center.title')) }}</span>
+                    </div>
+                    {% if unreadNotificationsCount > 0 %}
+                        <span class="badge badge--primary">{{ unreadNotificationsCount }}</span>
+                    {% endif %}
+                </a>
+                <a href="{{ sanitize(route('messages.index')) }}" class="mobile-nav-link">
+                    <i class="fa-regular fa-envelope text-xs"></i>
+                    <span>{{ sanitize(__('theme.header.messages')) }}</span>
+                </a>
+                <a href="{{ sanitize(route('bookmarks.index')) }}" class="mobile-nav-link">
+                    <i class="fa-regular fa-bookmark text-xs"></i>
+                    <span>{{ sanitize(__('theme.header.bookmarks')) }}</span>
+                </a>
+                <a href="{{ sanitize(route('subscriptions.index')) }}" class="mobile-nav-link">
+                    <i class="fa-solid fa-bell text-xs"></i>
+                    <span>{{ sanitize(__('theme.header.subscriptions')) }}</span>
+                </a>
+                {{ render_slot('header.user_dropdown_items', {'is_admin': isAdmin, 'locale': currentLocale, 'mobile': true}) }}
+                {% if isAdmin %}
+                    <a href="{{ sanitize(true ? route('admin.path') : admin_url()) }}" class="mobile-nav-link text-primary" hx-boost="false" data-full-navigation="true" data-no-boost="true">
+                        <i class="fa-solid fa-shield-halved text-xs"></i>
+                        <span>{{ sanitize(__('theme.header.admin_cp')) }}</span>
+                    </a>
+                {% endif %}
+                <form action="{{ sanitize(route('logout')) }}" method="post" class="p-0 m-0 pt-1" hx-boost="false">
+                    <input type="hidden" name="_token" value="{{ sanitize(true ? csrf_token() : '') }}" />
+                    <input type="hidden" name="csrf_token" value="{{ sanitize(true ? csrf_token() : '') }}" />
+                    <button type="submit" class="mobile-nav-link text-danger w-full bg-transparent border-none cursor-pointer text-left">
+                        <i class="fa-solid fa-right-from-bracket text-xs"></i>
+                        <span>{{ sanitize(__('theme.header.logout')) }}</span>
+                    </button>
+                </form>
+            </div>
+            </div>
+        {% else %}
+            <div class="mobile-nav-divider pt-2 mt-2 flex items-center gap-2">
+                <a href="{{ sanitize(route('login')) }}" class="btn btn--ghost btn--sm flex-1 text-center">
+                    <i class="fa-solid fa-right-to-bracket text-xs mr-1"></i>
+                    <span>{{ sanitize(__('components.navbar.login')) }}</span>
+                </a>
+                <a href="{{ sanitize(route('register')) }}" class="btn btn--primary btn--sm flex-1 text-center">
+                    <i class="fa-solid fa-user-plus text-xs mr-1"></i>
+                    <span>{{ sanitize(__('components.navbar.register')) }}</span>
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</nav>

@@ -22,7 +22,6 @@ use App\Plugins\AntiSpamPlugin\Services\AbuseFingerprintDetector;
 use App\Plugins\AntiSpamPlugin\Services\Gd2CaptchaGenerator;
 use App\Plugins\AntiSpamPlugin\Services\RateLimitGuard;
 use App\Plugins\MentionPlugin\Services\MentionNotificationService;
-use App\Plugins\PluginManager;
 use App\Plugins\ProfileDecorationPlugin\Components\AvatarFrameComponent;
 use App\Plugins\ProfileDecorationPlugin\Components\ProfileBannerComponent;
 use App\Plugins\ProfileDecorationPlugin\Entities\AvatarFrame;
@@ -300,35 +299,32 @@ final class PlanExhaustiveAuditPartTwoTest extends TestCase
 
     public function testItem20GeneralDevelopmentStandardsAndPluginManager(): void
     {
-        $manager = new PluginManager();
-        $manager->init();
-        $plugins = $manager->getPlugins();
+        $stateStore = new \Framework\Adapter\State\InMemoryExtensionStateStore();
+        $adminService = new \App\Application\Admin\Plugins\PluginAdminService(stateStore: $stateStore);
+        $plugins = $adminService->getPlugins();
 
         $this->assertNotEmpty($plugins);
-        $this->assertArrayHasKey('myanimelist', $plugins);
-        $this->assertArrayHasKey('attachment', $plugins);
-        $this->assertArrayHasKey('reputation_conceal', $plugins);
-        $this->assertArrayHasKey('page_builder', $plugins);
-        $this->assertArrayHasKey('newsletter', $plugins);
-        $this->assertArrayHasKey('oauth_google', $plugins);
-        $this->assertArrayHasKey('profile_decoration', $plugins);
-        $this->assertArrayHasKey('warning_system', $plugins);
-        $this->assertArrayHasKey('user_block', $plugins);
-        $this->assertArrayHasKey('mention', $plugins);
-        $this->assertArrayHasKey('topic_draft', $plugins);
-        $this->assertArrayHasKey('anti_spam', $plugins);
-        $this->assertArrayHasKey('spa_navigation', $plugins);
+        $ids = array_column($plugins, 'id');
+        $this->assertContains('my_anime_list', $ids);
+        $this->assertContains('attachment', $ids);
+        $this->assertContains('reputation_conceal', $ids);
+        $this->assertContains('page_builder', $ids);
+        $this->assertContains('newsletter', $ids);
+        $this->assertContains('oauth_google', $ids);
+        $this->assertContains('profile_decoration', $ids);
+        $this->assertContains('warning_system', $ids);
+        $this->assertContains('user_block', $ids);
+        $this->assertContains('mention', $ids);
+        $this->assertContains('topic_draft', $ids);
+        $this->assertContains('anti_spam', $ids);
+        $this->assertContains('spa_navigation', $ids);
 
-        $this->assertTrue($manager->isPluginActive('myanimelist'));
-        $this->assertTrue($manager->isPluginActive('attachment'));
+        $adminService->enablePlugin('attachment');
+        $toggled = $adminService->togglePlugin('attachment');
+        $this->assertSame('inactive', $toggled['status']);
 
-        $toggled = $manager->toggle('attachment');
-        $this->assertFalse($toggled);
-        $this->assertFalse($manager->isPluginActive('attachment'));
-
-        $reToggled = $manager->toggle('attachment');
-        $this->assertTrue($reToggled);
-        $this->assertTrue($manager->isPluginActive('attachment'));
+        $reToggled = $adminService->togglePlugin('attachment');
+        $this->assertSame('active', $reToggled['status']);
     }
 
     public function testAutomatedBackupSchedulingAndPruning(): void

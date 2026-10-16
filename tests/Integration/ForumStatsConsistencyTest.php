@@ -116,7 +116,7 @@ final class ForumStatsConsistencyTest extends TestCase
 
     public function testForumStatisticsPartialFallsBackGracefully(): void
     {
-        $partialPath = dirname(__DIR__, 2) . '/themes/default/partials/forum-statistics.php';
+        $partialPath = dirname(__DIR__, 2) . '/themes/default/partials/forum-statistics.twig';
         self::assertFileExists($partialPath);
 
         $stats = null;

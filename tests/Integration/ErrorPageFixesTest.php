@@ -244,9 +244,9 @@ final class ErrorPageFixesTest extends TestCase
         $files = [
             dirname(__DIR__, 2) . '/resources/assets/js/error-page.js',
             dirname(__DIR__, 2) . '/resources/assets/css/error-page.css',
-            dirname(__DIR__, 2) . '/themes/default/errors/500.php',
-            dirname(__DIR__, 2) . '/themes/default/errors/404.php',
-            dirname(__DIR__, 2) . '/themes/default/errors/403.php',
+            dirname(__DIR__, 2) . '/themes/default/errors/500.twig',
+            dirname(__DIR__, 2) . '/themes/default/errors/404.twig',
+            dirname(__DIR__, 2) . '/themes/default/errors/403.twig',
             dirname(__DIR__, 2) . '/app/View/Presenters/ErrorPagePresenter.php',
         ];
 

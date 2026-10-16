@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\Application\Admin\Plugins\PluginAdminService;
 use App\Application\Services\ContentAccessService;
 use App\Application\Services\ForumNavigationProvider;
 use App\Core\Container;
@@ -11,17 +12,13 @@ use App\Domain\Entities\User;
 use App\Domain\Repositories\ThreadAdultContentRepositoryInterface;
 use App\Domain\Repositories\UserRepositoryInterface;
 use App\Infrastructure\Services\DefaultSpotlightSearchProvider;
-use App\Plugins\AdultContentPlugin\AdultContentPlugin;
-use App\Plugins\BlogPlugin\BlogPlugin;
-use App\Plugins\DiscoveryFeedPlugin\DiscoveryFeedPlugin;
-use App\Plugins\PluginManager;
 use App\View\SlotRegistry;
 use PHPUnit\Framework\TestCase;
 
 final class ModularPluginAttachDetachTest extends TestCase
 {
     private Container $container;
-    private PluginManager $pluginManager;
+    private PluginAdminService $pluginService;
 
     protected function setUp(): void
     {
@@ -30,25 +27,30 @@ final class ModularPluginAttachDetachTest extends TestCase
         $this->container = new Container();
         Container::setInstance($this->container);
 
-        $coordinator = new \App\Adapters\AppBootCoordinator();
+        $stateRepo = new \Framework\Adapter\State\InMemoryExtensionStateStore([
+            'blog' => true,
+            'discovery_feed' => true,
+            'adult_content' => true,
+            'poll' => true,
+            'announcement' => true,
+        ]);
+        $this->container->instance(\Framework\Contracts\Extension\ExtensionStateRepositoryInterface::class, $stateRepo);
+
+        $coordinator = new \App\Adapters\AppBootCoordinator(stateRepository: $stateRepo);
         $coordinator->boot($this->container);
 
-        $this->pluginManager = new PluginManager($this->container);
-        $this->pluginManager->reset();
-
-        $this->container->singleton(PluginManager::class, fn (): PluginManager => $this->pluginManager);
+        $this->pluginService = new PluginAdminService(stateStore: $stateRepo);
     }
 
     protected function tearDown(): void
     {
-        $this->pluginManager->reset();
+        Container::setInstance(null);
         parent::tearDown();
     }
 
     public function testHeaderDropdownSlotReturnsContentWhenBlogAttachedAndEmptyWhenDetached(): void
     {
-        $this->pluginManager->loadPlugins();
-        $this->pluginManager->bootPlugins();
+        $this->pluginService->enablePlugin('blog');
 
         $context = [
             'is_admin' => true,
@@ -60,16 +62,18 @@ final class ModularPluginAttachDetachTest extends TestCase
         self::assertNotEmpty($renderedActive);
         self::assertStringContainsString('blog/', $renderedActive);
 
-        $this->pluginManager->detachPlugin('blog');
+        $this->pluginService->disablePlugin('blog');
 
         $renderedDetached = SlotRegistry::render('header.user_dropdown_items', $context);
         self::assertSame('', $renderedDetached);
+
+        $this->pluginService->enablePlugin('blog');
     }
 
     public function testForumNavigationFiltersContributeWhenAttachedAndDisappearWhenDetached(): void
     {
-        $this->pluginManager->loadPlugins();
-        $this->pluginManager->bootPlugins();
+        $this->pluginService->enablePlugin('discovery_feed');
+        $this->pluginService->enablePlugin('blog');
 
         $navProvider = new ForumNavigationProvider();
         $menuActive = $navProvider->getMenuData(1, 'default', 'tr');
@@ -92,8 +96,8 @@ final class ModularPluginAttachDetachTest extends TestCase
         self::assertSame(route('discovery.index', [], 'tr'), $discoveryLink['url']);
         self::assertNotSame(route('feed.index', [], 'tr'), $discoveryLink['url']);
 
-        $this->pluginManager->detachPlugin('discovery_feed');
-        $this->pluginManager->detachPlugin('blog');
+        $this->pluginService->disablePlugin('discovery_feed');
+        $this->pluginService->disablePlugin('blog');
 
         $navProvider->clearCache();
         $menuDetached = $navProvider->getMenuData(1, 'default', 'tr');
@@ -103,6 +107,9 @@ final class ModularPluginAttachDetachTest extends TestCase
 
         self::assertNotContains('discovery_feed', $exploreKeysDetached);
         self::assertNotContains('blog', $contentKeysDetached);
+
+        $this->pluginService->enablePlugin('discovery_feed');
+        $this->pluginService->enablePlugin('blog');
     }
 
     public function testContentAccessGuardRespondsToPluginAttachAndDetach(): void
@@ -116,19 +123,21 @@ final class ModularPluginAttachDetachTest extends TestCase
 
         $service = new ContentAccessService($adultRepo, $users);
 
-        $this->pluginManager->enablePlugin('adult_content');
+        $this->pluginService->enablePlugin('adult_content');
         self::assertNull($service->getAccessDenialReason(10, 1));
         self::assertTrue($service->canAccessThread(10, 1));
 
-        $this->pluginManager->detachPlugin('adult_content');
+        $this->pluginService->disablePlugin('adult_content');
         self::assertSame('plugin_disabled', $service->getAccessDenialReason(10, 1));
         self::assertFalse($service->canAccessThread(10, 1));
+
+        $this->pluginService->enablePlugin('adult_content');
     }
 
     public function testSpotlightToolsContributedWhenAttachedAndRemovedWhenDetached(): void
     {
-        $this->pluginManager->loadPlugins();
-        $this->pluginManager->bootPlugins();
+        $this->pluginService->enablePlugin('poll');
+        $this->pluginService->enablePlugin('announcement');
 
         $provider = new DefaultSpotlightSearchProvider();
         $activeTools = $provider->search('');
@@ -137,13 +146,16 @@ final class ModularPluginAttachDetachTest extends TestCase
         self::assertContains(route('admin.polls'), $activeUrls);
         self::assertContains(route('admin.announcements'), $activeUrls);
 
-        $this->pluginManager->detachPlugin('poll');
-        $this->pluginManager->detachPlugin('announcement');
+        $this->pluginService->disablePlugin('poll');
+        $this->pluginService->disablePlugin('announcement');
 
         $detachedTools = $provider->search('');
         $detachedUrls = array_column($detachedTools, 'url');
 
         self::assertNotContains(route('admin.polls'), $detachedUrls);
         self::assertNotContains(route('admin.announcements'), $detachedUrls);
+
+        $this->pluginService->enablePlugin('poll');
+        $this->pluginService->enablePlugin('announcement');
     }
 }

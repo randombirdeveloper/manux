@@ -15,7 +15,7 @@ final readonly class CatalogExtension
         public array $publisher,
         public ?string $latestVersion,
         public array $capabilities = [],
-        public string $contractVersion = '3.0'
+        public string $contractVersion = '4.0'
     ) {
     }
 
@@ -30,7 +30,7 @@ final readonly class CatalogExtension
             publisher: (array)($data['publisher'] ?? []),
             latestVersion: isset($data['latest_version']) ? (string)$data['latest_version'] : null,
             capabilities: (array)($data['capabilities'] ?? []),
-            contractVersion: (string)($data['contract_version'] ?? '3.0')
+            contractVersion: (string)($data['contract_version'] ?? '4.0')
         );
     }
 

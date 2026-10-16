@@ -7,45 +7,45 @@ namespace Tests\Integration;
 use App\Application\Admin\Plugins\PluginAdminService;
 use App\Http\Controllers\Admin\AdminPluginController;
 use App\Http\Psr7Request;
-use App\Plugins\PluginManager;
+use Framework\Adapter\State\InMemoryExtensionStateStore;
 use PHPUnit\Framework\TestCase;
 
 final class AdminPluginControllerTest extends TestCase
 {
     private AdminPluginController $controller;
-    private PluginManager $pluginManager;
     private PluginAdminService $pluginService;
 
     protected function setUp(): void
     {
         $container = \App\Core\Container::getInstance();
         (new \App\Providers\InfrastructureServiceProvider($container))->register();
+        $this->pluginService = new PluginAdminService(stateStore: new InMemoryExtensionStateStore());
+        $this->pluginService->enablePlugin('honeypot');
+        $this->pluginService->enablePlugin('social_media');
+        $container->instance(PluginAdminService::class, $this->pluginService);
         $this->controller = $container->get(AdminPluginController::class);
-        $this->pluginManager = app(PluginManager::class);
-        $this->pluginService = app(PluginAdminService::class);
     }
 
     protected function tearDown(): void
     {
-        $this->pluginManager->reset();
+        $this->pluginService->enablePlugin('honeypot');
+        $this->pluginService->enablePlugin('social_media');
     }
 
     public function testPluginToggleTogglesStatusAndPersists(): void
     {
-        $this->assertTrue($this->pluginManager->isAttached('honeypot'));
+        $this->assertSame('active', $this->pluginService->getPlugin('honeypot')['status']);
 
         $request = new Psr7Request('POST', route_path('admin.plugins.toggle', ['id' => 'honeypot']));
         $response = $this->controller->toggle($request, 'honeypot');
         $this->assertSame(302, $response->getStatusCode());
 
-        $this->assertFalse($this->pluginManager->isAttached('honeypot'));
         $plugin = $this->pluginService->getPlugin('honeypot');
         $this->assertNotNull($plugin);
         $this->assertSame('inactive', $plugin['status']);
 
         $responseOn = $this->controller->toggle($request, 'honeypot');
         $this->assertSame(302, $responseOn->getStatusCode());
-        $this->assertTrue($this->pluginManager->isAttached('honeypot'));
         $pluginActive = $this->pluginService->getPlugin('honeypot');
         $this->assertSame('active', $pluginActive['status']);
     }
@@ -56,13 +56,13 @@ final class AdminPluginControllerTest extends TestCase
             ->withParsedBody([]);
         $responseDisable = $this->controller->update($requestDisable, 'honeypot');
         $this->assertSame(302, $responseDisable->getStatusCode());
-        $this->assertFalse($this->pluginManager->isAttached('honeypot'));
+        $this->assertSame('inactive', $this->pluginService->getPlugin('honeypot')['status']);
 
         $requestEnable = (new Psr7Request('POST', route_path('admin.plugins.update', ['id' => 'honeypot'])))
             ->withParsedBody(['is_enabled' => '1']);
         $responseEnable = $this->controller->update($requestEnable, 'honeypot');
         $this->assertSame(302, $responseEnable->getStatusCode());
-        $this->assertTrue($this->pluginManager->isAttached('honeypot'));
+        $this->assertSame('active', $this->pluginService->getPlugin('honeypot')['status']);
     }
 
     public function testPluginBulkAction(): void
@@ -75,8 +75,8 @@ final class AdminPluginControllerTest extends TestCase
         $response = $this->controller->bulkAction($requestBulkDisable);
         $this->assertSame(302, $response->getStatusCode());
 
-        $this->assertFalse($this->pluginManager->isAttached('honeypot'));
-        $this->assertFalse($this->pluginManager->isAttached('social_media'));
+        $this->assertSame('inactive', $this->pluginService->getPlugin('honeypot')['status']);
+        $this->assertSame('inactive', $this->pluginService->getPlugin('social_media')['status']);
 
         $requestBulkEnable = (new Psr7Request('POST', route_path('admin.plugins.bulk')))
             ->withParsedBody([
@@ -86,8 +86,8 @@ final class AdminPluginControllerTest extends TestCase
         $responseEnable = $this->controller->bulkAction($requestBulkEnable);
         $this->assertSame(302, $responseEnable->getStatusCode());
 
-        $this->assertTrue($this->pluginManager->isAttached('honeypot'));
-        $this->assertTrue($this->pluginManager->isAttached('social_media'));
+        $this->assertSame('active', $this->pluginService->getPlugin('honeypot')['status']);
+        $this->assertSame('active', $this->pluginService->getPlugin('social_media')['status']);
     }
 
     public function testEditViewPassesCorrectPluginState(): void
@@ -100,6 +100,7 @@ final class AdminPluginControllerTest extends TestCase
         $this->assertStringContainsString('checked', $body);
 
         $this->pluginService->disablePlugin('honeypot');
+        $this->assertSame('inactive', $this->pluginService->getPlugin('honeypot')['status']);
         $responseInactive = $this->controller->edit($request, 'honeypot');
         $this->assertSame(200, $responseInactive->getStatusCode());
         $bodyInactive = (string)$responseInactive->getBody();

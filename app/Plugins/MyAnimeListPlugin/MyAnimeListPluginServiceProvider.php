@@ -35,10 +35,21 @@ final class MyAnimeListPluginServiceProvider implements FeatureProviderInterface
             $logger = $c->has(\Psr\Log\LoggerInterface::class) ? $c->get(\Psr\Log\LoggerInterface::class) : null;
             return new \App\Plugins\MyAnimeListPlugin\Services\MalApiClient($profiles, $http, $settings, $logger);
         });
+        $context->singleton(\App\Plugins\MyAnimeListPlugin\Controllers\AdminMalController::class, function () {
+            return new \App\Plugins\MyAnimeListPlugin\Controllers\AdminMalController();
+        });
+
+        $context->singleton(\App\Plugins\MyAnimeListPlugin\Controllers\MalApiController::class, function () {
+            return new \App\Plugins\MyAnimeListPlugin\Controllers\MalApiController();
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
+        MyAnimeListPlugin::setAttached(true);
+
+        \App\View\SlotRegistry::register('profile.sidebar', \App\Plugins\MyAnimeListPlugin\Components\MyAnimeListProfileSidebarComponent::class);
+        \App\View\SlotRegistry::register('profile.tabs', \App\Plugins\MyAnimeListPlugin\Components\MyAnimeListProfileTabComponent::class);
     }
 
     public function routes(): array

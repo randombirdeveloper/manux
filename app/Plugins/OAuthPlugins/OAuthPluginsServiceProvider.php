@@ -23,10 +23,17 @@ final class OAuthPluginsServiceProvider implements FeatureProviderInterface
 
     public function register(RegistrationContext $context): void
     {
+        $context->singleton(\App\Plugins\OAuthPlugins\Controllers\AdminOAuthSettingsController::class, function () {
+            return new \App\Plugins\OAuthPlugins\Controllers\AdminOAuthSettingsController();
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
+        GoogleAuthPlugin::setAttached(true);
+        GithubAuthPlugin::setAttached(true);
+        DiscordAuthPlugin::setAttached(true);
+        FacebookAuthPlugin::setAttached(true);
     }
 
     public function routes(): array

@@ -1,0 +1,52 @@
+{% set langLocale = (currentLocale ?? (true ? current_locale() : (session_get('locale') ?? 'tr'))) %}
+{% set routeName = currentRouteName ?? (activeRoute ?? (current_route_name ?? (currentRoute ?? (shared_get('currentRouteName') ?? null)))) %}
+{% set routeParams = (currentRouteParams ?? (routeParams ?? (shared_get('currentRouteParams') ?? []))) %}
+{% if (routeParams['slug'] is empty) %}
+{% if ((selectedCat is defined and selectedCat is not null)) %}
+{% set routeParams = array_set(routeParams ?? {}, 'slug', is_object(selectedCat) ? (selectedCat.slug ?? '') : (selectedCat['slug'] ?? '')) %}
+{% elseif ((category is defined and category is not null)) %}
+{% set routeParams = array_set(routeParams ?? {}, 'slug', is_object(category) ? (category.slug ?? '') : (category['slug'] ?? '')) %}
+{% elseif ((thread is defined and thread is not null)) %}
+{% set routeParams = array_set(routeParams ?? {}, 'slug', is_object(thread) ? (thread.slug ?? '') : (thread['slug'] ?? '')) %}
+{% endif %}
+{% endif %}
+{% if (routeParams['id'] is empty) %}
+{% if ((selectedCat is defined and selectedCat is not null)) %}
+{% set routeParams = array_set(routeParams ?? {}, 'id', (is_object(selectedCat) ? (selectedCat.id ?? '') : (selectedCat['id'] ?? ''))) %}
+{% elseif ((category is defined and category is not null)) %}
+{% set routeParams = array_set(routeParams ?? {}, 'id', (is_object(category) ? (category.id ?? '') : (category['id'] ?? ''))) %}
+{% elseif ((thread is defined and thread is not null)) %}
+{% set routeParams = array_set(routeParams ?? {}, 'id', (is_object(thread) ? (thread.id ?? '') : (thread['id'] ?? ''))) %}
+{% endif %}
+{% endif %}
+{% set languagesList = true ? supported_languages(langLocale, routeName, routeParams) : [] %}
+<div class="language-switcher language-selection-area" role="group" aria-label="{{ sanitize(__('theme.footer.language')) }}" data-no-data-saver>
+    <span class="language-selection-area__icon" aria-hidden="true">
+        <i class="fa-solid fa-globe"></i>
+    </span>
+    <span class="language-selection-area__divider" aria-hidden="true"></span>
+    <div class="language-selection-area__options">
+        {% for lang in languagesList %}
+            {% set isActive = (lang['is_active'] is not empty) %}
+{% set flagUrl = (lang['flag'] ?? '') %}
+{% set langLabel = (lang['label'] ?? strtoupper((lang['code'] ?? ''))) %}
+{% set langName = (lang['name'] ?? langLabel) %}
+{% set langUrl = (lang['url'] ?? '?lang='  ~  (lang['code'] ?? 'tr')) %}
+{% if str_contains(langUrl, '{') or str_contains(langUrl, '%7B') or str_contains(langUrl, '}') %}
+{% set langUrl = '?lang='  ~  rawurlencode((lang['code'] ?? 'tr')) %}
+{% endif %}
+            <a href="{{ sanitize(langUrl) }}"
+               class="lang-btn language-selection-btn {{ isActive ? 'lang-btn--active language-selection-btn--active' : '' }}"
+               title="{{ sanitize(langName) }}"
+               data-tooltip="{{ sanitize(langName) }}"
+               hx-boost="false"
+               data-full-navigation="true"
+               {{ isActive ? 'aria-current="true"' : '' }}>
+                {% if flagUrl != '' %}
+                    <img src="{{ sanitize(flagUrl) }}" alt="" class="lang-btn__flag language-selection-btn__flag" width="16" height="12" data-no-data-saver />
+                {% endif %}
+                <span>{{ sanitize(langLabel) }}</span>
+            </a>
+        {% endfor %}
+    </div>
+</div>

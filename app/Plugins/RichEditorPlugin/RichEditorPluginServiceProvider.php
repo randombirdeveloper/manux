@@ -23,10 +23,29 @@ final class RichEditorPluginServiceProvider implements FeatureProviderInterface
 
     public function register(RegistrationContext $context): void
     {
+        $context->singleton(\App\Http\Controllers\Api\V1\RichEditorApiController::class, function () {
+            return new \App\Http\Controllers\Api\V1\RichEditorApiController();
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
+        RichEditorPlugin::setAttached(true);
+
+        if (class_exists(\App\View\Theme\StyleLoader::class)) {
+            \App\View\Theme\StyleLoader::getInstance()
+                ->register('rich_editor_js', 'theme_asset:js/rich-editor.js', 'js', ['type' => 'module'], true)
+                ->register('rich_editor_lazy_js', 'asset:js/rich-editor-lazy.js', 'js', ['defer' => 'defer'], true)
+                ->register('rich_editor_css', 'theme_asset:css/rich-editor.css');
+        }
+
+        \App\View\Theme\ThemeHookEngine::getInstance()->addHook('rich_editor_toolbar', function (): string {
+            if (!RichEditorPlugin::isAttached()) {
+                return '';
+            }
+
+            return '<span data-rich-editor-attached="true" class="hidden"></span>';
+        });
     }
 
     public function routes(): array

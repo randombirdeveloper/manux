@@ -116,4 +116,12 @@ return [
     'draft_saved' => 'Draft saved',
     'draft_saving' => 'Saving draft...',
     'double_submit_warning' => 'Submission in progress, please wait',
+    'type_solved' => 'Solved',
+    'type_question' => 'Question',
+    'type_suggestion_votes' => 'Suggestion (:votes Votes)',
+    'type_article' => 'Article',
+    'custom_field_yes' => 'Yes',
+    'custom_field_no' => 'No',
+    'unread_badge' => 'New',
+    'jump_to_unread' => 'Jump to First Unread',
 ];

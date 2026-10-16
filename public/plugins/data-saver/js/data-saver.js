@@ -328,12 +328,27 @@
 
                 const fallbackTooltip = isAvatar ? 'Görseli Yükle' : (altText ? `${altText} — Yükle` : 'Görseli Yükle');
                 const tooltipContent = tooltipText || fallbackTooltip;
+                const isFlag = Boolean(
+                    img.classList.contains('lang-btn__flag') ||
+                    img.classList.contains('language-selection-btn__flag') ||
+                    img.closest('.lang-btn, .language-selection-btn, .language-selection-area')
+                );
+                if (isFlag) {
+                    card.classList.add('data-saver-image-card--flag');
+                }
 
                 if (isAvatar) {
                     card.innerHTML = `
                         <i class="fa-solid fa-user" aria-hidden="true"></i>
                         <span class="data-saver-tooltip" role="tooltip">${escapeHtml(tooltipContent)}</span>
                         <span class="sr-only">${escapeHtml(altText || 'Avatar')}</span>
+                        <button type="button" class="sr-only btn-load-single-image" tabindex="-1" aria-hidden="true"></button>
+                    `;
+                } else if (isFlag) {
+                    card.innerHTML = `
+                        <i class="fa-solid fa-image text-xs text-primary/80" aria-hidden="true"></i>
+                        <span class="data-saver-tooltip" role="tooltip">${escapeHtml(tooltipContent)}</span>
+                        <span class="sr-only">${escapeHtml(altText || 'Flag')}</span>
                         <button type="button" class="sr-only btn-load-single-image" tabindex="-1" aria-hidden="true"></button>
                     `;
                 } else {

@@ -1,0 +1,11 @@
+{% set restrictedMsg = (reason ?? '' == 'guest' ? __('adult_content.guest_notice') : (reason ?? '' == 'birthday_missing' ? __('adult_content.birthday_missing_notice') : (reason ?? '' == 'underage' ? __('adult_content.underage_notice') : __('adult_content.generic_notice')))) %}
+{% set restrictedActions = [] %}
+{% if (reason ?? '') == 'guest' %}
+{% set restrictedActions = (restrictedActions ?? [])|merge([{'label': __('auth.login_submit'), 'href': route('login'), 'icon': 'fa-solid fa-right-to-bracket', 'variant': 'btn--primary'}]) %}
+{% elseif (reason ?? '') == 'birthday_missing' %}
+{% set restrictedActions = (restrictedActions ?? [])|merge([{'label': __('adult_content.update_birthday_action'), 'href': route('user.settings.index'), 'icon': 'fa-solid fa-calendar-check', 'variant': 'btn--primary'}]) %}
+{% endif %}
+{% set restrictedActions = (restrictedActions ?? [])|merge([{'label': __('theme.breadcrumbs.home'), 'href': route('forum.index'), 'icon': 'fa-solid fa-house', 'variant': 'btn--secondary'}]) %}
+<div class="max-w-xl mx-auto py-12 px-4">
+    {{ renderStatusCard({'variant': 'danger', 'icon': 'fa-solid fa-triangle-exclamation', 'title': '18+ — '  ~  __('adult_content.restricted_title'), 'message': restrictedMsg, 'actions': restrictedActions}) }}
+</div>

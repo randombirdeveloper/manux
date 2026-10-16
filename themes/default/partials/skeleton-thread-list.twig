@@ -1,0 +1,18 @@
+<div class="skeleton-thread-list space-y-3" role="status" aria-label="{{ sanitize(__('components.skeleton.loading')) }}">
+    <span class="sr-only">{{ sanitize(__('components.skeleton.loading')) }}</span>
+    {% if (5) > (0) %}{% for i in (0)..((5) - 1) %}
+        <div class="skeleton-card rounded-xl p-4 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 flex-1 min-w-0">
+                <div class="skeleton-avatar"></div>
+                <div class="space-y-2 flex-1 min-w-0">
+                    <div class="skeleton-line w-3-4"></div>
+                    <div class="skeleton-line w-1-4"></div>
+                </div>
+            </div>
+            <div class="hidden sm:flex items-center gap-4">
+                <div class="skeleton-badge"></div>
+                <div class="skeleton-avatar"></div>
+            </div>
+        </div>
+    {% endfor %}{% endif %}
+</div>

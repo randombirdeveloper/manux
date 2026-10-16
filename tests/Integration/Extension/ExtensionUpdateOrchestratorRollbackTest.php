@@ -123,76 +123,71 @@ final class ExtensionUpdateOrchestratorRollbackTest extends TestCase
 
     public function testSuccessfulInstallAndSubsequentUpdate(): void
     {
-        $v1Zip = $this->tempDir . '/test-plugin-1.0.0.zip';
-        $this->createPackageZip($v1Zip, 'test-plugin', '1.0.0', 'Original Content v1');
+        $v1Zip = $this->tempDir . '/test_plugin-1.0.0.zip';
+        $this->createPackageZip($v1Zip, 'test_plugin', '1.0.0', 'Original Content v1');
 
-        $plan1 = $this->orchestrator->generatePlan('test-plugin', '1.0.0', $v1Zip);
+        $plan1 = $this->orchestrator->generatePlan('test_plugin', '1.0.0', $v1Zip);
         $result1 = $this->orchestrator->executePlan($plan1);
 
         self::assertTrue($result1->success);
         self::assertSame('committed', $result1->status);
-        self::assertFileExists($this->pluginsDir . '/test-plugin/content.txt');
-        self::assertSame('Original Content v1', file_get_contents($this->pluginsDir . '/test-plugin/content.txt'));
+        self::assertFileExists($this->pluginsDir . '/test_plugin/content.txt');
+        self::assertSame('Original Content v1', file_get_contents($this->pluginsDir . '/test_plugin/content.txt'));
 
-        $v2Zip = $this->tempDir . '/test-plugin-2.0.0.zip';
-        $this->createPackageZip($v2Zip, 'test-plugin', '2.0.0', 'Updated Content v2');
+        $v2Zip = $this->tempDir . '/test_plugin-2.0.0.zip';
+        $this->createPackageZip($v2Zip, 'test_plugin', '2.0.0', 'Updated Content v2');
 
-        $plan2 = $this->orchestrator->generatePlan('test-plugin', '2.0.0', $v2Zip);
+        $plan2 = $this->orchestrator->generatePlan('test_plugin', '2.0.0', $v2Zip);
         $result2 = $this->orchestrator->executePlan($plan2);
 
         self::assertTrue($result2->success);
         self::assertSame('committed', $result2->status);
-        self::assertFileExists($this->pluginsDir . '/test-plugin/content.txt');
-        self::assertSame('Updated Content v2', file_get_contents($this->pluginsDir . '/test-plugin/content.txt'));
+        self::assertFileExists($this->pluginsDir . '/test_plugin/content.txt');
+        self::assertSame('Updated Content v2', file_get_contents($this->pluginsDir . '/test_plugin/content.txt'));
         self::assertNotNull($result2->backupPath);
         self::assertFileExists($result2->backupPath);
     }
 
     public function testFailureInjectionTriggersAutomatedRollback(): void
     {
-        $v1Zip = $this->tempDir . '/rollback-plugin-1.0.0.zip';
-        $this->createPackageZip($v1Zip, 'rollback-plugin', '1.0.0', 'Stable v1');
+        $v1Zip = $this->tempDir . '/rollback_plugin-1.0.0.zip';
+        $this->createPackageZip($v1Zip, 'rollback_plugin', '1.0.0', 'Stable v1');
 
-        $plan1 = $this->orchestrator->generatePlan('rollback-plugin', '1.0.0', $v1Zip);
+        $plan1 = $this->orchestrator->generatePlan('rollback_plugin', '1.0.0', $v1Zip);
         $result1 = $this->orchestrator->executePlan($plan1);
         self::assertTrue($result1->success);
 
         $brokenZip = $this->tempDir . '/broken.zip';
         file_put_contents($brokenZip, 'corrupted non-zip data');
 
-        $plan2 = $this->orchestrator->generatePlan('rollback-plugin', '2.0.0', $brokenZip);
+        $plan2 = $this->orchestrator->generatePlan('rollback_plugin', '2.0.0', $brokenZip);
         $result2 = $this->orchestrator->executePlan($plan2);
 
         self::assertFalse($result2->success);
         self::assertSame('rolled_back', $result2->status);
 
-        self::assertFileExists($this->pluginsDir . '/rollback-plugin/content.txt');
-        self::assertSame('Stable v1', file_get_contents($this->pluginsDir . '/rollback-plugin/content.txt'));
+        self::assertFileExists($this->pluginsDir . '/rollback_plugin/content.txt');
+        self::assertSame('Stable v1', file_get_contents($this->pluginsDir . '/rollback_plugin/content.txt'));
     }
 
     public function testDangerousPackageTriggersAutomatedRollback(): void
     {
-        $v1Zip = $this->tempDir . '/security-plugin-1.0.0.zip';
-        $this->createPackageZip($v1Zip, 'security-plugin', '1.0.0', 'Stable v1');
-        self::assertTrue($this->orchestrator->executePlan($this->orchestrator->generatePlan('security-plugin', '1.0.0', $v1Zip))->success);
+        $v1Zip = $this->tempDir . '/security_plugin-1.0.0.zip';
+        $this->createPackageZip($v1Zip, 'security_plugin', '1.0.0', 'Stable v1');
+        self::assertTrue($this->orchestrator->executePlan($this->orchestrator->generatePlan('security_plugin', '1.0.0', $v1Zip))->success);
 
         $dangerousZip = $this->tempDir . '/dangerous.zip';
         $zip = new ZipArchive();
         $zip->open($dangerousZip, ZipArchive::CREATE);
-        $zip->addFromString('extension.json', (string)json_encode([
-            'id' => 'security-plugin',
-            'name' => 'Security Plugin',
-            'version' => '2.0.0',
-            'contractVersion' => '3.0',
-        ]));
+        $zip->addFromString('extension.json', (string)json_encode($this->manifest('security_plugin', '2.0.0')));
         $zip->addFromString('bin/payload.sh', 'exit 1');
         $zip->close();
 
-        $result = $this->orchestrator->executePlan($this->orchestrator->generatePlan('security-plugin', '2.0.0', $dangerousZip));
+        $result = $this->orchestrator->executePlan($this->orchestrator->generatePlan('security_plugin', '2.0.0', $dangerousZip));
 
         self::assertFalse($result->success);
         self::assertSame('rolled_back', $result->status);
-        self::assertSame('Stable v1', file_get_contents($this->pluginsDir . '/security-plugin/content.txt'));
+        self::assertSame('Stable v1', file_get_contents($this->pluginsDir . '/security_plugin/content.txt'));
     }
 
     public function testInvalidBackupDoesNotReplaceCurrentExtension(): void
@@ -218,15 +213,31 @@ final class ExtensionUpdateOrchestratorRollbackTest extends TestCase
     {
         $zip = new ZipArchive();
         $zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE);
-        $manifest = [
-            'id' => $id,
-            'name' => ucfirst($id),
-            'version' => $version,
-            'contractVersion' => '3.0',
-            'capabilities' => ['routes'],
-        ];
+        $manifest = $this->manifest($id, $version);
         $zip->addFromString('extension.json', json_encode($manifest));
         $zip->addFromString('content.txt', $content);
         $zip->close();
+    }
+
+    private function manifest(string $id, string $version): array
+    {
+        return [
+            'id' => $id,
+            'name' => ucfirst($id),
+            'type' => 'plugin',
+            'version' => $version,
+            'contractVersion' => '4.0',
+            'provider' => '',
+            'activation' => ['mode' => 'opt_in', 'mutable' => true],
+            'dependencies' => ['required' => [], 'optional' => [], 'conflicts' => []],
+            'requires' => ['framework' => '^2.0', 'php' => '>=8.3', 'extensions' => [], 'packages' => []],
+            'autoload' => ['psr-4' => []],
+            'resources' => ['config' => null, 'routes' => [], 'translations' => [], 'views' => [], 'assets' => []],
+            'contributions' => [
+                'commands' => [], 'middlewares' => [], 'listeners' => [], 'permissions' => [], 'menus' => [],
+                'schedules' => [], 'slots' => [], 'healthChecks' => [], 'seo' => [], 'sitemaps' => [],
+            ],
+            'capabilities' => ['routes'],
+        ];
     }
 }

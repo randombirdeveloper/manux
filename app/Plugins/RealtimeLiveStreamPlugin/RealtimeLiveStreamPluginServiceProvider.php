@@ -23,10 +23,15 @@ final class RealtimeLiveStreamPluginServiceProvider implements FeatureProviderIn
 
     public function register(RegistrationContext $context): void
     {
+        $context->singleton(\App\Application\Contracts\RealtimeStreamProviderInterface::class, \App\Infrastructure\Services\DefaultRealtimeStreamProvider::class);
+        $context->singleton(\App\Http\Controllers\Api\V1\RealtimeStreamApiController::class, function () {
+            return new \App\Http\Controllers\Api\V1\RealtimeStreamApiController();
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
+        RealtimeLiveStreamPlugin::setAttached(true);
     }
 
     public function routes(): array

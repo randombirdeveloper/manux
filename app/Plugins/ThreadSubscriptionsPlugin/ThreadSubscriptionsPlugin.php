@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Plugins\ThreadSubscriptionsPlugin;
 
-use App\Plugins\PluginInterface;
 
-final class ThreadSubscriptionsPlugin implements PluginInterface
+final class ThreadSubscriptionsPlugin
 {
     public function getName(): string
     {

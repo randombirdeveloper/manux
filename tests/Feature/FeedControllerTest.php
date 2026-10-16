@@ -72,4 +72,18 @@ final class FeedControllerTest extends TestCase
         $body = (string)$response->getBody();
         self::assertStringContainsString('Welcome to the new forum!', $body);
     }
+
+    public function testRssReturnsRssFeedWith200AndItems(): void
+    {
+        $request = new Psr7Request('GET', route_path('feed.rss'));
+        $response = $this->controller->rss($request);
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertStringContainsString('application/rss+xml', $response->getHeaderLine('Content-Type'));
+        self::assertTrue($response->hasHeader('ETag'));
+        $body = (string)$response->getBody();
+        self::assertStringContainsString('<rss version="2.0"', $body);
+        self::assertStringContainsString('<title>Welcome Announcement</title>', $body);
+        self::assertStringContainsString('https://forum.test', $body);
+    }
 }

@@ -1,0 +1,66 @@
+<div class="sidebar-widget" data-widget-id="recent-posts">
+    <div class="sidebar-widget__header">
+        <h3 class="sidebar-widget__title">
+            <i class="fa-solid fa-comments text-primary"></i>
+            {{ sanitize(__('theme.sidebar.recent_posts')) }}
+        </h3>
+        <button type="button" class="sidebar-widget__toggle" aria-label="{{ sanitize(__('theme.sidebar.collapse_widget')) }}">
+            <i class="fa-solid fa-chevron-down"></i>
+        </button>
+    </div>
+    <div class="sidebar-widget__body">
+        {% if (recentPostsList is not empty) %}
+            <div class="latest-threads-list">
+                {% for st in recentPostsList %}
+                    {% set isObj = is_object(st) %}
+{% set stTitle = localized_value((isObj ? (st.title ?? '') : (st['title'] ?? ''))) %}
+{% set stAuthor = trim((isObj ? (st.author_name ?? (st.username ?? '')) : (st['author_name'] ?? (st['username'] ?? '')))) %}
+{% set rawAvatar = (isObj ? (st.author_avatar ?? (st.avatar ?? '')) : (st['author_avatar'] ?? (st['avatar'] ?? ''))) %}
+{% set stUserId = (isObj ? (st.user_id ?? 0) : (st['user_id'] ?? 0)) %}
+{% if stAuthor == '' %}
+{% set stAuthor = __('components.forum.author') %}
+{% endif %}
+{% set stAvatar = avatar_url(rawAvatar) %}
+{% set stInitials = mb_strtoupper(mb_substr(stAuthor != '' ? stAuthor : 'M', 0, 2, 'UTF-8'), 'UTF-8') %}
+{% set stId = (isObj ? (st.id ?? 0) : (st['id'] ?? 0)) %}
+{% set stSlug = (isObj ? (st.slug ?? stId) : (st['slug'] ?? stId)) %}
+{% set stUrl = true ? thread_url(st) : route('threads.show', {'slug': stSlug, 'id': stId}) %}
+{% set createdAt = (isObj ? (st.created_at ?? '') : (st['created_at'] ?? '')) %}
+{% set timeDiff = createdAt != '' ? (time() - strtotime(createdAt)) : 0 %}
+{% if timeDiff < 60 %}
+{% set timeStr = __('theme.time.just_now') %}
+{% elseif timeDiff < 3600 %}
+{% set timeStr = __('theme.time.minutes_ago', {'count': max(1, floor(timeDiff / 60))}) %}
+{% elseif timeDiff < 86400 %}
+{% set timeStr = __('theme.time.hours_ago', {'count': max(1, floor(timeDiff / 3600))}) %}
+{% elseif timeDiff < 2592000 %}
+{% set timeStr = __('theme.time.days_ago', {'count': max(1, floor(timeDiff / 86400))}) %}
+{% else %}
+{% set timeStr = true ? format_localized_date(createdAt) : substr(createdAt, 0, 10) %}
+{% endif %}
+                    <div class="latest-thread-item">
+                        {% if stAvatar != '' %}
+                            <img src="{{ sanitize(stAvatar) }}" alt="{{ sanitize(stAuthor) }}" title="{{ sanitize(stAuthor) }}" data-tooltip="{{ sanitize(stAuthor) }}" data-username="{{ sanitize(stAuthor) }}" class="latest-thread-item__avatar" loading="lazy" />
+                        {% else %}
+                            <div class="avatar-fallback avatar-fallback--sm" title="{{ sanitize(stAuthor) }}" data-tooltip="{{ sanitize(stAuthor) }}" data-username="{{ sanitize(stAuthor) }}">{{ sanitize(stInitials) }}</div>
+                        {% endif %}
+                        <div class="latest-thread-item__content">
+                            <a href="{{ sanitize(stUrl) }}" class="latest-thread-item__title" title="{{ sanitize(stTitle) }}">
+                                {{ sanitize(stTitle) }}
+                            </a>
+                            <div class="latest-thread-item__meta">
+                                <span class="font-medium text-text-primary">{{ sanitize(stAuthor) }}</span>
+                                <span>&bull;</span>
+                                <span>{{ sanitize(timeStr) }}</span>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="sidebar-widget__empty">
+                {{ sanitize(__('theme.sidebar.no_recent_threads')) }}
+            </div>
+        {% endif %}
+    </div>
+</div>

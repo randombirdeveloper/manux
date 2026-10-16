@@ -3114,6 +3114,11 @@
         "tr": "http://localhost:8080/feed",
         "de": "http://localhost:8080/feed"
     },
+    "feed.rss": {
+        "en": "http://localhost:8080/feed/rss",
+        "tr": "http://localhost:8080/feed/rss",
+        "de": "http://localhost:8080/feed/rss"
+    },
     "feed.thread": {
         "en": "http://localhost:8080/feed/thread/{id}",
         "tr": "http://localhost:8080/feed/konu/{id}",

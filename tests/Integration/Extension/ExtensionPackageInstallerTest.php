@@ -6,6 +6,7 @@ namespace Tests\Integration\Extension;
 
 use App\Exceptions\ValidationException;
 use App\Services\Extension\ExtensionPackageInstaller;
+use App\Services\Extension\ExtensionSecurityPolicy;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
@@ -36,7 +37,8 @@ final class ExtensionPackageInstallerTest extends TestCase
             $this->pluginsDir,
             $this->stagingDir,
             $this->backupsDir,
-            $this->configDir
+            $this->configDir,
+            securityPolicy: new ExtensionSecurityPolicy(true)
         );
     }
 
@@ -96,14 +98,22 @@ final class ExtensionPackageInstallerTest extends TestCase
             'id' => 'sample_addon',
             'name' => 'Sample Addon',
             'version' => '1.0.0',
-            'contractVersion' => '3.0',
+            'contractVersion' => '4.0',
             'provider' => 'Sample\\Provider',
+            'type' => 'plugin',
+            'activation' => ['mode' => 'opt_in', 'mutable' => true],
+            'dependencies' => ['required' => [], 'optional' => [], 'conflicts' => []],
+            'requires' => ['framework' => '^2.0', 'php' => '>=8.3', 'extensions' => [], 'packages' => []],
+            'autoload' => ['psr-4' => []],
+            'resources' => ['config' => null, 'routes' => [], 'translations' => [], 'views' => [], 'assets' => []],
+            'contributions' => ['commands' => [], 'middlewares' => [], 'listeners' => [], 'permissions' => [], 'menus' => [], 'schedules' => [], 'slots' => [], 'healthChecks' => [], 'seo' => [], 'sitemaps' => []],
+            'capabilities' => [],
         ];
         $zip->addFromString('extension.json', (string)json_encode($manifest));
         $zip->addFromString('src/SampleProvider.php', '<?php declare(strict_types=1);');
         $zip->close();
 
-        $result = $this->installer->installFromZip($zipPath, false);
+        $result = $this->installer->installFromZip($zipPath);
         self::assertSame('sample_addon', $result['id']);
         self::assertDirectoryExists($this->pluginsDir . '/sample_addon');
         self::assertFileExists($this->pluginsDir . '/sample_addon/extension.json');
@@ -119,12 +129,12 @@ final class ExtensionPackageInstallerTest extends TestCase
             'id' => 'legacy_addon',
             'name' => 'Legacy Addon',
             'version' => '1.0.0',
-            'contractVersion' => '2.0',
+            'contractVersion' => '3.0',
         ]));
         $zip->close();
 
         $this->expectException(ValidationException::class);
-        $this->installer->installFromZip($zipPath, false);
+        $this->installer->installFromZip($zipPath);
     }
 
     public function testEncryptedConfigSaveAndLoad(): void

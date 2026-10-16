@@ -93,14 +93,25 @@ PHP;
 
         $manifestData = [
             'id' => 'sample_ext',
+            'name' => 'Sample Extension',
             'type' => 'plugin',
             'version' => '1.0.0',
-            'contractVersion' => '3.0',
+            'contractVersion' => '4.0',
             'provider' => 'SampleExtNamespace\\SampleProvider',
+            'activation' => ['mode' => 'opt_in', 'mutable' => true],
             'dependencies' => [
                 'required' => [],
                 'optional' => [],
+                'conflicts' => [],
             ],
+            'requires' => ['framework' => '>=3.0.0', 'php' => '>=8.3', 'extensions' => [], 'packages' => []],
+            'autoload' => ['psr-4' => []],
+            'resources' => ['config' => null, 'routes' => [], 'translations' => [], 'views' => [], 'assets' => []],
+            'contributions' => [
+                'commands' => [], 'middlewares' => [], 'listeners' => [], 'permissions' => [], 'menus' => [],
+                'schedules' => [], 'slots' => [], 'healthChecks' => [], 'seo' => [], 'sitemaps' => [],
+            ],
+            'capabilities' => ['routes'],
         ];
         file_put_contents(
             $this->tempDir . '/SampleExt/extension.json',

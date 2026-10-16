@@ -80,6 +80,24 @@ final class TranslationSourceRegistry
         $this->loaded = false;
     }
 
+    public function unregisterFeature(string $featureId): void
+    {
+        foreach ($this->provenance as $locale => $groups) {
+            foreach ($groups as $group => $entries) {
+                foreach ($entries as $keyPath => $owner) {
+                    if ($owner !== $featureId) {
+                        continue;
+                    }
+                    $this->removeKeyPath($this->catalogs[$locale][$group], explode('.', $keyPath));
+                    unset($this->provenance[$locale][$group][$keyPath]);
+                }
+                if (($this->catalogs[$locale][$group] ?? []) === []) {
+                    unset($this->catalogs[$locale][$group], $this->provenance[$locale][$group]);
+                }
+            }
+        }
+    }
+
     private function mergeData(
         string $locale,
         string $group,
@@ -125,6 +143,24 @@ final class TranslationSourceRegistry
                         $this->registerSource($translation);
                     }
                 }
+            }
+        }
+    }
+
+    private function removeKeyPath(array &$catalog, array $segments): void
+    {
+        $key = array_shift($segments);
+        if ($key === null || !array_key_exists($key, $catalog)) {
+            return;
+        }
+        if ($segments === []) {
+            unset($catalog[$key]);
+            return;
+        }
+        if (is_array($catalog[$key])) {
+            $this->removeKeyPath($catalog[$key], $segments);
+            if ($catalog[$key] === []) {
+                unset($catalog[$key]);
             }
         }
     }

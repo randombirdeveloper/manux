@@ -2,7 +2,7 @@
     "id": "user_block",
     "type": "plugin",
     "version": "1.0.0",
-    "contractVersion": "3.0",
+    "contractVersion": "4.0",
     "provider": "App\\Plugins\\UserBlockPlugin\\UserBlockPluginServiceProvider",
     "dependencies": {
         "required": [
@@ -17,17 +17,25 @@
         }
     },
     "resources": {
+        "config": null,
+        "routes": [],
         "translations": [
-            "Resources/lang"
+            {
+                "path": "Resources/lang",
+                "registration": "provider"
+            }
         ],
         "views": [
-            "Resources/views"
-        ]
+            {
+                "path": "Resources/views",
+                "registration": "provider"
+            }
+        ],
+        "assets": []
     },
     "capabilities": [
         "database"
     ],
-    "minFrameworkVersion": "1.0.0",
     "name": "User Block",
     "activation": {
         "mode": "opt_in",
@@ -39,5 +47,21 @@
         "extensions": [],
         "packages": []
     },
-    "contributions": []
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    },
+    "author": "Privacy Lab",
+    "description": "Allows members to block unwanted users with configurable profile, reply, and DM restrictions.",
+    "admin": {
+        "settingsRoute": "admin.blocks.settings"
+    }
 }

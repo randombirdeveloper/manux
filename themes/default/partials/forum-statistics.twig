@@ -1,0 +1,17 @@
+<section class="site-statistics-section site-statistics-section--minimal" id="forum-statistics" data-widget-id="forum-statistics" aria-label="{{ sanitize(__('theme.sidebar.statistics')) }}">
+    <div class="site-container">
+        <div class="statistics-shell statistics-shell--minimal">
+            <div class="statistics-header">
+                <h2 class="statistics-header__title">
+                    <span class="statistics-header__icon">
+                        <i class="fa-solid fa-chart-pie" aria-hidden="true"></i>
+                    </span>
+                    <span data-i18n-key="theme.sidebar.statistics">{{ sanitize(__('theme.sidebar.statistics')) }}</span>
+                </h2>
+            </div>
+
+            {{ render_partial('components/metrics/metric-grid', {'grid': grid}) }}
+            {{ render_partial('widgets/latest-members-strip', _context) }}
+        </div>
+    </div>
+</section>

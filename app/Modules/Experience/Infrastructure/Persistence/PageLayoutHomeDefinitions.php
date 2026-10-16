@@ -82,6 +82,11 @@ final class PageLayoutHomeDefinitions
                                         ],
                                     ],
                                     [
+                                        'id' => 'w-forum-sidebar',
+                                        'component' => 'forum-sidebar',
+                                        'props' => [],
+                                    ],
+                                    [
                                         'id' => 'w-active-members',
                                         'component' => 'active-members',
                                         'props' => [

@@ -1,0 +1,24 @@
+<div class="profile-visitors-widget bg-dark-surface p-4 rounded-xl border border-dark-border">
+    <h3 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+        <i class="fa-solid fa-users text-indigo-400"></i>
+        <span>{{ sanitize(__('visitors.title')) }}</span>
+    </h3>
+    {% if (visitors is empty) %}
+        <p class="text-xs text-slate-400">{{ sanitize(__('visitors.empty')) }}</p>
+    {% else %}
+        <div class="grid grid-cols-4 gap-2">
+            {% for v in visitors %}
+                <a href="/u/{{ sanitize(v['username']) }}" class="block text-center group" title="{{ sanitize(v['username']) }}">
+                    <div class="w-10 h-10 mx-auto rounded-full bg-dark-card border border-dark-border overflow-hidden flex items-center justify-center text-xs text-white group-hover:border-indigo-500 transition">
+                        {% if (v['avatar'] is not empty) %}
+                            <img src="{{ sanitize(v['avatar']) }}" alt="{{ sanitize(v['username']) }}" class="w-full h-full object-cover">
+                        {% else %}
+                            <span>{{ sanitize(mb_substr(v['username'], 0, 1)) }}</span>
+                        {% endif %}
+                    </div>
+                    <span class="text-2xs text-slate-300 truncate block mt-1">{{ sanitize(v['username']) }}</span>
+                </a>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>

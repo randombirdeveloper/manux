@@ -22,10 +22,10 @@ final class ExtensionCompatibilityResolverTest extends TestCase
         $manifest = [
             'id' => 'test-plugin',
             'version' => '1.0.0',
-            'contractVersion' => '3.0',
-            'requirements' => [
-                'php' => '8.3',
-                'core' => '3.0.0',
+            'contractVersion' => '4.0',
+            'requires' => [
+                'php' => '>=8.3',
+                'framework' => '>=3.0.0',
             ],
             'dependencies' => [
                 'required' => [],
@@ -44,7 +44,7 @@ final class ExtensionCompatibilityResolverTest extends TestCase
         $manifest = [
             'id' => 'child-plugin',
             'version' => '1.0.0',
-            'contractVersion' => '3.0',
+            'contractVersion' => '4.0',
             'dependencies' => [
                 'required' => ['parent-plugin'],
             ],
@@ -56,6 +56,24 @@ final class ExtensionCompatibilityResolverTest extends TestCase
 
         $reportWithParent = $this->resolver->evaluateCompatibility($manifest, ['parent-plugin' => true]);
         self::assertTrue($reportWithParent->isCompatible);
+    }
+
+    public function testMissingContractVersionIsRejected(): void
+    {
+        $report = $this->resolver->evaluateCompatibility([
+            'id' => 'missing-contract',
+            'requires' => [
+                'php' => '>=8.3',
+                'framework' => '>=3.0.0',
+            ],
+            'dependencies' => [
+                'required' => [],
+                'conflicts' => [],
+            ],
+        ]);
+
+        self::assertFalse($report->isCompatible);
+        self::assertSame('missing', $report->contractVersion);
     }
 
     public function testCapabilityDiffCalculation(): void

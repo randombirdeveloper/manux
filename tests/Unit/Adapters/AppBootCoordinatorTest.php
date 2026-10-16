@@ -8,6 +8,7 @@ use App\Adapters\AppBootCoordinator;
 use App\Core\Container;
 use Framework\Engine\BootCoordinator;
 use Framework\Contracts\Extension\ExtensionRuntimeSnapshot;
+use Framework\Contracts\Extension\ExtensionFeatureAvailabilityInterface;
 use PHPUnit\Framework\TestCase;
 
 final class AppBootCoordinatorTest extends TestCase
@@ -25,5 +26,6 @@ final class AppBootCoordinatorTest extends TestCase
         $snapshot = $coordinator->boot($container);
 
         self::assertInstanceOf(ExtensionRuntimeSnapshot::class, $snapshot);
+        self::assertTrue($container->has(ExtensionFeatureAvailabilityInterface::class));
     }
 }

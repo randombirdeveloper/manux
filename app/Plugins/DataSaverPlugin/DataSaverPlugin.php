@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace App\Plugins\DataSaverPlugin;
 
 use App\Core\Container;
-use App\Plugins\PluginInterface;
 use App\View\Theme\ThemeHookEngine;
 
-class DataSaverPlugin implements PluginInterface
+class DataSaverPlugin
 {
     private static bool $attached = false;
 

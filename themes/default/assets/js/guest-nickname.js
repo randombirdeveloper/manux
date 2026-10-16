@@ -73,7 +73,8 @@ export class GuestNicknameManager {
 
     clearFeedback() {
         if (this.feedback) {
-            this.feedback.textContent = '';
+            const msgEl = this.feedback.querySelector('.status-card__message') || this.feedback;
+            msgEl.textContent = '';
             this.feedback.classList.add('hidden');
         }
         if (this.input) {
@@ -83,7 +84,8 @@ export class GuestNicknameManager {
 
     showFeedback(message) {
         if (this.feedback) {
-            this.feedback.textContent = message;
+            const msgEl = this.feedback.querySelector('.status-card__message') || this.feedback;
+            msgEl.textContent = message;
             this.feedback.classList.remove('hidden');
         }
         if (this.input) {

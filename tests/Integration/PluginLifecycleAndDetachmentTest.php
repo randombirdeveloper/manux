@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
-use App\Application\Contracts\SpotlightSearchProviderInterface;
+use App\Application\Admin\Plugins\PluginAdminService;
 use App\Core\Container;
 use App\Database\Connection;
 use App\Database\EntityManager;
@@ -15,9 +15,6 @@ use App\Infrastructure\Services\DefaultSpotlightSearchProvider;
 use App\Navigation\SidebarBuilder;
 use App\Navigation\SidebarConfig;
 use App\Plugins\AnnouncementPlugin\AnnouncementPlugin;
-use App\Plugins\HoneypotAuthPlugin\HoneypotAuthPlugin;
-use App\Plugins\MailTesterPlugin\MailTesterPlugin;
-use App\Plugins\PluginManager;
 use App\Plugins\PollPlugin\PollPlugin;
 use App\Plugins\SiteSeoPlugin\SiteSeoPlugin;
 use App\Plugins\SocialMediaPlugin\SocialMediaPlugin;
@@ -32,7 +29,7 @@ final class PluginLifecycleAndDetachmentTest extends TestCase
 {
     private Connection $connection;
     private Container $container;
-    private PluginManager $pluginManager;
+    private PluginAdminService $pluginService;
 
     protected function setUp(): void
     {
@@ -48,16 +45,14 @@ final class PluginLifecycleAndDetachmentTest extends TestCase
         $this->container->instance(Connection::class, $this->connection);
         $this->container->instance(Translator::class, $translator);
 
-        $this->pluginManager = new PluginManager($this->container, $this->connection);
-        $this->container->instance(PluginManager::class, $this->pluginManager);
+        $coordinator = new \App\Adapters\AppBootCoordinator();
+        $coordinator->boot($this->container);
+
+        $this->pluginService = new PluginAdminService();
     }
 
     protected function tearDown(): void
     {
-        $this->pluginManager->reset();
-        $this->pluginManager->loadPlugins();
-        $this->pluginManager->bootPlugins();
-        PluginManager::setStaticInstance(null);
         \App\Core\View\ViewRegistry::getDefaultInstance()->reset();
         Container::setInstance(null);
         parent::tearDown();
@@ -65,19 +60,38 @@ final class PluginLifecycleAndDetachmentTest extends TestCase
 
     public function testPluginManagerLoadsAllPluginsAndRunsMigrations(): void
     {
-        $this->pluginManager->loadPlugins();
-        $plugins = $this->pluginManager->getLoadedPlugins();
-
+        $plugins = $this->pluginService->getPlugins();
         $this->assertGreaterThanOrEqual(5, count($plugins));
 
-        $this->pluginManager->bootPlugins();
+        $social = new SocialMediaPlugin();
+        $social->register($this->container);
+        $social->boot($this->container);
+
+        $twoFactor = new TwoFactorAuthPlugin();
+        $twoFactor->register($this->container);
+        $twoFactor->boot($this->container);
+
+        $threadSeo = new ThreadSeoPlugin();
+        $threadSeo->register($this->container);
+        $threadSeo->boot($this->container);
+
+        $siteSeo = new SiteSeoPlugin();
+        $siteSeo->register($this->container);
+        $siteSeo->boot($this->container);
+
+        $announcement = new AnnouncementPlugin();
+        $announcement->register($this->container);
+        $announcement->boot($this->container);
+
+        $spotlight = new SpotlightPlugin();
+        $spotlight->register($this->container);
+        $spotlight->boot($this->container);
 
         $this->assertTrue(SocialMediaPlugin::isAttached());
         $this->assertTrue(TwoFactorAuthPlugin::isAttached());
         $this->assertTrue(ThreadSeoPlugin::isAttached());
         $this->assertTrue(SiteSeoPlugin::isAttached());
         $this->assertTrue(AnnouncementPlugin::isAttached());
-        $this->assertTrue(MailTesterPlugin::isAttached());
         $this->assertTrue(SpotlightPlugin::isAttached());
 
         $pdo = $this->connection->getPdo();
@@ -93,32 +107,45 @@ final class PluginLifecycleAndDetachmentTest extends TestCase
 
     public function testDetachingPluginsSuppressesAllOutputsAndHooks(): void
     {
-        $this->pluginManager->loadPlugins();
-        $this->pluginManager->bootPlugins();
+        $social = new SocialMediaPlugin();
+        $social->register($this->container);
+        $social->boot($this->container);
 
-        $this->pluginManager->detachPlugin((new SocialMediaPlugin())->getName());
+        $twoFactor = new TwoFactorAuthPlugin();
+        $twoFactor->register($this->container);
+        $twoFactor->boot($this->container);
+
+        $threadSeo = new ThreadSeoPlugin();
+        $threadSeo->register($this->container);
+        $threadSeo->boot($this->container);
+
+        $siteSeo = new SiteSeoPlugin();
+        $siteSeo->register($this->container);
+        $siteSeo->boot($this->container);
+
+        $social->detach();
         $this->assertFalse(SocialMediaPlugin::isAttached());
         $this->assertSame('', ThemeHookEngine::getInstance()->renderHook('footer_social'));
 
-        $this->pluginManager->detachPlugin((new TwoFactorAuthPlugin())->getName());
+        $twoFactor->detach();
         $this->assertFalse(TwoFactorAuthPlugin::isAttached());
 
-        $this->pluginManager->detachPlugin((new ThreadSeoPlugin())->getName());
+        $threadSeo->detach();
         $this->assertFalse(ThreadSeoPlugin::isAttached());
         $this->assertSame('', ThemeHookEngine::getInstance()->renderHook('thread_head_seo', ['id' => 1]));
 
-        $this->pluginManager->detachPlugin((new SiteSeoPlugin())->getName());
+        $siteSeo->detach();
         $this->assertFalse(SiteSeoPlugin::isAttached());
         $this->assertSame('', ThemeHookEngine::getInstance()->renderHook('site_head_meta'));
     }
 
     public function testPluginRoutesRegisterInRouter(): void
     {
-        $this->pluginManager->loadPlugins();
-        $this->pluginManager->bootPlugins();
-
         $router = new Router();
-        $this->pluginManager->registerPluginRoutes($router);
+        $poll = new PollPlugin();
+        $poll->register($this->container);
+        $poll->boot($this->container);
+        $poll->registerRoutes($router);
 
         $routes = $router->getRoutes();
         $this->assertNotEmpty($routes);
@@ -126,9 +153,6 @@ final class PluginLifecycleAndDetachmentTest extends TestCase
 
     public function testDetachedPluginRoutesAreNotRegisteredInRouter(): void
     {
-        $this->pluginManager->loadPlugins();
-        $this->pluginManager->bootPlugins();
-
         $poll = new PollPlugin();
         $poll->detach();
         $this->assertFalse(PollPlugin::isAttached());
@@ -148,8 +172,10 @@ final class PluginLifecycleAndDetachmentTest extends TestCase
 
     public function testDetachedPluginsAreExcludedFromSidebarNavigation(): void
     {
-        $this->pluginManager->loadPlugins();
-        $this->pluginManager->bootPlugins();
+        $this->pluginService->enablePlugin('poll');
+        $this->pluginService->enablePlugin('social_media');
+        $this->pluginService->enablePlugin('announcement');
+        $this->pluginService->enablePlugin('mail_tester');
 
         $builder = new SidebarBuilder('dashboard', new SidebarConfig());
         $navAttached = $builder->renderNavigation();
@@ -158,31 +184,37 @@ final class PluginLifecycleAndDetachmentTest extends TestCase
         $this->assertStringContainsString('admin/announcements', $navAttached);
         $this->assertStringContainsString('admin/mail-test', $navAttached);
 
-        $this->pluginManager->detachPlugin('poll');
-        $this->pluginManager->detachPlugin('social_media');
-        $this->pluginManager->detachPlugin('announcement');
-        $this->pluginManager->detachPlugin('mail-tester');
+        $this->pluginService->disablePlugin('poll');
+        $this->pluginService->disablePlugin('social_media');
+        $this->pluginService->disablePlugin('announcement');
+        $this->pluginService->disablePlugin('mail_tester');
 
         $navDetached = $builder->renderNavigation();
         $this->assertStringNotContainsString('admin/polls', $navDetached);
         $this->assertStringNotContainsString('admin/social', $navDetached);
         $this->assertStringNotContainsString('admin/announcements', $navDetached);
         $this->assertStringNotContainsString('admin/mail-test', $navDetached);
+
+        $this->pluginService->enablePlugin('poll');
+        $this->pluginService->enablePlugin('social_media');
+        $this->pluginService->enablePlugin('announcement');
+        $this->pluginService->enablePlugin('mail_tester');
     }
 
     public function testDetachedPluginsAreExcludedFromSpotlightSearch(): void
     {
-        $this->pluginManager->loadPlugins();
-        $this->pluginManager->bootPlugins();
+        $this->pluginService->enablePlugin('announcement');
 
         $provider = new DefaultSpotlightSearchProvider($this->connection);
         $resultsAttached = $provider->search('');
         $announcementUrls = array_column($resultsAttached, 'url');
         $this->assertContains(route('admin.announcements'), $announcementUrls);
 
-        $this->pluginManager->detachPlugin('announcement');
+        $this->pluginService->disablePlugin('announcement');
         $resultsDetached = $provider->search('');
         $urlsDetached = array_column($resultsDetached, 'url');
         $this->assertNotContains(route('admin.announcements'), $urlsDetached);
+
+        $this->pluginService->enablePlugin('announcement');
     }
 }

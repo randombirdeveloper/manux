@@ -3,7 +3,7 @@
     "name": "Moderation",
     "type": "module",
     "version": "2.0.0",
-    "contractVersion": "3.0",
+    "contractVersion": "4.0",
     "provider": "App\\Modules\\Moderation\\ModerationServiceProvider",
     "activation": {
         "mode": "default",
@@ -29,28 +29,51 @@
         "moderation"
     ],
     "resources": {
+        "config": null,
         "routes": [
             {
                 "path": "Infrastructure/Http/Routes/web.php",
-                "scope": "web"
+                "scope": "web",
+                "registration": "declarative"
             },
             {
                 "path": "Infrastructure/Http/Routes/api.php",
-                "scope": "api"
+                "scope": "api",
+                "registration": "declarative"
             }
         ],
         "translations": [
             {
                 "path": "Resources/lang",
-                "namespace": "moderation"
+                "namespace": "moderation",
+                "registration": "declarative"
             }
-        ]
+        ],
+        "views": [],
+        "assets": []
     },
-    "contributions": [],
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    },
     "migration": {
         "features": [
             "moderation"
         ],
         "consumer": "App\\Modules\\Moderation\\Application\\Service\\ModerationMigrationConsumer"
+    },
+    "requires": {
+        "framework": "^2.0",
+        "php": ">=8.3",
+        "extensions": [],
+        "packages": []
     }
 }

@@ -7,10 +7,9 @@ namespace App\Plugins\RichEditorPlugin;
 use App\Core\Container;
 use App\Http\Controllers\Api\V1\RichEditorApiController;
 use App\Http\Router;
-use App\Plugins\PluginInterface;
 use App\View\Theme\ThemeHookEngine;
 
-class RichEditorPlugin implements PluginInterface
+class RichEditorPlugin
 {
     private static bool $attached = false;
 
@@ -41,29 +40,14 @@ class RichEditorPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(RichEditorApiController::class, function () {
-            return new RichEditorApiController();
-        });
+        (new RichEditorPluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
         self::$attached = true;
 
-        if (class_exists(\App\View\Theme\StyleLoader::class)) {
-            \App\View\Theme\StyleLoader::getInstance()
-                ->register('rich_editor_js', 'theme_asset:js/rich-editor.js', 'js', ['type' => 'module'], true)
-                ->register('rich_editor_lazy_js', 'asset:js/rich-editor-lazy.js', 'js', ['defer' => 'defer'], true)
-                ->register('rich_editor_css', 'theme_asset:css/rich-editor.css');
-        }
-
-        ThemeHookEngine::getInstance()->addHook('rich_editor_toolbar', function (): string {
-            if (!self::$attached) {
-                return '';
-            }
-
-            return '<span data-rich-editor-attached="true" class="hidden"></span>';
-        });
+        (new RichEditorPluginServiceProvider())->boot($container);
 
         if ($container->has(Router::class)) {
             $router = $container->get(Router::class);
@@ -81,6 +65,11 @@ class RichEditorPlugin implements PluginInterface
         $router->get('/api/v1/users/mention-search', [RichEditorApiController::class, 'mentionSearch']);
         $router->post('/api/v1/markdown/preview', [RichEditorApiController::class, 'preview']);
         $router->get('/api/v1/emojis', [RichEditorApiController::class, 'emojis']);
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

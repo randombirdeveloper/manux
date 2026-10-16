@@ -32,7 +32,9 @@ final class ThreadListItemView
         public readonly int $lastPostAuthorId = 0,
         ?string $categoryName = null,
         public readonly ?string $categorySlug = null,
-        public readonly bool $isAdult = false
+        public readonly bool $isAdult = false,
+        public readonly bool $isUnread = false,
+        public readonly ?int $lastPostId = null
     ) {
         $this->title = localized_value($title);
         $this->categoryName = $categoryName !== null ? localized_value($categoryName) : null;
@@ -60,6 +62,8 @@ final class ThreadListItemView
             'is_locked' => $this->isLocked,
             'is_solved', 'has_solution' => $this->isSolved,
             'is_adult' => $this->isAdult,
+            'is_unread' => $this->isUnread,
+            'last_post_id' => $this->lastPostId,
             'created_at' => $this->createdAt,
             'updated_at' => $this->updatedAt,
             'last_post_author' => $this->lastPostAuthor,

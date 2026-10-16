@@ -7,9 +7,9 @@ namespace App\Plugins\Registry;
 use App\Core\Container;
 use App\Core\Path;
 use App\Plugins\Contracts\ScheduledTaskContributorInterface;
-use App\Plugins\PluginManager;
 use DateTimeImmutable;
 use DateTimeZone;
+use Framework\Contracts\Extension\ExtensionFeatureAvailabilityInterface;
 
 final class ScheduledTaskRegistry
 {
@@ -61,14 +61,17 @@ final class ScheduledTaskRegistry
         return $this->runLogs[$key] ?? null;
     }
 
-    public function runActiveTasks(?Container $container = null, ?PluginManager $pluginManager = null, bool $force = false, ?DateTimeImmutable $currentTime = null, ?DateTimeZone $timeZone = null): array
+    public function runActiveTasks(?Container $container = null, ?ExtensionFeatureAvailabilityInterface $availability = null, bool $force = false, ?DateTimeImmutable $currentTime = null, ?DateTimeZone $timeZone = null): array
     {
-        $manager = $pluginManager ?? (function_exists('app') && app()->has(PluginManager::class) ? app(PluginManager::class) : PluginManager::getStaticInstance());
+        if ($availability === null && function_exists('app') && app()->hasBindingOrInstance(ExtensionFeatureAvailabilityInterface::class)) {
+            $resolved = app(ExtensionFeatureAvailabilityInterface::class);
+            $availability = $resolved instanceof ExtensionFeatureAvailabilityInterface ? $resolved : null;
+        }
         $results = [];
 
         foreach ($this->tasks as $key => $task) {
             $pluginId = $task['plugin_id'];
-            if ($manager !== null && $manager->getPlugin($pluginId) !== null && !$manager->isAttached($pluginId)) {
+            if ($availability !== null && !$availability->isExtensionActive($pluginId)) {
                 continue;
             }
 
@@ -205,6 +208,15 @@ final class ScheduledTaskRegistry
                         $this->registerTask($slug, (string)$taskName, $taskConfig['handler'], (string)($taskConfig['expression'] ?? '* * * * *'));
                     }
                 }
+            }
+        }
+    }
+
+    public function unregisterOwner(string $pluginId): void
+    {
+        foreach ($this->tasks as $key => $task) {
+            if (($task['plugin_id'] ?? null) === $pluginId) {
+                unset($this->tasks[$key]);
             }
         }
     }

@@ -60,6 +60,20 @@ if (!function_exists('render_status_card')) {
         if ($minimal !== null) {
             $props['minimal'] = $minimal;
         }
+        $container = \App\Core\Container::getInstance();
+        $engine = $container !== null && $container->has(\App\View\TemplateEngine::class)
+            ? $container->get(\App\View\TemplateEngine::class)
+            : null;
+        $themeManager = $engine?->getThemeManager() ?? ($container !== null && $container->has(\App\View\ThemeManager::class)
+            ? $container->get(\App\View\ThemeManager::class)
+            : null);
+        if ($themeManager !== null) {
+            $resolved = $themeManager->resolveTemplate('components/alert');
+            if (str_ends_with($resolved, '.twig') && is_file($resolved)) {
+                $activeEngine = $engine ?? new \App\View\TemplateEngine($themeManager);
+                return $activeEngine->render('components/alert', array_merge($props, ['props' => $props, 'slots' => []]), null);
+            }
+        }
         static $alertComp = null;
         if ($alertComp === null) {
             $alertComp = new \App\View\Components\AlertComponent();
@@ -85,8 +99,20 @@ if (!function_exists('render_empty_state')) {
 if (!function_exists('social_links')) {
     function social_links(): array
     {
-        if (!\App\Plugins\SocialMediaPlugin\SocialMediaPlugin::isAttached()) {
+        if (class_exists(\App\Plugins\SocialMediaPlugin\SocialMediaPlugin::class) && !\App\Plugins\SocialMediaPlugin\SocialMediaPlugin::isAttached()) {
             return [];
+        }
+
+        if (function_exists('extension_active')) {
+            $container = \App\Core\Container::getInstance();
+            $hasRuntime = $container !== null && (
+                $container->has(\Framework\Contracts\Extension\ExtensionFeatureAvailabilityInterface::class)
+                || $container->has(\Framework\Contracts\Extension\ExtensionRuntimeInterface::class)
+                || $container->has(\Framework\Contracts\Extension\CompiledRuntimeSnapshot::class)
+            );
+            if ($hasRuntime && !extension_active('social_media')) {
+                return [];
+            }
         }
 
         $settingsManager = (function_exists('app') && app()->has(\App\Settings\SettingsSchemaManager::class))

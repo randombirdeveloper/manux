@@ -1,0 +1,97 @@
+{% set flowId = (flowId ?? '') %}
+{% set username = (username ?? '') %}
+{% set email = (email ?? '') %}
+{% set errors = is_array(errors ?? null) ? errors : [] %}
+<div class="auth-card">
+    <div class="auth-card__header">
+        <div class="auth-steps" role="navigation" aria-label="{{ sanitize(__('auth.registration_steps')) }}">
+            <div class="auth-step auth-step--active" aria-current="step">
+                <span class="auth-step__badge">1</span>
+                <span class="auth-step__name">{{ sanitize(__('auth.step_1_title')) }}</span>
+            </div>
+            <div class="auth-step__separator" aria-hidden="true"></div>
+            <div class="auth-step">
+                <span class="auth-step__badge">2</span>
+                <span class="auth-step__name">{{ sanitize(__('auth.step_2_title')) }}</span>
+            </div>
+        </div>
+        <h1 class="auth-card__title">{{ sanitize(__('auth.register_step1_heading')) }}</h1>
+        <p class="auth-card__subtitle">{{ sanitize(__('auth.register_step1_subtitle')) }}</p>
+    </div>
+
+    {% if (errors['general'] is not empty) %}
+        {{ renderStatusCard({'variant': 'danger', 'icon': 'fa-solid fa-circle-exclamation', 'message': errors['general'], 'compact': true, 'motion': false, 'role': 'alert', 'class': 'mb-4'}) }}
+    {% endif %}
+
+    <form action="{{ sanitize(route('register.account')) }}" method="POST" class="auth-form" novalidate>
+        {{ csrf_field() }}
+        <input type="hidden" name="flow_id" value="{{ sanitize(flowId) }}" />
+
+        <div class="auth-field {{ (errors['username'] is not empty) ? 'auth-field--error' : '' }}">
+            <label for="reg-username" class="auth-field__label">
+                {{ sanitize(__('auth.username')) }}
+                <span class="auth-field__required required-tooltip" aria-hidden="true" data-tooltip="{{ sanitize(__('errors.required_field')) }}">*</span>
+            </label>
+            <div class="auth-field__control">
+                <i class="fa-solid fa-user auth-field__icon" aria-hidden="true"></i>
+                <input type="text"
+                       id="reg-username"
+                       name="username"
+                       value="{{ sanitize(username) }}"
+                       required
+                       autofocus
+                       maxlength="100"
+                       autocomplete="username"
+                       placeholder="{{ sanitize(__('auth.username_placeholder')) }}"
+                       class="auth-input {{ (errors['username'] is not empty) ? 'auth-input--invalid' : '' }}"
+                       aria-invalid="{{ (errors['username'] is not empty) ? 'true' : 'false' }}" {{ (errors['username'] is not empty) ? 'aria-describedby="reg-username-error"' : '' }} />
+            </div>
+            {% if (errors['username'] is not empty) %}
+                {{ renderStatusCard({'id': 'reg-username-error', 'variant': 'danger', 'icon': 'fa-solid fa-circle-exclamation', 'message': errors['username'], 'compact': true, 'minimal': true, 'motion': false, 'role': 'alert', 'class': 'mt-1.5'}) }}
+            {% else %}
+                <div class="auth-field__hint">
+                    {{ sanitize(__('auth.username_hint')) }}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="auth-field {{ (errors['email'] is not empty) ? 'auth-field--error' : '' }}">
+            <label for="reg-email" class="auth-field__label">
+                {{ sanitize(__('auth.email')) }}
+                <span class="auth-field__required required-tooltip" aria-hidden="true" data-tooltip="{{ sanitize(__('errors.required_field')) }}">*</span>
+            </label>
+            <div class="auth-field__control">
+                <i class="fa-solid fa-envelope auth-field__icon" aria-hidden="true"></i>
+                <input type="email"
+                       id="reg-email"
+                       name="email"
+                       value="{{ sanitize(email) }}"
+                       required
+                       autocomplete="email"
+                       placeholder="{{ sanitize(__('auth.email_placeholder')) }}"
+                       class="auth-input {{ (errors['email'] is not empty) ? 'auth-input--invalid' : '' }}"
+                       aria-invalid="{{ (errors['email'] is not empty) ? 'true' : 'false' }}" {{ (errors['email'] is not empty) ? 'aria-describedby="reg-email-error"' : '' }} />
+            </div>
+            {% if (errors['email'] is not empty) %}
+                {{ renderStatusCard({'id': 'reg-email-error', 'variant': 'danger', 'icon': 'fa-solid fa-circle-exclamation', 'message': errors['email'], 'compact': true, 'minimal': true, 'motion': false, 'role': 'alert', 'class': 'mt-1.5'}) }}
+            {% else %}
+                <div class="auth-field__hint">
+                    {{ sanitize(__('auth.email_hint')) }}
+                </div>
+            {% endif %}
+        </div>
+
+        <button type="submit" class="auth-btn auth-btn--primary auth-btn--block" data-loading-text="{{ sanitize(__('auth.continuing')) }}">
+            <span class="auth-btn__spinner hidden" data-spinner aria-hidden="true"><i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i></span>
+            <span data-submit-text>{{ sanitize(__('auth.continue_to_security')) }}</span>
+            <i class="fa-solid fa-arrow-right ml-1.5" aria-hidden="true"></i>
+        </button>
+    </form>
+
+    <div class="auth-card__footer">
+        <span class="auth-card__footer-text">{{ sanitize(__('auth.already_have_account')) }}</span>
+        <a href="{{ sanitize(route('login')) }}" class="auth-link auth-link--strong">
+            {{ sanitize(__('auth.login_title')) }}
+        </a>
+    </div>
+</div>

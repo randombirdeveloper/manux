@@ -194,7 +194,6 @@ $testMigrationRunner->runUp();
 $extSource = new \Framework\Adapter\Source\LocalDirectoryExtensionSource([
     \App\Core\Path::app('Modules'),
     \App\Core\Path::app('Plugins'),
-    \App\Core\Path::base('plugins'),
 ]);
 $extMigrations = [];
 foreach ($extSource->discover() as $manifest) {

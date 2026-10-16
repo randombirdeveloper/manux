@@ -1,0 +1,77 @@
+<div class="postbit__actions-bar">
+    {% if (visibleActions['reactions'] is not empty) and postId > 0 %}
+        <div class="postbit__reactions">
+            {% set postReactions = reactions[postId] ?? {'total': 0, 'reactions': []} %}
+{% set activeReactionMap = [] %}
+{% for r in postReactions['reactions'] ?? [] %}
+{% if (r['reacted_by_me'] is not empty) %}
+{% set activeReactionMap = array_set(activeReactionMap ?? {}, r['type'], true) %}
+{% endif %}
+{% endfor %}
+{% set availableTypes = {'like': {'icon': 'fa-solid fa-thumbs-up', 'color': 'text-blue-400', 'label': __('reactions.types.like')}, 'love': {'icon': 'fa-solid fa-heart', 'color': 'text-rose-500', 'label': __('reactions.types.love')}, 'insightful': {'icon': 'fa-solid fa-lightbulb', 'color': 'text-amber-400', 'label': __('reactions.types.insightful')}, 'funny': {'icon': 'fa-solid fa-face-laugh-squint', 'color': 'text-yellow-400', 'label': __('reactions.types.funny')}} %}
+            {% for typeKey, typeItem in availableTypes %}
+                {% set count = 0 %}
+{% for r in postReactions['reactions'] ?? [] %}
+{% if r['type'] == typeKey %}
+{% set count = r['count'] %}
+{% break %}
+{% endif %}
+{% endfor %}
+{% set isActive = ((activeReactionMap[typeKey] is defined and activeReactionMap[typeKey] is not null)) %}
+{% set endpoint = route_path('api.v1.put.posts.id.reactions.type', {'id': postId, 'type': typeKey}) %}
+                <button type="button"
+                    class="reaction-btn {{ isActive ? 'reaction-btn--active' : '' }}"
+                    data-endpoint="{{ sanitize(endpoint) }}"
+                    data-post-id="{{ postId }}"
+                    data-reaction-type="{{ sanitize(typeKey) }}"
+                    data-active="{{ isActive ? 'true' : 'false' }}"
+                    data-csrf="{{ sanitize(csrf_token()) }}"
+                    title="{{ sanitize(typeItem['label']) }}"
+                    aria-label="{{ sanitize(typeItem['label']) }}">
+                    <span class="reaction-btn__icon {{ typeItem['color'] }}" aria-hidden="true">
+                        <i class="{{ typeItem['icon'] }}"></i>
+                    </span>
+                    <span class="reaction-btn__count count">{{ count > 0 ? count : '' }}</span>
+                </button>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div></div>
+    {% endif %}
+
+    <div class="postbit__actions-group">
+        {% if ((thread is defined and thread is not null)) and currentUserId == (thread.user_id ?? 0) and not isSolution and currentUserId != postAuthorId and not isLocked and postId > 0 %}
+            {% set solutionUrl = route('posts.accept_solution', {'threadId': thread.id, 'postId': postId}) %}
+            <form action="{{ sanitize(solutionUrl) }}" method="POST" class="postbit__action-form" data-confirm="{{ sanitize(__('theme.postbit.solution_confirm')) }}" data-swal-title="{{ sanitize(__('theme.postbit.solution_confirm_title')) }}" data-swal-confirm-btn="{{ sanitize(__('theme.postbit.solution_confirm_btn')) }}" data-swal-cancel-btn="{{ sanitize(__('admin.common.cancel')) }}" data-swal-type="question" {{ confirmation_dataset(solutionUrl) }}>
+                {{ csrf_field() }}
+                <button type="submit" class="btn btn--sm btn--primary">
+                    <i class="fa-solid fa-check mr-1" aria-hidden="true"></i>{{ sanitize(__('theme.postbit.mark_solution')) }}
+                </button>
+            </form>
+        {% endif %}
+
+        {% if not isLocked and (visibleActions['quote'] is not empty) and postId > 0 %}
+            {% if canReply %}
+                <button type="button" class="btn btn--ghost btn--sm" data-action="quote" data-author="{{ sanitize(postAuthorName) }}" data-content="{{ sanitize(postContent) }}">
+                    <i class="fa-solid fa-quote-left mr-1" aria-hidden="true"></i>{{ sanitize(__('theme.postbit.quote')) }}
+                </button>
+            {% elseif isGuest %}
+                <button type="button" class="btn btn--ghost btn--sm" data-action="quote" data-guest-action="login" data-login-url="{{ sanitize(loginUrl) }}" data-author="{{ sanitize(postAuthorName) }}" data-content="{{ sanitize(postContent) }}" title="{{ sanitize(__('threads.guest_reply_notice')) }}">
+                    <i class="fa-solid fa-quote-left mr-1" aria-hidden="true"></i>{{ sanitize(__('theme.postbit.quote')) }}
+                </button>
+            {% endif %}
+        {% endif %}
+
+        {% if not isLocked and (visibleActions['reply'] is not empty) %}
+            {% if canReply %}
+                <a href="#reply-editor" class="btn btn--ghost btn--sm">
+                    <i class="fa-solid fa-reply mr-1" aria-hidden="true"></i>{{ sanitize(__('theme.postbit.reply')) }}
+                </a>
+            {% elseif isGuest %}
+                <a href="{{ sanitize(loginUrl) }}" class="btn btn--ghost btn--sm">
+                    <i class="fa-solid fa-reply mr-1" aria-hidden="true"></i>{{ sanitize(__('theme.postbit.reply')) }}
+                </a>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>

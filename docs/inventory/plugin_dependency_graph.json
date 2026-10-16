@@ -1,5 +1,5 @@
 {
-    "total_plugins": 98,
+    "total_plugins": 102,
     "nodes": {
         "discovery": {
             "id": "discovery",
@@ -433,8 +433,8 @@
             "optional": [],
             "conflicts": []
         },
-        "episode-discussion": {
-            "id": "episode-discussion",
+        "episode_discussion": {
+            "id": "episode_discussion",
             "name": "Episode Discussion",
             "type": "plugin",
             "version": "1.0.0",
@@ -526,8 +526,8 @@
             "optional": [],
             "conflicts": []
         },
-        "lore-archive": {
-            "id": "lore-archive",
+        "lore_archive": {
+            "id": "lore_archive",
             "name": "Lore Archive",
             "type": "plugin",
             "version": "1.0.0",
@@ -541,8 +541,8 @@
             ],
             "conflicts": []
         },
-        "mail-tester": {
-            "id": "mail-tester",
+        "mail_tester": {
+            "id": "mail_tester",
             "name": "Mail Tester",
             "type": "plugin",
             "version": "1.0.0",
@@ -558,8 +558,8 @@
             "optional": [],
             "conflicts": []
         },
-        "media-discovery": {
-            "id": "media-discovery",
+        "media_discovery": {
+            "id": "media_discovery",
             "name": "Media Discovery",
             "type": "plugin",
             "version": "1.0.0",
@@ -573,8 +573,8 @@
             ],
             "conflicts": []
         },
-        "media-library": {
-            "id": "media-library",
+        "media_library": {
+            "id": "media_library",
             "name": "Media Library",
             "type": "plugin",
             "version": "1.0.0",
@@ -844,8 +844,8 @@
             "optional": [],
             "conflicts": []
         },
-        "scene-finder": {
-            "id": "scene-finder",
+        "scene_finder": {
+            "id": "scene_finder",
             "name": "Scene Finder",
             "type": "plugin",
             "version": "1.0.0",
@@ -1045,7 +1045,7 @@
             ],
             "required": [],
             "optional": [
-                "media-library"
+                "media_library"
             ],
             "conflicts": []
         },
@@ -1079,8 +1079,8 @@
             "optional": [],
             "conflicts": []
         },
-        "two-factor-auth": {
-            "id": "two-factor-auth",
+        "two_factor_auth": {
+            "id": "two_factor_auth",
             "name": "Two Factor Auth",
             "type": "plugin",
             "version": "1.0.0",
@@ -1301,7 +1301,7 @@
             "id": "platform_presentation",
             "name": "Platform Presentation",
             "type": "platform",
-            "version": "2.0.0",
+            "version": "4.0.0",
             "path": "extensions/platform/presentation",
             "capabilities": [
                 "views",
@@ -1477,6 +1477,67 @@
             "required": [],
             "optional": [],
             "conflicts": []
+        },
+        "welcome_banner": {
+            "id": "welcome_banner",
+            "name": "Welcome Banner",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "extensions/local/welcome_banner",
+            "capabilities": [
+                "routes",
+                "views",
+                "translations"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "theme_default": {
+            "id": "theme_default",
+            "name": "Default Theme",
+            "type": "theme",
+            "version": "5.0.0",
+            "path": "themes/default",
+            "capabilities": [
+                "views",
+                "assets"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "theme_light": {
+            "id": "theme_light",
+            "name": "Manux Light Theme",
+            "type": "theme",
+            "version": "5.0.0",
+            "path": "themes/light",
+            "capabilities": [
+                "views",
+                "assets"
+            ],
+            "required": [
+                "theme_default"
+            ],
+            "optional": [],
+            "conflicts": []
+        },
+        "theme_zenith": {
+            "id": "theme_zenith",
+            "name": "Zenith Theme",
+            "type": "theme",
+            "version": "5.0.0",
+            "path": "themes/zenith",
+            "capabilities": [
+                "views",
+                "assets"
+            ],
+            "required": [
+                "theme_default"
+            ],
+            "optional": [],
+            "conflicts": []
         }
     },
     "edges": [
@@ -1636,7 +1697,7 @@
             "type": "required"
         },
         {
-            "source": "episode-discussion",
+            "source": "episode_discussion",
             "target": "media-library",
             "type": "optional"
         },
@@ -1671,22 +1732,22 @@
             "type": "required"
         },
         {
-            "source": "lore-archive",
+            "source": "lore_archive",
             "target": "media-library",
             "type": "optional"
         },
         {
-            "source": "mail-tester",
+            "source": "mail_tester",
             "target": "identity_access",
             "type": "required"
         },
         {
-            "source": "media-discovery",
+            "source": "media_discovery",
             "target": "media-library",
             "type": "optional"
         },
         {
-            "source": "media-library",
+            "source": "media_library",
             "target": "identity_access",
             "type": "required"
         },
@@ -1817,7 +1878,7 @@
         },
         {
             "source": "tierlist",
-            "target": "media-library",
+            "target": "media_library",
             "type": "optional"
         },
         {
@@ -1831,7 +1892,7 @@
             "type": "required"
         },
         {
-            "source": "two-factor-auth",
+            "source": "two_factor_auth",
             "target": "identity_access",
             "type": "required"
         },
@@ -1859,6 +1920,16 @@
             "source": "webhook",
             "target": "operations",
             "type": "required"
+        },
+        {
+            "source": "theme_light",
+            "target": "theme_default",
+            "type": "required"
+        },
+        {
+            "source": "theme_zenith",
+            "target": "theme_default",
+            "type": "required"
         }
     ],
     "cycles": [],
@@ -1869,13 +1940,13 @@
         "anime_emotes",
         "content_shield",
         "data_saver",
-        "episode-discussion",
+        "episode_discussion",
         "kitsu",
-        "lore-archive",
-        "media-discovery",
+        "lore_archive",
+        "media_discovery",
         "minireview",
         "multi_lang_content",
-        "scene-finder",
+        "scene_finder",
         "season_hub",
         "social_share",
         "spoiler",
@@ -1889,6 +1960,7 @@
         "migration_vbulletin56",
         "migration_xenforo",
         "redis_infrastructure",
-        "s3_storage"
+        "s3_storage",
+        "welcome_banner"
     ]
 }

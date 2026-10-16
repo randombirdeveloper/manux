@@ -115,14 +115,17 @@ final class PerformanceBudgetValidator
 
         foreach ($manifest as $key => $entry) {
             $file = (string)($entry['file'] ?? '');
+            $name = (string)($entry['name'] ?? '');
             $filePath = $baseDir . '/' . $file;
             if (!file_exists($filePath)) {
                 continue;
             }
-            $sizeKb = filesize($filePath) / 1024;
-            if (str_contains($key, 'critical') && str_ends_with($file, '.css')) {
+            $fileContent = (string)file_get_contents($filePath);
+            $gzipped = function_exists('gzencode') ? gzencode($fileContent, 6) : false;
+            $sizeKb = (is_string($gzipped) ? strlen($gzipped) : (int)filesize($filePath)) / 1024;
+            if ((str_contains($key, 'critical') || $name === 'critical-style') && str_ends_with($file, '.css')) {
                 $criticalCssKb = $sizeKb;
-            } elseif (str_contains($key, 'main') && str_ends_with($file, '.js')) {
+            } elseif ((str_contains($key, 'main') || str_contains($key, 'core/app.js') || $name === 'main') && str_ends_with($file, '.js')) {
                 $coreJsKb = $sizeKb;
             }
         }

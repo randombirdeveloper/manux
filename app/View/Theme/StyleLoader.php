@@ -8,13 +8,12 @@ class StyleLoader
 {
     public const array ALL_SCOPE_DEFAULT_STYLES = StyleScopeDefaults::ALL_SCOPE_DEFAULT_STYLES;
     public const array ALL_SCOPE_DEFAULT_SCRIPTS = StyleScopeDefaults::ALL_SCOPE_DEFAULT_SCRIPTS;
-
     private static ?StyleLoader $instance = null;
-
     private array $registry = [];
     private array $enqueuedStyles = [];
     private array $enqueuedScripts = [];
     private array $renderedUrls = [];
+    private array $resolvingHandles = [];
     private bool $preconnectsRendered = false;
     private string $scope = 'admin';
     private StyleScopeDefaults $scopeDefaults;
@@ -24,22 +23,19 @@ class StyleLoader
     {
         $this->scopeDefaults = $scopeDefaults ?? new StyleScopeDefaults();
         $this->htmlRenderer = $htmlRenderer ?? new StyleHtmlRenderer();
-        $this->registry = StyleRegistry::getDefaults();
+        $this->registry = array_replace(StyleRegistry::getDefaults(), ThemeAssetRegistry::currentDefinitions());
         $this->loadDefaults();
     }
-
     public function setScope(string $scope): self
     {
         $this->scope = $scope;
         $this->scopeDefaults->sanitizeScope($this->scope, $this->enqueuedStyles, $this->enqueuedScripts);
         return $this;
     }
-
     public function getScope(): string
     {
         return $this->scope;
     }
-
     public static function getInstance(): self
     {
         if (self::$instance === null) {
@@ -47,7 +43,6 @@ class StyleLoader
         }
         return self::$instance;
     }
-
     public function register(string $handle, string $src, string $type = 'css', array $attributes = [], bool $inFooter = true): self
     {
         $this->registry[$handle] = [
@@ -58,35 +53,35 @@ class StyleLoader
         ];
         return $this;
     }
-
+    public function unregister(string $handle): self
+    {
+        unset($this->registry[$handle], $this->enqueuedStyles[$handle], $this->enqueuedScripts[$handle]);
+        return $this;
+    }
     public function load(?array $handles = null): self
     {
         if ($handles === null || empty($handles)) {
             $this->loadDefaults();
             return $this;
         }
-
         foreach ($handles as $handle) {
             $this->enqueue((string)$handle);
         }
-
         return $this;
     }
-
     public function loadDefaults(?string $scope = null): self
     {
         if ($scope !== null) {
             $this->setScope($scope);
         }
-
         $this->renderedUrls = [];
         $this->preconnectsRendered = false;
-
         $this->scopeDefaults->loadDefaults(
             $this->scope,
             $this->enqueuedStyles,
             $this->enqueuedScripts,
-            fn (string $h): self => $this->enqueue($h)
+            fn (string $h): self => $this->enqueue($h),
+            $this->registry
         );
 
         return $this;
@@ -202,16 +197,21 @@ class StyleLoader
 
     public function enqueue(string $handle): self
     {
-        if (!isset($this->registry[$handle])) {
+        if (!isset($this->registry[$handle]) || isset($this->resolvingHandles[$handle])) {
             return $this;
         }
 
+        $this->resolvingHandles[$handle] = true;
         $asset = $this->registry[$handle];
+        foreach ((array)($asset['dependencies'] ?? $asset['deps'] ?? []) as $dependency) {
+            $this->enqueue((string)$dependency);
+        }
         if ($asset['type'] === 'css') {
             $this->enqueuedStyles[$handle] = $asset;
         } else {
             $this->enqueuedScripts[$handle] = $asset;
         }
+        unset($this->resolvingHandles[$handle]);
 
         return $this;
     }

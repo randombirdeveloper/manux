@@ -2,7 +2,7 @@
     "id": "season_hub",
     "name": "Season Hub",
     "version": "1.0.0",
-    "contractVersion": "3.0",
+    "contractVersion": "4.0",
     "author": "Anime Platform Core Team",
     "description": "Seasonal Anime Hub, Airing Schedule and Watchlist tracker",
     "provider": "App\\Plugins\\SeasonHubPlugin\\SeasonHubPluginServiceProvider",
@@ -31,6 +31,23 @@
         "extensions": [],
         "packages": []
     },
-    "resources": [],
-    "contributions": []
+    "resources": {
+        "config": null,
+        "routes": [],
+        "translations": [],
+        "views": [],
+        "assets": []
+    },
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    }
 }

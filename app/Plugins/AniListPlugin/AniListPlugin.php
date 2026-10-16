@@ -6,9 +6,8 @@ namespace App\Plugins\AniListPlugin;
 
 use App\Core\Container;
 use App\Plugins\Contracts\ScheduledTaskContributorInterface;
-use App\Plugins\PluginInterface;
 
-final class AniListPlugin implements PluginInterface, ScheduledTaskContributorInterface
+final class AniListPlugin implements ScheduledTaskContributorInterface
 {
     private static bool $attached = false;
 
@@ -50,6 +49,11 @@ final class AniListPlugin implements PluginInterface, ScheduledTaskContributorIn
     public function attach(?Container $container = null): void
     {
         self::$attached = true;
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

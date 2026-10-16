@@ -1,0 +1,340 @@
+{% set categories = categories ?? [] %}
+{% if ((category is defined and category is not null)) and (categories is empty) %}
+{% set categories = [category] %}
+{% endif %}
+{% set threads = threads ?? [] %}
+{% set prefixes = prefixes ?? [] %}
+{% set selectedPrefixId = (selectedPrefixId ?? (request_get('prefix') ?? 0)) %}
+{% set selectedCat = category ?? (categories[0] ?? null) %}
+{% set catTitle = is_object(selectedCat)
+    ? localized_value(selectedCat.name)
+    : (is_array(selectedCat) ? localized_value((selectedCat['name'] ?? '')) : __('components.navbar.categories')) %}
+{% set catDesc = is_object(selectedCat)
+    ? localized_value((selectedCat.description ?? ''))
+    : (is_array(selectedCat) ? localized_value((selectedCat['description'] ?? '')) : '') %}
+{% set catId = is_object(selectedCat)
+    ? (selectedCat.id ?? 0)
+    : (is_array(selectedCat) ? (selectedCat['id'] ?? 0) : 0) %}
+{% set catSlug = is_object(selectedCat)
+    ? (selectedCat.slug ?? catId)
+    : (is_array(selectedCat) ? (selectedCat['slug'] ?? catId) : catId) %}
+{% set catImage = trim(is_object(selectedCat)
+    ? (selectedCat.image ?? '')
+    : (is_array(selectedCat) ? (selectedCat['image'] ?? '') : '')) %}
+{% set catBannerImage = trim(is_object(selectedCat)
+    ? (selectedCat.banner_image ?? '')
+    : (is_array(selectedCat) ? (selectedCat['banner_image'] ?? '') : '')) %}
+{% set catIcon = trim(is_object(selectedCat)
+    ? (selectedCat.icon ?? 'fa-folder-open')
+    : (is_array(selectedCat) ? (selectedCat['icon'] ?? 'fa-folder-open') : 'fa-folder-open')) %}
+{% set catBaseUrl = route('categories.show', {'slug': catSlug, 'id': catId}) %}
+<div class="site-container py-6">
+    {{ render_partial('breadcrumbs', _context) }}
+    <div class="forum-card category-header-card {{ catBannerImage != '' ? 'category-header-card--with-banner' : '' }} w-full">
+        {% if catBannerImage != '' %}
+            <img src="{{ sanitize(catBannerImage) }}" alt="" class="category-header__banner-image" fetchpriority="high">
+            <div class="category-header__banner-overlay" aria-hidden="true"></div>
+        {% endif %}
+        <div class="category-header__content">
+            <div class="category-header__left">
+                <div class="category-header__icon-box">
+                    {% if catImage != '' %}
+                        <img src="{{ sanitize(catImage) }}" alt="{{ sanitize(catTitle) }}" class="category-header__thumbnail">
+                        <span class="category-header__fallback-icon" aria-hidden="true"><i class="{{ sanitize(normalize_fa_icon(catIcon, 'fa-folder-open')) }}"></i></span>
+                    {% else %}
+                        <i class="{{ sanitize(normalize_fa_icon(catIcon, 'fa-folder-open')) }}"></i>
+                    {% endif %}
+                </div>
+                <div class="category-header__meta">
+                    <h1 class="category-header__title">{{ sanitize(catTitle) }}</h1>
+                    {% if catDesc != '' %}
+                        <p class="category-header__desc">{{ sanitize(catDesc) }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="category-header__right">
+                <a href="{{ sanitize(route('threads.create')  ~  (catId > 0 ? '?category_id='  ~  catId : '')) }}" class="btn btn--primary category-header__action">
+                    <i class="fa-solid fa-plus mr-1"></i>{{ sanitize(__('threads.create_title')) }}
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="forum-card search-card w-full">
+        <form action="{{ sanitize(route('search.results')) }}" method="GET" class="search-card__form" data-error-empty="{{ sanitize(__('theme.search.validation_empty')) }}" novalidate role="search">
+            <label for="category-search-input" class="search-card__label">{{ sanitize(__('theme.search.label')) }}</label>
+            <div class="search-card__controls">
+                <div class="search-card__input-wrap">
+                    <i class="fa-solid fa-magnifying-glass search-card__icon" aria-hidden="true"></i>
+                    <input type="search" id="category-search-input" name="q" class="search-card__input" placeholder="{{ sanitize(__('theme.header.search_placeholder')) }}" autocomplete="off" />
+                    <button type="button" class="search-card__clear-btn" aria-label="{{ sanitize(__('theme.search.clear')) }}" hidden>
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <button type="submit" class="btn btn--primary search-card__btn">{{ sanitize(__('theme.search.button')) }}</button>
+            </div>
+        </form>
+    </div>
+
+        {% if (prefixes is not empty) %}
+            <div class="filter-toolbar">
+                <a href="{{ sanitize(catBaseUrl) }}" class="btn btn--sm {{ selectedPrefixId == 0 ? 'btn--primary' : 'btn--outline' }}">
+                    {{ sanitize(__('notifications.center.filter_all')) }}
+                </a>
+                {% for p in prefixes %}
+                    {% set pId = (p.id ?? (p['id'] ?? 0)) %}
+{% set pName = localized_value((p.name ?? (p['name'] ?? ''))) %}
+{% set isActive = selectedPrefixId == pId %}
+{% set prefixFilterUrl = catBaseUrl  ~  '?prefix='  ~  pId %}
+                    <a href="{{ sanitize(prefixFilterUrl) }}" class="btn btn--sm {{ isActive ? 'btn--primary' : 'btn--outline' }}">
+                        <i class="fa-solid fa-tag mr-1 text-[10px]"></i>{{ sanitize(pName) }}
+                    </a>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% for cat in categories %}
+            {% set isCatObj = is_object(cat) %}
+{% set rawName = isCatObj ? (cat.name ?? '') : (cat['name'] ?? '') %}
+{% set rawDesc = isCatObj ? (cat.description ?? '') : (cat['description'] ?? '') %}
+{% set cName = localized_value(rawName) %}
+{% set cDesc = localized_value(rawDesc) %}
+{% set catForums = isCatObj ? (cat.forums ?? []) : (cat['forums'] ?? []) %}
+            {% if (catForums is not empty) %}
+                <div class="category-block mb-6">
+                    <div class="category-block__header">
+                        <h2 class="category-block__title">
+                            <i class="fa-solid fa-folder-tree"></i>
+                            <span>{{ sanitize(cName) }}</span>
+                        </h2>
+                    </div>
+
+                    {% for forum in catForums %}
+                        {% set isFObj = is_object(forum) %}
+{% set fId = (isFObj ? (forum.id ?? 0) : (forum['id'] ?? 0)) %}
+{% set fName = localized_value((isFObj ? (forum.name ?? '') : (forum['name'] ?? ''))) %}
+{% set fDesc = localized_value((isFObj ? (forum.description ?? '') : (forum['description'] ?? ''))) %}
+{% set fIcon = (isFObj ? (forum.icon ?? 'fa-comments') : (forum['icon'] ?? 'fa-comments')) %}
+{% set fThreads = (isFObj ? (forum.thread_count ?? 0) : (forum['thread_count'] ?? 0)) %}
+{% set fPosts = (isFObj ? (forum.post_count ?? 0) : (forum['post_count'] ?? 0)) %}
+{% set fSlug = (isFObj ? (forum.slug ?? fId) : (forum['slug'] ?? fId)) %}
+{% set fUrl = route('categories.show', {'slug': fSlug, 'id': fId}) %}
+{% set subforums = isFObj ? (forum.subforums ?? []) : (forum['subforums'] ?? []) %}
+                        <div class="forum-row" data-href="{{ sanitize(fUrl) }}" role="link" tabindex="0">
+                            <div class="forum-row__icon-wrap">
+                                <i class="{{ sanitize(normalize_fa_icon(fIcon, 'fa-comments')) }}"></i>
+                            </div>
+
+                            <div class="forum-row__main">
+                                <h3 class="forum-row__title">
+                                    <a href="{{ sanitize(fUrl) }}">{{ sanitize(fName) }}</a>
+                                </h3>
+                                {% if fDesc != '' %}
+                                    <p class="forum-row__description">{{ sanitize(fDesc) }}</p>
+                                {% endif %}
+
+                                {% if (subforums is not empty) %}
+                                    <div class="forum-row__subforums">
+                                        <span class="text-dim">{{ sanitize(__('components.navbar.categories')) }}:</span>
+                                        {% for sub in subforums %}
+                                            {% set isSubObj = is_object(sub) %}
+{% set subId = isSubObj ? sub.id : (sub['id'] ?? 0) %}
+{% set subName = localized_value((isSubObj ? sub.name : (sub['name'] ?? ''))) %}
+{% set subSlug = (isSubObj ? (sub.slug ?? subId) : (sub['slug'] ?? subId)) %}
+{% set subUrl = route('categories.show', {'slug': subSlug, 'id': subId}) %}
+                                            <a href="{{ sanitize(subUrl) }}" class="forum-row__subforum-link">
+                                                <i class="fa-regular fa-folder text-[10px]"></i>{{ sanitize(subName) }}
+                                            </a>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="forum-row__mobile-stats">
+                                    <span><i class="fa-regular fa-comments mr-1 text-[10px]"></i>{{ number_format(fThreads) }}</span>
+                                    <span>•</span>
+                                    <span><i class="fa-regular fa-message mr-1 text-[10px]"></i>{{ number_format(fPosts) }}</span>
+                                </div>
+                            </div>
+
+                            <div class="forum-row__stats">
+                                <div class="forum-row__stat-pill">
+                                    <span class="forum-row__stat-pill-label">{{ sanitize(__('theme.category.threads_count')) }}</span>
+                                    <span class="forum-row__stat-pill-value">{{ number_format(fThreads) }}</span>
+                                </div>
+                                <div class="forum-row__stat-pill">
+                                    <span class="forum-row__stat-pill-label">{{ sanitize(__('theme.category.messages_count')) }}</span>
+                                    <span class="forum-row__stat-pill-value">{{ number_format(fPosts) }}</span>
+                                </div>
+                            </div>
+
+                            <div class="forum-row__last-post">
+                                {% set lastThreadTitle = localized_value((isFObj ? (forum.last_thread_title ?? '') : (forum['last_thread_title'] ?? ''))) %}
+{% set lastThreadSlug = (isFObj ? (forum.last_thread_slug ?? (forum.last_thread_id ?? '')) : (forum['last_thread_slug'] ?? (forum['last_thread_id'] ?? ''))) %}
+{% set lastThreadId = (isFObj ? (forum.last_thread_id ?? 0) : (forum['last_thread_id'] ?? 0)) %}
+{% set lastThreadAuthor = (isFObj ? ((forum.last_post_author is not empty) ? forum.last_post_author : '') : ((forum['last_post_author'] is not empty) ? forum['last_post_author'] : '')) %}
+{% set lastThreadUrl = lastThreadId > 0 ? route('threads.show', {'slug': lastThreadSlug != '' ? lastThreadSlug : lastThreadId, 'id': lastThreadId}) : '' %}
+                                <div class="forum-row__last-post-card">
+                                    <div class="forum-row__last-post-icon">
+                                        <i class="fa-solid fa-fire text-amber-500"></i>
+                                    </div>
+                                    <div class="forum-row__last-post-info">
+                                        {% if lastThreadUrl != '' %}
+                                            <a href="{{ sanitize(lastThreadUrl) }}" class="forum-row__last-post-title" title="{{ sanitize(lastThreadTitle != '' ? lastThreadTitle : __('theme.category.last_thread')) }}">
+                                                {{ sanitize(lastThreadTitle != '' ? lastThreadTitle : __('theme.category.last_thread')) }}
+                                            </a>
+                                        {% else %}
+                                            <span class="forum-row__last-post-title">
+                                                {{ sanitize(lastThreadTitle != '' ? lastThreadTitle : __('messages.forum_discussions')) }}
+                                            </span>
+                                        {% endif %}
+                                        <span class="forum-row__last-post-meta">
+                                            {{ sanitize(lastThreadAuthor != '' ? lastThreadAuthor : __('threads.anonymous_author')) }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        <section class="panel forum-card thread-section" id="widget-cat-threads">
+            <div class="panel__header">
+                <h2 class="panel__title">
+                    <span class="panel__title-icon"><i class="fa-solid fa-comments"></i></span>
+                    <span>{{ sanitize(__('admin.nav.topics')) }}</span>
+                </h2>
+                <div class="panel__actions">
+                    <span class="badge badge--secondary">{{ (pagination['total'] ?? count(threads)) }} {{ sanitize(__('admin.nav.topics')) }}</span>
+                    <button type="button" class="panel__collapse-btn" data-collapse-target="#cat-threads-body" data-collapse-storage="collapse_cat_{{ catId }}_threads" aria-controls="cat-threads-body" aria-expanded="true" aria-label="{{ sanitize(__('theme.sections.collapse')) }}" data-collapse-expand-label="{{ sanitize(__('theme.sections.expand')) }}" data-collapse-collapse-label="{{ sanitize(__('theme.sections.collapse')) }}">
+                        <i class="fa-solid fa-chevron-up panel__collapse-icon"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="cat-threads-body" class="forum-card__body p-0">
+
+            {% if (threads is empty) %}
+                <div class="p-4">
+                    {{ render_status_card({'variant': 'info', 'icon': 'fa-solid fa-folder-open', 'title': __('messages.no_threads_found'), 'message': __('theme.empty.create_first_thread'), 'actions': [{'label': __('threads.create_title'), 'url': route('threads.create')  ~  (catId > 0 ? '?category_id='  ~  catId : ''), 'class': 'btn btn--primary btn--sm', 'icon': 'fa-solid fa-plus'}]}) }}
+                </div>
+            {% else %}
+                {% for thread in threads %}
+                    {% set isTObj = is_object(thread) %}
+{% set tId = (isTObj ? (thread.id ?? 0) : (thread['id'] ?? 0)) %}
+{% set tTitle = localized_value((isTObj ? (thread.title ?? '') : (thread['title'] ?? ''))) %}
+{% set authorId = (isTObj ? (thread.user_id ?? 0) : (thread['user_id'] ?? 0)) %}
+{% set authorName = (isTObj
+                        ? ((thread.author_name is not empty) ? thread.author_name : ((thread.username is not empty) ? thread.username : __('threads.anonymous_author')))
+                        : ((thread['author_name'] is not empty) ? thread['author_name'] : ((thread['username'] is not empty) ? thread['username'] : __('threads.anonymous_author')))) %}
+{% set authorProfileUrl = authorId > 0 and true
+                        ? route('user.profile', {'username': authorName != '' ? authorName : 'user', 'id': authorId})
+                        : '' %}
+{% set authorAvatar = avatar_url((isTObj
+                        ? (thread.author_avatar ?? (thread.avatar ?? ''))
+                        : (thread['author_avatar'] ?? (thread['avatar'] ?? '')))) %}
+{% set initials = mb_strtoupper(mb_substr(authorName != '' ? authorName : 'M', 0, 2, 'UTF-8'), 'UTF-8') %}
+{% set threadUrl = thread_url(thread) %}
+{% set replyCount = (isTObj ? (thread.reply_count ?? (thread.posts_count ?? 0)) : (thread['reply_count'] ?? 0)) %}
+{% set viewCount = (isTObj ? (thread.views ?? 0) : (thread['views'] ?? 0)) %}
+{% set prefixId = (isTObj ? (thread.prefix_id ?? 0) : (thread['prefix_id'] ?? 0)) %}
+{% set createdAt = (isTObj ? (thread.created_at ?? '') : (thread['created_at'] ?? '')) %}
+{% set updatedAt = (isTObj ? (thread.updated_at ?? createdAt) : (thread['updated_at'] ?? createdAt)) %}
+{% set lastAuthor = (isTObj ? (thread.last_post_author ?? authorName) : (thread['last_post_author'] ?? authorName)) %}
+{% set lastAuthorId = (isTObj ? (thread.last_post_author_id ?? (thread.user_id ?? 0)) : (thread['last_post_author_id'] ?? (thread['user_id'] ?? 0))) %}
+{% set lastAuthorProfileUrl = lastAuthorId > 0 and true
+                        ? route('user.profile', {'username': lastAuthor != '' ? lastAuthor : 'user', 'id': lastAuthorId})
+                        : '' %}
+{% set isLocked = (isTObj ? (thread.is_locked ?? false) : (thread['is_locked'] ?? false) is not empty) %}
+{% set isPinned = (isTObj ? (thread.is_pinned ?? false) : (thread['is_pinned'] ?? false) is not empty) %}
+{% set isSolved = (isTObj ? (thread.is_solved ?? false) : (thread['is_solved'] ?? false) is not empty) %}
+                    <div class="thread-row {{ isPinned ? 'thread-row--pinned' : '' }}">
+                        <div class="thread-row__avatar-col user-avatar-wrap" title="{{ sanitize(authorName) }}" data-tooltip="{{ sanitize(authorName) }}" data-username="{{ sanitize(authorName) }}">
+                            {% if authorProfileUrl != '' %}
+                            <a href="{{ sanitize(authorProfileUrl) }}" class="inline-block" title="{{ sanitize(authorName) }}" data-tooltip="{{ sanitize(authorName) }}" data-username="{{ sanitize(authorName) }}">
+                            {% endif %}
+                            {% if authorAvatar != '' %}
+                                <img src="{{ sanitize(authorAvatar) }}" alt="{{ sanitize(authorName) }}" title="{{ sanitize(authorName) }}" data-tooltip="{{ sanitize(authorName) }}" data-username="{{ sanitize(authorName) }}" class="thread-row__avatar user-avatar-img avatar" data-media-type="avatar" data-avatar-img />
+                                <span class="avatar-fallback avatar-fallback--md hidden" data-avatar-fallback aria-hidden="true">{{ sanitize(initials) }}</span>
+                            {% else %}
+                                <span class="avatar-fallback avatar-fallback--md" data-avatar-fallback title="{{ sanitize(authorName) }}" data-tooltip="{{ sanitize(authorName) }}" data-username="{{ sanitize(authorName) }}">{{ sanitize(initials) }}</span>
+                            {% endif %}
+                            {% if authorProfileUrl != '' %}
+                            </a>
+                            {% endif %}
+                        </div>
+
+                        <div class="thread-row__main">
+                            <div class="thread-row__title-wrap">
+                                {% if isPinned %}
+                                    <span class="badge badge--primary text-[10px]" title="{{ sanitize(__('messages.pinned')) }}" data-tooltip="{{ sanitize(__('messages.pinned')) }}">
+                                        <i class="fa-solid fa-thumbtack mr-1"></i>{{ sanitize(__('messages.pinned')) }}
+                                    </span>
+                                {% endif %}
+                                {% if prefixId > 0 %}
+                                    {{ render_partial('thread_prefix', array_merge(_context, {'prefixId': prefixId})) }}
+                                {% endif %}
+                                <h3 class="thread-row__title">
+                                    <a href="{{ sanitize(threadUrl) }}">{{ sanitize(tTitle) }}</a>
+                                </h3>
+                                {% if isSolved %}
+                                    <span class="badge badge--success text-[10px]" title="{{ sanitize(__('threads.solution_badge')) }}" data-tooltip="{{ sanitize(__('threads.solution_badge')) }}">
+                                        <i class="fa-solid fa-check mr-1"></i>{{ sanitize(__('threads.solution_badge')) }}
+                                    </span>
+                                {% endif %}
+                                {% if isLocked %}
+                                    <span class="badge badge--warning text-[10px]" title="{{ sanitize(__('admin.common.locked')) }}" data-tooltip="{{ sanitize(__('admin.common.locked')) }}">
+                                        <i class="fa-solid fa-lock mr-1"></i>{{ sanitize(__('admin.common.locked')) }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                            <div class="thread-row__meta">
+                                <span>{{ sanitize(authorName) }}</span>
+                                <span>&bull;</span>
+                                <span>{{ sanitize(true ? format_localized_date(createdAt) : substr(createdAt, 0, 10)) }}</span>
+                                <span class="thread-row__mobile-stats">
+                                    <i class="fa-regular fa-comment-dots forum-stat-icon--replies" aria-hidden="true"></i>
+                                    <strong>{{ number_format(replyCount) }}</strong>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="forum-row__stats thread-row__stats">
+                            <div class="forum-row__metric forum-row__metric--replies" title="{{ sanitize(__('messages.replies')) }}: {{ number_format(replyCount) }}" data-tooltip="{{ sanitize(__('messages.replies')) }}: {{ number_format(replyCount) }}">
+                                <i class="fa-regular fa-comment-dots forum-stat-icon--replies" aria-hidden="true"></i>
+                                <span class="forum-row__metric-val">{{ number_format(replyCount) }}</span>
+                                <span class="forum-row__metric-lbl">{{ sanitize(__('messages.replies')) }}</span>
+                            </div>
+                            <div class="forum-row__metric forum-row__metric--views" title="{{ sanitize(__('messages.views')) }}: {{ number_format(viewCount) }}" data-tooltip="{{ sanitize(__('messages.views')) }}: {{ number_format(viewCount) }}">
+                                <i class="fa-regular fa-eye forum-stat-icon--views" aria-hidden="true"></i>
+                                <span class="forum-row__metric-val">{{ number_format(viewCount) }}</span>
+                                <span class="forum-row__metric-lbl">{{ sanitize(__('messages.views')) }}</span>
+                            </div>
+                        </div>
+
+                        <div class="forum-row__last-post thread-row__last-post">
+                            <div class="forum-row__last-post-info">
+                                {% if lastAuthorProfileUrl != '' %}
+                                    <a href="{{ sanitize(lastAuthorProfileUrl) }}" class="forum-row__last-post-title" title="{{ sanitize(lastAuthor) }}">{{ sanitize(lastAuthor) }}</a>
+                                {% else %}
+                                    <span class="forum-row__last-post-title" title="{{ sanitize(lastAuthor) }}">{{ sanitize(lastAuthor) }}</span>
+                                {% endif %}
+                                <span class="forum-row__last-post-meta">{{ sanitize(true ? format_localized_date(updatedAt) : substr(updatedAt, 0, 10)) }}</span>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endif %}
+            </div>
+        </section>
+
+        {% if ((pagination is defined and pagination is not null)) and (pagination['totalPages'] ?? 1) > 1 %}
+            {% set curPage = (pagination['page'] ?? 1) %}
+{% set totalPages = (pagination['totalPages'] ?? 1) %}
+{% set baseUrl = catBaseUrl %}
+{% set queryArgs = [] %}
+{% if (selectedPrefixId is not empty) %}
+{% set queryArgs = array_set(queryArgs ?? {}, 'prefix', selectedPrefixId) %}
+{% endif %}
+{{ render_partial('pagination', _context) }}
+        {% endif %}
+</div>

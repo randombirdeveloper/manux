@@ -7,10 +7,9 @@ namespace App\Plugins\DirectMessagePlugin;
 use App\Core\Container;
 use App\Http\Controllers\Api\V1\DmChatApiController;
 use App\Http\Router;
-use App\Plugins\PluginInterface;
 use App\View\Theme\ThemeHookEngine;
 
-class DirectMessagePlugin implements PluginInterface
+class DirectMessagePlugin
 {
     private static bool $attached = false;
 
@@ -41,32 +40,14 @@ class DirectMessagePlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(DmChatApiController::class, function () {
-            return new DmChatApiController();
-        });
+        (new DirectMessagePluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
         self::$attached = true;
 
-        ThemeHookEngine::getInstance()->addHook('dm_popover', function (): string {
-            if (!self::$attached) {
-                return '';
-            }
-
-            $chatTitle = __('plugins.direct_message.chat_title');
-            $newMsgLabel = __('plugins.direct_message.new_message');
-            $typePlaceholder = __('plugins.direct_message.type_message');
-            $sendLabel = __('plugins.direct_message.send');
-
-            return \App\Core\FileLoader::capture('plugin.direct_message.views.chat_popover', [
-                'chatTitle' => $chatTitle,
-                'newMsgLabel' => $newMsgLabel,
-                'typePlaceholder' => $typePlaceholder,
-                'sendLabel' => $sendLabel,
-            ]);
-        });
+        (new DirectMessagePluginServiceProvider())->boot($container);
 
         if ($container->has(Router::class)) {
             $router = $container->get(Router::class);
@@ -89,6 +70,11 @@ class DirectMessagePlugin implements PluginInterface
         $router->post('/api/v1/dm/typing/{id}', [DmChatApiController::class, 'typing'], [\App\Http\Middlewares\ApiAuthMiddleware::class]);
         $router->post('/api/v1/dm/seen/{id}', [DmChatApiController::class, 'seen'], [\App\Http\Middlewares\ApiAuthMiddleware::class]);
         $router->get('/api/v1/dm/status/{id}', [DmChatApiController::class, 'status'], [\App\Http\Middlewares\ApiAuthMiddleware::class]);
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

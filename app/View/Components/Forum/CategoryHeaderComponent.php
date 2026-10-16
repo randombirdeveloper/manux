@@ -26,6 +26,9 @@ final class CategoryHeaderComponent extends AbstractComponent
     public function getDefaultProps(): array
     {
         return [
+            'title' => '',
+            'subtitle' => '',
+            'button_text' => '',
             'show_actions' => true,
             'show_description' => true,
         ];
@@ -34,6 +37,9 @@ final class CategoryHeaderComponent extends AbstractComponent
     public function getEditableProps(): array
     {
         return [
+            'title' => 'text',
+            'subtitle' => 'textarea',
+            'button_text' => 'text',
             'show_actions' => 'boolean',
             'show_description' => 'boolean',
         ];
@@ -50,8 +56,8 @@ final class CategoryHeaderComponent extends AbstractComponent
         $catId = is_object($cat) ? (int)($cat->id ?? 0) : (int)($cat['id'] ?? 0);
         $rawName = is_object($cat) ? ($cat->name ?? '') : ($cat['name'] ?? '');
         $rawDesc = is_object($cat) ? ($cat->description ?? '') : ($cat['description'] ?? '');
-        $catName = $this->sanitize(localized_value($rawName));
-        $catDesc = $this->sanitize(localized_value($rawDesc));
+        $catName = !empty($p['title']) ? $this->sanitize((string)$p['title']) : $this->sanitize(localized_value($rawName));
+        $catDesc = !empty($p['subtitle']) ? $this->sanitize((string)$p['subtitle']) : $this->sanitize(localized_value($rawDesc));
         $catIcon = trim((string)(is_object($cat) ? ($cat->icon ?? 'fa-folder-open') : ($cat['icon'] ?? 'fa-folder-open')));
         $catImage = trim((string)(is_object($cat) ? ($cat->image ?? '') : ($cat['image'] ?? '')));
         $catBannerImage = trim((string)(is_object($cat) ? ($cat->banner_image ?? '') : ($cat['banner_image'] ?? '')));
@@ -101,7 +107,7 @@ final class CategoryHeaderComponent extends AbstractComponent
         $html .= "</div></div>";
 
         if (!empty($p['show_actions']) && $canCreate) {
-            $btnText = (string)__('threads.create_title');
+            $btnText = !empty($p['button_text']) ? (string)$p['button_text'] : (string)__('threads.create_title');
             $html .= "<div class='category-header__right'>
                 <a href='" . sanitize($createUrl) . "' class='btn btn--primary category-header__action'>
                     <i class='fa-solid fa-plus mr-1'></i>

@@ -18,7 +18,7 @@ final class SceneFinderPluginServiceProvider implements FeatureProviderInterface
 {
     public static function manifest(): FeatureManifest
     {
-        return new FeatureManifest('scene-finder', FeatureType::PLUGIN, self::class, 100);
+        return new FeatureManifest('scene_finder', FeatureType::PLUGIN, self::class, 100);
     }
 
     public function register(RegistrationContext $context): void
@@ -42,7 +42,7 @@ final class SceneFinderPluginServiceProvider implements FeatureProviderInterface
         foreach ($locales as $locale) {
             $file = \App\Core\Path::plugin('SceneFinderPlugin', "Resources/lang/{$locale}/plugins.php");
             if (file_exists($file)) {
-                $sources[] = new TranslationSource('scene-finder', $locale, 'plugins', [], $file);
+                $sources[] = new TranslationSource('scene_finder', $locale, 'plugins', [], $file);
             }
         }
         return $sources;
@@ -60,5 +60,6 @@ final class SceneFinderPluginServiceProvider implements FeatureProviderInterface
 
     public function boot(RuntimeContext $context): void
     {
+        SceneFinderPlugin::setAttached(true);
     }
 }

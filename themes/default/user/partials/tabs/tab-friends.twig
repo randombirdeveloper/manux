@@ -1,0 +1,37 @@
+{% set canViewFriends = (canViewFriends ?? true) %}
+{% set userFriends = is_array(friends ?? null) ? friends : (userFriends ?? []) %}
+{% if not canViewFriends %}
+    {{ render_status_card({'variant': 'purple', 'icon': 'fa-solid fa-lock', 'title': __('theme.profile.friends_hidden'), 'message': __('theme.profile.friends_hidden_desc')}) }}
+{% elseif (userFriends is empty) %}
+    {{ render_status_card({'variant': 'purple', 'icon': 'fa-solid fa-user-group', 'title': __('theme.profile.no_friends'), 'message': __('theme.profile.no_friends_desc')}) }}
+{% else %}
+    <div class="profile-user-grid">
+        {% for friend in userFriends %}
+            {% set frId = (friend['id'] ?? 0) %}
+{% set frName = (friend['username'] ?? '') %}
+{% set frAvatarRaw = (friend['avatar'] ?? '') %}
+{% set frAvatar = avatar_url(frAvatarRaw) %}
+{% set frTitle = (friend['custom_title'] ?? '') %}
+{% set frRep = (friend['reputation'] ?? 0) %}
+{% set frInitials = mb_strtoupper(mb_substr(frName != '' ? frName : 'U', 0, 2, 'UTF-8'), 'UTF-8') %}
+{% set frUrl = route('user.profile', {'username': frName, 'id': frId}) %}
+            <a href="{{ sanitize(frUrl) }}" class="profile-user-card">
+                <div class="profile-user-card__avatar user-avatar-wrap relative overflow-hidden inline-flex items-center justify-center">
+                    <div class="avatar-fallback absolute inset-0 flex items-center justify-center font-bold" data-avatar-fallback aria-hidden="true">{{ sanitize(frInitials) }}</div>
+                    {% if frAvatar != '' %}
+                        <img src="{{ sanitize(frAvatar) }}" alt="{{ sanitize(frName) }}" data-avatar-img class="user-avatar-img w-full h-full object-cover absolute inset-0 opacity-0 transition-opacity duration-200" loading="eager" decoding="async" />
+                    {% endif %}
+                </div>
+                <div class="profile-user-card__info">
+                    <span class="profile-user-card__name">{{ sanitize(frName) }}</span>
+                    {% if frTitle != '' %}
+                        <span class="profile-user-card__title">{{ sanitize(frTitle) }}</span>
+                    {% endif %}
+                    <span class="profile-user-card__rep">
+                        <i class="fa-solid fa-award mr-1"></i>{{ number_format(frRep) }}
+                    </span>
+                </div>
+            </a>
+        {% endfor %}
+    </div>
+{% endif %}

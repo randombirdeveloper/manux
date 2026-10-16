@@ -43,6 +43,10 @@ return [
         'topics_count_multiple' => ':count Themen',
         'posts_count_single' => ':count Beitrag',
         'posts_count_multiple' => ':count Beiträge',
+        'empty' => 'Keine Kategorien gefunden.',
+        'search_placeholder' => 'Kategorien filtern...',
+        'filter_all' => 'Alle',
+        'reset' => 'Filter zurücksetzen',
     ],
     'code_block' => [
         'copy' => 'Kopieren',

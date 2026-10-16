@@ -73,5 +73,7 @@ final class VersusPluginServiceProvider implements FeatureProviderInterface, Mig
 
     public function boot(RuntimeContext $context): void
     {
+        VersusPlugin::setAttached(true);
+        \App\Plugins\Registry\ContentBlockRegistry::getInstance()->registerBlock('versus', new \App\Plugins\VersusPlugin\Services\VersusContentBlockContributor(), 'versus');
     }
 }

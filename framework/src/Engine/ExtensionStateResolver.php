@@ -55,7 +55,11 @@ final class ExtensionStateResolver
         $envOverlay = $_ENV['EXTENSIONS_ENABLED'] ?? getenv('EXTENSIONS_ENABLED');
         if (is_string($envOverlay) && trim($envOverlay) !== '') {
             $envIds = array_filter(array_map('trim', explode(',', $envOverlay)));
-            $activeIds = array_merge($activeIds, $envIds);
+            foreach ($envIds as $envId) {
+                if (($overrides[$envId] ?? null) !== false) {
+                    $activeIds[] = $envId;
+                }
+            }
         }
 
         $resolvedActiveIds = array_values(array_unique(array_filter($activeIds, 'is_string')));
@@ -87,7 +91,7 @@ final class ExtensionStateResolver
                     'name' => (string)$id,
                     'type' => 'module',
                     'version' => '1.0.0',
-                    'contractVersion' => '3.0',
+                    'contractVersion' => '4.0',
                     'provider' => 'Framework\\DummyProvider',
                     'activation' => ['mode' => 'default', 'mutable' => true],
                     'dependencies' => ['required' => [], 'optional' => [], 'conflicts' => []],

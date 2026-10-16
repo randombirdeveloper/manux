@@ -28,7 +28,8 @@ class ComponentContract implements JsonSerializable
         public readonly bool $canHide = true,
         public readonly bool $canRemove = true,
         public readonly bool $acceptsChildren = false,
-        public readonly array $subItems = []
+        public readonly array $subItems = [],
+        public readonly ?string $templateId = null
     ) {
     }
 
@@ -74,6 +75,7 @@ class ComponentContract implements JsonSerializable
             'can_remove' => $this->canRemove && !$this->isRequired,
             'accepts_children' => $this->acceptsChildren || $this->type === 'container',
             'sub_items' => $this->subItems,
+            'template_id' => $this->templateId,
         ];
     }
 

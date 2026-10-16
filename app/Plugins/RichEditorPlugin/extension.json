@@ -2,7 +2,7 @@
     "id": "rich_editor",
     "type": "plugin",
     "version": "1.0.0",
-    "contractVersion": "3.0",
+    "contractVersion": "4.0",
     "provider": "App\\Plugins\\RichEditorPlugin\\RichEditorPluginServiceProvider",
     "dependencies": {
         "required": [
@@ -17,29 +17,49 @@
         }
     },
     "resources": {
+        "config": null,
         "routes": [
-            "Infrastructure/Http/Routes/web.php",
-            "Infrastructure/Http/Routes/api.php"
+            {
+                "path": "Infrastructure/Http/Routes/web.php",
+                "registration": "provider"
+            },
+            {
+                "path": "Infrastructure/Http/Routes/api.php",
+                "registration": "provider"
+            }
         ],
         "translations": [
-            "Resources/lang"
+            {
+                "path": "Resources/lang",
+                "registration": "provider"
+            }
         ],
         "views": [
-            "Resources/views"
+            {
+                "path": "Resources/views",
+                "registration": "provider"
+            }
         ],
-        "assets": {
-            "js": [
-                "Resources/assets/js/rich-editor.js"
-            ],
-            "css": [
-                "Resources/assets/css/rich-editor.css"
-            ]
-        }
+        "assets": [
+            {
+                "handle": "rich_editor.script.rich-editor",
+                "path": "Resources/assets/js/rich-editor.js",
+                "type": "script",
+                "scope": "route",
+                "registration": "declarative"
+            },
+            {
+                "handle": "rich_editor.style.rich-editor",
+                "path": "Resources/assets/css/rich-editor.css",
+                "type": "style",
+                "scope": "route",
+                "registration": "declarative"
+            }
+        ]
     },
     "capabilities": [
         "database"
     ],
-    "minFrameworkVersion": "1.0.0",
     "name": "Rich Editor",
     "activation": {
         "mode": "opt_in",
@@ -51,5 +71,18 @@
         "extensions": [],
         "packages": []
     },
-    "contributions": []
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    },
+    "author": "UX Core Team",
+    "description": "Split-view live markdown editor with user mentions, emoji picker, and drag-and-drop image uploads."
 }

@@ -9,7 +9,6 @@ use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Database\MigrationRunner;
 use App\Http\Controllers\Admin\AdminSocialController;
-use App\Plugins\PluginManager;
 use App\Plugins\SocialMediaPlugin\SocialMediaPlugin;
 use App\Settings\SettingsSchemaManager;
 use App\View\ShortcodeEngine;
@@ -21,7 +20,6 @@ final class SocialMediaPluginTest extends TestCase
 {
     private Container $container;
     private SocialMediaPlugin $plugin;
-    private PluginManager $pluginManager;
 
     protected function setUp(): void
     {
@@ -30,7 +28,6 @@ final class SocialMediaPluginTest extends TestCase
         $this->plugin = new SocialMediaPlugin();
         $this->plugin->detach();
         ThemeHookEngine::getInstance()->clear();
-        $this->pluginManager = new PluginManager($this->container);
 
         $connection = new Connection(['driver' => 'memory']);
         $em = new EntityManager($connection);
@@ -93,17 +90,16 @@ final class SocialMediaPluginTest extends TestCase
         $this->assertSame([], $links);
     }
 
-    public function testPluginManagerLoadsAndDetachesSocialPlugin(): void
+    public function testPluginAdminServiceLoadsAndDetachesSocialPlugin(): void
     {
-        $this->pluginManager->loadPlugins();
-        $loaded = $this->pluginManager->getLoadedPlugins();
-        $this->assertNotEmpty($loaded);
+        $stateStore = new \Framework\Adapter\State\InMemoryExtensionStateStore();
+        $adminService = new \App\Application\Admin\Plugins\PluginAdminService(stateStore: $stateStore);
+        $plugin = $adminService->getPlugin('social_media');
+        $this->assertNotNull($plugin);
 
-        $this->plugin->boot($this->container);
-        $this->assertTrue(SocialMediaPlugin::isAttached());
-
-        $this->pluginManager->detachPlugin($this->plugin->getName());
-        $this->assertFalse(SocialMediaPlugin::isAttached());
-        $this->pluginManager->attachPlugin($this->plugin->getName());
+        $adminService->disablePlugin('social_media');
+        $this->assertSame('inactive', $adminService->getPlugin('social_media')['status']);
+        $adminService->enablePlugin('social_media');
+        $this->assertSame('active', $adminService->getPlugin('social_media')['status']);
     }
 }

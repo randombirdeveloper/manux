@@ -9,9 +9,8 @@ use App\Http\Router;
 use App\Plugins\PageBuilderPlugin\Controllers\AdminCustomPageController;
 use App\Plugins\PageBuilderPlugin\Controllers\CustomPageWebController;
 use App\Plugins\PageBuilderPlugin\Services\CustomPageRenderer;
-use App\Plugins\PluginInterface;
 
-class PageBuilderPlugin implements PluginInterface
+class PageBuilderPlugin
 {
     private static bool $attached = false;
 
@@ -42,20 +41,14 @@ class PageBuilderPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(CustomPageRenderer::class, function () {
-            return new CustomPageRenderer();
-        });
-        $container->singleton(AdminCustomPageController::class, function () {
-            return new AdminCustomPageController();
-        });
-        $container->singleton(CustomPageWebController::class, function () {
-            return new CustomPageWebController();
-        });
+        (new PageBuilderPluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
         self::$attached = true;
+
+        (new PageBuilderPluginServiceProvider())->boot($container);
 
         if ($container->has(Router::class)) {
             $router = $container->get(Router::class);
@@ -78,6 +71,11 @@ class PageBuilderPlugin implements PluginInterface
         $router->post('/admin/custom-pages/bulk', [AdminCustomPageController::class, 'bulkAction']);
 
         $router->get('/pages/{slug}', [CustomPageWebController::class, 'show']);
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

@@ -2,8 +2,8 @@
     "id": "platform_presentation",
     "name": "Platform Presentation",
     "type": "platform",
-    "version": "2.0.0",
-    "contractVersion": "3.0",
+    "version": "4.0.0",
+    "contractVersion": "4.0",
     "provider": "App\\Providers\\PresentationServiceProvider",
     "activation": {
         "mode": "always",
@@ -14,6 +14,15 @@
         "optional": [],
         "conflicts": []
     },
+    "requires": {
+        "framework": "^2.0",
+        "php": ">=8.3",
+        "extensions": [],
+        "packages": []
+    },
+    "autoload": {
+        "psr-4": []
+    },
     "capabilities": [
         "views",
         "translations",
@@ -21,18 +30,22 @@
         "assets"
     ],
     "resources": {
-        "views": [
-            {
-                "path": "themes/default/views",
-                "namespace": "theme"
-            }
-        ],
-        "translations": [
-            {
-                "path": "lang",
-                "namespace": "messages"
-            }
-        ]
+        "config": null,
+        "routes": [],
+        "translations": [],
+        "views": [],
+        "assets": []
     },
-    "contributions": []
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    }
 }

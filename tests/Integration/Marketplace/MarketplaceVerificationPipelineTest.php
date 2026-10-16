@@ -41,13 +41,7 @@ final class MarketplaceVerificationPipelineTest extends TestCase
         $zip = new ZipArchive();
         $zip->open($zipPath, ZipArchive::CREATE);
 
-        $manifest = [
-            'id' => 'good-extension',
-            'name' => 'Good Extension',
-            'version' => '1.0.0',
-            'contractVersion' => '3.0',
-            'capabilities' => ['routes', 'translations'],
-        ];
+        $manifest = $this->manifest('good_extension', ['routes', 'translations']);
         $zip->addFromString('extension.json', json_encode($manifest));
         $zip->addFromString('src/Plugin.php', '<?php declare(strict_types=1); class Plugin {}');
         $zip->close();
@@ -67,10 +61,10 @@ final class MarketplaceVerificationPipelineTest extends TestCase
         $zip->open($zipPath, ZipArchive::CREATE);
 
         $manifest = [
-            'id' => 'bad-extension',
+            'id' => 'bad_extension',
             'name' => 'Bad Extension',
             'version' => '1.0.0',
-            'contractVersion' => '3.0',
+            'contractVersion' => '4.0',
         ];
         $zip->addFromString('extension.json', json_encode($manifest));
         $zip->addFromString('bin/run.sh', '#!/bin/bash echo bad');
@@ -89,10 +83,10 @@ final class MarketplaceVerificationPipelineTest extends TestCase
         $zip = new ZipArchive();
         $zip->open($zipPath, ZipArchive::CREATE);
         $zip->addFromString('extension.json', (string)json_encode([
-            'id' => 'symbolic-link',
+            'id' => 'symbolic_link',
             'name' => 'Symbolic Link',
             'version' => '1.0.0',
-            'contractVersion' => '3.0',
+            'contractVersion' => '4.0',
         ]));
         $zip->addFromString('linked-file', 'target-file');
         $zip->setExternalAttributesName('linked-file', ZipArchive::OPSYS_UNIX, 0120777 << 16);
@@ -110,12 +104,7 @@ final class MarketplaceVerificationPipelineTest extends TestCase
         $zip = new ZipArchive();
         $zip->open($zipPath, ZipArchive::CREATE);
 
-        $manifest = [
-            'id' => 'syntax-err',
-            'name' => 'Syntax Error Ext',
-            'version' => '1.0.0',
-            'contractVersion' => '3.0',
-        ];
+        $manifest = $this->manifest('syntax_error');
         $zip->addFromString('extension.json', json_encode($manifest));
         $zip->addFromString('src/Bad.php', '<?php this is broken syntax');
         $zip->close();
@@ -132,13 +121,7 @@ final class MarketplaceVerificationPipelineTest extends TestCase
         $zipPath = $this->tempDir . '/unsupported_capability.zip';
         $zip = new ZipArchive();
         $zip->open($zipPath, ZipArchive::CREATE);
-        $zip->addFromString('extension.json', (string)json_encode([
-            'id' => 'unsupported-capability',
-            'name' => 'Unsupported Capability',
-            'version' => '1.0.0',
-            'contractVersion' => '3.0',
-            'capabilities' => ['unbounded_runtime'],
-        ]));
+        $zip->addFromString('extension.json', (string)json_encode($this->manifest('unsupported_capability', ['unbounded_runtime'])));
         $zip->close();
 
         $result = (new ExtensionVerificationPipeline())->runPipeline($zipPath);
@@ -152,13 +135,7 @@ final class MarketplaceVerificationPipelineTest extends TestCase
         $zipPath = $this->tempDir . '/process_execution.zip';
         $zip = new ZipArchive();
         $zip->open($zipPath, ZipArchive::CREATE);
-        $zip->addFromString('extension.json', (string)json_encode([
-            'id' => 'process-execution',
-            'name' => 'Process Execution',
-            'version' => '1.0.0',
-            'contractVersion' => '3.0',
-            'capabilities' => [],
-        ]));
+        $zip->addFromString('extension.json', (string)json_encode($this->manifest('process_execution')));
         $zip->addFromString('src/ProcessRunner.php', '<?php declare(strict_types=1); shell_exec($command);');
         $zip->close();
 
@@ -166,5 +143,27 @@ final class MarketplaceVerificationPipelineTest extends TestCase
 
         self::assertFalse($result['passed']);
         self::assertSame('FORBIDDEN_PROCESS_EXECUTION', $result['checks'][4]['error_code']);
+    }
+
+    private function manifest(string $id, array $capabilities = []): array
+    {
+        return [
+            'id' => $id,
+            'name' => ucwords(str_replace('_', ' ', $id)),
+            'type' => 'plugin',
+            'version' => '1.0.0',
+            'contractVersion' => '4.0',
+            'provider' => '',
+            'activation' => ['mode' => 'opt_in', 'mutable' => true],
+            'dependencies' => ['required' => [], 'optional' => [], 'conflicts' => []],
+            'requires' => ['framework' => '^2.0', 'php' => '>=8.3', 'extensions' => [], 'packages' => []],
+            'autoload' => ['psr-4' => []],
+            'resources' => ['config' => null, 'routes' => [], 'translations' => [], 'views' => [], 'assets' => []],
+            'contributions' => [
+                'commands' => [], 'middlewares' => [], 'listeners' => [], 'permissions' => [], 'menus' => [],
+                'schedules' => [], 'slots' => [], 'healthChecks' => [], 'seo' => [], 'sitemaps' => [],
+            ],
+            'capabilities' => $capabilities,
+        ];
     }
 }

@@ -11,9 +11,8 @@ use App\Plugins\AntiSpamPlugin\Controllers\CaptchaApiController;
 use App\Plugins\AntiSpamPlugin\Services\AbuseFingerprintDetector;
 use App\Plugins\AntiSpamPlugin\Services\Gd2CaptchaGenerator;
 use App\Plugins\AntiSpamPlugin\Services\RateLimitGuard;
-use App\Plugins\PluginInterface;
 
-class AntiSpamPlugin implements PluginInterface
+class AntiSpamPlugin
 {
     private static bool $attached = false;
 
@@ -44,26 +43,12 @@ class AntiSpamPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(Gd2CaptchaGenerator::class, function () {
-            return new Gd2CaptchaGenerator();
-        });
-        $container->singleton(RateLimitGuard::class, function () {
-            return new RateLimitGuard();
-        });
-        $container->singleton(AbuseFingerprintDetector::class, function () {
-            return new AbuseFingerprintDetector();
-        });
-        $container->singleton(AdminAntiSpamController::class, function () {
-            return new AdminAntiSpamController();
-        });
-        $container->singleton(CaptchaApiController::class, function () {
-            return new CaptchaApiController();
-        });
+        (new AntiSpamPluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
-        self::$attached = true;
+        (new AntiSpamPluginServiceProvider())->boot($container);
 
         if ($container->has(Router::class)) {
             $router = $container->get(Router::class);
@@ -87,6 +72,11 @@ class AntiSpamPlugin implements PluginInterface
     public function detach(): void
     {
         self::$attached = false;
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public static function isAttached(): bool

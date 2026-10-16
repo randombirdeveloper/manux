@@ -1,0 +1,24 @@
+{% set list = list ?? [] %}
+{% set items = (list['items'] ?? []) %}
+{% set title = sanitize((list['title'] ?? '')) %}
+{% set emptyState = (list['emptyState'] ?? []) %}
+{% set pagination = (list['pagination'] ?? []) %}
+<div class="collection-list-container flex flex-col gap-3 w-full" data-component="collection-list">
+    {% if title != '' %}
+        <h2 class="collection-list-title text-base font-bold text-text mb-1">{{ title }}</h2>
+    {% endif %}
+
+    {% if (items is empty) %}
+        {{ file_include(path_themes('default/components/lists')  ~  '/empty-state.twig', {'empty': emptyState}) }}
+    {% else %}
+        <div class="collection-list-items flex flex-col gap-2">
+            {% for item in items %}
+                {{ file_include(path_themes('default/components/lists')  ~  '/resource-row.twig', {'item': item}) }}
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if (pagination is not empty) %}
+        {{ file_include(path_themes('default/components/lists')  ~  '/pagination.twig', {'pagination': pagination}) }}
+    {% endif %}
+</div>

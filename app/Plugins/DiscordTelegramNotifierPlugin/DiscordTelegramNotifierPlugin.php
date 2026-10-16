@@ -9,9 +9,8 @@ use App\Core\Container;
 use App\Http\Controllers\Admin\AdminBotNotificationController;
 use App\Http\Router;
 use App\Infrastructure\Services\DefaultChatbotNotifier;
-use App\Plugins\PluginInterface;
 
-class DiscordTelegramNotifierPlugin implements PluginInterface
+class DiscordTelegramNotifierPlugin
 {
     private static bool $attached = false;
 
@@ -42,19 +41,14 @@ class DiscordTelegramNotifierPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(ChatbotNotifierInterface::class, DefaultChatbotNotifier::class);
-        $container->singleton(AdminBotNotificationController::class, function (Container $c) {
-            $notifier = $c->get(ChatbotNotifierInterface::class);
-            $translator = $c->get(\App\I18n\Translator::class);
-            $responder = $c->get(\App\Http\Responders\AdminResponder::class);
-
-            return new AdminBotNotificationController($notifier, $responder, $translator);
-        });
+        (new DiscordTelegramNotifierPluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
         self::$attached = true;
+
+        (new DiscordTelegramNotifierPluginServiceProvider())->boot($container);
 
         if ($container->has(Router::class)) {
             $router = $container->get(Router::class);
@@ -71,6 +65,11 @@ class DiscordTelegramNotifierPlugin implements PluginInterface
         $router->get('/admin/bot-notifications', [AdminBotNotificationController::class, 'index']);
         $router->post('/admin/bot-notifications/save', [AdminBotNotificationController::class, 'save']);
         $router->post('/admin/bot-notifications/test', [AdminBotNotificationController::class, 'testSend']);
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

@@ -21,20 +21,30 @@ class DatabaseOrmTest extends TestCase
     private Connection $connection;
     private EntityManager $em;
     private MigrationRunner $runner;
+    private string $dbPath = '';
 
     public function setUp(): void
     {
-        $dbPath = __DIR__ . '/../../storage/test_db_' . uniqid('', true) . '.sqlite';
-        if (file_exists($dbPath)) {
-            @unlink($dbPath);
+        $this->dbPath = __DIR__ . '/../../storage/test_db_' . uniqid('', true) . '.sqlite';
+        if (file_exists($this->dbPath)) {
+            @unlink($this->dbPath);
         }
 
         $this->connection = new Connection([
             'driver' => 'sqlite',
-            'database' => $dbPath,
+            'database' => $this->dbPath,
         ]);
+        $this->connection->getPdo()->exec('PRAGMA synchronous = OFF; PRAGMA journal_mode = MEMORY;');
         $this->em = new EntityManager($this->connection);
         $this->runner = new MigrationRunner($this->connection);
+    }
+
+    protected function tearDown(): void
+    {
+        if ($this->dbPath !== '' && file_exists($this->dbPath)) {
+            @unlink($this->dbPath);
+        }
+        parent::tearDown();
     }
 
     public function testMigrationsRunUpAndRollback(): void

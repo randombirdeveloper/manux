@@ -13,12 +13,6 @@ return [
                 'label' => 'admin.nav.dashboard',
                 'icon' => 'fa-chart-line',
             ],
-            [
-                'key' => 'ui_showcase',
-                'route' => 'admin.ui_showcase',
-                'label' => 'admin.nav.ui_showcase',
-                'icon' => 'fa-palette',
-            ],
         ],
     ],
     'content' => [
@@ -203,7 +197,7 @@ return [
                         'route' => 'admin.custom_pages',
                         'label' => 'admin.modules.custom_pages.title',
                         'icon' => 'fa-file-code',
-                        'plugin' => 'page-builder',
+                        'plugin' => 'page_builder',
                     ],
                 ],
             ],
@@ -218,7 +212,7 @@ return [
                 'route' => 'admin.social',
                 'label' => 'admin.nav.social',
                 'icon' => 'fa-share-nodes',
-                'plugin' => 'social-media',
+                'plugin' => 'social_media',
             ],
             [
                 'key' => 'webhooks_group',
@@ -270,7 +264,7 @@ return [
                         'route' => 'admin.mail_test',
                         'label' => 'admin.modules.mail_test.title',
                         'icon' => 'fa-paper-plane',
-                        'plugin' => 'mail-tester',
+                        'plugin' => 'mail_tester',
                     ],
                     [
                         'key' => 'bot_notifications',

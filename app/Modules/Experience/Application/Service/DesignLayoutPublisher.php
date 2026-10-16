@@ -84,6 +84,9 @@ class DesignLayoutPublisher
                 'version' => $nextReleaseVersion,
                 'schema_version' => 3,
             ];
+            if ($docScope === 'shell') {
+                $manifest['shell_revision_id'] = $revId;
+            }
         }
 
         return $manifest;

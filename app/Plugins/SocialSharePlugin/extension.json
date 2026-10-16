@@ -2,7 +2,7 @@
     "id": "social_share",
     "type": "plugin",
     "version": "1.0.0",
-    "contractVersion": "3.0",
+    "contractVersion": "4.0",
     "provider": "App\\Plugins\\SocialSharePlugin\\SocialSharePluginServiceProvider",
     "dependencies": {
         "required": [],
@@ -15,19 +15,20 @@
         }
     },
     "resources": {
+        "config": null,
+        "routes": [],
         "translations": [
-            "Resources/lang"
+            {
+                "path": "Resources/lang",
+                "registration": "provider"
+            }
         ],
         "views": [],
-        "assets": {
-            "js": [],
-            "css": []
-        }
+        "assets": []
     },
     "capabilities": [
         "network"
     ],
-    "minFrameworkVersion": "1.0.0",
     "name": "Social Share",
     "activation": {
         "mode": "opt_in",
@@ -39,5 +40,18 @@
         "extensions": [],
         "packages": []
     },
-    "contributions": []
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    },
+    "author": "Manux Core Team",
+    "description": "Provides multi-platform social sharing with customizable platform channels and interactive dropdowns."
 }

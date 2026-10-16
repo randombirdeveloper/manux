@@ -1,0 +1,68 @@
+{% set email = (email ?? '') %}
+{% set userId = (userId ?? 0) %}
+{% set cooldown = (cooldown ?? 0) %}
+{% set success = ((success is defined and success is not null)) and success != '' ? success : null %}
+{% set error = ((error is defined and error is not null)) and error != '' ? error : null %}
+{% set maskedEmail = email %}
+{% if str_contains(email, '@') %}
+{% do [name, domain] = explode('@', email, 2) %}
+{% set len = mb_strlen(name, 'UTF-8') %}
+{% if len > 2 %}
+{% set maskedEmail = mb_substr(name, 0, 2, 'UTF-8')  ~  str_repeat('*', max(1, len - 2))  ~  '@'  ~  domain %}
+{% endif %}
+{% endif %}
+<div class="auth-card">
+    <div class="auth-card__header">
+        <div class="auth-card__icon-badge auth-card__icon-badge--info" aria-hidden="true">
+            <i class="fa-solid fa-envelope-circle-check"></i>
+        </div>
+        <h1 class="auth-card__title">{{ sanitize(__('auth.verification_notice_heading')) }}</h1>
+        <p class="auth-card__subtitle">{{ sanitize(__('auth.verification_notice_subtitle')) }}</p>
+    </div>
+
+    {% if success != null %}
+        {{ renderStatusCard({'variant': 'success', 'icon': 'fa-solid fa-circle-check', 'message': success, 'compact': true, 'motion': false, 'role': 'status', 'class': 'mb-4'}) }}
+    {% endif %}
+
+    {% if error != null %}
+        {{ renderStatusCard({'variant': 'danger', 'icon': 'fa-solid fa-circle-exclamation', 'message': error, 'compact': true, 'motion': false, 'role': 'alert', 'class': 'mb-4'}) }}
+    {% endif %}
+
+    <div class="auth-card__body text-center">
+        <p class="auth-card__message">
+            {{ sprintf(
+                sanitize(__('auth.verification_email_sent_to')),
+                '<strong>'  ~  sanitize(maskedEmail)  ~  '</strong>'
+            ) }}
+        </p>
+        <p class="auth-field__hint mt-2">
+            {{ sanitize(__('auth.verification_link_validity_hint')) }}
+        </p>
+    </div>
+
+    {% if cooldown > 0 %}
+        <div class="auth-cooldown-notice" data-countdown-container data-countdown-seconds="{{ cooldown }}" data-ready-container="verification-resend-area">
+            <i class="fa-solid fa-clock mr-1.5" aria-hidden="true"></i>
+            <span>{{ sanitize(__('auth.resend_cooldown_text')) }}: </span>
+            <strong data-countdown-timer>{{ cooldown }}</strong><span>{{ sanitize(__('auth.seconds_short')) }}</span>
+        </div>
+    {% endif %}
+
+    <div id="verification-resend-area" class="{{ cooldown > 0 ? 'hidden' : '' }} mt-4">
+        <form action="{{ sanitize(route('verification.resend')) }}" method="POST" class="auth-form">
+            {{ csrf_field() }}
+            <button type="submit" class="auth-btn auth-btn--secondary auth-btn--block" data-resend-button data-loading-text="{{ sanitize(__('auth.resending')) }}">
+                <span class="auth-btn__spinner hidden" data-spinner aria-hidden="true"><i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i></span>
+                <i class="fa-solid fa-rotate-right mr-1.5" aria-hidden="true"></i>
+                <span data-submit-text>{{ sanitize(__('auth.resend_verification_email')) }}</span>
+            </button>
+        </form>
+    </div>
+
+    <div class="auth-card__footer">
+        <a href="{{ sanitize(route('login')) }}" class="auth-link">
+            <i class="fa-solid fa-arrow-left mr-1" aria-hidden="true"></i>
+            {{ sanitize(__('auth.back_to_login')) }}
+        </a>
+    </div>
+</div>

@@ -22,11 +22,11 @@ final class ThreadUrlGenerator
         } elseif (is_object($thread)) {
             $id = (int)($thread->id ?? 0);
             $slug = (string)($thread->slug ?? '');
-            $title = (string)($thread->title ?? '');
+            $title = localized_value((string)($thread->title ?? ''), $locale);
         } elseif (is_array($thread)) {
             $id = (int)($thread['id'] ?? 0);
             $slug = (string)($thread['slug'] ?? '');
-            $title = (string)($thread['title'] ?? '');
+            $title = localized_value((string)($thread['title'] ?? ''), $locale);
         }
 
         if ($id <= 0) {

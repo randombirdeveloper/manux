@@ -88,7 +88,7 @@ class DefaultSpotlightSearchProvider implements SpotlightSearchProviderInterface
 
         foreach ($pluginTools as $tool) {
             $plugin = $tool['plugin'] ?? null;
-            if (is_string($plugin) && $plugin !== '' && !plugin_active($plugin)) {
+            if (is_string($plugin) && $plugin !== '' && !extension_active($plugin)) {
                 continue;
             }
             unset($tool['plugin']);
@@ -134,7 +134,7 @@ class DefaultSpotlightSearchProvider implements SpotlightSearchProviderInterface
             ], [], 5);
             foreach ($threads as $t) {
                 $results[] = [
-                    'title' => (string)$t->title,
+                    'title' => localized_value((string)$t->title),
                     'url' => route('admin.topics.edit', ['id' => (int)$t->id]),
                     'icon' => 'fa-comment',
                     'category' => $topicsCategory,
@@ -150,7 +150,7 @@ class DefaultSpotlightSearchProvider implements SpotlightSearchProviderInterface
             ], [], 5);
             foreach ($cats as $c) {
                 $results[] = [
-                    'title' => (string)$c->name,
+                    'title' => localized_value((string)$c->name),
                     'url' => route('admin.categories.edit', ['id' => (int)$c->id]),
                     'icon' => (string)($c->icon ?? 'fa-folder-tree'),
                     'category' => $categoriesCategory,
@@ -166,7 +166,7 @@ class DefaultSpotlightSearchProvider implements SpotlightSearchProviderInterface
             ], [], 5);
             foreach ($roles as $r) {
                 $results[] = [
-                    'title' => (string)($r->display_name ?: $r->name),
+                    'title' => localized_value((string)($r->display_name ?: $r->name)),
                     'url' => route('admin.roles.edit', ['id' => (int)$r->id]),
                     'icon' => 'fa-user-shield',
                     'category' => $rolesCategory,

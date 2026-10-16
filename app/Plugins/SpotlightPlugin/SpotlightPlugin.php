@@ -6,9 +6,8 @@ namespace App\Plugins\SpotlightPlugin;
 
 use App\Core\Container;
 use App\Http\Router;
-use App\Plugins\PluginInterface;
 
-class SpotlightPlugin implements PluginInterface
+class SpotlightPlugin
 {
     private static bool $attached = false;
 
@@ -39,11 +38,17 @@ class SpotlightPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
+        (new SpotlightPluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
-        self::$attached = true;
+        (new SpotlightPluginServiceProvider())->boot($container);
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

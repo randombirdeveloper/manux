@@ -6,14 +6,13 @@ namespace App\Plugins\LiveInteractionsPlugin;
 
 use App\Core\Container;
 use App\Plugins\LiveInteractionsPlugin\Controllers\LiveInteractionsController;
-use App\Plugins\PluginInterface;
 use App\Realtime\BroadcastManager;
 use App\Modules\Engagement\Domain\Repository\VoteRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
 use App\Domain\Entities\Post;
 use App\Events\Hook;
 
-final class LiveInteractionsPlugin implements PluginInterface
+final class LiveInteractionsPlugin
 {
     private static bool $attached = false;
 
@@ -44,35 +43,18 @@ final class LiveInteractionsPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(LiveTopicRegistry::class, function () {
-            $baseUrl = (string)($_ENV['APP_URL'] ?? 'http://localhost:8080');
-            return new LiveTopicRegistry($baseUrl);
-        });
-        $container->singleton(LiveInteractionsController::class, function () use ($container) {
-            return new LiveInteractionsController(
-                $container->get(BroadcastManager::class),
-                $container->get(LiveTopicRegistry::class)
-            );
-        });
-        Hook::addAction('vote.cast', function (object $vote) use ($container): void {
-            if (($vote->votable_type ?? '') !== 'post') {
-                return;
-            }
-            $post = $container->get(PostRepositoryInterface::class)->find((int)($vote->votable_id ?? 0));
-            if (!$post instanceof Post) {
-                return;
-            }
-            $score = $container->get(VoteRepositoryInterface::class)->sumByTarget('post', (int)$post->id);
-            $container->get(BroadcastManager::class)->publish(
-                $container->get(LiveTopicRegistry::class)->thread($post->thread_id, 'votes'),
-                ['event' => 'vote_updated', 'thread_id' => $post->thread_id, 'post_id' => $post->id, 'score' => $score]
-            );
-        });
+        (new LiveInteractionsPluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
         self::$attached = true;
+        (new LiveInteractionsPluginServiceProvider())->boot($container);
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

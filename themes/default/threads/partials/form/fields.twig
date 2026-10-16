@@ -1,0 +1,72 @@
+{% if (isGuest is not empty) %}
+    <div class="thread-composer__field">
+        <label for="inputGuestNickname" class="thread-composer__label">
+            {{ sanitize(__('auth.guest_nickname_label')) }} <span class="required required-tooltip" aria-hidden="true" data-tooltip="{{ sanitize(__('errors.required_field')) }}">*</span>
+        </label>
+        <div class="input-icon-wrapper">
+            <span class="input-icon-lead" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
+            <input type="text" id="inputGuestNickname" name="guest_nickname" required minlength="3" maxlength="30" value="{{ sanitize((guestNickname ?? '')) }}" placeholder="{{ sanitize(__('auth.guest_nickname_placeholder')) }}" class="form-input input-with-icon" />
+        </div>
+        {{ renderStatusCard({'variant': 'info', 'icon': 'fa-solid fa-id-card', 'title': __('threads.guest_posting_notice'), 'compact': true, 'minimal': true, 'motion': false, 'class': 'mt-1'}) }}
+    </div>
+{% endif %}
+
+<div class="thread-composer__field">
+    <label for="inputTitle" class="thread-composer__label">
+        {{ sanitize(__('threads.title_label')) }} <span class="required required-tooltip" aria-hidden="true" data-tooltip="{{ sanitize(__('errors.required_field')) }}">*</span>
+    </label>
+    <div class="input-icon-wrapper">
+        <span class="input-icon-lead" aria-hidden="true"><i class="fa-solid fa-heading"></i></span>
+        <input type="text" id="inputTitle" name="title" required maxlength="255" value="{{ sanitize(valTitle) }}" placeholder="{{ sanitize(__('threads.title_placeholder')) }}" class="form-input input-with-icon" />
+    </div>
+</div>
+
+<div class="thread-composer__grid-2">
+    <div class="thread-composer__field">
+        <label for="selectCategory" class="thread-composer__label">
+            {{ sanitize(__('components.navbar.categories')) }} <span class="required required-tooltip" aria-hidden="true" data-tooltip="{{ sanitize(__('errors.required_field')) }}">*</span>
+        </label>
+        <div class="input-icon-wrapper">
+            <span class="input-icon-lead" aria-hidden="true"><i class="fa-solid fa-folder"></i></span>
+            <select id="selectCategory" name="category_id" required class="form-select input-with-icon">
+                <option value="">{{ sanitize(__('threads.category_select')) }}</option>
+                {% for cat in categories %}
+                    {% set cId = (cat.id ?? (cat['id'] ?? 0)) %}
+{% set rawName = cat.name ?? (cat['name'] ?? '') %}
+{% set cName = localized_value(rawName) %}
+                    <option value="{{ cId }}" {{ valCategoryId == cId ? 'selected' : '' }}>
+                        {{ sanitize(cName) }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <div class="thread-composer__field">
+        <label for="selectPrefix" class="thread-composer__label">
+            {{ sanitize(__('threads.prefix_label')) }}
+        </label>
+        <div class="input-icon-wrapper">
+            <span class="input-icon-lead" aria-hidden="true"><i class="fa-solid fa-tag"></i></span>
+            <select id="selectPrefix" name="prefix_id" class="form-select input-with-icon">
+                <option value="">{{ sanitize(__('threads.no_prefix')) }}</option>
+                {% for prf in prefixes %}
+                    {% set pId = (prf.id ?? (prf['id'] ?? 0)) %}
+{% set pName = (prf.name ?? (prf['name'] ?? '')) %}
+                    <option value="{{ pId }}" {{ valPrefixId == pId ? 'selected' : '' }}>
+                        {{ sanitize(pName) }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+</div>
+
+<div class="thread-composer__field">
+    <label class="thread-composer__label">
+        {{ sanitize(__('messages.content')) }} <span class="required required-tooltip" aria-hidden="true" data-tooltip="{{ sanitize(__('errors.required_field')) }}">*</span>
+    </label>
+    {{ render_component('rich-editor', {'name': 'content', 'id': 'threadContentEditor', 'textarea_id': 'inputContent', 'value': valContent, 'placeholder': __('messages.content'), 'min_height': '240px'}) }}
+</div>
+
+{{ render_slot('thread.composer.after_content', {'is_edit': isEdit, 'thread': thread}) }}

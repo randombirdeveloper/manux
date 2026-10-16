@@ -1,0 +1,26 @@
+{% set state = (state ?? 'initial') %}
+{% set warning = (warning ?? '') %}
+{% set entireForumUrl = (entireForumUrl ?? route('search.results')) %}
+{% set scope = (scope ?? 'forum') %}
+{% set threadId = ((threadId is defined and threadId is not null)) and is_numeric(threadId) ? threadId : (((thread_id is defined and thread_id is not null)) and is_numeric(thread_id) ? thread_id : null) %}
+{% if warning != '' %}
+    <div class="mb-4">
+        {{ render_status_card({'variant': 'warning', 'icon': 'fa-solid fa-circle-info', 'message': __('search_engine.scope_changed_warning')}) }}
+    </div>
+{% endif %}
+
+{% if state == 'thread_forbidden' %}
+    {{ render_status_card({'variant': 'danger', 'class': 'search-status-card search-status-card--danger', 'icon': 'fa-solid fa-lock', 'title': __('search_engine.thread_not_accessible'), 'message': __('search_engine.scope_changed_warning'), 'actions': [{'label': __('search_engine.search_entire_forum'), 'url': entireForumUrl, 'class': 'btn btn--primary btn--sm', 'icon': 'fa-solid fa-globe'}]}) }}
+{% elseif state == 'error' %}
+    {{ render_status_card({'variant': 'danger', 'class': 'search-status-card search-status-card--danger', 'icon': 'fa-solid fa-triangle-exclamation', 'title': __('search_engine.search_failed'), 'message': __('search_engine.service_unavailable')}) }}
+{% elseif state == 'invalid' %}
+    {{ render_status_card({'variant': 'warning', 'class': 'search-status-card search-status-card--warning', 'icon': 'fa-solid fa-circle-exclamation', 'title': __('search_engine.invalid_query'), 'message': __('search_engine.empty_query_warning')}) }}
+{% elseif state == 'initial' %}
+    {{ render_status_card({'variant': 'neutral', 'class': 'search-status-card', 'icon': 'fa-solid fa-magnifying-glass', 'title': __('search_engine.title'), 'message': __('search_engine.empty_query_warning')}) }}
+{% elseif state == 'no_results' %}
+    {% set noResultsActions = [] %}
+{% if scope == 'thread' and threadId != null and threadId > 0 %}
+{% set noResultsActions = (noResultsActions ?? [])|merge([{'label': __('search_engine.search_entire_forum'), 'url': entireForumUrl, 'class': 'btn btn--outline btn--sm', 'icon': 'fa-solid fa-globe'}]) %}
+{% endif %}
+    {{ render_status_card({'variant': 'neutral', 'class': 'search-status-card', 'icon': 'fa-solid fa-magnifying-glass', 'title': __('search_engine.no_results_title'), 'message': __('search_engine.no_results_desc'), 'actions': noResultsActions}) }}
+{% endif %}

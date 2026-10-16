@@ -326,6 +326,6 @@ class CategoryListComponentTest extends TestCase
         $html = $table->render();
 
         self::assertStringContainsString('category-table__badge-showcase', $html);
-        self::assertStringContainsString('Vitrin #5', $html);
+        self::assertStringContainsString('admin.modules.categories.showcase_badge #5', $html);
     }
 }

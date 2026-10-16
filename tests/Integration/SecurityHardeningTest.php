@@ -65,7 +65,7 @@ class SecurityHardeningTest extends TestCase
 
     public function testThemeManagerSanitizesTemplateNamesAgainstLfi(): void
     {
-        $tm = new ThemeManager('default', sys_get_temp_dir());
+        $tm = new ThemeManager('default');
         $resolved = $tm->resolveTemplate('../../etc/passwd');
         $this->assertStringNotContainsString('../', $resolved);
     }

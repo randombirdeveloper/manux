@@ -30,6 +30,16 @@ final class SlotRegistry
         unset(self::$sortedSlots[$slotName]);
     }
 
+    public static function registerTemplate(string $slotName, string $templateId, int $priority = 10, array $props = [], ?string $ownerId = null): void
+    {
+        self::$slots[$slotName][$priority][] = [
+            'template' => $templateId,
+            'props' => $props,
+            'owner' => $ownerId,
+        ];
+        unset(self::$sortedSlots[$slotName]);
+    }
+
     public static function unregister(string $slotName): void
     {
         unset(self::$slots[$slotName]);
@@ -77,8 +87,20 @@ final class SlotRegistry
         $html = '';
         foreach ($sortedGroups as $group) {
             foreach ($group as $item) {
-                $handler = $item['handler'];
+                $handler = $item['handler'] ?? null;
                 $owner = $item['owner'] ?? null;
+
+                if ($owner !== null && function_exists('extension_active')) {
+                    $container = Container::getInstance();
+                    $hasRuntime = $container !== null && (
+                        $container->has(\Framework\Contracts\Extension\ExtensionFeatureAvailabilityInterface::class)
+                        || $container->has(\Framework\Contracts\Extension\ExtensionRuntimeInterface::class)
+                        || $container->has(\Framework\Contracts\Extension\CompiledRuntimeSnapshot::class)
+                    );
+                    if ($hasRuntime && !extension_active($owner)) {
+                        continue;
+                    }
+                }
 
                 if ($owner !== null && in_array($owner, $excluded, true)) {
                     continue;
@@ -88,6 +110,15 @@ final class SlotRegistry
                 }
 
                 $props = array_merge($item['props'], $context);
+
+                if (isset($item['template']) && is_string($item['template'])) {
+                    $container = Container::getInstance();
+                    $engine = $container !== null && $container->has(TemplateEngine::class)
+                        ? $container->get(TemplateEngine::class)
+                        : new TemplateEngine();
+                    $html .= $engine->render($item['template'], $props, null);
+                    continue;
+                }
 
                 if (is_string($handler) && class_exists($handler)) {
                     $instance = Container::getInstance()->has($handler)

@@ -30,10 +30,14 @@ final class HoneypotAuthPluginServiceProvider implements FeatureProviderInterfac
 
     public function register(RegistrationContext $context): void
     {
+        $context->singleton(\App\Plugins\HoneypotAuthPlugin\Controllers\FakeAdminLoginController::class, function () {
+            return new \App\Plugins\HoneypotAuthPlugin\Controllers\FakeAdminLoginController();
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
+        HoneypotAuthPlugin::setAttached(true);
     }
 
     public function routes(): array

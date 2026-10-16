@@ -60,5 +60,6 @@ final class KitsuPluginServiceProvider implements FeatureProviderInterface
 
     public function boot(RuntimeContext $context): void
     {
+        KitsuPlugin::setAttached(true);
     }
 }

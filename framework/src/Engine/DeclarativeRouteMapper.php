@@ -21,7 +21,7 @@ final class DeclarativeRouteMapper
                 continue;
             }
 
-            if (!is_array($entry)) {
+            if (!is_array($entry) || ($entry['registration'] ?? 'declarative') !== 'declarative') {
                 continue;
             }
 

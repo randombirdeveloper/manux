@@ -78,7 +78,7 @@ final class StyleHtmlRenderer
         if (str_starts_with($src, 'theme_asset:')) {
             $path = substr($src, 12);
             if (function_exists('theme_asset')) {
-                return sanitize(theme_asset($path, 'default'));
+                return sanitize(theme_asset($path));
             }
             return sanitize('/themes/default/' . $path);
         }

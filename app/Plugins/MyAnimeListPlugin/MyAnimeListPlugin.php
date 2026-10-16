@@ -11,10 +11,9 @@ use App\Plugins\MyAnimeListPlugin\Components\MyAnimeListProfileTabComponent;
 use App\Plugins\MyAnimeListPlugin\Controllers\AdminMalController;
 use App\Plugins\MyAnimeListPlugin\Controllers\MalApiController;
 use App\Plugins\MyAnimeListPlugin\Services\MalApiClient;
-use App\Plugins\PluginInterface;
 use App\View\SlotRegistry;
 
-class MyAnimeListPlugin implements PluginInterface
+class MyAnimeListPlugin
 {
     private static bool $attached = true;
 
@@ -45,23 +44,14 @@ class MyAnimeListPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(MalApiClient::class, function () {
-            return new MalApiClient();
-        });
-        $container->singleton(AdminMalController::class, function () {
-            return new AdminMalController();
-        });
-        $container->singleton(MalApiController::class, function () {
-            return new MalApiController();
-        });
+        (new MyAnimeListPluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
         self::$attached = true;
 
-        SlotRegistry::register('profile.sidebar', MyAnimeListProfileSidebarComponent::class);
-        SlotRegistry::register('profile.tabs', MyAnimeListProfileTabComponent::class);
+        (new MyAnimeListPluginServiceProvider())->boot($container);
 
         if ($container->has(Router::class)) {
             $router = $container->get(Router::class);
@@ -81,6 +71,11 @@ class MyAnimeListPlugin implements PluginInterface
         $router->get('/api/v1/mal/profile/{id}', [MalApiController::class, 'show']);
         $router->post('/api/v1/mal/link', [MalApiController::class, 'link']);
         $router->post('/api/v1/mal/sync', [MalApiController::class, 'sync']);
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

@@ -55,7 +55,6 @@ class ArchitectureAuditCommand implements CommandInterface
     private const array ALLOWLIST = [
         'app/Http/Controllers/Web/Forum/ThreadDetailPresenter.php' => true,
         'app/View/Components/Forum/DiscussionToolbarRenderer.php' => true,
-        'app/Services/DiscussionQueryService.php' => true,
     ];
 
     private function checkFileSizeLimits(string $path, array &$violations): void

@@ -161,9 +161,69 @@ return  [
           'type' => 'float',
           'nullable' => false,
         ],
-        'author_name' =>
+        'reply_count' =>
          [
-          'name' => 'author_name',
+          'name' => 'reply_count',
+          'type' => 'int',
+          'nullable' => false,
+        ],
+        'is_solved' =>
+         [
+          'name' => 'is_solved',
+          'type' => 'boolean',
+          'nullable' => false,
+        ],
+        'solution_post_id' =>
+         [
+          'name' => 'solution_post_id',
+          'type' => 'int',
+          'nullable' => true,
+        ],
+        'thread_type' =>
+         [
+          'name' => 'thread_type',
+          'type' => 'string',
+          'nullable' => false,
+        ],
+        'suggestion_votes' =>
+         [
+          'name' => 'suggestion_votes',
+          'type' => 'int',
+          'nullable' => false,
+        ],
+        'suggestion_status' =>
+         [
+          'name' => 'suggestion_status',
+          'type' => 'string',
+          'nullable' => false,
+        ],
+        'custom_fields' =>
+         [
+          'name' => 'custom_fields',
+          'type' => 'text',
+          'nullable' => true,
+        ],
+        'first_post_id' =>
+         [
+          'name' => 'first_post_id',
+          'type' => 'int',
+          'nullable' => true,
+        ],
+        'last_post_id' =>
+         [
+          'name' => 'last_post_id',
+          'type' => 'int',
+          'nullable' => true,
+        ],
+        'last_post_user_id' =>
+         [
+          'name' => 'last_post_user_id',
+          'type' => 'int',
+          'nullable' => true,
+        ],
+        'last_post_username' =>
+         [
+          'name' => 'last_post_username',
           'type' => 'string',
           'nullable' => true,
         ],
@@ -522,6 +582,46 @@ return  [
       'updated_at' =>
        [
         'name' => 'updated_at',
+        'type' => 'string',
+        'nullable' => false,
+      ],
+    ],
+  ],
+  'App\\Domain\\Entities\\CategoryReadPosition' =>
+   [
+    'table' => 'category_read_positions',
+    'primary_key' => 'id',
+    'version' => null,
+    'soft_delete' => null,
+    'columns' =>
+     [
+      'id' =>
+       [
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ],
+      'user_id' =>
+       [
+        'name' => 'user_id',
+        'type' => 'integer',
+        'nullable' => false,
+      ],
+      'category_id' =>
+       [
+        'name' => 'category_id',
+        'type' => 'integer',
+        'nullable' => false,
+      ],
+      'tenant_id' =>
+       [
+        'name' => 'tenant_id',
+        'type' => 'string',
+        'nullable' => false,
+      ],
+      'last_read_at' =>
+       [
+        'name' => 'last_read_at',
         'type' => 'string',
         'nullable' => false,
       ],

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Mail;
 
-use App\Core\Extension\PluginManager;
 use App\Mail\Application\Services\MailAutoDiscoverer;
 use App\Mail\Application\Services\MailRegistry;
 use App\Mail\Domain\Blocks\ButtonBlock;

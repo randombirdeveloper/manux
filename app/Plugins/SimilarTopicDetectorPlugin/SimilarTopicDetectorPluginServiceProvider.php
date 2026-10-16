@@ -23,10 +23,15 @@ final class SimilarTopicDetectorPluginServiceProvider implements FeatureProvider
 
     public function register(RegistrationContext $context): void
     {
+        $context->singleton(\App\Application\Contracts\SimilarTopicFinderInterface::class, \App\Infrastructure\Services\DefaultSimilarTopicFinder::class);
+        $context->singleton(\App\Http\Controllers\Api\V1\SimilarTopicApiController::class, function () {
+            return new \App\Http\Controllers\Api\V1\SimilarTopicApiController();
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
+        SimilarTopicDetectorPlugin::setAttached(true);
     }
 
     public function routes(): array

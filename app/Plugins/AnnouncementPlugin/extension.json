@@ -2,7 +2,7 @@
     "id": "announcement",
     "type": "plugin",
     "version": "1.0.0",
-    "contractVersion": "3.0",
+    "contractVersion": "4.0",
     "provider": "App\\Plugins\\AnnouncementPlugin\\AnnouncementPluginServiceProvider",
     "dependencies": {
         "required": [
@@ -17,21 +17,34 @@
         }
     },
     "resources": {
+        "config": null,
         "routes": [
-            "Infrastructure/Http/Routes/web.php",
-            "Infrastructure/Http/Routes/api.php"
+            {
+                "path": "Infrastructure/Http/Routes/web.php",
+                "registration": "provider"
+            },
+            {
+                "path": "Infrastructure/Http/Routes/api.php",
+                "registration": "provider"
+            }
         ],
         "translations": [
-            "Resources/lang"
+            {
+                "path": "Resources/lang",
+                "registration": "provider"
+            }
         ],
         "views": [
-            "Resources/views"
-        ]
+            {
+                "path": "Resources/views",
+                "registration": "provider"
+            }
+        ],
+        "assets": []
     },
     "capabilities": [
         "admin_routes"
     ],
-    "minFrameworkVersion": "1.0.0",
     "name": "Announcement",
     "activation": {
         "mode": "opt_in",
@@ -43,5 +56,21 @@
         "extensions": [],
         "packages": []
     },
-    "contributions": []
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    },
+    "author": "Forum Core Team",
+    "description": "Broadcast scheduled notices and alert banners across the community.",
+    "admin": {
+        "settingsRoute": "admin.announcements"
+    }
 }

@@ -40,13 +40,11 @@ use App\Console\Commands\MakeControllerCommand;
 use App\Console\Commands\MakeEntityCommand;
 use App\Console\Commands\MakeMiddlewareCommand;
 use App\Console\Commands\MakeMigrationCommand;
-use App\Console\Commands\MakePluginCommand;
 use App\Console\Commands\ManifestAuditCommand;
 use App\Console\Commands\MigrateDryRunCommand;
 use App\Console\Commands\MigrateToV2Command;
 use App\Console\Commands\MonitorCheckCommand;
 use App\Console\Commands\OutboxWorkCommand;
-use App\Console\Commands\PluginCommand;
 use App\Console\Commands\PrivacyExportCommand;
 use App\Console\Commands\PrivacyPurgeCommand;
 use App\Console\Commands\PublishScheduledContentCommand;
@@ -63,9 +61,11 @@ use App\Console\Commands\ScheduleRunCommand;
 use App\Console\Commands\ScheduleWorkCommand;
 use App\Console\Commands\SearchReindexCommand;
 use App\Console\Commands\SeedCommand;
-use App\Console\Commands\Theme\ThemeActivateCommand;
 use App\Console\Commands\Theme\ThemeBuildCommand;
+use App\Console\Commands\Theme\ThemeContractsCommand;
+use App\Console\Commands\Theme\ThemeDevCommand;
 use App\Console\Commands\Theme\ThemeMakeCommand;
+use App\Console\Commands\Theme\ThemePackageCommand;
 use App\Console\Commands\Theme\ThemeValidateCommand;
 use App\Cache\Cache;
 use App\Core\Container;
@@ -87,9 +87,20 @@ final class CoreCommandMap
         $registry->register('make:controller', fn () => new MakeControllerCommand());
         $registry->register('make:migration', fn () => new MakeMigrationCommand());
         $registry->register('make:entity', fn () => new MakeEntityCommand());
-        $registry->register('make:plugin', fn () => new MakePluginCommand());
-        $registry->register('plugin:make', fn () => new MakePluginCommand());
-        $registry->register('plugin:manage', fn () => new PluginCommand());
+        $registry->register('extension:make', fn () => new \App\Console\Commands\Extension\ExtensionMakeCommand());
+        $registry->register('extension:validate', fn () => new \App\Console\Commands\Extension\ExtensionValidateCommand());
+        $registry->register('extension:doctor', fn () => new \App\Console\Commands\Extension\ExtensionDoctorCommand());
+        $registry->register('extension:points', fn () => new \App\Console\Commands\Extension\ExtensionPointsCommand());
+        $registry->register('extension:list', fn () => new \App\Console\Commands\Extension\ExtensionListCommand());
+        $registry->register('extension:info', fn () => new \App\Console\Commands\Extension\ExtensionInfoCommand());
+        $registry->register('extension:enable', fn () => new \App\Console\Commands\Extension\ExtensionToggleCommand(\App\Console\Commands\Extension\ExtensionToggleCommand::ACTION_ENABLE));
+        $registry->register('extension:disable', fn () => new \App\Console\Commands\Extension\ExtensionToggleCommand(\App\Console\Commands\Extension\ExtensionToggleCommand::ACTION_DISABLE));
+        $registry->register('extension:theme-select', fn () => new \App\Console\Commands\Extension\ExtensionThemeSelectCommand());
+        $registry->register('extension:package', fn () => new \App\Console\Commands\Extension\ExtensionPackageCommand());
+        $registry->register('extension:sign', fn () => new \App\Console\Commands\Extension\ExtensionSignCommand());
+        $registry->register('extension:install', fn () => new \App\Console\Commands\Extension\ExtensionInstallCommand());
+        $registry->register('extension:update', fn () => new \App\Console\Commands\Extension\ExtensionUpdateCommand());
+        $registry->register('extension:uninstall', fn () => new \App\Console\Commands\Extension\ExtensionUninstallCommand());
 
         $registry->register('db:schema-inspect', function () {
             $inspector = new SchemaDriftInspector(new Connection(), new EntityMetadataRegistry());
@@ -146,6 +157,18 @@ final class CoreCommandMap
 
         $registry->register('extension:audit', fn () => new ManifestAuditCommand($translator));
         $registry->register('extension:build-catalog', fn () => new ExtensionCatalogBuildCommand($translator));
+        $registry->register('extension:cache:warm', fn () => new \App\Console\Commands\WarmExtensionCacheCommand($translator));
+        $registry->register('extension:cache:clear', fn () => new \App\Console\Commands\ClearExtensionCacheCommand($translator));
+        $registry->register('extension:state-import', function () use ($container) {
+            $stateRepo = $container->hasBindingOrInstance(\Framework\Contracts\Extension\ExtensionStateRepositoryInterface::class)
+                ? $container->get(\Framework\Contracts\Extension\ExtensionStateRepositoryInterface::class)
+                : new \Framework\Adapter\State\InMemoryExtensionStateStore();
+            if (!$stateRepo instanceof \Framework\Contracts\Extension\ExtensionStateRepositoryInterface) {
+                $stateRepo = new \Framework\Adapter\State\InMemoryExtensionStateStore();
+            }
+            $sources = (new \App\Adapters\Extension\ExtensionSourceFactory())->createSources();
+            return new \App\Console\Commands\ExtensionStateImportCommand($stateRepo, new \Framework\Engine\ManifestDiscoveryService($sources));
+        });
         $registry->register('runtime:compile', function () use ($container, $translator) {
             $stateRepo = null;
             if ($container->hasBindingOrInstance(\Framework\Contracts\Extension\ExtensionStateRepositoryInterface::class)) {
@@ -159,24 +182,14 @@ final class CoreCommandMap
                 }
             }
             $stateRepo ??= new \Framework\Adapter\State\InMemoryExtensionStateStore();
-            $sourceFactory = new \App\Adapters\Extension\ExtensionSourceFactory();
-            $sources = $sourceFactory->createSources();
-            $discoveryService = new \Framework\Engine\ManifestDiscoveryService($sources);
-            $compiler = new \Framework\Engine\Compiler\RuntimeCompiler($stateRepo, $discoveryService);
+            $sources = (new \App\Adapters\Extension\ExtensionSourceFactory())->createSources();
+            $compiler = new \Framework\Engine\Compiler\RuntimeCompiler($stateRepo, new \Framework\Engine\ManifestDiscoveryService($sources));
             return new \App\Console\Commands\RuntimeCompileCommand($compiler, $translator);
         });
-        $registry->register('runtime:verify', function () use ($translator) {
-            $snapshotRepo = new \Framework\Adapter\State\FileExtensionSnapshotRepository();
-            return new \App\Console\Commands\RuntimeVerifyCommand($snapshotRepo, $translator);
-        });
+        $registry->register('runtime:verify', fn () => new \App\Console\Commands\RuntimeVerifyCommand(new \Framework\Adapter\State\FileExtensionSnapshotRepository(), $translator));
         $registry->register('seo:audit', fn () => new \App\Console\Commands\SeoAuditCommand($translator));
         $registry->register('architecture:audit', fn () => new \App\Console\Commands\ArchitectureAuditCommand($translator));
-
-        $registry->register('threads:backfill-slugs', function () use ($container) {
-            $conn = self::resolveConnection($container);
-            return new BackfillThreadSlugsCommand($conn);
-        });
-
+        $registry->register('threads:backfill-slugs', fn () => new BackfillThreadSlugsCommand(self::resolveConnection($container)));
         $registry->register('threads:auto-close', fn () => new AutoCloseThreadsCommand(null, $translator));
         $registry->register('content:publish-scheduled', fn () => new PublishScheduledContentCommand(null, $translator));
         $registry->register('cache:clear', fn () => new CacheClearCommand(new Cache(), $translator));
@@ -192,89 +205,40 @@ final class CoreCommandMap
         $registry->register('container:cache', fn () => new ContainerCacheCommand($container, $translator));
         $registry->register('container:clear', fn () => new ContainerClearCommand($translator));
         $registry->register('config:validate', fn () => new ConfigValidateCommand($translator));
-
-        $registry->register('debug:routes', function () use ($container, $translator) {
-            $router = $container->has(\App\Http\Router::class) ? $container->get(\App\Http\Router::class) : null;
-            return new DebugRoutesCommand($router, $translator);
-        });
-
+        $registry->register('debug:routes', fn () => new DebugRoutesCommand($container->has(\App\Http\Router::class) ? $container->get(\App\Http\Router::class) : null, $translator));
         $registry->register('debug:container', fn () => new DebugContainerCommand($container, $translator));
-        $registry->register('cache:stats', function () use ($container, $translator) {
-            $cache = $container->has(\Psr\SimpleCache\CacheInterface::class) ? $container->get(\Psr\SimpleCache\CacheInterface::class) : null;
-            return new CacheStatsCommand($cache, $translator);
-        });
-
+        $registry->register('cache:stats', fn () => new CacheStatsCommand($container->has(\Psr\SimpleCache\CacheInterface::class) ? $container->get(\Psr\SimpleCache\CacheInterface::class) : null, $translator));
         $registry->register('db:query-log', fn () => new DbQueryLogCommand(QueryProfiler::getInstance(), $translator));
-
-        $registry->register('health:check', function () use ($container, $translator) {
-            $probe = $container->has(\App\Application\Contracts\ReadinessProbeInterface::class) ? $container->get(\App\Application\Contracts\ReadinessProbeInterface::class) : null;
-            $cache = $container->has(\Psr\SimpleCache\CacheInterface::class) ? $container->get(\Psr\SimpleCache\CacheInterface::class) : null;
-            return new HealthCheckCommand($probe, $cache, $translator);
-        });
-
+        $registry->register('health:check', fn () => new HealthCheckCommand(
+            $container->has(\App\Application\Contracts\ReadinessProbeInterface::class) ? $container->get(\App\Application\Contracts\ReadinessProbeInterface::class) : null,
+            $container->has(\Psr\SimpleCache\CacheInterface::class) ? $container->get(\Psr\SimpleCache\CacheInterface::class) : null,
+            $translator
+        ));
         $registry->register('make:command', fn () => new MakeCommandCommand($translator));
         $registry->register('make:middleware', fn () => new MakeMiddlewareCommand($translator));
-
-        $registry->register('doctor', function () use ($container, $translator) {
-            $probe = $container->has(\App\Application\Contracts\ReadinessProbeInterface::class) ? $container->get(\App\Application\Contracts\ReadinessProbeInterface::class) : null;
-            $cache = $container->has(\Psr\SimpleCache\CacheInterface::class) ? $container->get(\Psr\SimpleCache\CacheInterface::class) : null;
-            return new DoctorCommand($probe, $cache, $translator);
-        });
-
+        $registry->register('doctor', fn () => new DoctorCommand(
+            $container->has(\App\Application\Contracts\ReadinessProbeInterface::class) ? $container->get(\App\Application\Contracts\ReadinessProbeInterface::class) : null,
+            $container->has(\Psr\SimpleCache\CacheInterface::class) ? $container->get(\Psr\SimpleCache\CacheInterface::class) : null,
+            $translator
+        ));
         $registry->register('dev:watch', fn () => new DevWatchCommand($translator));
-
-        $registry->register('theme:make', fn () => new ThemeMakeCommand($translator));
-        $registry->register('theme:validate', function () use ($container, $translator) {
-            $themeManager = $container->has(\App\View\ThemeManager::class) ? $container->get(\App\View\ThemeManager::class) : new \App\View\ThemeManager();
-            return new ThemeValidateCommand($translator, $themeManager);
-        });
         $registry->register('theme:build', fn () => new ThemeBuildCommand($translator));
-        $registry->register('theme:activate', function () use ($container, $translator) {
-            $themeManager = $container->has(\App\View\ThemeManager::class) ? $container->get(\App\View\ThemeManager::class) : new \App\View\ThemeManager();
-            $settings = $container->has(\App\Settings\SettingsSchemaManager::class) ? $container->get(\App\Settings\SettingsSchemaManager::class) : null;
-            return new ThemeActivateCommand($translator, $themeManager, $settings);
-        });
-
-        $registry->register('queue:work', function () use ($container) {
-            $queue = $container->has(QueueInterface::class) ? $container->get(QueueInterface::class) : null;
-            return new QueueWorkCommand($queue);
-        });
-
-        $registry->register('hosting:cron', function () use ($container) {
-            $queue = $container->has(QueueInterface::class) ? $container->get(QueueInterface::class) : null;
-            return new HostingCronCommand($queue);
-        });
-
+        $registry->register('theme:contracts', fn () => new ThemeContractsCommand($translator));
+        $registry->register('theme:dev', fn () => new ThemeDevCommand($translator));
+        $registry->register('theme:make', fn () => new ThemeMakeCommand($translator));
+        $registry->register('theme:validate', fn () => new ThemeValidateCommand($translator));
+        $registry->register('theme:package', fn () => new ThemePackageCommand($translator));
+        $registry->register('queue:work', fn () => new QueueWorkCommand($container->has(QueueInterface::class) ? $container->get(QueueInterface::class) : null));
+        $registry->register('hosting:cron', fn () => new HostingCronCommand($container->has(QueueInterface::class) ? $container->get(QueueInterface::class) : null));
         $registry->register('release:build', fn () => new ReleaseBuildCommand());
         $registry->register('release:validate', fn () => new ReleaseValidateCommand());
         $registry->register('release:version', fn () => new ReleaseVersionCommand());
-
-        $registry->register('queue:retry', function () use ($container) {
-            $conn = self::resolveConnection($container);
-            $serializer = $container->get(JobSerializerInterface::class);
-            return new QueueRetryCommand($conn, $serializer);
-        });
-
-        $registry->register('db:seed', function () use ($container, $translator) {
-            $conn = self::resolveConnection($container);
-            return new SeedCommand($conn, $translator);
-        });
-
-        $registry->register('db:seed:benchmark', function () use ($container, $translator) {
-            $conn = self::resolveConnection($container);
-            return new BenchmarkSeedCommand($conn, $translator);
-        });
-
-        $registry->register('search:reindex', function () use ($container) {
-            $search = $container->get(SearchManager::class);
-            $em = $container->get(EntityManager::class);
-            return new SearchReindexCommand($search, $em);
-        });
-
-        $registry->register('feed:reindex', function () use ($container, $translator) {
-            $em = $container->has(EntityManager::class) ? $container->get(EntityManager::class) : null;
-            return new FeedReindexCommand($em, $translator);
-        });
+        $registry->register('queue:retry', fn () => new QueueRetryCommand(self::resolveConnection($container), $container->get(JobSerializerInterface::class)));
+        $registry->register('db:seed', fn () => new SeedCommand(self::resolveConnection($container), $translator));
+        $registry->register('db:seed:benchmark', fn () => new BenchmarkSeedCommand(self::resolveConnection($container), $translator));
+        $registry->register('search:reindex', fn () => new SearchReindexCommand($container->get(SearchManager::class), $container->get(EntityManager::class)));
+        $registry->register('feed:reindex', fn () => new FeedReindexCommand($container->has(EntityManager::class) ? $container->get(EntityManager::class) : null, $translator));
+        $registry->register('feed:reconcile', fn () => new \App\Console\Commands\ReconcileFeedIndexCommand($container->has(EntityManager::class) ? $container->get(EntityManager::class) : null, $translator));
 
         \App\Modules\Migration\Infrastructure\Console\MigrationConsoleRegistrar::register($registry, $container, $translator);
         \App\Console\Registrars\InventoryConsoleRegistrar::register($registry, $container, $translator);

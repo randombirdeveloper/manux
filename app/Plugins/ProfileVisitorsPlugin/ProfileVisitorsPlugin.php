@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Plugins\ProfileVisitorsPlugin;
 
-use App\Plugins\PluginInterface;
 
-final class ProfileVisitorsPlugin implements PluginInterface
+final class ProfileVisitorsPlugin
 {
     public function getName(): string
     {

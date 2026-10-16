@@ -1,0 +1,56 @@
+<div class="sidebar-widget" data-widget-id="new-members">
+    <div class="sidebar-widget__header">
+        <h3 class="sidebar-widget__title">
+            <i class="fa-solid fa-user-plus text-primary"></i>
+            {{ sanitize(__('theme.sidebar.new_members')) }}
+        </h3>
+        <button type="button" class="sidebar-widget__toggle" aria-label="{{ sanitize(__('theme.sidebar.collapse_widget')) }}">
+            <i class="fa-solid fa-chevron-down"></i>
+        </button>
+    </div>
+    <div class="sidebar-widget__body">
+        {% if (newMembersList is not empty) %}
+            <div class="sidebar-members-list">
+                {% for mem in newMembersList %}
+                    {% set mId = (mem['id'] ?? 0) %}
+{% set mName = (mem['username'] ?? '') %}
+{% set mAvatar = (mem['avatar'] ?? '') %}
+{% set mUrl = route('user.profile', {'username': mName, 'id': mId}) %}
+{% set mInitials = mb_strtoupper(mb_substr(mName != '' ? mName : 'M', 0, 2, 'UTF-8'), 'UTF-8') %}
+{% set createdAt = (mem['created_at'] ?? '') %}
+{% set timeDiff = createdAt != '' ? (time() - strtotime(createdAt)) : 0 %}
+{% if timeDiff < 60 %}
+{% set timeStr = __('theme.time.just_now') %}
+{% elseif timeDiff < 3600 %}
+{% set timeStr = __('theme.time.minutes_ago', {'count': max(1, floor(timeDiff / 60))}) %}
+{% elseif timeDiff < 86400 %}
+{% set timeStr = __('theme.time.hours_ago', {'count': max(1, floor(timeDiff / 3600))}) %}
+{% elseif timeDiff < 2592000 %}
+{% set timeStr = __('theme.time.days_ago', {'count': max(1, floor(timeDiff / 86400))}) %}
+{% else %}
+{% set timeStr = true ? format_localized_date(createdAt) : substr(createdAt, 0, 10) %}
+{% endif %}
+                    <div class="sidebar-member-item">
+                        <a href="{{ sanitize(mUrl) }}" class="sidebar-member-item__avatar-link" title="{{ sanitize(mName) }}" data-tooltip="{{ sanitize(mName) }}" data-username="{{ sanitize(mName) }}">
+                            {% if mAvatar != '' %}
+                                <img src="{{ sanitize(mAvatar) }}" alt="{{ sanitize(mName) }}" title="{{ sanitize(mName) }}" data-tooltip="{{ sanitize(mName) }}" data-username="{{ sanitize(mName) }}" class="sidebar-member-item__avatar" loading="lazy" />
+                            {% else %}
+                                <div class="avatar-fallback avatar-fallback--sm" title="{{ sanitize(mName) }}" data-tooltip="{{ sanitize(mName) }}" data-username="{{ sanitize(mName) }}">{{ sanitize(mInitials) }}</div>
+                            {% endif %}
+                        </a>
+                        <div class="sidebar-member-item__info">
+                            <a href="{{ sanitize(mUrl) }}" class="sidebar-member-item__name">
+                                {{ sanitize(mName) }}
+                            </a>
+                            <span class="sidebar-member-item__time">{{ sanitize(timeStr) }}</span>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="sidebar-widget__empty">
+                {{ sanitize(__('theme.sidebar.no_new_members')) }}
+            </div>
+        {% endif %}
+    </div>
+</div>

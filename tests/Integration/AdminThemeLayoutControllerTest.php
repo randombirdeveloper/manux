@@ -54,7 +54,8 @@ final class AdminThemeLayoutControllerTest extends TestCase
             themeManager: $themeManager,
             pageBuilderRenderer: $pageBuilderRenderer,
             revisionRepo: $revisionRepo,
-            themeDefaultsService: new \App\Modules\Experience\Application\Service\ThemeDefaultsService()
+            themeDefaultsService: new \App\Modules\Experience\Application\Service\ThemeDefaultsService(),
+            packageInstaller: new \App\Services\Extension\ExtensionPackageInstaller()
         );
     }
 

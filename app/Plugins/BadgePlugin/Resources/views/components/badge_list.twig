@@ -1,0 +1,10 @@
+<div class="flex items-center gap-2 flex-wrap my-2">
+    {% for badge in badges %}
+        {% set name = htmlspecialchars((badge['name'] ?? '')) %}
+{% set icon = htmlspecialchars((badge['icon'] ?? 'fa-solid fa-award')) %}
+{% set color = htmlspecialchars((badge['color'] ?? '#6366F1')) %}
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-dark-bg border border-dark-border text-white shadow-sm" data-badge-color="{{ color }}" title="{{ name }}">
+            <i class="{{ icon }}"></i><span>{{ name }}</span>
+        </span>
+    {% endfor %}
+</div>

@@ -23,10 +23,30 @@ final class AnalyticsDashboardPluginServiceProvider implements FeatureProviderIn
 
     public function register(RegistrationContext $context): void
     {
+        $context->singleton(\App\Plugins\AnalyticsDashboardPlugin\Contracts\AnalyticsQueryPortInterface::class, function () use ($context) {
+            return new \App\Plugins\AnalyticsDashboardPlugin\Infrastructure\DatabaseAnalyticsQueryPort($context->get(\App\Database\Connection::class));
+        });
+        $context->singleton(\App\Plugins\AnalyticsDashboardPlugin\Contracts\SearchQueryLogRepositoryInterface::class, function () {
+            return new \App\Plugins\AnalyticsDashboardPlugin\Infrastructure\DatabaseSearchQueryLogRepository();
+        });
+        $context->singleton(\App\Application\Contracts\SearchQueryRecorderInterface::class, function () use ($context) {
+            return new \App\Plugins\AnalyticsDashboardPlugin\Services\SearchQueryRecorder($context->get(\App\Plugins\AnalyticsDashboardPlugin\Contracts\SearchQueryLogRepositoryInterface::class));
+        });
+        $context->singleton(\App\Plugins\AnalyticsDashboardPlugin\Services\AnalyticsDashboardService::class, function () use ($context) {
+            return new \App\Plugins\AnalyticsDashboardPlugin\Services\AnalyticsDashboardService($context->get(\App\Plugins\AnalyticsDashboardPlugin\Contracts\AnalyticsQueryPortInterface::class));
+        });
+        $context->singleton(\App\Plugins\AnalyticsDashboardPlugin\Controllers\AdminAnalyticsController::class, function () use ($context) {
+            return new \App\Plugins\AnalyticsDashboardPlugin\Controllers\AdminAnalyticsController(
+                $context->get(\App\Plugins\AnalyticsDashboardPlugin\Services\AnalyticsDashboardService::class),
+                $context->get(\App\Http\Responders\AdminResponder::class),
+                $context->get(\App\I18n\Translator::class)
+            );
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
+        AnalyticsDashboardPlugin::setAttached(true);
     }
 
     public function routes(): array

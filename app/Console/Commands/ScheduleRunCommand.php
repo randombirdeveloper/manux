@@ -263,16 +263,14 @@ class ScheduleRunCommand implements CommandInterface
     private function runPluginScheduledTasks(): void
     {
         $registry = \App\Plugins\Registry\ScheduledTaskRegistry::getInstance();
-        $manager = function_exists('app') && app()->has(\App\Plugins\PluginManager::class)
-            ? app(\App\Plugins\PluginManager::class)
-            : \App\Plugins\PluginManager::getStaticInstance();
-
-        if ($manager !== null) {
-            $registry->collectFromPlugins($manager->getLoadedPlugins());
-        }
-
         $container = function_exists('app') ? app() : null;
-        $results = $registry->runActiveTasks($container, $manager);
+        $availability = $container !== null && $container->hasBindingOrInstance(\Framework\Contracts\Extension\ExtensionFeatureAvailabilityInterface::class)
+            ? $container->get(\Framework\Contracts\Extension\ExtensionFeatureAvailabilityInterface::class)
+            : null;
+        $results = $registry->runActiveTasks(
+            $container,
+            $availability instanceof \Framework\Contracts\Extension\ExtensionFeatureAvailabilityInterface ? $availability : null
+        );
 
         foreach ($results as $taskKey => $taskResult) {
             $status = (string)($taskResult['status'] ?? 'ok');

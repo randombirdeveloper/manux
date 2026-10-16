@@ -132,8 +132,13 @@ export function renderMediaPlaceholder(config) {
         return;
     }
 
+    const isFlag = Boolean(
+        img.classList.contains('lang-btn__flag') ||
+        img.classList.contains('language-selection-btn__flag') ||
+        img.closest('.lang-btn, .language-selection-btn, .language-selection-area')
+    );
     const card = document.createElement('div');
-    card.className = `data-saver-image-card data-saver-image-card--${isAvatar ? 'avatar' : 'media'}`;
+    card.className = `data-saver-image-card data-saver-image-card--${isAvatar ? 'avatar' : (isFlag ? 'media data-saver-image-card--flag' : 'media')}`;
     card.setAttribute('role', 'button');
     card.setAttribute('tabindex', '0');
     if (tooltipText) card.setAttribute('aria-label', tooltipText);
@@ -141,7 +146,9 @@ export function renderMediaPlaceholder(config) {
     const label = escapeHtml(altText || defaultMediaLabel);
     card.innerHTML = isAvatar
         ? `<i class="fa-solid fa-user" aria-hidden="true"></i><span class="data-saver-tooltip" role="tooltip">${tooltip}</span><span class="sr-only">${label}</span><button type="button" class="sr-only btn-load-single-image" tabindex="-1" aria-hidden="true"></button>`
-        : `<i class="fa-solid fa-image text-xs text-primary/80" aria-hidden="true"></i><span class="text-xs text-muted font-medium truncate max-w-[200px]">${label}</span><span class="data-saver-tooltip" role="tooltip">${tooltip}</span><span class="sr-only">${escapeHtml(altText)}</span><button type="button" class="sr-only btn-load-single-image" tabindex="-1" aria-hidden="true"></button>`;
+        : (isFlag
+            ? `<i class="fa-solid fa-image text-xs text-primary/80" aria-hidden="true"></i><span class="data-saver-tooltip" role="tooltip">${tooltip}</span><span class="sr-only">${escapeHtml(altText || 'Flag')}</span><button type="button" class="sr-only btn-load-single-image" tabindex="-1" aria-hidden="true"></button>`
+            : `<i class="fa-solid fa-image text-xs text-primary/80" aria-hidden="true"></i><span class="text-xs text-muted font-medium truncate max-w-[200px]">${label}</span><span class="data-saver-tooltip" role="tooltip">${tooltip}</span><span class="sr-only">${escapeHtml(altText)}</span><button type="button" class="sr-only btn-load-single-image" tabindex="-1" aria-hidden="true"></button>`);
     img.parentNode.insertBefore(card, img);
     bindActivation(card, activate);
     card.querySelector('.btn-load-single-image')?.addEventListener('click', activate);

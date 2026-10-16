@@ -1,0 +1,467 @@
+{% do enqueue_style('blog_css') %}{% do enqueue_style('blog_slider_js') %}{% do enqueue_style('blog_view_js') %}
+{% set posts = posts ?? [] %}
+{% set currentPage = (currentPage ?? 1) %}
+{% set totalPages = (totalPages ?? 1) %}
+{% set totalCount = (totalCount ?? 0) %}
+{% set categories = categories ?? [] %}
+{% set tags = tags ?? [] %}
+{% set popularPosts = popularPosts ?? [] %}
+{% set activeCategory = activeCategory ?? null %}
+{% set activeTag = activeTag ?? null %}
+{% set activeAuthor = activeAuthor ?? null %}
+{% set search = (search ?? '') %}
+{% set scope = (scope ?? 'general') %}
+{% set sort = (sort ?? 'newest') %}
+{% set categoryId = categoryId ?? (activeCategory.getId()) %}
+{% set tagId = tagId ?? (activeTag.getId()) %}
+{% set authorId = authorId ?? (activeAuthor['id'] ?? null) %}
+{% set dateFrom = (dateFrom ?? '') %}
+{% set dateTo = (dateTo ?? '') %}
+{% set hasActiveFilters = (search != '' or activeCategory != null or activeTag != null or activeAuthor != null or categoryId != null or tagId != null or authorId != null or dateFrom != '' or dateTo != '' or (sort != 'newest' and sort != 'date')) %}
+{% set baseBlogParams = array_filter({'q': search != '' ? search : null, 'scope': scope != 'general' and scope != '' ? scope : null, 'sort': sort != 'newest' and sort != 'date' ? sort : null, 'category': categoryId, 'tag': tagId, 'author': authorId, 'date_from': dateFrom != '' ? dateFrom : null, 'date_to': dateTo != '' ? dateTo : null}) %}
+{% set breadcrumbs = [{'label': __('theme.breadcrumbs.home'), 'url': true ? route('forum.index') : '/', 'active': false}] %}
+{% if activeCategory != null %}
+{% set breadcrumbs = (breadcrumbs ?? [])|merge([{'label': __('blog.nav.blog'), 'url': route('blog.index'), 'active': false}]) %}
+{% set breadcrumbs = (breadcrumbs ?? [])|merge([{'label': activeCategory.getName(), 'url': route('blog.category', {'slug': activeCategory.getSlug()}), 'active': true}]) %}
+{% elseif activeTag != null %}
+{% set breadcrumbs = (breadcrumbs ?? [])|merge([{'label': __('blog.nav.blog'), 'url': route('blog.index'), 'active': false}]) %}
+{% set breadcrumbs = (breadcrumbs ?? [])|merge([{'label': '#'  ~  activeTag.getName(), 'url': route('blog.tag', {'slug': activeTag.getSlug()}), 'active': true}]) %}
+{% elseif activeAuthor != null %}
+{% set breadcrumbs = (breadcrumbs ?? [])|merge([{'label': __('blog.nav.blog'), 'url': route('blog.index'), 'active': false}]) %}
+{% set breadcrumbs = (breadcrumbs ?? [])|merge([{'label': (activeAuthor['username'] ?? ''), 'url': route('blog.index', {'author': (activeAuthor['id'] ?? 0)}), 'active': true}]) %}
+{% elseif search != '' %}
+{% set breadcrumbs = (breadcrumbs ?? [])|merge([{'label': __('blog.nav.blog'), 'url': route('blog.index'), 'active': false}]) %}
+{% set breadcrumbs = (breadcrumbs ?? [])|merge([{'label': __('blog.common.search_results'), 'url': route('blog.index', {'q': search}), 'active': true}]) %}
+{% else %}
+{% set breadcrumbs = (breadcrumbs ?? [])|merge([{'label': __('blog.nav.blog'), 'url': route('blog.index'), 'active': true}]) %}
+{% endif %}{% set renderedForm %}
+<form action="{{ sanitize(route('blog.index')) }}" method="get" class="blog-filter-form" id="blog-filter-form" role="search" data-error-invalid-date-range="{{ sanitize(__('blog.validation.invalid_date_range')) }}">
+    {% if authorId != null and authorId > 0 %}
+        <input type="hidden" name="author" value="{{ authorId }}" />
+    {% endif %}
+    <div class="blog-filter-form__main">
+        <div class="blog-filter-form__search-wrap">
+            <div class="blog-filter-form__input-group">
+                <div class="blog-filter-form__search-box">
+                    <i class="fa-solid fa-magnifying-glass blog-filter-form__search-icon" aria-hidden="true"></i>
+                    <input
+                        type="search"
+                        name="q"
+                        id="blog-search-input"
+                        class="blog-filter-form__search-input"
+                        placeholder="{{ sanitize(__('blog.common.search_placeholder')) }}"
+                        value="{{ sanitize(search) }}"
+                        autocomplete="off"
+                    />
+                </div>
+                <button
+                    type="button"
+                    id="blog-filter-toggle"
+                    class="blog-filter-toggle-btn{{ hasActiveFilters ? ' is-active' : '' }}"
+                    aria-expanded="{{ hasActiveFilters ? 'true' : 'false' }}"
+                    aria-controls="blog-filter-fields-panel"
+                    aria-label="{{ sanitize(__('blog.common.toggle_filters')) }}"
+                    title="{{ sanitize(__('blog.common.toggle_filters')) }}"
+                >
+                    <i class="fa-solid fa-filter" aria-hidden="true"></i>
+                    <span class="blog-filter-toggle-btn__text">{{ sanitize(__('blog.common.filters')) }}</span>
+                    {% if hasActiveFilters %}
+                        <span class="blog-filter-toggle-btn__dot" aria-hidden="true"></span>
+                    {% endif %}
+                    <i class="fa-solid fa-chevron-down blog-filter-toggle-btn__chevron" aria-hidden="true"></i>
+                </button>
+                <button type="submit" class="blog-filter-search-submit" aria-label="{{ sanitize(__('blog.common.search_button')) }}">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="blog-filter-fields-panel" class="blog-filter-form__fields{{ hasActiveFilters ? ' is-expanded' : '' }}"{{ hasActiveFilters ? '' : ' inert' }}>
+        <div class="blog-filter-form__grid">
+            <div class="blog-filter-field blog-filter-field--scope">
+                <label for="filter-scope" class="blog-filter-label">
+                    <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+                    <span>{{ sanitize(__('blog.search.scope')) }}</span>
+                </label>
+                <select name="scope" id="filter-scope" class="form-select form-select--sm">
+                    {% for scopeCase in scopeCases %}
+                        <option value="{{ sanitize(scopeCase.value) }}"{{ scope == scopeCase.value ? ' selected' : '' }}>
+                            {{ sanitize(scopeCase.label()) }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="blog-filter-field blog-filter-field--sort">
+                <label for="filter-sort" class="blog-filter-label">
+                    <i class="fa-solid fa-arrow-down-wide-short" aria-hidden="true"></i>
+                    <span>{{ sanitize(__('blog.common.sort')) }}</span>
+                </label>
+                <select name="sort" id="filter-sort" class="form-select form-select--sm">
+                    <option value="newest"{{ (sort == 'newest' or sort == 'date') ? ' selected' : '' }}>{{ sanitize(__('blog.common.sort_newest')) }}</option>
+                    <option value="popular"{{ sort == 'popular' ? ' selected' : '' }}>{{ sanitize(__('blog.common.sort_popular')) }}</option>
+                    <option value="title"{{ sort == 'title' ? ' selected' : '' }}>{{ sanitize(__('blog.common.sort_title')) }}</option>
+                </select>
+            </div>
+
+            <div class="blog-filter-field blog-filter-field--category">
+                <label for="filter-category" class="blog-filter-label">
+                    <i class="fa-solid fa-folder" aria-hidden="true"></i>
+                    <span>{{ sanitize(__('blog.common.filter_category')) }}</span>
+                </label>
+                <select name="category" id="filter-category" class="form-select form-select--sm">
+                    <option value="">{{ sanitize(__('blog.common.all_categories')) }}</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat.getId() }}"{{ (categoryId != null and categoryId == cat.getId()) ? ' selected' : '' }}>
+                            {{ sanitize(cat.getName()) }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="blog-filter-field blog-filter-field--tag">
+                <label for="filter-tag" class="blog-filter-label">
+                    <i class="fa-solid fa-hashtag" aria-hidden="true"></i>
+                    <span>{{ sanitize(__('blog.common.filter_tag')) }}</span>
+                </label>
+                <select name="tag" id="filter-tag" class="form-select form-select--sm">
+                    <option value="">{{ sanitize(__('blog.common.all_tags')) }}</option>
+                    {% for tg in tags %}
+                        <option value="{{ tg.getId() }}"{{ (tagId != null and tagId == tg.getId()) ? ' selected' : '' }}>
+                            #{{ sanitize(tg.getName()) }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="blog-filter-field blog-filter-field--date-range">
+                <span class="blog-filter-label">
+                    <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                    <span>{{ sanitize(__('blog.common.date_range')) }}</span>
+                </span>
+                <div class="blog-filter-date-inputs">
+                    <input
+                        type="date"
+                        name="date_from"
+                        id="filter-date-from"
+                        class="form-input form-input--sm blog-filter-date-input"
+                        value="{{ sanitize(dateFrom) }}"
+                        aria-label="{{ sanitize(__('blog.common.filter_date_from')) }}"
+                    />
+                    <span class="blog-filter-date-separator" aria-hidden="true">&ndash;</span>
+                    <input
+                        type="date"
+                        name="date_to"
+                        id="filter-date-to"
+                        class="form-input form-input--sm blog-filter-date-input"
+                        value="{{ sanitize(dateTo) }}"
+                        aria-label="{{ sanitize(__('blog.common.filter_date_to')) }}"
+                    />
+                </div>
+            </div>
+        </div>
+
+        <div class="blog-filter-actions">
+            {% if hasActiveFilters %}
+                <a href="{{ sanitize(route('blog.index')) }}" class="btn btn--ghost btn--sm blog-filter-clear-btn">
+                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                    <span>{{ sanitize(__('blog.common.clear_filters')) }}</span>
+                </a>
+            {% endif %}
+            <button type="submit" class="btn btn--primary btn--sm blog-filter-apply-btn">
+                <i class="fa-solid fa-check" aria-hidden="true"></i>
+                <span>{{ sanitize(__('blog.common.apply_filters')) }}</span>
+            </button>
+        </div>
+    </div>
+</form>
+{% endset %}{% set renderedWidgets %}
+<div id="blog-widgets-container" class="blog-widgets-container">
+    {% if (categories is not empty) %}
+        <div class="blog-widget">
+            <h3 class="blog-widget__title"><i class="fa-solid fa-folder-open"></i> {{ sanitize(__('blog.common.categories')) }}</h3>
+            <ul class="blog-widget__categories">
+                {% for cat in categories %}
+                    <li class="blog-widget__cat-item">
+                        <a href="{{ sanitize(route('blog.category', {'slug': cat.getSlug()})) }}" class="blog-widget__cat-link{{ (activeCategory and activeCategory.getId() == cat.getId()) ? ' is-active' : '' }}">
+                            <span class="blog-widget__cat-bullet" data-bg-color="{{ sanitize(cat.getColor()) }}"></span>
+                            <span class="blog-widget__cat-name">{{ sanitize(cat.getName()) }}</span>
+                            <span class="blog-widget__cat-count">{{ cat.getPostCount() }}</span>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    {% if (tags is not empty) %}
+        <div class="blog-widget">
+            <h3 class="blog-widget__title"><i class="fa-solid fa-tags"></i> {{ sanitize(__('blog.common.tags')) }}</h3>
+            <div class="blog-widget__tags">
+                {% for tag in tags %}
+                    <a href="{{ sanitize(route('blog.tag', {'slug': tag.getSlug()})) }}" class="blog-tag blog-tag--{{ sanitize(tag.getStyle().value) }}{{ (activeTag and activeTag.getId() == tag.getId()) ? ' is-active' : '' }}" data-tag-color="{{ sanitize(tag.getColor()) }}">
+                        #{{ sanitize(tag.getName()) }}
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    {% if (popularPosts is not empty) %}
+        <div class="blog-widget">
+            <h3 class="blog-widget__title"><i class="fa-solid fa-fire"></i> {{ sanitize(__('blog.slider.popular_badge')) }}</h3>
+            <div class="blog-widget__popular-list">
+                {% for pop in popularPosts %}
+                    {% if not is_object(pop) %}
+{% continue %}
+{% endif %}
+{% set popRev = method_exists(pop, 'getLiveRevision') ? (pop.getLiveRevision() ?? pop.getCurrentRevision()) : null %}
+{% if popRev == null %}
+{% continue %}
+{% endif %}
+{% set popUrl = method_exists(pop, 'getSlug') ? route('blog.show', {'slug': pop.getSlug()}) : '#' %}
+                    <a href="{{ sanitize(popUrl) }}" class="blog-widget__pop-item">
+                        <span class="blog-widget__pop-title">{{ sanitize(popRev.getTitle()) }}</span>
+                        <span class="blog-widget__pop-meta"><i class="fa-regular fa-eye"></i> {{ pop.getViewCount() }} · {{ pop.getReadingTime() }} {{ sanitize(__('blog.common.min_read')) }}</span>
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endset %}
+<div class="blog-page">
+    <div class="blog-container">
+        <div class="blog-breadcrumb-wrap">
+            {{ render_partial('breadcrumbs', {'breadcrumbs': breadcrumbs}) }}
+        </div>
+
+        <div class="blog-header-card forum-card blog-header-bar">
+            <div class="blog-header-card__left">
+                <div class="blog-header-card__icon-box" aria-hidden="true">
+                    {% if activeCategory != null %}
+                        <i class="fa-solid fa-folder-open"></i>
+                    {% elseif activeTag != null %}
+                        <i class="fa-solid fa-hashtag"></i>
+                    {% elseif activeAuthor != null %}
+                        <i class="fa-solid fa-user-pen"></i>
+                    {% elseif search != '' %}
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    {% else %}
+                        <i class="fa-solid fa-newspaper"></i>
+                    {% endif %}
+                </div>
+                <h1 class="blog-header-card__title">
+                    {% if activeCategory != null %}
+                        <span class="blog-badge" data-cat-color="{{ sanitize(activeCategory.getColor()) }}">{{ sanitize(activeCategory.getName()) }}</span>
+                    {% elseif activeTag != null %}
+                        <span class="blog-badge blog-badge--tag">#{{ sanitize(activeTag.getName()) }}</span>
+                    {% elseif activeAuthor != null %}
+                        <span class="blog-badge blog-badge--author"><i class="fa-solid fa-user-pen" aria-hidden="true"></i> {{ sanitize(activeAuthor['username'] ?? '') }}</span>
+                    {% elseif search != '' %}
+                        <span>{{ sanitize(__('blog.common.filter')) }}: "{{ sanitize(search) }}"</span>
+                    {% else %}
+                        <span>{{ sanitize(__('blog.nav.blog')) }}</span>
+                    {% endif %}
+                </h1>
+                <span class="counter-badge blog-header-card__count">{{ sanitize(__('blog.common.posts_count', {'count': totalCount})) }}</span>
+            </div>
+
+            <div class="blog-header-card__right">
+                <div class="blog-view-toggle" role="group" aria-label="{{ sanitize(__('blog.view_mode.label')) }}">
+                    <button type="button" class="blog-view-toggle__btn{{ layoutMode == 'top' ? ' is-active' : '' }}" data-blog-view-mode="top" aria-pressed="{{ layoutMode == 'top' ? 'true' : 'false' }}" title="{{ sanitize(__('blog.view_mode.top')) }}">
+                        <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
+                        <span>{{ sanitize(__('blog.view_mode.top')) }}</span>
+                    </button>
+                    <button type="button" class="blog-view-toggle__btn{{ layoutMode == 'sidebar' ? ' is-active' : '' }}" data-blog-view-mode="sidebar" aria-pressed="{{ layoutMode == 'sidebar' ? 'true' : 'false' }}" title="{{ sanitize(__('blog.view_mode.sidebar')) }}">
+                        <i class="fa-solid fa-table-columns" aria-hidden="true"></i>
+                        <span>{{ sanitize(__('blog.view_mode.sidebar')) }}</span>
+                    </button>
+                </div>
+
+                {% if canCreateBlog %}
+                    <a href="{{ sanitize(createBlogUrl) }}" class="btn btn--primary btn--md blog-header-card__btn" hx-boost="false">
+                        <i class="fa-solid fa-plus mr-1" aria-hidden="true"></i>
+                        <span>{{ sanitize(__('blog.author.write_blog')) }}</span>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div id="blog-filters-top-slot" class="blog-filters-top-slot">
+            {% if layoutMode == 'top' %}
+                {{ renderedForm }}
+            {% endif %}
+        </div>
+
+        {% if hasActiveFilters %}
+            <div class="blog-active-filters" role="region" aria-label="{{ sanitize(__('blog.common.active_filters')) }}">
+                <div class="blog-active-filters__header">
+                    <i class="fa-solid fa-filter blog-active-filters__icon" aria-hidden="true"></i>
+                    <span class="blog-active-filters__label">{{ sanitize(__('blog.common.active_filters')) }}:</span>
+                </div>
+                <div class="blog-active-filters__list">
+                    {% if search != '' %}
+                        <span class="blog-filter-badge">
+                            <i class="fa-solid fa-magnifying-glass blog-filter-badge__icon" aria-hidden="true"></i>
+                            <span class="blog-filter-badge__text">"{{ sanitize(search) }}" ({{ sanitize(activeScopeLabel) }})</span>
+                            <a href="{{ sanitize((route('blog.index')  ~  ((array_diff_key(baseBlogParams, {'q': 1, 'page': 1}) is not empty) ? '?'  ~  http_build_query(array_diff_key(baseBlogParams, {'q': 1, 'page': 1})) : ''))) }}" class="blog-filter-badge__remove" aria-label="{{ sanitize(__('blog.common.remove_filter')) }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></a>
+                        </span>
+                    {% endif %}
+                    {% if activeCategory != null %}
+                        <span class="blog-filter-badge">
+                            <i class="fa-solid fa-folder-open blog-filter-badge__icon" aria-hidden="true"></i>
+                            <span class="blog-filter-badge__text">{{ sanitize(activeCategory.getName()) }}</span>
+                            <a href="{{ sanitize((route('blog.index')  ~  ((array_diff_key(baseBlogParams, {'category': 1, 'page': 1}) is not empty) ? '?'  ~  http_build_query(array_diff_key(baseBlogParams, {'category': 1, 'page': 1})) : ''))) }}" class="blog-filter-badge__remove" aria-label="{{ sanitize(__('blog.common.remove_filter')) }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></a>
+                        </span>
+                    {% endif %}
+                    {% if activeTag != null %}
+                        <span class="blog-filter-badge">
+                            <i class="fa-solid fa-hashtag blog-filter-badge__icon" aria-hidden="true"></i>
+                            <span class="blog-filter-badge__text">{{ sanitize(activeTag.getName()) }}</span>
+                            <a href="{{ sanitize((route('blog.index')  ~  ((array_diff_key(baseBlogParams, {'tag': 1, 'page': 1}) is not empty) ? '?'  ~  http_build_query(array_diff_key(baseBlogParams, {'tag': 1, 'page': 1})) : ''))) }}" class="blog-filter-badge__remove" aria-label="{{ sanitize(__('blog.common.remove_filter')) }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></a>
+                        </span>
+                    {% endif %}
+                    {% if activeAuthor != null %}
+                        <span class="blog-filter-badge">
+                            <i class="fa-solid fa-user blog-filter-badge__icon" aria-hidden="true"></i>
+                            <span class="blog-filter-badge__text">{{ sanitize(activeAuthor['username'] ?? '') }}</span>
+                            <a href="{{ sanitize((route('blog.index')  ~  ((array_diff_key(baseBlogParams, {'author': 1, 'page': 1}) is not empty) ? '?'  ~  http_build_query(array_diff_key(baseBlogParams, {'author': 1, 'page': 1})) : ''))) }}" class="blog-filter-badge__remove" aria-label="{{ sanitize(__('blog.common.remove_filter')) }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></a>
+                        </span>
+                    {% endif %}
+                    {% if dateFrom != '' %}
+                        <span class="blog-filter-badge">
+                            <i class="fa-regular fa-calendar blog-filter-badge__icon" aria-hidden="true"></i>
+                            <span class="blog-filter-badge__text">&ge; {{ sanitize(dateFrom) }}</span>
+                            <a href="{{ sanitize((route('blog.index')  ~  ((array_diff_key(baseBlogParams, {'date_from': 1, 'page': 1}) is not empty) ? '?'  ~  http_build_query(array_diff_key(baseBlogParams, {'date_from': 1, 'page': 1})) : ''))) }}" class="blog-filter-badge__remove" aria-label="{{ sanitize(__('blog.common.remove_filter')) }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></a>
+                        </span>
+                    {% endif %}
+                    {% if dateTo != '' %}
+                        <span class="blog-filter-badge">
+                            <i class="fa-regular fa-calendar blog-filter-badge__icon" aria-hidden="true"></i>
+                            <span class="blog-filter-badge__text">&le; {{ sanitize(dateTo) }}</span>
+                            <a href="{{ sanitize((route('blog.index')  ~  ((array_diff_key(baseBlogParams, {'date_to': 1, 'page': 1}) is not empty) ? '?'  ~  http_build_query(array_diff_key(baseBlogParams, {'date_to': 1, 'page': 1})) : ''))) }}" class="blog-filter-badge__remove" aria-label="{{ sanitize(__('blog.common.remove_filter')) }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></a>
+                        </span>
+                    {% endif %}
+                    <a href="{{ sanitize(route('blog.index')) }}" class="blog-filter-clear-all" role="button">
+                        <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                        <span>{{ sanitize(__('blog.common.clear_filters')) }}</span>
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+
+        {% set isFirstPageUnfiltered = (activeCategory == null and activeTag == null and activeAuthor == null and search == '' and currentPage == 1 and (dateFrom is empty) and (dateTo is empty)) %}
+        {% if isFirstPageUnfiltered and totalCount > 0 %}
+            <div class="blog-hero-slot" id="blog-hero-slot">
+                {{ render_component('blog_slider') ?? '' }}
+            </div>
+        {% endif %}
+
+        <div class="blog-layout" data-layout-mode="{{ sanitize(layoutMode) }}">
+            <main class="blog-main-content">
+                {% if (posts is empty) %}
+                    {% set actions = [] %}
+{% if hasActiveFilters %}
+{% set actions = (actions ?? [])|merge([{'label': __('blog.common.clear_filters'), 'url': route('blog.index'), 'class': 'btn btn--outline', 'icon': 'fa-solid fa-filter-circle-xmark'}]) %}
+{% endif %}
+{% if (session_get('user') is not empty) %}
+{% set actions = (actions ?? [])|merge([{'label': __('blog.author.write_first'), 'url': route('blog.author.create'), 'class': 'btn btn--primary', 'icon': 'fa-solid fa-pen-nib'}]) %}
+{% endif %}
+{{ render_status_card({'variant': 'neutral', 'icon': hasActiveFilters ? 'fa-solid fa-magnifying-glass' : 'fa-solid fa-newspaper', 'title': hasActiveFilters ? __('blog.common.no_search_results') : __('blog.common.no_records'), 'message': hasActiveFilters ? __('blog.common.no_search_results_desc') : '', 'actions': actions}) }}
+                {% else %}
+                    {% set isSinglePost = count(posts) == 1 %}
+                    <div class="blog-cards-grid{{ isSinglePost ? ' blog-cards-grid--single' : '' }}">
+                        {% for post in posts %}
+                            {% if not is_object(post) %}
+{% continue %}
+{% endif %}
+{% set rev = method_exists(post, 'getLiveRevision') ? (post.getLiveRevision() ?? post.getCurrentRevision()) : null %}
+{% if rev == null %}
+{% continue %}
+{% endif %}
+{% set postUrl = method_exists(post, 'getSlug') ? route('blog.show', {'slug': post.getSlug()}) : '#' %}
+{% set cover = rev.getCoverImagePath() %}
+{% set author = method_exists(post, 'getAuthorData') ? post.getAuthorData() : null %}
+{% set categoriesList = method_exists(post, 'getCategories') ? post.getCategories() : [] %}
+                            <article class="blog-card{{ isSinglePost ? ' blog-card--featured' : '' }}" data-post-id="{{ post.getId() }}">
+                                <a href="{{ sanitize(postUrl) }}" class="blog-card__cover-link" tabindex="-1" data-load-text="{{ sanitize(__('blog.common.load_image')) }}" data-retry-text="{{ sanitize(__('blog.common.retry')) }}" data-loading-text="{{ sanitize(__('blog.common.image_loading')) }}">
+                                    {% if cover %}
+                                        <img src="{{ sanitize(cover) }}" alt="{{ sanitize(rev.getTitle()) }}" class="blog-card__cover" loading="lazy" data-cover-img />
+                                    {% else %}
+                                        {{ render_blog_cover_placeholder(post.getId(), rev.getTitle(), isSinglePost ? 'large' : 'normal') }}
+                                    {% endif %}
+                                </a>
+
+                                <div class="blog-card__body">
+                                    <div class="blog-card__meta-top">
+                                        {% if (categoriesList is not empty) %}
+                                            {% for cat in array_slice(categoriesList, 0, 2) %}
+                                                <a href="{{ sanitize(route('blog.category', {'slug': cat.getSlug()})) }}" class="blog-card__category" data-cat-color="{{ sanitize(cat.getColor()) }}">
+                                                    {{ sanitize(cat.getName()) }}
+                                                </a>
+                                            {% endfor %}
+                                        {% endif %}
+                                        <span class="blog-card__reading-time"><i class="fa-regular fa-clock"></i> {{ post.getReadingTime() }} {{ sanitize(__('blog.common.min_read')) }}</span>
+                                        {% if rev.isAiGenerated() %}
+                                            <span class="blog-ai-badge" title="{{ sanitize(__('blog.editor.is_ai_generated_help')) }}"><i class="fa-solid fa-robot"></i> {{ sanitize(__('blog.ai_generated')) }}</span>
+                                        {% endif %}
+                                    </div>
+
+                                    <h2 class="blog-card__title">
+                                        <a href="{{ sanitize(postUrl) }}" class="blog-card__title-link">{{ sanitize(rev.getTitle()) }}</a>
+                                    </h2>
+
+                                    <p class="blog-card__excerpt">
+                                        {{ sanitize(rev.getExcerpt() ?: mb_substr(strip_tags(rev.getContent()), 0, 130)  ~  '...') }}
+                                    </p>
+
+                                    <div class="blog-card__footer">
+                                        <div class="blog-card__author">
+                                            {% if true %}
+                                                {{ render_partial('avatar', {'username': author['username'] ?? '', 'avatarUrl': author['avatar'] ?? '', 'size': 28, 'loading': 'lazy', 'class': 'rounded-full inline-flex'}) }}
+                                            {% elseif (author['avatar'] is not empty) %}
+                                                <img src="{{ sanitize(author['avatar']) }}" alt="{{ sanitize(author['username'] ?? '') }}" class="blog-card__author-avatar" />
+                                            {% else %}
+                                                <div class="blog-card__author-avatar blog-card__author-avatar--initial">{{ sanitize(strtoupper(substr(author['username'] ?? 'U', 0, 1))) }}</div>
+                                            {% endif %}
+                                            <a href="{{ sanitize(route('blog.author', {'id': post.getAuthorId()})) }}" class="blog-card__author-name">{{ sanitize(author['username'] ?? __('blog.common.anonymous_author')) }}</a>
+                                        </div>
+
+                                        <div class="blog-card__stats">
+                                            <span class="blog-card__stat"><i class="fa-regular fa-eye"></i> {{ post.getViewCount() }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+
+                    {% if totalPages > 1 %}
+                        <nav class="blog-pagination" aria-label="{{ sanitize(__('blog.common.pagination')) }}">
+                            {% for i in (1)..(totalPages) %}
+                                <a href="{{ sanitize((route('blog.index')  ~  '?'  ~  http_build_query(array_merge(baseBlogParams, {'page': i})))) }}" class="blog-pagination__link{{ i == currentPage ? ' is-active' : '' }}" aria-current="{{ i == currentPage ? 'page' : 'false' }}">
+                                    {{ i }}
+                                </a>
+                            {% endfor %}
+                        </nav>
+                    {% endif %}
+                {% endif %}
+
+                <div id="blog-widgets-bottom-slot" class="blog-widgets-bottom-slot">
+                    {% if layoutMode == 'top' %}
+                        {{ renderedWidgets }}
+                    {% endif %}
+                </div>
+            </main>
+
+            <aside class="blog-sidebar" id="blog-sidebar-slot">
+                {% if layoutMode == 'sidebar' %}
+                    {{ renderedForm }}
+                    {{ renderedWidgets }}
+                {% endif %}
+            </aside>
+        </div>
+    </div>
+</div>

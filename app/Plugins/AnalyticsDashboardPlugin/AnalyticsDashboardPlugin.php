@@ -16,9 +16,8 @@ use App\Plugins\AnalyticsDashboardPlugin\Infrastructure\DatabaseAnalyticsQueryPo
 use App\Plugins\AnalyticsDashboardPlugin\Infrastructure\DatabaseSearchQueryLogRepository;
 use App\Plugins\AnalyticsDashboardPlugin\Services\AnalyticsDashboardService;
 use App\Plugins\AnalyticsDashboardPlugin\Services\SearchQueryRecorder;
-use App\Plugins\PluginInterface;
 
-final class AnalyticsDashboardPlugin implements PluginInterface
+final class AnalyticsDashboardPlugin
 {
     private static bool $attached = false;
 
@@ -49,35 +48,22 @@ final class AnalyticsDashboardPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(AnalyticsQueryPortInterface::class, function () use ($container) {
-            return new DatabaseAnalyticsQueryPort($container->get(Connection::class));
-        });
-        $container->singleton(SearchQueryLogRepositoryInterface::class, function () {
-            return new DatabaseSearchQueryLogRepository();
-        });
-        $container->singleton(SearchQueryRecorderInterface::class, function () use ($container) {
-            return new SearchQueryRecorder($container->get(SearchQueryLogRepositoryInterface::class));
-        });
-        $container->singleton(AnalyticsDashboardService::class, function () use ($container) {
-            return new AnalyticsDashboardService($container->get(AnalyticsQueryPortInterface::class));
-        });
-        $container->singleton(AdminAnalyticsController::class, function () use ($container) {
-            return new AdminAnalyticsController(
-                $container->get(AnalyticsDashboardService::class),
-                $container->get(AdminResponder::class),
-                $container->get(Translator::class)
-            );
-        });
+        (new AnalyticsDashboardPluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
-        self::$attached = true;
+        (new AnalyticsDashboardPluginServiceProvider())->boot($container);
     }
 
     public function detach(): void
     {
         self::$attached = false;
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public static function isAttached(): bool

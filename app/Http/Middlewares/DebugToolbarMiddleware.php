@@ -98,7 +98,7 @@ final class DebugToolbarMiddleware implements MiddlewareInterface
                 ->withHeader('Cache-Control', 'private, no-cache, no-store, must-revalidate');
         }
 
-        $toolbarHtml = ViewRenderer::capture('themes/default/partials/debug-toolbar.php', [
+        $toolbarHtml = ViewRenderer::capture('themes/default/partials/debug-toolbar.twig', [
             'duration' => $duration,
             'peakMemory' => $peakMemory,
             'queryCount' => $queryCount,

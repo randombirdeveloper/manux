@@ -7,6 +7,7 @@ namespace Framework\Adapter\Source;
 use Framework\Constants\ExtensionConstant;
 use Framework\Contracts\Extension\ExtensionSourceInterface;
 use Framework\Engine\ManifestHydrator;
+use Framework\Engine\ManifestValidator;
 
 final class LocalDirectoryExtensionSource implements ExtensionSourceInterface
 {
@@ -57,6 +58,7 @@ final class LocalDirectoryExtensionSource implements ExtensionSourceInterface
                     continue;
                 }
 
+                ManifestValidator::validateRawManifest($data);
                 $manifests[] = $this->hydrator->hydrate($data, $packageDir);
             }
         }

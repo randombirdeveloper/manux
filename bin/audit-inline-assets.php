@@ -170,7 +170,7 @@ final class InlineAssetsAuditor
             }
         }
 
-        if (str_starts_with($file, 'themes/') || str_starts_with($file, 'app/') || str_starts_with($file, 'plugins/')) {
+        if (str_starts_with($file, 'themes/') || str_starts_with($file, 'app/') || str_starts_with($file, 'extensions/')) {
             if (preg_match_all('/<!--(?!\[if).*?-->/s', $content, $m, PREG_OFFSET_CAPTURE)) {
                 foreach ($m[0] as $match) {
                     $this->addViolation($file, $this->offsetToLine($content, $match[1]), 'html_comment', 'HTML comments are prohibited in templates');

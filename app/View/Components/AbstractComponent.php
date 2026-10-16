@@ -22,4 +22,13 @@ abstract class AbstractComponent implements ComponentInterface
     {
         return $this->render($props);
     }
+
+    public function resolveContext(array $props = [], array $slots = []): array
+    {
+        $mergedProps = $this->mergeProps($props);
+        return array_merge($mergedProps, $slots, [
+            'props' => $mergedProps,
+            'slots' => $slots,
+        ]);
+    }
 }

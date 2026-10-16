@@ -18,7 +18,7 @@ class FeedExcerptService
             return '';
         }
 
-        $text = $rawContent;
+        $text = localized_value($rawContent);
 
         $text = (string)preg_replace('/<script\b[^>]*>(.*?)<\/script>/is', '', $text);
         $text = (string)preg_replace('/<style\b[^>]*>(.*?)<\/style>/is', '', $text);

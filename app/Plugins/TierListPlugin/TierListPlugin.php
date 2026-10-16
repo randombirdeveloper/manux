@@ -9,11 +9,10 @@ use App\Plugins\Contracts\ContentBlockContributorInterface;
 use App\Plugins\MediaLibraryPlugin\Application\Services\TierListService;
 use App\Plugins\MediaLibraryPlugin\Domain\Enums\MediaVisibility;
 use App\Plugins\MediaLibraryPlugin\Domain\Repositories\MediaTierListRepositoryInterface;
-use App\Plugins\PluginInterface;
 use App\Plugins\Registry\ContentBlockRegistry;
 use App\Security\XssFilter;
 
-final class TierListPlugin implements PluginInterface, ContentBlockContributorInterface
+final class TierListPlugin implements ContentBlockContributorInterface
 {
     private static bool $attached = false;
 
@@ -49,8 +48,12 @@ final class TierListPlugin implements PluginInterface, ContentBlockContributorIn
 
     public function boot(Container $container): void
     {
-        self::$attached = true;
-        ContentBlockRegistry::getInstance()->registerBlock('tierlist', $this, 'tierlist');
+        (new TierListPluginServiceProvider())->boot($container);
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function attach(?Container $container = null): void
@@ -90,7 +93,14 @@ final class TierListPlugin implements PluginInterface, ContentBlockContributorIn
                     $tierList = $repo->findById($id);
                     if ($tierList !== null) {
                         if ($tierList->getVisibility() === MediaVisibility::PRIVATE && ($userId === null || $userId !== $tierList->getUserId())) {
-                            return '<div class="tierlist-private card p-4 my-3 text-center border border-amber-500/20 bg-amber-500/5 rounded-xl text-xs text-amber-300"><i class="fa-solid fa-lock mr-2 text-amber-400"></i>' . XssFilter::escape((string)__('plugins.tierlist.private_notice')) . '</div>';
+                            return renderStatusCard([
+                                'variant' => 'warning',
+                                'icon' => 'fa-solid fa-lock',
+                                'message' => (string)__('plugins.tierlist.private_notice'),
+                                'compact' => true,
+                                'motion' => false,
+                                'class' => 'tierlist-private my-3',
+                            ]);
                         }
 
                         $title = XssFilter::escape($tierList->getTitle());
@@ -144,7 +154,14 @@ final class TierListPlugin implements PluginInterface, ContentBlockContributorIn
 
     public function renderContentBlockPlaceholder(string $type, array $attributes = []): string
     {
-        $text = XssFilter::escape((string)__('plugins.tierlist.unavailable'));
-        return '<div class="tierlist-placeholder card p-3 my-2 text-center text-muted"><span class="text-sm"><i class="fa-solid fa-layer-group mr-1.5 opacity-50"></i>' . $text . '</span></div>';
+        return renderStatusCard([
+            'variant' => 'neutral',
+            'icon' => 'fa-solid fa-layer-group',
+            'message' => (string)__('plugins.tierlist.unavailable'),
+            'compact' => true,
+            'minimal' => true,
+            'motion' => false,
+            'class' => 'tierlist-placeholder my-2',
+        ]);
     }
 }

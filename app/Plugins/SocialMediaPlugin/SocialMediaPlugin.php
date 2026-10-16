@@ -8,12 +8,11 @@ use App\Core\Container;
 use App\Events\Hook;
 use App\Http\Controllers\Admin\AdminSocialController;
 use App\Http\Router;
-use App\Plugins\PluginInterface;
 use App\View\ShortcodeEngine;
 use App\View\Theme\ThemeHookEngine;
 use App\View\WidgetRegion;
 
-class SocialMediaPlugin implements PluginInterface
+class SocialMediaPlugin
 {
     private static bool $attached = false;
     private static bool $hooksRegistered = false;
@@ -126,6 +125,7 @@ class SocialMediaPlugin implements PluginInterface
     public function detach(): void
     {
         self::$attached = false;
+        self::$hooksRegistered = false;
     }
 
     public function attach(): void

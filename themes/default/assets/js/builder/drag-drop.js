@@ -31,44 +31,71 @@ export class DragDropEngine {
     const item = e.target.closest('[draggable="true"]');
     if (!item) return;
 
+    const inferredType = item.dataset.dragType
+      || (item.dataset.widgetId ? 'widget' : (item.dataset.builderSection ? 'section' : 'component'));
+
     this.draggedItem = {
-      type: item.dataset.dragType,
-      component: item.dataset.componentName || null,
-      id: item.dataset.nodeId || null,
+      type: inferredType,
+      component: item.dataset.componentName || item.dataset.component || null,
+      id: item.dataset.nodeId || item.dataset.widgetId || item.dataset.builderSection || null,
     };
 
-    e.dataTransfer.effectAllowed = 'copyMove';
-    e.dataTransfer.setData('text/plain', JSON.stringify(this.draggedItem));
+    if (e.dataTransfer) {
+      e.dataTransfer.effectAllowed = 'copyMove';
+      e.dataTransfer.setData('text/plain', JSON.stringify(this.draggedItem));
+    }
     item.classList.add('is-dragging');
   }
 
   onDragOver(e) {
-    const dropZone = e.target.closest('.builder-column, .builder-row, .builder-section');
+    const dropZone = e.target.closest('.builder-widget-wrapper, .builder-column, .builder-row, .builder-section, #canvas-sections, #builder-canvas');
     if (!dropZone) return;
 
     e.preventDefault();
-    e.dataTransfer.dropEffect = 'copy';
+    if (e.dataTransfer) {
+      e.dataTransfer.dropEffect = this.draggedItem?.type === 'component' ? 'copy' : 'move';
+    }
     dropZone.classList.add('drop-target-active');
   }
 
   onDrop(e) {
-    const dropZone = e.target.closest('.builder-column, .builder-row, .builder-section');
+    const dropZone = e.target.closest('.builder-widget-wrapper, .builder-column, .builder-row, .builder-section, #canvas-sections, #builder-canvas');
     if (!dropZone) return;
 
     e.preventDefault();
     dropZone.classList.remove('drop-target-active');
 
     try {
-      const data = JSON.parse(e.dataTransfer.getData('text/plain'));
-      if (data.component) {
-        this.app.addWidgetToColumn(dropZone.dataset.nodeId, data.component);
+      const raw = e.dataTransfer ? e.dataTransfer.getData('text/plain') : '';
+      const data = raw ? JSON.parse(raw) : this.draggedItem;
+      if (!data) return;
+
+      const colEl = e.target.closest('.builder-column');
+      const widgetEl = e.target.closest('.builder-widget-wrapper');
+      const sectionEl = e.target.closest('.builder-section');
+
+      const columnId = colEl?.dataset?.nodeId
+        || colEl?.dataset?.builderCol
+        || colEl?.dataset?.shellContainer
+        || dropZone.dataset.nodeId
+        || dropZone.dataset.builderCol
+        || null;
+      const beforeWidgetId = widgetEl?.dataset?.widgetId || null;
+      const beforeSectionId = sectionEl?.dataset?.builderSection || null;
+
+      if (data.type === 'widget' && data.id && typeof this.app.moveWidget === 'function') {
+        this.app.moveWidget(data.id, columnId, beforeWidgetId);
+      } else if (data.type === 'section' && data.id && typeof this.app.moveSection === 'function') {
+        this.app.moveSection(data.id, beforeSectionId);
+      } else if (data.component) {
+        this.app.addWidgetToColumn(columnId, data.component, beforeWidgetId);
       }
     } catch (err) {
       console.error(err);
     }
   }
 
-  onDragEnd(e) {
+  onDragEnd() {
     document.querySelectorAll('.is-dragging, .drop-target-active').forEach(el => {
       el.classList.remove('is-dragging', 'drop-target-active');
     });

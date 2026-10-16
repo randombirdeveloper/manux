@@ -24,13 +24,16 @@ final class ExtensionManifest
     private array $integrity;
     private array $migration;
     private string $basePath;
+    private string $author;
+    private string $description;
+    private ?array $theme;
 
     public function __construct(
         string $id,
         string|ExtensionType $name,
         ExtensionType|string $type = ExtensionType::MODULE,
         string $version = '1.0.0',
-        string $contractVersion = '3.0',
+        string $contractVersion = '4.0',
         string|array $providerClass = '',
         array|ManifestResources $activation = ['mode' => 'default', 'mutable' => true],
         array|ManifestContributions $dependencies = [],
@@ -43,7 +46,10 @@ final class ExtensionManifest
         array $integrity = [],
         string $basePath = '',
         bool $sharedProvider = false,
-        array $migration = []
+        array $migration = [],
+        string $author = '',
+        string $description = '',
+        ?array $theme = null
     ) {
         if ($name instanceof ExtensionType) {
             $this->id = $id;
@@ -76,6 +82,9 @@ final class ExtensionManifest
         $this->basePath = $basePath;
         $this->sharedProvider = $sharedProvider;
         $this->migration = $migration;
+        $this->author = $author;
+        $this->description = $description;
+        $this->theme = $theme;
     }
 
     public function getId(): string
@@ -184,9 +193,8 @@ final class ExtensionManifest
 
     public function getSettingsRoute(): ?string
     {
-        return isset($this->admin['settingsRoute']) && is_string($this->admin['settingsRoute'])
-            ? $this->admin['settingsRoute']
-            : null;
+        $route = $this->admin['settingsRoute'] ?? ($this->admin['settings_route'] ?? null);
+        return is_string($route) && $route !== '' ? $route : null;
     }
 
     public function getCapabilities(): array
@@ -236,6 +244,21 @@ final class ExtensionManifest
         return $this->basePath;
     }
 
+    public function getAuthor(): string
+    {
+        return $this->author;
+    }
+
+    public function getDescription(): string
+    {
+        return $this->description;
+    }
+
+    public function getTheme(): ?array
+    {
+        return $this->theme;
+    }
+
     public function withBasePath(string $basePath): self
     {
         $clone = clone $this;
@@ -248,6 +271,8 @@ final class ExtensionManifest
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'author' => $this->author,
+            'description' => $this->description,
             'type' => $this->type->value,
             'version' => $this->version,
             'contractVersion' => $this->contractVersion,
@@ -263,6 +288,7 @@ final class ExtensionManifest
             'admin' => $this->admin,
             'integrity' => $this->integrity,
             'migration' => $this->migration,
+            'theme' => $this->theme,
             'basePath' => $this->basePath,
         ];
     }

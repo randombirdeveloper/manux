@@ -10,7 +10,7 @@ final class AdminNavigationContractTest extends TestCase
 {
     public function testNavigationSidebarAdminLinkContainsStaticFullNavigationAttributes(): void
     {
-        $filePath = dirname(__DIR__, 2) . '/themes/default/partials/navigation-sidebar.php';
+        $filePath = dirname(__DIR__, 2) . '/themes/default/partials/navigation-sidebar.twig';
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
@@ -21,7 +21,7 @@ final class AdminNavigationContractTest extends TestCase
 
     public function testHeaderNavUserDropdownAdminLinkContainsStaticFullNavigationAttributes(): void
     {
-        $filePath = dirname(__DIR__, 2) . '/themes/default/partials/header-nav.php';
+        $filePath = dirname(__DIR__, 2) . '/themes/default/partials/header-nav.twig';
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
@@ -32,7 +32,7 @@ final class AdminNavigationContractTest extends TestCase
 
     public function testHeaderCompactUserDropdownAdminLinkContainsStaticFullNavigationAttributes(): void
     {
-        $filePath = dirname(__DIR__, 2) . '/themes/default/partials/header-compact.php';
+        $filePath = dirname(__DIR__, 2) . '/themes/default/partials/header-compact.twig';
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
@@ -43,7 +43,7 @@ final class AdminNavigationContractTest extends TestCase
 
     public function testHeaderMobileMenuAdminLinkContainsStaticFullNavigationAttributes(): void
     {
-        $filePath = dirname(__DIR__, 2) . '/themes/default/partials/header-mobile-menu.php';
+        $filePath = dirname(__DIR__, 2) . '/themes/default/partials/header-mobile-menu.twig';
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
@@ -54,7 +54,7 @@ final class AdminNavigationContractTest extends TestCase
 
     public function testMainLayoutAdminPreviewLinksContainStaticFullNavigationAttributes(): void
     {
-        $filePath = dirname(__DIR__, 2) . '/themes/default/layouts/main.php';
+        $filePath = dirname(__DIR__, 2) . '/themes/default/layouts/main.twig';
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);

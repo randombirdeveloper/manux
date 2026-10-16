@@ -48,9 +48,9 @@ describe('Category Search and Messages UI Specs', () => {
   })
 
   it('verifies messages index template markup contains icon card and empty icon wrapper', () => {
-    const messagesTplPath = path.resolve(__dirname, '../../themes/default/messages/index.php')
-    const sidebarPartPath = path.resolve(__dirname, '../../themes/default/messages/partials/sidebar.php')
-    const chatAreaPartPath = path.resolve(__dirname, '../../themes/default/messages/partials/chat-area.php')
+    const messagesTplPath = path.resolve(__dirname, '../../themes/default/messages/index.twig')
+    const sidebarPartPath = path.resolve(__dirname, '../../themes/default/messages/partials/sidebar.twig')
+    const chatAreaPartPath = path.resolve(__dirname, '../../themes/default/messages/partials/chat-area.twig')
     let messagesTpl = fs.readFileSync(messagesTplPath, 'utf8')
     if (fs.existsSync(sidebarPartPath)) {
       messagesTpl += fs.readFileSync(sidebarPartPath, 'utf8')

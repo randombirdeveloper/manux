@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\Plugins;
 
-use App\Core\Path;
-use App\Plugins\ConfigurablePluginInterface;
-use App\Plugins\PluginManager;
+use App\Adapters\Extension\ExtensionSourceFactory;
 use App\Services\Extension\ExtensionPackageInstaller;
 use Framework\Adapter\State\InMemoryExtensionStateStore;
 use Framework\Contracts\Extension\ExtensionManifest;
 use Framework\Contracts\Extension\ExtensionScope;
 use Framework\Contracts\Extension\ExtensionStateRepositoryInterface;
+use Framework\Contracts\Extension\ExtensionType;
 use Framework\Engine\ExtensionAutoloader;
 use Framework\Engine\ExtensionStateResolver;
-use Framework\Engine\ManifestHydrator;
+use Framework\Engine\ManifestDiscoveryService;
 
 final class PluginAdminService
 {
@@ -22,9 +21,9 @@ final class PluginAdminService
     private ExtensionPackageInstaller $installer;
 
     public function __construct(
-        private readonly ?PluginManager $pluginManager = null,
         ?ExtensionStateRepositoryInterface $stateStore = null,
-        ?ExtensionPackageInstaller $installer = null
+        ?ExtensionPackageInstaller $installer = null,
+        private readonly ?ManifestDiscoveryService $discoveryService = null
     ) {
         $this->stateStore = $stateStore ?? $this->resolveStateStore();
         $this->installer = $installer ?? new ExtensionPackageInstaller();
@@ -33,10 +32,15 @@ final class PluginAdminService
     private function resolveStateStore(): ExtensionStateRepositoryInterface
     {
         $container = \App\Core\Container::getInstance();
-        if ($container->has(ExtensionStateRepositoryInterface::class)) {
-            return $container->get(ExtensionStateRepositoryInterface::class);
+        if ($container->hasBindingOrInstance(ExtensionStateRepositoryInterface::class)) {
+            $repo = $container->get(ExtensionStateRepositoryInterface::class);
+            if ($repo instanceof ExtensionStateRepositoryInterface) {
+                return $repo;
+            }
         }
-        return new InMemoryExtensionStateStore();
+        $store = new InMemoryExtensionStateStore();
+        $container->instance(ExtensionStateRepositoryInterface::class, $store);
+        return $store;
     }
 
     public function getPlugins(): array
@@ -48,68 +52,7 @@ final class PluginAdminService
         $overrides = $resolvedSnapshot->getOverrides();
 
         $plugins = [];
-        $seenIds = [];
-
-        if ($this->pluginManager !== null) {
-            $loaded = $this->pluginManager->getLoadedPlugins();
-            foreach ($loaded as $key => $p) {
-                $version = (is_object($p) && method_exists($p, 'getVersion')) ? (string)$p->getVersion() : '1.0.0';
-                $author = (is_object($p) && method_exists($p, 'getAuthor')) ? (string)$p->getAuthor() : 'Forum Team';
-                $name = (is_object($p) && method_exists($p, 'getName')) ? (string)$p->getName() : (string)$p;
-                $slug = (is_object($p) && method_exists($p, 'getSlug')) ? (string)$p->getSlug() : (is_string($key) ? $key : $name);
-
-                $manifest = $manifestMap[$slug] ?? ($manifestMap[$name] ?? null);
-                if ($manifest !== null) {
-                    $isActive = in_array($manifest->getId(), $activeExtIds, true) || $this->pluginManager->isAttached($slug);
-                } else {
-                    $isActive = $this->pluginManager->isAttached($slug) && $this->pluginManager->isAttached($name);
-                }
-
-                $status = $isActive ? 'active' : 'inactive';
-                $legacyManifest = $this->pluginManager->getManifest($slug) ?? $this->pluginManager->getManifest($name);
-                $capabilities = $legacyManifest !== null ? $legacyManifest->getCapabilities() : [];
-                $capData = [];
-                foreach ($capabilities as $cap) {
-                    $capData[] = [
-                        'value' => $cap->value,
-                        'label' => $cap->label(),
-                        'badge_color' => $cap->badgeColor(),
-                    ];
-                }
-                $settingsRoute = ($p instanceof ConfigurablePluginInterface) ? $p->getSettingsRouteName() : null;
-
-                $seenIds[$slug] = true;
-                $seenIds[$name] = true;
-                if ($manifest !== null) {
-                    $seenIds[$manifest->getId()] = true;
-                }
-
-                $plugins[] = [
-                    'id' => $manifest?->getId() ?? $slug,
-                    'name' => $name,
-                    'version' => $version,
-                    'author' => $author,
-                    'status' => $status,
-                    'activation_mode' => $manifest?->getActivationMode() ?? ($isActive ? 'always' : 'opt_in'),
-                    'is_mutable' => $manifest?->isMutable() ?? true,
-                    'is_override' => $manifest !== null && array_key_exists($manifest->getId(), $overrides),
-                    'settings_route' => $settingsRoute,
-                    'contract_version' => $manifest?->getContractVersion() ?? ($legacyManifest?->getContractVersion() ?? '1.0'),
-                    'min_framework_version' => (string)($manifest?->getRequires()['framework'] ?? ($legacyManifest?->getMinFrameworkVersion() ?? '1.0.0')),
-                    'capabilities' => $capData,
-                    'has_checksum' => $legacyManifest?->getChecksum() !== null,
-                    'trust_status' => ($legacyManifest?->getChecksum() !== null || $legacyManifest?->getSignature() !== null) ? 'verified' : 'unverified',
-                    'type' => $manifest?->getType()->value ?? 'plugin',
-                ];
-            }
-        }
-
         foreach ($manifestMap as $extId => $manifest) {
-            if (isset($seenIds[$extId])) {
-                continue;
-            }
-            $seenIds[$extId] = true;
-
             $isActive = in_array($extId, $activeExtIds, true);
             $mode = $manifest->getActivationMode();
             $isMutable = $manifest->isMutable();
@@ -120,18 +63,23 @@ final class PluginAdminService
                 'id' => $extId,
                 'name' => $manifest->getName(),
                 'version' => $manifest->getVersion(),
-                'author' => 'Manux Official',
+                'author' => $manifest->getAuthor(),
+                'description' => $manifest->getDescription(),
                 'status' => $isActive ? 'active' : 'inactive',
                 'activation_mode' => $mode,
                 'is_mutable' => $isMutable,
                 'is_override' => $hasOverride,
-                'settings_route' => null,
+                'settings_route' => $manifest->getSettingsRoute(),
                 'contract_version' => $manifest->getContractVersion(),
                 'min_framework_version' => (string)($manifest->getRequires()['framework'] ?? '2.0.0'),
-                'capabilities' => [],
+                'capabilities' => $manifest->getCapabilities(),
                 'has_checksum' => !empty($integrity['payloadDigest']),
                 'trust_status' => !empty($integrity['signature']) ? 'verified' : 'official',
                 'type' => $manifest->getType()->value,
+                'provider' => $manifest->getProviderClass(),
+                'base_path' => $manifest->getBasePath(),
+                'resources' => $manifest->getResources()->toArray(),
+                'contributions' => $manifest->getContributions()->toArray(),
             ];
         }
 
@@ -140,42 +88,14 @@ final class PluginAdminService
 
     private function loadAllManifests(): array
     {
-        $extensionDirs = [
-            Path::base('extensions/official'),
-            Path::base('plugins'),
-            Path::app('Plugins'),
-        ];
-
-        $hydrator = new ManifestHydrator();
+        $discovery = $this->discoveryService ?? new ManifestDiscoveryService(
+            (new ExtensionSourceFactory())->createSources()
+        );
         $manifests = [];
 
-        foreach ($extensionDirs as $dir) {
-            if (!is_dir($dir)) {
-                continue;
-            }
-            $subDirs = glob($dir . '/*', GLOB_ONLYDIR) ?: [];
-            foreach ($subDirs as $subDir) {
-                $manifestFile = $subDir . DIRECTORY_SEPARATOR . 'extension.json';
-                if (!file_exists($manifestFile)) {
-                    continue;
-                }
-                $raw = file_get_contents($manifestFile);
-                if ($raw === false) {
-                    continue;
-                }
-                $data = json_decode($raw, true);
-                if (!is_array($data) || empty($data['id'])) {
-                    continue;
-                }
-                $extId = (string)$data['id'];
-                if (isset($manifests[$extId])) {
-                    continue;
-                }
-                try {
-                    $manifests[$extId] = $hydrator->hydrate($data, $subDir);
-                } catch (\Throwable) {
-                    continue;
-                }
+        foreach ($discovery->discover() as $manifest) {
+            if ($manifest instanceof ExtensionManifest && $manifest->getType() === ExtensionType::PLUGIN) {
+                $manifests[$manifest->getId()] = $manifest;
             }
         }
 
@@ -215,12 +135,13 @@ final class PluginAdminService
 
     public function enablePlugin(string $name): void
     {
-        if ($this->pluginManager !== null) {
-            $this->pluginManager->attachPlugin($name);
+        $manifest = $this->findManifest($name);
+        if ($manifest === null) {
+            return;
         }
         $snapshot = $this->stateStore->read(ExtensionScope::global());
         $overrides = $snapshot->getOverrides();
-        $overrides[$name] = true;
+        $overrides[$manifest->getId()] = true;
         $this->stateStore->commit(ExtensionScope::global(), $snapshot->getRevision(), $overrides);
         ExtensionAutoloader::getInstance()->clearCache();
     }
@@ -232,17 +153,17 @@ final class PluginAdminService
             return;
         }
 
-        if ($this->pluginManager !== null) {
-            $this->pluginManager->detachPlugin($name);
+        if ($manifest === null) {
+            return;
         }
         $snapshot = $this->stateStore->read(ExtensionScope::global());
         $overrides = $snapshot->getOverrides();
-        $overrides[$name] = false;
+        $overrides[$manifest->getId()] = false;
         $this->stateStore->commit(ExtensionScope::global(), $snapshot->getRevision(), $overrides);
         ExtensionAutoloader::getInstance()->clearCache();
     }
 
-    public function togglePlugin(string $name): void
+    public function togglePlugin(string $name): ?array
     {
         $plugin = $this->getPlugin($name);
         if ($plugin !== null && $plugin['status'] === 'active') {
@@ -250,15 +171,15 @@ final class PluginAdminService
         } else {
             $this->enablePlugin($name);
         }
+        return $this->getPlugin($name);
     }
 
     public function uninstallPlugin(string $name, bool $purgeData = false): void
     {
-        if ($this->pluginManager !== null) {
-            $this->pluginManager->uninstallPlugin($name, $purgeData);
-        }
+        $manifest = $this->findManifest($name);
+        $extensionId = $manifest?->getId() ?? $name;
         $this->disablePlugin($name);
-        $this->installer->uninstall($name, $purgeData);
+        $this->installer->uninstall($extensionId, $purgeData);
         ExtensionAutoloader::getInstance()->clearCache();
     }
 }

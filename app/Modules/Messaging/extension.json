@@ -3,7 +3,7 @@
     "name": "Messaging",
     "type": "module",
     "version": "2.0.0",
-    "contractVersion": "3.0",
+    "contractVersion": "4.0",
     "provider": "App\\Modules\\Messaging\\MessagingServiceProvider",
     "activation": {
         "mode": "default",
@@ -28,28 +28,51 @@
         "translations"
     ],
     "resources": {
+        "config": null,
         "routes": [
             {
                 "path": "Infrastructure/Http/Routes/web.php",
-                "scope": "web"
+                "scope": "web",
+                "registration": "declarative"
             },
             {
                 "path": "Infrastructure/Http/Routes/api.php",
-                "scope": "api"
+                "scope": "api",
+                "registration": "declarative"
             }
         ],
         "translations": [
             {
                 "path": "Resources/lang",
-                "namespace": "messaging"
+                "namespace": "messaging",
+                "registration": "declarative"
             }
-        ]
+        ],
+        "views": [],
+        "assets": []
     },
-    "contributions": [],
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    },
     "migration": {
         "features": [
             "direct_messages"
         ],
         "consumer": "App\\Modules\\Messaging\\Application\\Service\\MessagingMigrationConsumer"
+    },
+    "requires": {
+        "framework": "^2.0",
+        "php": ">=8.3",
+        "extensions": [],
+        "packages": []
     }
 }

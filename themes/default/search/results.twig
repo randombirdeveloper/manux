@@ -1,0 +1,49 @@
+{% set query = (query ?? '') %}
+{% set scope = (scope ?? 'forum') %}
+{% set threadId = ((thread_id is defined and thread_id is not null)) and is_numeric(thread_id) ? thread_id : null %}
+{% set categoryId = ((category_id is defined and category_id is not null)) and is_numeric(category_id) ? category_id : null %}
+{% set sort = (sort ?? (scope == 'thread' ? 'oldest' : 'relevance')) %}
+{% set results = (results ?? []) %}
+{% set total = (total ?? 0) %}
+{% set page = (page ?? 1) %}
+{% set perPage = (perPage ?? (per_page ?? 20)) %}
+{% set totalPages = (totalPages ?? (total_pages ?? 0)) %}
+{% set categories = (categories ?? []) %}
+{% set state = (state ?? (query == '' ? 'initial' : 'results')) %}
+{% set error = (error ?? '') %}
+{% set warning = (warning ?? '') %}
+{% set author = (author ?? '') %}
+{% set dateFrom = (date_from ?? '') %}
+{% set dateTo = (date_to ?? '') %}
+{% set hasSolution = (has_solution is not empty) %}
+{% set unanswered = (unanswered is not empty) %}
+{% set hasAttachments = (has_attachments is not empty) %}
+{% set viewMode = (view ?? (view_mode ?? 'compact')) %}
+{% set searchAction = route('search.results') %}
+{% set entireForumUrl = searchAction %}
+{% set entireForumParams = [] %}
+{% if query != '' %}
+{% set entireForumParams = array_set(entireForumParams ?? {}, 'q', query) %}
+{% endif %}
+{% set entireForumParams = array_set(entireForumParams ?? {}, 'scope', 'forum') %}
+{% if (entireForumParams is not empty) %}
+{% set entireForumUrl = (entireForumUrl ?? '') ~ ('?'  ~  http_build_query(entireForumParams)) %}
+{% endif %}
+<div class="site-container py-4">
+    <div class="search-page__breadcrumb mb-4">
+        {{ render_partial('breadcrumbs', {'breadcrumbs': [{'label': __('theme.breadcrumbs.home'), 'url': route('forum.index'), 'active': false}, {'label': __('search_engine.title'), 'url': '', 'active': true}]}) }}
+    </div>
+    <div class="search-page">
+        {{ render_partial('search/partials/header-form', {'query': query, 'scope': scope, 'threadId': threadId, 'categoryId': categoryId, 'sort': sort, 'categories': categories, 'viewMode': viewMode, 'searchAction': searchAction, 'entireForumUrl': entireForumUrl, 'state': state, 'total': total, 'page': page, 'perPage': perPage, 'author': author, 'dateFrom': dateFrom, 'dateTo': dateTo, 'hasSolution': hasSolution, 'unanswered': unanswered, 'hasAttachments': hasAttachments, 'buildSearchUrl': buildSearchUrl}) }}
+
+        <div class="search-page__body">
+            {{ render_partial('search/partials/status-states', {'state': state, 'warning': warning, 'entireForumUrl': entireForumUrl, 'scope': scope, 'threadId': threadId}) }}
+
+            {% if not in_array(state, ['thread_forbidden', 'error', 'invalid', 'initial', 'no_results'], true) %}
+                {{ render_partial('search/partials/results-list', {'results': results, 'viewMode': viewMode, 'query': query, 'highlightMatch': highlightMatch}) }}
+
+                {{ render_partial('search/partials/pagination', {'totalPages': totalPages, 'page': page, 'buildSearchUrl': buildSearchUrl}) }}
+            {% endif %}
+        </div>
+    </div>
+</div>

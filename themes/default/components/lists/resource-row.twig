@@ -1,0 +1,54 @@
+{% set item = item ?? [] %}
+{% if not ((item is empty)) %}
+{% set id = sanitize((item['id'] ?? '')) %}
+{% set title = sanitize((item['title'] ?? '')) %}
+{% set subtitle = sanitize((item['subtitle'] ?? '')) %}
+{% set href = sanitize((item['href'] ?? '')) %}
+{% set icon = sanitize((item['icon'] ?? '')) %}
+{% set badge = sanitize((item['badge'] ?? '')) %}
+{% set badgeTone = sanitize((item['badgeTone'] ?? 'neutral')) %}
+{% set actions = (item['actions'] ?? []) %}
+<div class="resource-row flex items-center justify-between p-3.5 rounded-xl border border-border bg-surface hover:border-primary/40 transition gap-3" data-resource-id="{{ id }}">
+    <div class="resource-row__main flex items-center gap-3 min-w-0 flex-1">
+        {% if icon != '' %}
+            <div class="resource-row__icon w-9 h-9 rounded-xl bg-surface-variant flex items-center justify-center text-primary shrink-0 text-sm">
+                <i class="fa-solid fa-{{ icon }}" aria-hidden="true"></i>
+            </div>
+        {% endif %}
+        <div class="resource-row__details min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+                {% if href != '' %}
+                    <a href="{{ href }}" class="resource-row__title text-sm font-semibold text-text hover:text-primary transition truncate block">{{ title }}</a>
+                {% else %}
+                    <span class="resource-row__title text-sm font-semibold text-text truncate block">{{ title }}</span>
+                {% endif %}
+
+                {% if badge != '' %}
+                    <span class="resource-row__badge badge badge--{{ badgeTone }} px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase shrink-0">{{ badge }}</span>
+                {% endif %}
+            </div>
+            {% if subtitle != '' %}
+                <p class="resource-row__subtitle text-xs text-muted truncate mt-0.5">{{ subtitle }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if (actions is not empty) %}
+        <div class="resource-row__actions flex items-center gap-1.5 shrink-0">
+            {% for action in actions %}
+                {% set aUrl = sanitize((action['url'] ?? '#')) %}
+{% set aLabel = sanitize((action['label'] ?? '')) %}
+{% set aIcon = sanitize((action['icon'] ?? '')) %}
+{% set aTone = sanitize((action['tone'] ?? 'default')) %}
+                <a href="{{ aUrl }}" class="btn btn-icon btn-sm px-2 py-1 rounded-lg text-xs font-medium border border-border text-muted hover:text-text" aria-label="{{ aLabel }}" title="{{ aLabel }}">
+                    {% if aIcon != '' %}
+                        <i class="fa-solid fa-{{ aIcon }}" aria-hidden="true"></i>
+                    {% else %}
+                        <span>{{ aLabel }}</span>
+                    {% endif %}
+                </a>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endif %}

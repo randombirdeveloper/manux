@@ -6,6 +6,7 @@ namespace App\Adapters\Extension;
 
 use App\Core\Config;
 use App\Core\Path;
+use App\Services\Extension\ExtensionSecurityPolicy;
 use Framework\Contracts\Extension\ExtensionSourceInterface;
 use Framework\Engine\ManifestHydrator;
 use Framework\Engine\Source\ComposerExtensionSource;
@@ -15,11 +16,16 @@ final class ExtensionSourceFactory
 {
     private string $basePath;
     private ManifestHydrator $hydrator;
+    private ExtensionSecurityPolicy $securityPolicy;
 
-    public function __construct(?string $basePath = null, ?ManifestHydrator $hydrator = null)
-    {
+    public function __construct(
+        ?string $basePath = null,
+        ?ManifestHydrator $hydrator = null,
+        ?ExtensionSecurityPolicy $securityPolicy = null
+    ) {
         $this->basePath = $basePath ?? Path::base();
         $this->hydrator = $hydrator ?? new ManifestHydrator();
+        $this->securityPolicy = $securityPolicy ?? ExtensionSecurityPolicy::fromConfig();
     }
 
     public function createSources(?array $configSources = null): array
@@ -33,46 +39,67 @@ final class ExtensionSourceFactory
         }
 
         $sourcesConfig ??= [
-            'platform' => 'extensions/platform',
-            'modules' => 'app/Modules',
-            'plugins' => 'app/Plugins',
-            'official' => 'extensions/official',
-            'extra_plugins' => 'plugins',
-            'themes' => 'themes',
-            'composer' => true,
+            'platform' => ['path' => 'extensions/platform', 'trusted' => true],
+            'modules' => ['path' => 'app/Modules', 'trusted' => true],
+            'plugins' => ['path' => 'app/Plugins', 'trusted' => true],
+            'official' => ['path' => 'extensions/official', 'trusted' => true],
+            'themes' => ['path' => 'themes', 'trusted' => true],
+            'local' => ['path' => 'extensions/local', 'trusted' => false],
+            'installed' => ['path' => 'extensions/installed', 'trusted' => false],
+            'composer' => ['enabled' => true, 'trusted' => false],
         ];
 
         $sources = [];
-        $dirPaths = [];
 
-        foreach ($sourcesConfig as $type => $value) {
-            if ($type === 'composer' && $value === true) {
+        foreach ($sourcesConfig as $sourceName => $definition) {
+            if ($sourceName === 'composer') {
+                $enabled = $definition === true || (is_array($definition) && ($definition['enabled'] ?? false) === true);
+                if (!$enabled) {
+                    continue;
+                }
                 $vendorDir = $this->basePath . '/vendor';
                 if (is_dir($vendorDir)) {
-                    $sources[] = new ComposerExtensionSource($vendorDir, $this->hydrator);
+                    $trusted = is_array($definition) && ($definition['trusted'] ?? false) === true;
+                    $source = new ComposerExtensionSource($vendorDir, $this->hydrator);
+                    $sources[] = $trusted
+                        ? $source
+                        : new VerifiedExtensionSource($source, $this->securityPolicy, 'composer');
                 }
                 continue;
             }
 
-            if (is_string($value) && $value !== '') {
-                $fullPath = str_starts_with($value, '/') ? $value : $this->basePath . '/' . ltrim($value, '/');
-                if (is_dir($fullPath)) {
-                    $dirPaths[] = $fullPath;
+            $name = is_string($sourceName) ? $sourceName : 'custom_' . $sourceName;
+            $trusted = !in_array($name, ['local', 'installed', 'extra_plugins'], true);
+            $paths = [];
+
+            if (is_string($definition) && $definition !== '') {
+                $paths[] = $definition;
+            } elseif (is_array($definition) && isset($definition['path'])) {
+                $trusted = ($definition['trusted'] ?? false) === true;
+                $paths = is_array($definition['path']) ? $definition['path'] : [$definition['path']];
+            } elseif (is_array($definition)) {
+                $paths = $definition;
+            }
+
+            $resolvedPaths = [];
+            foreach ($paths as $path) {
+                if (!is_string($path) || $path === '') {
+                    continue;
                 }
-            } elseif (is_array($value)) {
-                foreach ($value as $path) {
-                    if (is_string($path) && $path !== '') {
-                        $fullPath = str_starts_with($path, '/') ? $path : $this->basePath . '/' . ltrim($path, '/');
-                        if (is_dir($fullPath)) {
-                            $dirPaths[] = $fullPath;
-                        }
-                    }
+                $fullPath = str_starts_with($path, '/') ? $path : $this->basePath . '/' . ltrim($path, '/');
+                if (is_dir($fullPath)) {
+                    $resolvedPaths[] = $fullPath;
                 }
             }
-        }
 
-        if (!empty($dirPaths)) {
-            $sources[] = new DirectoryExtensionSource($dirPaths, $this->hydrator);
+            if ($resolvedPaths === []) {
+                continue;
+            }
+
+            $source = new DirectoryExtensionSource($resolvedPaths, $this->hydrator);
+            $sources[] = $trusted
+                ? $source
+                : new VerifiedExtensionSource($source, $this->securityPolicy, $name);
         }
 
         return $sources;

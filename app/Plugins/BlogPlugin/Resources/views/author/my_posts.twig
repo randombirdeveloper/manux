@@ -1,0 +1,122 @@
+{% do enqueue_style('blog_css') %}{% do enqueue_style('sweetalert2') %}{% do enqueue_style('sweetalert2_js') %}
+{% set posts = posts ?? [] %}
+{% set currentPage = (currentPage ?? 1) %}
+{% set totalPages = (totalPages ?? 1) %}
+{% set totalCount = (totalCount ?? 0) %}
+{% set user = user ?? null %}
+<div class="blog-page">
+    <div class="blog-container">
+        <div class="blog-dashboard-header">
+            <div class="blog-dashboard-header__left">
+                <h1 class="blog-dashboard-header__title"><i class="fa-solid fa-newspaper"></i> {{ sanitize(__('blog.author.my_articles')) }}</h1>
+                <p class="blog-dashboard-header__sub">{{ sanitize(__('blog.common.pagination_summary', {'count': totalCount})) }}</p>
+            </div>
+            <div class="blog-dashboard-header__right">
+                <a href="{{ sanitize(route('blog.author.create')) }}" class="blog-btn blog-btn--primary">
+                    <i class="fa-solid fa-pen-nib"></i> {{ sanitize(__('blog.nav.new_article')) }}
+                </a>
+            </div>
+        </div>
+
+        {% if (posts is empty) %}
+            {{ render_status_card({'variant': 'neutral', 'icon': 'fa-solid fa-newspaper', 'title': __('blog.author.no_posts_yet'), 'actions': [{'label': __('blog.author.write_first'), 'url': route('blog.author.create'), 'class': 'btn btn--primary', 'icon': 'fa-solid fa-plus'}]}) }}
+        {% else %}
+            <div class="blog-author-table-wrap">
+                <table class="blog-author-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">{{ sanitize(__('blog.editor.heading')) }}</th>
+                            <th scope="col">{{ sanitize(__('blog.admin.categories')) }}</th>
+                            <th scope="col">{{ sanitize(__('blog.author.col_ai')) }}</th>
+                            <th scope="col">{{ sanitize(__('blog.author.revision')) }}</th>
+                            <th scope="col">{{ sanitize(__('blog.common.status')) }}</th>
+                            <th scope="col">{{ sanitize(__('blog.common.views')) }}</th>
+                            <th scope="col">{{ sanitize(__('blog.author.actions')) }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for post in posts %}
+                            {% set rev = post.getCurrentRevision() %}
+{% set status = post.getStatus() %}
+{% set revStatus = rev ? rev.getStatus() : null %}
+{% set editUrl = route('blog.author.edit', {'id': post.getId()}) %}
+{% set previewUrl = route('blog.show', {'slug': post.getSlug()}) %}
+{% set submitUrl = route('blog.author.submit', {'id': post.getId()}) %}
+                            <tr class="blog-author-row">
+                                <td class="blog-author-col-title">
+                                    <a href="{{ sanitize(editUrl) }}" class="blog-author-post-title">{{ sanitize(rev ? rev.getTitle() : post.getSlug()) }}</a>
+                                    <div class="blog-author-post-meta">
+                                        <span><i class="fa-regular fa-calendar"></i> {{ date('d.m.Y H:i', strtotime(post.getUpdatedAt())) }}</span>
+                                        <span><i class="fa-regular fa-clock"></i> {{ post.getReadingTime() }} {{ sanitize(__('blog.common.min_read')) }}</span>
+                                    </div>
+                                    {% if rev and rev.getFeedbackNote() and revStatus and revStatus.value == 'rejected' %}
+                                        <div class="blog-author-feedback-box">
+                                            <i class="fa-solid fa-triangle-exclamation"></i>
+                                            <strong>{{ sanitize(__('blog.author.feedback_from_editor')) }}:</strong> {{ sanitize(rev.getFeedbackNote()) }}
+                                        </div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% for cat in post.getCategories() %}
+                                        <span class="blog-badge blog-badge--sm" data-cat-color="{{ sanitize(cat.getColor()) }}">
+                                            {{ sanitize(cat.getName()) }}
+                                        </span>
+                                    {% endfor %}
+                                </td>
+                                <td>
+                                    {% if rev ? rev.isAiGenerated() : post.isAiGenerated() %}
+                                        <span class="blog-badge blog-badge--sm blog-badge--ai"><i class="fa-solid fa-robot"></i> {{ sanitize(__('blog.ai_generated')) }}</span>
+                                    {% else %}
+                                        <span class="text-xs text-muted-foreground">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="blog-revision-badge">{{ 'v'  ~  (rev ? rev.getVersion() : 1)  ~  ' (r'  ~  (rev ? rev.getRevisionNumber() : 1)  ~  ')' }}</span>
+                                </td>
+                                <td>
+                                    {% if status.value == 'published' %}
+                                        <span class="blog-status-badge blog-status-badge--published">{{ sanitize(__('blog.author.status_published')) }}</span>
+                                    {% elseif revStatus and revStatus.value == 'review_pending' %}
+                                        <span class="blog-status-badge blog-status-badge--pending">{{ sanitize(__('blog.author.status_review_pending')) }}</span>
+                                    {% elseif revStatus and revStatus.value == 'rejected' %}
+                                        <span class="blog-status-badge blog-status-badge--rejected">{{ sanitize(__('blog.author.status_rejected')) }}</span>
+                                    {% else %}
+                                        <span class="blog-status-badge blog-status-badge--draft">{{ sanitize(__('blog.author.status_draft')) }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ post.getViewCount() }}</td>
+                                <td class="blog-author-col-actions">
+                                    <a href="{{ sanitize(editUrl) }}" class="blog-btn-icon" title="{{ sanitize(__('blog.author.edit')) }}">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </a>
+                                    {% if status.value == 'published' %}
+                                        <a href="{{ sanitize(previewUrl) }}" class="blog-btn-icon" title="{{ sanitize(__('blog.author.preview')) }}" target="_blank">
+                                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                        </a>
+                                    {% endif %}
+                                    {% if revStatus and (revStatus.value == 'draft' or revStatus.value == 'rejected') %}
+                                        <form action="{{ sanitize(submitUrl) }}" method="POST" class="inline">
+                                            <button type="submit" class="blog-btn-icon blog-btn-icon--submit" title="{{ sanitize(__('blog.author.submit_for_review')) }}" data-confirm="{{ sanitize(__('blog.author.submit_for_review')) }}?">
+                                                <i class="fa-solid fa-paper-plane"></i>
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if totalPages > 1 %}
+                <nav class="blog-pagination" aria-label="{{ sanitize(__('blog.common.pagination')) }}">
+                    {% for i in (1)..(totalPages) %}
+                        <a href="{{ sanitize(route('blog.author.my_posts')  ~  '?page='  ~  i) }}" class="blog-pagination__link{{ i == currentPage ? ' is-active' : '' }}">
+                            {{ i }}
+                        </a>
+                    {% endfor %}
+                </nav>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>

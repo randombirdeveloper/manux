@@ -12,7 +12,7 @@ No version numbers may be hardcoded in application source files.
 Key attributes:
 - `version`: Canonical SemVer string (e.g., `3.0.0`)
 - `releaseChannel`: `stable`, `rc`, `beta`, `alpha`
-- `extensionContractVersion`: Expected contract version for extensions (e.g., `3.0`)
+- `extensionContractVersion`: Expected contract version for extensions (`4.0`)
 - `databaseSchemaVersion`: Latest migration batch number
 - `themes`: Canonical theme version mappings
 - `officialExtensions`: Canonical official extension versions
@@ -31,7 +31,7 @@ The validation command verifies:
 - `release/manifest.json` conforms to `release/schema/release-manifest.schema.json`.
 - `package.json` version matches canonical manifest.
 - `CHANGELOG.md` contains an entry for the release version.
-- All theme `theme.json` versions match the manifest.
+- All theme `extension.json` versions match the manifest.
 - All official extension `extension.json` versions match the manifest.
 
 ---

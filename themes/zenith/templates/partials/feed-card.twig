@@ -1,0 +1,110 @@
+{% set item = card ?? {} %}
+{% set contentType = item.content_type ?? 'thread' %}
+{% set contentId = item.content_id ?? (item.thread_id ?? 0) %}
+{% set contentKey = item.content_key ?? (contentType ~ ':' ~ contentId) %}
+{% set threadId = item.thread_id ?? (contentType == 'thread' ? contentId : 0) %}
+{% set cardTitle = item.title ?? '' %}
+{% set cardUrl = item.url ?? '#' %}
+{% set excerpt = item.safe_excerpt ?? '' %}
+{% set coverImage = item.cover_image ?? '' %}
+{% set readingTime = item.reading_time ?? 0 %}
+{% set author = item.author ?? {} %}
+{% set authorId = author.id ?? 0 %}
+{% set authorName = author.name ?? trans('feeds.guest') %}
+{% set authorAvatar = author.avatar is defined and author.avatar != '' ? author.avatar : '/assets/images/default-avatar.png' %}
+{% set authorUrl = author.url ?? '#' %}
+{% set category = item.category ?? {} %}
+{% set categoryId = category.id ?? 0 %}
+{% set categoryName = category.name ?? (contentType == 'blog' ? trans('feeds.badge_blog') : trans('feeds.general_category')) %}
+{% set categoryUrl = category.url ?? '#' %}
+{% set cardStats = item.stats ?? {} %}
+{% set replies = cardStats.replies ?? 0 %}
+{% set views = cardStats.views ?? 0 %}
+{% set likes = cardStats.likes ?? 0 %}
+{% set timeAgo = item.created_at_human ?? '' %}
+{% set reasonCode = item.reason_code ?? 'relevant' %}
+{% set isDiscovery = item.is_discovery ?? false %}
+<article class="feed-card zenith-feed-card {{ isDiscovery ? 'feed-card--discovery' : '' }} feed-card--{{ contentType }}"
+         data-theme="zenith"
+         data-content-type="{{ contentType }}"
+         data-content-id="{{ contentId }}"
+         data-content-key="{{ contentKey }}"
+         data-thread-id="{{ threadId }}"
+         data-category-id="{{ categoryId }}"
+         data-author-id="{{ authorId }}">
+    <div class="feed-card__header">
+        <div class="feed-card__author-info">
+            {% if authorId > 0 and authorUrl != '' and authorUrl != '#' %}
+                <a href="{{ authorUrl }}" class="feed-card__avatar-link" title="{{ authorName }}">
+                    <img src="{{ authorAvatar }}" alt="{{ authorName }}" class="feed-card__avatar" loading="lazy" />
+                </a>
+            {% else %}
+                <span class="feed-card__avatar-link" title="{{ authorName }}">
+                    <img src="{{ authorAvatar }}" alt="{{ authorName }}" class="feed-card__avatar" loading="lazy" />
+                </span>
+            {% endif %}
+            <div class="feed-card__meta">
+                {% if authorId > 0 and authorUrl != '' and authorUrl != '#' %}
+                    <a href="{{ authorUrl }}" class="feed-card__author-name">{{ authorName }}</a>
+                {% else %}
+                    <span class="feed-card__author-name">{{ authorName }}</span>
+                {% endif %}
+                <div class="feed-card__submeta">
+                    {% if contentType == 'blog' %}
+                        <span class="feed-card__type-badge feed-card__type-badge--blog">{{ trans('feeds.badge_blog') }}</span>
+                        <span class="feed-card__dot">•</span>
+                    {% endif %}
+                    <a href="{{ categoryUrl }}" class="feed-card__category-badge">{{ categoryName }}</a>
+                    <span class="feed-card__dot">•</span>
+                    <time class="feed-card__time" datetime="{{ item.created_at ?? '' }}">{{ timeAgo }}</time>
+                </div>
+            </div>
+        </div>
+        <div class="feed-card__header-actions">
+            <span class="feed-card__reason-badge feed-card__reason-badge--{{ reasonCode }}">
+                {{ trans('feeds.reason_' ~ reasonCode) }}
+            </span>
+        </div>
+    </div>
+
+    {% if coverImage != '' %}
+        <div class="feed-card__cover-wrap">
+            <a href="{{ cardUrl }}" tabindex="-1" aria-hidden="true">
+                <img src="{{ coverImage }}" alt="{{ cardTitle }}" class="feed-card__cover" loading="lazy" />
+            </a>
+        </div>
+    {% endif %}
+
+    <div class="feed-card__body">
+        <h2 class="feed-card__title">
+            <a href="{{ cardUrl }}" class="feed-card__title-link">{{ cardTitle }}</a>
+        </h2>
+        <p class="feed-card__excerpt">{{ excerpt }}</p>
+    </div>
+
+    <div class="feed-card__footer">
+        <div class="feed-card__stats">
+            {% if contentType == 'blog' and readingTime > 0 %}
+                <span class="feed-card__stat">
+                    <span>{{ readingTime }}{{ trans('feeds.minute_short') }}</span>
+                </span>
+            {% endif %}
+            <span class="feed-card__stat">
+                <span>{{ replies }}</span>
+            </span>
+            <span class="feed-card__stat">
+                <span>{{ views }}</span>
+            </span>
+            {% if likes > 0 %}
+                <span class="feed-card__stat feed-card__stat--likes">
+                    <span>{{ likes }}</span>
+                </span>
+            {% endif %}
+        </div>
+        <div class="feed-card__read-more">
+            <a href="{{ cardUrl }}" class="feed-card__read-btn">
+                {{ trans('feeds.continue_reading') }}
+            </a>
+        </div>
+    </div>
+</article>

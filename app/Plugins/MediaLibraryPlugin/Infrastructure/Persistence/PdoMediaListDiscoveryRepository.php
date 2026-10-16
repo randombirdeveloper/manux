@@ -213,12 +213,14 @@ class PdoMediaListDiscoveryRepository implements MediaListDiscoveryRepositoryInt
 
     private function isTierListPluginAvailable(): bool
     {
-        if (class_exists(\App\Plugins\TierListPlugin\TierListPlugin::class) && \App\Plugins\TierListPlugin\TierListPlugin::isAttached()) {
-            return true;
-        }
-
-        if (function_exists('plugin_active')) {
-            return plugin_active('tierlist');
+        $container = \App\Core\Container::getInstance();
+        $hasRuntime = $container !== null && (
+            $container->has(\Framework\Contracts\Extension\ExtensionFeatureAvailabilityInterface::class)
+            || $container->has(\Framework\Contracts\Extension\ExtensionRuntimeInterface::class)
+            || $container->has(\Framework\Contracts\Extension\CompiledRuntimeSnapshot::class)
+        );
+        if ($hasRuntime) {
+            return extension_active('tierlist');
         }
 
         return true;

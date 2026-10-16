@@ -59,7 +59,7 @@ class LeaderboardComponent extends AbstractComponent
             $leaderboard = $queryService->getLeaderboard($period, $limit);
         }
 
-        $title = (string)__('gamification.leaderboard.title');
+        $title = !empty($p['title']) ? $this->sanitize((string)$p['title']) : (string)__('gamification.leaderboard.title');
         $pointsLabel = (string)__('gamification.leaderboard.points');
         $viewAllLabel = (string)__('components.forum.view_all_topics');
         $leaderboardUrl = route('leaderboard.index');

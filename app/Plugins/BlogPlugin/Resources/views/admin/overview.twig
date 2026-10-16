@@ -1,0 +1,143 @@
+{% set totalPosts = (totalPosts ?? 0) %}
+{% set publishedCount = (publishedCount ?? 0) %}
+{% set draftCount = (draftCount ?? 0) %}
+{% set pendingCount = (pendingCount ?? 0) %}
+{% set pendingReviews = pendingReviews ?? [] %}
+{% set totalViews = (totalViews ?? 0) %}
+{% set categoriesCount = (categoriesCount ?? 0) %}
+{% set tagsCount = (tagsCount ?? 0) %}
+{% set popularPosts = popularPosts ?? [] %}
+<div class="admin-content-shell">
+    <div class="admin-page-header">
+        <div class="admin-page-header__title">
+            <h1><i class="fa-solid fa-newspaper text-indigo-400 mr-2"></i> {{ sanitize(__('blog.admin.overview')) }}</h1>
+        </div>
+        <div class="admin-page-header__actions">
+            <a href="{{ sanitize(route('admin.blog.posts')) }}" class="btn btn--secondary btn--sm">
+                <i class="fa-solid fa-list mr-1"></i> {{ sanitize(__('blog.admin.posts')) }}
+            </a>
+            <a href="{{ sanitize(route('admin.blog.settings')) }}" class="btn btn--primary btn--sm">
+                <i class="fa-solid fa-sliders mr-1"></i> {{ sanitize(__('blog.admin.settings')) }}
+            </a>
+        </div>
+    </div>
+
+    <div class="admin-stats-grid mb-6">
+        <div class="stat-card">
+            <div class="stat-card__icon bg-indigo-500/10 text-indigo-400">
+                <i class="fa-solid fa-file-lines"></i>
+            </div>
+            <div class="stat-card__info">
+                <div class="stat-card__value">{{ totalPosts }}</div>
+                <div class="stat-card__label">{{ sanitize(__('blog.admin.total_posts')) }}</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-card__icon bg-emerald-500/10 text-emerald-400">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div class="stat-card__info">
+                <div class="stat-card__value">{{ publishedCount }}</div>
+                <div class="stat-card__label">{{ sanitize(__('blog.author.status_published')) }}</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-card__icon bg-amber-500/10 text-amber-400">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+            <div class="stat-card__info">
+                <div class="stat-card__value">{{ pendingCount }}</div>
+                <div class="stat-card__label">{{ sanitize(__('blog.admin.pending_reviews')) }}</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-card__icon bg-cyan-500/10 text-cyan-400">
+                <i class="fa-solid fa-eye"></i>
+            </div>
+            <div class="stat-card__info">
+                <div class="stat-card__value">{{ totalViews }}</div>
+                <div class="stat-card__label">{{ sanitize(__('blog.admin.total_views')) }}</div>
+            </div>
+        </div>
+    </div>
+
+    {% if (pendingReviews is not empty) %}
+        <div class="admin-card mb-6">
+            <div class="admin-card__header flex items-center justify-between">
+                <h2 class="admin-card__title text-amber-400"><i class="fa-solid fa-triangle-exclamation mr-2"></i> {{ sanitize(__('blog.admin.pending_reviews')) }} ({{ count(pendingReviews) }})</h2>
+            </div>
+            <div class="table-responsive">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">{{ sanitize(__('blog.editor.heading')) }}</th>
+                            <th scope="col">{{ sanitize(__('blog.author.revision')) }}</th>
+                            <th scope="col">{{ sanitize(__('blog.common.date')) }}</th>
+                            <th scope="col">{{ sanitize(__('blog.author.actions')) }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rev in pendingReviews %}
+                            <tr>
+                                <td>
+                                    <strong>{{ sanitize(rev.getTitle()) }}</strong>
+                                    <div class="text-xs text-muted-foreground mt-0.5">{{ sanitize(rev.getExcerpt() ?? '') }}</div>
+                                </td>
+                                <td><span class="badge badge--neutral">{{ 'r'  ~  rev.getRevisionNumber()  ~  ' (v'  ~  rev.getVersion()  ~  ')' }}</span></td>
+                                <td>{{ date('d.m.Y H:i', strtotime(rev.getUpdatedAt())) }}</td>
+                                <td>
+                                    <a href="{{ sanitize(route('admin.blog.review', {'post_id': rev.getPostId(), 'rev_id': rev.getId()})) }}" class="btn btn--primary btn--xs">
+                                        <i class="fa-solid fa-magnifying-glass mr-1"></i> {{ sanitize(__('blog.admin.review_article')) }}
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="admin-grid-2col">
+        <div class="admin-card">
+            <div class="admin-card__header">
+                <h2 class="admin-card__title"><i class="fa-solid fa-fire text-amber-500 mr-2"></i> {{ sanitize(__('blog.slider.popular_badge')) }}</h2>
+            </div>
+            {% if (popularPosts is empty) %}
+                <p class="p-4 text-muted-foreground">{{ sanitize(__('blog.common.no_records')) }}</p>
+            {% else %}
+                <ul class="admin-list">
+                    {% for pop in popularPosts %}
+                        {% set rev = pop.getLiveRevision() ?? pop.getCurrentRevision() %}
+{% if not rev %}
+{% continue %}
+{% endif %}
+                        <li class="admin-list__item flex items-center justify-between py-2 border-b border-white/5">
+                            <span class="font-medium">{{ sanitize(rev.getTitle()) }}</span>
+                            <span class="badge badge--primary">{{ pop.getViewCount() }} {{ sanitize(__('blog.common.views')) }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+
+        <div class="admin-card">
+            <div class="admin-card__header">
+                <h2 class="admin-card__title"><i class="fa-solid fa-layer-group text-indigo-400 mr-2"></i> {{ sanitize(__('blog.admin.categories')) }} & {{ sanitize(__('blog.admin.tags')) }}</h2>
+            </div>
+            <div class="p-4 flex gap-4">
+                <a href="{{ sanitize(route('admin.blog.categories')) }}" class="admin-shortcut-box flex-1 p-4 rounded-xl border border-white/10 bg-white/5 hover:border-indigo-500/50 block text-center">
+                    <div class="text-2xl font-bold text-indigo-400 mb-1">{{ categoriesCount }}</div>
+                    <div class="text-xs text-muted-foreground">{{ sanitize(__('blog.admin.categories')) }}</div>
+                </a>
+                <a href="{{ sanitize(route('admin.blog.tags')) }}" class="admin-shortcut-box flex-1 p-4 rounded-xl border border-white/10 bg-white/5 hover:border-indigo-500/50 block text-center">
+                    <div class="text-2xl font-bold text-cyan-400 mb-1">{{ tagsCount }}</div>
+                    <div class="text-xs text-muted-foreground">{{ sanitize(__('blog.admin.tags')) }}</div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

@@ -20,6 +20,7 @@ class Post
     public ?int $last_edited_by = null;
     public int $version = 1;
     public string $content_format = 'legacy_auto';
+    public int $position = 0;
 
     public function __construct(array $attributes = [])
     {
@@ -27,7 +28,7 @@ class Post
             if (property_exists($this, $key)) {
                 if (in_array($key, ['is_solution', 'is_wiki', 'wiki_locked'], true) && $val !== null) {
                     $this->{$key} = (bool)$val;
-                } elseif (in_array($key, ['id', 'thread_id', 'user_id', 'last_edited_by', 'version'], true) && $val !== null) {
+                } elseif (in_array($key, ['id', 'thread_id', 'user_id', 'last_edited_by', 'version', 'position'], true) && $val !== null) {
                     $this->{$key} = (int)$val;
                 } else {
                     $this->{$key} = $val;

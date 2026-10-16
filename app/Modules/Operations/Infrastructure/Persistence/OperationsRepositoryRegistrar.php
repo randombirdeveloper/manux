@@ -62,5 +62,31 @@ final class OperationsRepositoryRegistrar
         $context->singleton(\App\Application\Contracts\BackupManagerInterface::class, function () {
             return new \App\Infrastructure\Services\BackupManager();
         });
+
+        $context->singleton(\App\Modules\Operations\Application\Service\AdminDeepSearchService::class, function () {
+            return new \App\Modules\Operations\Application\Service\AdminDeepSearchService(true);
+        });
+
+        $context->singleton(\App\Modules\Operations\Application\Service\AdminBatchUpdateService::class, function () use ($context) {
+            return new \App\Modules\Operations\Application\Service\AdminBatchUpdateService(
+                $context->has(\App\Domain\Repositories\ThreadRepositoryInterface::class) ? $context->get(\App\Domain\Repositories\ThreadRepositoryInterface::class) : null,
+                $context->has(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class) ? $context->get(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class) : null,
+                $context->has(\App\Security\AuditLoggerInterface::class) ? $context->get(\App\Security\AuditLoggerInterface::class) : null,
+                $context->get(EntityStoreInterface::class)
+            );
+        });
+
+        $context->singleton(\App\Modules\Operations\Application\Service\AdminOptimisticLockService::class, function () {
+            return new \App\Modules\Operations\Application\Service\AdminOptimisticLockService();
+        });
+
+        $context->singleton(\App\Modules\Operations\Application\Service\SystemRebuildAndHealthService::class, function () use ($context) {
+            return new \App\Modules\Operations\Application\Service\SystemRebuildAndHealthService(
+                $context->has(\App\Modules\Forum\Application\Port\ThreadDenormalizationPortInterface::class)
+                    ? $context->get(\App\Modules\Forum\Application\Port\ThreadDenormalizationPortInterface::class)
+                    : null,
+                $context->get(EntityStoreInterface::class)
+            );
+        });
     }
 }

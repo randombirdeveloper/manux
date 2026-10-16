@@ -6,13 +6,13 @@
 
 .blog-layout:has(.custom-select-open),
 .blog-layout.custom-select-parent-open {
-    z-index: 9999 !important;
+    z-index: 80 !important;
 }
 
 .blog-sidebar:has(.custom-select-open),
 .blog-sidebar.custom-select-parent-open {
     position: relative !important;
-    z-index: 9999 !important;
+    z-index: 80 !important;
 }
 
 .blog-layout[data-layout-mode="top"] {

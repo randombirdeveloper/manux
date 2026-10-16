@@ -226,7 +226,7 @@ final class ThreadSidebarComponent extends AbstractComponent
     {
         $title = $this->sanitize((string)__('theme.thread_sidebar.similar_topics'));
         $similarTopics = $slots['similarTopics'] ?? $slots['relatedThreads'] ?? null;
-        $tTitle = is_object($thread) ? (string)($thread->title ?? '') : (string)($thread['title'] ?? '');
+        $tTitle = localized_value(is_object($thread) ? (string)($thread->title ?? '') : (string)($thread['title'] ?? ''));
         $tId = is_object($thread) ? (int)($thread->id ?? 0) : (int)($thread['id'] ?? 0);
 
         if ($similarTopics === null && $tTitle !== '' && $this->similarTopicFinder !== null) {
@@ -247,7 +247,7 @@ final class ThreadSidebarComponent extends AbstractComponent
             foreach (array_slice($similarTopics, 0, 5) as $sim) {
                 $isObj = is_object($sim);
                 $simId = (int)($isObj ? ($sim->id ?? 0) : ($sim['id'] ?? 0));
-                $simTitle = $this->sanitize(is_object($sim) ? (string)($sim->title ?? '') : (string)($sim['title'] ?? ''));
+                $simTitle = $this->sanitize(localized_value(is_object($sim) ? (string)($sim->title ?? '') : (string)($sim['title'] ?? '')));
                 $simReplies = (int)($isObj ? ($sim->reply_count ?? $sim->replies_count ?? 0) : ($sim['reply_count'] ?? $sim['replies_count'] ?? 0));
                 $simUrl = function_exists('thread_url') ? thread_url($sim) : (function_exists('route') ? route('threads.show', ['id' => $simId]) : "#thread-{$simId}");
 

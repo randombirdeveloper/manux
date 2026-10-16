@@ -1,0 +1,64 @@
+<div class="admin-page-container">
+    {% if (success is not empty) %}
+        <div data-swal-type="success" data-swal-toast="true" data-swal-title="{{ sanitize(__('admin.common.success')) }}" data-swal-text="{{ sanitize(success) }}" class="hidden"></div>
+    {% endif %}
+    {% if (error is not empty) %}
+        <div data-swal-type="error" data-swal-title="{{ sanitize(__('messages.error.title')) }}" data-swal-text="{{ sanitize(error) }}" class="hidden"></div>
+    {% endif %}
+
+    <div class="admin-page-hero">
+        <div class="admin-page-hero__main">
+            <div class="admin-page-hero__icon">
+                <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <div>
+                <h1 class="admin-page-hero__title">
+                    <span>{{ sanitize(__('admin.modules.roles.title')) }}</span>
+                </h1>
+                <p class="admin-page-hero__subtitle">{{ sanitize(__('admin.modules.roles.subtitle')) }}</p>
+            </div>
+        </div>
+        <div class="admin-page-hero__actions">
+            <a href="{{ route('admin.roles.create') }}" class="admin-btn admin-btn--primary">
+                <i class="fa-solid fa-plus"></i>
+                <span>{{ sanitize(__('admin.modules.roles.create_role')) }}</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="stat-card">
+            <div class="stat-card__body">
+                <p class="stat-card__title">{{ sanitize(__('admin.modules.roles.title')) }}</p>
+                <p class="stat-card__value">{{ (rolesCount ?? 0) }}</p>
+            </div>
+            <div class="stat-card__icon-box">
+                <i class="fa-solid fa-user-shield"></i>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-card__body">
+                <p class="stat-card__title">{{ sanitize(__('admin.modules.roles.custom_role')) }}</p>
+                <p class="stat-card__value">{{ (customRolesCount ?? 0) }}</p>
+            </div>
+            <div class="stat-card__icon-box">
+                <i class="fa-solid fa-layer-group"></i>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-card__body">
+                <p class="stat-card__title">{{ sanitize(__('admin.common.default')) }}</p>
+                <p class="stat-card__value">{{ (rolesCount ?? 0) - (customRolesCount ?? 0) }}</p>
+            </div>
+            <div class="stat-card__icon-box">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+        </div>
+    </div>
+
+    <div>
+        {% if ((rolesTable is defined and rolesTable is not null)) and is_object(rolesTable) %}
+            {{ rolesTable.render() }}
+        {% endif %}
+    </div>
+</div>

@@ -112,6 +112,7 @@ final class SnapshotCacheService
             $renamed = @rename($tmp, $this->cachePath);
             if ($renamed) {
                 @chmod($this->cachePath, 0666);
+                $this->cachedData = $payload;
                 return true;
             }
 
@@ -127,8 +128,11 @@ final class SnapshotCacheService
         }
     }
 
+    private ?array $cachedData = null;
+
     public function clearCache(): bool
     {
+        $this->cachedData = null;
         if (is_file($this->cachePath)) {
             return @unlink($this->cachePath);
         }
@@ -138,7 +142,12 @@ final class SnapshotCacheService
     private function loadCacheData(): ?array
     {
         if (!is_file($this->cachePath)) {
+            $this->cachedData = null;
             return null;
+        }
+
+        if ($this->cachedData !== null) {
+            return $this->cachedData;
         }
 
         try {
@@ -146,7 +155,8 @@ final class SnapshotCacheService
                 return require $file;
             })($this->cachePath);
 
-            return is_array($data) ? $data : null;
+            $this->cachedData = is_array($data) ? $data : null;
+            return $this->cachedData;
         } catch (\Throwable) {
             return null;
         }

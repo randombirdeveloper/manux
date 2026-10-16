@@ -1,7 +1,7 @@
 {
     "version": "1.0.0",
-    "generated_at": "2026-10-12T18:11:39Z",
-    "total_routes": 720,
+    "generated_at": "2026-10-12T20:41:13Z",
+    "total_routes": 721,
     "routes": [
         {
             "name": "forum.index",
@@ -7523,6 +7523,18 @@
         {
             "name": "feed.category",
             "path": "/feed/category/{slug}",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": null,
+            "policy_type": "localized_public"
+        },
+        {
+            "name": "feed.rss",
+            "path": "/feed/rss",
             "scope": "web",
             "methods": [
                 "GET"

@@ -23,10 +23,29 @@ final class WarningSystemPluginServiceProvider implements FeatureProviderInterfa
 
     public function register(RegistrationContext $context): void
     {
+        $context->singleton(\App\Plugins\WarningSystemPlugin\Controllers\AdminWarningController::class, function () use ($context) {
+            $reasons = $context->has(\App\Modules\Moderation\Domain\Repository\WarningReasonRepositoryInterface::class)
+                ? $context->get(\App\Modules\Moderation\Domain\Repository\WarningReasonRepositoryInterface::class)
+                : null;
+            $warnings = $context->has(\App\Modules\Moderation\Domain\Repository\WarningRepositoryInterface::class)
+                ? $context->get(\App\Modules\Moderation\Domain\Repository\WarningRepositoryInterface::class)
+                : null;
+            return new \App\Plugins\WarningSystemPlugin\Controllers\AdminWarningController($reasons, null, null, $warnings);
+        });
+        $context->singleton(\App\Plugins\WarningSystemPlugin\Controllers\WarningApiController::class, function () use ($context) {
+            $warnings = $context->has(\App\Modules\Moderation\Domain\Repository\WarningRepositoryInterface::class)
+                ? $context->get(\App\Modules\Moderation\Domain\Repository\WarningRepositoryInterface::class)
+                : null;
+            $reasons = $context->has(\App\Modules\Moderation\Domain\Repository\WarningReasonRepositoryInterface::class)
+                ? $context->get(\App\Modules\Moderation\Domain\Repository\WarningReasonRepositoryInterface::class)
+                : null;
+            return new \App\Plugins\WarningSystemPlugin\Controllers\WarningApiController($warnings, null, $reasons);
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
+        WarningSystemPlugin::setAttached(true);
     }
 
     public function routes(): array

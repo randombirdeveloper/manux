@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace App\Plugins\SceneFinderPlugin;
 
 use App\Core\Container;
-use App\Plugins\PluginInterface;
 use App\Plugins\SceneFinderPlugin\Services\TraceMoeClient;
 
-final class SceneFinderPlugin implements PluginInterface
+final class SceneFinderPlugin
 {
     private static bool $attached = false;
 
@@ -44,7 +43,12 @@ final class SceneFinderPlugin implements PluginInterface
 
     public function boot(Container $container): void
     {
-        self::$attached = true;
+        (new SceneFinderPluginServiceProvider())->boot($container);
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function attach(?Container $container = null): void

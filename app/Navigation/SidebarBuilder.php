@@ -108,7 +108,7 @@ class SidebarBuilder
             foreach ($section['items'] as $item) {
                 $routeKey = (string)($item['route'] ?? '');
                 $plugin = $item['plugin'] ?? ($routeRegistry[$routeKey]['plugin'] ?? null);
-                if (is_string($plugin) && $plugin !== '' && !plugin_active($plugin)) {
+                if (is_string($plugin) && $plugin !== '' && !extension_active($plugin)) {
                     continue;
                 }
 
@@ -117,7 +117,7 @@ class SidebarBuilder
                     foreach ($item['children'] as $child) {
                         $childRouteKey = (string)($child['route'] ?? '');
                         $childPlugin = $child['plugin'] ?? ($routeRegistry[$childRouteKey]['plugin'] ?? null);
-                        if (is_string($childPlugin) && $childPlugin !== '' && !plugin_active($childPlugin)) {
+                        if (is_string($childPlugin) && $childPlugin !== '' && !extension_active($childPlugin)) {
                             continue;
                         }
                         $filteredChildren[] = $child;
@@ -204,7 +204,12 @@ class SidebarBuilder
 
                     $html .= "<ul id='{$dropdownId}' class='sidebar-subnav {$hiddenClass}'>";
                     foreach ($item['children'] as $child) {
-                        $isSubActive = $this->activeRoute === $child['key'];
+                        $childKeyClean = str_replace(['admin.', 'admin_'], '', $child['key']);
+                        $childRouteClean = str_replace(['admin.', 'admin_'], '', $child['route']);
+                        $isSubActive = ($this->activeRoute === $child['key'])
+                            || ($this->activeRoute === $child['route'])
+                            || ($activeClean === $childKeyClean)
+                            || ($activeClean === $childRouteClean);
                         try {
                             $subUrl = function_exists('route') ? route($child['route']) : '#';
                         } catch (\Throwable) {

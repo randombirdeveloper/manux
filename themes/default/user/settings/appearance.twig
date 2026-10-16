@@ -1,0 +1,43 @@
+{% set user = user ?? null %}
+{% set csrfToken = csrf_token() %}
+{% set username = (user.username ?? '') %}
+{% set avatar = (user.avatar ?? '') %}
+{% set avatarUrl = avatar != '' ? (avatar_url(avatar) ?? avatar) : '' %}
+{% set initials = mb_strtoupper(mb_substr(username != '' ? username : 'M', 0, 2, 'UTF-8'), 'UTF-8') %}
+{% set coverType = (user.cover_type ?? 'gradient') %}
+{% set coverGradient = (user.cover_gradient ?? 'sunset_blaze') %}
+{% set coverImage = (user.cover_image ?? '') %}
+{% set coverUrl = (cover_url(user.cover_image ?? null) ?? '') %}
+{% set coverPresets = profile_gradient_presets() %}
+{% set currentGradientCss = profile_gradient_css(coverGradient) %}
+{% set userRoleId = (user != null and user.role_id != null) ? user.role_id : null %}
+{% set canUploadAvatar = (userRoleId != null and rbac.roleHasPermission(userRoleId, 'profile.upload_avatar')) %}
+{% set canUploadCover = (userRoleId != null and rbac.roleHasPermission(userRoleId, 'profile.upload_cover')) %}
+{% set maleAvatars = avatar_presets_by_gender('male') %}
+{% set femaleAvatars = avatar_presets_by_gender('female') %}
+{% set otherAvatars = avatar_presets_by_gender('other') %}
+{% set bannerPresets = banner_splash_presets() %}
+{% set activePresetGender = 'male' %}
+{% set activePresetAvatarName = '' %}
+{% if str_starts_with(avatar, 'preset:') %}
+{% set activeSlug = substr(avatar, 7) %}
+{% set allAvatars = array_merge(maleAvatars, femaleAvatars, otherAvatars) %}
+{% set activePresetAvatarName = (allAvatars[activeSlug]['name'] ?? '') %}
+{% if ((femaleAvatars[activeSlug] is defined and femaleAvatars[activeSlug] is not null)) %}
+{% set activePresetGender = 'female' %}
+{% elseif ((otherAvatars[activeSlug] is defined and otherAvatars[activeSlug] is not null)) %}
+{% set activePresetGender = 'other' %}
+{% endif %}
+{% endif %}
+<div class="profile-content-wrap space-y-8" id="profile-appearance-settings">
+    <div class="profile-content-header mb-4">
+        <h1 class="text-2xl font-bold text-color mb-1">{{ sanitize(__('theme.profile_nav.appearance')) }}</h1>
+        <p class="text-sm text-muted m-0">{{ sanitize(__('theme.profile_nav.manage_account')) }}</p>
+    </div>
+
+    {{ render_partial('settings/appearance-avatar-card', {'user': user, 'csrfToken': csrfToken, 'username': username, 'avatar': avatar, 'avatarUrl': avatarUrl, 'initials': initials, 'canUploadAvatar': canUploadAvatar, 'maleAvatars': maleAvatars, 'femaleAvatars': femaleAvatars, 'otherAvatars': otherAvatars, 'activePresetGender': activePresetGender, 'activePresetAvatarName': activePresetAvatarName}) }}
+
+    {{ render_partial('settings/appearance-cover-card', {'user': user, 'csrfToken': csrfToken, 'username': username, 'coverType': coverType, 'coverGradient': coverGradient, 'coverImage': coverImage, 'coverUrl': coverUrl, 'coverPresets': coverPresets, 'canUploadCover': canUploadCover, 'bannerPresets': bannerPresets}) }}
+
+    {{ render_partial('profile/optimization-settings', _context) }}
+</div>

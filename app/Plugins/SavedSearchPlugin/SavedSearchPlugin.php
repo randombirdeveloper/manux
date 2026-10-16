@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Plugins\SavedSearchPlugin;
 
-use App\Plugins\PluginInterface;
 
-final class SavedSearchPlugin implements PluginInterface
+final class SavedSearchPlugin
 {
     public function getName(): string
     {

@@ -120,9 +120,20 @@ final class ThreadHeaderToolbarRenderer
             </button>";
         }
 
-        $sharePluginHtml = class_exists(\App\Plugins\SocialSharePlugin\SocialSharePlugin::class)
-            ? \App\Plugins\SocialSharePlugin\SocialSharePlugin::render($threadUrl, $threadTitle)
-            : '';
+        $sharePluginHtml = '';
+        $container = \App\Core\Container::getInstance();
+        $hasRuntime = $container !== null && (
+            $container->has(\Framework\Contracts\Extension\ExtensionFeatureAvailabilityInterface::class)
+            || $container->has(\Framework\Contracts\Extension\ExtensionRuntimeInterface::class)
+            || $container->has(\Framework\Contracts\Extension\CompiledRuntimeSnapshot::class)
+        );
+        $isShareActive = $hasRuntime ? extension_active('social_share') : \App\Plugins\SocialSharePlugin\SocialSharePlugin::isAttached();
+        if ($isShareActive) {
+            $shareService = function_exists('app') && app()->has(\App\Plugins\SocialSharePlugin\Services\SocialShareService::class)
+                ? app(\App\Plugins\SocialSharePlugin\Services\SocialShareService::class)
+                : new \App\Plugins\SocialSharePlugin\Services\SocialShareService();
+            $sharePluginHtml = $shareService->renderDropdown($threadUrl, $threadTitle);
+        }
 
         if ($sharePluginHtml !== '') {
             $html .= "<div class='thread-share-wrap' style='position: relative; display: inline-block;'>

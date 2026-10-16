@@ -18,7 +18,7 @@ final class MediaDiscoveryPluginServiceProvider implements FeatureProviderInterf
 {
     public static function manifest(): FeatureManifest
     {
-        return new FeatureManifest('media-discovery', FeatureType::PLUGIN, self::class, 100);
+        return new FeatureManifest('media_discovery', FeatureType::PLUGIN, self::class, 100);
     }
 
     public function register(RegistrationContext $context): void
@@ -42,7 +42,7 @@ final class MediaDiscoveryPluginServiceProvider implements FeatureProviderInterf
         foreach ($locales as $locale) {
             $file = \App\Core\Path::plugin('MediaDiscoveryPlugin', "Resources/lang/{$locale}/plugins.php");
             if (file_exists($file)) {
-                $sources[] = new TranslationSource('media-discovery', $locale, 'plugins', [], $file);
+                $sources[] = new TranslationSource('media_discovery', $locale, 'plugins', [], $file);
             }
         }
         return $sources;
@@ -60,5 +60,6 @@ final class MediaDiscoveryPluginServiceProvider implements FeatureProviderInterf
 
     public function boot(RuntimeContext $context): void
     {
+        MediaDiscoveryPlugin::setAttached(true);
     }
 }

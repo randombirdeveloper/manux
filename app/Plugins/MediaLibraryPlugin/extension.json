@@ -1,8 +1,8 @@
 {
-    "id": "media-library",
+    "id": "media_library",
     "type": "plugin",
     "version": "1.0.0",
-    "contractVersion": "3.0",
+    "contractVersion": "4.0",
     "provider": "App\\Plugins\\MediaLibraryPlugin\\MediaLibraryPluginServiceProvider",
     "dependencies": {
         "required": [
@@ -17,23 +17,36 @@
         }
     },
     "resources": {
+        "config": null,
         "routes": [
-            "Infrastructure/Http/Routes/web.php",
-            "Infrastructure/Http/Routes/api.php"
+            {
+                "path": "Infrastructure/Http/Routes/web.php",
+                "registration": "provider"
+            },
+            {
+                "path": "Infrastructure/Http/Routes/api.php",
+                "registration": "provider"
+            }
         ],
         "translations": [
-            "Resources/lang"
+            {
+                "path": "Resources/lang",
+                "registration": "provider"
+            }
         ],
         "views": [
-            "Resources/views"
-        ]
+            {
+                "path": "Resources/views",
+                "registration": "provider"
+            }
+        ],
+        "assets": []
     },
     "capabilities": [
         "database",
         "admin_routes",
         "filesystem"
     ],
-    "minFrameworkVersion": "1.0.0",
     "name": "Media Library",
     "activation": {
         "mode": "opt_in",
@@ -45,5 +58,21 @@
         "extensions": [],
         "packages": []
     },
-    "contributions": []
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    },
+    "author": "Manux",
+    "description": "Media Library",
+    "admin": {
+        "settingsRoute": "admin.media.providers"
+    }
 }

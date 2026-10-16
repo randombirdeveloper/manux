@@ -23,7 +23,7 @@ final class PageTransitionLoaderContractTest extends TestCase
 
         self::assertCount(3, array_unique($labels));
 
-        $head = (string)file_get_contents($root . '/themes/default/partials/head.php');
+        $head = (string)file_get_contents($root . '/themes/default/partials/head.twig');
         self::assertStringContainsString("__('theme.navigation.loading_page')", $head);
         self::assertStringContainsString('role="status"', $head);
         self::assertStringContainsString('aria-atomic="true"', $head);

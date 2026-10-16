@@ -65,6 +65,9 @@ html.light .sidebar-nav::-webkit-scrollbar-thumb {
 
 #mybb-nav-wrapper {
     width: 100%;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
     background-color: var(--bg-dark-surface);
     border-bottom: 1px solid var(--admin-border);
 }

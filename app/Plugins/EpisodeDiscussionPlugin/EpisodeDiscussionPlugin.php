@@ -8,9 +8,8 @@ use App\Core\Container;
 use App\Plugins\Contracts\ScheduledTaskContributorInterface;
 use App\Plugins\EpisodeDiscussionPlugin\Migrations\CreateEpisodeReleasesTable;
 use App\Plugins\EpisodeDiscussionPlugin\Services\EpisodeDiscussionAutomationService;
-use App\Plugins\PluginInterface;
 
-final class EpisodeDiscussionPlugin implements PluginInterface, ScheduledTaskContributorInterface
+final class EpisodeDiscussionPlugin implements ScheduledTaskContributorInterface
 {
     private static bool $attached = false;
 
@@ -52,6 +51,11 @@ final class EpisodeDiscussionPlugin implements PluginInterface, ScheduledTaskCon
     public function attach(?Container $container = null): void
     {
         self::$attached = true;
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

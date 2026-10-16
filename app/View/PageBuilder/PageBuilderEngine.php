@@ -5,23 +5,14 @@ declare(strict_types=1);
 namespace App\View\PageBuilder;
 
 use App\View\Components\ComponentRegistry;
-use App\View\Components\Forum\ActiveMembersComponent;
-use App\View\Components\Forum\AnnouncementComponent;
-use App\View\Components\Forum\BreadcrumbComponent;
-use App\View\Components\Forum\CategoryHeaderComponent;
-use App\View\Components\Forum\CategoryListComponent;
-use App\View\Components\Forum\FooterComponent;
-use App\View\Components\Forum\ForumStatsComponent;
-use App\View\Components\Forum\HeaderComponent;
-use App\View\Components\Forum\LastTopicsComponent;
-use App\View\Components\Forum\LeaderboardComponent;
-use App\View\Components\Forum\PinnedThreadsComponent;
-use App\View\Components\Forum\PollWidgetComponent;
-use App\View\Components\Forum\PostListComponent;
-use App\View\Components\Forum\ReplyEditorComponent;
-use App\View\Components\Forum\SearchBoxComponent;
-use App\View\Components\Forum\ThreadHeaderComponent;
-use App\View\Components\Forum\ThreadListComponent;
+use App\View\Components\Forum\{
+    ActiveMembersComponent, AnnouncementComponent, BreadcrumbComponent,
+    CategoryHeaderComponent, CategoryListComponent, FooterComponent,
+    ForumSidebarComponent, ForumStatsComponent, HeaderComponent,
+    LastTopicsComponent, LeaderboardComponent, PinnedThreadsComponent,
+    PollWidgetComponent, PostListComponent, ReplyEditorComponent,
+    SearchBoxComponent, ThreadHeaderComponent, ThreadListComponent
+};
 use App\View\Components\HeroComponent;
 
 class PageBuilderEngine
@@ -58,6 +49,7 @@ class PageBuilderEngine
             'post-list' => PostListComponent::class,
             'reply-editor' => ReplyEditorComponent::class,
             'forum-stats' => ForumStatsComponent::class,
+            'forum-sidebar' => ForumSidebarComponent::class,
             'announcement' => AnnouncementComponent::class,
             'active-members' => ActiveMembersComponent::class,
             'search-box' => SearchBoxComponent::class,
@@ -112,122 +104,96 @@ class PageBuilderEngine
 
     public function normalizeLayoutSchema(array $layoutData): array
     {
-        $version = (int)($layoutData['schema_version'] ?? 1);
-        if ($version >= 2) {
+        if ((int)($layoutData['schema_version'] ?? 1) >= 2) {
             return $layoutData;
         }
-
         $normalized = $layoutData;
         $normalized['schema_version'] = 2;
-
         if (isset($normalized['components']) && !isset($normalized['sections'])) {
-            $normalized['sections'] = [
-                [
-                    'id' => 'sec_default',
-                    'settings' => ['background' => 'transparent', 'full_width' => false],
-                    'rows' => [
-                        [
-                            'id' => 'row_default',
-                            'columns' => [
-                                [
-                                    'id' => 'col_default',
-                                    'widgets' => $normalized['components'],
-                                ],
-                            ],
-                        ],
-                    ],
-                ],
-            ];
+            $normalized['sections'] = [[
+                'id' => 'sec_default',
+                'settings' => ['background' => 'transparent', 'full_width' => false],
+                'rows' => [['id' => 'row_default', 'columns' => [['id' => 'col_default', 'widgets' => $normalized['components']]]]],
+            ]];
             unset($normalized['components']);
         }
-
         return $normalized;
     }
 
     public function renderSection(array $section, array $contextData = []): string
     {
-        if (($section['settings']['visible'] ?? true) === false) {
+        if (($section['visible'] ?? true) === false || ($section['settings']['visible'] ?? true) === false || ($section['enabled'] ?? true) === false) {
             return '';
         }
         $rows = $section['rows'] ?? [];
-        $style = $section['settings']['background'] ?? 'transparent';
-        $fullWidth = !empty($section['settings']['full_width']);
-        $containerClass = $fullWidth ? 'container--fluid' : 'container';
+        if (empty($rows) && !empty($section['columns']) && is_array($section['columns'])) {
+            $rows = [['id' => ((string)($section['id'] ?? 'sec')) . '_row', 'columns' => $section['columns'], 'settings' => $section['settings'] ?? []]];
+        }
+        $style = $section['settings']['background'] ?? ($section['style']['background'] ?? 'transparent');
+        $containerClass = !empty($section['settings']['full_width']) ? 'container--fluid' : 'container';
 
         $rowsHtml = '';
         foreach ($rows as $row) {
             $rowsHtml .= $this->renderRow($row, $contextData);
         }
-
         if (trim($rowsHtml) === '') {
             return '';
         }
-
         $sectionId = (string)($section['id'] ?? uniqid('sec_', false));
         return "<section class='builder-section builder-section--bg-{$style}' data-builder-section='{$sectionId}'><div class='{$containerClass}'>{$rowsHtml}</div></section>";
     }
 
     public function renderRow(array $row, array $contextData = []): string
     {
-        if (($row['settings']['visible'] ?? true) === false) {
+        if (($row['visible'] ?? true) === false || ($row['settings']['visible'] ?? true) === false || ($row['enabled'] ?? true) === false) {
             return '';
         }
         $columns = $row['columns'] ?? [];
         $colCount = count($columns);
         $settings = $row['settings'] ?? [];
 
-        $gapSetting = (string)($settings['gap'] ?? 'md');
-        $semanticGap = match ($gapSetting) {
+        $semanticGap = match ((string)($settings['gap'] ?? 'md')) {
             'none', '0' => 'builder-row--gap-0 gap-0',
             'sm', '3' => 'builder-row--gap-sm gap-3',
             'lg', '8' => 'builder-row--gap-lg gap-8',
             default => 'builder-row--gap-md gap-6',
         };
-
-        $alignSetting = (string)($settings['alignment'] ?? ($settings['align'] ?? 'stretch'));
-        $semanticAlign = match ($alignSetting) {
+        $semanticAlign = match ((string)($settings['alignment'] ?? ($settings['align'] ?? 'stretch'))) {
             'start' => 'builder-row--align-start items-start',
             'center' => 'builder-row--align-center items-center',
             'end' => 'builder-row--align-end items-end',
             default => 'builder-row--align-stretch items-stretch',
         };
-
-        if ($colCount === 2) {
-            $gridClass = "builder-row--cols-12 {$semanticGap} {$semanticAlign}";
-        } elseif ($colCount === 3) {
-            $gridClass = "builder-row--cols-3 {$semanticGap} {$semanticAlign}";
-        } elseif ($colCount === 4) {
-            $gridClass = "builder-row--cols-4 {$semanticGap} {$semanticAlign}";
-        } elseif ($colCount > 1) {
-            $gridClass = "builder-row--cols-{$colCount} {$semanticGap} {$semanticAlign}";
-        } else {
-            $gridClass = "{$semanticGap} {$semanticAlign}";
-        }
+        $colGridPrefix = match (true) {
+            $colCount === 2 => 'builder-row--cols-12 ',
+            $colCount > 1 => "builder-row--cols-{$colCount} ",
+            default => '',
+        };
+        $gridClass = "{$colGridPrefix}{$semanticGap} {$semanticAlign}";
 
         $columnsHtml = '';
         foreach ($columns as $index => $column) {
             $columnsHtml .= $this->renderColumn($column, $contextData, $colCount, $index);
         }
-
         if (trim($columnsHtml) === '') {
             return '';
         }
-
         $rowId = (string)($row['id'] ?? uniqid('row_', false));
         return "<div class='builder-row {$gridClass}' data-builder-row='{$rowId}'>{$columnsHtml}</div>";
     }
 
     public function renderColumn(array $column, array $contextData = [], int $colCount = 1, int $colIndex = 0): string
     {
-        if (($column['settings']['visible'] ?? true) === false) {
+        if (($column['visible'] ?? true) === false || ($column['settings']['visible'] ?? true) === false || ($column['enabled'] ?? true) === false) {
             return '';
         }
         $widgets = $column['widgets'] ?? ($column['components'] ?? []);
         $settings = $column['settings'] ?? [];
         $spanClass = '';
+        $rawSpan = $settings['span'] ?? ($column['span'] ?? null);
 
-        if (isset($settings['span']) && is_numeric($settings['span'])) {
-            $span = max(1, min(12, (int)$settings['span']));
+        if ($rawSpan !== null && is_numeric($rawSpan)) {
+            $span = max(1, min(12, (int)$rawSpan));
             $spanClass = "builder-column--span-{$span} lg:col-span-{$span}";
         } elseif ($colCount === 2) {
             $spanClass = $colIndex === 0 ? 'builder-column--span-8 lg:col-span-8' : 'builder-column--span-4 lg:col-span-4';
@@ -269,30 +235,41 @@ class PageBuilderEngine
 
     public function renderWidget(array $widget, array $contextData = []): string
     {
-        $componentName = $widget['component'] ?? ($widget['name'] ?? '');
-        $props = $widget['props'] ?? [];
-        if (($props['visible'] ?? true) === false) {
+        $componentName = (string)($widget['component'] ?? ($widget['name'] ?? ''));
+        $props = is_array($widget['props'] ?? null) ? $widget['props'] : [];
+        if (($widget['visible'] ?? true) === false || ($props['visible'] ?? true) === false || ($widget['enabled'] ?? true) === false || ($props['enabled'] ?? true) === false) {
             return '';
         }
         $widgetId = (string)($widget['id'] ?? uniqid('w_', false));
         $props['widget_id'] = $widgetId;
+        $slots = array_merge($contextData, ['widget_id' => $widgetId]);
 
-        $component = $this->registry->get($componentName)
-            ?? (str_contains($componentName, '-') ? $this->registry->get(str_replace('-', '_', $componentName)) : null)
-            ?? (str_contains($componentName, '_') ? $this->registry->get(str_replace('_', '-', $componentName)) : null);
+        $resolvedName = $this->registry->has($componentName)
+            ? $componentName
+            : ((str_contains($componentName, '-') && $this->registry->has(str_replace('-', '_', $componentName)))
+                ? str_replace('-', '_', $componentName)
+                : ((str_contains($componentName, '_') && $this->registry->has(str_replace('_', '-', $componentName)))
+                    ? str_replace('_', '-', $componentName)
+                    : null));
 
-        if ($component === null) {
+        if ($resolvedName === null) {
             if ($componentName === 'forum-overview' || $componentName === 'forum_overview') {
-                $fallback = $this->registry->get('last-topics') ?? $this->registry->get('thread-list');
-                if ($fallback !== null) {
-                    $out = $fallback->render($props, array_merge($contextData, ['widget_id' => $widgetId]));
+                $fallbackName = $this->registry->has('last-topics') ? 'last-topics' : ($this->registry->has('thread-list') ? 'thread-list' : null);
+                if ($fallbackName !== null) {
+                    $out = $this->registry->render($fallbackName, $props, $slots);
                     return trim($out) !== '' ? "<div class='builder-widget-wrapper' data-shell-widget='{$widgetId}' data-widget-id='{$widgetId}' data-component='{$componentName}'>{$out}</div>" : '';
+                }
+            }
+            if ($componentName !== '') {
+                $out = $this->registry->render($componentName, $props, $slots);
+                if (trim($out) !== '') {
+                    return "<div class='builder-widget-wrapper' data-shell-widget='{$widgetId}' data-widget-id='{$widgetId}' data-component='{$componentName}'>{$out}</div>";
                 }
             }
             return '';
         }
 
-        $rendered = $component->render($props, array_merge($contextData, ['widget_id' => $widgetId]));
+        $rendered = $this->registry->render($resolvedName, $props, $slots);
         return trim($rendered) !== ''
             ? "<div class='builder-widget-wrapper' data-shell-widget='{$widgetId}' data-widget-id='{$widgetId}' data-component='{$componentName}'>{$rendered}</div>"
             : '';

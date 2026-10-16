@@ -23,10 +23,40 @@ final class WebhookPluginServiceProvider implements FeatureProviderInterface
 
     public function register(RegistrationContext $context): void
     {
+        $context->singleton(\App\Http\Controllers\Admin\AdminWebhookController::class, function () use ($context) {
+            $dispatcher = $context->get(\App\Webhooks\WebhookDispatcher::class);
+            $translator = $context->get(\App\I18n\Translator::class);
+            $responder = $context->get(\App\Http\Responders\AdminResponder::class);
+            $webhooks = $context->has(\App\Modules\Operations\Domain\Repository\WebhookRepositoryInterface::class)
+                ? $context->get(\App\Modules\Operations\Domain\Repository\WebhookRepositoryInterface::class)
+                : null;
+
+            return new \App\Http\Controllers\Admin\AdminWebhookController(
+                new \App\Application\Admin\Webhooks\WebhookCommandService($webhooks, $dispatcher),
+                new \App\Application\Admin\Webhooks\WebhookQueryService($webhooks),
+                $responder,
+                $translator
+            );
+        });
+
+        $context->singleton(\App\Http\Controllers\Admin\AdminWebhookDeliveryController::class, function () use ($context) {
+            $translator = $context->get(\App\I18n\Translator::class);
+            $responder = $context->get(\App\Http\Responders\AdminResponder::class);
+            $settings = $context->has(\App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface::class)
+                ? $context->get(\App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface::class)
+                : null;
+
+            return new \App\Http\Controllers\Admin\AdminWebhookDeliveryController(
+                new \App\Application\Admin\Webhooks\WebhookDeliveryQueryService($settings),
+                $responder,
+                $translator
+            );
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
+        WebhookPlugin::setAttached(true);
     }
 
     public function routes(): array

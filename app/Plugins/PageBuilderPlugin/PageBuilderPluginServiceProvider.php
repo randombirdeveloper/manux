@@ -23,10 +23,20 @@ final class PageBuilderPluginServiceProvider implements FeatureProviderInterface
 
     public function register(RegistrationContext $context): void
     {
+        $context->singleton(\App\Plugins\PageBuilderPlugin\Services\CustomPageRenderer::class, function () {
+            return new \App\Plugins\PageBuilderPlugin\Services\CustomPageRenderer();
+        });
+        $context->singleton(\App\Plugins\PageBuilderPlugin\Controllers\AdminCustomPageController::class, function () {
+            return new \App\Plugins\PageBuilderPlugin\Controllers\AdminCustomPageController();
+        });
+        $context->singleton(\App\Plugins\PageBuilderPlugin\Controllers\CustomPageWebController::class, function () {
+            return new \App\Plugins\PageBuilderPlugin\Controllers\CustomPageWebController();
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
+        PageBuilderPlugin::setAttached(true);
     }
 
     public function routes(): array

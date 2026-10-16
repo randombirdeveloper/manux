@@ -36,6 +36,11 @@ export class HeaderShortcuts {
         try {
           if (localStorage.getItem('sidebar_widget_' + widgetId) === 'collapsed') {
             widget.classList.add('is-collapsed');
+            widget.classList.add('sidebar-widget--collapsed');
+            const toggleBtn = widget.querySelector('.sidebar-widget__toggle');
+            if (toggleBtn) {
+              toggleBtn.setAttribute('aria-expanded', 'false');
+            }
           }
         } catch (e) {}
       }
@@ -91,20 +96,6 @@ export class HeaderShortcuts {
 
       if (!e.target.closest('.dropdown') || e.target.closest('.dropdown a, .dropdown-item, [data-dropdown-close]')) {
         HeaderDropdowns.closeAllDropdowns();
-      }
-
-      const trigger = e.target.closest('.sidebar-widget__header, [data-widget-toggle]');
-      if (trigger) {
-        const widget = trigger.closest('.sidebar-widget');
-        if (widget) {
-          const isCollapsed = widget.classList.toggle('is-collapsed');
-          const widgetId = widget.getAttribute('data-widget-id');
-          if (widgetId) {
-            try {
-              localStorage.setItem('sidebar_widget_' + widgetId, isCollapsed ? 'collapsed' : 'open');
-            } catch (err) {}
-          }
-        }
       }
     });
 

@@ -93,9 +93,11 @@ final class PluginDependencyAnalyzer
         $searchDirs = [
             $this->rootDir . '/app/Modules',
             $this->rootDir . '/app/Plugins',
-            $this->rootDir . '/plugins',
             $this->rootDir . '/extensions/platform',
             $this->rootDir . '/extensions/official',
+            $this->rootDir . '/extensions/local',
+            $this->rootDir . '/extensions/installed',
+            $this->rootDir . '/themes',
         ];
 
         foreach ($searchDirs as $dir) {

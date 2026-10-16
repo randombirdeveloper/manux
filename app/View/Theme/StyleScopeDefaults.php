@@ -110,8 +110,15 @@ final class StyleScopeDefaults
         }
     }
 
-    public function loadDefaults(string $scope, array &$enqueuedStyles, array &$enqueuedScripts, callable $enqueue): void
+    public function loadDefaults(
+        string $scope,
+        array &$enqueuedStyles,
+        array &$enqueuedScripts,
+        callable $enqueue,
+        array &$registry = []
+    ): void
     {
+        $hasRegistry = func_num_args() >= 5;
         foreach (self::ALL_SCOPE_DEFAULT_STYLES as $defaultStyle) {
             unset($enqueuedStyles[$defaultStyle]);
         }
@@ -127,6 +134,9 @@ final class StyleScopeDefaults
             }
             foreach ($defaultScripts as $handle) {
                 $enqueue($handle);
+            }
+            if ($hasRegistry) {
+                ThemeAssetRegistry::sync($registry, $enqueuedStyles, $enqueuedScripts, $scope, $enqueue);
             }
             return;
         }
@@ -176,6 +186,10 @@ final class StyleScopeDefaults
 
         foreach ($defaultScripts as $handle) {
             $enqueue($handle);
+        }
+
+        if ($hasRegistry) {
+            ThemeAssetRegistry::sync($registry, $enqueuedStyles, $enqueuedScripts, $scope, $enqueue);
         }
     }
 }

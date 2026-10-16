@@ -30,42 +30,40 @@ if (!function_exists('config')) {
     }
 }
 
-if (!function_exists('plugin_active')) {
-    function plugin_active(string $nameOrSlug): bool
+if (!function_exists('extension_active')) {
+    function extension_active(string $id): bool
     {
-        if (class_exists(\App\Plugins\PluginManager::class)) {
-            $staticPm = \App\Plugins\PluginManager::getStaticInstance();
-            if ($staticPm !== null && $staticPm->getPlugin($nameOrSlug) !== null) {
-                return $staticPm->isAttached($nameOrSlug);
-            }
-        }
-
+        $normalizedId = strtolower(str_replace('-', '_', $id));
         $container = Container::getInstance();
         if ($container !== null && $container->has(ExtensionFeatureAvailabilityInterface::class)) {
             $availability = $container->get(ExtensionFeatureAvailabilityInterface::class);
             if ($availability instanceof ExtensionFeatureAvailabilityInterface) {
-                return $availability->isExtensionActive($nameOrSlug);
+                return $availability->isExtensionActive($normalizedId);
+            }
+        }
+
+        if ($container !== null && $container->has(\Framework\Contracts\Extension\ExtensionRuntimeInterface::class)) {
+            $runtime = $container->get(\Framework\Contracts\Extension\ExtensionRuntimeInterface::class);
+            if ($runtime instanceof \Framework\Contracts\Extension\ExtensionRuntimeInterface) {
+                return $runtime->isExtensionActive($normalizedId);
             }
         }
 
         if ($container !== null && $container->has(CompiledRuntimeSnapshot::class)) {
             $snapshot = $container->get(CompiledRuntimeSnapshot::class);
             if ($snapshot instanceof CompiledRuntimeSnapshot) {
-                return $snapshot->isExtensionActive($nameOrSlug)
-                    || $snapshot->isExtensionActive(strtolower($nameOrSlug))
-                    || $snapshot->isExtensionActive(str_replace('_', '', strtolower($nameOrSlug)));
-            }
-        }
-
-        if ($container !== null && $container->has(ExtensionRuntimeSnapshot::class)) {
-            $snapshot = $container->get(ExtensionRuntimeSnapshot::class);
-            if ($snapshot instanceof ExtensionRuntimeSnapshot) {
-                return in_array($nameOrSlug, $snapshot->getActiveIds(), true)
-                    || in_array(strtolower($nameOrSlug), array_map('strtolower', $snapshot->getActiveIds()), true);
+                return $snapshot->isExtensionActive($normalizedId);
             }
         }
 
         return false;
+    }
+}
+
+if (!function_exists('plugin_active')) {
+    function plugin_active(string $nameOrSlug): bool
+    {
+        return extension_active($nameOrSlug);
     }
 }
 

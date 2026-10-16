@@ -7,9 +7,8 @@ namespace App\Plugins\MentionPlugin;
 use App\Core\Container;
 use App\Events\Hook;
 use App\Plugins\MentionPlugin\Services\MentionNotificationService;
-use App\Plugins\PluginInterface;
 
-class MentionPlugin implements PluginInterface
+class MentionPlugin
 {
     private static bool $attached = false;
 
@@ -40,28 +39,18 @@ class MentionPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(MentionNotificationService::class, function () use ($container) {
-            $users = $container->has(\App\Domain\Repositories\UserRepositoryInterface::class)
-                ? $container->get(\App\Domain\Repositories\UserRepositoryInterface::class)
-                : null;
-            return new MentionNotificationService($users);
-        });
+        (new MentionPluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
         self::$attached = true;
+        (new MentionPluginServiceProvider())->boot($container);
+    }
 
-        $service = $container->has(MentionNotificationService::class)
-            ? $container->get(MentionNotificationService::class)
-            : new MentionNotificationService();
-
-        Hook::addFilter('post.content.filter', function (string $content) use ($service): string {
-            if (!self::$attached) {
-                return $content;
-            }
-            return $service->renderMentions($content);
-        }, 20);
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

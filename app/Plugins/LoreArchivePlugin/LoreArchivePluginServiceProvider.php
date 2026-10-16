@@ -27,7 +27,7 @@ final class LoreArchivePluginServiceProvider implements FeatureProviderInterface
     }
     public static function manifest(): FeatureManifest
     {
-        return new FeatureManifest('lore-archive', FeatureType::PLUGIN, self::class, 100);
+        return new FeatureManifest('lore_archive', FeatureType::PLUGIN, self::class, 100);
     }
 
     public function register(RegistrationContext $context): void
@@ -55,7 +55,7 @@ final class LoreArchivePluginServiceProvider implements FeatureProviderInterface
         foreach ($locales as $locale) {
             $file = \App\Core\Path::plugin('LoreArchivePlugin', "Resources/lang/{$locale}/plugins.php");
             if (file_exists($file)) {
-                $sources[] = new TranslationSource('lore-archive', $locale, 'plugins', [], $file);
+                $sources[] = new TranslationSource('lore_archive', $locale, 'plugins', [], $file);
             }
         }
         return $sources;
@@ -73,5 +73,9 @@ final class LoreArchivePluginServiceProvider implements FeatureProviderInterface
 
     public function boot(RuntimeContext $context): void
     {
+        LoreArchivePlugin::setAttached(true);
+        $contributor = new \App\Plugins\LoreArchivePlugin\Services\LoreArchiveContentBlockContributor();
+        \App\Plugins\Registry\ContentBlockRegistry::getInstance()->registerBlock('lore', $contributor, 'lore_archive');
+        \App\Plugins\Registry\ContentBlockRegistry::getInstance()->registerBlock('theory', $contributor, 'lore_archive');
     }
 }

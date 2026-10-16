@@ -20,9 +20,36 @@ use App\Settings\SettingsSchemaManager;
 use Framework\Contracts\Extension\MigrationContributorInterface;
 use Framework\Contracts\Extension\RegistrationContext;
 use Framework\Contracts\Extension\RuntimeContext;
+use Framework\Contracts\Extension\ScheduleContributorInterface;
 
-final class EpisodeDiscussionPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface
+final class EpisodeDiscussionPluginServiceProvider implements FeatureProviderInterface, MigrationContributorInterface, ScheduleContributorInterface
 {
+    public function schedules(): array
+    {
+        return [
+            'scan_releases' => [
+                'expression' => '*/15 * * * *',
+                'handler' => static function (?Container $container = null): array {
+                    $resolvedContainer = $container ?? (function_exists('app') ? app() : new Container());
+                    if (!$resolvedContainer->has(EpisodeDiscussionAutomationService::class)) {
+                        return ['status' => 'ok', 'processed' => 0];
+                    }
+
+                    $service = $resolvedContainer->get(EpisodeDiscussionAutomationService::class);
+                    $polled = $service->pollSources();
+                    $result = $service->processDueReleases();
+
+                    return [
+                        'status' => 'ok',
+                        'polled' => $polled,
+                        'processed' => $result['processed'] ?? 0,
+                        'created_threads' => $result['created_threads'] ?? [],
+                    ];
+                },
+            ],
+        ];
+    }
+
     public function migrations(): array
     {
         return [
@@ -31,7 +58,7 @@ final class EpisodeDiscussionPluginServiceProvider implements FeatureProviderInt
     }
     public static function manifest(): FeatureManifest
     {
-        return new FeatureManifest('episode-discussion', FeatureType::PLUGIN, self::class, 100);
+        return new FeatureManifest('episode_discussion', FeatureType::PLUGIN, self::class, 100);
     }
 
     public function register(RegistrationContext $context): void
@@ -74,7 +101,7 @@ final class EpisodeDiscussionPluginServiceProvider implements FeatureProviderInt
         foreach ($locales as $locale) {
             $file = \App\Core\Path::plugin('EpisodeDiscussionPlugin', "Resources/lang/{$locale}/plugins.php");
             if (file_exists($file)) {
-                $sources[] = new TranslationSource('episode-discussion', $locale, 'plugins', [], $file);
+                $sources[] = new TranslationSource('episode_discussion', $locale, 'plugins', [], $file);
             }
         }
         return $sources;
@@ -92,5 +119,6 @@ final class EpisodeDiscussionPluginServiceProvider implements FeatureProviderInt
 
     public function boot(RuntimeContext $context): void
     {
+        EpisodeDiscussionPlugin::setAttached(true);
     }
 }

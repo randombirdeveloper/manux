@@ -1,0 +1,117 @@
+<div class="admin-page-container">
+    <div class="admin-page-hero">
+        <div class="admin-page-hero__main">
+            <div class="admin-page-hero__icon">
+                <i class="fa-solid fa-server"></i>
+            </div>
+            <div>
+                <h1 class="admin-page-hero__title">{{ sanitize(__('admin.modules.system.title')) }}</h1>
+                <p class="admin-page-hero__subtitle">{{ sanitize(__('admin.modules.system.server_info')) }}</p>
+            </div>
+        </div>
+        <div class="admin-page-hero__actions">
+            <span class="badge badge-emerald">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                {{ sanitize(__('admin.modules.system.opcache_enabled')) }}
+            </span>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        {{ stat_card(
+            __('admin.modules.system.php_version'),
+            (metrics['php_version'] ?? ''),
+            'fa-brands fa-php',
+            (metrics['server_software'] ?? ''),
+            'neutral'
+        ) }}
+        {{ stat_card(
+            __('admin.modules.system.memory_usage'),
+            (metrics['memory_usage'] ?? ''),
+            'fa-solid fa-memory',
+            __('admin.modules.system.memory_peak')  ~  ': '  ~  (metrics['memory_peak'] ?? ''),
+            'neutral'
+        ) }}
+        {{ stat_card(
+            __('admin.modules.system.disk_free'),
+            (metrics['disk_free'] ?? ''),
+            'fa-solid fa-hard-drive',
+            __('admin.modules.system.disk_total')  ~  ': '  ~  (metrics['disk_total'] ?? ''),
+            'neutral'
+        ) }}
+        {{ stat_card(
+            __('admin.modules.system.database_size'),
+            (metrics['database_size'] ?? ''),
+            'fa-solid fa-database',
+            __('admin.modules.system.database_driver')  ~  ': '  ~  (metrics['database_driver'] ?? ''),
+            'neutral'
+        ) }}
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="admin-panel">
+            <div class="admin-panel__header">
+                <h3 class="admin-panel__title flex items-center gap-2">
+                    <i class="fa-solid fa-bolt text-brand-400"></i>
+                    {{ sanitize(__('admin.modules.system.opcache_title')) }}
+                </h3>
+                <span class="text-xs font-semibold {{ (metrics['opcache']['enabled'] is not empty) ? 'text-emerald-400' : 'text-dark-muted' }} ml-auto">
+                    {{ (metrics['opcache']['enabled'] is not empty) ? sanitize(__('admin.modules.system.opcache_enabled')) : sanitize(__('admin.modules.announcements.inactive')) }}
+                </span>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-dark-bg/60 p-3.5 rounded-xl border border-dark-border/50">
+                    <div class="text-xs text-dark-muted">{{ sanitize(__('admin.modules.system.opcache_hit_rate')) }}</div>
+                    <div class="text-xl font-extrabold text-white mt-1">{{ sanitize((metrics['opcache']['hit_rate'] ?? 0)) }}%</div>
+                </div>
+                <div class="bg-dark-bg/60 p-3.5 rounded-xl border border-dark-border/50">
+                    <div class="text-xs text-dark-muted">{{ sanitize(__('admin.modules.system.opcache_used_memory')) }}</div>
+                    <div class="text-xl font-extrabold text-white mt-1">{{ round((metrics['opcache']['used_memory'] ?? 0) / (1024 * 1024), 2)  ~  ' MB' }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-panel">
+            <div class="admin-panel__header">
+                <h3 class="admin-panel__title flex items-center gap-2">
+                    <i class="fa-solid fa-puzzle-piece text-purple-400"></i>
+                    {{ sanitize(__('admin.modules.system.extensions_loaded')) }}
+                </h3>
+                <span class="text-xs text-dark-muted ml-auto">{{ count((metrics['extensions'] ?? [])) }} {{ sanitize(__('admin.modules.announcements.active')) }}</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto pr-1">
+                {% for ext in (metrics['extensions'] ?? []) %}
+                    {{ badge_make(ext, 'secondary', null, 'font-mono text-[11px]') }}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-panel p-0 overflow-hidden">
+        <div class="p-4 bg-dark-bg/40 border-b border-dark-border flex items-center justify-between">
+            <h3 class="admin-panel__title flex items-center gap-2">
+                <i class="fa-solid fa-table-list text-emerald-400"></i>
+                {{ sanitize(__('admin.modules.system.db_tables')) }}
+            </h3>
+            <span class="text-xs text-dark-muted">{{ count((metrics['tables'] ?? [])) }} {{ sanitize(__('admin.modules.system.db_tables')) }}</span>
+        </div>
+        <div class="admin-table-scroll max-h-96">
+            <table class="admin-table">
+                <thead class="admin-table__head sticky top-0">
+                    <tr>
+                        <th scope="col" class="admin-table__cell">{{ sanitize(__('admin.modules.system.table_name')) }}</th>
+                        <th scope="col" class="admin-table__cell text-right">{{ sanitize(__('admin.modules.system.table_rows')) }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tbl in (metrics['tables'] ?? []) %}
+                        <tr class="admin-table__row">
+                            <td class="admin-table__cell font-mono text-xs text-brand-400 font-semibold">{{ sanitize((tbl['name'] ?? '')) }}</td>
+                            <td class="admin-table__cell text-right font-medium text-white text-xs">{{ number_format((tbl['rows'] ?? 0)) }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -3,7 +3,7 @@
     "name": "vBulletin 5.x / 6.x Migration Source Adapter",
     "type": "plugin",
     "version": "1.0.0",
-    "contractVersion": "3.0",
+    "contractVersion": "4.0",
     "provider": "Manux\\Extension\\MigrationVBulletin56\\VBulletin56MigrationProvider",
     "activation": {
         "mode": "opt_in",
@@ -24,19 +24,40 @@
         "translations"
     ],
     "resources": {
+        "config": null,
+        "routes": [],
         "translations": [
             {
                 "path": "resources/lang",
-                "namespace": "migration_vbulletin56"
+                "namespace": "migration_vbulletin56",
+                "registration": "declarative"
             }
         ],
-        "routes": []
+        "views": [],
+        "assets": []
     },
-    "contributions": [],
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    },
     "integrity": {
         "algorithm": "sha256",
         "payloadDigest": "",
         "keyId": "manux-official-2026",
         "signature": ""
+    },
+    "requires": {
+        "framework": "^2.0",
+        "php": ">=8.3",
+        "extensions": [],
+        "packages": []
     }
 }

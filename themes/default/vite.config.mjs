@@ -26,6 +26,7 @@ export default defineConfig({
     outDir: '../../public/build',
     emptyOutDir: false,
     manifest: true,
+    chunkSizeWarningLimit: 500,
     rollupOptions: {
       input: {
         main: path.resolve(__dirname, 'assets/js/core/app.js'),
@@ -72,6 +73,12 @@ export default defineConfig({
             }
             if (id.includes('sortablejs')) {
               return 'vendor-sortable';
+            }
+            if (id.includes('swiper')) {
+              return 'vendor-swiper';
+            }
+            if (id.includes('sweetalert2')) {
+              return 'vendor-sweetalert2';
             }
           }
         },

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Plugins\BlogPlugin\Infrastructure\Persistence;
 
+use Framework\Contracts\Extension\ExtensionFeatureAvailabilityInterface;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Database\Query\JoinClause;
@@ -42,9 +43,9 @@ class BlogFeedSourceAdapter implements FeedSourceInterface
             return false;
         }
 
-        if (class_exists(\App\Plugins\PluginManager::class)) {
-            $pm = \App\Plugins\PluginManager::getStaticInstance();
-            if ($pm !== null && $pm->isPluginDisabled('blog')) {
+        if (function_exists('app') && app()->hasBindingOrInstance(ExtensionFeatureAvailabilityInterface::class)) {
+            $availability = app(ExtensionFeatureAvailabilityInterface::class);
+            if ($availability instanceof ExtensionFeatureAvailabilityInterface && !$availability->isExtensionActive('blog')) {
                 return false;
             }
         }

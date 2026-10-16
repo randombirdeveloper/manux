@@ -6,23 +6,42 @@ export const bindFormValidation = (root = document) => {
 
     const inputs = form.querySelectorAll('input, textarea, select');
 
+    const getErrorContainer = (field) => {
+      const wrapper = field.closest('.input-icon-wrapper, .form-input-wrapper, .auth-field__control, .custom-select-container') || field;
+      return { wrapper, container: wrapper.parentNode || field.parentNode };
+    };
+
     const showInlineError = (field, message) => {
-      let errorEl = field.parentNode.querySelector('.form-inline-error');
+      const { wrapper, container } = getErrorContainer(field);
+      if (!container) return;
+      let errorEl = container.querySelector(':scope > .form-inline-error') || container.querySelector('.form-inline-error');
       if (!errorEl) {
         errorEl = document.createElement('div');
-        errorEl.className = 'form-inline-error text-xs text-rose-500 mt-1 flex items-center gap-1';
-        field.parentNode.appendChild(errorEl);
+        errorEl.className = 'card status-card status-card--danger badge--danger status-card--compact status-card--minimal form-inline-error mt-2';
+        errorEl.setAttribute('role', 'alert');
+        if (wrapper && typeof wrapper.insertAdjacentElement === 'function') {
+          wrapper.insertAdjacentElement('afterend', errorEl);
+        } else {
+          container.appendChild(errorEl);
+        }
       }
-      errorEl.innerHTML = `<i class="fa-solid fa-circle-exclamation text-[10px]"></i><span>${message}</span>`;
+      errorEl.innerHTML = '<div class="status-card__icon-wrap" aria-hidden="true"><i class="fa-solid fa-circle-exclamation"></i></div><div class="status-card__content"><div class="status-card__message"></div></div>';
+      const msgNode = errorEl.querySelector('.status-card__message');
+      if (msgNode) {
+        msgNode.textContent = message;
+      }
       field.classList.add('border-rose-500');
+      field.setAttribute('aria-invalid', 'true');
     };
 
     const clearInlineError = (field) => {
-      const errorEl = field.parentNode.querySelector('.form-inline-error');
+      const { container } = getErrorContainer(field);
+      const errorEl = container ? (container.querySelector(':scope > .form-inline-error') || container.querySelector('.form-inline-error')) : null;
       if (errorEl) {
         errorEl.remove();
       }
       field.classList.remove('border-rose-500');
+      field.removeAttribute('aria-invalid');
     };
 
     const validateField = (field) => {
@@ -44,7 +63,8 @@ export const bindFormValidation = (root = document) => {
         }
       });
       input.addEventListener('input', () => {
-        if (input.parentNode.querySelector('.form-inline-error')) {
+        const { container } = getErrorContainer(input);
+        if (container && container.querySelector('.form-inline-error')) {
           validateField(input);
         }
       });
@@ -216,6 +236,21 @@ export const applyStoredStates = (root = document) => {
       card.classList.add('panel--collapsed');
       card.classList.add('category-group--collapsed');
     }
+  });
+
+  root.querySelectorAll('.sidebar-widget[data-widget-id]').forEach((widget) => {
+    const widgetId = widget.getAttribute('data-widget-id');
+    if (!widgetId) return;
+    try {
+      if (typeof localStorage !== 'undefined' && localStorage.getItem('sidebar_widget_' + widgetId) === 'collapsed') {
+        widget.classList.add('is-collapsed');
+        widget.classList.add('sidebar-widget--collapsed');
+        const toggleBtn = widget.querySelector('.sidebar-widget__toggle');
+        if (toggleBtn) {
+          toggleBtn.setAttribute('aria-expanded', 'false');
+        }
+      }
+    } catch (e) {}
   });
 
   try {

@@ -40,10 +40,16 @@ body.admin-app {
     border-top: 1px solid var(--admin-border);
 }
 
+#sidebar-header-wrapper {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
+
 .admin-header {
     position: sticky;
     top: 0;
-    z-index: 40;
+    z-index: 1020;
     display: flex;
     align-items: center;
     justify-content: space-between;

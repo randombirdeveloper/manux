@@ -16,8 +16,21 @@ final class ExtensionPackageStager
         private readonly string $stagingDir = '',
         private readonly string $backupsDir = '',
         private readonly string $configDir = '',
-        private readonly ?ExtensionZipValidator $zipValidator = null
+        private readonly ?ExtensionZipValidator $zipValidator = null,
+        private readonly string $themesDir = ''
     ) {
+    }
+
+    public function resolveThemesDir(): string
+    {
+        if ($this->themesDir !== '') {
+            return $this->themesDir;
+        }
+        $dir = \App\Core\Path::themes();
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0755, true);
+        }
+        return $dir;
     }
 
     public function resolvePluginsDir(): string
@@ -25,7 +38,7 @@ final class ExtensionPackageStager
         if ($this->pluginsDir !== '') {
             return $this->pluginsDir;
         }
-        $dir = \App\Core\Path::base('plugins');
+        $dir = \App\Core\Path::base('extensions/installed');
         if (!is_dir($dir)) {
             @mkdir($dir, 0755, true);
         }
@@ -219,7 +232,7 @@ final class ExtensionPackageStager
 
     public function uninstall(string $extensionId, bool $purgeData = false): bool
     {
-        $targetDir = $this->resolvePluginsDir() . DIRECTORY_SEPARATOR . $extensionId;
+        $targetDir = $this->resolveInstalledExtensionDirectory($extensionId);
         if (is_dir($targetDir)) {
             $this->recursiveDelete($targetDir);
         }
@@ -233,5 +246,34 @@ final class ExtensionPackageStager
 
         ExtensionAutoloader::getInstance()->clearCache();
         return true;
+    }
+
+    private function resolveInstalledExtensionDirectory(string $extensionId): string
+    {
+        $installRoot = $this->resolvePluginsDir();
+        $directPath = $installRoot . DIRECTORY_SEPARATOR . $extensionId;
+        if (is_dir($directPath)) {
+            return $directPath;
+        }
+
+        $entries = scandir($installRoot) ?: [];
+        foreach ($entries as $entry) {
+            if ($entry === '.' || $entry === '..') {
+                continue;
+            }
+
+            $candidate = $installRoot . DIRECTORY_SEPARATOR . $entry;
+            $manifestPath = $candidate . DIRECTORY_SEPARATOR . 'extension.json';
+            if (!is_dir($candidate) || !is_file($manifestPath)) {
+                continue;
+            }
+
+            $manifest = json_decode((string)file_get_contents($manifestPath), true);
+            if (is_array($manifest) && ($manifest['id'] ?? null) === $extensionId) {
+                return $candidate;
+            }
+        }
+
+        return $directPath;
     }
 }

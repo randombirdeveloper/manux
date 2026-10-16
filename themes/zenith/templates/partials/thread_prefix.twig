@@ -1,0 +1,13 @@
+{% set pId = prefixId ?? (prefix.id ?? (thread.prefix_id ?? 0)) %}
+{% if pId > 0 %}
+    {% set pName = prefixName ?? (prefix.name ?? (thread.prefix_name ?? '')) %}
+    {% set pBg = prefixBg ?? (prefix.bg_color ?? (thread.prefix_bg ?? '#6366f1')) %}
+    {% set pColor = prefixColor ?? (prefix.text_color ?? (thread.prefix_color ?? '#ffffff')) %}
+    {% set prefixKey = 'prefixes.' ~ pId %}
+    {% set translated = trans(prefixKey) %}
+    {% set label = translated != prefixKey ? translated : (pName != '' ? pName : (trans('threads.prefix_label') ~ ' #' ~ pId)) %}
+    <span class="prefix-badge prefix-badge--default prefix-badge--zenith" data-theme="zenith" data-prefix-id="{{ pId }}" data-prefix-bg="{{ pBg }}" data-prefix-color="{{ pColor }}">
+        <i class="fa-solid fa-tag text-[10px]"></i>
+        <span>{{ label }}</span>
+    </span>
+{% endif %}

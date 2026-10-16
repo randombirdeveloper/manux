@@ -34,7 +34,7 @@ class MybbHeaderTabsRenderer
                 foreach ($tab['children'] as $child) {
                     $childRouteKey = (string)($child['route'] ?? '');
                     $childPlugin = $child['plugin'] ?? ($routeRegistry[$childRouteKey]['plugin'] ?? null);
-                    if (is_string($childPlugin) && $childPlugin !== '' && !plugin_active($childPlugin)) {
+                    if (is_string($childPlugin) && $childPlugin !== '' && !extension_active($childPlugin)) {
                         continue;
                     }
                     $visibleChildren[] = $child;
@@ -59,7 +59,7 @@ class MybbHeaderTabsRenderer
             } else {
                 $tabRouteKey = (string)($tab['route'] ?? '');
                 $tabPlugin = $tab['plugin'] ?? ($routeRegistry[$tabRouteKey]['plugin'] ?? null);
-                if (is_string($tabPlugin) && $tabPlugin !== '' && !plugin_active($tabPlugin)) {
+                if (is_string($tabPlugin) && $tabPlugin !== '' && !extension_active($tabPlugin)) {
                     continue;
                 }
 

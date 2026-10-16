@@ -25,26 +25,40 @@ final class TwoFactorAuthPluginServiceProvider implements FeatureProviderInterfa
     }
     public static function manifest(): FeatureManifest
     {
-        return new FeatureManifest('two-factor-auth', FeatureType::PLUGIN, self::class, 100);
+        return new FeatureManifest('two_factor_auth', FeatureType::PLUGIN, self::class, 100);
     }
 
     public function register(RegistrationContext $context): void
     {
-        $context->singleton(\App\Contracts\Auth\TwoFactorTotpGateway::class, \App\Plugins\TwoFactorAuthPlugin\Services\TwoFactorAuthService::class);
+        $context->singleton(\App\Plugins\TwoFactorAuthPlugin\Services\TwoFactorAuthService::class, function () use ($context) {
+            $repo = $context->has(\App\Modules\IdentityAccess\Domain\Repository\TwoFactorAuthRepositoryInterface::class)
+                ? $context->get(\App\Modules\IdentityAccess\Domain\Repository\TwoFactorAuthRepositoryInterface::class)
+                : null;
+            return new \App\Plugins\TwoFactorAuthPlugin\Services\TwoFactorAuthService($repo);
+        });
+
+        $context->singleton(\App\Contracts\Auth\TwoFactorTotpGateway::class, function () use ($context) {
+            return $context->get(\App\Plugins\TwoFactorAuthPlugin\Services\TwoFactorAuthService::class);
+        });
+
+        $context->singleton(\App\Plugins\TwoFactorAuthPlugin\Controllers\TwoFactorAuthController::class, function () use ($context) {
+            return new \App\Plugins\TwoFactorAuthPlugin\Controllers\TwoFactorAuthController(null, null, $context->get(\App\Plugins\TwoFactorAuthPlugin\Services\TwoFactorAuthService::class));
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
+        TwoFactorAuthPlugin::setAttached(true);
     }
 
     public function routes(): array
     {
         $definitions = [];
         $webFile = \App\Core\Path::plugin('TwoFactorAuthPlugin', 'Infrastructure/Http/Routes/web.php');
-        $definitions = array_merge($definitions, \App\Core\Routing\RouteFileLoader::load($webFile, RouteScope::WEB, 'two-factor-auth'));
+        $definitions = array_merge($definitions, \App\Core\Routing\RouteFileLoader::load($webFile, RouteScope::WEB, 'two_factor_auth'));
 
         $apiFile = \App\Core\Path::plugin('TwoFactorAuthPlugin', 'Infrastructure/Http/Routes/api.php');
-        $definitions = array_merge($definitions, \App\Core\Routing\RouteFileLoader::load($apiFile, RouteScope::API, 'two-factor-auth'));
+        $definitions = array_merge($definitions, \App\Core\Routing\RouteFileLoader::load($apiFile, RouteScope::API, 'two_factor_auth'));
 
         return $definitions;
     }
@@ -59,7 +73,7 @@ final class TwoFactorAuthPluginServiceProvider implements FeatureProviderInterfa
                 $files = glob($dir . '/*.php') ?: [];
                 foreach ($files as $file) {
                     $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('two-factor-auth', $locale, $group, [], $file);
+                    $sources[] = new TranslationSource('two_factor_auth', $locale, $group, [], $file);
                 }
             }
         }
@@ -82,7 +96,7 @@ final class TwoFactorAuthPluginServiceProvider implements FeatureProviderInterfa
     {
         $viewDir = \App\Core\Path::plugin('TwoFactorAuthPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('two-factor-auth', 'plugin.two-factor-auth', $viewDir, [
+            return [new ViewSource('two_factor_auth', 'plugin.two-factor-auth', $viewDir, [
   0 => 'auth/2fa_setup',
 ])];
         }

@@ -1,0 +1,39 @@
+{% set user = user ?? null %}
+{% set uName = (user.username ?? (session_get('username') ?? __('components.forum.author'))) %}
+{% set initials = mb_strtoupper(mb_substr(uName != '' ? uName : 'M', 0, 2, 'UTF-8'), 'UTF-8') %}
+{% set uAvatar = (avatarUrl ?? (user.avatar ?? '')) %}
+{% set userPosts = is_array(posts ?? null) ? posts : (userPosts ?? []) %}
+{% if (userPosts is empty) %}
+    {{ render_status_card({'variant': 'info', 'icon': 'fa-solid fa-pen-nib', 'title': __('theme.profile.no_posts'), 'message': __('theme.profile.no_posts_desc')}) }}
+{% else %}
+    <div class="card profile-thread-list">
+        {% for p in userPosts %}
+            {% set pObj = is_object(p) %}
+{% set pId = (pObj ? (p.id ?? 0) : (p['id'] ?? 0)) %}
+{% set pThreadId = (pObj ? (p.thread_id ?? 0) : (p['thread_id'] ?? 0)) %}
+{% set pContent = (pObj ? (p.content ?? '') : (p['content'] ?? '')) %}
+{% set pDate = (pObj ? (p.created_at ?? '') : (p['created_at'] ?? '')) %}
+{% set rawPAvatar = pObj ? (p.author_avatar ?? (p.avatar ?? null)) : (p['author_avatar'] ?? (p['avatar'] ?? null)) %}
+{% set itemPAvatar = (rawPAvatar is not empty) ? avatar_url(rawPAvatar) : (uAvatar != '' ? avatar_url(uAvatar) : '') %}
+{% set pAuthorName = (pObj ? (p.username ?? (p.author_username ?? uName)) : (p['username'] ?? (p['author_username'] ?? uName))) %}
+{% set pAuthorInitials = mb_strtoupper(mb_substr(pAuthorName != '' ? pAuthorName : 'U', 0, 2, 'UTF-8'), 'UTF-8') %}
+{% set localizedContent = true ? localized_value(pContent) : pContent %}
+{% set snippet = mb_substr(trim(strip_tags(html_entity_decode(localizedContent))), 0, 140, 'UTF-8') %}
+{% set pUrl = thread_url(pThreadId, [], 'post-'  ~  pId) %}
+            <a href="{{ sanitize(pUrl) }}" class="profile-thread-item">
+                <div class="profile-thread-item__avatar user-avatar-wrap relative overflow-hidden inline-flex items-center justify-center">
+                    <div class="avatar-fallback profile-item-avatar absolute inset-0 flex items-center justify-center font-bold" data-avatar-fallback aria-hidden="true">{{ sanitize(pAuthorInitials) }}</div>
+                    {% if itemPAvatar != '' %}
+                        <img src="{{ sanitize(itemPAvatar) }}" alt="{{ sanitize(pAuthorName) }}" data-avatar-img class="user-avatar-img profile-item-avatar w-full h-full object-cover absolute inset-0 opacity-0 transition-opacity duration-200" loading="eager" decoding="async" />
+                    {% endif %}
+                </div>
+                <div class="profile-thread-item__main">
+                    <span class="profile-thread-item__title text-sm">
+                        {{ sanitize(snippet != '' ? snippet : '...') }}
+                    </span>
+                    <span class="profile-thread-item__date">{{ sanitize(true ? format_localized_date(pDate) : substr(pDate, 0, 10)) }}</span>
+                </div>
+            </a>
+        {% endfor %}
+    </div>
+{% endif %}

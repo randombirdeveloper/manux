@@ -49,5 +49,6 @@
         <env name="DB_PASSWORD" value="forum_secret" force="false"/>
         <env name="QUEUE_DRIVER" value="sync"/>
         <env name="OAUTH_ENABLED" value="true"/>
+        <env name="EXTENSIONS_ALLOW_UNSIGNED" value="true"/>
     </php>
 </phpunit>

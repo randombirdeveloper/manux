@@ -1,0 +1,1 @@
+:root{--zenith-primary:#6366f1;--zenith-bg:#090d16;--zenith-surface:#111827;--zenith-border:#1f2937;--zenith-text:#f9fafb}body.theme-zenith{background-color:var(--zenith-bg);color:var(--zenith-text);margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}

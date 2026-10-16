@@ -3,7 +3,7 @@
     "name": "Platform HTTP Kernel",
     "type": "platform",
     "version": "2.0.0",
-    "contractVersion": "3.0",
+    "contractVersion": "4.0",
     "provider": "App\\Providers\\HttpKernelServiceProvider",
     "activation": {
         "mode": "always",
@@ -15,6 +15,7 @@
         "conflicts": []
     },
     "resources": {
+        "config": null,
         "routes": [],
         "translations": [],
         "views": [],
@@ -176,5 +177,15 @@
         "healthChecks": [],
         "seo": [],
         "sitemaps": []
-    }
+    },
+    "requires": {
+        "framework": "^2.0",
+        "php": ">=8.3",
+        "extensions": [],
+        "packages": []
+    },
+    "autoload": {
+        "psr-4": []
+    },
+    "capabilities": []
 }

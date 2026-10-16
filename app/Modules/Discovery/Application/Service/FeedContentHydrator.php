@@ -37,10 +37,7 @@ class FeedContentHydrator
         if ($this->forcedBlogActive !== null) {
             return $this->forcedBlogActive;
         }
-        if (!class_exists(\App\Plugins\BlogPlugin\BlogPlugin::class)) {
-            return false;
-        }
-        return \App\Plugins\BlogPlugin\BlogPlugin::isAttached() || (function_exists('plugin_active') && plugin_active('blog'));
+        return extension_active('blog');
     }
 
     public function hydrateCards(

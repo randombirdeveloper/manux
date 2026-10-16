@@ -41,7 +41,7 @@ trait OverviewTopicQueriesTrait
                     't.views',
                     't.created_at',
                     't.user_id',
-                    't.author_name',
+                    'u.username AS author_name',
                     'u.username',
                     'c.id AS category_id',
                     'c.name AS category_name',
@@ -103,7 +103,7 @@ trait OverviewTopicQueriesTrait
                     't.views',
                     't.created_at',
                     't.user_id',
-                    't.author_name',
+                    'u.username AS author_name',
                     'u.username',
                     'c.id AS category_id',
                     'c.name AS category_name',
@@ -155,7 +155,7 @@ trait OverviewTopicQueriesTrait
                     'p.content',
                     'p.created_at',
                     'p.user_id',
-                    'p.author_name',
+                    'u.username AS author_name',
                     'u.username',
                     't.title AS thread_title',
                     't.slug AS thread_slug',
@@ -178,7 +178,8 @@ trait OverviewTopicQueriesTrait
             }
 
             foreach ($rows as &$row) {
-                $plain = trim(strip_tags((string)($row['content'] ?? '')));
+                $rawContent = localized_value((string)($row['content'] ?? ''));
+                $plain = trim(strip_tags(html_entity_decode($rawContent, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
                 $cleanPlain = (string)preg_replace('/\s+/', ' ', $plain);
                 $row['excerpt'] = mb_strlen($cleanPlain) > 120 ? mb_substr($cleanPlain, 0, 120) . '...' : $cleanPlain;
             }

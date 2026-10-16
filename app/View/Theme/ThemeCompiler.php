@@ -10,19 +10,36 @@ class ThemeCompiler
 {
     private ThemeCustomizer $customizer;
     private string $distPath;
+    private \App\View\ThemeManager $themeManager;
 
-    public function __construct(?ThemeCustomizer $customizer = null, ?string $distPath = null)
+    public function __construct(
+        ?ThemeCustomizer $customizer = null,
+        ?string $distPath = null,
+        ?\App\View\ThemeManager $themeManager = null
+    )
     {
         $this->customizer = $customizer ?? new ThemeCustomizer();
         $this->distPath = $distPath ?? \App\Core\Path::public('assets/css');
+        $this->themeManager = $themeManager ?? new \App\View\ThemeManager();
     }
 
     public function compileThemeCss(string $themeSlug): string
     {
-        $dynamicCss = $this->customizer->generateCustomCss($themeSlug);
-        if (trim($dynamicCss) === '') {
-            $dynamicCss = ":root { --color-primary: #6366f1; --color-background: #09090b; --color-surface: #18181b; --color-border: #27272a; --color-text: #f4f4f5; }";
+        $manifest = $this->themeManager->getThemeManifest($themeSlug);
+        if ($manifest === null) {
+            throw new \InvalidArgumentException(__('theme.v5.activation_invalid'));
         }
+        $resolver = new ThemeTokenResolver($this->themeManager);
+        $variables = $resolver->cssVariables($resolver->resolve($themeSlug));
+        $tokenCss = ':root{';
+        foreach ($variables as $name => $value) {
+            $tokenCss .= $name . ':' . $value . ';';
+        }
+        $tokenCss .= '}';
+        $themeCssFile = $manifest->basePath . '/assets/css/theme.css';
+        $staticThemeCss = is_file($themeCssFile) ? (string)file_get_contents($themeCssFile) : '';
+        $dynamicCss = $this->customizer->generateCustomCss($themeSlug);
+        $dynamicCss = $tokenCss . $staticThemeCss . $dynamicCss;
 
         $minifiedCss = preg_replace('/\s+/', ' ', $dynamicCss);
         $minifiedCss = str_replace(['; ', ': ', ' {', '{ '], [';', ':', '{', '{'], (string)$minifiedCss);

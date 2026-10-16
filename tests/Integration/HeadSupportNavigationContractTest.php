@@ -114,7 +114,7 @@ final class HeadSupportNavigationContractTest extends TestCase
 
     public function testForumHeadPartialContractAttributes(): void
     {
-        $headFilePath = dirname(__DIR__, 2) . '/themes/default/partials/head.php';
+        $headFilePath = dirname(__DIR__, 2) . '/themes/default/partials/head.twig';
         self::assertFileExists($headFilePath);
 
         $headContent = (string)file_get_contents($headFilePath);
@@ -154,12 +154,12 @@ final class HeadSupportNavigationContractTest extends TestCase
 
     public function testForumAndAdminHeadRendersNavigationManifest(): void
     {
-        $forumHeadFile = dirname(__DIR__, 2) . '/themes/default/partials/head.php';
+        $forumHeadFile = dirname(__DIR__, 2) . '/themes/default/partials/head.twig';
         self::assertFileExists($forumHeadFile);
         $forumContent = (string)file_get_contents($forumHeadFile);
         self::assertStringContainsString('renderNavigationManifest()', $forumContent);
 
-        $adminHeadFile = dirname(__DIR__, 2) . '/themes/default/admin/partials/head.php';
+        $adminHeadFile = dirname(__DIR__, 2) . '/themes/default/admin/partials/head.twig';
         self::assertFileExists($adminHeadFile);
         $adminContent = (string)file_get_contents($adminHeadFile);
         self::assertStringContainsString('renderNavigationManifest()', $adminContent);

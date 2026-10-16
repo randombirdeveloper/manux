@@ -205,6 +205,12 @@ return  [
         'type' => 'string',
         'nullable' => true,
       ],
+      'position' =>
+       [
+        'name' => 'position',
+        'type' => 'int',
+        'nullable' => false,
+      ],
     ],
   ],
   'App\\Domain\\Entities\\PostRevision' =>

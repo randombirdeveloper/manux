@@ -8,7 +8,6 @@ use App\Application\Services\ContentAccessService;
 use App\Domain\Entities\User;
 use App\Domain\Repositories\ThreadAdultContentRepositoryInterface;
 use App\Domain\Repositories\UserRepositoryInterface;
-use App\Plugins\PluginManager;
 use DateTime;
 use PHPUnit\Framework\TestCase;
 
@@ -26,11 +25,13 @@ final class AdultContentPluginTest extends TestCase
         $this->users = $this->createMock(UserRepositoryInterface::class);
         $this->service = new ContentAccessService($this->adultRepo, $this->users);
 
-        if (function_exists('app') && app()->has(PluginManager::class)) {
-            $manager = app(PluginManager::class);
-            $manager->enablePlugin('adult_content');
-            $manager->enablePlugin('AdultContentPlugin');
-        }
+        (new \App\Plugins\AdultContentPlugin\AdultContentPluginServiceProvider())->boot(new \Framework\Engine\ExtensionRuntimeContext(new \App\Core\Container(), 'adult_content', ''));
+    }
+
+    protected function tearDown(): void
+    {
+        \App\Events\Hook::removeHooksByOwner('adult_content');
+        parent::tearDown();
     }
 
     public function testNonAdultThreadAllowsAnyUser(): void
@@ -160,8 +161,7 @@ final class AdultContentPluginTest extends TestCase
     {
         $this->adultRepo->method('isAdult')->willReturn(true);
 
-        $manager = app(PluginManager::class);
-        $manager->disablePlugin('adult_content');
+        \App\Events\Hook::removeHooksByOwner('adult_content');
 
         try {
             $adultUser = new User([
@@ -173,7 +173,7 @@ final class AdultContentPluginTest extends TestCase
             self::assertSame('plugin_disabled', $this->service->getAccessDenialReason(50, 10));
             self::assertFalse($this->service->canAccessThread(50, 10));
         } finally {
-            $manager->enablePlugin('adult_content');
+            (new \App\Plugins\AdultContentPlugin\AdultContentPluginServiceProvider())->boot(new \Framework\Engine\ExtensionRuntimeContext(new \App\Core\Container(), 'adult_content', ''));
         }
     }
 

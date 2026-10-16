@@ -23,10 +23,32 @@ final class DirectMessagePluginServiceProvider implements FeatureProviderInterfa
 
     public function register(RegistrationContext $context): void
     {
+        $context->singleton(\App\Http\Controllers\Api\V1\DmChatApiController::class, function () {
+            return new \App\Http\Controllers\Api\V1\DmChatApiController();
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
+        DirectMessagePlugin::setAttached(true);
+
+        \App\View\Theme\ThemeHookEngine::getInstance()->addHook('dm_popover', function (): string {
+            if (!DirectMessagePlugin::isAttached()) {
+                return '';
+            }
+
+            $chatTitle = __('plugins.direct_message.chat_title');
+            $newMsgLabel = __('plugins.direct_message.new_message');
+            $typePlaceholder = __('plugins.direct_message.type_message');
+            $sendLabel = __('plugins.direct_message.send');
+
+            return \App\Core\FileLoader::capture('plugin.direct_message.views.chat_popover', [
+                'chatTitle' => $chatTitle,
+                'newMsgLabel' => $newMsgLabel,
+                'typePlaceholder' => $typePlaceholder,
+                'sendLabel' => $sendLabel,
+            ]);
+        });
     }
 
     public function routes(): array

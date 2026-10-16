@@ -79,7 +79,7 @@ final class MarketplaceCatalogService
                 ],
                 'latest_version' => $row['latest_version'] !== null ? (string)$row['latest_version'] : null,
                 'capabilities' => (array)($manifest['capabilities'] ?? []),
-                'contract_version' => (string)($manifest['contractVersion'] ?? '3.0'),
+                'contract_version' => (string)($manifest['contractVersion'] ?? '4.0'),
             ];
             $nextCursor = (int)$row['id'];
         }
@@ -164,7 +164,7 @@ final class MarketplaceCatalogService
                 'digest' => (string)$row['digest'],
                 'key_id' => (string)$row['key_id'],
                 'published_at' => (string)$row['published_at'],
-                'contract_version' => (string)($manifest['contractVersion'] ?? '3.0'),
+                'contract_version' => (string)($manifest['contractVersion'] ?? '4.0'),
                 'capabilities' => (array)($manifest['capabilities'] ?? []),
             ];
         }

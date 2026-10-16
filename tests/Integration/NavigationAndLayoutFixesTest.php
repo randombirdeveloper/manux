@@ -10,29 +10,29 @@ final class NavigationAndLayoutFixesTest extends TestCase
 {
     public function testOverviewTopicRowEnablesTurboBoost(): void
     {
-        $filePath = dirname(__DIR__, 2) . '/app/Plugins/ForumOverviewPlugin/Resources/views/partials/topic_row.php';
+        $filePath = dirname(__DIR__, 2) . '/app/Plugins/ForumOverviewPlugin/Resources/views/partials/topic_row.twig';
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
         self::assertStringNotContainsString('hx-boost="false"', $content);
-        self::assertStringContainsString('<a href="<?= sanitize($threadUrl) ?>">', $content);
+        self::assertStringContainsString('<a href="{{ sanitize(threadUrl) }}">', $content);
         self::assertStringContainsString('class="overview-item__category">', $content);
     }
 
     public function testOverviewReplyRowEnablesTurboBoost(): void
     {
-        $filePath = dirname(__DIR__, 2) . '/app/Plugins/ForumOverviewPlugin/Resources/views/partials/reply_row.php';
+        $filePath = dirname(__DIR__, 2) . '/app/Plugins/ForumOverviewPlugin/Resources/views/partials/reply_row.twig';
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
         self::assertStringNotContainsString('hx-boost="false"', $content);
-        self::assertStringContainsString('<a href="<?= sanitize($postUrl) ?>">', $content);
+        self::assertStringContainsString('<a href="{{ sanitize(postUrl) }}">', $content);
         self::assertStringContainsString('class="overview-item__category">', $content);
     }
 
     public function testOverviewShellEnablesTurboBoostAndIsolatesPoller(): void
     {
-        $filePath = dirname(__DIR__, 2) . '/app/Plugins/ForumOverviewPlugin/Resources/views/public/shell.php';
+        $filePath = dirname(__DIR__, 2) . '/app/Plugins/ForumOverviewPlugin/Resources/views/public/shell.twig';
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
@@ -43,7 +43,7 @@ final class NavigationAndLayoutFixesTest extends TestCase
 
     public function testHeaderNavUserDropdownEnablesTurboBoost(): void
     {
-        $filePath = dirname(__DIR__, 2) . '/themes/default/partials/header-nav.php';
+        $filePath = dirname(__DIR__, 2) . '/themes/default/partials/header-nav.twig';
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
@@ -54,7 +54,7 @@ final class NavigationAndLayoutFixesTest extends TestCase
 
     public function testHeaderCompactUserDropdownEnablesTurboBoost(): void
     {
-        $filePath = dirname(__DIR__, 2) . '/themes/default/partials/header-compact.php';
+        $filePath = dirname(__DIR__, 2) . '/themes/default/partials/header-compact.twig';
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
@@ -65,7 +65,7 @@ final class NavigationAndLayoutFixesTest extends TestCase
 
     public function testHeaderMobileMenuUserSectionEnablesTurboBoost(): void
     {
-        $filePath = dirname(__DIR__, 2) . '/themes/default/partials/header-mobile-menu.php';
+        $filePath = dirname(__DIR__, 2) . '/themes/default/partials/header-mobile-menu.twig';
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
@@ -125,7 +125,7 @@ final class NavigationAndLayoutFixesTest extends TestCase
 
     public function testThreadShowPlacesStatsInFullWidthContainer(): void
     {
-        $filePath = dirname(__DIR__, 2) . '/themes/default/threads/show.php';
+        $filePath = dirname(__DIR__, 2) . '/themes/default/threads/show.twig';
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
@@ -147,7 +147,7 @@ final class NavigationAndLayoutFixesTest extends TestCase
 
     public function testNavigationSidebarEnablesTurboBoostOnCategories(): void
     {
-        $filePath = dirname(__DIR__, 2) . '/themes/default/partials/navigation-sidebar.php';
+        $filePath = dirname(__DIR__, 2) . '/themes/default/partials/navigation-sidebar.twig';
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
@@ -159,8 +159,8 @@ final class NavigationAndLayoutFixesTest extends TestCase
     public function testSidebarAndMobileMenusExposeCompleteNavigationActions(): void
     {
         $providerPath = dirname(__DIR__, 2) . '/app/Application/Services/ForumNavigationProvider.php';
-        $sidebarPath = dirname(__DIR__, 2) . '/themes/default/partials/navigation-sidebar.php';
-        $mobileMenuPath = dirname(__DIR__, 2) . '/themes/default/partials/header-mobile-menu.php';
+        $sidebarPath = dirname(__DIR__, 2) . '/themes/default/partials/navigation-sidebar.twig';
+        $mobileMenuPath = dirname(__DIR__, 2) . '/themes/default/partials/header-mobile-menu.twig';
 
         $providerContent = (string)file_get_contents($providerPath);
         $sidebarContent = (string)file_get_contents($sidebarPath);
@@ -176,13 +176,13 @@ final class NavigationAndLayoutFixesTest extends TestCase
 
     public function testCategoryDetailSubforumsIncludeDataHrefAndEnableTurboBoost(): void
     {
-        $filePath = dirname(__DIR__, 2) . '/themes/default/categories/show.php';
+        $filePath = dirname(__DIR__, 2) . '/themes/default/categories/show.twig';
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
-        self::assertStringContainsString('data-href="<?= sanitize($fUrl) ?>"', $content);
+        self::assertStringContainsString('data-href="{{ sanitize(fUrl) }}"', $content);
         self::assertStringNotContainsString('hx-boost="false"', $content);
-        self::assertStringContainsString('<a href="<?= sanitize($fUrl) ?>"><?= sanitize($fName) ?></a>', $content);
+        self::assertStringContainsString('<a href="{{ sanitize(fUrl) }}">{{ sanitize(fName) }}</a>', $content);
         self::assertStringContainsString('class="forum-row__subforum-link"', $content);
     }
 

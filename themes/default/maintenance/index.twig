@@ -1,0 +1,230 @@
+{% set config = config ?? [] %}
+{% set theme = (theme ?? 'default') %}
+{% set mode = (mode ?? 'dark') %}
+{% set accent = (accent ?? 'crimson') %}
+{% set preview = (preview is not empty) %}
+{% set canBypass = (can_bypass is not empty) %}
+{% set siteName = (true ? config('app.name', 'Manux') : 'Manux') %}
+{% set title = (config['title'] ?? __('maintenance.default_heading')) %}
+{% set message = (config['message'] ?? __('maintenance.default_message')) %}
+{% set contactEmail = (true ? config('app.contact_email', '') : '') %}
+{% set logoSrc = (true ? config('app.logo', '') : '') %}
+{% set csrfToken = true ? csrf_token() : '' %}
+{% set currentLocale = (request_get('lang') ?? (session_get('locale') ?? 'tr')) %}
+{% set overlayOpacity = (config['overlay_opacity'] ?? 0.82) %}
+{% set animSpeed = (config['animation_speed'] ?? 'normal') %}
+{% set sakuraEnabled = (config['sakura_enabled'] is not defined) or (config['sakura_enabled'] is not empty) %}
+{% set estimatedEndAt = (config['estimated_end_at'] is not empty) ? config['estimated_end_at'] : null %}
+{% set countdownLabels = {'days': {'id': 'val-days', 'lbl': __('maintenance.countdown.days')}, 'hours': {'id': 'val-hours', 'lbl': __('maintenance.countdown.hours')}, 'minutes': {'id': 'val-mins', 'lbl': __('maintenance.countdown.minutes')}, 'seconds': {'id': 'val-secs', 'lbl': __('maintenance.countdown.seconds')}} %}
+{% set modeOptions = {'dark': {'icon': 'fa-moon', 'lbl': __('maintenance.modes.dark')}, 'light': {'icon': 'fa-sun', 'lbl': __('maintenance.modes.light')}, 'midnight': {'icon': 'fa-star', 'lbl': __('maintenance.modes.midnight')}, 'ocean': {'icon': 'fa-water', 'lbl': __('maintenance.modes.ocean')}} %}
+{% set accentOptions = {'crimson': __('maintenance.accents.crimson'), 'emerald': __('maintenance.accents.emerald'), 'indigo': __('maintenance.accents.indigo'), 'amber': __('maintenance.accents.amber'), 'cyan': __('maintenance.accents.cyan')} %}
+{% set bgModeOptions = {'auto': __('maintenance.bg_modes.auto'), 'scrolling': __('maintenance.bg_modes.scrolling'), 'static': __('maintenance.bg_modes.static'), 'solid': __('maintenance.bg_modes.solid')} %}
+{% set dataSaverAttached = extension_active('data_saver') %}
+{% set dataSaverLevels = {'off': __('maintenance.data_saver_levels.off'), 'low': __('maintenance.data_saver_levels.low'), 'medium': __('maintenance.data_saver_levels.medium'), 'high': __('maintenance.data_saver_levels.high'), 'auto': __('maintenance.data_saver_levels.auto')} %}
+<!DOCTYPE html>
+<html lang="{{ sanitize(currentLocale) }}" data-theme="{{ sanitize(mode) }}" data-theme-accent="{{ sanitize(accent) }}" data-preview="{{ preview ? 'true' : 'false' }}" data-anim-speed="{{ sanitize(animSpeed) }}" data-overlay-opacity="{{ overlayOpacity }}" class="mode-{{ sanitize(mode) }} {{ mode == 'light' ? 'light' : 'dark' }} accent-{{ sanitize(accent) }}">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="csrf-token" content="{{ sanitize(csrfToken, 'attr') }}">
+    <title>{{ sanitize(title) }} — {{ sanitize(siteName) }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/themes/default/assets/css/pages/maintenance.css">
+</head>
+<body class="maintenance-body mode-{{ sanitize(mode) }} {{ mode == 'light' ? 'light' : 'dark' }}">
+    <div class="anime-bg-wall" id="anime-bg-wall" aria-hidden="true">
+        {% for t in tracks %}
+            <div class="anime-row"><div class="anime-row-track {{ animSpeed != 'off' ? t['class'] : '' }}">
+                {% for p in t['items'] %}
+                    <img src="{{ sanitize(p) }}" alt="" class="anime-poster-img" width="180" height="260" loading="eager" decoding="async" data-no-data-saver="true">
+                {% endfor %}
+            </div></div>
+        {% endfor %}
+    </div>
+    <div class="anime-bg-overlay" aria-hidden="true"></div><div class="ambient-glow" aria-hidden="true"></div>
+    {% if sakuraEnabled %}<canvas id="sakura-canvas" aria-hidden="true"></canvas>{% endif %}
+    <div class="site-wrapper">
+        <header class="site-header">
+            <div class="header-actions">
+                <div class="lang-switcher" role="group" aria-label="{{ sanitize(__('theme.footer.language')) }}">
+                    {% for lCode, lLabel in {'tr': 'TR', 'en': 'EN', 'de': 'DE'} %}
+                        <a href="?lang={{ lCode }}" class="lang-btn {{ currentLocale == lCode ? 'active' : '' }}">{{ lLabel }}</a>
+                    {% endfor %}
+                </div>
+                {% if sakuraEnabled %}
+                    <button type="button" id="btn-sakura-toggle" class="sakura-toggle-btn active" title="{{ sanitize(__('maintenance.toggle_effects')) }}" aria-label="{{ sanitize(__('maintenance.toggle_effects')) }}" aria-pressed="true">
+                        <span class="sakura-icon-wrap" aria-hidden="true">🌸</span><span class="sakura-label-text">{{ sanitize(__('maintenance.toggle_effects')) }}</span><span class="sakura-status-dot" aria-hidden="true"></span>
+                    </button>
+                {% endif %}
+                <button type="button" id="btn-open-customizer" class="sakura-toggle-btn" title="{{ sanitize(__('maintenance.appearance')) }}" aria-label="{{ sanitize(__('maintenance.appearance')) }}">
+                    <i class="fa-solid fa-palette" aria-hidden="true"></i><span>{{ sanitize(__('maintenance.appearance')) }}</span>
+                </button>
+            </div>
+        </header>
+        <main id="main-content" role="main">
+            {% if preview %}<div class="preview-pill-banner"><i class="fa-solid fa-eye mr-1"></i>{{ sanitize(__('maintenance.preview_banner')) }}</div>{% endif %}
+            <section class="hero-section">
+                <div class="hero-logo-box">
+                    {% if (logoSrc is not empty) %}
+                        <img src="{{ sanitize(logoSrc) }}" alt="{{ sanitize(siteName) }}" class="hero-brand-logo-img" width="54" height="54" loading="eager" decoding="async">
+                    {% else %}
+                        <div class="hero-brand-badge">
+                            <div class="hero-flame-icon-wrap" aria-hidden="true"><i class="fa-solid fa-fire-flame-curved hero-flame-icon"></i></div>
+                            <span class="hero-brand-name">{{ sanitize(siteName) }}<span class="hero-brand-dot">.</span></span>
+                        </div>
+                    {% endif %}
+                </div>
+                <div><div class="period-badge"><span class="status-dot"></span><span>{{ sanitize(__('maintenance.badge_active')) }}</span></div></div>
+                <h1 class="hero-title">{{ sanitize(title) }}</h1>
+                <p class="hero-subtitle">{{ nl2br(sanitize(message)) }}</p>
+            </section>
+            <section class="letter-card glow-card">
+                <div class="border-beam" aria-hidden="true"></div><div class="border-beam-glow" aria-hidden="true"></div>
+                <div class="letter-card-header">
+                    <div class="letter-badge"><span>{{ sanitize(__('maintenance.title')) }}</span></div>
+                    <div class="letter-date-chip"><i class="fa-regular fa-clock mr-1" aria-hidden="true"></i><span id="maintenance-server-clock">{{ date('H:i:s')  ~  ' UTC' }}</span></div>
+                </div>
+                <div class="maintenance-info-grid">
+                    <div class="maintenance-info-card">
+                        <div class="m-info-icon-wrap m-info-icon-primary" aria-hidden="true"><i class="fa-solid fa-database"></i></div>
+                        <div class="m-info-body"><h3 class="m-info-title">{{ sanitize(__('maintenance.info_database_title')) }}</h3><p class="m-info-desc">{{ sanitize(__('maintenance.info_database_desc')) }}</p></div>
+                    </div>
+                    <div class="maintenance-info-card">
+                        <div class="m-info-icon-wrap m-info-icon-success" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></div>
+                        <div class="m-info-body"><h3 class="m-info-title">{{ sanitize(__('maintenance.info_security_title')) }}</h3><p class="m-info-desc">{{ sanitize(__('maintenance.info_security_desc')) }}</p></div>
+                    </div>
+                </div>
+                {% if estimatedEndAt != null %}
+                    <div class="countdown-section" id="maintenance-countdown" data-target-time="{{ sanitize(estimatedEndAt) }}">
+                        <div class="countdown-grid">
+                            {% for cd in countdownLabels %}
+                                <div class="countdown-box"><span class="countdown-val" id="{{ cd['id'] }}">00</span><span class="countdown-lbl">{{ sanitize(cd['lbl']) }}</span></div>
+                            {% endfor %}
+                        </div>
+                        <div id="ongoing-msg" class="countdown-ongoing-text hidden"><i class="fa-solid fa-clock-rotate-left mr-1"></i>{{ sanitize(__('maintenance.ongoing_status')) }}</div>
+                    </div>
+                {% else %}
+                    <div class="system-pulse-box"><span class="system-pulse-dot" aria-hidden="true"></span><span class="system-pulse-text">{{ sanitize(__('maintenance.ongoing_status')) }}</span></div>
+                {% endif %}
+                {% if totalThreads > 0 or totalPosts > 0 or totalUsers > 0 %}
+                    <div class="maintenance-stats-grid">
+                        <div class="m-stat-item"><span class="m-stat-val">{{ number_format(totalThreads) }}</span><span class="m-stat-lbl">{{ sanitize(__('maintenance.stats_threads')) }}</span></div>
+                        <div class="m-stat-item"><span class="m-stat-val">{{ number_format(totalPosts) }}</span><span class="m-stat-lbl">{{ sanitize(__('maintenance.stats_posts')) }}</span></div>
+                        <div class="m-stat-item"><span class="m-stat-val">{{ number_format(totalUsers) }}</span><span class="m-stat-lbl">{{ sanitize(__('maintenance.stats_users')) }}</span></div>
+                    </div>
+                {% endif %}
+                <div class="maintenance-actions-bar">
+                    <button type="button" id="btn-recheck-status" class="btn-m-action btn-m-primary"><i class="fa-solid fa-arrows-rotate"></i><span>{{ sanitize(__('maintenance.recheck')) }}</span></button>
+                    {% if (contactEmail is not empty) %}
+                        <a href="mailto:{{ sanitize(contactEmail) }}" class="btn-m-action btn-m-secondary"><i class="fa-regular fa-envelope"></i><span>{{ sanitize(__('maintenance.support_contact')) }}</span></a>
+                    {% endif %}
+                </div>
+            </section>
+        </main>
+        <footer class="site-footer"><p class="footer-copy">© {{ date('Y') }} {{ sanitize(siteName) }}. {{ sanitize(__('maintenance.title')) }}</p></footer>
+    </div>
+    <div id="appearance-drawer" class="appearance-drawer-backdrop hidden" aria-hidden="true">
+        <div class="appearance-drawer-modal">
+            <div class="appearance-drawer-header">
+                <h3 class="appearance-drawer-title">{{ sanitize(__('maintenance.customizer_title')) }}</h3>
+                <button type="button" id="btn-close-customizer" class="appearance-drawer-close" aria-label="{{ sanitize(__('maintenance.close')) }}">✕</button>
+            </div>
+            <div class="appearance-section">
+                <label class="appearance-section-label">{{ sanitize(__('maintenance.theme_mode')) }}</label>
+                <div class="mode-buttons-grid">
+                    {% for mKey, mOpt in modeOptions %}
+                        <button type="button" data-mode-select="{{ mKey }}" class="btn-m-action btn-m-secondary"><i class="fa-solid {{ mOpt['icon'] }} mr-1"></i> {{ sanitize(mOpt['lbl']) }}</button>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="appearance-section">
+                <label class="appearance-section-label">{{ sanitize(__('maintenance.accent_color')) }}</label>
+                <div class="accent-buttons-row">
+                    {% for aKey, aLabel in accentOptions %}
+                        <button type="button" data-accent-select="{{ aKey }}" title="{{ sanitize(aLabel) }}" aria-label="{{ sanitize(aLabel) }}" class="accent-btn accent-btn-{{ aKey }} {{ accent == aKey ? 'active' : '' }}"><i class="fa-solid fa-check accent-check-icon" aria-hidden="true"></i></button>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="appearance-section">
+                <div class="drawer-section-header">
+                    <label class="appearance-section-label" for="bg-mode-slider">{{ sanitize(__('maintenance.bg_mode')) }}</label>
+                    <span class="drawer-mode-badge" id="bg-mode-badge">{{ sanitize(__('maintenance.bg_modes.auto')) }}</span>
+                </div>
+                <div class="perf-slider-wrapper">
+                    <div class="perf-slider-container">
+                        <div class="perf-slider-track-wrap">
+                            <div class="perf-slider-track-bg"></div>
+                            <div class="perf-slider-track-fill" id="bg-mode-track-fill"></div>
+                            <input type="range" min="0" max="3" step="1" value="0" id="bg-mode-slider" class="perf-slider" aria-label="{{ sanitize(__('maintenance.bg_mode')) }}">
+                        </div>
+                        <div class="perf-slider-ticks" role="tablist">
+                            {% for bIdx, bKey in ['auto', 'scrolling', 'static', 'solid'] %}
+                                <button type="button" class="perf-slider-tick {{ bIdx == 0 ? 'active' : '' }}" data-bg-idx="{{ bIdx }}" data-bg-key="{{ bKey }}" title="{{ sanitize(bgModeOptions[bKey] ?? bKey) }}">
+                                    <span class="perf-slider-tick__dot"></span>
+                                    <span class="perf-slider-tick__label">{{ sanitize(bgModeOptions[bKey] ?? bKey) }}</span>
+                                </button>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% if dataSaverAttached %}
+                <div class="appearance-section">
+                    <div class="drawer-section-header">
+                        <label class="appearance-section-label" for="datasaver-slider">{{ sanitize(__('maintenance.data_saver_title')) }}</label>
+                        <span class="drawer-mode-badge" id="datasaver-badge">{{ sanitize(__('maintenance.data_saver_levels.off')) }}</span>
+                    </div>
+                    <div class="perf-slider-wrapper" id="datasaver-track-wrap">
+                        <div class="perf-slider-container">
+                            <div class="perf-slider-track-wrap">
+                                <div class="perf-slider-track-bg"></div>
+                                <div class="perf-slider-track-fill" id="datasaver-track-fill"></div>
+                                <input type="range" min="0" max="3" step="1" value="0" id="datasaver-slider" class="perf-slider" aria-label="{{ sanitize(__('maintenance.data_saver_title')) }}">
+                            </div>
+                            <div class="perf-slider-ticks" role="tablist">
+                                {% for dIdx, dKey in ['off', 'low', 'medium', 'high'] %}
+                                    <button type="button" class="perf-slider-tick {{ dIdx == 0 ? 'active' : '' }}" data-ds-idx="{{ dIdx }}" data-ds-key="{{ dKey }}" title="{{ sanitize(dataSaverLevels[dKey] ?? dKey) }}">
+                                        <span class="perf-slider-tick__dot"></span>
+                                        <span class="perf-slider-tick__label">{{ sanitize(dataSaverLevels[dKey] ?? dKey) }}</span>
+                                    </button>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="data-saver-auto-footer">
+                        <label class="custom-checkbox-label" for="datasaver-auto-check">
+                            <input type="checkbox" id="datasaver-auto-check" class="custom-checkbox-input">
+                            <span class="custom-checkbox-box" aria-hidden="true"><svg class="custom-check-icon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                            <span class="custom-checkbox-text">{{ sanitize(__('maintenance.data_saver_levels.auto')) }}</span>
+                        </label>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    {% if canBypass %}
+        <aside id="bypass-prompt-card" class="bypass-floating-card" aria-label="{{ sanitize(__('maintenance.bypass.badge')) }}">
+            <div class="bypass-card-inner">
+                <div class="bypass-card-header">
+                    <div class="bypass-badge"><i class="fa-solid fa-shield-halved mr-1"></i><span>{{ sanitize(__('maintenance.bypass.badge')) }}</span></div>
+                    <button type="button" id="btn-dismiss-bypass" class="bypass-btn-close" aria-label="{{ sanitize(__('maintenance.close')) }}">✕</button>
+                </div>
+                <h2 class="bypass-title">{{ sanitize(__('maintenance.bypass.title')) }}</h2>
+                <p class="bypass-desc">{{ sanitize(__('maintenance.bypass.question')) }}</p>
+                <div class="bypass-checkbox-wrap">
+                    <label class="bypass-custom-checkbox-label" for="bypass-remember-check">
+                        <input type="checkbox" id="bypass-remember-check" class="bypass-real-checkbox">
+                        <span class="bypass-custom-box" aria-hidden="true"><svg class="bypass-check-icon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                        <span class="bypass-remember-text">{{ sanitize(__('maintenance.bypass.remember_choice')) }}</span>
+                    </label>
+                </div>
+                <div class="bypass-actions-row">
+                    <button type="button" id="btn-proceed-site" class="btn-bypass-primary"><span>{{ sanitize(__('maintenance.bypass.proceed_site')) }}</span><i class="fa-solid fa-arrow-right bypass-arrow-icon"></i></button>
+                    <button type="button" id="btn-stay-maintenance" class="btn-bypass-secondary"><span>{{ sanitize(__('maintenance.bypass.stay_on_page')) }}</span></button>
+                </div>
+            </div>
+        </aside>
+    {% endif %}
+    <script src="/themes/default/assets/js/pages/maintenance.js"></script>
+</body>
+</html>

@@ -74,11 +74,12 @@ final class UnifiedSearchService
 
             foreach ($threads as $t) {
                 $facetTypes['thread']++;
+                $tTitle = localized_value((string)$t['title']);
                 $items[] = [
                     'type' => 'thread',
                     'id' => (int)$t['id'],
-                    'title' => (string)$t['title'],
-                    'snippet' => $this->createSnippet((string)$t['title'], $cleanQuery),
+                    'title' => $tTitle,
+                    'snippet' => $this->createSnippet($tTitle, $cleanQuery),
                     'url' => '/thread/' . ($t['slug'] ?: $t['id']),
                     'score' => 1.0,
                     'category_id' => (int)($t['category_id'] ?? 0),
@@ -105,7 +106,7 @@ final class UnifiedSearchService
                     'type' => 'post',
                     'id' => (int)$p['id'],
                     'title' => 'Post in Thread #' . $p['thread_id'],
-                    'snippet' => $this->createSnippet((string)$p['content'], $cleanQuery),
+                    'snippet' => $this->createSnippet(localized_value((string)$p['content']), $cleanQuery),
                     'url' => '/thread/' . $p['thread_id'] . '#post-' . $p['id'],
                     'score' => 0.8,
                     'created_at' => (string)($p['created_at'] ?? ''),
@@ -129,11 +130,12 @@ final class UnifiedSearchService
 
             foreach ($animes as $a) {
                 $facetTypes['anime']++;
+                $aTitle = localized_value((string)$a['title']);
                 $items[] = [
                     'type' => 'anime',
                     'id' => (int)$a['id'],
-                    'title' => (string)$a['title'],
-                    'snippet' => $this->createSnippet((string)($a['synopsis'] ?? $a['title']), $cleanQuery),
+                    'title' => $aTitle,
+                    'snippet' => $this->createSnippet(localized_value((string)($a['synopsis'] ?? $aTitle)), $cleanQuery),
                     'url' => '/anime/' . $a['id'],
                     'score' => 0.9,
                     'created_at' => date('Y-m-d H:i:s'),
@@ -191,7 +193,7 @@ final class UnifiedSearchService
 
     private function createSnippet(string $content, string $query): string
     {
-        $clean = strip_tags($content);
+        $clean = strip_tags(localized_value($content));
         $pos = mb_stripos($clean, $query, 0, 'UTF-8');
         if ($pos === false) {
             return mb_substr($clean, 0, 120, 'UTF-8');

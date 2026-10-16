@@ -55,7 +55,7 @@ final class ThemeDefaultsServiceTest extends TestCase
         $defaults = $this->defaultsService->getDefaults('default', 'default');
 
         self::assertSame('dark', $defaults['mode']);
-        self::assertSame('crimson', $defaults['accent']);
+        self::assertSame('#eb1536', $defaults['accent']);
         self::assertSame('comfortable', $defaults['density']);
         self::assertSame('md', $defaults['font_scale']);
         self::assertSame('off', $defaults['optimization_default']);
@@ -115,7 +115,7 @@ final class ThemeDefaultsServiceTest extends TestCase
     public function testResolutionServiceUsesSiteDefaultsWhenNoUserPref(): void
     {
         self::assertSame('dark', $this->resolutionService->resolveMode());
-        self::assertSame('crimson', $this->resolutionService->resolveAccent());
+        self::assertSame('#eb1536', $this->resolutionService->resolveAccent());
 
         $this->defaultsService->saveDefaults('default', [
             'mode' => 'midnight',

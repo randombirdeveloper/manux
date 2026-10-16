@@ -115,7 +115,7 @@ class AdminTopicController extends AbstractAdminController
         foreach ($threads as $t) {
             $tableBuilder->addRow([
                 'id' => $t->id,
-                'title' => $t->title,
+                'title' => localized_value((string)($t->title ?? '')),
                 'user_id' => $t->user_id ?? 0,
                 'views' => $t->views ?? 0,
                 'is_locked' => $t->is_locked ?? false,

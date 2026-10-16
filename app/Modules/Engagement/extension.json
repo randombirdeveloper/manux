@@ -3,7 +3,7 @@
     "name": "Engagement",
     "type": "module",
     "version": "2.0.0",
-    "contractVersion": "3.0",
+    "contractVersion": "4.0",
     "provider": "App\\Modules\\Engagement\\EngagementServiceProvider",
     "activation": {
         "mode": "default",
@@ -28,29 +28,52 @@
         "translations"
     ],
     "resources": {
+        "config": null,
         "routes": [
             {
                 "path": "Infrastructure/Http/Routes/web.php",
-                "scope": "web"
+                "scope": "web",
+                "registration": "declarative"
             },
             {
                 "path": "Infrastructure/Http/Routes/api.php",
-                "scope": "api"
+                "scope": "api",
+                "registration": "declarative"
             }
         ],
         "translations": [
             {
                 "path": "Resources/lang",
-                "namespace": "engagement"
+                "namespace": "engagement",
+                "registration": "declarative"
             }
-        ]
+        ],
+        "views": [],
+        "assets": []
     },
-    "contributions": [],
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    },
     "migration": {
         "features": [
             "reactions",
             "badges"
         ],
         "consumer": "App\\Modules\\Engagement\\Application\\Service\\EngagementMigrationConsumer"
+    },
+    "requires": {
+        "framework": "^2.0",
+        "php": ">=8.3",
+        "extensions": [],
+        "packages": []
     }
 }

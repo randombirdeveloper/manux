@@ -8,9 +8,8 @@ use App\Core\Container;
 use App\Http\Router;
 use App\Plugins\HoneypotAuthPlugin\Controllers\FakeAdminLoginController;
 use App\Plugins\HoneypotAuthPlugin\Migrations\CreateHoneypotLoginsTable;
-use App\Plugins\PluginInterface;
 
-class HoneypotAuthPlugin implements PluginInterface
+class HoneypotAuthPlugin
 {
     private static bool $attached = false;
     private string $routePath;
@@ -57,14 +56,14 @@ class HoneypotAuthPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(FakeAdminLoginController::class, function () {
-            return new FakeAdminLoginController();
-        });
+        (new HoneypotAuthPluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
         self::$attached = true;
+
+        (new HoneypotAuthPluginServiceProvider())->boot($container);
 
         if ($container->has(Router::class)) {
             $router = $container->get(Router::class);
@@ -81,6 +80,11 @@ class HoneypotAuthPlugin implements PluginInterface
         $path = $this->routePath;
         $router->get($path, [FakeAdminLoginController::class, 'showLogin']);
         $router->post($path, [FakeAdminLoginController::class, 'handleLoginAttempt']);
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

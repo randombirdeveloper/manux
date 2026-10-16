@@ -102,6 +102,7 @@ class AdminCustomPageController
             ->text('title', ['label' => $this->translator->trans('plugins.page_builder.page_title'), 'required' => true])
             ->text('slug', ['label' => $this->translator->trans('plugins.page_builder.page_slug')])
             ->textarea('content', ['label' => $this->translator->trans('plugins.page_builder.content'), 'rows' => 8])
+            ->textarea('layout_data', ['label' => $this->translator->trans('plugins.page_builder.layout_data'), 'rows' => 6])
             ->text('meta_title', ['label' => $this->translator->trans('plugins.page_builder.meta_title')])
             ->textarea('meta_description', ['label' => $this->translator->trans('plugins.page_builder.meta_description'), 'rows' => 2])
             ->text('meta_keywords', ['label' => $this->translator->trans('plugins.page_builder.meta_keywords')])
@@ -131,6 +132,13 @@ class AdminCustomPageController
             $page->title = $title;
             $page->slug = $slug;
             $page->content_json = (string)($body['content'] ?? '');
+            $layoutRaw = trim((string)($body['layout_data'] ?? ''));
+            if ($layoutRaw !== '') {
+                $decoded = json_decode($layoutRaw, true);
+                if (is_array($decoded)) {
+                    $page->layout_data = json_encode($decoded, JSON_UNESCAPED_UNICODE) ?: null;
+                }
+            }
             $page->meta_title = !empty($body['meta_title']) ? (string)$body['meta_title'] : null;
             $page->meta_description = !empty($body['meta_description']) ? (string)$body['meta_description'] : null;
             $page->meta_keywords = !empty($body['meta_keywords']) ? (string)$body['meta_keywords'] : null;
@@ -154,6 +162,7 @@ class AdminCustomPageController
             ->text('title', ['label' => $this->translator->trans('plugins.page_builder.page_title'), 'value' => $page->title, 'required' => true])
             ->text('slug', ['label' => $this->translator->trans('plugins.page_builder.page_slug'), 'value' => $page->slug, 'required' => true])
             ->textarea('content', ['label' => $this->translator->trans('plugins.page_builder.content'), 'value' => $page->content_json ?? '', 'rows' => 8])
+            ->textarea('layout_data', ['label' => $this->translator->trans('plugins.page_builder.layout_data'), 'value' => $page->layout_data ?? '', 'rows' => 6])
             ->text('meta_title', ['label' => $this->translator->trans('plugins.page_builder.meta_title'), 'value' => $page->meta_title ?? ''])
             ->textarea('meta_description', ['label' => $this->translator->trans('plugins.page_builder.meta_description'), 'value' => $page->meta_description ?? '', 'rows' => 2])
             ->text('meta_keywords', ['label' => $this->translator->trans('plugins.page_builder.meta_keywords'), 'value' => $page->meta_keywords ?? ''])
@@ -177,6 +186,17 @@ class AdminCustomPageController
             $page->title = trim((string)($body['title'] ?? $page->title));
             $page->slug = trim((string)($body['slug'] ?? $page->slug));
             $page->content_json = (string)($body['content'] ?? $page->content_json);
+            if (array_key_exists('layout_data', $body)) {
+                $layoutRaw = trim((string)$body['layout_data']);
+                if ($layoutRaw === '') {
+                    $page->layout_data = null;
+                } else {
+                    $decoded = json_decode($layoutRaw, true);
+                    if (is_array($decoded)) {
+                        $page->layout_data = json_encode($decoded, JSON_UNESCAPED_UNICODE) ?: null;
+                    }
+                }
+            }
             $page->meta_title = !empty($body['meta_title']) ? (string)$body['meta_title'] : null;
             $page->meta_description = !empty($body['meta_description']) ? (string)$body['meta_description'] : null;
             $page->meta_keywords = !empty($body['meta_keywords']) ? (string)$body['meta_keywords'] : null;

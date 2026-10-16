@@ -54,7 +54,6 @@ final class TestDatabaseLifecycle
     public function reset(): string
     {
         Container::setInstance(null);
-        \App\Plugins\PluginManager::setStaticInstance(null);
         $this->resetSession();
         \App\Events\Hook::clearHooks();
         gc_collect_cycles();
@@ -197,13 +196,6 @@ final class TestDatabaseLifecycle
         $container->instance(\App\Application\Contracts\MediaManagerInterface::class, new \App\Infrastructure\Services\DefaultMediaManager($connection));
         $container->instance(\App\Application\Contracts\AnnouncementRepositoryInterface::class, new \App\Infrastructure\Services\DefaultAnnouncementRepository($connection));
         $container->instance(\App\Application\Contracts\SpotlightSearchProviderInterface::class, new \App\Infrastructure\Services\DefaultSpotlightSearchProvider($connection));
-
-        $container->singleton(\App\Plugins\PluginManager::class, function () use ($container, $connection) {
-            $pm = new \App\Plugins\PluginManager($container, $connection);
-            $pm->loadPlugins();
-            $pm->bootPlugins();
-            return $pm;
-        });
 
         (new \App\Providers\LoggingServiceProvider($container))->register();
         (new \App\Providers\DatabaseServiceProvider($container))->register();

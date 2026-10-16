@@ -19,6 +19,7 @@ use App\Http\Router;
 final class ApplicationBootstrap
 {
     private static bool $bootstrapped = false;
+    private static array $loadedEnvPaths = [];
 
     public static function createHttpApp(?string $baseDir = null): App
     {
@@ -27,6 +28,7 @@ final class ApplicationBootstrap
         self::initializeCore();
 
         $container = new Container();
+        $container->loadCompiledCache();
 
         $router = new Router($container);
         $container->instance(Router::class, $router);
@@ -48,6 +50,7 @@ final class ApplicationBootstrap
         self::initializeCore();
 
         $container = new Container();
+        $container->loadCompiledCache();
 
         $bootCoordinator = new AppBootCoordinator($base);
         $bootCoordinator->boot($container);
@@ -62,7 +65,7 @@ final class ApplicationBootstrap
         }
 
         $envPath = $baseDir . '/.env';
-        if (file_exists($envPath)) {
+        if (!isset(self::$loadedEnvPaths[$envPath]) && file_exists($envPath)) {
             $lines = file($envPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
             if (is_array($lines)) {
                 foreach ($lines as $line) {
@@ -85,6 +88,7 @@ final class ApplicationBootstrap
                     }
                 }
             }
+            self::$loadedEnvPaths[$envPath] = true;
         }
 
         $guard = new EnvironmentGuard();
@@ -103,5 +107,6 @@ final class ApplicationBootstrap
     public static function reset(): void
     {
         self::$bootstrapped = false;
+        self::$loadedEnvPaths = [];
     }
 }

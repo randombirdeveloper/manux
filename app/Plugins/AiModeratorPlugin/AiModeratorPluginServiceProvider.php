@@ -23,10 +23,28 @@ final class AiModeratorPluginServiceProvider implements FeatureProviderInterface
 
     public function register(RegistrationContext $context): void
     {
+        $context->singleton(\App\Moderation\Adapters\RuleBasedModeratorAdapter::class, function () {
+            return new \App\Moderation\Adapters\RuleBasedModeratorAdapter();
+        });
+
+        $context->singleton(\App\Moderation\Services\QuarantineService::class, function () {
+            return new \App\Moderation\Services\QuarantineService();
+        });
+
+        $context->singleton(\App\Application\Contracts\AiModeratorInterface::class, \App\Infrastructure\Services\DefaultAiModerator::class);
+
+        $context->singleton(\App\Plugins\AiModeratorPlugin\Controllers\AiModeratorApiController::class, function () use ($context) {
+            return new \App\Plugins\AiModeratorPlugin\Controllers\AiModeratorApiController(
+                $context->get(\App\Moderation\Adapters\RuleBasedModeratorAdapter::class),
+                $context->get(\App\Moderation\Services\QuarantineService::class),
+                $context->get(\App\Application\Contracts\AiModeratorInterface::class)
+            );
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
+        AiModeratorPlugin::setAttached(true);
     }
 
     public function routes(): array

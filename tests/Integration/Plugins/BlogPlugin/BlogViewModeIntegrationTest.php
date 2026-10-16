@@ -10,17 +10,17 @@ final class BlogViewModeIntegrationTest extends TestCase
 {
     public function testViewTemplateContainsLayoutModeSlotsAndAttributes(): void
     {
-        $viewFile = dirname(__DIR__, 4) . '/app/Plugins/BlogPlugin/Resources/views/frontend/index.php';
+        $viewFile = dirname(__DIR__, 4) . '/app/Plugins/BlogPlugin/Resources/views/frontend/index.twig';
         self::assertFileExists($viewFile);
 
         $content = (string)file_get_contents($viewFile);
 
-        self::assertStringContainsString('data-layout-mode="<?= sanitize($layoutMode) ?>"', $content);
+        self::assertStringContainsString('data-layout-mode="{{ sanitize(layoutMode) }}"', $content);
         self::assertStringContainsString('blog-view-toggle', $content);
         self::assertStringContainsString('data-blog-view-mode="top"', $content);
         self::assertStringContainsString('data-blog-view-mode="sidebar"', $content);
-        self::assertStringContainsString('aria-pressed="<?= $layoutMode === \'top\' ? \'true\' : \'false\' ?>"', $content);
-        self::assertStringContainsString('aria-pressed="<?= $layoutMode === \'sidebar\' ? \'true\' : \'false\' ?>"', $content);
+        self::assertStringContainsString('aria-pressed="{{ layoutMode == \'top\' ? \'true\' : \'false\' }}"', $content);
+        self::assertStringContainsString('aria-pressed="{{ layoutMode == \'sidebar\' ? \'true\' : \'false\' }}"', $content);
         self::assertStringContainsString('id="blog-filters-top-slot"', $content);
         self::assertStringContainsString('id="blog-sidebar-slot"', $content);
         self::assertStringContainsString('id="blog-widgets-bottom-slot"', $content);
@@ -30,7 +30,7 @@ final class BlogViewModeIntegrationTest extends TestCase
 
     public function testViewTemplateContainsModernFilterFormAndToggleElements(): void
     {
-        $viewFile = dirname(__DIR__, 4) . '/app/Plugins/BlogPlugin/Resources/views/frontend/index.php';
+        $viewFile = dirname(__DIR__, 4) . '/app/Plugins/BlogPlugin/Resources/views/frontend/index.twig';
         self::assertFileExists($viewFile);
 
         $content = (string)file_get_contents($viewFile);
@@ -88,13 +88,13 @@ final class BlogViewModeIntegrationTest extends TestCase
 
     public function testViewTemplateContainsBreadcrumbAndHeaderCardElements(): void
     {
-        $viewFile = dirname(__DIR__, 4) . '/app/Plugins/BlogPlugin/Resources/views/frontend/index.php';
+        $viewFile = dirname(__DIR__, 4) . '/app/Plugins/BlogPlugin/Resources/views/frontend/index.twig';
         self::assertFileExists($viewFile);
 
         $content = (string)file_get_contents($viewFile);
 
         self::assertStringContainsString('blog-breadcrumb-wrap', $content);
-        self::assertStringContainsString('breadcrumbComponent', $content);
+        self::assertStringContainsString("render_partial('breadcrumbs'", $content);
         self::assertStringContainsString('blog-header-card', $content);
         self::assertStringContainsString('blog-header-card__left', $content);
         self::assertStringContainsString('blog-header-card__icon-box', $content);

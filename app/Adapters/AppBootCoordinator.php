@@ -6,10 +6,13 @@ namespace App\Adapters;
 
 use App\Adapters\Extension\AppBootCoordinatorFactory;
 use App\Adapters\Extension\AppInstallerRegistryFactory;
+use App\Adapters\Extension\ExtensionFeatureAvailability;
 use App\Core\Container;
+use App\Core\Features\FeatureAvailabilityInterface;
 use App\Core\Path;
 use App\Http\Router;
 use Framework\Contracts\Extension\ExtensionRuntimeSnapshot;
+use Framework\Contracts\Extension\ExtensionFeatureAvailabilityInterface;
 use Framework\Contracts\Extension\ExtensionScope;
 use Framework\Contracts\Extension\ExtensionStateRepositoryInterface;
 use Framework\Contracts\RouterInterface;
@@ -20,6 +23,7 @@ final class AppBootCoordinator
 {
     private BootCoordinator $coordinator;
     private ContributionInstallerRegistry $installerRegistry;
+    private ?ExtensionStateRepositoryInterface $stateRepository;
 
     public function __construct(
         ?string $rootDir = null,
@@ -32,6 +36,7 @@ final class AppBootCoordinator
         $baseDir = $rootDir ?? Path::base();
         $targetContainer = $container ?? Container::getInstance();
         $targetScope = $scope ?? ExtensionScope::global();
+        $this->stateRepository = $stateRepository;
 
         $factory = new AppBootCoordinatorFactory($baseDir);
         $this->coordinator = $factory->createCoordinator($targetContainer, $router, $stateRepository, $targetScope, $sourceDirs);
@@ -50,6 +55,42 @@ final class AppBootCoordinator
 
     public function boot(Container $container, ?Router $router = null): ExtensionRuntimeSnapshot
     {
-        return $this->coordinator->boot($container);
+        $snapshot = $this->coordinator->boot($container);
+        $stateRepo = $this->stateRepository;
+        if ($stateRepo === null && $container->hasBindingOrInstance(ExtensionStateRepositoryInterface::class)) {
+            $resolved = $container->get(ExtensionStateRepositoryInterface::class);
+            if ($resolved instanceof ExtensionStateRepositoryInterface) {
+                $stateRepo = $resolved;
+            }
+        }
+        $availability = new ExtensionFeatureAvailability($this->coordinator->getCompiledSnapshot() ?? $snapshot, $stateRepo);
+        $container->instance(ExtensionFeatureAvailabilityInterface::class, $availability);
+        $container->instance(FeatureAvailabilityInterface::class, $availability);
+
+        $compiledSnapshot = $this->coordinator->getCompiledSnapshot();
+        $selectedTheme = $compiledSnapshot?->getSelectedTheme() ?? \App\View\Theme\ThemeManifest::BASE_ID;
+        $selectedManifest = $compiledSnapshot?->getManifest($selectedTheme);
+        $themeData = $selectedManifest?->getTheme();
+        $selectedSlug = is_array($themeData) && is_string($themeData['slug'] ?? null)
+            ? (string)$themeData['slug']
+            : (str_starts_with($selectedTheme, 'theme_') ? substr($selectedTheme, 6) : $selectedTheme);
+        $themeManager = new \App\View\ThemeManager($selectedSlug);
+        if ($themeManager->getThemeManifest($selectedSlug) === null) {
+            $themeManager = new \App\View\ThemeManager();
+        }
+        $previewToken = $_GET['theme_preview'] ?? ($GLOBALS['_GET']['theme_preview'] ?? null);
+        if (is_string($previewToken) && $previewToken !== '') {
+            $themeManager->applyPreviewToken($previewToken);
+        }
+        $container->instance(\App\View\ThemeManager::class, $themeManager);
+        $themeDefaults = $container->has(\App\Modules\Experience\Application\Service\ThemeDefaultsService::class)
+            ? $container->get(\App\Modules\Experience\Application\Service\ThemeDefaultsService::class)
+            : null;
+        $container->instance(\App\View\TemplateEngine::class, new \App\View\TemplateEngine(
+            themeManager: $themeManager,
+            themeDefaultsService: $themeDefaults instanceof \App\Modules\Experience\Application\Service\ThemeDefaultsService ? $themeDefaults : null
+        ));
+
+        return $snapshot;
     }
 }

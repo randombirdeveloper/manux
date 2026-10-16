@@ -1,0 +1,21 @@
+{% set model = ((stateModel is defined and stateModel is not null)) and is_object(stateModel) ? stateModel : null %}
+{% set empty = empty ?? [] %}
+{% set currentState = model != null ? model.state : (empty['state'] ?? 'empty') %}
+{% set icon = sanitize(model != null ? model.icon : (empty['icon'] ?? 'inbox')) %}
+{% set title = sanitize(model != null and model.titleKey != ''
+    ? __(model.titleKey, model.translationParams)
+    : (empty['title'] ?? '')) %}
+{% set description = sanitize(model != null and model.descriptionKey != ''
+    ? __(model.descriptionKey, model.translationParams)
+    : (empty['description'] ?? '')) %}
+{% set actionUrl = sanitize(model != null ? model.actionUrl : (empty['actionUrl'] ?? '')) %}
+{% set actionLabel = sanitize(model != null and model.actionLabelKey != ''
+    ? __(model.actionLabelKey, model.translationParams)
+    : (empty['actionLabel'] ?? '')) %}
+{% set variant = sanitize(model != null ? model.variant : (empty['variant'] ?? 'neutral')) %}
+{% set actions = [] %}
+{% if actionUrl != '' and actionLabel != '' %}
+{% set actions = (actions ?? [])|merge([{'label': actionLabel, 'href': actionUrl, 'variant': 'btn--primary'}]) %}
+{% endif %}
+{% set normIcon = str_starts_with(icon, 'fa-') ? icon : 'fa-solid fa-'  ~  icon %}
+{{ renderStatusCard({'variant': variant, 'icon': normIcon, 'title': title, 'message': description, 'actions': actions, 'role': currentState == 'error' ? 'alert' : 'status', 'class': 'empty-state-card my-4', 'attrs': {'data-component': 'empty-state', 'data-state': currentState, 'aria-live': 'polite'}}) }}

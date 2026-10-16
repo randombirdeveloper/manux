@@ -66,8 +66,8 @@ final class FileExtensionSnapshotRepository implements RuntimeSnapshotRepository
             (string)($data['fingerprint'] ?? ''),
             (int)($data['timestamp'] ?? time()),
             $scope,
-            (string)($data['buildId'] ?? 'v3'),
-            (string)($data['schemaVersion'] ?? '3.0'),
+            (string)($data['buildId'] ?? 'v4'),
+            (string)($data['schemaVersion'] ?? '4.0'),
             (array)($data['activeCapabilities'] ?? []),
             (array)($data['services'] ?? []),
             (array)($data['themes'] ?? [])

@@ -22,7 +22,6 @@ final class PluginAdminServiceStatusTest extends TestCase
 
         $this->stateStore = new InMemoryExtensionStateStore();
         $this->service = new PluginAdminService(
-            pluginManager: null,
             stateStore: $this->stateStore
         );
     }

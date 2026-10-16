@@ -2,7 +2,7 @@
     "id": "forum_overview",
     "type": "plugin",
     "version": "1.0.0",
-    "contractVersion": "3.0",
+    "contractVersion": "4.0",
     "provider": "App\\Plugins\\ForumOverviewPlugin\\ForumOverviewPluginServiceProvider",
     "dependencies": {
         "required": [
@@ -17,21 +17,31 @@
         }
     },
     "resources": {
+        "config": null,
         "routes": [
-            "Infrastructure/Http/Routes/web.php"
+            {
+                "path": "Infrastructure/Http/Routes/web.php",
+                "registration": "provider"
+            }
         ],
         "translations": [
-            "Resources/lang"
+            {
+                "path": "Resources/lang",
+                "registration": "provider"
+            }
         ],
         "views": [
-            "Resources/views"
-        ]
+            {
+                "path": "Resources/views",
+                "registration": "provider"
+            }
+        ],
+        "assets": []
     },
     "capabilities": [
         "database",
         "admin_routes"
     ],
-    "minFrameworkVersion": "1.0.0",
     "name": "Forum Overview",
     "activation": {
         "mode": "default",
@@ -43,5 +53,21 @@
         "extensions": [],
         "packages": []
     },
-    "contributions": []
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    },
+    "author": "Forum Core Team",
+    "description": "Comprehensive activity and statistics overview for the forum home page and Page Builder.",
+    "admin": {
+        "settingsRoute": "admin.plugins.forum_overview"
+    }
 }

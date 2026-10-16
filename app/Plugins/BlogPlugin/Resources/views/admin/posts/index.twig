@@ -1,0 +1,114 @@
+{% set posts = posts ?? [] %}
+{% set currentPage = (currentPage ?? 1) %}
+{% set totalPages = (totalPages ?? 1) %}
+{% set totalCount = (totalCount ?? 0) %}
+{% set currentStatus = (currentStatus ?? '') %}
+<div class="admin-content-shell">
+    <div class="admin-page-header">
+        <div class="admin-page-header__title">
+            <h1><i class="fa-solid fa-list text-indigo-400 mr-2"></i> {{ sanitize(__('blog.admin.posts')) }}</h1>
+            <span class="badge badge--neutral">{{ totalCount }}</span>
+        </div>
+        <div class="admin-page-header__actions">
+            <a href="{{ sanitize(route('blog.author.create')) }}" class="btn btn--primary btn--sm" target="_blank">
+                <i class="fa-solid fa-plus mr-1"></i> {{ sanitize(__('blog.nav.new_article')) }}
+            </a>
+        </div>
+    </div>
+
+    <div class="admin-tabs-nav mb-4">
+        <a href="{{ sanitize(route('admin.blog.posts')) }}" class="admin-tab{{ (currentStatus == '' or currentStatus == 'all') ? ' is-active' : '' }}">
+            {{ sanitize(__('blog.common.all')) }}
+        </a>
+        <a href="{{ sanitize(route('admin.blog.posts')  ~  '?status=published') }}" class="admin-tab{{ currentStatus == 'published' ? ' is-active' : '' }}">
+            {{ sanitize(__('blog.author.status_published')) }}
+        </a>
+        <a href="{{ sanitize(route('admin.blog.posts')  ~  '?status=draft') }}" class="admin-tab{{ currentStatus == 'draft' ? ' is-active' : '' }}">
+            {{ sanitize(__('blog.author.status_draft')) }}
+        </a>
+        <a href="{{ sanitize(route('admin.blog.posts')  ~  '?status=trashed') }}" class="admin-tab{{ currentStatus == 'trashed' ? ' is-active' : '' }}">
+            {{ sanitize(__('blog.author.status_trashed')) }}
+        </a>
+    </div>
+
+    <div class="admin-card">
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{ sanitize(__('blog.editor.heading')) }}</th>
+                        <th scope="col">{{ sanitize(__('blog.common.author')) }}</th>
+                        <th scope="col">{{ sanitize(__('blog.admin.col_ai')) }}</th>
+                        <th scope="col">{{ sanitize(__('blog.common.status')) }}</th>
+                        <th scope="col">{{ sanitize(__('blog.common.views')) }}</th>
+                        <th scope="col">{{ sanitize(__('blog.common.date')) }}</th>
+                        <th scope="col">{{ sanitize(__('blog.author.actions')) }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if (posts is empty) %}
+                        <tr>
+                            <td colspan="7" class="text-center py-6 text-muted-foreground">{{ sanitize(__('blog.common.no_records')) }}</td>
+                        </tr>
+                    {% else %}
+                        {% for post in posts %}
+                            {% set rev = post.getCurrentRevision() %}
+{% set author = post.getAuthorData() %}
+{% set status = post.getStatus() %}
+{% set isAi = rev ? rev.isAiGenerated() : post.isAiGenerated() %}
+                            <tr>
+                                <td>
+                                    <strong>{{ sanitize(rev ? rev.getTitle() : post.getSlug()) }}</strong>
+                                    <div class="text-xs text-muted-foreground">{{ sanitize(route('blog.show', {'slug': post.getSlug()})) }}</div>
+                                </td>
+                                <td>{{ sanitize(author['username'] ?? __('blog.common.anonymous_author')) }}</td>
+                                <td>
+                                    {% if isAi %}
+                                        <span class="badge badge--warning text-xs"><i class="fa-solid fa-robot mr-1"></i> {{ sanitize(__('blog.admin.col_ai')) }}</span>
+                                    {% else %}
+                                        <span class="text-xs text-muted-foreground">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if status.value == 'published' %}
+                                        <span class="badge badge--success">{{ sanitize(__('blog.author.status_published')) }}</span>
+                                    {% elseif status.value == 'trashed' %}
+                                        <span class="badge badge--danger">{{ sanitize(__('blog.author.status_trashed')) }}</span>
+                                    {% else %}
+                                        <span class="badge badge--neutral">{{ sanitize(__('blog.author.status_draft')) }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ post.getViewCount() }}</td>
+                                <td>{{ date('d.m.Y', strtotime(post.getCreatedAt())) }}</td>
+                                <td>
+                                    <div class="flex items-center gap-2">
+                                        <a href="{{ sanitize(route('blog.author.edit', {'id': post.getId()})) }}" class="btn btn--secondary btn--xs" target="_blank">
+                                            <i class="fa-solid fa-pen"></i>
+                                        </a>
+                                        {% if status.value == 'published' %}
+                                            <a href="{{ sanitize(route('blog.show', {'slug': post.getSlug()})) }}" class="btn btn--secondary btn--xs" target="_blank">
+                                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if totalPages > 1 %}
+            <div class="p-4 border-t border-white/5 flex justify-center">
+                <nav class="blog-pagination">
+                    {% for i in (1)..(totalPages) %}
+                        <a href="{{ sanitize(route('admin.blog.posts')  ~  '?page='  ~  i  ~  (currentStatus != '' ? '&status='  ~  urlencode(currentStatus) : '')) }}" class="blog-pagination__link{{ i == currentPage ? ' is-active' : '' }}">
+                            {{ i }}
+                        </a>
+                    {% endfor %}
+                </nav>
+            </div>
+        {% endif %}
+    </div>
+</div>

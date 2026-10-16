@@ -2850,6 +2850,41 @@
             "plugin_already_exists": "Plugin already exists!",
             "plugin_created_success": "Plugin created successfully: :name",
             "plugin_manage_desc": "Inspect and manage active framework plugins",
+            "plugin_list_desc": "List plugins from the standard extension catalog",
+            "plugin_info_desc": "Display standard manifest and runtime status for a plugin",
+            "plugin_enable_desc": "Enable a mutable plugin in the extension state repository",
+            "plugin_disable_desc": "Disable a mutable plugin in the extension state repository",
+            "plugin_toggle_desc": "Toggle a mutable plugin in the extension state repository",
+            "plugin_none_found": "No standard plugin manifests were found.",
+            "plugin_id_required": "A plugin ID or name is required.",
+            "plugin_not_found": "Plugin :id was not found in the extension catalog.",
+            "plugin_immutable": "Plugin :id has an immutable activation policy.",
+            "plugin_update_failed": "Plugin :id could not be read after the state update.",
+            "plugin_status_updated": "Plugin :id is now :status.",
+            "plugin_summary": "Total plugins: :total (Active: :active, Inactive: :inactive)",
+            "plugin_column_id": "ID",
+            "plugin_column_name": "Name",
+            "plugin_column_version": "Version",
+            "plugin_column_status": "Status",
+            "plugin_column_source": "Source",
+            "plugin_source_custom": "custom",
+            "plugin_details_title": "Plugin details: :name",
+            "plugin_detail_line": ":label: :value",
+            "plugin_field_id": "ID",
+            "plugin_field_name": "Name",
+            "plugin_field_version": "Version",
+            "plugin_field_author": "Author",
+            "plugin_field_status": "Status",
+            "plugin_field_provider": "Provider",
+            "plugin_field_directory": "Directory",
+            "plugin_field_description": "Description",
+            "plugin_field_contract": "Contract",
+            "plugin_field_activation": "Activation",
+            "plugin_field_capabilities": "Capabilities",
+            "plugin_field_resources": "Resources",
+            "plugin_field_contributions": "Contributions",
+            "plugin_value_unspecified": "Not specified",
+            "plugin_value_none": "None",
             "plugin_name_required": "Please specify plugin name (e.g., bin/console make:plugin MyCustomPlugin)",
             "plugin_version_line": "- :name (v:version)",
             "prefix_backup": "BACKUP",
@@ -2906,9 +2941,15 @@
             "theme_activate_success": "Theme :theme activated successfully.",
             "theme_build_desc": "Build theme asset stylesheets and presets",
             "theme_build_success": "Theme :theme assets compiled successfully.",
+            "theme_contracts_desc": "List the stable template contracts available to themes",
+            "theme_contracts_header": "Theme API :version template contracts:",
+            "theme_contracts_total": ":count template contracts available.",
+            "theme_dev_desc": "Validate, compile tokens, and generate a live preview session for a theme",
+            "theme_dev_ready": "Theme :theme is ready. Preview URL: :url",
             "theme_make_desc": "Generate a new theme skeleton directory and manifest",
             "theme_make_success": "Theme :theme skeleton created successfully at :path.",
             "theme_not_found": "Theme :theme was not found.",
+            "theme_package_desc": "Package a validated theme as a distributable ZIP archive",
             "theme_validate_desc": "Validate theme manifest, template hierarchy and configuration",
             "theme_validate_error": "Theme :theme validation failed: :error",
             "theme_validate_success": "Theme :theme passed all validation checks.",
@@ -2919,7 +2960,7 @@
             "release_invalid_semver": "Invalid SemVer format: :version",
             "release_pkg_mismatch": "package.json version (:pkg) does not match release/manifest.json (:manifest)",
             "release_changelog_missing": "CHANGELOG.md does not contain entry for version :version",
-            "release_theme_missing": "Missing theme.json for theme: :theme",
+            "release_theme_missing": "Missing extension.json for theme: :theme",
             "release_theme_mismatch": "Theme :theme version mismatch (expected :expected, got :actual)",
             "release_ext_missing": "Missing extension.json for official extension: :ext",
             "release_ext_mismatch": "Extension :ext version mismatch (expected :expected, got :actual)",
@@ -2947,7 +2988,9 @@
             "test_profile_boot_failed": "Extension boot error: :error. State is being restored automatically.",
             "architecture_audit_desc": "Audit codebase for clean architecture rules, file size limits and zero-comment compliance",
             "architecture_audit_success": "Architecture audit passed: all rules and constraints verified with 0 violations.",
-            "architecture_audit_failed": "Architecture audit failed with :count violations."
+            "architecture_audit_failed": "Architecture audit failed with :count violations.",
+            "forum_rebuild_desc": "Rebuild forum thread/post counters and user post counts in cursor-based batches",
+            "forum_rebuild_success": "Rebuilt :threads threads and :users user post counts in batches."
         },
         "command_palette": {
             "actions": "Actions",
@@ -3020,7 +3063,11 @@
                 "topics_count_single": ":count topic",
                 "topics_count_multiple": ":count topics",
                 "posts_count_single": ":count post",
-                "posts_count_multiple": ":count posts"
+                "posts_count_multiple": ":count posts",
+                "empty": "No categories found.",
+                "search_placeholder": "Filter categories...",
+                "filter_all": "All",
+                "reset": "Clear filter"
             },
             "code_block": {
                 "copy": "Copy",
@@ -5250,6 +5297,7 @@
                 "block_unavailable": "This content block is currently unavailable."
             },
             "signature_verification_failed": "Package signature verification failed or signature is untrusted.",
+            "unsigned_packages_disabled": "Unsigned extension packages are disabled by the application security policy.",
             "season_hub": {
                 "name": "Season Hub",
                 "description": "Anime seasonal calendar and watchlist tracker",
@@ -5716,6 +5764,7 @@
                 "description": "Create custom static and modular pages with SEO metadata, custom slugs, and component layouts.",
                 "edit_page": "Edit Custom Page",
                 "edit_subtitle": "Edit page: :title",
+                "layout_data": "Layout Data (JSON)",
                 "meta_description": "SEO Meta Description",
                 "meta_keywords": "SEO Meta Keywords",
                 "meta_title": "SEO Meta Title",
@@ -6377,6 +6426,7 @@
             "dashboard": "",
             "discovery": "/discover",
             "feed": "/feed",
+            "feed_rss": "/feed/rss",
             "feed_category": "/feed/category/{slug}",
             "feed_thread": "/feed/thread/{id}",
             "sitemap": "/sitemap.xml",
@@ -6791,6 +6841,46 @@
         },
         "theme": {
             "already_installed": "The theme is already installed.",
+            "v5": {
+                "activation_invalid": "The selected theme does not satisfy the theme API v5 contract.",
+                "activation_success": "The theme was activated successfully.",
+                "api_version_invalid": "The theme API version must be 5.0.",
+                "autoload_forbidden": "Themes cannot register PHP autoload rules.",
+                "base_missing": "The required base theme is unavailable.",
+                "base_parent_forbidden": "The base theme cannot inherit from another theme.",
+                "engine_invalid": "Theme API v5 requires the Twig engine.",
+                "extension_contract_invalid": "The extension contract version is not supported.",
+                "file_type_forbidden": "The theme contains a forbidden file type: :file",
+                "id_invalid": "The theme extension identifier is invalid.",
+                "install_success": "The theme package was installed successfully.",
+                "manifest_invalid": "The theme manifest is invalid.",
+                "manifest_missing": "The theme manifest is missing.",
+                "migration_legacy_manifest": "Legacy theme.json detected; migrate to extension.json with theme.apiVersion 5.0.",
+                "migration_php_templates": "PHP template detected (:file); convert all theme templates to Twig (.twig).",
+                "override_unknown": "The theme overrides an unknown template contract: :template",
+                "parent_required": "Every child theme must inherit from the default base theme.",
+                "path_invalid": "A theme resource path is invalid.",
+                "preview_expired": "The theme preview token is invalid or has expired.",
+                "preview_invalid": "The selected preview theme does not satisfy the theme API v5 contract.",
+                "provider_forbidden": "Themes cannot register PHP service providers.",
+                "routes_forbidden": "Themes cannot register routes.",
+                "scaffold_encode_failed": "The theme manifest could not be encoded.",
+                "scaffold_exists": "A theme already exists at :path.",
+                "scaffold_failed": "The theme could not be created: :message",
+                "scaffold_success": "Theme :theme was created at :path.",
+                "scaffold_write_failed": "The theme file could not be written at :path.",
+                "script_capability_missing": "Theme JavaScript requires the theme.scripts capability.",
+                "script_signature_required": "Themes containing JavaScript must have a valid package signature.",
+                "settings_schema_invalid": "The theme settings schema is missing or invalid.",
+                "settings_title": "Theme settings",
+                "settings_description": "These fields are defined and validated by the theme package.",
+                "slug_invalid": "The theme slug is invalid.",
+                "smoke_render_failed": "Theme smoke render failed for template :template.",
+                "template_missing": "The requested Twig template is missing.",
+                "tokens_invalid": "The theme token file is invalid.",
+                "tokens_missing": "The theme token file is missing.",
+                "type_invalid": "The extension is not a theme."
+            },
             "auth": {
                 "login_title": "Sign In",
                 "register_title": "Create Account",
@@ -6819,6 +6909,11 @@
                 "home": "Home",
                 "prefix": "Threads",
                 "nav": "Breadcrumbs"
+            },
+            "category": {
+                "threads_count": "Threads",
+                "messages_count": "Messages",
+                "last_thread": "Last Thread"
             },
             "community": {
                 "title": "Community Members",
@@ -6944,7 +7039,8 @@
                 "back_to_top": "Back to top",
                 "quick_links": "Quick Links",
                 "follow_us": "Follow Us",
-                "language": "Language"
+                "language": "Language",
+                "rss_feed": "RSS Feed"
             },
             "gamification": {
                 "rank": "Rank",
@@ -6977,7 +7073,7 @@
                 "blog": "Blog"
             },
             "installed_success": "Theme :theme installed successfully",
-            "invalid_package": "Invalid theme ZIP package or missing theme.json manifest",
+            "invalid_package": "Invalid theme ZIP package or missing extension.json manifest",
             "layout_selector": {
                 "title": "Forum Layout",
                 "description": "Select the primary layout style for the forum.",
@@ -7230,7 +7326,15 @@
                 "latest_member": "Latest Member",
                 "member_topics": "My Topics",
                 "member_posts": "My Posts",
-                "collapse_widget": "Toggle Widget"
+                "collapse_widget": "Toggle Widget",
+                "new_members": "New Members",
+                "trending": "Trending",
+                "profile_posts": "New Profile Posts",
+                "recent_posts": "Recent Posts",
+                "member_joined": "joined",
+                "no_new_members": "No new members yet.",
+                "no_trending": "No trending topics yet.",
+                "no_profile_posts": "No profile posts yet."
             },
             "sidebar_nav": {
                 "label": "Forum Navigation",
@@ -7375,6 +7479,11 @@
                 "compact_stats": "Statistics",
                 "first_post_badge": "Original Post",
                 "load_deferred_avatar": "Load profile photo"
+            },
+            "widgets": {
+                "latest_members": "Our Latest Members",
+                "latest_members_title": "Our Latest Members",
+                "more_members": "+:count more"
             }
         },
         "threads": {
@@ -7490,7 +7599,15 @@
             "views": "Views",
             "draft_saved": "Draft saved",
             "draft_saving": "Saving draft...",
-            "double_submit_warning": "Submission in progress, please wait"
+            "double_submit_warning": "Submission in progress, please wait",
+            "type_solved": "Solved",
+            "type_question": "Question",
+            "type_suggestion_votes": "Suggestion (:votes Votes)",
+            "type_article": "Article",
+            "custom_field_yes": "Yes",
+            "custom_field_no": "No",
+            "unread_badge": "New",
+            "jump_to_unread": "Jump to First Unread"
         },
         "topic_templates": {
             "title": "Topic Templates"
@@ -10432,6 +10549,41 @@
             "plugin_already_exists": "Eklenti zaten mevcut!",
             "plugin_created_success": "Eklenti başarıyla oluşturuldu: :name",
             "plugin_manage_desc": "Aktif framework eklentilerini denetler ve yönetir",
+            "plugin_list_desc": "Standart eklenti kataloğundaki eklentileri listeler",
+            "plugin_info_desc": "Eklentinin standart manifestini ve çalışma durumunu gösterir",
+            "plugin_enable_desc": "Değiştirilebilir bir eklentiyi merkezi durum deposunda etkinleştirir",
+            "plugin_disable_desc": "Değiştirilebilir bir eklentiyi merkezi durum deposunda devre dışı bırakır",
+            "plugin_toggle_desc": "Değiştirilebilir bir eklentinin merkezi durumunu değiştirir",
+            "plugin_none_found": "Standart eklenti manifesti bulunamadı.",
+            "plugin_id_required": "Eklenti kimliği veya adı gereklidir.",
+            "plugin_not_found": ":id eklentisi eklenti kataloğunda bulunamadı.",
+            "plugin_immutable": ":id eklentisinin aktivasyon politikası değiştirilemez.",
+            "plugin_update_failed": ":id eklentisi durum güncellemesinden sonra okunamadı.",
+            "plugin_status_updated": ":id eklentisinin yeni durumu: :status.",
+            "plugin_summary": "Toplam eklenti: :total (Etkin: :active, Devre dışı: :inactive)",
+            "plugin_column_id": "Kimlik",
+            "plugin_column_name": "Ad",
+            "plugin_column_version": "Sürüm",
+            "plugin_column_status": "Durum",
+            "plugin_column_source": "Kaynak",
+            "plugin_source_custom": "özel",
+            "plugin_details_title": "Eklenti ayrıntıları: :name",
+            "plugin_detail_line": ":label: :value",
+            "plugin_field_id": "Kimlik",
+            "plugin_field_name": "Ad",
+            "plugin_field_version": "Sürüm",
+            "plugin_field_author": "Yazar",
+            "plugin_field_status": "Durum",
+            "plugin_field_provider": "Sağlayıcı",
+            "plugin_field_directory": "Dizin",
+            "plugin_field_description": "Açıklama",
+            "plugin_field_contract": "Sözleşme",
+            "plugin_field_activation": "Aktivasyon",
+            "plugin_field_capabilities": "Yetenekler",
+            "plugin_field_resources": "Kaynaklar",
+            "plugin_field_contributions": "Katkılar",
+            "plugin_value_unspecified": "Belirtilmemiş",
+            "plugin_value_none": "Yok",
             "plugin_name_required": "Lütfen eklenti adını belirtin (örn. bin/console make:plugin MyCustomPlugin)",
             "plugin_version_line": "- :name (v:version)",
             "prefix_backup": "YEDEK",
@@ -10488,9 +10640,15 @@
             "theme_activate_success": ":theme teması başarıyla etkinleştirildi.",
             "theme_build_desc": "Tema stil sayfalarını ve ön ayarlarını derler",
             "theme_build_success": ":theme teması varlıkları başarıyla derlendi.",
+            "theme_contracts_desc": "Temaların kullanabileceği kararlı şablon sözleşmelerini listeler",
+            "theme_contracts_header": "Tema API :version şablon sözleşmeleri:",
+            "theme_contracts_total": ":count şablon sözleşmesi kullanılabilir.",
+            "theme_dev_desc": "Bir temayı doğrular, token stillerini derler ve canlı önizleme bağlantısı üretir",
+            "theme_dev_ready": ":theme teması hazır. Önizleme bağlantısı: :url",
             "theme_make_desc": "Yeni bir tema iskelet dizini ve manifesti oluşturur",
             "theme_make_success": ":theme teması iskeleti :path konumunda başarıyla oluşturuldu.",
             "theme_not_found": ":theme teması bulunamadı.",
+            "theme_package_desc": "Doğrulanmış bir temayı dağıtılabilir ZIP paketi olarak hazırlar",
             "theme_validate_desc": "Tema manifestini, şablon hiyerarşisini ve yapılandırmasını doğrular",
             "theme_validate_error": ":theme tema doğrulaması başarısız oldu: :error",
             "theme_validate_success": ":theme teması tüm doğrulama kontrollerini geçti.",
@@ -10501,7 +10659,7 @@
             "release_invalid_semver": "Geçersiz SemVer biçimi: :version",
             "release_pkg_mismatch": "package.json sürümü (:pkg) manifest sürümüyle (:manifest) eşleşmiyor",
             "release_changelog_missing": "CHANGELOG.md dosyası :version sürümü için girdi içermiyor",
-            "release_theme_missing": ":theme teması için theme.json bulunamadı",
+            "release_theme_missing": ":theme teması için extension.json bulunamadı",
             "release_theme_mismatch": ":theme tema sürüm uyuşmazlığı (beklenen :expected, mevcut :actual)",
             "release_ext_missing": ":ext resmi uzantısı için extension.json bulunamadı",
             "release_ext_mismatch": ":ext uzantı sürüm uyuşmazlığı (beklenen :expected, mevcut :actual)",
@@ -10529,7 +10687,9 @@
             "test_profile_boot_failed": "Eklenti başlatma hatası: :error. Durum otomatik olarak geri yükleniyor.",
             "architecture_audit_desc": "Temiz mimari kuralları, dosya boyutu sınırları ve sıfır yorum uyumluluğu için kod tabanını denetler",
             "architecture_audit_success": "Mimari denetimi başarılı: tüm kurallar 0 ihlal ile doğrulandı.",
-            "architecture_audit_failed": "Mimari denetimi :count ihlal ile başarısız oldu."
+            "architecture_audit_failed": "Mimari denetimi :count ihlal ile başarısız oldu.",
+            "forum_rebuild_desc": "Forum konu/mesaj sayaçlarını ve kullanıcı mesaj sayılarını imleç tabanlı yığınlarla yeniden oluşturur",
+            "forum_rebuild_success": "Yığınlar halinde :threads konu ve :users kullanıcı mesaj sayacı yeniden oluşturuldu."
         },
         "command_palette": {
             "actions": "Eylemler",
@@ -10602,7 +10762,11 @@
                 "topics_count_single": ":count konu",
                 "topics_count_multiple": ":count konu",
                 "posts_count_single": ":count ileti",
-                "posts_count_multiple": ":count ileti"
+                "posts_count_multiple": ":count ileti",
+                "empty": "Kategori bulunamadı.",
+                "search_placeholder": "Kategorileri filtrele...",
+                "filter_all": "Tümü",
+                "reset": "Filtreyi temizle"
             },
             "code_block": {
                 "copy": "Kopyala",
@@ -12832,6 +12996,7 @@
                 "block_unavailable": "Bu içerik bloğu şu anda kullanılamıyor."
             },
             "signature_verification_failed": "Paket imza doğrulaması başarısız oldu veya imza güvenilmez.",
+            "unsigned_packages_disabled": "Uygulama güvenlik politikası imzasız eklenti paketlerini devre dışı bırakıyor.",
             "season_hub": {
                 "name": "Sezon Merkezi",
                 "description": "Anime sezon takvimi ve izleme listesi takipçisi",
@@ -13298,6 +13463,7 @@
                 "description": "Özel URL slugları, SEO meta bilgileri ve bileşen tabanlı dinamik sayfalar oluşturma.",
                 "edit_page": "Özel Sayfayı Düzenle",
                 "edit_subtitle": "Sayfayı düzenle: :title",
+                "layout_data": "Yerleşim Verisi (JSON)",
                 "meta_description": "SEO Açıklaması (Meta Description)",
                 "meta_keywords": "SEO Anahtar Kelimeleri",
                 "meta_title": "SEO Başlığı (Meta Title)",
@@ -13959,6 +14125,7 @@
             "dashboard": "",
             "discovery": "/akis",
             "feed": "/feed",
+            "feed_rss": "/feed/rss",
             "feed_category": "/feed/kategori/{slug}",
             "feed_thread": "/feed/konu/{id}",
             "sitemap": "/sitemap.xml",
@@ -14373,6 +14540,46 @@
         },
         "theme": {
             "already_installed": "Tema zaten kurulu.",
+            "v5": {
+                "activation_invalid": "Seçilen tema, tema API v5 sözleşmesini karşılamıyor.",
+                "activation_success": "Tema başarıyla etkinleştirildi.",
+                "api_version_invalid": "Tema API sürümü 5.0 olmalıdır.",
+                "autoload_forbidden": "Temalar PHP autoload kuralları kaydedemez.",
+                "base_missing": "Zorunlu temel tema kullanılamıyor.",
+                "base_parent_forbidden": "Temel tema başka bir temadan miras alamaz.",
+                "engine_invalid": "Tema API v5, Twig motorunu zorunlu tutar.",
+                "extension_contract_invalid": "Eklenti sözleşmesi sürümü desteklenmiyor.",
+                "file_type_forbidden": "Tema yasaklı bir dosya türü içeriyor: :file",
+                "id_invalid": "Tema eklenti kimliği geçersiz.",
+                "install_success": "Tema paketi başarıyla kuruldu.",
+                "manifest_invalid": "Tema manifesti geçersiz.",
+                "manifest_missing": "Tema manifesti eksik.",
+                "migration_legacy_manifest": "Eski theme.json tespit edildi; theme.apiVersion 5.0 içeren extension.json yapısına taşıyın.",
+                "migration_php_templates": "PHP şablonu tespit edildi (:file); tüm tema şablonlarını Twig (.twig) biçimine dönüştürün.",
+                "override_unknown": "Tema bilinmeyen bir şablon sözleşmesini override ediyor: :template",
+                "parent_required": "Her çocuk tema varsayılan temel temadan miras almalıdır.",
+                "path_invalid": "Tema kaynak yollarından biri geçersiz.",
+                "preview_expired": "Tema önizleme anahtarı geçersiz veya süresi dolmuş.",
+                "preview_invalid": "Önizleme teması, tema API v5 sözleşmesini karşılamıyor.",
+                "provider_forbidden": "Temalar PHP servis sağlayıcısı kaydedemez.",
+                "routes_forbidden": "Temalar rota kaydedemez.",
+                "scaffold_encode_failed": "Tema manifesti kodlanamadı.",
+                "scaffold_exists": ":path konumunda zaten bir tema var.",
+                "scaffold_failed": "Tema oluşturulamadı: :message",
+                "scaffold_success": ":theme teması :path konumunda oluşturuldu.",
+                "scaffold_write_failed": ":path konumundaki tema dosyası yazılamadı.",
+                "script_capability_missing": "Tema JavaScript kodu theme.scripts yeteneğini gerektirir.",
+                "script_signature_required": "JavaScript içeren temalar geçerli bir paket imzasına sahip olmalıdır.",
+                "settings_schema_invalid": "Tema ayar şeması eksik veya geçersiz.",
+                "settings_title": "Tema ayarları",
+                "settings_description": "Bu alanlar tema paketi tarafından tanımlanır ve doğrulanır.",
+                "slug_invalid": "Tema slug değeri geçersiz.",
+                "smoke_render_failed": ":template şablonu için tema duman testi (smoke render) başarısız oldu.",
+                "template_missing": "İstenen Twig şablonu eksik.",
+                "tokens_invalid": "Tema token dosyası geçersiz.",
+                "tokens_missing": "Tema token dosyası eksik.",
+                "type_invalid": "Eklenti bir tema değil."
+            },
             "auth": {
                 "login_title": "Giriş Yap",
                 "register_title": "Kayıt Ol",
@@ -14401,6 +14608,11 @@
                 "home": "Ana Sayfa",
                 "prefix": "Konular",
                 "nav": "Gezinme Yolu"
+            },
+            "category": {
+                "threads_count": "Konular",
+                "messages_count": "Mesajlar",
+                "last_thread": "Son Konu"
             },
             "community": {
                 "title": "Topluluk Üyeleri",
@@ -14526,7 +14738,8 @@
                 "back_to_top": "Başa Dön",
                 "quick_links": "Hızlı Bağlantılar",
                 "follow_us": "Bizi Takip Edin",
-                "language": "Dil Seçimi"
+                "language": "Dil Seçimi",
+                "rss_feed": "RSS Beslemesi"
             },
             "gamification": {
                 "rank": "Sıra",
@@ -14559,7 +14772,7 @@
                 "blog": "Blog"
             },
             "installed_success": ":theme teması başarıyla kuruldu",
-            "invalid_package": "Geçersiz tema ZIP paketi veya eksik theme.json bildirimi",
+            "invalid_package": "Geçersiz tema ZIP paketi veya eksik extension.json bildirimi",
             "layout_selector": {
                 "title": "Forum Yerleşimi",
                 "description": "Forum için ana yerleşim düzenini seçin.",
@@ -14812,7 +15025,15 @@
                 "latest_member": "Son Üye",
                 "member_topics": "Konularım",
                 "member_posts": "Mesajlarım",
-                "collapse_widget": "Pencereyi Daralt/Aç"
+                "collapse_widget": "Pencereyi Daralt/Aç",
+                "new_members": "Yeni Üyeler",
+                "trending": "Trendler",
+                "profile_posts": "Yeni Profil Gönderileri",
+                "recent_posts": "Son Gönderiler",
+                "member_joined": "katıldı",
+                "no_new_members": "Henüz yeni üye bulunmuyor.",
+                "no_trending": "Henüz trend konu bulunmuyor.",
+                "no_profile_posts": "Henüz profil gönderisi bulunmuyor."
             },
             "sidebar_nav": {
                 "label": "Forum Gezinmesi",
@@ -14957,6 +15178,11 @@
                 "compact_stats": "İstatistikler",
                 "first_post_badge": "Açılış Mesajı",
                 "load_deferred_avatar": "Profil fotoğrafını yükle"
+            },
+            "widgets": {
+                "latest_members": "Son Üyelerimiz",
+                "latest_members_title": "Son Üyelerimiz",
+                "more_members": "+:count fazlası"
             }
         },
         "threads": {
@@ -15072,7 +15298,15 @@
             "views": "Görüntüleme",
             "draft_saved": "Taslak kaydedildi",
             "draft_saving": "Taslak kaydediliyor...",
-            "double_submit_warning": "İşleminiz devam ediyor, lütfen bekleyin"
+            "double_submit_warning": "İşleminiz devam ediyor, lütfen bekleyin",
+            "type_solved": "Çözüldü",
+            "type_question": "Soru",
+            "type_suggestion_votes": "Öneri (:votes Oy)",
+            "type_article": "Makale",
+            "custom_field_yes": "Evet",
+            "custom_field_no": "Hayır",
+            "unread_badge": "Yeni",
+            "jump_to_unread": "İlk Okunmamış Mesaja Git"
         },
         "topic_templates": {
             "title": "Konu Şablonları"
@@ -18014,6 +18248,41 @@
             "plugin_already_exists": "Plugin existiert bereits!",
             "plugin_created_success": "Plugin erfolgreich erstellt: :name",
             "plugin_manage_desc": "Überprüft und verwaltet aktive Framework-Plugins",
+            "plugin_list_desc": "Listet Plugins aus dem standardisierten Erweiterungskatalog auf",
+            "plugin_info_desc": "Zeigt Standardmanifest und Laufzeitstatus eines Plugins an",
+            "plugin_enable_desc": "Aktiviert ein veränderbares Plugin im zentralen Statusspeicher",
+            "plugin_disable_desc": "Deaktiviert ein veränderbares Plugin im zentralen Statusspeicher",
+            "plugin_toggle_desc": "Ändert den Zustand eines veränderbaren Plugins im zentralen Statusspeicher",
+            "plugin_none_found": "Keine standardisierten Plugin-Manifeste gefunden.",
+            "plugin_id_required": "Eine Plugin-ID oder ein Name ist erforderlich.",
+            "plugin_not_found": "Plugin :id wurde im Erweiterungskatalog nicht gefunden.",
+            "plugin_immutable": "Plugin :id besitzt eine unveränderbare Aktivierungsrichtlinie.",
+            "plugin_update_failed": "Plugin :id konnte nach der Statusänderung nicht gelesen werden.",
+            "plugin_status_updated": "Plugin :id hat jetzt den Status :status.",
+            "plugin_summary": "Plugins insgesamt: :total (Aktiv: :active, Inaktiv: :inactive)",
+            "plugin_column_id": "ID",
+            "plugin_column_name": "Name",
+            "plugin_column_version": "Version",
+            "plugin_column_status": "Status",
+            "plugin_column_source": "Quelle",
+            "plugin_source_custom": "benutzerdefiniert",
+            "plugin_details_title": "Plugin-Details: :name",
+            "plugin_detail_line": ":label: :value",
+            "plugin_field_id": "ID",
+            "plugin_field_name": "Name",
+            "plugin_field_version": "Version",
+            "plugin_field_author": "Autor",
+            "plugin_field_status": "Status",
+            "plugin_field_provider": "Provider",
+            "plugin_field_directory": "Verzeichnis",
+            "plugin_field_description": "Beschreibung",
+            "plugin_field_contract": "Vertrag",
+            "plugin_field_activation": "Aktivierung",
+            "plugin_field_capabilities": "Fähigkeiten",
+            "plugin_field_resources": "Ressourcen",
+            "plugin_field_contributions": "Beiträge",
+            "plugin_value_unspecified": "Nicht angegeben",
+            "plugin_value_none": "Keine",
             "plugin_name_required": "Bitte Plugin-Namen angeben (z. B. bin/console make:plugin MyCustomPlugin)",
             "plugin_version_line": "- :name (v:version)",
             "prefix_backup": "SICHERUNG",
@@ -18070,9 +18339,15 @@
             "theme_activate_success": "Theme :theme erfolgreich aktiviert.",
             "theme_build_desc": "Theme-Asset-Stylesheets und -Voreinstellungen erstellen",
             "theme_build_success": "Theme :theme-Assets erfolgreich kompiliert.",
+            "theme_contracts_desc": "Listet die stabilen Vorlagenverträge für Themes auf",
+            "theme_contracts_header": "Vorlagenverträge der Theme API :version:",
+            "theme_contracts_total": ":count Vorlagenverträge verfügbar.",
+            "theme_dev_desc": "Theme validieren, Tokens kompilieren und eine Live-Vorschau-Sitzung erzeugen",
+            "theme_dev_ready": "Theme :theme ist bereit. Vorschau-URL: :url",
             "theme_make_desc": "Erstellen Sie ein neues Theme-Gerüstverzeichnis und Manifest",
             "theme_make_success": "Theme :theme-Gerüst erfolgreich erstellt unter :path.",
             "theme_not_found": "Theme :theme wurde nicht gefunden.",
+            "theme_package_desc": "Ein validiertes Theme als verteilbares ZIP-Archiv paketieren",
             "theme_validate_desc": "Theme-Manifest, Vorlagenhierarchie und Konfiguration überprüfen",
             "theme_validate_error": "Theme :theme-Validierung fehlgeschlagen: :error",
             "theme_validate_success": "Theme :theme hat alle Validierungsprüfungen bestanden.",
@@ -18083,7 +18358,7 @@
             "release_invalid_semver": "Ungültiges SemVer-Format: :version",
             "release_pkg_mismatch": "package.json-Version (:pkg) stimmt nicht mit release/manifest.json (:manifest) überein",
             "release_changelog_missing": "CHANGELOG.md enthält keinen Eintrag für Version :version",
-            "release_theme_missing": "Fehlende theme.json für Theme: :theme",
+            "release_theme_missing": "Fehlende extension.json für Theme: :theme",
             "release_theme_mismatch": "Theme :theme Versionsabweichung (erwartet :expected, erhalten :actual)",
             "release_ext_missing": "Fehlende extension.json für offizielle Erweiterung: :ext",
             "release_ext_mismatch": "Erweiterung :ext Versionsabweichung (erwartet :expected, erhalten :actual)",
@@ -18111,7 +18386,9 @@
             "test_profile_boot_failed": "Fehler beim Starten der Erweiterung: :error. Status wird automatisch wiederhergestellt.",
             "architecture_audit_desc": "Überprüft die Codebasis auf Clean-Architecture-Regeln, Dateigrößenbeschränkungen und Null-Kommentar-Konformität",
             "architecture_audit_success": "Architektur-Audit bestanden: Alle Regeln mit 0 Verstößen verifiziert.",
-            "architecture_audit_failed": "Architektur-Audit mit :count Verstößen fehlgeschlagen."
+            "architecture_audit_failed": "Architektur-Audit mit :count Verstößen fehlgeschlagen.",
+            "forum_rebuild_desc": "Forum-Themen-/Beitragszähler und Benutzerbeitragszahlen in Cursor-basierten Batches neu erstellen",
+            "forum_rebuild_success": ":threads Themen und :users Benutzerbeitragszähler in Batches neu erstellt."
         },
         "command_palette": {
             "actions": "Aktionen",
@@ -18184,7 +18461,11 @@
                 "topics_count_single": ":count Thema",
                 "topics_count_multiple": ":count Themen",
                 "posts_count_single": ":count Beitrag",
-                "posts_count_multiple": ":count Beiträge"
+                "posts_count_multiple": ":count Beiträge",
+                "empty": "Keine Kategorien gefunden.",
+                "search_placeholder": "Kategorien filtern...",
+                "filter_all": "Alle",
+                "reset": "Filter zurücksetzen"
             },
             "code_block": {
                 "copy": "Kopieren",
@@ -20414,6 +20695,7 @@
                 "block_unavailable": "Dieser Inhaltsblock ist derzeit nicht verfügbar."
             },
             "signature_verification_failed": "Paketsignaturprüfung fehlgeschlagen oder Signatur ist nicht vertrauenswürdig.",
+            "unsigned_packages_disabled": "Nicht signierte Erweiterungspakete sind durch die Anwendungssicherheitsrichtlinie deaktiviert.",
             "season_hub": {
                 "name": "Saison-Zentrum",
                 "description": "Anime-Saisonkalender und Merklisten-Tracker",
@@ -20880,6 +21162,7 @@
                 "description": "Erstellen Sie benutzerdefinierte statische und modulare Seiten mit SEO-Metadaten und Komponenten-Layouts.",
                 "edit_page": "Eigene Seite bearbeiten",
                 "edit_subtitle": "Seite bearbeiten: :title",
+                "layout_data": "Layout-Daten (JSON)",
                 "meta_description": "SEO-Beschreibung (Meta Description)",
                 "meta_keywords": "SEO-Schlüsselwörter",
                 "meta_title": "SEO-Titel (Meta Title)",
@@ -21541,6 +21824,7 @@
             "dashboard": "",
             "discovery": "/entdecken",
             "feed": "/feed",
+            "feed_rss": "/feed/rss",
             "feed_category": "/feed/kategorie/{slug}",
             "feed_thread": "/feed/thema/{id}",
             "sitemap": "/sitemap.xml",
@@ -21955,6 +22239,46 @@
         },
         "theme": {
             "already_installed": "Das Theme ist bereits installiert.",
+            "v5": {
+                "activation_invalid": "Das ausgewählte Theme erfüllt den Theme-API-v5-Vertrag nicht.",
+                "activation_success": "Das Theme wurde erfolgreich aktiviert.",
+                "api_version_invalid": "Die Theme-API-Version muss 5.0 sein.",
+                "autoload_forbidden": "Themes dürfen keine PHP-Autoload-Regeln registrieren.",
+                "base_missing": "Das erforderliche Basis-Theme ist nicht verfügbar.",
+                "base_parent_forbidden": "Das Basis-Theme darf kein anderes Theme erben.",
+                "engine_invalid": "Theme API v5 erfordert die Twig-Engine.",
+                "extension_contract_invalid": "Die Erweiterungsvertragsversion wird nicht unterstützt.",
+                "file_type_forbidden": "Das Theme enthält einen verbotenen Dateityp: :file",
+                "id_invalid": "Die Theme-Erweiterungskennung ist ungültig.",
+                "install_success": "Das Theme-Paket wurde erfolgreich installiert.",
+                "manifest_invalid": "Das Theme-Manifest ist ungültig.",
+                "manifest_missing": "Das Theme-Manifest fehlt.",
+                "migration_legacy_manifest": "Veraltete theme.json erkannt; migrieren Sie auf extension.json mit theme.apiVersion 5.0.",
+                "migration_php_templates": "PHP-Template erkannt (:file); konvertieren Sie alle Theme-Templates nach Twig (.twig).",
+                "override_unknown": "Das Theme überschreibt einen unbekannten Template-Vertrag: :template",
+                "parent_required": "Jedes untergeordnete Theme muss das Standard-Basis-Theme erben.",
+                "path_invalid": "Ein Theme-Ressourcenpfad ist ungültig.",
+                "preview_expired": "Das Theme-Vorschau-Token ist ungültig oder abgelaufen.",
+                "preview_invalid": "Das Vorschau-Theme erfüllt den Theme-API-v5-Vertrag nicht.",
+                "provider_forbidden": "Themes dürfen keine PHP-Service-Provider registrieren.",
+                "routes_forbidden": "Themes dürfen keine Routen registrieren.",
+                "scaffold_encode_failed": "Das Theme-Manifest konnte nicht kodiert werden.",
+                "scaffold_exists": "Unter :path existiert bereits ein Theme.",
+                "scaffold_failed": "Das Theme konnte nicht erstellt werden: :message",
+                "scaffold_success": "Theme :theme wurde unter :path erstellt.",
+                "scaffold_write_failed": "Die Theme-Datei unter :path konnte nicht geschrieben werden.",
+                "script_capability_missing": "Theme-JavaScript erfordert die Fähigkeit theme.scripts.",
+                "script_signature_required": "Themes mit JavaScript benötigen eine gültige Paketsignatur.",
+                "settings_schema_invalid": "Das Theme-Einstellungsschema fehlt oder ist ungültig.",
+                "settings_title": "Theme-Einstellungen",
+                "settings_description": "Diese Felder werden vom Theme-Paket definiert und validiert.",
+                "slug_invalid": "Der Theme-Slug ist ungültig.",
+                "smoke_render_failed": "Theme-Smoke-Render für Vorlage :template fehlgeschlagen.",
+                "template_missing": "Das angeforderte Twig-Template fehlt.",
+                "tokens_invalid": "Die Theme-Token-Datei ist ungültig.",
+                "tokens_missing": "Die Theme-Token-Datei fehlt.",
+                "type_invalid": "Die Erweiterung ist kein Theme."
+            },
             "auth": {
                 "login_title": "Anmelden",
                 "register_title": "Konto erstellen",
@@ -21983,6 +22307,11 @@
                 "home": "Startseite",
                 "prefix": "Themen",
                 "nav": "Brotkrümelnavigation"
+            },
+            "category": {
+                "threads_count": "Themen",
+                "messages_count": "Nachrichten",
+                "last_thread": "Letztes Thema"
             },
             "community": {
                 "title": "Community-Mitglieder",
@@ -22108,7 +22437,8 @@
                 "back_to_top": "Nach oben",
                 "quick_links": "Schnellzugriff",
                 "follow_us": "Folgen Sie uns",
-                "language": "Sprachauswahl"
+                "language": "Sprachauswahl",
+                "rss_feed": "RSS-Feed"
             },
             "gamification": {
                 "rank": "Rang",
@@ -22141,7 +22471,7 @@
                 "blog": "Blog"
             },
             "installed_success": "Theme :theme erfolgreich installiert",
-            "invalid_package": "Ungültiges Theme-ZIP-Paket oder fehlende theme.json",
+            "invalid_package": "Ungültiges Theme-ZIP-Paket oder fehlende extension.json",
             "layout_selector": {
                 "title": "Forum-Layout",
                 "description": "Wählen Sie das Hauptlayout für das Forum aus.",
@@ -22394,7 +22724,15 @@
                 "latest_member": "Neuestes Mitglied",
                 "member_topics": "Meine Themen",
                 "member_posts": "Meine Beiträge",
-                "collapse_widget": "Widget umschalten"
+                "collapse_widget": "Widget umschalten",
+                "new_members": "Neue Mitglieder",
+                "trending": "Trends",
+                "profile_posts": "Neue Profilbeiträge",
+                "recent_posts": "Neueste Beiträge",
+                "member_joined": "beigetreten",
+                "no_new_members": "Noch keine neuen Mitglieder.",
+                "no_trending": "Noch keine Trend-Themen.",
+                "no_profile_posts": "Noch keine Profilbeiträge."
             },
             "sidebar_nav": {
                 "label": "Forum-Navigation",
@@ -22539,6 +22877,11 @@
                 "compact_stats": "Statistiken",
                 "first_post_badge": "Eröffnungsbeitrag",
                 "load_deferred_avatar": "Profilfoto laden"
+            },
+            "widgets": {
+                "latest_members": "Unsere neuesten Mitglieder",
+                "latest_members_title": "Unsere neuesten Mitglieder",
+                "more_members": "+:count mehr"
             }
         },
         "threads": {
@@ -22654,7 +22997,15 @@
             "views": "Aufrufe",
             "draft_saved": "Entwurf gespeichert",
             "draft_saving": "Entwurf wird gespeichert...",
-            "double_submit_warning": "Übermittlung läuft, bitte warten"
+            "double_submit_warning": "Übermittlung läuft, bitte warten",
+            "type_solved": "Gelöst",
+            "type_question": "Frage",
+            "type_suggestion_votes": "Vorschlag (:votes Stimmen)",
+            "type_article": "Artikel",
+            "custom_field_yes": "Ja",
+            "custom_field_no": "Nein",
+            "unread_badge": "Neu",
+            "jump_to_unread": "Zum ersten ungelesenen Beitrag"
         },
         "topic_templates": {
             "title": "Themenvorlagen"

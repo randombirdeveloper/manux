@@ -1,0 +1,18 @@
+{% if not ((post is empty)) %}
+
+<article class="postbit {{ postbitClassAttr }}" id="post-{{ postId }}" data-post-id="{{ postId }}">
+    {{ render_partial('postbit/header', _context) }}
+
+    <div class="postbit__body-wrap">
+        {{ render_partial('postbit/author-sidebar', _context) }}
+
+        <div class="postbit__side-divider {{ (visibleUserFields['avatar'] is not empty) ? 'postbit__side-divider--with-avatar' : '' }}" aria-hidden="true"></div>
+
+        <div class="postbit__content-wrap">
+            {{ render_partial('postbit/content', _context) }}
+            {{ render_partial('postbit/signature', _context) }}
+            {{ render_partial('postbit/actions', _context) }}
+        </div>
+    </div>
+</article>
+{% endif %}

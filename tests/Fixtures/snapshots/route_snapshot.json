@@ -19640,6 +19640,33 @@
         "permission": null,
         "plugin": null
     },
+    "feed.rss": {
+        "name": "feed.rss",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Web\\FeedController",
+            "rss"
+        ],
+        "policy_type": "localized_public",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.feed_rss",
+        "prefix_href": "",
+        "slug": "/feed/rss",
+        "prefix_slug": "",
+        "middlewares": [],
+        "permission": null,
+        "plugin": null
+    },
     "feed.thread": {
         "name": "feed.thread",
         "scope": "web",

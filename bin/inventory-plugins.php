@@ -8,7 +8,11 @@ $root = dirname(__DIR__);
 $sources = [
     'modules' => $root . '/app/Modules',
     'internal_plugins' => $root . '/app/Plugins',
-    'external_plugins' => $root . '/plugins',
+    'platform' => $root . '/extensions/platform',
+    'official' => $root . '/extensions/official',
+    'local' => $root . '/extensions/local',
+    'installed' => $root . '/extensions/installed',
+    'themes' => $root . '/themes',
 ];
 
 $inventory = [
@@ -55,7 +59,7 @@ foreach ($sources as $sourceKey => $sourceDir) {
             'status' => $hasTests ? 'stable' : 'beta',
         ];
 
-        if ($sourceKey === 'modules') {
+        if ($type === 'module') {
             $inventory['modules'][] = $record;
         } else {
             $inventory['plugins'][] = $record;

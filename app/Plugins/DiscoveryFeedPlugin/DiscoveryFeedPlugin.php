@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Plugins\DiscoveryFeedPlugin;
 
-use App\Plugins\PluginInterface;
 
-final class DiscoveryFeedPlugin implements PluginInterface
+final class DiscoveryFeedPlugin
 {
     public function getName(): string
     {

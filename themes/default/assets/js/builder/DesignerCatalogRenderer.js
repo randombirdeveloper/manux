@@ -87,14 +87,22 @@ export class DesignerCatalogRenderer {
       cta: { title: 'text', subtitle: 'textarea', button_text: 'text', button_url: 'text', variant: 'select:primary,glass,outline' },
       'custom-testimonial': { comment: 'textarea', author: 'text', role: 'text', variant: 'select:default,glass,border' },
       testimonial: { comment: 'textarea', author: 'text', role: 'text', variant: 'select:default,glass,border' },
-      'reply-editor': { title: 'text' },
-      'thread-list': { title: 'text' },
+      hero: { title: 'text', subtitle: 'textarea', eyebrow: 'text', cta_primary_text: 'text', cta_primary_url: 'text', cta_secondary_text: 'text', cta_secondary_url: 'text', align: 'select:left,center,right', background: 'select:solid,gradient,glass' },
+      'category-list': { title: 'text', subtitle: 'textarea', anime_title: 'text', anime_description: 'textarea', scope: 'select:all,showcase,root,subcategories', layout: 'select:grid,list,showcase', columns: 'select:1,2,3,4', show_subcategories: 'toggle', show_icons: 'toggle' },
+      'forum-overview': { title: 'text', mode: 'select:inherit,tabs,columns', density: 'select:inherit,comfortable,compact' },
+      'last-topics': { title: 'text', limit: 'number', show_avatars: 'toggle' },
+      announcement: { title: 'text', message: 'textarea', badge: 'text', variant: 'select:info,warning,success,danger', dismissible: 'toggle' },
+      'active-members': { title: 'text', limit: 'number', show_avatars: 'toggle' },
+      leaderboard: { title: 'text', period: 'select:all_time,monthly,weekly', limit: 'number', show_podium: 'toggle' },
+      'forum-stats': { title: 'text', scope: 'select:global,category', columns: 'number' },
+      'reply-editor': { title: 'text', placeholder: 'text', button_text: 'text', show_preview: 'toggle', show_attachments: 'toggle' },
+      'thread-list': { title: 'text', limit: 'number' },
       'post-list': { title: 'text' },
-      'search-box': { title: 'text' },
-      'category-header': { title: 'text' },
+      'search-box': { title: 'text', placeholder: 'text', button_text: 'text', action_url: 'text' },
+      'category-header': { title: 'text', subtitle: 'textarea', button_text: 'text', show_actions: 'toggle', show_description: 'toggle' },
       blog_slider: { enabled: 'toggle', period: 'select:7d,30d,all', limit: 'number', autoplay: 'toggle' },
       'blog-slider': { enabled: 'toggle', period: 'select:7d,30d,all', limit: 'number', autoplay: 'toggle' },
     };
-    return defaults[componentName] || { title: 'text' };
+    return defaults[componentName] || { title: 'text', subtitle: 'textarea' };
   }
 }

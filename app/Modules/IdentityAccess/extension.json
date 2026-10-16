@@ -3,7 +3,7 @@
     "name": "Identity & Access",
     "type": "module",
     "version": "2.0.0",
-    "contractVersion": "3.0",
+    "contractVersion": "4.0",
     "provider": "App\\Modules\\IdentityAccess\\IdentityAccessServiceProvider",
     "activation": {
         "mode": "default",
@@ -27,28 +27,51 @@
         "authentication"
     ],
     "resources": {
+        "config": null,
         "routes": [
             {
                 "path": "Infrastructure/Http/Routes/web.php",
-                "scope": "web"
+                "scope": "web",
+                "registration": "declarative"
             },
             {
                 "path": "Infrastructure/Http/Routes/api.php",
-                "scope": "api"
+                "scope": "api",
+                "registration": "declarative"
             }
         ],
         "translations": [
             {
                 "path": "Resources/lang",
-                "namespace": "identity_access"
+                "namespace": "identity_access",
+                "registration": "declarative"
             }
-        ]
+        ],
+        "views": [],
+        "assets": []
     },
-    "contributions": [],
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    },
     "migration": {
         "features": [
             "users"
         ],
         "consumer": "App\\Modules\\IdentityAccess\\Application\\Service\\IdentityMigrationConsumer"
+    },
+    "requires": {
+        "framework": "^2.0",
+        "php": ">=8.3",
+        "extensions": [],
+        "packages": []
     }
 }

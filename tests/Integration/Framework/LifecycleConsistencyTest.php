@@ -43,7 +43,7 @@ final class LifecycleConsistencyTest extends TestCase
             'ext_a',
             ExtensionType::PLUGIN,
             '1.0.0',
-            '3.0',
+            '4.0',
             'Tests\\Contract\\SampleNativeProvider'
         );
 
@@ -72,7 +72,7 @@ final class LifecycleConsistencyTest extends TestCase
             'base_ext',
             ExtensionType::MODULE,
             '1.0.0',
-            '3.0',
+            '4.0',
             'Tests\\Contract\\SampleNativeProvider'
         );
 
@@ -80,7 +80,7 @@ final class LifecycleConsistencyTest extends TestCase
             'dependent_ext',
             ExtensionType::PLUGIN,
             '1.0.0',
-            '3.0',
+            '4.0',
             'Tests\\Contract\\SampleNativeProvider',
             ['required' => ['base_ext']]
         );
@@ -101,7 +101,7 @@ final class LifecycleConsistencyTest extends TestCase
             'base_ext',
             ExtensionType::MODULE,
             '1.0.0',
-            '3.0',
+            '4.0',
             'Tests\\Contract\\SampleNativeProvider'
         );
 
@@ -109,7 +109,7 @@ final class LifecycleConsistencyTest extends TestCase
             'dependent_ext',
             ExtensionType::PLUGIN,
             '1.0.0',
-            '3.0',
+            '4.0',
             'Tests\\Contract\\SampleNativeProvider',
             ['required' => ['base_ext']]
         );

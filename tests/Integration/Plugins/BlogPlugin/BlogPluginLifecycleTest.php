@@ -4,30 +4,37 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Plugins\BlogPlugin;
 
+use App\Application\Admin\Plugins\PluginAdminService;
 use App\Application\Admin\Roles\PermissionCatalogService;
 use App\Application\Services\ForumNavigationProvider;
-use App\Plugins\PluginManager;
 use App\View\SlotRegistry;
 use PHPUnit\Framework\TestCase;
 
 final class BlogPluginLifecycleTest extends TestCase
 {
-    private PluginManager $pluginManager;
+    private PluginAdminService $pluginService;
 
     protected function setUp(): void
     {
-        $this->pluginManager = app(PluginManager::class);
-        $this->pluginManager->attach('blog');
+        $container = \App\Core\Container::getInstance() ?? new \App\Core\Container();
+        \App\Core\Container::setInstance($container);
+
+        $this->pluginService = new PluginAdminService();
+        $this->pluginService->enablePlugin('blog');
+
+        $coordinator = new \App\Adapters\AppBootCoordinator();
+        $coordinator->boot($container);
     }
 
     protected function tearDown(): void
     {
-        $this->pluginManager->attach('blog');
+        $this->pluginService->enablePlugin('blog');
+        \App\Core\Container::setInstance(null);
     }
 
     public function testBlogPluginIsAttachedByDefault(): void
     {
-        self::assertTrue($this->pluginManager->isAttached('blog'));
+        self::assertTrue(extension_active('blog'));
     }
 
     public function testDynamicPermissionsRegisteredWhenAttached(): void
@@ -60,8 +67,8 @@ final class BlogPluginLifecycleTest extends TestCase
 
     public function testDetachingBlogPluginSuppressesMenusAndDynamicState(): void
     {
-        $this->pluginManager->detach('blog');
-        self::assertFalse($this->pluginManager->isAttached('blog'));
+        $this->pluginService->disablePlugin('blog');
+        self::assertFalse(extension_active('blog'));
 
         $navProvider = app(ForumNavigationProvider::class);
         $menu = $navProvider->getMenuData();
@@ -75,7 +82,7 @@ final class BlogPluginLifecycleTest extends TestCase
         }
         self::assertFalse($hasBlog);
 
-        $this->pluginManager->attach('blog');
-        self::assertTrue($this->pluginManager->isAttached('blog'));
+        $this->pluginService->enablePlugin('blog');
+        self::assertTrue(extension_active('blog'));
     }
 }

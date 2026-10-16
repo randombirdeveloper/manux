@@ -13,6 +13,7 @@ return  [
     'description' => 'Erstellen Sie benutzerdefinierte statische und modulare Seiten mit SEO-Metadaten und Komponenten-Layouts.',
     'edit_page' => 'Eigene Seite bearbeiten',
     'edit_subtitle' => 'Seite bearbeiten: :title',
+    'layout_data' => 'Layout-Daten (JSON)',
     'meta_description' => 'SEO-Beschreibung (Meta Description)',
     'meta_keywords' => 'SEO-Schlüsselwörter',
     'meta_title' => 'SEO-Titel (Meta Title)',

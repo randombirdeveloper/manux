@@ -2,7 +2,7 @@
     "id": "data_saver",
     "type": "plugin",
     "version": "1.1.0",
-    "contractVersion": "3.0",
+    "contractVersion": "4.0",
     "provider": "App\\Plugins\\DataSaverPlugin\\DataSaverPluginServiceProvider",
     "dependencies": {
         "required": [],
@@ -15,23 +15,37 @@
         }
     },
     "resources": {
+        "config": null,
         "routes": [
-            "Infrastructure/Http/Routes/web.php",
-            "Infrastructure/Http/Routes/api.php"
+            {
+                "path": "Infrastructure/Http/Routes/web.php",
+                "registration": "provider"
+            },
+            {
+                "path": "Infrastructure/Http/Routes/api.php",
+                "registration": "provider"
+            }
         ],
         "translations": [
-            "Resources/lang"
+            {
+                "path": "Resources/lang",
+                "registration": "provider"
+            }
         ],
-        "assets": {
-            "js": [
-                "Resources/assets/js/data-saver.js"
-            ]
-        }
+        "views": [],
+        "assets": [
+            {
+                "handle": "data_saver.script.data-saver",
+                "path": "Resources/assets/js/data-saver.js",
+                "type": "script",
+                "scope": "route",
+                "registration": "declarative"
+            }
+        ]
     },
     "capabilities": [
         "database"
     ],
-    "minFrameworkVersion": "1.0.0",
     "name": "Data Saver",
     "activation": {
         "mode": "opt_in",
@@ -43,5 +57,18 @@
         "extensions": [],
         "packages": []
     },
-    "contributions": []
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    },
+    "author": "Forum Team",
+    "description": "Tiered optimization, letter avatars and offline thread reader"
 }

@@ -23,10 +23,22 @@ final class SecurityEnhancementsPluginServiceProvider implements FeatureProvider
 
     public function register(RegistrationContext $context): void
     {
+        if (!$context->has(\App\Modules\IdentityAccess\Domain\Repository\LoginSecurityRepositoryInterface::class)) {
+            $context->singleton(\App\Modules\IdentityAccess\Domain\Repository\LoginSecurityRepositoryInterface::class, function () {
+                return new \App\Modules\IdentityAccess\Infrastructure\Persistence\DatabaseLoginSecurityRepository();
+            });
+        }
+        $context->singleton(\App\Application\Contracts\LoginSecurityInterface::class, function () use ($context) {
+            return new \App\Plugins\SecurityEnhancementsPlugin\Services\LoginSecurityService($context->get(\App\Modules\IdentityAccess\Domain\Repository\LoginSecurityRepositoryInterface::class));
+        });
+        $context->singleton(\App\Plugins\SecurityEnhancementsPlugin\Controllers\SecuritySessionController::class, function () use ($context) {
+            return new \App\Plugins\SecurityEnhancementsPlugin\Controllers\SecuritySessionController($context->get(\App\Application\Contracts\LoginSecurityInterface::class));
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
+        SecurityEnhancementsPlugin::setAttached(true);
     }
 
     public function routes(): array

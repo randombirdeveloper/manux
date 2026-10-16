@@ -60,5 +60,6 @@ final class AniListPluginServiceProvider implements FeatureProviderInterface
 
     public function boot(RuntimeContext $context): void
     {
+        AniListPlugin::setAttached(true);
     }
 }

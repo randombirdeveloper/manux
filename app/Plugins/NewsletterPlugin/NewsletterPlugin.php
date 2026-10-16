@@ -9,9 +9,8 @@ use App\Http\Router;
 use App\Plugins\NewsletterPlugin\Controllers\AdminNewsletterController;
 use App\Plugins\NewsletterPlugin\Controllers\NewsletterWebController;
 use App\Plugins\NewsletterPlugin\Services\NewsletterDispatcher;
-use App\Plugins\PluginInterface;
 
-class NewsletterPlugin implements PluginInterface
+class NewsletterPlugin
 {
     private static bool $attached = false;
 
@@ -42,20 +41,14 @@ class NewsletterPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(NewsletterDispatcher::class, function () {
-            return new NewsletterDispatcher();
-        });
-        $container->singleton(AdminNewsletterController::class, function () {
-            return new AdminNewsletterController();
-        });
-        $container->singleton(NewsletterWebController::class, function () {
-            return new NewsletterWebController();
-        });
+        (new NewsletterPluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
         self::$attached = true;
+
+        (new NewsletterPluginServiceProvider())->boot($container);
 
         if ($container->has(Router::class)) {
             $router = $container->get(Router::class);
@@ -74,6 +67,11 @@ class NewsletterPlugin implements PluginInterface
 
         $router->post('/api/v1/newsletter/subscribe', [NewsletterWebController::class, 'subscribe']);
         $router->post('/api/v1/newsletter/unsubscribe/{token}', [NewsletterWebController::class, 'unsubscribe']);
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

@@ -87,7 +87,7 @@ final class MediaLibraryPluginServiceProvider implements FeatureProviderInterfac
     }
     public static function manifest(): FeatureManifest
     {
-        return new FeatureManifest('media-library', FeatureType::PLUGIN, self::class, 100);
+        return new FeatureManifest('media_library', FeatureType::PLUGIN, self::class, 100);
     }
 
     public function register(RegistrationContext $context): void
@@ -231,12 +231,12 @@ final class MediaLibraryPluginServiceProvider implements FeatureProviderInterfac
         $definitions = [];
         $webFile = \App\Core\Path::plugin('MediaLibraryPlugin', 'Infrastructure/Http/Routes/web.php');
         if (file_exists($webFile)) {
-            $definitions = array_merge($definitions, RouteFileLoader::load($webFile, RouteScope::WEB, 'media-library'));
+            $definitions = array_merge($definitions, RouteFileLoader::load($webFile, RouteScope::WEB, 'media_library'));
         }
 
         $apiFile = \App\Core\Path::plugin('MediaLibraryPlugin', 'Infrastructure/Http/Routes/api.php');
         if (file_exists($apiFile)) {
-            $definitions = array_merge($definitions, RouteFileLoader::load($apiFile, RouteScope::API, 'media-library'));
+            $definitions = array_merge($definitions, RouteFileLoader::load($apiFile, RouteScope::API, 'media_library'));
         }
 
         return $definitions;
@@ -249,7 +249,7 @@ final class MediaLibraryPluginServiceProvider implements FeatureProviderInterfac
         foreach ($locales as $locale) {
             $file = \App\Core\Path::plugin('MediaLibraryPlugin', "Resources/lang/{$locale}/media.php");
             if (file_exists($file)) {
-                $sources[] = new TranslationSource('media-library', $locale, 'media', [], $file);
+                $sources[] = new TranslationSource('media_library', $locale, 'media', [], $file);
             }
         }
         return $sources;
@@ -265,7 +265,7 @@ final class MediaLibraryPluginServiceProvider implements FeatureProviderInterfac
         $viewDir = \App\Core\Path::plugin('MediaLibraryPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
             return [
-                new ViewSource('media-library', 'plugin.media', $viewDir, [
+                new ViewSource('media_library', 'plugin.media', $viewDir, [
                     'catalog',
                     'library',
                     'collections',
@@ -283,5 +283,6 @@ final class MediaLibraryPluginServiceProvider implements FeatureProviderInterfac
 
     public function boot(RuntimeContext $context): void
     {
+        (new MediaLibraryPlugin())->boot(\App\Core\Container::getInstance());
     }
 }

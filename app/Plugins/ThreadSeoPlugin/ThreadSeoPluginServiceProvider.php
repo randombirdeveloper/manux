@@ -20,10 +20,11 @@ final class ThreadSeoPluginServiceProvider implements FeatureProviderInterface, 
     public function migrations(): array
     {
         return [
-            \App\Plugins\ThreadSeoPlugin\Migrations\CreateCategorySeoMetadataTable::class,
             \App\Plugins\ThreadSeoPlugin\Migrations\CreateThreadSeoMetadataTable::class,
+            \App\Plugins\ThreadSeoPlugin\Migrations\CreateCategorySeoMetadataTable::class,
         ];
     }
+
     public static function manifest(): FeatureManifest
     {
         return new FeatureManifest('thread_seo', FeatureType::PLUGIN, self::class, 100);
@@ -31,10 +32,70 @@ final class ThreadSeoPluginServiceProvider implements FeatureProviderInterface, 
 
     public function register(RegistrationContext $context): void
     {
+        $context->singleton(\App\Plugins\ThreadSeoPlugin\Services\ThreadSeoService::class, function () use ($context) {
+            $conn = $context->has(\App\Database\Connection::class) ? $context->get(\App\Database\Connection::class) : null;
+            return new \App\Plugins\ThreadSeoPlugin\Services\ThreadSeoService($conn);
+        });
+
+        $context->singleton(\App\Plugins\ThreadSeoPlugin\Services\CategorySeoService::class, function () use ($context) {
+            $conn = $context->has(\App\Database\Connection::class) ? $context->get(\App\Database\Connection::class) : null;
+            return new \App\Plugins\ThreadSeoPlugin\Services\CategorySeoService($conn);
+        });
+
+        $context->singleton(\App\Application\Admin\Categories\CategorySeoWriterInterface::class, function () use ($context) {
+            return $context->get(\App\Plugins\ThreadSeoPlugin\Services\CategorySeoService::class);
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
+        ThreadSeoPlugin::setAttached(true);
+
+        $threadService = $context->has(\App\Plugins\ThreadSeoPlugin\Services\ThreadSeoService::class)
+            ? $context->get(\App\Plugins\ThreadSeoPlugin\Services\ThreadSeoService::class)
+            : new \App\Plugins\ThreadSeoPlugin\Services\ThreadSeoService();
+
+        $catService = $context->has(\App\Plugins\ThreadSeoPlugin\Services\CategorySeoService::class)
+            ? $context->get(\App\Plugins\ThreadSeoPlugin\Services\CategorySeoService::class)
+            : new \App\Plugins\ThreadSeoPlugin\Services\CategorySeoService();
+
+        \App\View\Theme\ThemeHookEngine::getInstance()->addHook('thread_head_seo', function (mixed $thread = null) use ($threadService): string {
+            if (!ThreadSeoPlugin::isAttached() || $thread === null) {
+                return '';
+            }
+            $threadId = is_array($thread) ? (int)($thread['id'] ?? 0) : (is_object($thread) && isset($thread->id) ? (int)$thread->id : (int)$thread);
+            if ($threadId <= 0) {
+                return '';
+            }
+            return $threadService->renderHeadMeta($threadId);
+        });
+
+        \App\View\Theme\ThemeHookEngine::getInstance()->addHook('thread_form_seo', function (mixed $threadId = null) use ($threadService): string {
+            if (!ThreadSeoPlugin::isAttached()) {
+                return '';
+            }
+            $id = $threadId !== null ? (int)$threadId : null;
+            return $threadService->renderFormFields($id);
+        });
+
+        \App\View\Theme\ThemeHookEngine::getInstance()->addHook('category_head_seo', function (mixed $category = null) use ($catService): string {
+            if (!ThreadSeoPlugin::isAttached() || $category === null) {
+                return '';
+            }
+            $catId = is_array($category) ? (int)($category['id'] ?? 0) : (is_object($category) && isset($category->id) ? (int)$category->id : (int)$category);
+            if ($catId <= 0) {
+                return '';
+            }
+            return $catService->renderHeadMeta($catId);
+        });
+
+        \App\View\Theme\ThemeHookEngine::getInstance()->addHook('category_form_seo', function (mixed $categoryId = null) use ($catService): string {
+            if (!ThreadSeoPlugin::isAttached()) {
+                return '';
+            }
+            $id = $categoryId !== null ? (int)$categoryId : null;
+            return $catService->renderFormFields($id);
+        });
     }
 
     public function routes(): array

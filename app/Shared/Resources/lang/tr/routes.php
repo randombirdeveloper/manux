@@ -34,6 +34,7 @@ return  [
   'dashboard' => '',
   'discovery' => '/akis',
   'feed' => '/feed',
+  'feed_rss' => '/feed/rss',
   'feed_category' => '/feed/kategori/{slug}',
   'feed_thread' => '/feed/konu/{id}',
   'sitemap' => '/sitemap.xml',

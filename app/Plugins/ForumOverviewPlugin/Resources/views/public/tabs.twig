@@ -1,0 +1,83 @@
+{% set locale = locale ?? (true ? current_locale() : 'tr') %}
+{% if (visibleTabs is not defined or visibleTabs is null) or not is_array(visibleTabs) %}
+{% set visibleTabs = [] %}
+{% for tabKey in settings.enabledTabs %}
+{% set isTopicBlock = in_array(tabKey, ['recent_topics', 'active_topics', 'recent_replies', 'most_replied_topics', 'most_viewed_topics', 'unanswered_topics'], true) %}
+{% if settings.hideEmptyBlocks and not isTopicBlock %}
+{% set blockData = snapshot.get(tabKey) %}
+{% if tabKey == 'forum_totals' %}
+{% set totalCount = (blockData['total_topics'] ?? 0) + (blockData['total_posts'] ?? 0) + (blockData['total_members'] ?? 0) %}
+{% if totalCount == 0 %}
+{% continue %}
+{% endif %}
+{% elseif (blockData is empty) %}
+{% continue %}
+{% endif %}
+{% endif %}
+{% set visibleTabs = (visibleTabs ?? [])|merge([tabKey]) %}
+{% endfor %}
+{% if (visibleTabs is empty) and (settings.enabledTabs is not empty) %}
+{% set visibleTabs = settings.enabledTabs %}
+{% endif %}
+{% endif %}
+{% set activeTab = (((activeTab is defined and activeTab is not null)) and in_array(activeTab, visibleTabs, true))
+    ? activeTab
+    : (in_array(settings.defaultTab, visibleTabs, true) ? settings.defaultTab : (visibleTabs[0] ?? 'recent_topics')) %}
+{% set overviewId = (overviewId ?? 'overview-primary') %}
+<div class="overview-tabs-wrapper" data-overview-tabs>
+    <div class="overview-tabs-track" data-overview-track>
+        <button type="button"
+                class="overview-tabs-nav-btn overview-tabs-nav-btn--prev"
+                data-overview-nav="prev"
+                aria-label="{{ htmlspecialchars(__('plugins.forum_overview.prev_tabs', [], locale)) }}"
+                disabled>
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+        </button>
+        <div class="overview-tabs-nav" role="tablist">
+            {% for tabKey in visibleTabs %}
+                {% set iconClass = resolvedTabMeta[tabKey]['icon'] ?? 'fa-list' %}
+{% set isActive = tabKey == activeTab %}
+{% set tabId = overviewId  ~  '-tab-'  ~  tabKey %}
+{% set panelId = overviewId  ~  '-panel-'  ~  tabKey %}
+{% set tabLabelKey = resolvedTabMeta[tabKey]['labelKey'] ?? ('plugins.forum_overview.blocks.'  ~  tabKey) %}
+{% set tabLabel = __(tabLabelKey, [], locale) %}
+                <button type="button"
+                        id="{{ htmlspecialchars(tabId) }}"
+                        class="overview-tab-btn{{ isActive ? ' overview-tab-btn--active' : '' }}"
+                        role="tab"
+                        aria-selected="{{ isActive ? 'true' : 'false' }}"
+                        aria-controls="{{ htmlspecialchars(panelId) }}"
+                        tabindex="{{ isActive ? '0' : '-1' }}"
+                        data-tab-target="{{ htmlspecialchars(panelId) }}"
+                        data-tab-key="{{ htmlspecialchars(tabKey) }}"
+                        title="{{ htmlspecialchars(tabLabel) }}"
+                        aria-label="{{ htmlspecialchars(tabLabel) }}">
+                    {% if (settings.showIcons is not empty) %}
+                        <i class="fa-solid {{ htmlspecialchars(iconClass) }}" aria-hidden="true"></i>
+                    {% endif %}
+                    <span>{{ htmlspecialchars(tabLabel) }}</span>
+                </button>
+            {% endfor %}
+        </div>
+        <button type="button"
+                class="overview-tabs-nav-btn overview-tabs-nav-btn--next"
+                data-overview-nav="next"
+                aria-label="{{ htmlspecialchars(__('plugins.forum_overview.next_tabs', [], locale)) }}">
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </button>
+    </div>
+
+    <div class="overview-tab-panes">
+        {% for tabKey in visibleTabs %}
+            {% set isActive = tabKey == activeTab %}
+            <div id="{{ htmlspecialchars(overviewId  ~  '-panel-'  ~  tabKey) }}"
+                 class="overview-tab-pane"
+                 role="tabpanel"
+                 aria-labelledby="{{ htmlspecialchars(overviewId  ~  '-tab-'  ~  tabKey) }}"
+                 {{ isActive ? '' : 'hidden' }}
+                 data-tab-id="{{ htmlspecialchars(tabKey) }}">
+                {{ render_partial('plugin.forum_overview::public/tab_content', {'blockKey': tabKey, 'settings': settings, 'snapshot': snapshot, 'avatarProvider': avatarProvider, 'templateEngine': templateEngine, 'showBlockHeader': false, 'locale': locale}) }}
+            </div>
+        {% endfor %}
+    </div>
+</div>

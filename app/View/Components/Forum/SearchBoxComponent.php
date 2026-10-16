@@ -26,7 +26,9 @@ class SearchBoxComponent extends AbstractComponent
     public function getDefaultProps(): array
     {
         return [
+            'title' => '',
             'placeholder' => __('components.forum.search_box'),
+            'button_text' => '',
             'action_url' => '',
         ];
     }
@@ -34,7 +36,9 @@ class SearchBoxComponent extends AbstractComponent
     public function getEditableProps(): array
     {
         return [
+            'title' => 'text',
             'placeholder' => 'text',
+            'button_text' => 'text',
             'action_url' => 'text',
         ];
     }
@@ -45,8 +49,8 @@ class SearchBoxComponent extends AbstractComponent
 
         $placeholder = $this->sanitize((string)($p['placeholder'] ?: __('theme.header.search_placeholder')));
         $actionUrl = $this->sanitize((string)($p['action_url'] ?: route('search.results')));
-        $label = (string)__('theme.search.label');
-        $buttonText = (string)__('theme.search.button');
+        $label = !empty($p['title']) ? $this->sanitize((string)$p['title']) : (string)__('theme.search.label');
+        $buttonText = !empty($p['button_text']) ? $this->sanitize((string)$p['button_text']) : (string)__('theme.search.button');
         $clearText = (string)__('theme.search.clear');
         $errorEmpty = (string)__('theme.search.validation_empty');
         $inputId = 'search-input-' . uniqid('', false);

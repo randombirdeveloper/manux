@@ -87,4 +87,26 @@ final class ThreadSeoPluginTest extends TestCase
         $this->assertSame('', ThemeHookEngine::getInstance()->renderHook('thread_head_seo', ['id' => $threadId]));
         $this->assertSame('', ThemeHookEngine::getInstance()->renderHook('thread_form_seo', [$threadId]));
     }
+
+    public function testAutomaticSeoGenerationAndSleekFormFields(): void
+    {
+        $title = 'Performans Odaklı Modern Forum Mimarisi ve Önbellekleme';
+        $content = '<p>Modern forum sistemlerinde performans optimizasyonu için önbellekleme mimarisi kritik önem taşır. Performans artışı sağlamak adına sorgu önbellekleme ve forum veritabanı indeksleme teknikleri düzenli uygulanmalıdır.</p>';
+
+        $payload = ThreadSeoService::resolveSeoPayload($title, $content, []);
+        $this->assertSame($title, $payload['meta_title']);
+        $this->assertLessThanOrEqual(160, mb_strlen($payload['meta_description']));
+        $this->assertStringNotContainsString('<p>', $payload['meta_description']);
+        $this->assertStringContainsString('performans', $payload['meta_keywords']);
+        $this->assertStringContainsString('forum', $payload['meta_keywords']);
+        $this->assertStringContainsString('önbellekleme', $payload['meta_keywords']);
+
+        $formHtml = $this->service->renderFormFields(null);
+        $this->assertStringContainsString('id="inputSeoMetaTitle"', $formHtml);
+        $this->assertStringContainsString('id="inputSeoMetaDesc"', $formHtml);
+        $this->assertStringContainsString('id="inputSeoMetaKeywords"', $formHtml);
+        $this->assertStringContainsString('data-seo-auto="true"', $formHtml);
+        $this->assertStringContainsString('thread-composer__seo-card', $formHtml);
+        $this->assertStringContainsString('input-icon-wrapper', $formHtml);
+    }
 }

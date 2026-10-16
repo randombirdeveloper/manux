@@ -71,7 +71,7 @@ final class DefaultInstantSearchProvider implements InstantSearchProviderInterfa
                 }
                 $results[] = [
                     'id' => $t->id,
-                    'title' => $t->title,
+                    'title' => localized_value((string)($t->title ?? '')),
                     'slug' => $t->slug,
                     'created_at' => $t->created_at ?? null,
                     'url' => $tUrl,
@@ -84,7 +84,7 @@ final class DefaultInstantSearchProvider implements InstantSearchProviderInterfa
                 $topCategories = $this->categories->findBy([], ['id' => 'ASC'], 4);
                 foreach ($topCategories as $c) {
                     $cSlug = (string)($c->slug ?? '');
-                    $cName = (string)($c->name ?? '');
+                    $cName = localized_value((string)($c->name ?? ''));
                     $cId = (int)$c->id;
                     try {
                         $cUrl = route('categories.show', ['slug' => $cSlug ?: (string)$cId, 'id' => $cId]);
@@ -109,6 +109,12 @@ final class DefaultInstantSearchProvider implements InstantSearchProviderInterfa
         if ($driver !== null && $driver->isEnabled()) {
             $hits = $driver->search('threads', $q, 10);
             if (!empty($hits)) {
+                foreach ($hits as &$hit) {
+                    if (is_array($hit) && isset($hit['title'])) {
+                        $hit['title'] = localized_value((string)$hit['title']);
+                    }
+                }
+                unset($hit);
                 return ['results' => $hits, 'engine' => 'meilisearch'];
             }
         }
@@ -131,7 +137,7 @@ final class DefaultInstantSearchProvider implements InstantSearchProviderInterfa
             }
             $results[] = [
                 'id' => $t->id,
-                'title' => $t->title,
+                'title' => localized_value((string)($t->title ?? '')),
                 'slug' => $t->slug,
                 'created_at' => $t->created_at ?? null,
                 'url' => $tUrl,
@@ -151,7 +157,7 @@ final class DefaultInstantSearchProvider implements InstantSearchProviderInterfa
 
             foreach ($catEntities as $c) {
                 $cSlug = (string)($c->slug ?? '');
-                $cName = (string)($c->name ?? '');
+                $cName = localized_value((string)($c->name ?? ''));
                 $cId = (int)$c->id;
                 try {
                     $cUrl = route('categories.show', ['slug' => $cSlug ?: (string)$cId, 'id' => $cId]);

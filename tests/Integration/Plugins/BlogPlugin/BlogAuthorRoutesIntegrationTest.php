@@ -35,8 +35,14 @@ final class BlogAuthorRoutesIntegrationTest extends TestCase
         $runtimeContext = new ExtensionRuntimeContext($container, 'blog', $pluginDir, 'testing', true);
         $provider->boot($runtimeContext);
 
+        (new \App\Application\Admin\Plugins\PluginAdminService())->enablePlugin('blog');
+
         $installer = new AppRouteInstaller($this->app->getRouter());
         $installer->install('blog', $provider->routes());
+
+        foreach ($provider->views() as $viewSource) {
+            \App\Core\View\ViewRegistry::getDefaultInstance()->registerSource($viewSource);
+        }
 
         $conn = $container->get(Connection::class);
         $pdo = $conn->getPdo();
@@ -72,6 +78,9 @@ final class BlogAuthorRoutesIntegrationTest extends TestCase
         }
         unset($_SESSION['user'], $_SESSION['user_id'], $_SESSION['admin_user_id']);
         BlogRegistrar::detachServices();
+        if (class_exists(\App\Core\View\ViewRegistry::class)) {
+            \App\Core\View\ViewRegistry::getDefaultInstance()->unregisterPlugin('blog');
+        }
         if (class_exists(\App\View\Theme\ThemeHookEngine::class)) {
             \App\View\Theme\ThemeHookEngine::getInstance()->clear();
         }

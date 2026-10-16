@@ -10,7 +10,11 @@ final class ViewRenderer
 
     public static function resolve(string $filePath): string
     {
-        return self::$pathCache[$filePath] ??= \App\Core\FileLoader::path($filePath);
+        $cached = self::$pathCache[$filePath] ?? null;
+        if ($cached !== null && file_exists($cached)) {
+            return $cached;
+        }
+        return self::$pathCache[$filePath] = \App\Core\FileLoader::path($filePath);
     }
 
     public static function clearCache(): void
@@ -20,54 +24,86 @@ final class ViewRenderer
 
     public static function capture(string $filePath, array $data = []): string
     {
-        $resolvedPath = self::resolve($filePath);
+        [$resolvedPath, $templateId, $engine] = self::resolveThemeAware($filePath);
         if (!file_exists($resolvedPath)) {
             return '';
         }
 
+        $data = array_merge(TemplateEngine::getShared(), $data);
+
         $pushed = false;
         if (array_key_exists('content', $data) && is_string($data['content'])) {
             LayoutContext::push($data['content']);
             $pushed = true;
         }
 
-        ob_start();
         try {
+            if (str_ends_with($resolvedPath, '.twig')) {
+                $activeEngine = $engine ?? new TemplateEngine();
+                if ($templateId !== null) {
+                    return $activeEngine->render($templateId, $data, null);
+                }
+                $data['themeManager'] = $data['themeManager'] ?? $activeEngine->getThemeManager();
+                $html = $activeEngine->getTwig()->renderFile(
+                    $resolvedPath,
+                    $data,
+                    $activeEngine->getThemeManager()->getTemplateSearchPaths()
+                );
+                return TemplateEngine::filterInactivePlugins($html);
+            }
+
+            ob_start();
             (static function (string $__path, array $__data): void {
                 extract($__data, EXTR_SKIP);
                 require $__path;
             })($resolvedPath, $data);
+            return TemplateEngine::filterInactivePlugins((string)ob_get_clean());
         } finally {
             if ($pushed) {
                 LayoutContext::pop();
             }
         }
-
-        return (string) ob_get_clean();
     }
 
     public static function include(string $filePath, array $data = []): void
     {
+        echo self::capture($filePath, $data);
+    }
+
+    private static function resolveThemeAware(string $filePath): array
+    {
         $resolvedPath = self::resolve($filePath);
-        if (!file_exists($resolvedPath)) {
-            return;
+        $container = \App\Core\Container::getInstance();
+        $engine = $container !== null && $container->has(TemplateEngine::class)
+            ? $container->get(TemplateEngine::class)
+            : null;
+        $themeManager = $engine?->getThemeManager() ?? ($container !== null && $container->has(ThemeManager::class)
+            ? $container->get(ThemeManager::class)
+            : null);
+
+        if ($themeManager === null || $themeManager->getActiveTheme() === 'default') {
+            return [$resolvedPath, null, $engine];
         }
 
-        $pushed = false;
-        if (array_key_exists('content', $data) && is_string($data['content'])) {
-            LayoutContext::push($data['content']);
-            $pushed = true;
+        $defaultRoot = rtrim(\App\Core\Path::themes('default'), '/\\') . '/';
+        $normalizedResolved = str_replace('\\', '/', $resolvedPath);
+        $normalizedDefaultRoot = str_replace('\\', '/', $defaultRoot);
+        if (!str_starts_with($normalizedResolved, $normalizedDefaultRoot)) {
+            return [$resolvedPath, null, $engine];
         }
 
-        try {
-            (static function (string $__path, array $__data): void {
-                extract($__data, EXTR_SKIP);
-                require $__path;
-            })($resolvedPath, $data);
-        } finally {
-            if ($pushed) {
-                LayoutContext::pop();
-            }
+        $relative = substr($normalizedResolved, strlen($normalizedDefaultRoot));
+        if (str_starts_with($relative, 'templates/')) {
+            $relative = substr($relative, 10);
         }
+        $templateId = preg_replace('/\.(php|twig)$/', '', $relative) ?? $relative;
+
+        $themeResolved = $themeManager->resolveTemplate($templateId);
+        if (is_file($themeResolved) && $themeResolved !== $resolvedPath) {
+            $activeEngine = $engine ?? new TemplateEngine($themeManager);
+            return [$themeResolved, $templateId, $activeEngine];
+        }
+
+        return [$resolvedPath, null, $engine];
     }
 }

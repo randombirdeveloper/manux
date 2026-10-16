@@ -23,10 +23,17 @@ final class TopicDraftPluginServiceProvider implements FeatureProviderInterface
 
     public function register(RegistrationContext $context): void
     {
+        $context->singleton(\App\Plugins\TopicDraftPlugin\Controllers\AdminDraftSettingsController::class, function () {
+            return new \App\Plugins\TopicDraftPlugin\Controllers\AdminDraftSettingsController();
+        });
+        $context->singleton(\App\Plugins\TopicDraftPlugin\Controllers\DraftApiController::class, function () {
+            return new \App\Plugins\TopicDraftPlugin\Controllers\DraftApiController();
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
+        TopicDraftPlugin::setAttached(true);
     }
 
     public function routes(): array

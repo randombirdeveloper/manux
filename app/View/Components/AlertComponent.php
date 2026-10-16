@@ -34,6 +34,10 @@ class AlertComponent extends AbstractComponent
             'motion' => true,
             'compact' => false,
             'minimal' => false,
+            'id' => '',
+            'messageId' => '',
+            'role' => 'status',
+            'attrs' => [],
         ];
     }
 
@@ -78,10 +82,13 @@ class AlertComponent extends AbstractComponent
             $titleHtml = "<h4 class='status-card__title'>{$this->sanitize($titleText)}</h4>";
         }
 
+        $messageId = trim((string)($p['messageId'] ?? $p['message_id'] ?? ''));
+        $msgIdAttr = $messageId !== '' ? " id='{$this->sanitize($messageId)}'" : '';
+
         $messageRaw = (string)($p['message'] ?? '');
         $messageHtml = '';
-        if ($messageRaw !== '') {
-            $messageHtml = "<div class='status-card__message'>{$this->sanitize($messageRaw)}</div>";
+        if ($messageRaw !== '' || $titleText === '' || $messageId !== '') {
+            $messageHtml = "<div{$msgIdAttr} class='status-card__message'>{$this->sanitize($messageRaw)}</div>";
         }
 
         $secondaryRaw = (string)($p['secondaryText'] ?? $p['secondary_text'] ?? '');
@@ -145,8 +152,30 @@ class AlertComponent extends AbstractComponent
         }
 
         $classAttr = implode(' ', $classes);
+        $cardId = trim((string)($p['id'] ?? ''));
+        $idAttr = $cardId !== '' ? " id='{$this->sanitize($cardId)}'" : '';
 
-        return "<div class='{$classAttr}' role='status'>
+        $attrs = is_array($p['attrs'] ?? null) ? $p['attrs'] : [];
+        $role = trim((string)($attrs['role'] ?? $p['role'] ?? 'status'));
+        if ($role === '') {
+            $role = 'status';
+        }
+        unset($attrs['role']);
+
+        $extraAttrs = '';
+        foreach ($attrs as $attrKey => $attrVal) {
+            $safeKey = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)$attrKey) ?: '';
+            if ($safeKey === '') {
+                continue;
+            }
+            if ($attrVal === true || $attrVal === '') {
+                $extraAttrs .= " {$safeKey}";
+            } elseif (is_scalar($attrVal)) {
+                $extraAttrs .= " {$safeKey}='{$this->sanitize((string)$attrVal)}'";
+            }
+        }
+
+        return "<div{$idAttr} class='{$classAttr}' role='{$this->sanitize($role)}'{$extraAttrs}>
             <div class='status-card__icon-wrap' aria-hidden='true'>
                 <i class='{$this->sanitize($iconClass)}'></i>
             </div>
@@ -160,3 +189,4 @@ class AlertComponent extends AbstractComponent
         </div>";
     }
 }
+

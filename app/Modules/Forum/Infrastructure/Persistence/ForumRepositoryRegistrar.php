@@ -106,5 +106,49 @@ final class ForumRepositoryRegistrar
         $context->singleton(ThreadRatingRepositoryInterface::class, function () use ($context) {
             return new EntityManagerThreadRatingRepository($context->get(EntityStoreInterface::class));
         });
+
+        $context->singleton(\App\Modules\Forum\Application\Service\ThreadDenormalizationService::class, function () use ($context) {
+            return new \App\Modules\Forum\Application\Service\ThreadDenormalizationService(
+                $context->has(\App\Domain\Repositories\ThreadRepositoryInterface::class) ? $context->get(\App\Domain\Repositories\ThreadRepositoryInterface::class) : null,
+                $context->has(\App\Domain\Repositories\PostRepositoryInterface::class) ? $context->get(\App\Domain\Repositories\PostRepositoryInterface::class) : null,
+                $context->get(CategoryRepositoryInterface::class),
+                $context->get(EntityStoreInterface::class)
+            );
+        });
+
+        $context->singleton(\App\Modules\Forum\Application\Port\ThreadDenormalizationPortInterface::class, function () use ($context) {
+            return $context->get(\App\Modules\Forum\Application\Service\ThreadDenormalizationService::class);
+        });
+
+        $context->singleton(\App\Modules\Forum\Application\Service\ForumNodeTypeService::class, function () use ($context) {
+            return new \App\Modules\Forum\Application\Service\ForumNodeTypeService($context->get(EntityStoreInterface::class));
+        });
+
+        $context->singleton(\App\Modules\Forum\Application\Service\ThreadTypeAndFieldService::class, function () use ($context) {
+            return new \App\Modules\Forum\Application\Service\ThreadTypeAndFieldService(
+                $context->has(\App\Domain\Repositories\ThreadRepositoryInterface::class) ? $context->get(\App\Domain\Repositories\ThreadRepositoryInterface::class) : null,
+                $context->has(\App\Domain\Repositories\PostRepositoryInterface::class) ? $context->get(\App\Domain\Repositories\PostRepositoryInterface::class) : null,
+                $context->get(EntityStoreInterface::class)
+            );
+        });
+
+        $context->singleton(\App\Modules\Forum\Application\Service\ReadMarkingService::class, function () use ($context) {
+            return new \App\Modules\Forum\Application\Service\ReadMarkingService($context->get(EntityStoreInterface::class));
+        });
+
+        $context->singleton(\App\Modules\Forum\Application\Service\ThreadViewBufferService::class, function () use ($context) {
+            return new \App\Modules\Forum\Application\Service\ThreadViewBufferService(
+                $context->has(\App\Domain\Repositories\ThreadRepositoryInterface::class) ? $context->get(\App\Domain\Repositories\ThreadRepositoryInterface::class) : null,
+                $context->get(EntityStoreInterface::class)
+            );
+        });
+
+        $context->singleton(\App\Modules\Forum\Application\Service\UrlUnfurlService::class, function () use ($context) {
+            return new \App\Modules\Forum\Application\Service\UrlUnfurlService($context->get(EntityStoreInterface::class));
+        });
+
+        $context->singleton(\App\Modules\Forum\Application\Service\MultiQuoteService::class, function () {
+            return new \App\Modules\Forum\Application\Service\MultiQuoteService();
+        });
     }
 }

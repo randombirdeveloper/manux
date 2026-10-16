@@ -23,11 +23,64 @@ final class SocialMediaPluginServiceProvider implements FeatureProviderInterface
 
     public function register(RegistrationContext $context): void
     {
+        $context->singleton(\App\Http\Controllers\Admin\AdminSocialController::class, function () use ($context) {
+            $settingsManager = $context->get(\App\Settings\SettingsSchemaManager::class);
+            $translator = $context->get(\App\I18n\Translator::class);
+            $responder = $context->get(\App\Http\Responders\AdminResponder::class);
+
+            return new \App\Http\Controllers\Admin\AdminSocialController(
+                new \App\Application\Admin\Social\SocialLinkService($settingsManager),
+                $responder,
+                $translator
+            );
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
-        SocialMediaPlugin::bootPlugin();
+        if (class_exists(SocialMediaPlugin::class)) {
+            SocialMediaPlugin::bootPlugin();
+        }
+        $themeHooks = \App\View\Theme\ThemeHookEngine::getInstance();
+        if (!$themeHooks->hasHook('footer_social')) {
+            $themeHooks->addHook('footer_social', function (): string {
+                return self::render();
+            });
+
+            $themeHooks->addHook('header_social', function (): string {
+                return self::render('header');
+            });
+        }
+
+        \App\Events\Hook::addAction('theme_footer_social', function (): void {
+            echo self::render();
+        });
+
+        \App\View\WidgetRegion::registerWidget('footer', function (): string {
+            return self::render();
+        });
+
+        \App\View\WidgetRegion::registerWidget('footer_social', function (): string {
+            return self::render();
+        });
+
+        \App\View\ShortcodeEngine::register('social_links', function (array $params = []): string {
+            $variant = (string)($params['variant'] ?? 'default');
+            return self::render($variant);
+        });
+    }
+
+    public static function render(string $variant = 'footer'): string
+    {
+        $links = function_exists('social_links') ? social_links() : [];
+        if (empty($links)) {
+            return '';
+        }
+
+        return \App\Core\FileLoader::capture('plugin.social_media.views.links', [
+            'links' => $links,
+            'variant' => $variant,
+        ]);
     }
 
     public function routes(): array

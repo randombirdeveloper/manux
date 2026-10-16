@@ -111,7 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 position: 'absolute',
                 top: `${top}px`,
                 left: `${left}px`,
-                'z-index': '9999'
+                'z-index': '850'
             });
         }
 

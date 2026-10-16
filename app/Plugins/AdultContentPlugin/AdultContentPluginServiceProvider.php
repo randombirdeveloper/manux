@@ -77,5 +77,6 @@ final class AdultContentPluginServiceProvider implements FeatureProviderInterfac
 
     public function boot(RuntimeContext $context): void
     {
+        \App\Events\Hook::addFilter('content_access.guard_active', static fn (bool $active): bool => true, 10, 'adult_content');
     }
 }

@@ -1,0 +1,18 @@
+<section class="site-container zenith-content-missing" role="status" data-theme="zenith">
+    <div class="content-missing-wrapper">
+        <div class="content-missing-card">
+            <h1 class="content-missing-title">{{ title ?? trans('messages.not_found_404') }}</h1>
+            <p class="content-missing-desc">{{ message ?? trans('messages.content_missing_desc') }}</p>
+            <div class="content-missing-nav-grid">
+                <a href="{{ route('forum.index') }}" class="content-missing-nav-card">
+                    <h3 class="content-missing-nav-title">{{ trans('errors.nav_home_title') }}</h3>
+                    <p class="content-missing-nav-desc">{{ trans('errors.nav_home_desc') }}</p>
+                </a>
+                <a href="{{ route('categories.index') }}" class="content-missing-nav-card">
+                    <h3 class="content-missing-nav-title">{{ trans('errors.nav_categories_title') }}</h3>
+                    <p class="content-missing-nav-desc">{{ trans('errors.nav_categories_desc') }}</p>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>

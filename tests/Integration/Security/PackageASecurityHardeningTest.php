@@ -171,7 +171,20 @@ final class PackageASecurityHardeningTest extends TestCase
 
         $zip = new \ZipArchive();
         $zip->open($zipFile, \ZipArchive::CREATE);
-        $manifest = json_encode(['id' => 'sample_ext', 'version' => '1.0.0', 'name' => 'Sample', 'contractVersion' => '3.0']);
+        $manifest = json_encode([
+            'id' => 'sample_ext',
+            'name' => 'Sample',
+            'type' => 'plugin',
+            'version' => '1.0.0',
+            'contractVersion' => '4.0',
+            'activation' => ['mode' => 'opt_in', 'mutable' => true],
+            'dependencies' => ['required' => [], 'optional' => [], 'conflicts' => []],
+            'requires' => ['framework' => '^2.0', 'php' => '>=8.3', 'extensions' => [], 'packages' => []],
+            'autoload' => ['psr-4' => []],
+            'resources' => ['config' => null, 'routes' => [], 'translations' => [], 'views' => [], 'assets' => []],
+            'contributions' => ['commands' => [], 'middlewares' => [], 'listeners' => [], 'permissions' => [], 'menus' => [], 'schedules' => [], 'slots' => [], 'healthChecks' => [], 'seo' => [], 'sitemaps' => []],
+            'capabilities' => [],
+        ]);
         $zip->addFromString('extension.json', (string)$manifest);
         $zip->addFromString('bootstrap.php', '<?php return true;');
         $zip->close();
@@ -180,7 +193,8 @@ final class PackageASecurityHardeningTest extends TestCase
             pluginsDir: $tmpDir . '/plugins',
             stagingDir: $tmpDir . '/staging',
             backupsDir: $tmpDir . '/backups',
-            configDir: $tmpDir . '/config'
+            configDir: $tmpDir . '/config',
+            securityPolicy: new \App\Services\Extension\ExtensionSecurityPolicy(allowUnsigned: false)
         );
 
         $this->expectException(\App\Exceptions\SecurityConfigurationException::class);

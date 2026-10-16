@@ -24,17 +24,17 @@ The following official standalone extensions are maintained:
 3. The system validates:
    - Archive integrity and size limits (max 25MB compressed, 100MB uncompressed, 2000 files).
    - Strict absence of executable binaries, shell scripts, or path traversal tokens.
-   - `extension.json` Manifest v2 structure.
-4. The extension is atomically staged, backed up (if updating), and moved into `plugins/<id>`.
+   - `extension.json` Manifest v4 structure and package signature.
+4. The extension is atomically staged, backed up (if updating), and moved into `extensions/installed/<id>`.
 5. Autoload cache is cleared automatically.
 
 ### Via CLI:
 ```bash
 # Enable an extension
-php bin/console plugin:enable redis_infrastructure
+php bin/console extension:enable redis_infrastructure
 
 # Disable an extension
-php bin/console plugin:disable redis_infrastructure
+php bin/console extension:disable redis_infrastructure
 
 # Run extension migrations
 php bin/console extension:migrate

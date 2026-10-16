@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace App\View;
 
+use App\Adapters\Template\TwigTemplateAdapter;
 use App\Core\View\ViewResolver;
 
 class TemplateEngine
 {
     private ThemeManager $themeManager;
     private ViewResolver $viewResolver;
+    private TwigTemplateAdapter $twig;
     private array $layoutPathCache = [];
+    private array $themeContextCache = [];
     private static array $sharedData = [];
 
     public static function share(string|array $key, mixed $value = null): void
@@ -35,10 +38,16 @@ class TemplateEngine
         self::$sharedData = [];
     }
 
-    public function __construct(?ThemeManager $themeManager = null, ?ViewResolver $viewResolver = null)
+    public function __construct(
+        ?ThemeManager $themeManager = null,
+        ?ViewResolver $viewResolver = null,
+        ?TwigTemplateAdapter $twig = null,
+        private readonly ?\App\Modules\Experience\Application\Service\ThemeDefaultsService $themeDefaultsService = null
+    )
     {
         $this->themeManager = $themeManager ?? new ThemeManager();
         $this->viewResolver = $viewResolver ?? new ViewResolver();
+        $this->twig = $twig ?? new TwigTemplateAdapter(debug: false, sandboxed: true);
     }
 
     public function getThemeManager(): ThemeManager
@@ -46,9 +55,15 @@ class TemplateEngine
         return $this->themeManager;
     }
 
+    public function getTwig(): TwigTemplateAdapter
+    {
+        return $this->twig;
+    }
+
     public function render(string $view, array $data = [], ?string $layout = null): string
     {
         $data = array_merge(self::$sharedData, $data);
+        $data['_theme'] = $data['_theme'] ?? $this->resolveThemeContextData();
 
         if ($this->viewResolver->isPluginView($view)) {
             $viewPath = $this->viewResolver->resolve($view, $this->themeManager);
@@ -63,13 +78,8 @@ class TemplateEngine
         $data['_has_layout'] = ($layout !== null);
         $data['themeManager'] = $data['themeManager'] ?? $this->themeManager;
 
-        ob_start();
-        if (file_exists($viewPath)) {
-            \App\Core\FileLoader::include($viewPath, $data);
-        } else {
-            echo "<div class='error'>" . __('errors.not_found') . "</div>";
-        }
-        $content = ob_get_clean();
+        $content = $this->renderPath($viewPath, $data);
+        $content = TemplateModificationEngine::getInstance()->apply($view, (string)$content);
 
         if (is_string($content) && str_contains($content, '[')) {
             $content = ShortcodeEngine::parse($content);
@@ -81,16 +91,76 @@ class TemplateEngine
                 $layoutName = "layouts/{$layoutName}";
             }
 
-            $layoutPath = $this->layoutPathCache[$layoutName] ??= $this->themeManager->resolveTemplate($layoutName);
+            $cacheKey = $this->themeManager->getActiveTheme() . ':' . $layoutName;
+            $layoutPath = $this->layoutPathCache[$cacheKey] ??= $this->themeManager->resolveTemplate($layoutName);
             if (file_exists($layoutPath)) {
-                ob_start();
-                \App\Core\FileLoader::include($layoutPath, array_merge($data, ['content' => $content]));
-                $content = (string)ob_get_clean();
+                \App\View\LayoutContext::push($content);
+                try {
+                    $content = $this->renderPath($layoutPath, array_merge($data, ['content' => $content]));
+                    $content = TemplateModificationEngine::getInstance()->apply($layoutName, (string)$content);
+                } finally {
+                    \App\View\LayoutContext::pop();
+                }
             }
         }
 
         $finalHtml = self::filterInactivePlugins((string)$content);
         return (string)\App\Events\Hook::applyFilters('template.rendered.html', $finalHtml);
+    }
+
+    private function resolveThemeContextData(): array
+    {
+        $themeContext = $this->themeManager->getContext();
+        $cacheKey = implode(':', [
+            $themeContext->theme->slug,
+            $themeContext->locale,
+            $themeContext->rightToLeft ? '1' : '0',
+            $themeContext->tenantId,
+            $themeContext->preview ? '1' : '0',
+        ]);
+        if (isset($this->themeContextCache[$cacheKey])) {
+            return $this->themeContextCache[$cacheKey];
+        }
+
+        $tokenResolver = new \App\View\Theme\ThemeTokenResolver($this->themeManager);
+        $tokens = $tokenResolver->resolve($themeContext->theme->slug);
+        $settingsSchema = new \App\View\Theme\ThemeSettingsSchema($this->themeManager);
+        $settings = $settingsSchema->defaults($themeContext->theme->slug);
+        if ($this->themeDefaultsService !== null) {
+            $storedSettings = $this->themeDefaultsService->getDefaults(
+                $themeContext->theme->slug,
+                $themeContext->tenantId
+            );
+            $knownSettings = array_intersect_key($storedSettings, (array)($settingsSchema->schema($themeContext->theme->slug)['properties'] ?? []));
+            $settings = array_replace($settings, $knownSettings);
+        }
+
+        return $this->themeContextCache[$cacheKey] = [
+            'slug' => $themeContext->theme->slug,
+            'locale' => $themeContext->locale,
+            'rtl' => $themeContext->rightToLeft,
+            'preview' => $themeContext->preview,
+            'tokens' => $tokens,
+            'cssVariables' => $tokenResolver->cssVariables($tokens),
+            'settings' => $settings,
+        ];
+    }
+
+    private function renderPath(string $path, array $data): string
+    {
+        if (!is_file($path)) {
+            $fallback = $this->themeManager->resolveTemplate('errors/content-missing');
+            if ($fallback !== $path && is_file($fallback)) {
+                return $this->renderPath($fallback, array_merge($data, ['missingTemplate' => $path]));
+            }
+            return '';
+        }
+        if (str_ends_with($path, '.twig')) {
+            return $this->twig->renderFile($path, $data, $this->themeManager->getTemplateSearchPaths());
+        }
+        ob_start();
+        \App\Core\FileLoader::include($path, $data);
+        return (string)ob_get_clean();
     }
 
     public static function filterInactivePlugins(string $html): string
@@ -101,7 +171,7 @@ class TemplateEngine
 
         $filtered = (string)preg_replace_callback('/<([a-zA-Z0-9]+)\b([^>]*\bdata-plugin(?:-link)?=[\'"]([a-zA-Z0-9_-]+)[\'"][^>]*)>(.*?)<\/\1>/is', function ($matches) {
             $plugin = (string)$matches[3];
-            if (function_exists('plugin_active') && !plugin_active($plugin)) {
+            if (!extension_active($plugin)) {
                 return '';
             }
             return $matches[0];
@@ -109,7 +179,7 @@ class TemplateEngine
 
         return (string)preg_replace_callback('/<([a-zA-Z0-9]+)\b([^>]*\bdata-plugin(?:-link)?=[\'"]([a-zA-Z0-9_-]+)[\'"][^>]*)\/?>/is', function ($matches) {
             $plugin = (string)$matches[3];
-            if (function_exists('plugin_active') && !plugin_active($plugin)) {
+            if (!extension_active($plugin)) {
                 return '';
             }
             return $matches[0];

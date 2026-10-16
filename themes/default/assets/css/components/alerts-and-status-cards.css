@@ -11,29 +11,10 @@
     line-height: var(--line-height-normal);
 }
 
-.alert-info {
-    background-color: var(--color-info-subtle);
-    border-color: rgba(59, 130, 246, 0.30);
-    color: var(--badge-info-text);
-}
-
-.alert-success {
-    background-color: var(--color-success-subtle);
-    border-color: rgba(16, 185, 129, 0.30);
-    color: var(--badge-success-text);
-}
-
-.alert-warning {
-    background-color: var(--color-warning-subtle);
-    border-color: rgba(245, 158, 11, 0.30);
-    color: var(--badge-warning-text);
-}
-
-.alert-danger {
-    background-color: var(--color-danger-subtle);
-    border-color: rgba(239, 68, 68, 0.30);
-    color: var(--badge-danger-text);
-}
+.alert-info { background-color: var(--color-info-subtle); border-color: rgba(59, 130, 246, 0.30); color: var(--badge-info-text); }
+.alert-success { background-color: var(--color-success-subtle); border-color: rgba(16, 185, 129, 0.30); color: var(--badge-success-text); }
+.alert-warning { background-color: var(--color-warning-subtle); border-color: rgba(245, 158, 11, 0.30); color: var(--badge-warning-text); }
+.alert-danger { background-color: var(--color-danger-subtle); border-color: rgba(239, 68, 68, 0.30); color: var(--badge-danger-text); }
 
 .status-card {
     display: flex;
@@ -52,27 +33,22 @@
     box-sizing: border-box;
 }
 
+.status-card.hidden,
+.status-card[hidden] {
+    display: none !important;
+}
+
 .status-card--motion {
     animation: statusCardEntrance 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes statusCardEntrance {
-    from {
-        opacity: 0;
-        transform: translateY(6px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .status-card--motion {
-        animation: none !important;
-        opacity: 1 !important;
-        transform: none !important;
-    }
+    .status-card--motion { animation: none !important; opacity: 1 !important; transform: none !important; }
 }
 
 .status-card__icon-wrap {

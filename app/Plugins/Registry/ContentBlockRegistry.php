@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace App\Plugins\Registry;
 
 use App\Plugins\Contracts\ContentBlockContributorInterface;
-use App\Plugins\PluginInterface;
-use App\Plugins\PluginManager;
 use App\Security\XssFilter;
+use Framework\Contracts\Extension\ExtensionFeatureAvailabilityInterface;
 
 final class ContentBlockRegistry
 {
@@ -96,8 +95,12 @@ final class ContentBlockRegistry
         $pluginId = (string)$entry['plugin_id'];
         $contributor = $entry['contributor'];
 
-        $manager = function_exists('app') && app()->has(PluginManager::class) ? app(PluginManager::class) : PluginManager::getStaticInstance();
-        if ($manager !== null && $manager->getPlugin($pluginId) !== null && !$manager->isAttached($pluginId)) {
+        $availability = null;
+        if (function_exists('app') && app()->hasBindingOrInstance(ExtensionFeatureAvailabilityInterface::class)) {
+            $resolved = app(ExtensionFeatureAvailabilityInterface::class);
+            $availability = $resolved instanceof ExtensionFeatureAvailabilityInterface ? $resolved : null;
+        }
+        if ($availability !== null && !$availability->isExtensionActive($pluginId)) {
             if ($contributor instanceof ContentBlockContributorInterface) {
                 return $contributor->renderContentBlockPlaceholder($normalizedType, $attributes);
             }

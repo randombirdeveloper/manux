@@ -1,0 +1,29 @@
+{% set panelClass = trim('admin-panel '  ~  (extraClass ?? '')) %}
+<div class="{{ sanitize(panelClass) }}">
+    {% if (title is not empty) or (headerBadge is not empty) %}
+        <div class="admin-panel__header">
+            {% if (title is not empty) %}
+                <h3 class="admin-panel__title flex items-center gap-2">
+                    {% if (icon is not empty) %}
+                        <i class="fa-solid {{ sanitize(icon) }} {{ sanitize((iconColor ?? 'text-brand-400')) }}"></i>
+                    {% endif %}
+                    <span>{{ sanitize(title) }}</span>
+                </h3>
+            {% endif %}
+            {% if (subtitle is not empty) %}
+                <p class="text-xs text-dark-muted mt-0.5">{{ sanitize(subtitle) }}</p>
+            {% endif %}
+            {% if (headerBadge is not empty) %}
+                <div class="ml-auto">{{ headerBadge }}</div>
+            {% endif %}
+        </div>
+    {% endif %}
+    <div class="admin-panel__body">
+        {{ bodyHtml ?? '' }}
+    </div>
+    {% if (footerHtml is not empty) %}
+        <div class="admin-panel__footer pt-3 border-t border-dark-border/60">
+            {{ footerHtml }}
+        </div>
+    {% endif %}
+</div>

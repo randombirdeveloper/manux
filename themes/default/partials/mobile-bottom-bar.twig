@@ -1,0 +1,104 @@
+{% set currentUserId = (currentUserId ?? (true ? (current_user_id() ?? 0) : (session_get('user_id') ?? 0))) %}
+{% set currentUsername = (currentUsername ?? (session_get('username') ?? (session_get('user')['username'] ?? 'user'))) %}
+{% set unreadCount = (unreadNotificationsCount ?? (true ? unread_notifications_count(currentUserId) : 0)) %}
+{% set pageNavigation = navigation ?? (true ? shared_get('navigation', []) : []) %}
+{% if not is_array(pageNavigation) %}
+{% set pageNavigation = [] %}
+{% endif %}
+{% set isHome = (pageNavigation['home'] is not empty) %}
+{% set isSearch = (pageNavigation['search'] is not empty) %}
+{% set isCreate = (pageNavigation['create'] is not empty) %}
+{% set isNotifications = (pageNavigation['notifications'] is not empty) %}
+{% set isProfile = (pageNavigation['profile'] is not empty) %}
+{% set isThread = (pageNavigation['thread'] is not empty) %}
+<nav class="mobile-bottom-bar" data-mobile-bottom-bar aria-label="{{ sanitize(__('components.bottom_bar.name')) }}">
+    <a href="{{ sanitize(route('forum.index')) }}"
+       class="mobile-bottom-bar-item {{ isHome ? 'active' : '' }}"
+       data-nav-target="home"
+       {{ isHome ? 'aria-current="page"' : '' }}
+       aria-label="{{ sanitize(__('components.bottom_bar.home')) }}">
+        <i class="fa-solid fa-house" aria-hidden="true"></i>
+        <span>{{ sanitize(__('components.bottom_bar.home')) }}</span>
+    </a>
+
+    <a href="{{ sanitize(route('search.results')) }}"
+       class="mobile-bottom-bar-item {{ isSearch ? 'active' : '' }}"
+       data-nav-target="search"
+       {{ isSearch ? 'aria-current="page"' : '' }}
+       aria-label="{{ sanitize(__('components.bottom_bar.search')) }}">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <span>{{ sanitize(__('components.bottom_bar.search')) }}</span>
+    </a>
+
+    {% if isThread %}
+        <a href="#reply-form"
+           class="mobile-bottom-bar-fab"
+           data-nav-target="reply"
+           data-action="scroll-to-reply"
+           data-label-create="{{ sanitize(__('components.bottom_bar.new_topic')) }}"
+           data-label-reply="{{ sanitize(__('components.bottom_bar.reply')) }}"
+           data-url-create="{{ sanitize(route('threads.create')) }}"
+           aria-label="{{ sanitize(__('components.bottom_bar.reply')) }}">
+            <i class="fa-solid fa-reply" aria-hidden="true"></i>
+        </a>
+    {% else %}
+        <a href="{{ sanitize(route('threads.create')) }}"
+           class="mobile-bottom-bar-fab {{ isCreate ? 'active' : '' }}"
+           data-nav-target="create"
+           data-label-create="{{ sanitize(__('components.bottom_bar.new_topic')) }}"
+           data-label-reply="{{ sanitize(__('components.bottom_bar.reply')) }}"
+           data-url-create="{{ sanitize(route('threads.create')) }}"
+           {{ isCreate ? 'aria-current="page"' : '' }}
+           aria-label="{{ sanitize(__('components.bottom_bar.new_topic')) }}">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+        </a>
+    {% endif %}
+
+    {% if currentUserId > 0 %}
+        <a href="{{ sanitize(route('notifications.index')) }}"
+           class="mobile-bottom-bar-item {{ isNotifications ? 'active' : '' }}"
+           data-nav-target="notifications"
+           data-action="open-notifications-drawer"
+           {{ isNotifications ? 'aria-current="page"' : '' }}
+           aria-label="{{ sanitize(__('components.bottom_bar.notifications')) }}">
+            <i class="fa-solid fa-bell" aria-hidden="true"></i>
+            <span>{{ sanitize(__('components.bottom_bar.notifications')) }}</span>
+            {% if unreadCount > 0 %}
+                <span class="mobile-bottom-bar-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
+            {% endif %}
+        </a>
+    {% else %}
+        <a href="{{ sanitize(route('login')  ~  '?return_to='  ~  urlencode(route('notifications.index'))) }}"
+           class="mobile-bottom-bar-item {{ isNotifications ? 'active' : '' }}"
+           data-nav-target="notifications"
+           {{ isNotifications ? 'aria-current="page"' : '' }}
+           aria-label="{{ sanitize(__('components.bottom_bar.notifications')) }}">
+            <i class="fa-solid fa-bell" aria-hidden="true"></i>
+            <span>{{ sanitize(__('components.bottom_bar.notifications')) }}</span>
+            {% if unreadCount > 0 %}
+                <span class="mobile-bottom-bar-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
+            {% endif %}
+        </a>
+    {% endif %}
+
+    {% if currentUserId > 0 %}
+        <a href="{{ sanitize(route('user.profile', {'username': currentUsername, 'id': currentUserId})) }}"
+           class="mobile-bottom-bar-item {{ isProfile ? 'active' : '' }}"
+           data-nav-target="profile"
+           {{ isProfile ? 'aria-current="page"' : '' }}
+           aria-label="{{ sanitize(__('components.bottom_bar.profile')) }}">
+            <i class="fa-solid fa-user" aria-hidden="true"></i>
+            <span>{{ sanitize(__('components.bottom_bar.profile')) }}</span>
+        </a>
+    {% else %}
+        <a href="{{ sanitize(route('login')) }}"
+           class="mobile-bottom-bar-item {{ isProfile ? 'active' : '' }}"
+           data-nav-target="profile"
+           hx-boost="false"
+           {{ isProfile ? 'aria-current="page"' : '' }}
+           aria-label="{{ sanitize(__('components.bottom_bar.login')) }}">
+            <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
+            <span>{{ sanitize(__('components.bottom_bar.login')) }}</span>
+        </a>
+    {% endif %}
+</nav>

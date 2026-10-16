@@ -97,7 +97,7 @@ class AdminPluginController extends AbstractAdminController
                 }
                 if ($targetFile !== null) {
                     try {
-                        $this->packageInstaller->installFromZip($targetFile, true);
+                        $this->packageInstaller->installFromZip($targetFile);
                         $this->flashSuccess($this->trans('admin.common.success'));
                         return $this->redirect(route('admin.plugins'));
                     } catch (Throwable $e) {
@@ -268,7 +268,10 @@ class AdminPluginController extends AbstractAdminController
                 $toggleText = $row['status'] === 'active' ? $disableLabel : $enableLabel;
                 $toggleColor = $row['status'] === 'active' ? 'bg-rose-600/20 text-rose-400 hover:bg-rose-600' : 'bg-emerald-600/20 text-emerald-400 hover:bg-emerald-600';
                 $pluginId = urlencode((string)$row['id']);
-                $editUrl = !empty($row['settings_route']) ? route((string)$row['settings_route']) : route('admin.plugins.edit', ['id' => $pluginId]);
+                $settingsRoute = (string)($row['settings_route'] ?? '');
+                $editUrl = $settingsRoute !== ''
+                    ? (str_starts_with($settingsRoute, '/') ? site_url($settingsRoute) : (\App\Core\Routing\RouteCatalog::getDefaultInstance()->has($settingsRoute) ? route($settingsRoute) : route('admin.plugins.edit', ['id' => $pluginId])))
+                    : route('admin.plugins.edit', ['id' => $pluginId]);
                 $toggleUrl = route('admin.plugins.toggle', ['id' => $pluginId]);
                 $uninstallUrl = route('admin.plugins.uninstall', ['id' => $pluginId]);
                 $settingsLink = $row['status'] === 'active' ? "<a href='{$editUrl}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white transition-all no-underline'>{$settingsLabel}</a>" : "";

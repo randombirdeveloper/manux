@@ -1,0 +1,9 @@
+{% set emptyKey = (blockKey ?? '' == 'recent_topics' ? 'plugins.forum_overview.empty.no_topics' : (blockKey ?? '' == 'recent_replies' ? 'plugins.forum_overview.empty.no_replies' : (blockKey ?? '' == 'most_replied_topics' ? 'plugins.forum_overview.empty.no_popular_topics' : (blockKey ?? '' == 'most_viewed_topics' ? 'plugins.forum_overview.empty.no_viewed_topics' : (blockKey ?? '' == 'online_members' ? 'plugins.forum_overview.empty.no_online_members' : (blockKey ?? '' == 'new_members' ? 'plugins.forum_overview.empty.no_new_members' : (blockKey ?? '' == 'top_posters' ? 'plugins.forum_overview.empty.no_posters' : (blockKey ?? '' == 'highest_reputation_members' ? 'plugins.forum_overview.empty.no_reputation_members' : 'plugins.forum_overview.empty.no_topics')))))))) %}
+<div class="overview-empty">
+    <div class="overview-empty__icon">
+        <i class="fa-solid fa-inbox"></i>
+    </div>
+    <p>
+        {{ htmlspecialchars(__(emptyKey, [], locale ?? (true ? current_locale() : 'tr'))) }}
+    </p>
+</div>

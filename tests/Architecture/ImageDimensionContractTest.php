@@ -27,7 +27,7 @@ final class ImageDimensionContractTest extends TestCase
             }
 
             $ext = strtolower($file->getExtension());
-            if ($ext !== 'php' && $ext !== 'js') {
+            if ($ext !== 'php' && $ext !== 'twig' && $ext !== 'js') {
                 continue;
             }
 
@@ -36,7 +36,7 @@ final class ImageDimensionContractTest extends TestCase
                 continue;
             }
 
-            $cleanContent = (string)preg_replace('/<\?(?:php|=)[\s\S]*?\?>/i', '""', $content);
+            $cleanContent = (string)preg_replace('/(?:<\?(?:php|=)[\s\S]*?\?>|\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\})/i', '""', $content);
 
             preg_match_all('/<img\s+[^>]*>/i', $cleanContent, $matches);
             foreach ($matches[0] as $imgTag) {

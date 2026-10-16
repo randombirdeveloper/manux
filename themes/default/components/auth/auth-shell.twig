@@ -1,0 +1,42 @@
+{% set auth = auth ?? [] %}
+{% set title = sanitize((auth['title'] ?? __('auth.login_title'))) %}
+{% set subtitle = sanitize((auth['subtitle'] ?? '')) %}
+{% set action = sanitize((auth['action'] ?? '')) %}
+{% set csrfToken = sanitize((auth['csrfToken'] ?? '')) %}
+{% set fields = (auth['fields'] ?? []) %}
+{% set submitLabel = sanitize((auth['submitLabel'] ?? __('auth.login_submit'))) %}
+{% set footerLinks = (auth['footerLinks'] ?? []) %}
+<section class="auth-shell flex items-center justify-center min-h-[70vh] py-12 px-4" aria-labelledby="auth-title">
+    <div class="auth-card max-w-md w-full p-8 rounded-3xl border border-border bg-surface shadow-xl flex flex-col">
+        <header class="auth-header text-center mb-6">
+            <h1 id="auth-title" class="auth-title text-2xl font-bold text-text mb-1">{{ title }}</h1>
+            {% if subtitle != '' %}
+                <p class="auth-subtitle text-xs text-muted">{{ subtitle }}</p>
+            {% endif %}
+        </header>
+
+        <form action="{{ action }}" method="POST" class="auth-form flex flex-col gap-4">
+            {% if csrfToken != '' %}
+                <input type="hidden" name="_csrf_token" value="{{ csrfToken }}">
+            {% endif %}
+
+            {% for field in fields %}
+                {{ file_include(path_themes('default/components')  ~  '/forms/field-group.twig', {'field': field}) }}
+            {% endfor %}
+
+            <button type="submit" class="btn btn-primary w-full py-2.5 text-sm font-semibold text-white bg-primary hover:bg-primary-hover rounded-xl shadow-md transition mt-2">
+                {{ submitLabel }}
+            </button>
+        </form>
+
+        {% if (footerLinks is not empty) %}
+            <footer class="auth-footer flex flex-col items-center gap-2 pt-6 mt-6 border-t border-border text-xs text-muted">
+                {% for link in footerLinks %}
+                    <a href="{{ sanitize((link['url'] ?? '#')) }}" class="hover:text-primary transition">
+                        {{ sanitize((link['label'] ?? '')) }}
+                    </a>
+                {% endfor %}
+            </footer>
+        {% endif %}
+    </div>
+</section>

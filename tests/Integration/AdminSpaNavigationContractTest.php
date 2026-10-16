@@ -42,7 +42,7 @@ final class AdminSpaNavigationContractTest extends TestCase
 
     public function testAdminLayoutAttributesContract(): void
     {
-        $layoutFile = dirname(__DIR__, 2) . '/themes/default/layouts/admin.php';
+        $layoutFile = dirname(__DIR__, 2) . '/themes/default/layouts/admin.twig';
         self::assertFileExists($layoutFile);
 
         $content = (string)file_get_contents($layoutFile);

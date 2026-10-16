@@ -6,6 +6,7 @@ namespace Framework\Engine\Source;
 
 use Framework\Contracts\Extension\ExtensionSourceInterface;
 use Framework\Engine\ManifestHydrator;
+use Framework\Engine\ManifestValidator;
 
 final class ComposerExtensionSource implements ExtensionSourceInterface
 {
@@ -61,6 +62,7 @@ final class ComposerExtensionSource implements ExtensionSourceInterface
                 if ($manifestRaw !== false) {
                     $manifestData = json_decode($manifestRaw, true);
                     if (is_array($manifestData)) {
+                        ManifestValidator::validateRawManifest($manifestData);
                         $manifests[] = $this->hydrator->hydrate($manifestData, $packageDir);
                     }
                 }

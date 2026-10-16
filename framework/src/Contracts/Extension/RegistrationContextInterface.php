@@ -22,4 +22,10 @@ interface RegistrationContextInterface extends ServiceBinderInterface, Container
     public function requireCapability(string $capability): void;
 
     public function addContribution(ContributionEnvelope $contribution): void;
+
+    public function contribute(mixed $contribution): void;
+
+    public function tag(string $serviceId, string $tagName): void;
+
+    public function getTagged(string $tagName): array;
 }

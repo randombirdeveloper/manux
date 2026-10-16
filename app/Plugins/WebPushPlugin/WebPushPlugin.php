@@ -9,9 +9,8 @@ use App\Core\Container;
 use App\Http\Controllers\Api\V1\WebPushApiController;
 use App\Http\Router;
 use App\Infrastructure\Services\DefaultWebPushManager;
-use App\Plugins\PluginInterface;
 
-class WebPushPlugin implements PluginInterface
+class WebPushPlugin
 {
     private static bool $attached = false;
 
@@ -42,15 +41,14 @@ class WebPushPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(WebPushManagerInterface::class, DefaultWebPushManager::class);
-        $container->singleton(WebPushApiController::class, function () {
-            return new WebPushApiController();
-        });
+        (new WebPushPluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
         self::$attached = true;
+
+        (new WebPushPluginServiceProvider())->boot($container);
 
         if ($container->has(Router::class)) {
             $router = $container->get(Router::class);
@@ -69,6 +67,11 @@ class WebPushPlugin implements PluginInterface
         $router->get('/api/v1/push/key', [WebPushApiController::class, 'key']);
         $router->post('/api/v1/push/subscribe', [WebPushApiController::class, 'subscribe']);
         $router->post('/api/v1/push/unsubscribe', [WebPushApiController::class, 'unsubscribe']);
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

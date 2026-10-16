@@ -62,7 +62,7 @@ final class ReleaseValidateCommand implements CommandInterface
 
         $themes = (array)($manifest['themes'] ?? []);
         foreach ($themes as $themeName => $expectedThemeVersion) {
-            $themeManifestPath = Path::themes($themeName . '/theme.json');
+            $themeManifestPath = Path::themes($themeName . '/extension.json');
             if (!file_exists($themeManifestPath)) {
                 echo __('cli.error_line', ['message' => __('cli.release_theme_missing', ['theme' => $themeName])]) . PHP_EOL;
                 return 1;

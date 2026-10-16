@@ -52,6 +52,7 @@ final class UserBlockPluginServiceProvider implements FeatureProviderInterface
 
     public function boot(RuntimeContext $context): void
     {
+        UserBlockPlugin::setAttached(true);
     }
 
     public function routes(): array

@@ -1,0 +1,233 @@
+<aside class="postbit__side-panel">
+    {% if (visibleUserFields['avatar'] is not empty) %}
+        <div class="postbit__avatar-frame" {{ postAuthorId > 0 ? 'data-user-card-hover data-user-id="'  ~  postAuthorId  ~  '"' : '' }}>
+            <span class="postbit__avatar-accent postbit__avatar-accent--tl" aria-hidden="true"></span>
+            <span class="postbit__avatar-accent postbit__avatar-accent--br" aria-hidden="true"></span>
+            {% if postAuthorId > 0 %}
+            <a href="{{ sanitize(authorProfileUrl) }}" class="postbit__avatar-link" aria-label="{{ sanitize(postAuthorName) }}">
+                {{ render_partial('avatar', {'username': postAuthorName, 'avatarUrl': postAuthorAvatar, 'userId': postAuthorId, 'size': 112, 'loading': postNumber > 1 ? 'lazy' : 'eager', 'class': 'rounded-[14px]'}) }}
+            </a>
+            {% else %}
+            <div class="postbit__avatar-link" aria-label="{{ sanitize(postAuthorName) }}">
+                {{ render_partial('avatar', {'username': postAuthorName, 'avatarUrl': postAuthorAvatar, 'userId': 0, 'size': 112, 'loading': postNumber > 1 ? 'lazy' : 'eager', 'class': 'rounded-[14px]'}) }}
+            </div>
+            {% endif %}
+            {% if postAuthorId > 0 and (visibleUserFields['online_status'] is not empty) and hasVerifiedOnline %}
+                <span class="postbit__online-dot {{ postIsOnline ? 'postbit__online-dot--online' : 'postbit__online-dot--offline' }}" title="{{ sanitize(postIsOnline ? __('theme.postbit.online') : __('theme.postbit.offline')) }}"></span>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <div class="postbit__side-details">
+        {% if (visibleUserFields['username'] is not empty) %}
+            <div class="postbit__side-name-wrap">
+                {% if postAuthorId > 0 %}
+                <a href="{{ sanitize(authorProfileUrl) }}" class="postbit__username postbit__side-username hover:text-primary" data-user-card-hover data-user-id="{{ postAuthorId }}" title="{{ sanitize(postAuthorName) }}">
+                    {{ sanitize(postAuthorName) }}
+                </a>
+                {% else %}
+                <span class="postbit__username postbit__side-username" title="{{ sanitize(postAuthorName) }}">
+                    {{ sanitize(postAuthorName) }}
+                </span>
+                {% endif %}
+                {% if isThreadOp %}
+                    <span class="postbit__op-badge" title="{{ sanitize(__('theme.thread_view.op_badge')) }}"><i class="fa-solid fa-crown text-[9px] mr-1" aria-hidden="true"></i>{{ sanitize(__('theme.thread_view.op_badge')) }}</span>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        {% if postAuthorId <= 0 %}
+            <div class="postbit__rank-band postbit__rank-band--guest" title="{{ sanitize(__('threads.guest_author_prefix')) }}">
+                <span class="postbit__rank-icon" aria-hidden="true"><i class="fa-solid fa-user-secret"></i></span>
+                <span class="postbit__rank-divider" aria-hidden="true"></span>
+                <span class="postbit__rank-label">{{ sanitize(__('threads.guest_author_prefix')) }}</span>
+            </div>
+        {% elseif showRoleBadge %}
+            <div class="postbit__rank-band" title="{{ sanitize(postAuthorRole) }}">
+                <span class="postbit__rank-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>
+                <span class="postbit__rank-divider" aria-hidden="true"></span>
+                <span class="postbit__rank-label">{{ sanitize(postAuthorRole) }}</span>
+            </div>
+        {% endif %}
+
+        {% if (visibleUserFields['custom_title'] is not empty) and postAuthorTitle != '' %}
+            <div class="postbit__user-title">{{ sanitize(postAuthorTitle) }}</div>
+        {% endif %}
+    </div>
+
+    {% if postAuthorId > 0 and (hasExtraStats or (postAuthorStats is not empty)) %}
+        <div class="postbit__tabs" data-postbit-tabs>
+            <div class="postbit__tabs-nav" role="tablist" aria-label="{{ sanitize(__('theme.postbit.posts')) }}">
+                <button type="button"
+                        class="postbit__tab-btn postbit__tab-btn--active"
+                        role="tab"
+                        aria-selected="true"
+                        data-postbit-tab-btn="general"
+                        aria-controls="postbit-pane-general-{{ postId }}"
+                        title="{{ sanitize(__('theme.postbit.tab_general')) }}"
+                        aria-label="{{ sanitize(__('theme.postbit.tab_general')) }}">
+                    <i class="fa-solid fa-user text-xs" aria-hidden="true"></i>
+                </button>
+                <button type="button"
+                        class="postbit__tab-btn"
+                        role="tab"
+                        aria-selected="false"
+                        data-postbit-tab-btn="media"
+                        aria-controls="postbit-pane-media-{{ postId }}"
+                        title="{{ sanitize(__('theme.postbit.tab_media')) }}"
+                        aria-label="{{ sanitize(__('theme.postbit.tab_media')) }}">
+                    <i class="fa-solid fa-film text-xs" aria-hidden="true"></i>
+                </button>
+                <button type="button"
+                        class="postbit__tab-btn"
+                        role="tab"
+                        aria-selected="false"
+                        data-postbit-tab-btn="lists"
+                        aria-controls="postbit-pane-lists-{{ postId }}"
+                        title="{{ sanitize(__('theme.postbit.tab_lists')) }}"
+                        aria-label="{{ sanitize(__('theme.postbit.tab_lists')) }}">
+                    <i class="fa-solid fa-layer-group text-xs" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <div class="postbit__tab-panes">
+                <div class="postbit__tab-pane postbit__tab-pane--active"
+                     id="postbit-pane-general-{{ postId }}"
+                     role="tabpanel"
+                     data-postbit-pane="general">
+                    <dl class="postbit__meta-list">
+                        {% if (visibleUserFields['join_date'] is not empty) and postAuthorJoined != '' %}
+                            <div class="postbit__meta-row">
+                                <dt class="postbit__meta-key">
+                                    <span class="postbit__stat-trapezoid" aria-hidden="true"><i class="fa-regular fa-calendar"></i></span>
+                                    <span>{{ sanitize(__('theme.postbit.joined')) }}</span>
+                                </dt>
+                                <dd class="postbit__meta-val" title="{{ sanitize(authorJoinedFormatted) }}">{{ sanitize(authorJoinedFormatted) }}</dd>
+                            </div>
+                        {% endif %}
+                        {% if (visibleUserFields['posts_count'] is not empty) and postAuthorPostsCount >= 0 %}
+                            <div class="postbit__meta-row">
+                                <dt class="postbit__meta-key">
+                                    <span class="postbit__stat-trapezoid" aria-hidden="true"><i class="fa-regular fa-comment-dots"></i></span>
+                                    <span>{{ sanitize(__('theme.postbit.posts')) }}</span>
+                                </dt>
+                                <dd class="postbit__meta-val font-mono">{{ postAuthorPostsCount }}</dd>
+                            </div>
+                        {% endif %}
+                        {% if (visibleUserFields['reputation'] is not empty) %}
+                            <div class="postbit__meta-row">
+                                <dt class="postbit__meta-key">
+                                    <span class="postbit__stat-trapezoid" aria-hidden="true"><i class="fa-solid fa-award"></i></span>
+                                    <span>{{ sanitize(__('theme.postbit.reputation')) }}</span>
+                                </dt>
+                                <dd class="postbit__meta-val font-mono">{{ postAuthorRep }}</dd>
+                            </div>
+                        {% endif %}
+                    </dl>
+                </div>
+
+                <div class="postbit__tab-pane"
+                     id="postbit-pane-media-{{ postId }}"
+                     role="tabpanel"
+                     data-postbit-pane="media"
+                     hidden>
+                    {% if not canViewAuthorStats %}
+                        <div class="postbit__privacy-card">
+                            <div class="postbit__privacy-icon"><i class="fa-solid fa-lock" aria-hidden="true"></i></div>
+                            <span class="postbit__privacy-title">{{ sanitize(__('theme.postbit.private_stats')) }}</span>
+                            <span class="postbit__privacy-hint">{{ sanitize(__('theme.postbit.private_stats_hint')) }}</span>
+                        </div>
+                    {% else %}
+                        <dl class="postbit__meta-list">
+                            <div class="postbit__meta-row">
+                                <dt class="postbit__meta-key">
+                                    <span class="postbit__stat-trapezoid" aria-hidden="true"><i class="fa-solid fa-book-open"></i></span>
+                                    <span>{{ sanitize(__('theme.postbit.manga_count')) }}</span>
+                                </dt>
+                                <dd class="postbit__meta-val font-mono">{{ (postAuthorStats['manga_count'] ?? 0) }}</dd>
+                            </div>
+                            <div class="postbit__meta-row">
+                                <dt class="postbit__meta-key">
+                                    <span class="postbit__stat-trapezoid" aria-hidden="true"><i class="fa-solid fa-tv"></i></span>
+                                    <span>{{ sanitize(__('theme.postbit.anime_count')) }}</span>
+                                </dt>
+                                <dd class="postbit__meta-val font-mono">{{ (postAuthorStats['anime_count'] ?? 0) }}</dd>
+                            </div>
+                            <div class="postbit__meta-row">
+                                <dt class="postbit__meta-key">
+                                    <span class="postbit__stat-trapezoid" aria-hidden="true"><i class="fa-solid fa-star-half-stroke"></i></span>
+                                    <span>{{ sanitize(__('theme.postbit.mean_score')) }}</span>
+                                </dt>
+                                <dd class="postbit__meta-val font-mono">{{ number_format((postAuthorStats['mean_score'] ?? 0.0), 1) }}</dd>
+                            </div>
+                        </dl>
+                    {% endif %}
+                </div>
+
+                <div class="postbit__tab-pane"
+                     id="postbit-pane-lists-{{ postId }}"
+                     role="tabpanel"
+                     data-postbit-pane="lists"
+                     hidden>
+                    {% if not canViewAuthorStats %}
+                        <div class="postbit__privacy-card">
+                            <div class="postbit__privacy-icon"><i class="fa-solid fa-lock" aria-hidden="true"></i></div>
+                            <span class="postbit__privacy-title">{{ sanitize(__('theme.postbit.private_stats')) }}</span>
+                            <span class="postbit__privacy-hint">{{ sanitize(__('theme.postbit.private_stats_hint')) }}</span>
+                        </div>
+                    {% else %}
+                        <dl class="postbit__meta-list">
+                            <div class="postbit__meta-row">
+                                <dt class="postbit__meta-key">
+                                    <span class="postbit__stat-trapezoid" aria-hidden="true"><i class="fa-solid fa-list-check"></i></span>
+                                    <span>{{ sanitize(__('theme.postbit.custom_lists_count')) }}</span>
+                                </dt>
+                                <dd class="postbit__meta-val font-mono">{{ (postAuthorStats['custom_lists_count'] ?? 0) }}</dd>
+                            </div>
+                            <div class="postbit__meta-row">
+                                <dt class="postbit__meta-key">
+                                    <span class="postbit__stat-trapezoid" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span>
+                                    <span>{{ sanitize(__('theme.postbit.tier_lists_count')) }}</span>
+                                </dt>
+                                <dd class="postbit__meta-val font-mono">{{ (postAuthorStats['tier_lists_count'] ?? 0) }}</dd>
+                            </div>
+                            <div class="postbit__meta-row">
+                                <dt class="postbit__meta-key">
+                                    <span class="postbit__stat-trapezoid" aria-hidden="true"><i class="fa-solid fa-bookmark"></i></span>
+                                    <span>{{ sanitize(__('theme.postbit.bookmarks_count')) }}</span>
+                                </dt>
+                                <dd class="postbit__meta-val font-mono">{{ (postAuthorStats['bookmarks_count'] ?? 0) }}</dd>
+                            </div>
+                        </dl>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    {% if postAuthorId > 0 %}
+    <div class="postbit__side-action">
+        <button type="button"
+                class="postbit__member-info-btn postbit__member-info-btn--side"
+                data-user-card-trigger
+                data-card-mode="compact"
+                aria-controls="user-hover-card"
+                data-user-id="{{ postAuthorId }}"
+                data-username="{{ sanitize(postAuthorName) }}"
+                data-avatar="{{ sanitize((visibleUserFields['avatar'] is not empty) ? postAuthorAvatar : '') }}"
+                data-role="{{ sanitize(showRoleBadge ? postAuthorRole : '') }}"
+                data-title="{{ sanitize((visibleUserFields['custom_title'] is not empty) ? postAuthorTitle : '') }}"
+                data-posts="{{ (visibleUserFields['posts_count'] is not empty) ? postAuthorPostsCount : '' }}"
+                data-reputation="{{ (visibleUserFields['reputation'] is not empty) ? postAuthorRep : '' }}"
+                data-joined="{{ sanitize((visibleUserFields['join_date'] is not empty) ? (true ? format_localized_date(postAuthorJoined) : substr(postAuthorJoined, 0, 10)) : '') }}"
+                data-profile-url="{{ sanitize(authorProfileUrl) }}"
+                aria-haspopup="dialog"
+                aria-expanded="false"
+                aria-label="{{ sanitize(__('threads.member_actions')) }}"
+                title="{{ sanitize(__('threads.member_actions')) }}">
+            <i class="fa-solid fa-user-gear text-[11px]" aria-hidden="true"></i>
+            <span>{{ sanitize(__('threads.member_actions')) }}</span>
+        </button>
+    </div>
+    {% endif %}
+</aside>

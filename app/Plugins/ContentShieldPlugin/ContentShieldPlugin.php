@@ -7,7 +7,6 @@ namespace App\Plugins\ContentShieldPlugin;
 use App\Core\Container;
 use App\Events\Hook;
 use App\Http\Router;
-use App\Plugins\ConfigurablePluginInterface;
 use App\Plugins\ContentShieldPlugin\Controllers\AdminContentShieldController;
 use App\Plugins\ContentShieldPlugin\Controllers\ContentShieldApiController;
 use App\Plugins\ContentShieldPlugin\Domain\ShieldIncident;
@@ -18,11 +17,10 @@ use App\Plugins\ContentShieldPlugin\Services\CardRenderer;
 use App\Plugins\ContentShieldPlugin\Services\ContentNormalizer;
 use App\Plugins\ContentShieldPlugin\Services\ProfanityDetector;
 use App\Plugins\ContentShieldPlugin\Services\WhitelistManager;
-use App\Plugins\PluginInterface;
 use App\View\TemplateEngine;
 use App\View\Theme\ThemeHookEngine;
 
-final class ContentShieldPlugin implements PluginInterface, ConfigurablePluginInterface
+final class ContentShieldPlugin
 {
     private static bool $attached = false;
 
@@ -53,46 +51,7 @@ final class ContentShieldPlugin implements PluginInterface, ConfigurablePluginIn
 
     public function register(Container $container): void
     {
-        $container->singleton(ShieldRepositoryInterface::class, function () use ($container) {
-            $conn = $container->has(\App\Database\Connection::class) ? $container->get(\App\Database\Connection::class) : null;
-            return new PdoShieldRepository($conn);
-        });
-
-        $container->singleton(ContentNormalizer::class, function () {
-            return new ContentNormalizer();
-        });
-
-        $container->singleton(WhitelistManager::class, function () use ($container) {
-            return new WhitelistManager($container->get(ShieldRepositoryInterface::class));
-        });
-
-        $container->singleton(ProfanityDetector::class, function () use ($container) {
-            return new ProfanityDetector(
-                $container->get(ShieldRepositoryInterface::class),
-                $container->get(ContentNormalizer::class),
-                $container->get(WhitelistManager::class)
-            );
-        });
-
-        $container->singleton(CardRenderer::class, function () {
-            return new CardRenderer();
-        });
-
-        $container->singleton(AdminContentShieldController::class, function () use ($container) {
-            return new AdminContentShieldController(
-                $container->get(ShieldRepositoryInterface::class),
-                $container->has(TemplateEngine::class) ? $container->get(TemplateEngine::class) : null
-            );
-        });
-
-        $container->singleton(ContentShieldApiController::class, function () use ($container) {
-            return new ContentShieldApiController(
-                $container->get(ProfanityDetector::class),
-                $container->get(ContentNormalizer::class),
-                $container->get(CardRenderer::class),
-                $container->get(ShieldRepositoryInterface::class)
-            );
-        });
+        (new ContentShieldPluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
@@ -103,7 +62,7 @@ final class ContentShieldPlugin implements PluginInterface, ConfigurablePluginIn
             $this->registerRoutes($container->get(Router::class));
         }
 
-        $this->registerHooksAndFilters($container);
+        (new ContentShieldPluginServiceProvider())->boot($container);
     }
 
     public function registerRoutes(Router $router): void
@@ -129,72 +88,9 @@ final class ContentShieldPlugin implements PluginInterface, ConfigurablePluginIn
         $router->post('/api/v1/content-shield/incidents/{id}/action', [ContentShieldApiController::class, 'actionIncident'], [], 'api.v1.content_shield.incidents.action');
     }
 
-    private function registerHooksAndFilters(Container $container): void
+    public static function setAttached(bool $attached): void
     {
-        ThemeHookEngine::getInstance()->addHook('content_shield_head', function (): string {
-            if (!self::$attached) {
-                return '';
-            }
-            return '<link rel="stylesheet" href="/assets/plugins/content-shield/css/content-shield.css">' . "\n" .
-                   '<script defer src="/assets/plugins/content-shield/js/content-shield.js"></script>' . "\n";
-        });
-
-        $detector = $container->has(ProfanityDetector::class) ? $container->get(ProfanityDetector::class) : null;
-        $renderer = $container->has(CardRenderer::class) ? $container->get(CardRenderer::class) : null;
-        $repository = $container->has(ShieldRepositoryInterface::class) ? $container->get(ShieldRepositoryInterface::class) : null;
-
-        if ($detector !== null && $renderer !== null) {
-            Hook::addFilter('post.content.filter', function (string $content, array $context = []) use ($detector, $renderer, $repository): string {
-                if (!self::$attached) {
-                    return $content;
-                }
-                $tenantId = (string)($context['tenant_id'] ?? 'default');
-                $postId = (int)($context['post_id'] ?? 0);
-                $userId = isset($context['user_id']) ? (int)$context['user_id'] : null;
-
-                $scanResult = $detector->scan($content, $tenantId);
-                if (!$scanResult->detected) {
-                    return $content;
-                }
-
-                if ($repository !== null && $postId > 0) {
-                    try {
-                        $matchedRule = !empty($scanResult->matches[0]['rule']) ? $scanResult->matches[0]['rule'] : null;
-                        $incident = new ShieldIncident(
-                            tenantId: $tenantId,
-                            contentType: 'post',
-                            contentId: $postId,
-                            userId: $userId,
-                            matchedRuleId: $matchedRule ? $matchedRule->id : null,
-                            matchedWord: implode(', ', $scanResult->matchedWords),
-                            originalSnippet: mb_substr(strip_tags($content), 0, 200, 'UTF-8'),
-                            actionTaken: $scanResult->suggestedAction,
-                            status: 'flagged'
-                        );
-                        $repository->saveIncident($incident);
-                    } catch (\Throwable $e) {
-                        error_log($e->getMessage());
-                    }
-                }
-
-                return $renderer->render($content, $scanResult, 'post-' . $postId);
-            }, 20, 'content_shield');
-
-            Hook::addFilter('blog.comment.content.filter', function (string $content, array $context = []) use ($detector, $renderer): string {
-                if (!self::$attached) {
-                    return $content;
-                }
-                $tenantId = (string)($context['tenant_id'] ?? 'default');
-                $commentId = (int)($context['comment_id'] ?? 0);
-
-                $scanResult = $detector->scan($content, $tenantId);
-                if (!$scanResult->detected) {
-                    return $content;
-                }
-
-                return $renderer->render($content, $scanResult, 'comment-' . $commentId);
-            }, 20, 'content_shield');
-        }
+        self::$attached = $attached;
     }
 
     public function detach(): void
@@ -210,26 +106,12 @@ final class ContentShieldPlugin implements PluginInterface, ConfigurablePluginIn
 
     public function getMigrations(): array
     {
-        return [
-            CreateContentShieldTables::class,
-        ];
+        return (new ContentShieldPluginServiceProvider())->migrations();
     }
 
     public function getConfigSchema(): array
     {
-        return [
-            'default_action' => [
-                'type' => 'select',
-                'label' => 'content_shield.config_default_action',
-                'options' => ['warning_card', 'blur_mask', 'auto_flag'],
-                'default' => 'warning_card',
-            ],
-            'auto_blur_threshold' => [
-                'type' => 'number',
-                'label' => 'content_shield.config_blur_threshold',
-                'default' => 40,
-            ],
-        ];
+        return (new ContentShieldPluginServiceProvider())->getConfigSchema();
     }
 
     public function getSettings(): array

@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace App\Plugins\SocialSharePlugin;
 
 use App\Core\Container;
-use App\Plugins\PluginInterface;
 use App\Plugins\SocialSharePlugin\Services\SocialShareService;
 
-class SocialSharePlugin implements PluginInterface
+class SocialSharePlugin
 {
     private static bool $attached = true;
 
@@ -39,14 +38,17 @@ class SocialSharePlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(SocialShareService::class, function () {
-            return new SocialShareService();
-        });
+        (new SocialSharePluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
-        self::$attached = true;
+        (new SocialSharePluginServiceProvider())->boot($container);
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

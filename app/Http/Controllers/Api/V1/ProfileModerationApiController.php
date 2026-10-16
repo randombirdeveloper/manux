@@ -42,16 +42,16 @@ final class ProfileModerationApiController extends ApiController
         ?AuditLoggerInterface $auditLogger = null
     ) {
         parent::__construct();
-        $c = class_exists(\App\Core\Container::class) ? \App\Core\Container::getInstance() : null;
-        $this->permissions = $permissions ?? ($c?->has(ModerationPermissionService::class) ? $c->get(ModerationPermissionService::class) : new ModerationPermissionService());
-        $this->bans = $bans ?? ($c?->has(BanEnforcementService::class) ? $c->get(BanEnforcementService::class) : new BanEnforcementService());
-        $this->users = $users ?? ($c?->has(UserRepositoryInterface::class) ? $c->get(UserRepositoryInterface::class) : null);
-        $this->translator = $translator ?? ($c?->has(Translator::class) ? $c->get(Translator::class) : new Translator());
-        $this->warningEngine = $warningEngine ?? ($c?->has(WarningEngine::class) ? $c->get(WarningEngine::class) : new WarningEngine());
-        $this->warningRepository = $warningRepository ?? ($c?->has(WarningRepositoryInterface::class) ? $c->get(WarningRepositoryInterface::class) : null);
-        $this->banRepository = $banRepository ?? ($c?->has(UserBanRepositoryInterface::class) ? $c->get(UserBanRepositoryInterface::class) : null);
-        $this->roles = $roles ?? ($c?->has(RoleRepositoryInterface::class) ? $c->get(RoleRepositoryInterface::class) : null);
-        $this->auditLogger = $auditLogger ?? ($c?->has(AuditLoggerInterface::class) ? $c->get(AuditLoggerInterface::class) : null);
+        $c = \App\Core\Container::getInstance();
+        $this->permissions = $permissions ?? ($c->has(ModerationPermissionService::class) ? $c->get(ModerationPermissionService::class) : $c->make(ModerationPermissionService::class));
+        $this->bans = $bans ?? ($c->has(BanEnforcementService::class) ? $c->get(BanEnforcementService::class) : $c->make(BanEnforcementService::class));
+        $this->users = $users ?? ($c->has(UserRepositoryInterface::class) ? $c->get(UserRepositoryInterface::class) : null);
+        $this->translator = $translator ?? ($c->has(Translator::class) ? $c->get(Translator::class) : new Translator());
+        $this->warningEngine = $warningEngine ?? ($c->has(WarningEngine::class) ? $c->get(WarningEngine::class) : null);
+        $this->warningRepository = $warningRepository ?? ($c->has(WarningRepositoryInterface::class) ? $c->get(WarningRepositoryInterface::class) : null);
+        $this->banRepository = $banRepository ?? ($c->has(UserBanRepositoryInterface::class) ? $c->get(UserBanRepositoryInterface::class) : null);
+        $this->roles = $roles ?? ($c->has(RoleRepositoryInterface::class) ? $c->get(RoleRepositoryInterface::class) : null);
+        $this->auditLogger = $auditLogger ?? ($c->has(AuditLoggerInterface::class) ? $c->get(AuditLoggerInterface::class) : null);
     }
 
     public function info(ServerRequestInterface $request, int $userId): Psr7Response
@@ -291,10 +291,7 @@ final class ProfileModerationApiController extends ApiController
     private function parseInput(ServerRequestInterface $request): array
     {
         $body = json_decode((string)$request->getBody(), true);
-        if (is_array($body)) {
-            return $body;
-        }
-        $parsed = $request->getParsedBody();
+        $parsed = is_array($body) ? $body : $request->getParsedBody();
         return is_array($parsed) ? $parsed : [];
     }
 }

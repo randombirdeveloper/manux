@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         top: popoverTop + 'px',
                         left: triggerRect.left + 'px',
                         width: triggerRect.width + 'px',
-                        'z-index': '99999'
+                        'z-index': container.closest('.profile-mod-modal, [role="dialog"]') ? '99999' : '800'
                     };
                     if (window.CspStyleRegistry && typeof window.CspStyleRegistry.apply === 'function') {
                         window.CspStyleRegistry.apply(dropdown, popoverRules);
@@ -49,8 +49,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             container.classList.add('custom-select-open');
             document.body?.classList.add('has-custom-select-open');
+            const boundarySelector = 'body, html, main, #main-content, .site-main, .site-container, .layout-sidebar, .layout-sidebar__content, .admin-shell, .admin-main-column, .admin-main-content, header, .site-header, .admin-header, #sidebar-header-wrapper, #mybb-nav-wrapper, nav, aside, .profile-mod-modal, [role="dialog"], .modal, .admin-modal';
             let parentEl = container.parentElement;
-            while (parentEl && parentEl !== document.body && parentEl.nodeType === 1 && !parentEl.matches('body, html')) {
+            while (parentEl && parentEl !== document.body && parentEl.nodeType === 1 && !parentEl.matches(boundarySelector)) {
                 parentEl.classList.add('custom-select-parent-open');
                 parentEl = parentEl.parentElement;
             }

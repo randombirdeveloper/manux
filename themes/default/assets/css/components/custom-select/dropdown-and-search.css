@@ -32,7 +32,7 @@
 
 .custom-select-container[data-select-overlay="popover"] .custom-select-dropdown {
     position: fixed;
-    z-index: 9999;
+    z-index: 800;
 }
 
 .custom-select-dropdown[popover] {

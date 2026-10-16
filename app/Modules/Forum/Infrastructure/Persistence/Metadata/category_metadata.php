@@ -155,6 +155,72 @@ return  [
         'type' => 'int',
         'nullable' => false,
       ],
+      'node_type' =>
+       [
+        'name' => 'node_type',
+        'type' => 'string',
+        'nullable' => false,
+      ],
+      'link_url' =>
+       [
+        'name' => 'link_url',
+        'type' => 'string',
+        'nullable' => true,
+      ],
+      'threads_count' =>
+       [
+        'name' => 'threads_count',
+        'type' => 'int',
+        'nullable' => false,
+      ],
+      'posts_count' =>
+       [
+        'name' => 'posts_count',
+        'type' => 'int',
+        'nullable' => false,
+      ],
+      'last_thread_id' =>
+       [
+        'name' => 'last_thread_id',
+        'type' => 'int',
+        'nullable' => true,
+      ],
+      'last_thread_title' =>
+       [
+        'name' => 'last_thread_title',
+        'type' => 'string',
+        'nullable' => true,
+      ],
+      'last_thread_slug' =>
+       [
+        'name' => 'last_thread_slug',
+        'type' => 'string',
+        'nullable' => true,
+      ],
+      'last_post_id' =>
+       [
+        'name' => 'last_post_id',
+        'type' => 'int',
+        'nullable' => true,
+      ],
+      'last_post_at' =>
+       [
+        'name' => 'last_post_at',
+        'type' => 'string',
+        'nullable' => true,
+      ],
+      'last_post_user_id' =>
+       [
+        'name' => 'last_post_user_id',
+        'type' => 'int',
+        'nullable' => true,
+      ],
+      'last_post_username' =>
+       [
+        'name' => 'last_post_username',
+        'type' => 'string',
+        'nullable' => true,
+      ],
       'created_at' =>
        [
         'name' => 'created_at',

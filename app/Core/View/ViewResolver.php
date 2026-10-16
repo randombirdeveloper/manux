@@ -75,33 +75,55 @@ final class ViewResolver
         $parentTheme = method_exists($themeManager, 'getParentTheme') ? $themeManager->getParentTheme($activeTheme) : null;
         $safeRelative = PathSanitizer::sanitizePath($relativeView);
         $safeView = PathSanitizer::sanitizePath($view);
-        $themesBase = \App\Core\Path::themes();
-
-        $candidate1 = "{$themesBase}/{$activeTheme}/plugins/{$pluginId}/{$safeRelative}.php";
-        if (file_exists($candidate1)) {
-            return $candidate1;
-        }
-
-        $candidate2 = "{$themesBase}/{$activeTheme}/{$safeView}.php";
-        if (file_exists($candidate2)) {
-            return $candidate2;
-        }
-
-        if ($parentTheme !== null && $activeTheme !== $parentTheme) {
-            $candidate3 = "{$themesBase}/{$parentTheme}/plugins/{$pluginId}/{$safeRelative}.php";
-            if (file_exists($candidate3)) {
-                return $candidate3;
+        $systemView = str_starts_with($safeRelative, 'admin/') || str_starts_with($safeView, 'admin/');
+        $activeDirectory = $themeManager->resolveThemeDirectory($activeTheme);
+        if ($activeDirectory !== null && !$systemView) {
+            $candidate = "{$activeDirectory}/templates/plugins/{$pluginId}/{$safeRelative}.twig";
+            if (is_file($candidate)) {
+                return $candidate;
             }
-
-            $candidate4 = "{$themesBase}/{$parentTheme}/{$safeView}.php";
-            if (file_exists($candidate4)) {
-                return $candidate4;
+            $candidate = "{$activeDirectory}/templates/{$safeView}.twig";
+            if (is_file($candidate)) {
+                return $candidate;
+            }
+            if ($activeTheme === \App\View\Theme\ThemeManifest::BASE_SLUG) {
+                foreach ([
+                    "{$activeDirectory}/plugins/{$pluginId}/{$safeRelative}.twig",
+                    "{$activeDirectory}/{$safeView}.twig",
+                    "{$activeDirectory}/plugins/{$pluginId}/{$safeRelative}.php",
+                    "{$activeDirectory}/{$safeView}.php",
+                ] as $candidate) {
+                    if (is_file($candidate)) {
+                        return $candidate;
+                    }
+                }
             }
         }
 
-        $candidate5 = $source->getDirectory() . "/{$safeRelative}.php";
-        if (file_exists($candidate5)) {
-            return $candidate5;
+        if (!$systemView && $parentTheme !== null && $activeTheme !== $parentTheme) {
+            $parentDirectory = $themeManager->resolveThemeDirectory($parentTheme);
+            if ($parentDirectory !== null) {
+                foreach ([
+                    "{$parentDirectory}/templates/plugins/{$pluginId}/{$safeRelative}.twig",
+                    "{$parentDirectory}/plugins/{$pluginId}/{$safeRelative}.twig",
+                    "{$parentDirectory}/plugins/{$pluginId}/{$safeRelative}.php",
+                    "{$parentDirectory}/{$safeView}.twig",
+                    "{$parentDirectory}/{$safeView}.php",
+                ] as $candidate) {
+                    if (is_file($candidate)) {
+                        return $candidate;
+                    }
+                }
+            }
+        }
+
+        foreach ([
+            $source->getDirectory() . "/{$safeRelative}.twig",
+            $source->getDirectory() . "/{$safeRelative}.php",
+        ] as $candidate) {
+            if (is_file($candidate)) {
+                return $candidate;
+            }
         }
 
         throw new PluginViewUnavailableException($view, $pluginId);
@@ -109,6 +131,16 @@ final class ViewResolver
 
     private function isPluginExplicitlyDetached(string $pluginId): bool
     {
+        $container = \App\Core\Container::getInstance();
+        $hasRuntime = $container !== null && (
+            $container->has(\Framework\Contracts\Extension\ExtensionFeatureAvailabilityInterface::class)
+            || $container->has(\Framework\Contracts\Extension\ExtensionRuntimeInterface::class)
+            || $container->has(\Framework\Contracts\Extension\CompiledRuntimeSnapshot::class)
+        );
+        if ($hasRuntime && function_exists('extension_active')) {
+            return !extension_active($pluginId);
+        }
+
         if (function_exists('app') && app()->has(FeatureAvailabilityInterface::class)) {
             return !app(FeatureAvailabilityInterface::class)->isFeatureActive($pluginId);
         }
@@ -120,6 +152,9 @@ final class ViewResolver
     {
         $dir = $source->getDirectory();
         $base = PathSanitizer::sanitizePath($alias);
+        if (file_exists($dir . "/{$base}.twig")) {
+            return $base;
+        }
         if (file_exists($dir . "/{$base}.php")) {
             return $base;
         }
@@ -127,11 +162,11 @@ final class ViewResolver
         $parts = explode('/', $base);
         $last = end($parts);
 
-        if (file_exists($dir . "/admin/{$last}.php")) {
+        if (file_exists($dir . "/admin/{$last}.twig") || file_exists($dir . "/admin/{$last}.php")) {
             return 'admin/' . $last;
         }
 
-        if (file_exists($dir . "/{$last}.php")) {
+        if (file_exists($dir . "/{$last}.twig") || file_exists($dir . "/{$last}.php")) {
             return $last;
         }
 

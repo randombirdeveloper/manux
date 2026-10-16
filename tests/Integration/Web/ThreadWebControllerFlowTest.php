@@ -63,7 +63,11 @@ final class ThreadWebControllerFlowTest extends TestCase
         $this->translator = new Translator();
         $this->view = new TemplateEngine();
         $container = Container::getInstance();
-        $container->instance(EntityStoreInterface::class, $this->store);
+        $container->instance(\App\Application\Contracts\EntityStoreInterface::class, $this->store);
+        $container->instance(
+            \App\Modules\Experience\Domain\Repository\SeoMetadataRepositoryInterface::class,
+            new \App\Modules\Experience\Infrastructure\Persistence\DatabaseSeoMetadataRepository($this->store)
+        );
         $this->bus = new CommandBus($container, new \App\Infrastructure\Persistence\EntityManagerAuditLogRepository($this->store));
         $this->auth = new FakeAuthorization(true);
         $validator = new Validator($this->store);

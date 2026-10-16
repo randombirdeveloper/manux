@@ -7,9 +7,8 @@ namespace App\Plugins\OAuthPlugins;
 use App\Core\Container;
 use App\Http\Router;
 use App\Plugins\OAuthPlugins\Controllers\AdminOAuthSettingsController;
-use App\Plugins\PluginInterface;
 
-class GoogleAuthPlugin implements PluginInterface
+class GoogleAuthPlugin
 {
     private static bool $attached = false;
 
@@ -67,6 +66,11 @@ class GoogleAuthPlugin implements PluginInterface
         $router->post('/admin/plugins/oauth/google', function ($req) {
             return app(AdminOAuthSettingsController::class)->update($req, 'google');
         });
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

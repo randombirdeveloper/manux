@@ -27,6 +27,8 @@ final class CategoryTableFactory
         $activeLabel = sanitize($this->translator->trans('admin.common.active'));
         $inactiveLabel = sanitize($this->translator->trans('admin.common.inactive'));
         $popularBadgeLabel = sanitize($this->translator->trans('admin.modules.categories.status_popular'));
+        $showcaseBadgeLabel = sanitize($this->translator->trans('admin.modules.categories.showcase_badge'));
+        $showcaseTitleLabel = sanitize($this->translator->trans('admin.modules.categories.showcase_title'));
         $layoutWideLabel = sanitize($this->translator->trans('admin.modules.categories.layout_wide'));
         $layoutCompactLabel = sanitize($this->translator->trans('admin.modules.categories.layout_compact'));
         $layoutWideDesc = sanitize($this->translator->trans('admin.modules.categories.large_card'));
@@ -43,7 +45,7 @@ final class CategoryTableFactory
             ->addStatCard($this->translator->trans('admin.modules.categories.title'), count($categories), 'fa-folder-tree', 'brand')
             ->addStatCard($this->translator->trans('admin.modules.categories.parent'), count(array_filter($categories, static fn ($c) => empty($c->parent_id))), 'fa-folder', 'emerald')
             ->addStatCard($this->translator->trans('admin.modules.categories.subcategory'), count(array_filter($categories, static fn ($c) => !empty($c->parent_id))), 'fa-folder-minus', 'amber')
-            ->addStatCard('Vitrin', count(array_filter($categories, static fn ($c) => !empty($c->show_on_homepage))), 'fa-star', 'indigo')
+            ->addStatCard($this->translator->trans('admin.modules.categories.showcase_badge'), count(array_filter($categories, static fn ($c) => !empty($c->show_on_homepage))), 'fa-star', 'indigo')
             ->addColumn('order', $this->translator->trans('admin.modules.categories.order'), static function ($val, $row) use ($dragLabel, $moveUpLabel, $moveDownLabel) {
                 $id = (int)$row['id'];
                 $upUrl = route('admin.categories.move_up', ['id' => $id]);
@@ -77,7 +79,7 @@ final class CategoryTableFactory
                 }
                 return "<span class='category-table__emoji-badge text-xl'>" . sanitize($iconStr) . "</span>";
             }, 'center')
-            ->addColumn('name', $this->translator->trans('admin.modules.categories.name'), static function ($val, $row) use ($popularBadgeLabel) {
+            ->addColumn('name', $this->translator->trans('admin.modules.categories.name'), static function ($val, $row) use ($popularBadgeLabel, $showcaseBadgeLabel, $showcaseTitleLabel) {
                 $depth = (int)($row['depth'] ?? 0);
                 $depthClass = 'category-depth-' . min(8, max(0, $depth));
                 $connector = $depth > 0 ? "<span class='category-table__name-connector font-mono' aria-hidden='true'>└──</span>" : "";
@@ -85,7 +87,7 @@ final class CategoryTableFactory
                     ? "<span class='category-table__badge-popular'><i class='fa-solid fa-fire'></i><span>{$popularBadgeLabel}</span></span>"
                     : "";
                 $showcaseBadge = !empty($row['show_on_homepage'])
-                    ? "<span class='category-table__badge-showcase inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30' title='Ana Sayfa Vitrini (Sıra: #" . (int)($row['homepage_order'] ?? 0) . ")'><i class='fa-solid fa-star text-amber-400'></i><span>Vitrin #" . (int)($row['homepage_order'] ?? 0) . "</span></span>"
+                    ? "<span class='category-table__badge-showcase inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30' title='{$showcaseTitleLabel} (#" . (int)($row['homepage_order'] ?? 0) . ")'><i class='fa-solid fa-star text-amber-400'></i><span>{$showcaseBadgeLabel} #" . (int)($row['homepage_order'] ?? 0) . "</span></span>"
                     : "";
                 $nameClass = $depth === 0 ? "category-table__name-title category-table__name-title--root" : "category-table__name-title category-table__name-title--sub";
 

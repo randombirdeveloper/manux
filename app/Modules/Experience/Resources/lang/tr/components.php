@@ -43,6 +43,10 @@ return [
         'topics_count_multiple' => ':count konu',
         'posts_count_single' => ':count ileti',
         'posts_count_multiple' => ':count ileti',
+        'empty' => 'Kategori bulunamadı.',
+        'search_placeholder' => 'Kategorileri filtrele...',
+        'filter_all' => 'Tümü',
+        'reset' => 'Filtreyi temizle',
     ],
     'code_block' => [
         'copy' => 'Kopyala',

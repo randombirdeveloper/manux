@@ -1,0 +1,14 @@
+{% set mode = (cellMode ?? 'text') %}
+{% if mode == 'code' %}
+<span class='font-mono text-xs {{ sanitize((colorClass ?? 'text-brand-400')) }} font-bold'>{{ sanitize((text ?? '')) }}</span>
+{% elseif mode == 'muted' %}
+<span class='{{ (mono is not empty) ? 'font-mono ' : '' }}text-xs text-dark-muted'>{{ sanitize((text ?? '')) }}</span>
+{% elseif mode == 'bold' %}
+<span class='font-bold text-xs {{ sanitize((colorClass ?? 'text-white')) }}'>{{ sanitize((text ?? '')) }}</span>
+{% elseif mode == 'post_action' %}
+<form action='{{ sanitize((url ?? '')) }}' method='POST' class='inline'{% if (confirmMsg is not empty) %} data-confirm='{{ sanitize(confirmMsg) }}'{% endif %} {{ confirmation_dataset((url ?? ''), 'POST') }}>{{ csrf_field() }}<button type='submit' class='{{ sanitize((btnClass ?? '')) }}'>{% if (icon is not empty) %}<i class='fa-solid {{ sanitize(icon) }} mr-1'></i>{% endif %}{{ sanitize((label ?? '')) }}</button></form>
+{% elseif mode == 'link_button' %}
+<a href='{{ sanitize((url ?? '')) }}' class='{{ sanitize((btnClass ?? '')) }}' title='{{ sanitize((label ?? '')) }}' aria-label='{{ sanitize((label ?? '')) }}'>{% if (icon is not empty) %}<i class='fa-solid {{ sanitize(icon) }}'></i>{% endif %}{% if (showText is not empty) %}<span class='ml-1'>{{ sanitize((label ?? '')) }}</span>{% endif %}</a>
+{% else %}
+<span>{{ sanitize((text ?? '')) }}</span>
+{% endif %}

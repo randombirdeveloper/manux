@@ -11,11 +11,10 @@ use App\Plugins\AttachmentPlugin\Components\AttachmentDisplayComponent;
 use App\Plugins\AttachmentPlugin\Controllers\AdminAttachmentSettingsController;
 use App\Plugins\AttachmentPlugin\Controllers\AttachmentApiController;
 use App\Plugins\AttachmentPlugin\Services\AttachmentService;
-use App\Plugins\PluginInterface;
 use App\View\SlotRegistry;
 use App\Queue\QueueInterface;
 
-class AttachmentPlugin implements PluginInterface
+class AttachmentPlugin
 {
     private static bool $attached = true;
 
@@ -46,23 +45,12 @@ class AttachmentPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(AttachmentService::class, function () use ($container) {
-            return new AttachmentService(queue: $container->has(QueueInterface::class) ? $container->get(QueueInterface::class) : null);
-        });
-        $container->singleton(AdminAttachmentSettingsController::class, function () {
-            return new AdminAttachmentSettingsController();
-        });
-        $container->singleton(AttachmentApiController::class, function () {
-            return new AttachmentApiController();
-        });
+        (new AttachmentPluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
-        self::$attached = true;
-
-        SlotRegistry::register('post.attachments', AttachmentDisplayComponent::class);
-        SlotRegistry::register('thread.attachments', AttachmentDisplayComponent::class);
+        (new AttachmentPluginServiceProvider())->boot($container);
 
         if ($container->has(Router::class)) {
             $router = $container->get(Router::class);
@@ -92,6 +80,11 @@ class AttachmentPlugin implements PluginInterface
     public function detach(): void
     {
         self::$attached = false;
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public static function isAttached(): bool

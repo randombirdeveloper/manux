@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Domain\Entities\Thread;
 use App\Domain\Repositories\UserRepositoryInterface;
 use App\I18n\Translator;
+use App\Modules\Forum\Application\Service\ReadMarkingService;
 use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\ThreadPrefixRepositoryInterface;
@@ -32,7 +33,9 @@ final class ThreadListEnricher
         ?UserRepositoryInterface $users = null,
         ?ThreadPrefixRepositoryInterface $prefixes = null,
         ?PostRepositoryInterface $posts = null,
-        ?CategoryRepositoryInterface $categories = null
+        ?CategoryRepositoryInterface $categories = null,
+        ?ReadMarkingService $readMarking = null,
+        int $viewerUserId = 0
     ): array {
         if (empty($threads)) {
             return [];
@@ -81,12 +84,23 @@ final class ThreadListEnricher
         }
 
         $threadIds = array_map(static fn (object $t): int => (int)($t->id ?? 0), $threads);
-        $replyCounts = $posts !== null ? $posts->getReplyCountsForThreads($threadIds) : [];
-        $lastPosts = $posts !== null ? $posts->getLastPostsForThreads($threadIds) : [];
-        $solvedThreadIds = ($posts !== null && method_exists($posts, 'getSolvedThreadIds'))
-            ? $posts->getSolvedThreadIds($threadIds)
+        $nonDenormalizedIds = [];
+        foreach ($threads as $t) {
+            $tid = (int)($t->id ?? 0);
+            if ($tid > 0 && empty($t->last_post_id) && empty($t->last_post_username)) {
+                $nonDenormalizedIds[] = $tid;
+            }
+        }
+
+        $replyCounts = ($posts !== null && !empty($nonDenormalizedIds)) ? $posts->getReplyCountsForThreads($nonDenormalizedIds) : [];
+        $lastPosts = ($posts !== null && !empty($nonDenormalizedIds)) ? $posts->getLastPostsForThreads($nonDenormalizedIds) : [];
+        $solvedThreadIds = ($posts !== null && !empty($nonDenormalizedIds) && method_exists($posts, 'getSolvedThreadIds'))
+            ? $posts->getSolvedThreadIds($nonDenormalizedIds)
             : [];
         $solvedMap = array_fill_keys($solvedThreadIds, true);
+        $unreadMap = ($readMarking !== null && $viewerUserId > 0)
+            ? $readMarking->getUnreadThreadMap($viewerUserId, $threads)
+            : [];
 
         $adultMap = [];
         if (!empty($threadIds) && class_exists(\App\Core\Container::class) && \App\Core\Container::getInstance()->has(\App\Application\Contracts\EntityStoreInterface::class)) {
@@ -114,24 +128,33 @@ final class ThreadListEnricher
             $authorAvatar = \App\Core\UploadPathConfig::getAvatarUrl($rawAvatar);
 
             $p = $prefixesMap[(int)($t->prefix_id ?? 0)] ?? null;
-            $pName = $p !== null ? (string)($p->name ?? ($p['name'] ?? '')) : null;
+            $pName = $p !== null ? localized_value((string)($p->name ?? ($p['name'] ?? ''))) : null;
             $pBg = $p !== null ? (string)($p->bg_color ?? ($p['bg_color'] ?? '')) : null;
             $pColor = $p !== null ? (string)($p->text_color ?? ($p['text_color'] ?? '')) : null;
 
             $replyCount = $replyCounts[$tid] ?? (int)($t->reply_count ?? $t->posts_count ?? 0);
 
             $lastPostInfo = $lastPosts[$tid] ?? null;
-            $lastPostAuthor = !empty($lastPostInfo['username']) ? (string)$lastPostInfo['username'] : $authorName;
-            $lastPostAuthorId = !empty($lastPostInfo['user_id']) ? (int)$lastPostInfo['user_id'] : $uid;
-            $updatedAt = !empty($lastPostInfo['created_at']) ? (string)$lastPostInfo['created_at'] : (string)($t->updated_at ?? ($t->created_at ?? ''));
+            $lastPostAuthor = !empty($lastPostInfo['username'])
+                ? (string)$lastPostInfo['username']
+                : (!empty($t->last_post_username) ? (string)$t->last_post_username : $authorName);
+            $lastPostAuthorId = !empty($lastPostInfo['user_id'])
+                ? (int)$lastPostInfo['user_id']
+                : (!empty($t->last_post_user_id) ? (int)$t->last_post_user_id : $uid);
+            $lastPostId = !empty($lastPostInfo['id'])
+                ? (int)$lastPostInfo['id']
+                : (!empty($t->last_post_id) ? (int)$t->last_post_id : null);
+            $updatedAt = !empty($lastPostInfo['created_at'])
+                ? (string)$lastPostInfo['created_at']
+                : (!empty($t->last_post_at) ? (string)$t->last_post_at : (string)($t->updated_at ?? ($t->created_at ?? '')));
 
             $cObj = $categoriesMap[(int)($t->category_id ?? 0)] ?? null;
-            $catName = $cObj !== null ? (string)($cObj->name ?? ($cObj['name'] ?? '')) : null;
+            $catName = $cObj !== null ? localized_value((string)($cObj->name ?? ($cObj['name'] ?? ''))) : null;
             $catSlug = $cObj !== null ? (string)($cObj->slug ?? ($cObj['slug'] ?? '')) : null;
 
             $views[] = new ThreadListItemView(
                 id: $tid,
-                title: (string)($t->title ?? ''),
+                title: localized_value((string)($t->title ?? '')),
                 slug: (string)($t->slug ?? ''),
                 categoryId: (int)($t->category_id ?? 0),
                 userId: $uid,
@@ -152,7 +175,9 @@ final class ThreadListEnricher
                 lastPostAuthorId: $lastPostAuthorId,
                 categoryName: $catName,
                 categorySlug: $catSlug,
-                isAdult: !empty($adultMap[$tid])
+                isAdult: !empty($adultMap[$tid]),
+                isUnread: !empty($unreadMap[$tid]),
+                lastPostId: $lastPostId
             );
         }
 

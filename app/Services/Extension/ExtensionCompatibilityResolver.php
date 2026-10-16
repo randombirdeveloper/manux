@@ -11,7 +11,7 @@ use InvalidArgumentException;
 
 final class ExtensionCompatibilityResolver implements ExtensionCompatibilityResolverInterface
 {
-    private const SUPPORTED_CONTRACT_VERSION = '3.0';
+    private const SUPPORTED_CONTRACT_VERSION = '4.0';
     private const CURRENT_CORE_VERSION = '3.0.0';
 
     public function evaluateCompatibility(array $manifestData, array $installedExtensions = []): CompatibilityReport
@@ -20,20 +20,20 @@ final class ExtensionCompatibilityResolver implements ExtensionCompatibilityReso
         $missing = [];
         $conflicts = [];
 
-        $contractVersion = (string)($manifestData['contractVersion'] ?? '1.0');
+        $contractVersion = (string)($manifestData['contractVersion'] ?? 'missing');
         $isContractOk = $contractVersion === self::SUPPORTED_CONTRACT_VERSION;
         if (!$isContractOk) {
             $warnings[] = "Extension contract version {$contractVersion} is not compatible with framework contract " . self::SUPPORTED_CONTRACT_VERSION;
         }
 
-        $minPhp = (string)($manifestData['requirements']['php'] ?? '8.3');
-        $isPhpOk = version_compare(PHP_VERSION, $minPhp, '>=');
+        $minPhp = (string)($manifestData['requires']['php'] ?? '>=8.3');
+        $isPhpOk = $this->meetsMinimum(PHP_VERSION, $minPhp);
         if (!$isPhpOk) {
             $warnings[] = "PHP version " . PHP_VERSION . " does not meet extension requirement {$minPhp}";
         }
 
-        $minCore = (string)($manifestData['requirements']['core'] ?? '3.0.0');
-        $isCoreOk = version_compare(self::CURRENT_CORE_VERSION, $minCore, '>=');
+        $minCore = (string)($manifestData['requires']['framework'] ?? '>=3.0.0');
+        $isCoreOk = $this->meetsMinimum(self::CURRENT_CORE_VERSION, $minCore);
         if (!$isCoreOk) {
             $warnings[] = "Framework core version " . self::CURRENT_CORE_VERSION . " does not meet extension requirement {$minCore}";
         }
@@ -85,6 +85,12 @@ final class ExtensionCompatibilityResolver implements ExtensionCompatibilityReso
             unchangedCapabilities: $unchanged,
             hasEscalations: $hasEscalations
         );
+    }
+
+    private function meetsMinimum(string $actualVersion, string $constraint): bool
+    {
+        $minimum = ltrim(trim($constraint), '^~>=< ');
+        return $minimum === '' || version_compare($actualVersion, $minimum, '>=');
     }
 
     public function resolveDependencyOrder(array $extensionsToInstall): array

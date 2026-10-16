@@ -1,0 +1,34 @@
+{% set userFollowers = is_array(followers ?? null) ? followers : (userFollowers ?? []) %}
+{% if (userFollowers is empty) %}
+    {{ render_status_card({'variant': 'purple', 'icon': 'fa-solid fa-users', 'title': __('theme.profile.no_followers'), 'message': __('theme.profile.no_followers_desc')}) }}
+{% else %}
+    <div class="profile-user-grid">
+        {% for follower in userFollowers %}
+            {% set fId = (follower['id'] ?? 0) %}
+{% set fName = (follower['username'] ?? '') %}
+{% set fAvatarRaw = (follower['avatar'] ?? '') %}
+{% set fAvatar = avatar_url(fAvatarRaw) %}
+{% set fTitle = (follower['custom_title'] ?? '') %}
+{% set fRep = (follower['reputation'] ?? 0) %}
+{% set fInitials = mb_strtoupper(mb_substr(fName != '' ? fName : 'U', 0, 2, 'UTF-8'), 'UTF-8') %}
+{% set fUrl = route('user.profile', {'username': fName, 'id': fId}) %}
+            <a href="{{ sanitize(fUrl) }}" class="profile-user-card">
+                <div class="profile-user-card__avatar user-avatar-wrap relative overflow-hidden inline-flex items-center justify-center">
+                    <div class="avatar-fallback absolute inset-0 flex items-center justify-center font-bold" data-avatar-fallback aria-hidden="true">{{ sanitize(fInitials) }}</div>
+                    {% if fAvatar != '' %}
+                        <img src="{{ sanitize(fAvatar) }}" alt="{{ sanitize(fName) }}" data-avatar-img class="user-avatar-img w-full h-full object-cover absolute inset-0 opacity-0 transition-opacity duration-200" loading="eager" decoding="async" />
+                    {% endif %}
+                </div>
+                <div class="profile-user-card__info">
+                    <span class="profile-user-card__name">{{ sanitize(fName) }}</span>
+                    {% if fTitle != '' %}
+                        <span class="profile-user-card__title">{{ sanitize(fTitle) }}</span>
+                    {% endif %}
+                    <span class="profile-user-card__rep">
+                        <i class="fa-solid fa-award mr-1"></i>{{ number_format(fRep) }}
+                    </span>
+                </div>
+            </a>
+        {% endfor %}
+    </div>
+{% endif %}

@@ -48,7 +48,7 @@ class AdminAuditController extends AbstractAdminController
             ]);
         }
 
-        $inspectLabel = sanitize($this->trans('admin.common.inspect'));
+        $inspectLabel = $this->trans('admin.common.inspect');
         $stats = $this->queryService->getStats($logs);
 
         $tableBuilder = TableBuilder::create()
@@ -57,22 +57,20 @@ class AdminAuditController extends AbstractAdminController
             ->addStatCard($this->trans('admin.modules.audit.stat_users'), $stats['unique_users'], 'fa-user-gear', 'purple')
             ->addColumn('id', $this->trans('admin.common.id'), null, 'left')
             ->addColumn('user_id', $this->trans('admin.modules.members.username'), function ($val) {
-                return "<span class='font-mono text-xs text-dark-muted'>User #" . sanitize((string)($val ?: 'Guest')) . "</span>";
+                return \App\View\UI\TableCellRenderer::muted('User #' . (string)($val ?: 'Guest'), true);
             })
             ->addColumn('action', $this->trans('admin.modules.audit.action'), function ($val) {
-                return "<span class='text-brand-400 font-bold uppercase text-xs'>" . sanitize((string)$val) . "</span>";
+                return \App\View\UI\TableCellRenderer::code(strtoupper((string)$val));
             })
             ->addColumn('ip_address', $this->trans('admin.modules.audit.ip_address'), function ($val) {
-                return "<span class='font-mono text-xs text-dark-muted'>" . sanitize((string)($val ?: '-')) . "</span>";
+                return \App\View\UI\TableCellRenderer::muted((string)($val ?: '-'), true);
             })
             ->addColumn('created_at', $this->trans('admin.common.date'), function ($val) {
-                return "<span class='font-mono text-xs text-dark-muted'>" . sanitize((string)$val) . "</span>";
+                return \App\View\UI\TableCellRenderer::muted((string)$val, true);
             }, 'center')
             ->addColumn('actions', $this->trans('admin.common.actions'), function ($val, $row) use ($inspectLabel) {
                 $inspectUrl = route('admin.audit.view', ['id' => $row['id']]);
-                return "<div class='flex justify-end gap-2'>
-                    <a href='{$inspectUrl}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white transition-all no-underline'>{$inspectLabel}</a>
-                </div>";
+                return \App\View\UI\TableCellRenderer::linkButton($inspectUrl, $inspectLabel);
             }, 'right');
 
         foreach ($logs as $l) {

@@ -26,6 +26,7 @@ class HeroComponent extends AbstractComponent
         return [
             'title' => (string)__('components.hero.title'),
             'subtitle' => (string)__('components.hero.subtitle'),
+            'eyebrow' => '',
             'cta_primary_text' => (string)__('components.hero.cta_primary'),
             'cta_primary_url' => route('register'),
             'cta_secondary_text' => (string)__('components.hero.cta_secondary'),
@@ -40,6 +41,7 @@ class HeroComponent extends AbstractComponent
         return [
             'title' => 'text',
             'subtitle' => 'textarea',
+            'eyebrow' => 'text',
             'cta_primary_text' => 'text',
             'cta_primary_url' => 'text',
             'cta_secondary_text' => 'text',
@@ -58,7 +60,10 @@ class HeroComponent extends AbstractComponent
 
         $brand = (string)__('components.navbar.brand');
         $community = (string)__('theme.footer.community');
-        $eyebrow = $this->sanitize(mb_strtoupper("{$brand} " . ($community === 'Topluluk' ? 'TOPLULUĞU' : $community), 'UTF-8'));
+        $defaultEyebrow = mb_strtoupper("{$brand} " . ($community === 'Topluluk' ? 'TOPLULUĞU' : $community), 'UTF-8');
+        $eyebrow = !empty($props['eyebrow'])
+            ? $this->sanitize((string)$props['eyebrow'])
+            : $this->sanitize($defaultEyebrow);
 
         $exploreText = !empty($props['cta_secondary_text'])
             ? $this->sanitize((string)$props['cta_secondary_text'])
@@ -67,16 +72,24 @@ class HeroComponent extends AbstractComponent
             ? $this->sanitize(url((string)$props['cta_secondary_url']))
             : $this->sanitize(route('categories.index'));
 
+        $stripHtml = render_partial('widgets/latest-members-strip');
+        $stripContainer = $stripHtml !== '' ? "<div class='hero-card__members-strip mt-4'>{$stripHtml}</div>" : '';
+
         if ($isLoggedIn) {
             $rawUsername = (string)($_SESSION['username'] ?? ($_SESSION['user']['username'] ?? ''));
             if ($rawUsername === '') {
                 $rawUsername = (string)($_SESSION['user']['name'] ?? ($_SESSION['user']['email'] ?? ''));
             }
             $displayName = $rawUsername !== '' ? $rawUsername : (string)__('admin.common.admin_user');
-            $greeting = $this->sanitize((string)__('components.hero.welcome_member', ['username' => $displayName]));
-            $memberSubtitle = $this->sanitize((string)__('components.hero.member_subtitle'));
-            $newTopicText = $this->sanitize((string)__('components.hero.new_topic'));
-            $newTopicUrl = route('threads.create');
+            $defaultGuestTitle = (string)__('components.hero.title');
+            $defaultGuestSubtitle = (string)__('components.hero.subtitle');
+
+            $greeting = (!empty($props['title']) && (string)$props['title'] !== $defaultGuestTitle)
+                ? $this->sanitize((string)$props['title'])
+                : $this->sanitize((string)__('components.hero.welcome_member', ['username' => $displayName]));
+            $memberSubtitle = (!empty($props['subtitle']) && (string)$props['subtitle'] !== $defaultGuestSubtitle)
+                ? $this->sanitize((string)$props['subtitle'])
+                : $this->sanitize((string)__('components.hero.member_subtitle'));
 
             $avatarUrl = function_exists('current_user_avatar') ? (string)current_user_avatar($userId) : '';
             $initials = $this->sanitize(mb_strtoupper(mb_substr($displayName, 0, 2, 'UTF-8'), 'UTF-8'));
@@ -85,6 +98,13 @@ class HeroComponent extends AbstractComponent
             $avatarImgHtml = $avatarUrl !== ''
                 ? "<img src='{$safeAvatar}' data-src='{$safeAvatar}' alt='{$displayName}' class='hero-card__avatar user-avatar-img' data-media-type='avatar' data-avatar-img loading='lazy' width='52' height='52' />"
                 : "";
+
+            $defaultPrimaryText = (string)__('components.hero.cta_primary');
+            $memberExploreText = !empty($props['cta_secondary_text'])
+                ? $this->sanitize((string)$props['cta_secondary_text'])
+                : ((!empty($props['cta_primary_text']) && (string)$props['cta_primary_text'] !== $defaultPrimaryText)
+                    ? $this->sanitize((string)$props['cta_primary_text'])
+                    : $exploreText);
 
             return "<section class='hero-card hero-card--member' data-hero-member>
                 <div class='hero-card__body hero-card__body--compact'>
@@ -103,9 +123,10 @@ class HeroComponent extends AbstractComponent
                     </div>
                     <div class='hero-card__actions hero-card__actions--compact'>
                         <a href='{$exploreUrl}' class='btn btn--secondary btn--sm'>
-                            <i class='fa-solid fa-compass mr-1.5' aria-hidden='true'></i><span>{$exploreText}</span>
+                            <i class='fa-solid fa-compass mr-1.5' aria-hidden='true'></i><span>{$memberExploreText}</span>
                         </a>
                     </div>
+                    {$stripContainer}
                 </div>
             </section>";
         }
@@ -149,6 +170,7 @@ class HeroComponent extends AbstractComponent
                         </a>
                         <a href='{$exploreUrl}' class='hero-card__link'>{$exploreText}</a>
                     </div>
+                    {$stripContainer}
                 </div>
                 {$heroArtHtml}
             </div>

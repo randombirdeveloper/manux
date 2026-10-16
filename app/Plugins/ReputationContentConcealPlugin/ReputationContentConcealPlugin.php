@@ -8,12 +8,11 @@ use App\Core\Container;
 use App\Domain\Enums\UserRole;
 use App\Events\Hook;
 use App\Http\Router;
-use App\Plugins\PluginInterface;
 use App\Plugins\ReputationContentConcealPlugin\Controllers\AdminConcealSettingsController;
 use App\Plugins\ReputationContentConcealPlugin\Services\ConcealEngine;
 use App\View\ShortcodeEngine;
 
-class ReputationContentConcealPlugin implements PluginInterface
+class ReputationContentConcealPlugin
 {
     private static bool $attached = false;
 
@@ -44,40 +43,14 @@ class ReputationContentConcealPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(ConcealEngine::class, function () {
-            return new ConcealEngine();
-        });
-        $container->singleton(AdminConcealSettingsController::class, function () {
-            return new AdminConcealSettingsController();
-        });
+        (new ReputationContentConcealPluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
         self::$attached = true;
 
-        $engine = $container->has(ConcealEngine::class)
-            ? $container->get(ConcealEngine::class)
-            : new ConcealEngine();
-
-        Hook::addFilter('post.content.filter', function (string $content, array $context = []) use ($engine): string {
-            if (!self::$attached) {
-                return $content;
-            }
-            $rep = (int)($context['viewer_reputation'] ?? ($_SESSION['reputation'] ?? 0));
-            $roleId = (int)($context['viewer_role_id'] ?? ($_SESSION['role_id'] ?? UserRole::GUEST->value));
-            return $engine->filterContent($content, $rep, $roleId);
-        });
-
-        ShortcodeEngine::register('hide', function (array $params, string $content) use ($engine): string {
-            if (!self::$attached) {
-                return $content;
-            }
-            $rep = (int)($_SESSION['reputation'] ?? 0);
-            $roleId = (int)($_SESSION['role_id'] ?? UserRole::GUEST->value);
-            $score = (int)($params['score'] ?? ($params['rep'] ?? 50));
-            return $engine->filterContent("[hide score={$score}]{$content}[/hide]", $rep, $roleId);
-        });
+        (new ReputationContentConcealPluginServiceProvider())->boot($container);
 
         if ($container->has(Router::class)) {
             $router = $container->get(Router::class);
@@ -93,6 +66,11 @@ class ReputationContentConcealPlugin implements PluginInterface
 
         $router->get('/admin/conceal/settings', [AdminConcealSettingsController::class, 'index']);
         $router->post('/admin/conceal/settings', [AdminConcealSettingsController::class, 'update']);
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

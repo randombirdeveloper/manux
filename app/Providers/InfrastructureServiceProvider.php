@@ -22,6 +22,7 @@ use App\Application\Contracts\RichEditorManagerInterface;
 use App\Application\Contracts\SimilarTopicFinderInterface;
 use App\Application\Contracts\SpotlightSearchProviderInterface;
 use App\Application\Contracts\SystemMetricsProviderInterface;
+use App\Application\Contracts\ThemeSelectionRepositoryInterface;
 use App\Application\Contracts\WebPushManagerInterface;
 use App\Core\Config;
 use App\Core\Container;
@@ -86,29 +87,37 @@ final class InfrastructureServiceProvider extends ServiceProvider implements Ext
         $this->container->singleton(WebPushManagerInterface::class, DefaultWebPushManager::class);
         $this->container->singleton(RealtimeStreamProviderInterface::class, DefaultRealtimeStreamProvider::class);
         $this->container->singleton(SystemMetricsProviderInterface::class, DefaultSystemMetricsProvider::class);
+        $this->container->singleton(ThemeSelectionRepositoryInterface::class, function (Container $container) {
+            $connection = $container->get(\App\Database\Connection::class);
+            return new \App\Infrastructure\Persistence\DatabaseExtensionSelectionRepository($connection->getPdo());
+        });
 
-        $this->container->singleton(\Framework\Contracts\Extension\ExtensionStateRepositoryInterface::class, function (Container $c) {
-            if ($c->has(\PDO::class)) {
-                $pdo = $c->get(\PDO::class);
-                if ($pdo instanceof \PDO) {
-                    return new \Framework\Adapter\State\DatabaseExtensionStateStore($pdo);
-                }
-            }
-            if ($c->has(\App\Database\Connection::class)) {
-                $conn = $c->get(\App\Database\Connection::class);
-                if ($conn instanceof \App\Database\Connection) {
-                    $pdo = $conn->getPdo();
+        if (!$this->container->hasBindingOrInstance(\Framework\Contracts\Extension\ExtensionStateRepositoryInterface::class)) {
+            $this->container->singleton(\Framework\Contracts\Extension\ExtensionStateRepositoryInterface::class, function (Container $c) {
+                if ($c->has(\PDO::class)) {
+                    $pdo = $c->get(\PDO::class);
                     if ($pdo instanceof \PDO) {
                         return new \Framework\Adapter\State\DatabaseExtensionStateStore($pdo);
                     }
                 }
-            }
-            return new \Framework\Adapter\State\InMemoryExtensionStateStore();
-        });
+                if ($c->has(\App\Database\Connection::class)) {
+                    $conn = $c->get(\App\Database\Connection::class);
+                    if ($conn instanceof \App\Database\Connection) {
+                        $pdo = $conn->getPdo();
+                        if ($pdo instanceof \PDO) {
+                            return new \Framework\Adapter\State\DatabaseExtensionStateStore($pdo);
+                        }
+                    }
+                }
+                return new \Framework\Adapter\State\InMemoryExtensionStateStore();
+            });
+        }
 
-        $this->container->singleton(\Framework\Contracts\Extension\ExtensionStateStoreInterface::class, function (Container $c) {
-            return $c->get(\Framework\Contracts\Extension\ExtensionStateRepositoryInterface::class);
-        });
+        if (!$this->container->hasBindingOrInstance(\Framework\Contracts\Extension\ExtensionStateStoreInterface::class)) {
+            $this->container->singleton(\Framework\Contracts\Extension\ExtensionStateStoreInterface::class, function (Container $c) {
+                return $c->get(\Framework\Contracts\Extension\ExtensionStateRepositoryInterface::class);
+            });
+        }
 
         $this->container->singleton(\App\Application\Contracts\Extension\ExtensionCompatibilityResolverInterface::class, \App\Services\Extension\ExtensionCompatibilityResolver::class);
         $this->container->singleton(\App\Application\Contracts\Extension\ExtensionUpdateOrchestratorInterface::class, \App\Services\Extension\ExtensionUpdateOrchestrator::class);

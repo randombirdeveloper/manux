@@ -15,12 +15,10 @@ use App\Plugins\AnimeEmotesPlugin\Infrastructure\Persistence\PdoAnimeEmoteReposi
 use App\Plugins\AnimeEmotesPlugin\Services\EmoteCatalogService;
 use App\Plugins\AnimeEmotesPlugin\Services\EmoteParser;
 use App\Plugins\AnimeEmotesPlugin\Services\EmoteUploader;
-use App\Plugins\ConfigurablePluginInterface;
-use App\Plugins\PluginInterface;
 use App\View\TemplateEngine;
 use App\View\Theme\ThemeHookEngine;
 
-final class AnimeEmotesPlugin implements PluginInterface, ConfigurablePluginInterface
+final class AnimeEmotesPlugin
 {
     private static bool $attached = false;
 
@@ -51,37 +49,7 @@ final class AnimeEmotesPlugin implements PluginInterface, ConfigurablePluginInte
 
     public function register(Container $container): void
     {
-        $container->singleton(AnimeEmoteRepositoryInterface::class, function () use ($container) {
-            $conn = $container->has(\App\Database\Connection::class) ? $container->get(\App\Database\Connection::class) : null;
-            return new PdoAnimeEmoteRepository($conn);
-        });
-
-        $container->singleton(EmoteCatalogService::class, function () use ($container) {
-            $repo = $container->get(AnimeEmoteRepositoryInterface::class);
-            return new EmoteCatalogService($repo);
-        });
-
-        $container->singleton(EmoteParser::class, function () use ($container) {
-            $catalog = $container->get(EmoteCatalogService::class);
-            return new EmoteParser($catalog);
-        });
-
-        $container->singleton(EmoteUploader::class, function () {
-            return new EmoteUploader();
-        });
-
-        $container->singleton(AdminAnimeEmotesController::class, function () use ($container) {
-            return new AdminAnimeEmotesController(
-                $container->get(AnimeEmoteRepositoryInterface::class),
-                $container->get(EmoteCatalogService::class),
-                $container->get(EmoteUploader::class),
-                $container->has(TemplateEngine::class) ? $container->get(TemplateEngine::class) : null
-            );
-        });
-
-        $container->singleton(AnimeEmotesApiController::class, function () use ($container) {
-            return new AnimeEmotesApiController($container->get(EmoteCatalogService::class));
-        });
+        (new AnimeEmotesPluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
@@ -92,7 +60,7 @@ final class AnimeEmotesPlugin implements PluginInterface, ConfigurablePluginInte
             $this->registerRoutes($container->get(Router::class));
         }
 
-        $this->registerHooksAndFilters($container);
+        (new AnimeEmotesPluginServiceProvider())->boot($container);
     }
 
     public function registerRoutes(Router $router): void
@@ -117,61 +85,9 @@ final class AnimeEmotesPlugin implements PluginInterface, ConfigurablePluginInte
         $router->get('/api/v1/emotes/search', [AnimeEmotesApiController::class, 'search'], [], 'api.v1.emotes.search');
     }
 
-    private function registerHooksAndFilters(Container $container): void
+    public static function setAttached(bool $attached): void
     {
-        $hookEngine = ThemeHookEngine::getInstance();
-        $buttonCallback = function (mixed ...$args): string {
-            if (!self::$attached) {
-                return '';
-            }
-            $targetInputId = is_array($args) && isset($args[0]) && is_string($args[0]) ? $args[0] : '';
-            $options = is_array($args) && isset($args[1]) && is_array($args[1]) ? $args[1] : [];
-            $showLabel = !empty($options['show_label']);
-            $title = (string)__('anime_emotes.picker_btn_title');
-            $label = (string)__('anime_emotes.picker_btn_label');
-            if ($label === 'anime_emotes.picker_btn_label') {
-                $label = $title;
-            }
-            $labelHtml = $showLabel ? '<span class="wysiwyg-btn__label">' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</span>' : '';
-            return sprintf(
-                '<button type="button" class="btn btn--ghost btn--sm wysiwyg-btn inline-flex items-center justify-center text-primary hover:text-primary-hover hover:bg-primary-subtle transition-colors" data-anime-emotes-trigger="true" %s title="%s" aria-label="%s"><i class="fa-solid fa-wand-magic-sparkles text-xs" aria-hidden="true"></i>%s</button>',
-                $targetInputId !== '' ? 'data-target-input="' . htmlspecialchars($targetInputId, ENT_QUOTES, 'UTF-8') . '"' : '',
-                htmlspecialchars($title, ENT_QUOTES, 'UTF-8'),
-                htmlspecialchars($title, ENT_QUOTES, 'UTF-8'),
-                $labelHtml
-            );
-        };
-
-        $hookEngine->addHook('threads_editor_toolbar', $buttonCallback);
-        $hookEngine->addHook('reply_editor_toolbar', $buttonCallback);
-        $hookEngine->addHook('blog_comment_toolbar', $buttonCallback);
-
-        $hookEngine->addHook('anime_emotes_head', function (): string {
-            if (!self::$attached) {
-                return '';
-            }
-            return '<link rel="stylesheet" href="/assets/plugins/anime-emotes/css/anime-emotes.css">' . "\n" .
-                   '<script defer src="/assets/plugins/anime-emotes/js/anime-emotes-picker.js"></script>' . "\n";
-        });
-
-        $parser = $container->has(EmoteParser::class) ? $container->get(EmoteParser::class) : null;
-        if ($parser !== null) {
-            Hook::addFilter('post.content.filter', function (string $content, array $context = []) use ($parser): string {
-                if (!self::$attached) {
-                    return $content;
-                }
-                $tenantId = (string)($context['tenant_id'] ?? 'default');
-                return $parser->parse($content, $tenantId);
-            }, 10, 'anime_emotes');
-
-            Hook::addFilter('blog.comment.content.filter', function (string $content, array $context = []) use ($parser): string {
-                if (!self::$attached) {
-                    return $content;
-                }
-                $tenantId = (string)($context['tenant_id'] ?? 'default');
-                return $parser->parse($content, $tenantId);
-            }, 10, 'anime_emotes');
-        }
+        self::$attached = $attached;
     }
 
     public function detach(): void
@@ -187,25 +103,12 @@ final class AnimeEmotesPlugin implements PluginInterface, ConfigurablePluginInte
 
     public function getMigrations(): array
     {
-        return [
-            CreateAnimeEmotesTables::class,
-        ];
+        return (new AnimeEmotesPluginServiceProvider())->migrations();
     }
 
     public function getConfigSchema(): array
     {
-        return [
-            'default_per_page' => [
-                'type' => 'number',
-                'label' => 'anime_emotes.config_per_page',
-                'default' => 50,
-            ],
-            'enable_gifs' => [
-                'type' => 'boolean',
-                'label' => 'anime_emotes.config_enable_gifs',
-                'default' => true,
-            ],
-        ];
+        return (new AnimeEmotesPluginServiceProvider())->getConfigSchema();
     }
 
     public function getSettings(): array

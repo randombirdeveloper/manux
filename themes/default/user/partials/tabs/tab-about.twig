@@ -1,0 +1,30 @@
+{% set user = user ?? null %}
+{% set uSignature = (uSignature ?? (user.signature ?? '')) %}
+{% set birthdayFormatted = (birthdayFormatted ?? '') %}
+{% if birthdayFormatted == '' and uSignature == '' %}
+    {{ render_status_card({'variant': 'neutral', 'icon': 'fa-solid fa-address-card', 'title': __('theme.profile.about'), 'message': __('theme.profile.about_empty')}) }}
+{% else %}
+    <div class="profile-about-card">
+        {% if birthdayFormatted != '' %}
+            <div class="profile-about-field">
+                <span class="profile-about-label">
+                    <i class="fa-solid fa-cake-candles text-primary"></i>
+                    <span>{{ sanitize(__('theme.profile.birthday')) }}</span>
+                </span>
+                <span class="profile-about-value">{{ sanitize(birthdayFormatted) }}</span>
+            </div>
+        {% endif %}
+
+        {% if uSignature != '' %}
+            <div class="profile-about-signature-wrap">
+                <span class="profile-about-label">
+                    <i class="fa-solid fa-signature text-primary"></i>
+                    <span>{{ sanitize(__('theme.postbit.signature')) }}</span>
+                </span>
+                <div class="profile-about-signature">
+                    {{ nl2br(sanitize(uSignature)) }}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+{% endif %}

@@ -1,0 +1,61 @@
+{% set userId = (row['id'] ?? 0) %}
+{% set username = trim((row['username'] ?? '')) %}
+{% set displayUsername = username != '' ? username : __('admin.common.unknown_author', [], locale ?? null) %}
+{% set usernameParam = username != '' ? username : 'user' %}
+{% set userUrl = true
+    ? route('user.profile', {'username': usernameParam, 'id': userId}, locale ?? null)
+    : '/user/'  ~  userId %}
+{% set showAvatar = settings.shouldShowAvatarForBlock(blockKey ?? 'online_members') %}
+<div class="overview-item{{ showAvatar ? '' : ' overview-item--no-avatar' }}">
+    <div class="overview-item__primary">
+      <div class="overview-item__identity">
+        {% if showAvatar %}
+            <div class="overview-avatar-wrap">
+                {% if userUrl != '' %}
+                    <a href="{{ sanitize(userUrl) }}" class="overview-avatar-link" title="{{ htmlspecialchars(displayUsername) }}">
+                        {{ avatarProvider.getAvatar(userId, displayUsername, settings.avatarSize) }}
+                    </a>
+                {% else %}
+                    {{ avatarProvider.getAvatar(userId, displayUsername, settings.avatarSize) }}
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <div class="overview-item__content">
+            <h4 class="overview-item__title">
+                <a href="{{ htmlspecialchars(userUrl) }}">
+                    {{ htmlspecialchars(displayUsername) }}
+                </a>
+            </h4>
+        </div>
+      </div>
+    </div>
+
+    <div class="overview-item__metrics">
+        {% if (blockKey ?? '') == 'online_members' %}
+            <span class="overview-member-status overview-member-status--online">
+                <span class="overview-member-status__dot"></span>
+                <span>{{ htmlspecialchars(__('plugins.forum_overview.totals.online', [], locale ?? null)) }}</span>
+            </span>
+        {% elseif (blockKey ?? '') == 'new_members' %}
+            {% set dateStr = (row['created_at'] is not empty) ? format_localized_date(row['created_at'], locale ?? null) : '' %}
+            {% if dateStr != '' %}
+                <span class="overview-item__metric">
+                    {{ htmlspecialchars(dateStr) }}
+                </span>
+            {% endif %}
+        {% elseif (blockKey ?? '') == 'top_posters' %}
+            <span class="overview-item__metric">
+                <i class="fa-solid fa-message"></i>
+                <span>{{ (row['post_count'] ?? 0) }}</span>
+                <span class="sr-only">{{ htmlspecialchars(__('plugins.forum_overview.ui.posts_count', [], locale ?? null)) }}</span>
+            </span>
+        {% elseif (blockKey ?? '') == 'highest_reputation_members' %}
+            <span class="overview-item__metric">
+                <i class="fa-solid fa-star"></i>
+                <span>{{ (row['reputation'] ?? 0) }}</span>
+                <span class="sr-only">{{ htmlspecialchars(__('plugins.forum_overview.ui.reputation_points', [], locale ?? null)) }}</span>
+            </span>
+        {% endif %}
+    </div>
+</div>

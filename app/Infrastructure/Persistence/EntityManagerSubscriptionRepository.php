@@ -103,7 +103,7 @@ class EntityManagerSubscriptionRepository implements SubscriptionRepositoryInter
             $results[] = [
                 'subscribed_at' => $s->created_at,
                 'id' => (int)$thread->id,
-                'title' => (string)$thread->title,
+                'title' => localized_value((string)$thread->title),
                 'slug' => (string)$thread->slug,
                 'category_id' => (int)$thread->category_id,
                 'author_id' => (int)$thread->user_id,
@@ -112,7 +112,7 @@ class EntityManagerSubscriptionRepository implements SubscriptionRepositoryInter
                 'is_pinned' => !empty($thread->is_pinned),
                 'created_at' => (string)$thread->created_at,
                 'updated_at' => (string)$thread->updated_at,
-                'category_name' => $category instanceof \App\Domain\Entities\Category ? (string)$category->name : '',
+                'category_name' => $category instanceof \App\Domain\Entities\Category ? localized_value((string)$category->name) : '',
                 'category_slug' => $category instanceof \App\Domain\Entities\Category ? (string)$category->slug : '',
                 'author_username' => $author instanceof \App\Domain\Entities\User ? (string)$author->username : '',
                 'reply_count' => $replyCount,

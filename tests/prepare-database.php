@@ -44,7 +44,6 @@ $migrationRunner->runUp();
 $extSource = new LocalDirectoryExtensionSource([
     Path::app('Modules'),
     Path::app('Plugins'),
-    Path::base('plugins'),
 ]);
 
 $extMigrations = [];

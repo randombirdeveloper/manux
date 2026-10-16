@@ -2,7 +2,7 @@
     "id": "spoiler",
     "type": "plugin",
     "version": "1.0.0",
-    "contractVersion": "3.0",
+    "contractVersion": "4.0",
     "provider": "App\\Plugins\\SpoilerPlugin\\SpoilerPluginServiceProvider",
     "dependencies": {
         "required": [],
@@ -15,25 +15,40 @@
         }
     },
     "resources": {
+        "config": null,
+        "routes": [],
         "translations": [
-            "Resources/lang"
+            {
+                "path": "Resources/lang",
+                "registration": "provider"
+            }
         ],
         "views": [
-            "Resources/views"
+            {
+                "path": "Resources/views",
+                "registration": "provider"
+            }
         ],
-        "assets": {
-            "js": [
-                "Resources/assets/js/spoiler.js"
-            ],
-            "css": [
-                "Resources/assets/css/spoiler.css"
-            ]
-        }
+        "assets": [
+            {
+                "handle": "spoiler.script.spoiler",
+                "path": "Resources/assets/js/spoiler.js",
+                "type": "script",
+                "scope": "route",
+                "registration": "declarative"
+            },
+            {
+                "handle": "spoiler.style.spoiler",
+                "path": "Resources/assets/css/spoiler.css",
+                "type": "style",
+                "scope": "route",
+                "registration": "declarative"
+            }
+        ]
     },
     "capabilities": [
         "database"
     ],
-    "minFrameworkVersion": "1.0.0",
     "name": "Spoiler",
     "activation": {
         "mode": "opt_in",
@@ -45,5 +60,18 @@
         "extensions": [],
         "packages": []
     },
-    "contributions": []
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    },
+    "author": "Forum Team",
+    "description": "Provides collapsible and blurred spoiler content blocks in threads and posts."
 }

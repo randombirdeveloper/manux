@@ -27,6 +27,7 @@ final class SpotlightPluginServiceProvider implements FeatureProviderInterface
 
     public function boot(RuntimeContext $context): void
     {
+        SpotlightPlugin::setAttached(true);
     }
 
     public function routes(): array

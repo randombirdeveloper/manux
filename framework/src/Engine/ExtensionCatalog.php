@@ -48,6 +48,16 @@ final class ExtensionCatalog
         return array_filter($this->manifests, fn(ExtensionManifest $m) => $m->getType() === ExtensionType::PLUGIN);
     }
 
+    public function getThemes(): array
+    {
+        return array_filter($this->manifests, fn(ExtensionManifest $m) => $m->getType() === ExtensionType::THEME);
+    }
+
+    public function getPlatform(): array
+    {
+        return array_filter($this->manifests, fn(ExtensionManifest $m) => $m->getType() === ExtensionType::PLATFORM);
+    }
+
     public function count(): int
     {
         return count($this->manifests);

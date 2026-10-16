@@ -7,9 +7,8 @@ namespace App\Plugins\OAuthPlugins;
 use App\Core\Container;
 use App\Http\Router;
 use App\Plugins\OAuthPlugins\Controllers\AdminOAuthSettingsController;
-use App\Plugins\PluginInterface;
 
-class FacebookAuthPlugin implements PluginInterface
+class FacebookAuthPlugin
 {
     private static bool $attached = false;
 
@@ -67,6 +66,11 @@ class FacebookAuthPlugin implements PluginInterface
         $router->post('/admin/plugins/oauth/facebook', function ($req) {
             return app(AdminOAuthSettingsController::class)->update($req, 'facebook');
         });
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

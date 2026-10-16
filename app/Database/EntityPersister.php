@@ -101,7 +101,7 @@ class EntityPersister
                 }
                 break;
             } catch (PDOException $e) {
-                if (preg_match('/(?:has no column named|no such column:?\s*(?:[a-zA-Z0-9_]+\.)?)\s*([a-zA-Z0-9_]+)/i', $e->getMessage(), $m) === 1) {
+                if (preg_match('/(?:has no column named|no such column:?\s*(?:[a-zA-Z0-9_]+\.)?|Unknown column\s+[\'`]?)\s*([a-zA-Z0-9_]+)/i', $e->getMessage(), $m) === 1) {
                     $missingCol = $m[1];
                     $idx = array_search($missingCol, $cols, true);
                     if ($idx !== false) {
@@ -193,7 +193,7 @@ class EntityPersister
                 $rowCount = (int)$stmt->rowCount();
                 break;
             } catch (PDOException $e) {
-                if (preg_match('/(?:has no column named|no such column:?\s*(?:[a-zA-Z0-9_]+\.)?)\s*([a-zA-Z0-9_]+)/i', $e->getMessage(), $m) === 1) {
+                if (preg_match('/(?:has no column named|no such column:?\s*(?:[a-zA-Z0-9_]+\.)?|Unknown column\s+[\'`]?)\s*([a-zA-Z0-9_]+)/i', $e->getMessage(), $m) === 1) {
                     $missingCol = $m[1];
                     $found = false;
                     foreach ($sets as $k => $setExpr) {

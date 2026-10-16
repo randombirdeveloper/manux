@@ -15,7 +15,7 @@ class FeedCardPresenter
         $contentId = (int)($row['content_id'] ?? ($row['thread_id'] ?? 0));
         $threadId = $contentType === 'thread' ? $contentId : 0;
         $slug = (string)($row['slug'] ?? '');
-        $title = (string)($row['title'] ?? '');
+        $title = localized_value((string)($row['title'] ?? ''));
 
         if ($contentType === 'blog') {
             $url = function_exists('route')
@@ -38,7 +38,7 @@ class FeedCardPresenter
             : '';
 
         $categoryId = (int)($row['category_id'] ?? 0);
-        $categoryName = (string)($row['category_name'] ?? (function_exists('__') ? __('feeds.general_category') : ''));
+        $categoryName = localized_value((string)($row['category_name'] ?? (function_exists('__') ? __('feeds.general_category') : '')));
         $categorySlug = (string)($row['category_slug'] ?? '');
         $categoryUrl = function_exists('route') && !empty($categorySlug)
             ? ($contentType === 'blog' ? route('blog.category', ['slug' => $categorySlug]) : route('categories.show', ['slug' => $categorySlug]))
@@ -55,7 +55,7 @@ class FeedCardPresenter
             'title' => $title,
             'slug' => $slug,
             'url' => $url,
-            'safe_excerpt' => (string)($row['safe_excerpt'] ?? ''),
+            'safe_excerpt' => localized_value((string)($row['safe_excerpt'] ?? '')),
             'cover_image' => (string)($row['cover_image'] ?? ''),
             'reading_time' => (int)($row['reading_time'] ?? 0),
             'author' => [
@@ -86,6 +86,9 @@ class FeedCardPresenter
 
     public function renderCardHtml(array $card): string
     {
+        if (function_exists('render_partial')) {
+            return render_partial('feed-card', ['card' => $card]);
+        }
         return FileLoader::capture('theme.default.feed_card', ['card' => $card]);
     }
 

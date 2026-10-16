@@ -52,5 +52,7 @@ final class TierListPluginServiceProvider implements FeatureProviderInterface
 
     public function boot(RuntimeContext $context): void
     {
+        TierListPlugin::setAttached(true);
+        \App\Plugins\Registry\ContentBlockRegistry::getInstance()->registerBlock('tierlist', new \App\Plugins\TierListPlugin\Services\TierListContentBlockContributor(), 'tierlist');
     }
 }

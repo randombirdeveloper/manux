@@ -2,7 +2,7 @@
     "id": "blog",
     "type": "plugin",
     "version": "1.0.0",
-    "contractVersion": "3.0",
+    "contractVersion": "4.0",
     "provider": "App\\Plugins\\BlogPlugin\\BlogPluginServiceProvider",
     "dependencies": {
         "required": [
@@ -17,29 +17,49 @@
         }
     },
     "resources": {
+        "config": null,
         "routes": [
-            "Infrastructure/Http/Routes/web.php",
-            "Infrastructure/Http/Routes/api.php"
+            {
+                "path": "Infrastructure/Http/Routes/web.php",
+                "registration": "provider"
+            },
+            {
+                "path": "Infrastructure/Http/Routes/api.php",
+                "registration": "provider"
+            }
         ],
         "translations": [
-            "Resources/lang"
+            {
+                "path": "Resources/lang",
+                "registration": "provider"
+            }
         ],
         "views": [
-            "Resources/views"
+            {
+                "path": "Resources/views",
+                "registration": "provider"
+            }
         ],
-        "assets": {
-            "js": [
-                "Resources/assets/js/blog-hero.js"
-            ],
-            "css": [
-                "Resources/assets/css/blog-hero.css"
-            ]
-        }
+        "assets": [
+            {
+                "handle": "blog.script.blog-hero",
+                "path": "Resources/assets/js/blog-hero.js",
+                "type": "script",
+                "scope": "route",
+                "registration": "declarative"
+            },
+            {
+                "handle": "blog.style.blog-hero",
+                "path": "Resources/assets/css/blog-hero.css",
+                "type": "style",
+                "scope": "route",
+                "registration": "declarative"
+            }
+        ]
     },
     "capabilities": [
         "database"
     ],
-    "minFrameworkVersion": "1.0.0",
     "name": "Blog",
     "activation": {
         "mode": "opt_in",
@@ -51,5 +71,21 @@
         "extensions": [],
         "packages": []
     },
-    "contributions": []
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    },
+    "author": "Forum Team",
+    "description": "Multi-author, revision system, Markdown editor, categories and tags hierarchy independent blog plugin.",
+    "admin": {
+        "settingsRoute": "admin.blog.overview"
+    }
 }

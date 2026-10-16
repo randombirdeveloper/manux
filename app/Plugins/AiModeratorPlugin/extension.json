@@ -2,7 +2,7 @@
     "id": "ai_moderator",
     "type": "plugin",
     "version": "1.0.0",
-    "contractVersion": "3.0",
+    "contractVersion": "4.0",
     "provider": "App\\Plugins\\AiModeratorPlugin\\AiModeratorPluginServiceProvider",
     "dependencies": {
         "required": [
@@ -17,15 +17,21 @@
         }
     },
     "resources": {
+        "config": null,
+        "routes": [],
         "translations": [
-            "Resources/lang"
-        ]
+            {
+                "path": "Resources/lang",
+                "registration": "provider"
+            }
+        ],
+        "views": [],
+        "assets": []
     },
     "capabilities": [
         "ai",
         "network"
     ],
-    "minFrameworkVersion": "1.0.0",
     "name": "Ai Moderator",
     "activation": {
         "mode": "opt_in",
@@ -37,5 +43,18 @@
         "extensions": [],
         "packages": []
     },
-    "contributions": []
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    },
+    "author": "AI Labs",
+    "description": "Automated spam, toxicity, profanity detection and intelligent quarantine queue."
 }

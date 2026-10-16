@@ -1,0 +1,160 @@
+{% if not ((canCustomize is empty)) %}
+
+<button type="button"
+        id="live-designer-toggle"
+        data-live-designer-toggle
+        aria-label="{{ sanitize(__('builder.open_live_designer', [], currentLocale)) }}"
+        aria-expanded="false"
+        aria-controls="live-designer-panel"
+        title="{{ sanitize(__('builder.open_live_designer', [], currentLocale)) }}"
+        class="live-designer-toggle">
+    <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+    <span class="live-designer-toggle__tooltip">{{ sanitize(__('builder.open_live_designer', [], currentLocale)) }}</span>
+</button>
+
+<div id="live-designer-panel"
+     data-live-designer-panel
+     data-tenant-id="{{ sanitize(tenantId) }}"
+     data-theme="{{ sanitize(themeName) }}"
+     data-active-version="{{ activeVersion }}"
+     data-can-publish="{{ canPublish ? 'true' : 'false' }}"
+     data-can-category="{{ canEditCategory ? 'true' : 'false' }}"
+     data-catalog-url="{{ sanitize(route('api.v1.get.forum-design.catalog'), 'url') }}"
+     data-drafts-url="{{ sanitize(route('api.v1.get.forum-design.drafts'), 'url') }}"
+     data-preview-fragment-url="{{ sanitize(endpoint_url('api.v1.post.forum-design.preview-fragment'), 'url') }}"
+     data-categories-url="{{ sanitize(endpoint_url('api.v1.get.categories'), 'url') }}{{ (tenantId is not empty) ? '?tenant_id='  ~  urlencode(tenantId) : '' }}"
+     data-translations-url="{{ sanitize(endpoint_url('api.v1.post.translations.overrides'), 'url') }}"
+     data-csrf-token="{{ sanitize(csrf_token()) }}"
+     data-style-url="{{ sanitize(true ? theme_asset('css/live-designer.css') : '/themes/default/assets/css/live-designer.css', 'url') }}"
+     data-i18n="{{ sanitize(designerI18nJson) }}"
+     role="dialog"
+     aria-modal="false"
+     aria-labelledby="live-designer-title"
+     class="live-designer-panel hidden">
+
+    <div class="live-designer-panel__header">
+        <div class="live-designer-panel__header-left">
+            <div class="live-designer-panel__brand">
+                <i class="fa-solid fa-wand-magic-sparkles live-designer-panel__brand-icon"></i>
+                <h3 id="live-designer-title" class="live-designer-panel__title">
+                    {{ sanitize(__('builder.live_designer_title')) }}
+                </h3>
+            </div>
+        </div>
+        <div class="live-designer-panel__header-right">
+            <span id="designer-save-status" class="designer-status-badge" data-status="saved">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>{{ sanitize(__('admin.common.saved')) }}</span>
+            </span>
+            <button type="button" id="btn-designer-dock" data-live-designer-dock aria-label="{{ sanitize(__('builder.dock_right_tooltip')) }}" title="{{ sanitize(__('builder.dock_right_tooltip')) }}" class="live-designer-panel__dock">
+                <i class="fa-solid fa-arrows-left-right"></i>
+            </button>
+            <button type="button" data-live-designer-close aria-label="{{ sanitize(__('admin.common.close')) }}" class="live-designer-panel__close">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="live-designer-viewport-bar">
+        <button type="button" class="viewport-btn active" data-viewport="desktop" title="{{ sanitize(__('builder.device_desktop_tooltip')) }}">
+            <i class="fa-solid fa-desktop"></i>
+        </button>
+        <button type="button" class="viewport-btn" data-viewport="tablet" title="{{ sanitize(__('builder.device_tablet_tooltip')) }}">
+            <i class="fa-solid fa-tablet-screen-button"></i>
+        </button>
+        <button type="button" class="viewport-btn" data-viewport="mobile" title="{{ sanitize(__('builder.device_mobile_tooltip')) }}">
+            <i class="fa-solid fa-mobile-screen"></i>
+        </button>
+        <div class="designer-divider"></div>
+        <button type="button" class="undo-btn" id="btn-designer-undo" title="{{ sanitize(__('builder.undo_tooltip')) }}" disabled>
+            <i class="fa-solid fa-rotate-left"></i>
+        </button>
+        <button type="button" class="redo-btn" id="btn-designer-redo" title="{{ sanitize(__('builder.redo_tooltip')) }}" disabled>
+            <i class="fa-solid fa-rotate-right"></i>
+        </button>
+    </div>
+
+    <div class="live-designer-tabs">
+        <button type="button" class="designer-tab-btn active" data-tab="tree">
+            <i class="fa-solid fa-layer-group"></i>
+            <span>{{ sanitize(__('builder.component_tree')) }}</span>
+        </button>
+        <button type="button" class="designer-tab-btn" data-tab="catalog">
+            <i class="fa-solid fa-cubes"></i>
+            <span>{{ sanitize(__('builder.catalog')) }}</span>
+        </button>
+        {% if canEditCategory %}
+        <button type="button" class="designer-tab-btn" data-tab="categories">
+            <i class="fa-solid fa-folder-tree"></i>
+            <span>{{ sanitize(__('builder.categories_title')) }}</span>
+        </button>
+        {% endif %}
+        <button type="button" class="designer-tab-btn" data-tab="properties">
+            <i class="fa-solid fa-sliders"></i>
+            <span>{{ sanitize(__('builder.properties')) }}</span>
+        </button>
+    </div>
+
+    <div class="live-designer-tab-content">
+        <div id="tab-pane-tree" class="designer-pane active">
+            <button type="button" id="btn-tree-add-component" class="btn btn--sm btn--primary w-full mb-2 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-circle-plus"></i>
+                <span>{{ sanitize(__('builder.add_component_zone')) }}</span>
+            </button>
+            <div class="pane-search mb-2">
+                <input type="text" id="designer-tree-search" placeholder="{{ sanitize(__('builder.search_tree')) }}" class="designer-input text-xs w-full">
+            </div>
+            <div id="designer-tree-container" class="designer-tree-root">
+                <div class="designer-loading-skeleton">{{ sanitize(__('builder.tree_loading')) }}</div>
+            </div>
+        </div>
+
+        <div id="tab-pane-catalog" class="designer-pane hidden">
+            <div class="mb-2">
+                {{ render_status_card({'variant': 'info', 'icon': 'fa-solid fa-cubes', 'message': __('builder.catalog_hint'), 'compact': true}) }}
+            </div>
+            <div class="pane-search mb-2">
+                <input type="text" id="designer-catalog-search" placeholder="{{ sanitize(__('builder.search_components')) }}" class="designer-input text-xs w-full">
+            </div>
+            <div id="designer-catalog-list" class="designer-catalog-grid">
+            </div>
+        </div>
+
+        {% if canEditCategory %}
+        <div id="tab-pane-categories" class="designer-pane hidden">
+            <div class="mb-2">
+                {{ render_status_card({'variant': 'info', 'icon': 'fa-solid fa-circle-info', 'message': __('builder.categories_drag_help'), 'compact': true}) }}
+            </div>
+            <div id="designer-category-tree" class="designer-category-root">
+            </div>
+        </div>
+        {% endif %}
+
+        <div id="tab-pane-properties" class="designer-pane hidden">
+            <div id="designer-properties-container">
+                {{ render_status_card({'variant': 'neutral', 'icon': 'fa-solid fa-arrow-pointer', 'message': __('builder.select_component'), 'compact': true}) }}
+            </div>
+        </div>
+    </div>
+
+    <div class="live-designer-panel__footer">
+        <div class="flex items-center justify-between w-full gap-2">
+            <button type="button" id="btn-designer-preview" class="btn btn--sm btn--ghost flex-1">
+                <i class="fa-solid fa-eye mr-1"></i>
+                <span>{{ sanitize(__('builder.preview')) }}</span>
+            </button>
+            {% if canPublish %}
+            <button type="button" id="btn-designer-publish" class="btn btn--sm btn--primary flex-1">
+                <i class="fa-solid fa-cloud-arrow-up mr-1"></i>
+                <span>{{ sanitize(__('builder.publish')) }}</span>
+            </button>
+            {% else %}
+            <button type="button" class="btn btn--sm btn--disabled flex-1" disabled title="{{ sanitize(__('builder.publish_no_permission_title')) }}">
+                <i class="fa-solid fa-lock mr-1"></i>
+                <span>{{ sanitize(__('builder.publish_no_permission')) }}</span>
+            </button>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endif %}

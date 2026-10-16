@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\Console\Commands\Extension\ExtensionMakeCommand;
 use App\Console\Commands\GenerateApiDocsCommand;
-use App\Console\Commands\MakePluginCommand;
 use PHPUnit\Framework\TestCase;
 
 final class Phase4ScenariosTest extends TestCase
@@ -34,32 +34,42 @@ final class Phase4ScenariosTest extends TestCase
         self::assertArrayHasKey('/api/v1/threads', $data['paths']);
     }
 
-    public function testMakePluginCommandScaffoldsPluginDirectoryStructure(): void
+    public function testMakeExtensionCommandScaffoldsDirectoryStructure(): void
     {
-        $pluginName = 'TestScaffold' . bin2hex(random_bytes(3));
-        $command = new MakePluginCommand();
+        $extName = 'TestScaffold' . bin2hex(random_bytes(3));
+        $snakeId = strtolower((string)preg_replace('/([a-z])([A-Z])/', '$1_$2', $extName));
+        $command = new ExtensionMakeCommand();
 
         ob_start();
-        $code = $command->execute([$pluginName]);
+        $code = $command->execute([$extName, '--type=plugin', '--preset=minimal']);
         $output = ob_get_clean();
 
-        self::assertSame(0, $code);
-        self::assertStringContainsString('[OK]', (string)$output);
+        $extDir = __DIR__ . '/../../extensions/local/' . $snakeId;
+        try {
+            self::assertSame(0, $code);
+            self::assertStringContainsString('scaffolded successfully', (string)$output);
 
-        $pluginDir = __DIR__ . '/../../app/Plugins/' . $pluginName;
-        self::assertDirectoryExists($pluginDir);
-        self::assertFileExists("{$pluginDir}/manifest.json");
-        self::assertFileExists("{$pluginDir}/{$pluginName}.php");
-        self::assertFileExists("{$pluginDir}/Controllers/{$pluginName}Controller.php");
+            self::assertDirectoryExists($extDir);
+            self::assertFileExists("{$extDir}/extension.json");
 
-        $manifest = json_decode((string)file_get_contents("{$pluginDir}/manifest.json"), true);
-        self::assertIsArray($manifest);
-        self::assertSame($pluginName, $manifest['name']);
+            $manifest = json_decode((string)file_get_contents("{$extDir}/extension.json"), true);
+            self::assertIsArray($manifest);
+            self::assertSame('4.0', $manifest['contractVersion']);
+        } finally {
+            $this->removeDirectory($extDir);
+        }
+    }
 
-        unlink("{$pluginDir}/Controllers/{$pluginName}Controller.php");
-        rmdir("{$pluginDir}/Controllers");
-        unlink("{$pluginDir}/manifest.json");
-        unlink("{$pluginDir}/{$pluginName}.php");
-        rmdir($pluginDir);
+    private function removeDirectory(string $dir): void
+    {
+        if (!is_dir($dir)) {
+            return;
+        }
+        $files = array_diff(scandir($dir) ?: [], ['.', '..']);
+        foreach ($files as $file) {
+            $path = "$dir/$file";
+            is_dir($path) ? $this->removeDirectory($path) : unlink($path);
+        }
+        rmdir($dir);
     }
 }

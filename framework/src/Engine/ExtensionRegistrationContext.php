@@ -89,9 +89,81 @@ final class ExtensionRegistrationContext implements RegistrationContext, Contain
         }
     }
 
+    private array $tags = [];
+
     public function addContribution(ContributionEnvelope $contribution): void
     {
         $this->contributions[] = $contribution;
+    }
+
+    public function contribute(mixed $contribution): void
+    {
+        if ($contribution instanceof \Framework\Contracts\Extension\ContributionEnvelope) {
+            $this->contributions[] = $contribution;
+            return;
+        }
+
+        $kind = null;
+        $key = '';
+        if ($contribution instanceof \Framework\Contracts\Extension\RouteContribution) {
+            $kind = \Framework\Contracts\Extension\ContributionKind::ROUTE;
+            $key = $contribution->getMethod() . ':' . $contribution->getPath() . ':' . $contribution->getScope();
+        } elseif ($contribution instanceof \Framework\Contracts\Extension\CommandContribution) {
+            $kind = \Framework\Contracts\Extension\ContributionKind::COMMAND;
+            $key = $contribution->getName();
+        } elseif ($contribution instanceof \Framework\Contracts\Extension\MiddlewareContribution) {
+            $kind = \Framework\Contracts\Extension\ContributionKind::MIDDLEWARE;
+            $key = $contribution->getAlias();
+        } elseif ($contribution instanceof \Framework\Contracts\Extension\AssetContribution) {
+            $kind = \Framework\Contracts\Extension\ContributionKind::ASSET;
+            $key = $contribution->getHandle();
+        } elseif ($contribution instanceof \Framework\Contracts\Extension\PermissionContribution) {
+            $kind = \Framework\Contracts\Extension\ContributionKind::PERMISSION;
+            $key = $contribution->getKey();
+        } elseif ($contribution instanceof \Framework\Contracts\Extension\ViewContribution) {
+            $kind = \Framework\Contracts\Extension\ContributionKind::VIEW;
+            $key = $contribution->getNamespace();
+        } elseif ($contribution instanceof \Framework\Contracts\Extension\TranslationContribution) {
+            $kind = \Framework\Contracts\Extension\ContributionKind::TRANSLATION;
+            $key = $contribution->getNamespace();
+        } elseif ($contribution instanceof \Framework\Contracts\Extension\NavigationContribution) {
+            $kind = \Framework\Contracts\Extension\ContributionKind::MENU;
+            $key = $contribution->getId();
+        } elseif ($contribution instanceof \Framework\Contracts\Extension\SeoContribution) {
+            $kind = \Framework\Contracts\Extension\ContributionKind::SEO;
+            $key = $contribution->getRoutePattern();
+        } elseif ($contribution instanceof \Framework\Contracts\Extension\SitemapContribution) {
+            $kind = \Framework\Contracts\Extension\ContributionKind::SITEMAP;
+            $key = $contribution->getSection();
+        }
+
+        if ($kind !== null) {
+            $this->contributions[] = new \Framework\Contracts\Extension\ContributionEnvelope(
+                $this->extensionId,
+                $kind,
+                $key,
+                100,
+                $contribution
+            );
+        } else {
+            $this->contributions[] = new \Framework\Contracts\Extension\ContributionEnvelope(
+                $this->extensionId,
+                \Framework\Contracts\Extension\ContributionKind::JOB,
+                get_debug_type($contribution),
+                100,
+                $contribution
+            );
+        }
+    }
+
+    public function tag(string $serviceId, string $tagName): void
+    {
+        $this->tags[$tagName][] = $serviceId;
+    }
+
+    public function getTagged(string $tagName): array
+    {
+        return $this->tags[$tagName] ?? [];
     }
 
     public function getContributions(): array

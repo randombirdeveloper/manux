@@ -9,10 +9,9 @@ use App\Http\Controllers\Admin\AdminBadgeController;
 use App\Http\Router;
 use App\Plugins\BadgePlugin\Services\BadgeRecalculationService;
 use App\Plugins\BadgePlugin\Services\BadgeRuleEvaluator;
-use App\Plugins\PluginInterface;
 use App\View\Theme\ThemeHookEngine;
 
-class BadgePlugin implements PluginInterface
+class BadgePlugin
 {
     private static bool $attached = false;
 
@@ -43,22 +42,12 @@ class BadgePlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(AdminBadgeController::class);
-        $container->singleton(BadgeRuleEvaluator::class);
-        $container->singleton(BadgeRecalculationService::class);
+        (new BadgePluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
-        self::$attached = true;
-
-        ThemeHookEngine::getInstance()->addHook('user_profile_badges', function (array $badges = []): string {
-            if (!self::$attached || empty($badges)) {
-                return '';
-            }
-
-            return \App\Core\FileLoader::capture('plugin.badge.views.badge_list', ['badges' => $badges]);
-        });
+        (new BadgePluginServiceProvider())->boot($container);
 
         if ($container->has(Router::class)) {
             $router = $container->get(Router::class);
@@ -83,6 +72,11 @@ class BadgePlugin implements PluginInterface
     public function detach(): void
     {
         self::$attached = false;
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public static function isAttached(): bool

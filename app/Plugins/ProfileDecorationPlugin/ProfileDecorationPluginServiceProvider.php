@@ -23,10 +23,23 @@ final class ProfileDecorationPluginServiceProvider implements FeatureProviderInt
 
     public function register(RegistrationContext $context): void
     {
+        $context->singleton(\App\Plugins\ProfileDecorationPlugin\Services\DecorationService::class, function () {
+            return new \App\Plugins\ProfileDecorationPlugin\Services\DecorationService();
+        });
+        $context->singleton(\App\Plugins\ProfileDecorationPlugin\Controllers\AdminAvatarFrameController::class, function () {
+            return new \App\Plugins\ProfileDecorationPlugin\Controllers\AdminAvatarFrameController();
+        });
+        $context->singleton(\App\Plugins\ProfileDecorationPlugin\Controllers\ProfileDecorationApiController::class, function () {
+            return new \App\Plugins\ProfileDecorationPlugin\Controllers\ProfileDecorationApiController();
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
+        ProfileDecorationPlugin::setAttached(true);
+
+        \App\View\SlotRegistry::register('user.avatar', \App\Plugins\ProfileDecorationPlugin\Components\AvatarFrameComponent::class);
+        \App\View\SlotRegistry::register('profile.header', \App\Plugins\ProfileDecorationPlugin\Components\ProfileBannerComponent::class);
     }
 
     public function routes(): array

@@ -180,7 +180,8 @@ export class PostbitReplyEditor {
             guestModal.classList.remove('hidden');
             const feedback = document.getElementById('guest-nickname-feedback');
             if (feedback && errorMsg) {
-              feedback.textContent = errorMsg;
+              const msgEl = feedback.querySelector('.status-card__message') || feedback;
+              msgEl.textContent = errorMsg;
               feedback.classList.remove('hidden');
             }
             const modalInput = document.getElementById('modal-guest-nickname-input');

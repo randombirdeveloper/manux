@@ -7,14 +7,10 @@ namespace Tests\Unit;
 use PHPUnit\Framework\TestCase;
 use App\Core\Container;
 use App\Events\Hook;
-use App\Plugins\PluginManager;
 use App\View\ShortcodeEngine;
 use App\View\TemplateEngine;
 use App\View\ThemeManager;
 use App\View\WidgetRegion;
-
-\App\Core\FileLoader::requireOnce('plugins/SampleAnnouncement/AnnouncementPlugin.php');
-use Plugins\SampleAnnouncement\AnnouncementPlugin;
 
 class ThemePluginWidgetTest extends TestCase
 {
@@ -27,11 +23,11 @@ class ThemePluginWidgetTest extends TestCase
 
     public function testThemeManagerResolutionAndPreview(): void
     {
-        $manager = new ThemeManager('modern', __DIR__ . '/../../themes');
-        self::assertSame('modern', $manager->getActiveTheme());
+        $manager = new ThemeManager('default', __DIR__ . '/../../themes');
+        self::assertSame('default', $manager->getActiveTheme());
 
-        $manager->setPreviewTheme('dark_preview');
-        self::assertSame('dark_preview', $manager->getActiveTheme());
+        $manager->setPreviewTheme('light');
+        self::assertSame('light', $manager->getActiveTheme());
     }
 
     public function testShortcodeEngineParsing(): void
@@ -54,20 +50,5 @@ class ThemePluginWidgetTest extends TestCase
 
         $rendered = WidgetRegion::renderRegion('sidebar');
         self::assertStringContainsString('Top Users', $rendered);
-    }
-
-    public function testPluginManagerBootAndHooks(): void
-    {
-        $container = new Container();
-        $pm = new PluginManager($container);
-
-        $plugin = new AnnouncementPlugin();
-        $pm->registerPlugin($plugin);
-        $pm->bootPlugins();
-
-        self::assertArrayHasKey('sample_announcement', $pm->getLoadedPlugins());
-
-        $parsed = ShortcodeEngine::parse('[[announcement message="Hello Plugin"]]');
-        self::assertStringContainsString('Hello Plugin', $parsed);
     }
 }

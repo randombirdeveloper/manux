@@ -1,8 +1,8 @@
 {
-    "id": "episode-discussion",
+    "id": "episode_discussion",
     "type": "plugin",
     "version": "1.0.0",
-    "contractVersion": "3.0",
+    "contractVersion": "4.0",
     "provider": "App\\Plugins\\EpisodeDiscussionPlugin\\EpisodeDiscussionPluginServiceProvider",
     "dependencies": {
         "required": [],
@@ -17,19 +17,20 @@
         }
     },
     "resources": {
+        "config": null,
+        "routes": [],
         "translations": [
-            "Resources/lang"
+            {
+                "path": "Resources/lang",
+                "registration": "provider"
+            }
         ],
         "views": [],
-        "assets": {
-            "js": [],
-            "css": []
-        }
+        "assets": []
     },
     "capabilities": [
         "database"
     ],
-    "minFrameworkVersion": "1.0.0",
     "name": "Episode Discussion",
     "activation": {
         "mode": "opt_in",
@@ -41,5 +42,18 @@
         "extensions": [],
         "packages": []
     },
-    "contributions": []
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    },
+    "author": "Forum Team",
+    "description": "Automated episode discussion thread creation with release schedule integration."
 }

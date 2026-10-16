@@ -61,11 +61,11 @@ final class AdminSearchService
                     continue;
                 }
                 $firstPost = $t->id !== null ? ($postsByThreadId[$t->id] ?? null) : null;
-                $content = $firstPost instanceof Post && $firstPost->content !== '' ? $firstPost->content : $t->title;
+                $rawContent = $firstPost instanceof Post && $firstPost->content !== '' ? $firstPost->content : $t->title;
                 $documents[] = [
                     'id' => $t->id,
-                    'title' => $t->title,
-                    'content' => $content,
+                    'title' => localized_value((string)$t->title),
+                    'content' => localized_value((string)$rawContent),
                 ];
                 $count++;
             }
@@ -89,7 +89,7 @@ final class AdminSearchService
         return array_map(static fn (array $item): array => [
             'type' => (string)($item['type'] ?? 'module'),
             'type_label' => (string)($item['category'] ?? ''),
-            'title' => (string)($item['title'] ?? ''),
+            'title' => localized_value((string)($item['title'] ?? '')),
             'url' => (string)($item['url'] ?? ''),
             'icon' => (string)($item['icon'] ?? 'fa-link'),
         ], array_slice($this->liveSearchProvider->search($query), 0, $limit));

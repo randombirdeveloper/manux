@@ -1,0 +1,62 @@
+<div class="attachment-uploader"
+     data-attachment-uploader
+     data-upload-url="{{ sanitize(endpoint_url('api.v1.post.attachments')) }}"
+     data-max-files="{{ (attachmentSettings['max_files'] ?? 5) }}"
+     data-max-bytes="{{ ((attachmentSettings['max_size_mb'] ?? 5) * 1024 * 1024) }}"
+     data-allowed-exts="{{ sanitize((attachmentSettings['allowed_exts'] ?? 'png,jpg,jpeg,webp,gif,pdf,zip,txt')) }}"
+     data-msg-too-large="{{ sanitize(__('plugins.attachment.file_too_large', {'max': ':max'})) }}"
+     data-msg-invalid-ext="{{ sanitize(__('plugins.attachment.invalid_extension', {'ext': ':ext'})) }}"
+     data-msg-limit-reached="{{ sanitize(__('plugins.attachment.upload_count_limit', {'max': ':max'})) }}"
+     data-msg-upload-error="{{ sanitize(__('theme.postbit.operation_failed')) }}"
+     data-msg-confirm-delete="{{ sanitize(__('admin.modules.media.confirm_delete')) }}"
+     data-msg-login-required="{{ sanitize(__('plugins.attachment.login_required_to_upload')) }}">
+
+    <label class="thread-composer__label">
+        <i class="fa-solid fa-paperclip text-primary" aria-hidden="true"></i>
+        <span>{{ sanitize(__('plugins.attachment.attached_files')) }}</span>
+    </label>
+
+    {% if (current_user_id() ?? 0) <= 0 %}
+        {{ renderStatusCard({'variant': 'warning', 'icon': 'fa-solid fa-lock', 'message': __('plugins.attachment.guest_upload_disabled'), 'compact': true, 'minimal': true, 'motion': false, 'class': 'attachment-uploader__guest-notice mt-1', 'actions': [{'label': __('auth.login'), 'href': route_path('login'), 'icon': 'fa-solid fa-right-to-bracket', 'variant': 'btn--secondary'}]}) }}
+    {% else %}
+        <div class="attachment-dropzone" data-dropzone>
+            <input type="file" multiple class="hidden" data-file-input accept="{{ sanitize('.'  ~  str_replace(',', ',.', str_replace(' ', '', (attachmentSettings['allowed_exts'] ?? 'png,jpg,jpeg,webp,gif,pdf,zip,txt')))) }}">
+            <div class="attachment-dropzone-icon">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+            </div>
+            <p class="attachment-dropzone-text">
+                {{ sanitize(__('plugins.attachment.upload_drag_drop')) }}
+                <span class="attachment-dropzone-browse">{{ sanitize(__('plugins.attachment.upload_browse')) }}</span>
+            </p>
+            <span class="attachment-dropzone-hint">
+                {{ sanitize(__('plugins.attachment.upload_limits_hint', {'max': (attachmentSettings['max_size_mb'] ?? 5), 'exts': (attachmentSettings['allowed_exts'] ?? 'png,jpg,jpeg,webp,gif,pdf,zip,txt')})) }}
+            </span>
+        </div>
+    {% endif %}
+
+    <div class="attachment-items-grid" data-attachment-list>
+        {% if (threadAttachments is not empty) %}
+            {% for att in threadAttachments %}
+                <div class="attachment-item" data-attachment-item data-attachment-id="{{ att.id }}">
+                    <div class="attachment-thumb-icon">
+                        {% if att.isImage() %}
+                            <img class="attachment-thumb" src="/attachments/{{ att.id }}/image/320.webp" alt="">
+                        {% else %}
+                            <i class="fa-solid fa-file"></i>
+                        {% endif %}
+                    </div>
+                    <div class="attachment-info">
+                        <span class="attachment-name" title="{{ sanitize(att.file_name) }}">{{ sanitize(att.file_name) }}</span>
+                        <div class="attachment-meta">
+                            <span>{{ round(att.file_size / 1024, 1)  ~  ' KB' }}</span>
+                        </div>
+                    </div>
+                    <button type="button" class="attachment-remove-btn" data-remove-btn aria-label="{{ sanitize(__('plugins.attachment.remove_attachment')) }}">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                    <input type="hidden" name="attachment_ids[]" value="{{ att.id }}" data-attachment-input="{{ att.id }}">
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+</div>

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Adapters\Extension\ExtensionSourceFactory;
 use App\Console\CommandInterface;
 use App\I18n\Translator;
-use Framework\Adapter\Source\LocalDirectoryExtensionSource;
 use Framework\Contracts\Extension\ExtensionManifest;
 use Framework\Engine\DependencyResolver;
 use Framework\Engine\ManifestValidator;
@@ -38,13 +38,7 @@ final class ManifestAuditCommand implements CommandInterface
     {
         echo $this->translator->trans('cli.extension_audit_start') . PHP_EOL;
 
-        $source = new LocalDirectoryExtensionSource([
-            $this->rootDir . '/app/Modules',
-            $this->rootDir . '/app/Plugins',
-            $this->rootDir . '/plugins',
-            $this->rootDir . '/extensions/official',
-            $this->rootDir . '/extensions',
-        ]);
+        $sources = (new ExtensionSourceFactory($this->rootDir))->createSources($this->sourceDefinitions());
 
         $providerFactory = new NativeProviderFactory();
 
@@ -56,7 +50,8 @@ final class ManifestAuditCommand implements CommandInterface
         $validatedIds = [];
 
         try {
-            foreach ($source->discover() as $manifest) {
+            foreach ($sources as $source) {
+                foreach ($source->discover() as $manifest) {
                 if (!$manifest instanceof ExtensionManifest) {
                     continue;
                 }
@@ -93,6 +88,7 @@ final class ManifestAuditCommand implements CommandInterface
                         }
                     }
                 }
+                }
             }
 
             if (empty($errors)) {
@@ -112,5 +108,18 @@ final class ManifestAuditCommand implements CommandInterface
 
         echo $this->translator->trans('cli.extension_audit_success', ['count' => (string)count($manifests)]) . PHP_EOL;
         return 0;
+    }
+
+    private function sourceDefinitions(): array
+    {
+        return [
+            'platform' => ['path' => 'extensions/platform', 'trusted' => true],
+            'modules' => ['path' => 'app/Modules', 'trusted' => true],
+            'plugins' => ['path' => 'app/Plugins', 'trusted' => true],
+            'official' => ['path' => 'extensions/official', 'trusted' => true],
+            'themes' => ['path' => 'themes', 'trusted' => true],
+            'local' => ['path' => 'extensions/local', 'trusted' => false],
+            'installed' => ['path' => 'extensions/installed', 'trusted' => false],
+        ];
     }
 }

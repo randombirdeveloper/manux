@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Adapters\Extension\ExtensionSourceFactory;
 use App\Console\CommandInterface;
 use App\I18n\Translator;
-use Framework\Adapter\Source\LocalDirectoryExtensionSource;
+use Framework\Engine\ManifestDiscoveryService;
 
 final class ExtensionCatalogBuildCommand implements CommandInterface
 {
@@ -31,35 +32,21 @@ final class ExtensionCatalogBuildCommand implements CommandInterface
 
     public function execute(array $args): int
     {
-        $source = new LocalDirectoryExtensionSource([
-            $this->rootDir . '/app/Modules',
-            $this->rootDir . '/app/Plugins',
-            $this->rootDir . '/plugins',
-        ]);
+        $sources = (new ExtensionSourceFactory($this->rootDir))->createSources($this->sourceDefinitions());
+        $discovery = new ManifestDiscoveryService($sources);
 
         $entries = [];
-        foreach ($source->discover() as $manifest) {
+        foreach ($discovery->discover() as $manifest) {
             $basePath = $manifest->getBasePath();
-            $resources = $manifest->getResources();
-            $assets = $resources['assets'] ?? null;
-            if (is_array($assets)) {
-                if (isset($assets['js']) && is_array($assets['js'])) {
-                    foreach ($assets['js'] as $relJs) {
-                        $fullJs = $basePath . '/' . ltrim((string)$relJs, '/');
-                        if (is_file($fullJs)) {
-                            $name = $manifest->getId() . '-' . pathinfo((string)$relJs, PATHINFO_FILENAME);
-                            $entries[$name] = $fullJs;
-                        }
-                    }
+            foreach ($manifest->getResources()->getAssets() as $asset) {
+                if (!is_array($asset) || !isset($asset['path']) || !is_string($asset['path'])) {
+                    continue;
                 }
-                if (isset($assets['css']) && is_array($assets['css'])) {
-                    foreach ($assets['css'] as $relCss) {
-                        $fullCss = $basePath . '/' . ltrim((string)$relCss, '/');
-                        if (is_file($fullCss)) {
-                            $name = $manifest->getId() . '-' . pathinfo((string)$relCss, PATHINFO_FILENAME);
-                            $entries[$name] = $fullCss;
-                        }
-                    }
+                $fullPath = $basePath . '/' . ltrim($asset['path'], '/');
+                if (is_file($fullPath)) {
+                    $kind = in_array($asset['type'] ?? '', ['style', 'css'], true) ? 'css' : 'js';
+                    $name = $manifest->getId() . '-' . $kind . '-' . pathinfo($asset['path'], PATHINFO_FILENAME);
+                    $entries[$name] = $fullPath;
                 }
             }
         }
@@ -82,5 +69,18 @@ final class ExtensionCatalogBuildCommand implements CommandInterface
 
         echo $this->translator->trans('cli.extension_catalog_success', ['count' => count($entries)]) . PHP_EOL;
         return 0;
+    }
+
+    private function sourceDefinitions(): array
+    {
+        return [
+            'platform' => ['path' => 'extensions/platform', 'trusted' => true],
+            'modules' => ['path' => 'app/Modules', 'trusted' => true],
+            'plugins' => ['path' => 'app/Plugins', 'trusted' => true],
+            'official' => ['path' => 'extensions/official', 'trusted' => true],
+            'themes' => ['path' => 'themes', 'trusted' => true],
+            'local' => ['path' => 'extensions/local', 'trusted' => false],
+            'installed' => ['path' => 'extensions/installed', 'trusted' => false],
+        ];
     }
 }

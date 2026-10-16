@@ -38,6 +38,9 @@ final class AppBootCoordinatorFactory
         ?array $sourceDirs = null
     ): BootCoordinator {
         $repository = $stateRepository ?? $this->resolveStateRepository($container);
+        if (!$container->hasBindingOrInstance(ExtensionStateRepositoryInterface::class)) {
+            $container->instance(ExtensionStateRepositoryInterface::class, $repository);
+        }
 
         $hydrator = new ManifestHydrator();
         $sourceFactory = new ExtensionSourceFactory($this->basePath, $hydrator);

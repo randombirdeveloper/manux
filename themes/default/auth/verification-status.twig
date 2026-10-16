@@ -1,0 +1,59 @@
+{% set status = (status ?? 'invalid') %}
+{% set isSuccess = status == 'success' %}
+{% set isAlready = status == 'already_verified' %}
+{% set isForbidden = status == 'forbidden' %}
+{% set isExpired = status == 'expired' %}
+{% set isInvalid = not isSuccess and not isAlready and not isForbidden and not isExpired %}
+{% if isSuccess %}
+{% set iconClass = 'fa-solid fa-circle-check' %}
+{% set badgeType = 'auth-card__icon-badge--success' %}
+{% set heading = __('auth.verification_success_heading') %}
+{% set message = __('auth.verification_success_message') %}
+{% elseif isAlready %}
+{% set iconClass = 'fa-solid fa-circle-info' %}
+{% set badgeType = 'auth-card__icon-badge--info' %}
+{% set heading = __('auth.already_verified_heading') %}
+{% set message = __('auth.already_verified_message') %}
+{% elseif isForbidden %}
+{% set iconClass = 'fa-solid fa-ban' %}
+{% set badgeType = 'auth-card__icon-badge--error' %}
+{% set heading = __('auth.account_suspended_title') %}
+{% set message = __('auth.account_suspended_message') %}
+{% else %}
+{% set iconClass = 'fa-solid fa-triangle-exclamation' %}
+{% set badgeType = 'auth-card__icon-badge--warning' %}
+{% set heading = __('auth.verification_link_expired_heading') %}
+{% set message = __('auth.verification_link_expired_message') %}
+{% endif %}
+<div class="auth-card">
+    <div class="auth-card__header">
+        <div class="auth-card__icon-badge {{ badgeType }}" aria-hidden="true">
+            <i class="{{ iconClass }}"></i>
+        </div>
+        <h1 class="auth-card__title">{{ sanitize(heading) }}</h1>
+    </div>
+
+    <div class="auth-card__body text-center">
+        <p class="auth-card__message">
+            {{ sanitize(message) }}
+        </p>
+    </div>
+
+    <div class="auth-actions auth-actions--stacked mt-6">
+        {% if isSuccess or isAlready %}
+            <a href="{{ sanitize(route('login')) }}" class="auth-btn auth-btn--primary auth-btn--block">
+                <i class="fa-solid fa-right-to-bracket mr-1.5" aria-hidden="true"></i>
+                {{ sanitize(__('auth.login_title')) }}
+            </a>
+        {% else %}
+            <a href="{{ sanitize(route('verification.notice')) }}" class="auth-btn auth-btn--primary auth-btn--block">
+                <i class="fa-solid fa-rotate-right mr-1.5" aria-hidden="true"></i>
+                {{ sanitize(__('auth.request_new_verification_email')) }}
+            </a>
+            <a href="{{ sanitize(route('forum.index')) }}" class="auth-btn auth-btn--secondary auth-btn--block">
+                <i class="fa-solid fa-house mr-1.5" aria-hidden="true"></i>
+                {{ sanitize(__('auth.back_to_forum')) }}
+            </a>
+        {% endif %}
+    </div>
+</div>

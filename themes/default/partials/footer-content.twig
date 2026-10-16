@@ -1,0 +1,111 @@
+{% set footerLogoIcon = true ? (header_config().getLogoConfig()['icon'] ?? 'fa-fire-flame-curved') : 'fa-fire-flame-curved' %}
+{% set footerRights = __('theme.footer.rights_reserved') %}
+{% set appName = (config('app.name', 'Manux')) %}
+{% set appFullName = (config('app.name', 'Manux Forum')) %}
+{% set footerDescription = customFooterText != '' ? customFooterText : __('theme.footer.tagline') %}
+{% set footerBgUrl = footerBgSetting != '' ? footer_url(footerBgSetting) : null %}
+{% set hasFooterBg = footerBgUrl != null and footerBgUrl != '' %}
+{% set showSocial = (show_social is not defined or show_social is null) or show_social %}
+{% set showQuickLinks = (show_quick_links is not defined or show_quick_links is null) or show_quick_links %}
+{% set footerBrandProps = ((shellModel is defined and shellModel is not null)) and is_object(shellModel)
+    ? shellModel.getShellNodeProps('footer-brand')
+    : [] %}
+{% set footerDescriptionProps = ((shellModel is defined and shellModel is not null)) and is_object(shellModel)
+    ? shellModel.getShellNodeProps('footer-description')
+    : [] %}
+{% set appFullName = (footerBrandProps['title'] ?? appFullName) %}
+{% set footerDescription = (footerBrandProps['tagline'] ?? (footerDescriptionProps['text'] ?? footerDescription)) %}
+<footer class="site-footer{{ hasFooterBg ? ' site-footer--has-bg' : '' }}" id="site-footer" data-shell-section="shell-footer" role="contentinfo"{{ hasFooterBg ? ' data-footer-bg="'  ~  sanitize(footerBgUrl)  ~  '"' : '' }}>
+    {% if hasFooterBg %}
+        <div class="site-footer__bg-layer" aria-hidden="true">
+            <img src="{{ sanitize(footerBgUrl) }}" alt="" class="site-footer__bg-img" />
+        </div>
+    {% endif %}
+    <div class="site-container">
+        <div class="site-footer__grid" data-shell-container="footer-columns">
+            <div class="site-footer__col" data-shell-col="brand">
+                <div class="footer-brand">
+                    <span class="footer-brand__icon">
+                        <i class="{{ sanitize(normalize_fa_icon(footerLogoIcon, 'fa-comments')) }}"></i>
+                    </span>
+                    <span class="footer-brand__name">{{ sanitize(appFullName) }}</span>
+                </div>
+                <p class="footer-desc">
+                    {{ sanitize(footerDescription) }}
+                </p>
+            </div>
+
+            {% set footerConfig = footer_config() %}
+{% set footerSections = footerConfig.getNavigationSections(currentLocale ?? null) %}
+{% for section in footerSections %}
+            <div class="site-footer__col" data-shell-col="{{ sanitize((section['shell_col'] ?? 'links')) }}">
+                <h3 class="site-footer__title">
+                    {{ sanitize(__((section['title_key'] ?? 'theme.footer.quick_links'))) }}
+                </h3>
+                <ul class="footer-nav-list">
+                    {% for link in (section['links'] ?? []) %}
+                    <li>
+                        {{ footerConfig.renderLink(link) }}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endfor %}
+
+            <div class="site-footer__col" data-shell-col="newsletter">
+                {% set isAuthPage = in_array(currentRouteName ?? '', ['login', 'login.post', 'register', 'register.post'], true) or (true and (str_contains((server_get('REQUEST_URI') ?? ''), route('login')) or str_contains((server_get('REQUEST_URI') ?? ''), route('register')))) %}
+                {% if not isAuthPage %}
+                <div>
+                    <h3 class="site-footer__title">
+                        {{ sanitize(__('plugins.newsletter.title')) }}
+                    </h3>
+                    <p class="footer-desc mb-2">
+                        {{ sanitize(__('plugins.newsletter.tagline')) }}
+                    </p>
+                    <form id="footer-newsletter-form" class="footer-newsletter" method="POST" action="{{ sanitize(endpoint_url('api.v1.newsletter.subscribe')) }}"
+                          data-swal-success="{{ sanitize(__('plugins.newsletter.subscribed_success')) }}"
+                          data-swal-error-fallback="{{ sanitize(__('plugins.newsletter.subscribe_failed')) }}"
+                          data-swal-network-fallback="{{ sanitize(__('plugins.newsletter.network_error')) }}">
+                        {{ csrf_field() }}
+                        <div class="footer-newsletter__input-wrap">
+                            <span class="footer-newsletter__icon">
+                                <i class="fa-regular fa-envelope"></i>
+                            </span>
+                            <input type="email" name="email" id="footer-newsletter-email" required
+                                   placeholder="{{ sanitize(__('plugins.newsletter.email_placeholder')) }}"
+                                   class="footer-newsletter__input" />
+                        </div>
+                        <button type="submit" id="footer-newsletter-submit" class="btn btn--primary btn--sm">
+                            <span>{{ sanitize(__('plugins.newsletter.subscribe_btn')) }}</span>
+                            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+
+                <div>
+                    <h3 class="site-footer__title">
+                        {{ sanitize(__('theme.footer.language')) }}
+                    </h3>
+                    {{ render_partial('language-switcher', _context) }}
+                </div>
+            </div>
+        </div>
+
+        <div class="site-footer__bottom">
+            <div>
+                <span>{{ '&copy; '  ~  date('Y')  ~  ' '  ~  sanitize(appName)  ~  '. '  ~  sanitize(footerRights) }}</span>
+            </div>
+            <div class="site-footer__bottom-actions">
+                <a href="{{ true and true ? route('feed.rss') : '/feed/rss' }}" class="site-footer__rss-link" title="{{ sanitize(__('theme.footer.rss_feed')) }}" aria-label="{{ sanitize(__('theme.footer.rss_feed')) }}" data-tooltip="{{ sanitize(__('theme.footer.rss_feed')) }}">
+                    <i class="fa-solid fa-rss text-amber-500" aria-hidden="true"></i>
+                    <span>{{ sanitize(__('theme.footer.rss_feed')) }}</span>
+                </a>
+                <button type="button" id="back-to-top" class="back-to-top" aria-label="{{ sanitize(__('theme.footer.back_to_top')) }}" title="{{ sanitize(__('theme.footer.back_to_top')) }}" data-tooltip="{{ sanitize(__('theme.footer.back_to_top')) }}">
+                    <span>{{ sanitize(__('theme.footer.back_to_top')) }}</span>
+                    <i class="fa-solid fa-chevron-up text-[10px]"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</footer>

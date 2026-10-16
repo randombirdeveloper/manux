@@ -116,4 +116,12 @@ return [
     'draft_saved' => 'Taslak kaydedildi',
     'draft_saving' => 'Taslak kaydediliyor...',
     'double_submit_warning' => 'İşleminiz devam ediyor, lütfen bekleyin',
+    'type_solved' => 'Çözüldü',
+    'type_question' => 'Soru',
+    'type_suggestion_votes' => 'Öneri (:votes Oy)',
+    'type_article' => 'Makale',
+    'custom_field_yes' => 'Evet',
+    'custom_field_no' => 'Hayır',
+    'unread_badge' => 'Yeni',
+    'jump_to_unread' => 'İlk Okunmamış Mesaja Git',
 ];

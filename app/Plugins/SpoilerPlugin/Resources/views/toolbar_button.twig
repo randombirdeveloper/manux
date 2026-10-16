@@ -1,0 +1,8 @@
+{% set btnTitle = sanitize(__('plugins.spoiler.btn_title')) %}
+{% set spoilerConfig = {'modalTitle': __('plugins.spoiler.modal_title'), 'typeCollapse': __('plugins.spoiler.type_collapse'), 'typeBlur': __('plugins.spoiler.type_blur'), 'typeCollapseDesc': __('plugins.spoiler.type_collapse_desc'), 'typeBlurDesc': __('plugins.spoiler.type_blur_desc'), 'titlePlaceholder': __('plugins.spoiler.spoiler_title_placeholder'), 'insertBtn': __('plugins.spoiler.insert_btn'), 'cancelBtn': __('plugins.spoiler.cancel_btn'), 'defaultText': __('plugins.spoiler.default_title')} %}
+<button type="button" id="btnInsertSpoiler" class="wysiwyg-btn" title="{{ btnTitle }}" aria-label="{{ btnTitle }}">
+    <i class="fa-solid fa-eye-slash"></i>
+</button>
+{{ '<script>window._spoilerI18n = '  ~  json_encode(spoilerConfig)  ~  ';</script>' }}
+{{ '<link rel="stylesheet" href="/plugins/spoiler/spoiler.css">' }}
+{{ '<script src="/plugins/spoiler/spoiler.js" defer></script>' }}

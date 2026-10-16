@@ -24,7 +24,7 @@ final class SearchResultRowMapper
 
         $threadsNeedingPostMatch = [];
         foreach ($rows as $row) {
-            $threadContent = (string)($row['content'] ?? '');
+            $threadContent = localized_value((string)($row['content'] ?? ''));
             if (mb_stripos($threadContent, $cleanQuery, 0, 'UTF-8') === false) {
                 $threadsNeedingPostMatch[] = (int)$row['id'];
             }
@@ -36,7 +36,7 @@ final class SearchResultRowMapper
 
         foreach ($rows as $row) {
             $tId = (int)$row['id'];
-            $threadContent = (string)($row['content'] ?? '');
+            $threadContent = localized_value((string)($row['content'] ?? ''));
             $threadContentMatched = (mb_stripos($threadContent, $cleanQuery, 0, 'UTF-8') !== false);
             $matchingPostId = null;
             $targetPostNumber = null;
@@ -63,12 +63,12 @@ final class SearchResultRowMapper
                 'thread_id' => $tId,
                 'post_id' => $matchingPostId,
                 'matching_post_id' => $matchingPostId,
-                'title' => (string)$row['title'],
+                'title' => localized_value((string)$row['title']),
                 'snippet' => $snippet,
                 'author_name' => !empty($row['author_name']) ? (string)$row['author_name'] : $anonFallback,
                 'created_at' => (string)$row['created_at'],
                 'target_url' => $targetUrl,
-                'category_name' => (string)($row['category_name'] ?? ''),
+                'category_name' => localized_value((string)($row['category_name'] ?? '')),
                 'post_number' => $targetPostNumber,
             ];
         }

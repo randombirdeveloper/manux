@@ -11,15 +11,15 @@ final class PluginViewOwnershipTest extends TestCase
     public function testNoCanonicalPluginViewsInThemesDefaultAdmin(): void
     {
         $forbiddenFiles = [
-            'themes/default/admin/login/honeypot.php',
-            'themes/default/admin/polls/index.php',
-            'themes/default/admin/polls/add.php',
-            'themes/default/admin/polls/edit.php',
-            'themes/default/admin/social/index.php',
-            'themes/default/admin/badges/index.php',
-            'themes/default/admin/announcements/index.php',
-            'themes/default/admin/custom_pages/index.php',
-            'themes/default/admin/webhooks/index.php',
+            'themes/default/admin/login/honeypot.twig',
+            'themes/default/admin/polls/index.twig',
+            'themes/default/admin/polls/add.twig',
+            'themes/default/admin/polls/edit.twig',
+            'themes/default/admin/social/index.twig',
+            'themes/default/admin/badges/index.twig',
+            'themes/default/admin/announcements/index.twig',
+            'themes/default/admin/custom_pages/index.twig',
+            'themes/default/admin/webhooks/index.twig',
         ];
 
         $root = dirname(__DIR__, 2);
@@ -38,7 +38,7 @@ final class PluginViewOwnershipTest extends TestCase
 
         foreach ($pluginFiles as $file) {
             $base = basename($file);
-            if (str_ends_with($base, 'ServiceProvider.php') || $base === 'manifest.php' || $base === 'PluginInterface.php' || $base === 'PluginManager.php') {
+            if (str_ends_with($base, 'ServiceProvider.php') || $base === 'manifest.php') {
                 continue;
             }
 
@@ -96,14 +96,14 @@ final class PluginViewOwnershipTest extends TestCase
             $files = [];
             $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($viewsDir, \FilesystemIterator::SKIP_DOTS));
             foreach ($iterator as $file) {
-                if ($file->isFile() && $file->getExtension() === 'php') {
+                if ($file->isFile() && $file->getExtension() === 'twig') {
                     $files[] = $file->getPathname();
                 }
             }
 
             self::assertNotEmpty(
                 $files,
-                "UI Plugin {$plugin} must contain at least one PHP view in Resources/views"
+                "UI Plugin {$plugin} must contain at least one Twig view in Resources/views"
             );
         }
     }

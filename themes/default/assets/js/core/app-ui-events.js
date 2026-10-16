@@ -62,6 +62,28 @@ export const initAppUiEvents = () => {
   });
 
   document.addEventListener('click', (e) => {
+    const trigger = e.target.closest('.sidebar-widget__toggle, .sidebar-widget__header, [data-widget-toggle]');
+    if (!trigger) return;
+    if (e.target.closest('a, input, select, textarea')) return;
+    const widget = trigger.closest('.sidebar-widget');
+    if (!widget) return;
+    if (e.__sidebarToggleHandled) return;
+    e.__sidebarToggleHandled = true;
+    const isCollapsed = widget.classList.toggle('is-collapsed');
+    widget.classList.toggle('sidebar-widget--collapsed', isCollapsed);
+    const toggleBtn = widget.querySelector('.sidebar-widget__toggle');
+    if (toggleBtn) {
+      toggleBtn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+    }
+    const widgetId = widget.getAttribute('data-widget-id');
+    if (widgetId) {
+      try {
+        localStorage.setItem('sidebar_widget_' + widgetId, isCollapsed ? 'collapsed' : 'open');
+      } catch (err) {}
+    }
+  });
+
+  document.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-category-view]');
     if (!btn) return;
     const rawMode = btn.dataset.categoryView;

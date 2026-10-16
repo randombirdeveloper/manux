@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\View\Theme;
 
+use App\Services\Extension\ExtensionSecurityPolicy;
+use Framework\Engine\ManifestValidator;
 use InvalidArgumentException;
 use ZipArchive;
 
@@ -14,20 +16,34 @@ final class ThemePackageInstaller
     private const MAX_TOTAL_BYTES = 52428800;
 
     private string $themesPath;
+    private ExtensionSecurityPolicy $securityPolicy;
+    private ThemePackageValidator $packageValidator;
 
-    public function __construct(?string $themesPath = null)
+    public function __construct(
+        ?string $themesPath = null,
+        ?ExtensionSecurityPolicy $securityPolicy = null,
+        ?ThemePackageValidator $packageValidator = null
+    )
     {
-        $this->themesPath = $themesPath ?? \App\Core\Path::themes();
+        $this->themesPath = $themesPath ?? \App\Core\Path::base('extensions/installed');
+        $this->securityPolicy = $securityPolicy ?? ExtensionSecurityPolicy::fromConfig();
+        $this->packageValidator = $packageValidator ?? new ThemePackageValidator(
+            new ThemeContractRegistry(\App\Core\Path::themes(ThemeManifest::BASE_SLUG))
+        );
     }
 
     public function validateManifest(array $manifest): bool
     {
-        $name = $manifest['name'] ?? null;
-        $version = $manifest['version'] ?? null;
-        return is_string($name)
-            && preg_match('/^[A-Za-z0-9][A-Za-z0-9 _-]{1,79}$/', $name) === 1
-            && is_string($version)
-            && preg_match('/^\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$/', $version) === 1;
+        try {
+            ManifestValidator::validateRawManifest($manifest);
+            ThemeManifest::fromArray($manifest, '.');
+        } catch (\Throwable) {
+            return false;
+        }
+
+        return ($manifest['type'] ?? null) === 'theme'
+            && preg_match('/^[a-z][a-z0-9_]*$/', (string)($manifest['id'] ?? '')) === 1
+            && preg_match('/^\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$/', (string)($manifest['version'] ?? '')) === 1;
     }
 
     public function installFromZip(string $zipPath): array
@@ -48,7 +64,7 @@ final class ThemePackageInstaller
                 throw new InvalidArgumentException(__('theme.invalid_package'));
             }
 
-            $manifestContent = $zip->getFromName('theme.json');
+            $manifestContent = $zip->getFromName('extension.json');
             if (!is_string($manifestContent) || strlen($manifestContent) > 65536) {
                 throw new InvalidArgumentException(__('theme.invalid_package'));
             }
@@ -58,7 +74,7 @@ final class ThemePackageInstaller
                 throw new InvalidArgumentException(__('theme.invalid_package'));
             }
 
-            $themeSlug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9_-]+/', '-', $manifest['name']), '-'));
+            $themeSlug = (string)($manifest['theme']['slug'] ?? $manifest['id']);
             if ($themeSlug === '') {
                 throw new InvalidArgumentException(__('theme.invalid_package'));
             }
@@ -114,6 +130,9 @@ final class ThemePackageInstaller
                 }
             }
 
+            $this->packageValidator->validateDirectory($stagingPath);
+            $this->securityPolicy->assertAllowed($stagingPath, $manifest, 'theme_upload');
+
             if (!rename($stagingPath, $targetPath)) {
                 throw new InvalidArgumentException(__('theme.invalid_package'));
             }
@@ -166,7 +185,7 @@ final class ThemePackageInstaller
     private function validateExtension(string $entryName): void
     {
         $extension = strtolower(pathinfo($entryName, PATHINFO_EXTENSION));
-        $allowed = ['json', 'html', 'css', 'js', 'svg', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'woff', 'woff2', 'ttf', 'txt', 'md'];
+        $allowed = ['twig', 'json', 'css', 'js', 'svg', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'woff', 'woff2', 'ttf', 'otf', 'ico', 'txt', 'md', 'map'];
         if (!in_array($extension, $allowed, true)) {
             throw new InvalidArgumentException(__('theme.invalid_package'));
         }

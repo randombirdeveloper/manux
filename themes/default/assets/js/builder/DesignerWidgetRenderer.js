@@ -219,7 +219,9 @@ export class DesignerWidgetRenderer {
     }
 
     const icon = displayInfo.icon || 'fa-cube text-brand-500';
-    const label = displayInfo.label || node?.name || node?.id || '';
-    return `<div class="p-4 rounded-xl border border-border bg-surface mb-3 flex items-center gap-3"><i class="fa-solid ${icon} text-lg text-primary"></i><div><h4 class="font-bold text-xs">${label}</h4><p class="text-[10px] text-text-muted mb-0">${node?.id || ''}</p></div></div>`;
+    const label = esc(p.title || displayInfo.label || node?.name || node?.id || '');
+    const sub = esc(p.subtitle || p.description || p.message || node?.id || '');
+    const btnBadge = (p.button_text || p.cta_primary_text) ? `<span class="px-2 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-semibold ml-auto">${esc(p.button_text || p.cta_primary_text)}</span>` : '';
+    return `<div class="p-4 rounded-xl border border-border bg-surface mb-3 flex items-center gap-3" data-widget-preview-placeholder="true"><i class="fa-solid ${icon} text-lg text-primary"></i><div class="min-w-0 flex-1"><h4 class="font-bold text-xs truncate">${label}</h4><p class="text-[10px] text-text-muted mb-0 truncate">${sub}</p></div>${btnBadge}</div>`;
   }
 }

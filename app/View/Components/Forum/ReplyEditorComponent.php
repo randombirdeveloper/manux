@@ -26,6 +26,9 @@ final class ReplyEditorComponent extends AbstractComponent
     public function getDefaultProps(): array
     {
         return [
+            'title' => '',
+            'placeholder' => '',
+            'button_text' => '',
             'show_preview' => true,
             'show_attachments' => true,
         ];
@@ -34,6 +37,9 @@ final class ReplyEditorComponent extends AbstractComponent
     public function getEditableProps(): array
     {
         return [
+            'title' => 'text',
+            'placeholder' => 'text',
+            'button_text' => 'text',
             'show_preview' => 'boolean',
             'show_attachments' => 'boolean',
         ];
@@ -107,8 +113,9 @@ final class ReplyEditorComponent extends AbstractComponent
         }
 
         $replyAction = route('posts.store', ['threadId' => $tId]);
-        $replyLabel = (string)__('messages.leave_reply');
-        $placeholder = (string)__('messages.write_your_reply');
+        $replyLabel = !empty($p['title']) ? $this->sanitize((string)$p['title']) : (string)__('messages.leave_reply');
+        $submitLabel = !empty($p['button_text']) ? $this->sanitize((string)$p['button_text']) : $replyLabel;
+        $placeholder = !empty($p['placeholder']) ? $this->sanitize((string)$p['placeholder']) : (string)__('messages.write_your_reply');
 
         $csrfField = function_exists('csrf_field') ? csrf_field() : '';
         if ($csrfField === '' && function_exists('csrf_token')) {
@@ -216,7 +223,7 @@ final class ReplyEditorComponent extends AbstractComponent
                     </div>
                     <button type='submit' class='btn btn--primary inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold' id='reply-submit-btn' data-submitting-label='{$submittingLabel}'>
                         <i class='fa-solid fa-paper-plane text-xs'></i>
-                        <span>{$replyLabel}</span>
+                        <span>{$submitLabel}</span>
                     </button>
                 </div>
             </form>

@@ -76,21 +76,14 @@
 
 .custom-select-container.custom-select-open {
     position: relative !important;
-    z-index: 9999 !important;
+    z-index: 80 !important;
 }
 
-.custom-select-parent-open,
-div:has(> .custom-select-container.custom-select-open),
-div:has(.custom-select-container.custom-select-open),
-form:has(.custom-select-container.custom-select-open),
-section:has(.custom-select-container.custom-select-open),
-aside:has(.custom-select-container.custom-select-open),
-main:has(.custom-select-container.custom-select-open),
-article:has(.custom-select-container.custom-select-open),
-header:has(.custom-select-container.custom-select-open),
-nav:has(.custom-select-container.custom-select-open) {
+.custom-select-parent-open:not(main):not(header):not(nav):not(aside):not(.site-main):not(.site-container):not(.layout-sidebar):not(.layout-sidebar__content):not(.admin-shell):not(.admin-main-column):not(.admin-main-content),
+div:has(> .custom-select-container.custom-select-open):not(.site-container):not(.layout-sidebar):not(.layout-sidebar__content):not(.admin-shell):not(.admin-main-column):not(.admin-main-content),
+form:has(.custom-select-container.custom-select-open) {
     position: relative !important;
-    z-index: 9999 !important;
+    z-index: 80 !important;
 }
 
 .custom-select-trigger {

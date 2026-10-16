@@ -1,0 +1,96 @@
+{% set user = user ?? null %}
+{% set csrfToken = csrf_token() %}
+{% set email = (user.email ?? '') %}
+{% set activePendingEmail = activePendingEmail ?? null %}
+{% set hasPending = is_object(activePendingEmail) %}
+{% set pendingNewEmail = hasPending ? activePendingEmail.new_email : '' %}
+{% set hasTwoFactor = (user.two_factor_secret is not empty) %}
+<div class="profile-content-wrap space-y-8" id="profile-security-settings">
+    <div class="profile-content-header mb-4">
+        <h1 class="text-2xl font-bold text-color mb-1">{{ sanitize(__('theme.profile_nav.security')) }}</h1>
+        <p class="text-sm text-muted m-0">{{ sanitize(__('theme.profile_nav.manage_account')) }}</p>
+    </div>
+
+    <div class="card p-6 border rounded-xl space-y-6">
+        <div>
+            <h2 class="text-lg font-bold text-color mb-1">{{ sanitize(__('members.email')) }}</h2>
+            <p class="text-xs text-muted mb-4">{{ sanitize(__('members.email')) }}: <span class="font-semibold text-color">{{ sanitize(email) }}</span></p>
+        </div>
+
+        {% if hasPending %}
+            <div class="space-y-3" id="pending-email-banner">
+                {{ renderStatusCard({'variant': 'warning', 'icon': 'fa-solid fa-clock', 'title': __('members.pending_email_notice'), 'message': str_replace(':email', pendingNewEmail, __('members.pending_email_info')), 'compact': true, 'motion': false}) }}
+                <div class="flex flex-wrap items-center gap-3">
+                    <button type="button"
+                            id="btn-resend-email-change"
+                            class="btn btn--outline btn--sm"
+                            data-endpoint="{{ sanitize(route('api.v1.post.user.email_change.resend')) }}"
+                            data-method="POST"
+                            data-csrf="{{ sanitize(csrfToken) }}">
+                        <i class="fa-solid fa-paper-plane mr-1.5"></i>{{ sanitize(__('members.resend_confirmation')) }}
+                    </button>
+
+                    <button type="button"
+                            id="btn-cancel-email-change"
+                            class="btn btn--danger btn--sm"
+                            data-endpoint="{{ sanitize(route('api.v1.post.user.email_change.cancel')) }}"
+                            data-method="POST"
+                            data-csrf="{{ sanitize(csrfToken) }}"
+                            data-swal-confirm-yes="{{ sanitize(__('admin.common.confirm_yes')) }}"
+                            data-swal-confirm-no="{{ sanitize(__('admin.common.confirm_no')) }}"
+                            data-confirm="{{ sanitize(__('members.cancel_request')) }}">
+                        <i class="fa-solid fa-xmark mr-1.5"></i>{{ sanitize(__('members.cancel_request')) }}
+                    </button>
+                </div>
+            </div>
+        {% else %}
+            <form id="email-change-form" class="space-y-4" data-ajax-profile-form method="POST" action="{{ sanitize(route('api.v1.post.user.email_change.request')) }}">
+                <input type="hidden" name="csrf_token" value="{{ sanitize(csrfToken) }}" />
+
+                {{ render_form_input({'id': 'new_email', 'name': 'email', 'type': 'email', 'label': __('members.email'), 'icon': 'fa-solid fa-envelope', 'required': true}) }}
+
+                {{ render_form_input({'id': 'email_change_password', 'name': 'current_password', 'type': 'password', 'label': __('members.current_password'), 'icon': 'fa-solid fa-lock', 'required': true, 'autocomplete': 'current-password', 'placeholder': '••••••••'}) }}
+
+                <div class="flex items-center justify-end pt-2">
+                    <button type="submit" class="btn btn--primary">
+                        <i class="fa-solid fa-envelope mr-1.5"></i>{{ sanitize(__('members.save_changes')) }}
+                    </button>
+                </div>
+            </form>
+        {% endif %}
+    </div>
+
+    <div class="card p-6 border rounded-xl space-y-6">
+        <div>
+            <h2 class="text-lg font-bold text-color mb-1">{{ sanitize(__('members.new_password')) }}</h2>
+            <p class="text-xs text-muted mb-4">{{ sanitize(__('auth.password_desc') ?? __('members.password_updated_successfully')) }}</p>
+        </div>
+
+        <form id="password-change-form" class="space-y-4" data-ajax-profile-form method="POST" action="{{ sanitize(route('api.v1.put.user.password')) }}">
+            <input type="hidden" name="_method" value="PUT" />
+            <input type="hidden" name="csrf_token" value="{{ sanitize(csrfToken) }}" />
+
+            {{ render_form_input({'id': 'current_password', 'name': 'current_password', 'type': 'password', 'label': __('members.current_password'), 'icon': 'fa-solid fa-lock', 'required': true, 'autocomplete': 'current-password', 'placeholder': '••••••••'}) }}
+
+            {{ render_form_input({'id': 'new_password', 'name': 'new_password', 'type': 'password', 'label': __('members.new_password'), 'icon': 'fa-solid fa-key', 'required': true, 'minlength': 8, 'autocomplete': 'new-password', 'placeholder': '••••••••'}) }}
+
+            {{ render_form_input({'id': 'new_password_confirmation', 'name': 'new_password_confirmation', 'type': 'password', 'label': __('members.confirm_new_password'), 'icon': 'fa-solid fa-shield-halved', 'required': true, 'minlength': 8, 'autocomplete': 'new-password', 'placeholder': '••••••••'}) }}
+
+            <div class="flex items-center justify-end pt-2">
+                <button type="submit" class="btn btn--primary">
+                    <i class="fa-solid fa-key mr-1.5"></i>{{ sanitize(__('members.save_changes')) }}
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card p-6 border rounded-xl flex items-center justify-between flex-wrap gap-4">
+        <div class="space-y-1">
+            <h2 class="text-base font-bold text-color">{{ sanitize(__('members.sessions_management')) }}</h2>
+            <p class="text-xs text-muted m-0">{{ sanitize(__('sessions.title')) }}</p>
+        </div>
+        <a href="{{ sanitize(route('user.sessions.index')) }}" class="btn btn--outline btn--sm">
+            <i class="fa-solid fa-desktop mr-1.5"></i>{{ sanitize(__('sessions.title')) }}
+        </a>
+    </div>
+</div>

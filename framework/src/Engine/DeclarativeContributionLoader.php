@@ -8,6 +8,7 @@ use Framework\Contracts\Extension\AssetContribution;
 use Framework\Contracts\Extension\CommandContribution;
 use Framework\Contracts\Extension\ExtensionManifest;
 use Framework\Contracts\Extension\MiddlewareContribution;
+use Framework\Contracts\Extension\NavigationContribution;
 use Framework\Contracts\Extension\PermissionContribution;
 use Framework\Contracts\Extension\SeoContribution;
 use Framework\Contracts\Extension\SitemapContribution;
@@ -35,7 +36,7 @@ final class DeclarativeContributionLoader
         $translations = [];
 
         foreach ($resources->getTranslations() as $entry) {
-            if (!is_array($entry)) {
+            if (!is_array($entry) || ($entry['registration'] ?? 'declarative') !== 'declarative') {
                 continue;
             }
             $path = (string)($entry['path'] ?? '');
@@ -58,7 +59,7 @@ final class DeclarativeContributionLoader
         $views = [];
 
         foreach ($resources->getViews() as $entry) {
-            if (!is_array($entry)) {
+            if (!is_array($entry) || ($entry['registration'] ?? 'declarative') !== 'declarative') {
                 continue;
             }
             $path = (string)($entry['path'] ?? '');
@@ -81,7 +82,7 @@ final class DeclarativeContributionLoader
         $assets = [];
 
         foreach ($resources->getAssets() as $entry) {
-            if (!is_array($entry)) {
+            if (!is_array($entry) || ($entry['registration'] ?? 'declarative') !== 'declarative') {
                 continue;
             }
             $handle = (string)($entry['handle'] ?? '');
@@ -241,5 +242,44 @@ final class DeclarativeContributionLoader
         }
 
         return $sitemaps;
+    }
+
+    public function loadMenus(ExtensionManifest $manifest): array
+    {
+        $owner = $manifest->getId();
+        $menus = [];
+
+        foreach ($manifest->getContributions()->getMenus() as $entry) {
+            if ($entry instanceof NavigationContribution) {
+                $menus[] = $entry->withOwner($owner);
+                continue;
+            }
+            if (!is_array($entry)) {
+                continue;
+            }
+
+            $id = (string)($entry['id'] ?? '');
+            $location = (string)($entry['location'] ?? 'primary');
+            $label = (string)($entry['label'] ?? '');
+            $url = (string)($entry['url'] ?? '');
+            if ($id === '' || $label === '' || $url === '') {
+                continue;
+            }
+
+            $menus[] = new NavigationContribution(
+                $owner,
+                $id,
+                $location,
+                $label,
+                $url,
+                isset($entry['icon']) ? (string)$entry['icon'] : null,
+                isset($entry['permission']) ? (string)$entry['permission'] : null,
+                (int)($entry['order'] ?? 50),
+                isset($entry['badge']) ? (string)$entry['badge'] : null,
+                (array)($entry['attributes'] ?? [])
+            );
+        }
+
+        return $menus;
     }
 }

@@ -1,0 +1,90 @@
+{% if shellModel.livePreviewData != null %}
+<div class="live-preview-banner sticky top-0 z-50 shadow-md">
+    <div class="live-preview-banner__inner">
+        <div class="live-preview-banner__info">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>{{ sanitize(__('builder.live_preview_active', {'id': shellModel.livePreviewData['draft_id']})) }}</span>
+        </div>
+        <div class="live-preview-banner__actions">
+            <a href="{{ sanitize(route('forum.index')) }}" class="live-preview-banner__btn">
+                <i class="fa-solid fa-xmark mr-1"></i>
+                {{ sanitize(__('builder.live_preview_exit')) }}
+            </a>
+        </div>
+    </div>
+</div>
+{% elseif shellModel.isPreviewMode %}
+<div class="layout-preview-banner bg-gradient-to-r from-blue-500 to-indigo-500 text-white px-4 py-2 text-xs flex items-center justify-between sticky top-0 z-50 shadow-md">
+    <div class="flex items-center gap-2 font-medium">
+        <i class="fa-solid fa-eye"></i>
+        <span>{{ sanitize(__('theme.layout_selector.preview_mode_banner', {'mode': shellModel.isSidebarLayout ? __('theme.layout_selector.sidebar_title') : __('theme.layout_selector.classic_title')})) }}</span>
+    </div>
+    <div class="flex items-center gap-3">
+        <a href="{{ route('admin.themes.layout') }}" hx-boost="false" data-full-navigation="true" class="bg-white/20 hover:bg-white/30 text-white px-2.5 py-1 rounded no-underline font-semibold text-xs transition">
+            {{ sanitize(__('theme.layout_selector.preview_apply_btn')) }}
+        </a>
+        <a href="{{ route('admin.themes.layout.preview') }}?action=exit" hx-boost="false" data-full-navigation="true" class="bg-black/20 hover:bg-black/30 text-white px-2.5 py-1 rounded no-underline font-semibold text-xs transition">
+            {{ sanitize(__('theme.layout_selector.preview_exit_btn')) }}
+        </a>
+    </div>
+</div>
+{% endif %}
+{% if shellModel.isSidebarLayout %}
+{{ render_partial('header-compact', _context) }}
+<div class="layout-sidebar" data-layout="sidebar" data-sidebar-state="{{ sanitize(shellModel.initialSidebarState) }}" data-layout-version="{{ shellModel.layoutVersion }}">
+    <div class="layout-sidebar__backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+    {{ render_partial('navigation-sidebar', _context) }}
+    <div class="layout-sidebar__content">
+        <main class="site-main" id="main-content"
+              data-shell-section="shell-main"
+              data-navigation="{{ shellModel.getNavigationJson() }}"
+              data-nav-home="{{ (shellModel.pageNavigation['home'] is not empty) ? 'true' : 'false' }}"
+              data-nav-search="{{ (shellModel.pageNavigation['search'] is not empty) ? 'true' : 'false' }}"
+              data-nav-create="{{ (shellModel.pageNavigation['create'] is not empty) ? 'true' : 'false' }}"
+              data-nav-notifications="{{ (shellModel.pageNavigation['notifications'] is not empty) ? 'true' : 'false' }}"
+              data-nav-profile="{{ (shellModel.pageNavigation['profile'] is not empty) ? 'true' : 'false' }}"
+              data-nav-thread="{{ (shellModel.pageNavigation['thread'] is not empty) ? 'true' : 'false' }}">
+            {{ render_content() }}
+        </main>
+        {% if shellModel.shouldShowStats %}
+            <div class="site-container layout-sidebar__info-widgets" data-shell-section="shell-stats">
+                {{ render_partial('forum-statistics', _context) }}
+            </div>
+        {% endif %}
+        {{ render_partial('theme-customizer', _context) }}
+        {{ render_partial('live-designer', _context) }}
+        {{ render_partial('mobile-bottom-bar', _context) }}
+        {{ render_partial('spotlight-modal', _context) }}
+        {{ render_partial('notification-drawer', _context) }}
+        {{ render_partial('guest-nickname-modal', _context) }}
+        {{ render_partial('user-hover-card', _context) }}
+        {{ render_partial('footer', _context) }}
+    </div>
+</div>
+{% else %}
+{{ render_partial('header', _context) }}
+<main class="site-main" id="main-content"
+      data-shell-section="shell-main"
+      data-navigation="{{ shellModel.getNavigationJson() }}"
+      data-nav-home="{{ (shellModel.pageNavigation['home'] is not empty) ? 'true' : 'false' }}"
+      data-nav-search="{{ (shellModel.pageNavigation['search'] is not empty) ? 'true' : 'false' }}"
+      data-nav-create="{{ (shellModel.pageNavigation['create'] is not empty) ? 'true' : 'false' }}"
+      data-nav-notifications="{{ (shellModel.pageNavigation['notifications'] is not empty) ? 'true' : 'false' }}"
+      data-nav-profile="{{ (shellModel.pageNavigation['profile'] is not empty) ? 'true' : 'false' }}"
+      data-nav-thread="{{ (shellModel.pageNavigation['thread'] is not empty) ? 'true' : 'false' }}">
+    {{ render_content() }}
+</main>
+{% if shellModel.shouldShowStats %}
+    <div class="site-container layout-sidebar__info-widgets" data-shell-section="shell-stats">
+        {{ render_partial('forum-statistics', _context) }}
+    </div>
+{% endif %}
+{{ render_partial('theme-customizer', _context) }}
+{{ render_partial('live-designer', _context) }}
+{{ render_partial('mobile-bottom-bar', _context) }}
+{{ render_partial('spotlight-modal', _context) }}
+{{ render_partial('notification-drawer', _context) }}
+{{ render_partial('guest-nickname-modal', _context) }}
+{{ render_partial('user-hover-card', _context) }}
+{{ render_partial('footer', _context) }}
+{% endif %}

@@ -1,0 +1,159 @@
+{% set conversations = (conversations ?? []) %}
+{% set activeConversationId = (activeConversationId ?? 0) %}
+{% set targetUser = targetUser ?? null %}
+{% set totalUnread = (totalUnread ?? 0) %}
+{% set recipientId = (recipientId ?? 0) %}
+{% set recipientName = (recipientName ?? '') %}
+{% set recipientAvatar = (recipientAvatar ?? '') %}
+{% set recipientInitials = (recipientInitials ?? 'U') %}
+<aside class="dm-sidebar" aria-label="{{ sanitize(__('messages.dm_conversations')) }}">
+    <div class="dm-sidebar-header">
+        <div class="dm-sidebar-title-row">
+            <h1 class="dm-sidebar-title">
+                <span class="dm-sidebar-title-icon-card">
+                    <i class="fa-regular fa-comments text-primary"></i>
+                </span>
+                <span>{{ sanitize(__('messages.dm_conversations')) }}</span>
+            </h1>
+            <div class="dm-sidebar-actions flex items-center gap-2">
+                {% if totalUnread > 0 %}
+                    <span id="dm-total-unread-badge" class="badge badge--primary text-xs">{{ totalUnread }}</span>
+                {% else %}
+                    <span id="dm-total-unread-badge" class="badge badge--primary text-xs hidden">0</span>
+                {% endif %}
+                <button type="button" id="dm-new-chat-btn" class="btn btn--sm btn--primary inline-flex items-center gap-1.5" data-action="new-chat" title="{{ sanitize(__('messages.dm_new_conversation')) }}" aria-label="{{ sanitize(__('messages.dm_new_conversation')) }}">
+                    <i class="fa-solid fa-pen-to-square text-xs" aria-hidden="true"></i>
+                    <span class="hidden sm:inline">{{ sanitize(__('messages.dm_new_conversation')) }}</span>
+                </button>
+            </div>
+        </div>
+        <div class="dm-search-wrap">
+            <i class="fa-solid fa-magnifying-glass dm-search-icon" aria-hidden="true"></i>
+            <input type="search"
+                   id="dm-search-input"
+                   class="dm-search-input"
+                   placeholder="{{ sanitize(__('messages.dm_search_placeholder')) }}"
+                   autocomplete="off" />
+        </div>
+        <div class="dm-tabs-nav" role="tablist" aria-label="{{ sanitize(__('messages.dm_conversations')) }}">
+            <button type="button" class="dm-tab-btn is-active" data-tab="all" role="tab" aria-selected="true">
+                <span>{{ sanitize(__('messages.dm_tab_all')) }}</span>
+            </button>
+            <button type="button" class="dm-tab-btn" data-tab="unread" role="tab" aria-selected="false">
+                <span>{{ sanitize(__('messages.dm_tab_unread')) }}</span>
+                {% if totalUnread > 0 %}
+                    <span class="dm-tab-count" id="dm-tab-unread-count">{{ totalUnread }}</span>
+                {% else %}
+                    <span class="dm-tab-count hidden" id="dm-tab-unread-count">0</span>
+                {% endif %}
+            </button>
+            <button type="button" class="dm-tab-btn" data-tab="new" role="tab" aria-selected="false" data-action="new-chat">
+                <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
+                <span>{{ sanitize(__('messages.dm_tab_new')) }}</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="dm-conv-skeleton" class="dm-skeleton-list hidden" aria-hidden="true">
+        {% if (5) > (0) %}{% for i in (0)..((5) - 1) %}
+            <div class="dm-skeleton-item">
+                <div class="dm-skeleton-avatar"></div>
+                <div class="dm-skeleton-lines">
+                    <div class="dm-skeleton-line w-half"></div>
+                    <div class="dm-skeleton-line w-three-quarters"></div>
+                </div>
+            </div>
+        {% endfor %}{% endif %}
+    </div>
+
+    <div id="dm-conversations-list" class="dm-conversations-scroll" role="list">
+        {% if (conversations is empty) and targetUser == null %}
+            <div class="dm-empty-state py-8">
+                <div class="dm-empty-icon dm-empty-icon--sm">
+                    <i class="fa-regular fa-comments text-lg" aria-hidden="true"></i>
+                </div>
+                <p class="dm-empty-desc">{{ sanitize(__('messages.dm_no_conversations')) }}</p>
+                <button type="button" class="btn btn--primary btn--sm mt-3 inline-flex items-center gap-1.5" data-action="new-chat">
+                    <i class="fa-solid fa-pen-to-square text-xs" aria-hidden="true"></i>
+                    <span>{{ sanitize(__('messages.dm_new_conversation')) }}</span>
+                </button>
+            </div>
+        {% else %}
+            {% if targetUser != null and activeConversationId <= 0 %}
+                <a href="?user={{ recipientId }}"
+                   class="dm-conv-item is-active"
+                   data-cid="0"
+                   data-username="{{ sanitize(recipientName) }}"
+                   role="listitem">
+                    <div class="dm-avatar-wrap user-avatar-wrap relative overflow-hidden inline-flex items-center justify-center" data-user-avatar>
+                        <div class="dm-avatar-initials avatar-fallback" data-avatar-fallback aria-hidden="true">{{ sanitize(recipientInitials) }}</div>
+                        {% if recipientAvatar != '' and recipientAvatar != '/assets/avatars/default.png' %}
+                            <img src="{{ sanitize(recipientAvatar) }}" alt="{{ sanitize(recipientName) }}" class="dm-avatar-img user-avatar-img opacity-0" data-avatar-img width="44" height="44" loading="lazy" />
+                        {% endif %}
+                        <span class="dm-status-dot is-offline"></span>
+                    </div>
+                    <div class="dm-conv-body">
+                        <div class="dm-conv-top">
+                            <span class="dm-conv-username">{{ sanitize(recipientName) }}</span>
+                        </div>
+                        <div class="dm-conv-bottom">
+                            <p class="dm-conv-snippet italic text-xs">{{ sanitize(__('messages.dm_type_message')) }}</p>
+                        </div>
+                    </div>
+                </a>
+            {% endif %}
+
+            {% for conv in conversations %}
+                {% set cId = conv['id'] %}
+{% set cRecipient = (conv['recipient'] ?? []) %}
+{% set cUsername = (cRecipient['username'] ?? __('admin.common.admin_user')) %}
+{% set cRawAvatar = (cRecipient['avatar_url'] ?? (cRecipient['avatar'] ?? '')) %}
+{% set cAvatar = avatar_url(cRawAvatar) ?: '/assets/avatars/default.png' %}
+{% set cInitials = mb_strtoupper(mb_substr(cUsername != '' ? cUsername : 'U', 0, 2, 'UTF-8'), 'UTF-8') %}
+{% set cUnread = (conv['unread_count'] ?? 0) %}
+{% set cLastMsg = (conv['last_message'] ?? '') %}
+{% set cTime = true
+                    ? format_localized_date((conv['updated_at'] ?? ''))
+                    : substr((conv['updated_at'] ?? ''), 11, 5) %}
+{% set cRecipientId = (cRecipient['id'] ?? 0) %}
+{% set cProfileUrl = cRecipientId > 0 and true
+                    ? route('user.profile', {'username': cUsername, 'id': cRecipientId})
+                    : '#' %}
+{% set isActive = cId == activeConversationId %}
+                <a href="?c={{ cId }}"
+                   class="dm-conv-item {{ isActive ? 'is-active' : '' }} {{ cUnread > 0 ? 'is-unread' : '' }}"
+                   data-cid="{{ cId }}"
+                   data-username="{{ sanitize(cUsername) }}"
+                   data-unread="{{ cUnread }}"
+                   data-avatar="{{ sanitize(cAvatar) }}"
+                   data-initials="{{ sanitize(cInitials) }}"
+                   data-user-id="{{ cRecipientId }}"
+                   data-profile-url="{{ sanitize(cProfileUrl) }}"
+                   role="listitem">
+                    <div class="dm-avatar-wrap user-avatar-wrap relative overflow-hidden inline-flex items-center justify-center" data-user-avatar>
+                        <div class="dm-avatar-initials avatar-fallback" data-avatar-fallback aria-hidden="true">{{ sanitize(cInitials) }}</div>
+                        {% if cAvatar != '' and cAvatar != '/assets/avatars/default.png' %}
+                            <img src="{{ sanitize(cAvatar) }}" alt="{{ sanitize(cUsername) }}" class="dm-avatar-img user-avatar-img opacity-0" data-avatar-img width="44" height="44" loading="lazy" />
+                        {% endif %}
+                        <span class="dm-status-dot is-offline" data-user-status-dot="{{ cRecipientId }}"></span>
+                    </div>
+                    <div class="dm-conv-body">
+                        <div class="dm-conv-top">
+                            <span class="dm-conv-username">{{ sanitize(cUsername) }}</span>
+                            <span class="dm-conv-time">{{ sanitize(cTime) }}</span>
+                        </div>
+                        <div class="dm-conv-bottom">
+                            <p class="dm-conv-snippet">{{ sanitize(cLastMsg) }}</p>
+                            {% if cUnread > 0 %}
+                                <span class="dm-unread-badge">{{ cUnread }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </a>
+            {% endfor %}
+        {% endif %}
+    </div>
+    <button type="button" id="dm-fab-new-chat" class="dm-fab-new-chat" data-action="new-chat" aria-label="{{ sanitize(__('messages.dm_new_conversation')) }}" title="{{ sanitize(__('messages.dm_new_conversation')) }}">
+        <i class="fa-solid fa-comment-dots" aria-hidden="true"></i>
+    </button>
+</aside>

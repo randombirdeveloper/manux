@@ -18,7 +18,13 @@
     background-color: var(--color-surface-hover);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 768px) and (max-width: 1023px) {
+    .thread-row {
+        grid-template-columns: 40px minmax(0, 1fr) 100px 180px;
+    }
+}
+
+@media (min-width: 1024px) {
     .thread-row {
         grid-template-columns: 40px minmax(0, 1fr) 120px 220px;
     }
@@ -81,7 +87,8 @@
     flex-wrap: wrap;
 }
 
-.thread-row__stats {
+.thread-row__stats,
+.thread-row .forum-row__stats {
     display: none;
     flex-direction: column;
     gap: 2px;
@@ -93,7 +100,8 @@
 }
 
 @media (min-width: 768px) {
-    .thread-row__stats {
+    .thread-row__stats,
+    .thread-row .forum-row__stats {
         display: flex;
     }
 }
@@ -104,7 +112,8 @@
     font-size: 11px;
 }
 
-.thread-row__last-post {
+.thread-row__last-post,
+.thread-row .forum-row__last-post {
     display: none;
     align-items: center;
     gap: 10px;
@@ -113,7 +122,8 @@
 }
 
 @media (min-width: 768px) {
-    .thread-row__last-post {
+    .thread-row__last-post,
+    .thread-row .forum-row__last-post {
         display: flex;
     }
 }

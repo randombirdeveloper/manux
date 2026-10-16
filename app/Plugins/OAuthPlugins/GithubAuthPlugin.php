@@ -7,9 +7,8 @@ namespace App\Plugins\OAuthPlugins;
 use App\Core\Container;
 use App\Http\Router;
 use App\Plugins\OAuthPlugins\Controllers\AdminOAuthSettingsController;
-use App\Plugins\PluginInterface;
 
-class GithubAuthPlugin implements PluginInterface
+class GithubAuthPlugin
 {
     private static bool $attached = false;
 
@@ -67,6 +66,11 @@ class GithubAuthPlugin implements PluginInterface
         $router->post('/admin/plugins/oauth/github', function ($req) {
             return app(AdminOAuthSettingsController::class)->update($req, 'github');
         });
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

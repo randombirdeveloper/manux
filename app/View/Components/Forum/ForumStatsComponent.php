@@ -32,6 +32,7 @@ final class ForumStatsComponent extends AbstractComponent
     public function getDefaultProps(): array
     {
         return [
+            'title' => '',
             'scope' => 'global',
             'columns' => 4,
         ];
@@ -40,6 +41,7 @@ final class ForumStatsComponent extends AbstractComponent
     public function getEditableProps(): array
     {
         return [
+            'title' => 'text',
             'scope' => 'select:global,category',
             'columns' => 'number',
         ];
@@ -76,38 +78,31 @@ final class ForumStatsComponent extends AbstractComponent
         }
     }
 
+    public function resolveContext(array $props = [], array $slots = []): array
+    {
+        $p = $this->mergeProps($props);
+        $grid = $this->buildMetricGrid($p, $slots);
+        $widgetId = (string)($slots['widget_id'] ?? ($props['widget_id'] ?? uniqid('fs_', false)));
+        $title = !empty($p['title']) ? (string)$p['title'] : (string)__('theme.sidebar.statistics');
+
+        return array_replace(parent::resolveContext($props, $slots), [
+            'grid' => $grid,
+            'title' => $title,
+            'widget_id' => $widgetId,
+            'body_id' => "stats-body-{$widgetId}",
+            'storage_key' => "collapse_stats_{$widgetId}",
+            'collapse_label' => (string)__('theme.sections.collapse'),
+            'expand_label' => (string)__('theme.sections.expand'),
+            'is_compact' => !empty($p['compact']),
+        ]);
+    }
+
     public function render(array $props = [], array $slots = []): string
     {
         $p = $this->mergeProps($props);
-        $cols = (int)($p['columns'] ?? 4);
+        $grid = $this->buildMetricGrid($p, $slots);
 
-        $grid = $slots['grid'] ?? null;
-        if (!$grid instanceof MetricGridViewModel) {
-            $hasStatsSlot = array_key_exists('forumStats', $slots) || array_key_exists('stats', $slots);
-            $stats = $hasStatsSlot
-                ? (array)($slots['forumStats'] ?? ($slots['stats'] ?? []))
-                : self::getGlobalStats();
-            $threadsCount = (int)($stats['threads'] ?? ($stats['threads_count'] ?? ($stats['total_threads'] ?? 0)));
-            $postsCount = (int)($stats['posts'] ?? ($stats['posts_count'] ?? ($stats['total_posts'] ?? 0)));
-            $membersCount = (int)($stats['members'] ?? ($stats['members_count'] ?? ($stats['total_users'] ?? 0)));
-            $latestMemberName = (string)($stats['latest_member'] ?? ($stats['latest_member_name'] ?? ''));
-            if ($latestMemberName === '' && isset($slots['latest_member'])) {
-                $lm = $slots['latest_member'];
-                if (is_object($lm) && isset($lm->username)) {
-                    $latestMemberName = (string)$lm->username;
-                } elseif (is_array($lm) && isset($lm['username'])) {
-                    $latestMemberName = (string)$lm['username'];
-                } elseif (is_string($lm)) {
-                    $latestMemberName = $lm;
-                }
-            }
-
-            $dto = new ForumStatsResultDto($threadsCount, $postsCount, $membersCount, $latestMemberName);
-            $variant = !empty($p['compact']) ? 'compact' : 'forum';
-            $grid = ForumStatsPresenter::present($dto, variant: $variant, columns: $cols);
-        }
-
-        $title = (string)__('theme.sidebar.statistics');
+        $title = !empty($p['title']) ? (string)$p['title'] : (string)__('theme.sidebar.statistics');
         $widgetId = (string)($slots['widget_id'] ?? ($props['widget_id'] ?? uniqid('fs_', false)));
         $bodyId = "stats-body-{$widgetId}";
         $collapseLabel = (string)__('theme.sections.collapse');
@@ -118,8 +113,8 @@ final class ForumStatsComponent extends AbstractComponent
 
         ob_start();
         ?>
-        <section class="site-statistics-section w-full<?= $isCompact ? ' site-statistics-section--compact' : '' ?>" aria-label="<?= sanitize($title) ?>">
-            <div class="statistics-shell<?= $isCompact ? ' statistics-shell-compact' : '' ?> forum-card panel">
+        <section class="site-statistics-section site-statistics-section--minimal w-full<?= $isCompact ? ' site-statistics-section--compact' : '' ?>" aria-label="<?= sanitize($title) ?>" data-widget-id="forum-stats">
+            <div class="statistics-shell statistics-shell--minimal<?= $isCompact ? ' statistics-shell-compact' : '' ?> forum-card panel">
                 <div class="panel__header statistics-header">
                     <h2 class="panel__title statistics-header__title">
                         <span class="panel__title-icon statistics-header__icon">
@@ -135,15 +130,45 @@ final class ForumStatsComponent extends AbstractComponent
                 </div>
                 <div id="<?= $bodyId ?>" class="panel__body">
                     <?php
-                    $templatePath = \App\Core\Path::themes('default/components/metrics/metric-grid.php');
-        if (file_exists($templatePath)) {
-            \App\Core\FileLoader::include($templatePath, ['grid' => $grid]);
-        }
-        ?>
+                    load_partial('components/metrics/metric-grid', ['grid' => $grid]);
+                    load_partial('widgets/latest-members-strip');
+                    ?>
                 </div>
             </div>
         </section>
         <?php
         return (string)ob_get_clean();
+    }
+
+    private function buildMetricGrid(array $p, array $slots): MetricGridViewModel
+    {
+        $cols = (int)($p['columns'] ?? 4);
+        $grid = $slots['grid'] ?? null;
+        if ($grid instanceof MetricGridViewModel) {
+            return $grid;
+        }
+
+        $hasStatsSlot = array_key_exists('forumStats', $slots) || array_key_exists('stats', $slots);
+        $stats = $hasStatsSlot
+            ? (array)($slots['forumStats'] ?? ($slots['stats'] ?? []))
+            : self::getGlobalStats();
+        $threadsCount = (int)($stats['threads'] ?? ($stats['threads_count'] ?? ($stats['total_threads'] ?? 0)));
+        $postsCount = (int)($stats['posts'] ?? ($stats['posts_count'] ?? ($stats['total_posts'] ?? 0)));
+        $membersCount = (int)($stats['members'] ?? ($stats['members_count'] ?? ($stats['total_users'] ?? 0)));
+        $latestMemberName = (string)($stats['latest_member'] ?? ($stats['latest_member_name'] ?? ''));
+        if ($latestMemberName === '' && isset($slots['latest_member'])) {
+            $lm = $slots['latest_member'];
+            if (is_object($lm) && isset($lm->username)) {
+                $latestMemberName = (string)$lm->username;
+            } elseif (is_array($lm) && isset($lm['username'])) {
+                $latestMemberName = (string)$lm['username'];
+            } elseif (is_string($lm)) {
+                $latestMemberName = $lm;
+            }
+        }
+
+        $dto = new ForumStatsResultDto($threadsCount, $postsCount, $membersCount, $latestMemberName);
+        $variant = !empty($p['compact']) ? 'compact' : 'forum';
+        return ForumStatsPresenter::present($dto, variant: $variant, columns: $cols);
     }
 }

@@ -10,7 +10,7 @@
 .blog-filters-top-slot.has-open-select,
 .blog-filters-top-slot:has([data-custom-select].custom-select-open) {
     position: relative !important;
-    z-index: 9999 !important;
+    z-index: 80 !important;
 }
 
 .blog-filter-form {
@@ -33,7 +33,7 @@
 .blog-filter-form.has-open-select,
 .blog-filter-form:has([data-custom-select].custom-select-open) {
     position: relative !important;
-    z-index: 9999 !important;
+    z-index: 80 !important;
 }
 
 .blog-filter-form:hover {
@@ -230,7 +230,7 @@
 .blog-filter-field:has(.custom-select-open),
 .blog-filter-field.custom-select-parent-open {
     position: relative !important;
-    z-index: 9999 !important;
+    z-index: 80 !important;
     overflow: visible !important;
 }
 

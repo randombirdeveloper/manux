@@ -6,9 +6,8 @@ namespace App\Plugins\MediaDiscoveryPlugin;
 
 use App\Core\Container;
 use App\Plugins\MediaDiscoveryPlugin\Services\TagRecommendationEngine;
-use App\Plugins\PluginInterface;
 
-final class MediaDiscoveryPlugin implements PluginInterface
+final class MediaDiscoveryPlugin
 {
     private static bool $attached = false;
 
@@ -50,6 +49,11 @@ final class MediaDiscoveryPlugin implements PluginInterface
     public function attach(?Container $container = null): void
     {
         self::$attached = true;
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

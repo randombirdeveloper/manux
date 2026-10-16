@@ -123,7 +123,8 @@ class LiveDesignApiController extends ApiController
         $userId = $this->assertCustomizePermission($request);
         $tenantId = $this->tenantId($request);
         $queryParams = $request->getQueryParams();
-        $theme = (string)($request->getAttribute('theme') ?? ($queryParams['theme'] ?? 'default'));
+        $defaultTheme = function_exists('theme_name') ? theme_name() : 'default';
+        $theme = (string)($request->getAttribute('theme') ?? ($queryParams['theme'] ?? $defaultTheme));
 
         $draft = $this->draftService->getOrCreateDraft($tenantId, $theme, $userId);
 
@@ -135,7 +136,8 @@ class LiveDesignApiController extends ApiController
         $userId = $this->assertCustomizePermission($request);
         $tenantId = $this->tenantId($request);
         $body = json_decode((string)$request->getBody(), true) ?: [];
-        $theme = (string)($body['theme'] ?? 'default');
+        $defaultTheme = function_exists('theme_name') ? theme_name() : 'default';
+        $theme = (string)($body['theme'] ?? $defaultTheme);
         $preset = (string)($body['preset'] ?? 'classic');
 
         $draft = $this->draftService->getOrCreateDraft($tenantId, $theme, $userId);
@@ -239,7 +241,8 @@ class LiveDesignApiController extends ApiController
         $this->assertCustomizePermission($request);
         $tenantId = $this->tenantId($request);
         $queryParams = $request->getQueryParams();
-        $theme = (string)($request->getAttribute('theme') ?? ($queryParams['theme'] ?? 'default'));
+        $defaultTheme = function_exists('theme_name') ? theme_name() : 'default';
+        $theme = (string)($request->getAttribute('theme') ?? ($queryParams['theme'] ?? $defaultTheme));
 
         $releases = $this->rollbackService->getReleases($tenantId, $theme);
 

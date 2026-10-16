@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Plugins\AnimeEmotesPlugin\Services;
 
-use App\Plugins\AnimeEmotesPlugin\AnimeEmotesPlugin;
 use App\Security\XssFilter;
 
 final class EmoteParser
@@ -22,7 +21,16 @@ final class EmoteParser
             return '';
         }
 
-        if (!AnimeEmotesPlugin::isAttached()) {
+        $container = \App\Core\Container::getInstance();
+        $hasRuntime = $container !== null && (
+            $container->has(\Framework\Contracts\Extension\ExtensionFeatureAvailabilityInterface::class)
+            || $container->has(\Framework\Contracts\Extension\ExtensionRuntimeInterface::class)
+            || $container->has(\Framework\Contracts\Extension\CompiledRuntimeSnapshot::class)
+        );
+        if ($hasRuntime && !extension_active('anime_emotes')) {
+            return $content;
+        }
+        if (!$hasRuntime && !\App\Plugins\AnimeEmotesPlugin\AnimeEmotesPlugin::isAttached()) {
             return $content;
         }
 

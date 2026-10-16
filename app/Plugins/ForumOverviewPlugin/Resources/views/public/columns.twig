@@ -1,0 +1,24 @@
+{% set locale = locale ?? (true ? current_locale() : 'tr') %}
+{% set leftColClass = settings.columnRatio.value == '60_40' ? 'overview-column--span-7' : (settings.columnRatio.value == '40_60' ? 'overview-column--span-5' : 'overview-column--span-6') %}
+{% set rightColClass = settings.columnRatio.value == '60_40' ? 'overview-column--span-5' : (settings.columnRatio.value == '40_60' ? 'overview-column--span-7' : 'overview-column--span-6') %}
+{% set leftOrder = settings.mobileFirstColumn == 'right' ? 'overview-column--mobile-order-2' : 'overview-column--mobile-order-1' %}
+{% set rightOrder = settings.mobileFirstColumn == 'right' ? 'overview-column--mobile-order-1' : 'overview-column--mobile-order-2' %}
+{% set leftBlocks = settings.leftBlocks %}
+{% set rightBlocks = settings.rightBlocks %}
+<div class="overview-columns-grid">
+    <div class="overview-column {{ leftColClass }} {{ leftOrder }} overview-column--desktop-order-1">
+        {% for blockKey in leftBlocks %}
+            <div class="overview-block-card">
+                {{ render_partial('plugin.forum_overview::public/tab_content', {'blockKey': blockKey, 'settings': settings, 'snapshot': snapshot, 'avatarProvider': avatarProvider, 'templateEngine': templateEngine, 'showBlockHeader': true, 'locale': locale}) }}
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="overview-column {{ rightColClass }} {{ rightOrder }} overview-column--desktop-order-2">
+        {% for blockKey in rightBlocks %}
+            <div class="overview-block-card">
+                {{ render_partial('plugin.forum_overview::public/tab_content', {'blockKey': blockKey, 'settings': settings, 'snapshot': snapshot, 'avatarProvider': avatarProvider, 'templateEngine': templateEngine, 'showBlockHeader': true, 'locale': locale}) }}
+            </div>
+        {% endfor %}
+    </div>
+</div>

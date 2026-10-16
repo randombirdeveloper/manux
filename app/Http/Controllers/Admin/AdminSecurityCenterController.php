@@ -42,30 +42,26 @@ class AdminSecurityCenterController extends AbstractAdminController
         $tableBuilder = TableBuilder::create()
             ->addColumn('id', $this->trans('admin.common.id'), null, 'left')
             ->addColumn('ip_address', $this->trans('admin.modules.security_center.ip_address'), function ($val) {
-                return "<span class='font-mono text-xs text-brand-400 font-bold'>" . sanitize((string)$val) . "</span>";
+                return \App\View\UI\TableCellRenderer::code((string)$val);
             })
             ->addColumn('reason', $this->trans('admin.modules.security_center.reason'), function ($val) {
-                return "<span class='text-xs text-dark-muted'>" . sanitize((string)($val ?: '-')) . "</span>";
+                return \App\View\UI\TableCellRenderer::muted((string)($val ?: '-'));
             })
             ->addColumn('created_at', $this->trans('admin.modules.security_center.banned_at'), function ($val) {
-                return "<span class='font-mono text-xs text-dark-muted'>" . sanitize((string)$val) . "</span>";
+                return \App\View\UI\TableCellRenderer::muted((string)$val, true);
             })
             ->addColumn('actions', $this->trans('admin.common.actions'), function ($val, $row) {
                 $unbanUrl = route('admin.security.unban', ['id' => (int)($row['id'] ?? 0)]);
-                $unbanLabel = sanitize($this->trans('admin.modules.security_center.unban_ip'));
-                $confirmMsg = sanitize($this->trans('admin.modules.security_center.confirm_unban'));
+                $unbanLabel = $this->trans('admin.modules.security_center.unban_ip');
+                $confirmMsg = $this->trans('admin.modules.security_center.confirm_unban');
 
-                return "<form action='{$unbanUrl}' method='POST' class='inline' data-confirm='{$confirmMsg}' " . confirmation_dataset($unbanUrl, 'POST') . ">" . csrf_field() . "
-                    <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500 hover:text-white transition-all cursor-pointer'>
-                        <i class='fa-solid fa-unlock mr-1'></i>{$unbanLabel}
-                    </button>
-                </form>";
+                return \App\View\UI\TableCellRenderer::postActionButton($unbanUrl, $unbanLabel, $confirmMsg, 'fa-unlock', 'emerald');
             }, 'right')
             ->setRows($bannedIps);
 
         return $this->render('admin/security-center/index', [
             'pageTitle' => $this->trans('admin.modules.security_center.title'),
-            'activeRoute' => 'security_center',
+            'activeRoute' => 'security',
             'tableHtml' => $tableBuilder->render(),
             'checklist' => $checklist,
         ]);

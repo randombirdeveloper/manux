@@ -43,6 +43,10 @@ return [
         'topics_count_multiple' => ':count topics',
         'posts_count_single' => ':count post',
         'posts_count_multiple' => ':count posts',
+        'empty' => 'No categories found.',
+        'search_placeholder' => 'Filter categories...',
+        'filter_all' => 'All',
+        'reset' => 'Clear filter',
     ],
     'code_block' => [
         'copy' => 'Copy',

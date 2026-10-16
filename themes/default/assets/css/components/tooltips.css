@@ -1,0 +1,57 @@
+.has-tooltip,
+[data-tooltip] {
+  position: relative;
+}
+
+.app-floating-tooltip {
+  position: fixed;
+  z-index: 100000;
+  pointer-events: none;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.94);
+  color: #f8fafc;
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  letter-spacing: 0.015em;
+  box-shadow: 0 6px 20px -2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  transform: translateY(4px) scale(0.96);
+  transition: opacity 0.15s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform, left, top;
+}
+
+.app-floating-tooltip--visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.app-floating-tooltip__arrow {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  pointer-events: none;
+}
+
+.app-floating-tooltip--top .app-floating-tooltip__arrow {
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 5px 5px 0 5px;
+  border-color: rgba(15, 23, 42, 0.94) transparent transparent transparent;
+}
+
+.app-floating-tooltip--bottom .app-floating-tooltip__arrow {
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 0 5px 5px 5px;
+  border-color: transparent transparent rgba(15, 23, 42, 0.94) transparent;
+}

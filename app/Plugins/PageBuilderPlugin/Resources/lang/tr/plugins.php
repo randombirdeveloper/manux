@@ -13,6 +13,7 @@ return  [
     'description' => 'Özel URL slugları, SEO meta bilgileri ve bileşen tabanlı dinamik sayfalar oluşturma.',
     'edit_page' => 'Özel Sayfayı Düzenle',
     'edit_subtitle' => 'Sayfayı düzenle: :title',
+    'layout_data' => 'Yerleşim Verisi (JSON)',
     'meta_description' => 'SEO Açıklaması (Meta Description)',
     'meta_keywords' => 'SEO Anahtar Kelimeleri',
     'meta_title' => 'SEO Başlığı (Meta Title)',

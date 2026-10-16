@@ -2,7 +2,7 @@
     "id": "multi_lang_content",
     "type": "plugin",
     "version": "1.0.0",
-    "contractVersion": "3.0",
+    "contractVersion": "4.0",
     "provider": "App\\Plugins\\MultiLanguageContentPlugin\\MultiLanguageContentPluginServiceProvider",
     "dependencies": {
         "required": [],
@@ -15,17 +15,25 @@
         }
     },
     "resources": {
+        "config": null,
+        "routes": [],
         "translations": [
-            "Resources/lang"
+            {
+                "path": "Resources/lang",
+                "registration": "provider"
+            }
         ],
         "views": [
-            "Resources/views"
-        ]
+            {
+                "path": "Resources/views",
+                "registration": "provider"
+            }
+        ],
+        "assets": []
     },
     "capabilities": [
         "database"
     ],
-    "minFrameworkVersion": "1.0.0",
     "name": "Multi Lang Content",
     "activation": {
         "mode": "opt_in",
@@ -37,5 +45,21 @@
         "extensions": [],
         "packages": []
     },
-    "contributions": []
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    },
+    "author": "Manux Team",
+    "description": "Enables tabbed multi-language content entry for categories and blog articles stored cleanly as JSON.",
+    "admin": {
+        "settingsRoute": "admin.plugins.multi_lang.settings"
+    }
 }

@@ -23,10 +23,34 @@ final class SpaNavigationPluginServiceProvider implements FeatureProviderInterfa
 
     public function register(RegistrationContext $context): void
     {
+        $context->singleton(\App\Plugins\SpaNavigationPlugin\Controllers\AdminSpaNavigationController::class, function () {
+            return new \App\Plugins\SpaNavigationPlugin\Controllers\AdminSpaNavigationController();
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
+        SpaNavigationPlugin::setAttached(true);
+
+        \App\View\Theme\ThemeHookEngine::getInstance()->addHook('spa_scripts', function () use ($context): string {
+            if (!SpaNavigationPlugin::isAttached()) {
+                return '';
+            }
+            if ($context->has(\Framework\Contracts\Extension\ExtensionFeatureAvailabilityInterface::class) && !extension_active('spa_navigation')) {
+                return '';
+            }
+
+            $settings = new \App\Settings\SettingsSchemaManager();
+            if (!(bool)$settings->getSetting('spa_navigation_enabled', true)) {
+                return '';
+            }
+
+            $engine = (string)$settings->getSetting('spa_navigation_engine', 'turbo');
+            $source = htmlspecialchars(asset('js/spa-navigation.js'), ENT_QUOTES, 'UTF-8');
+            $integrity = htmlspecialchars(asset_integrity('js/spa-navigation.js'), ENT_QUOTES, 'UTF-8');
+
+            return "<script src='{$source}' integrity='{$integrity}' crossorigin='anonymous' data-spa-engine='{$engine}' data-turbo-drive='true'></script>";
+        });
     }
 
     public function routes(): array

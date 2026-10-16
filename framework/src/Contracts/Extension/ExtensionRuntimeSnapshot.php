@@ -117,7 +117,7 @@ final class ExtensionRuntimeSnapshot
             if ($m instanceof ExtensionManifest) {
                 $manifestSummaries[$m->getId()] = $m->getVersion() . ':' . $m->getContractVersion();
             } elseif (is_array($m)) {
-                $manifestSummaries[$m['id'] ?? ''] = ($m['version'] ?? '1.0.0') . ':' . ($m['contractVersion'] ?? '2.0');
+                $manifestSummaries[$m['id'] ?? ''] = ($m['version'] ?? '1.0.0') . ':' . ($m['contractVersion'] ?? 'missing');
             }
         }
         ksort($manifestSummaries);

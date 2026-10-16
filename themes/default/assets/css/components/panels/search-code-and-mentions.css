@@ -48,7 +48,7 @@
 
 .mention-dropdown {
     position: absolute;
-    z-index: 1000;
+    z-index: 200;
     max-height: 220px;
     overflow-y: auto;
     background: rgba(24, 24, 27, 0.95);

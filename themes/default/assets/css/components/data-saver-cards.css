@@ -125,7 +125,7 @@
     pointer-events: none;
     opacity: 0;
     visibility: hidden;
-    z-index: 9999;
+    z-index: 100;
     transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
 }
 .data-saver-image-card:hover .data-saver-tooltip,

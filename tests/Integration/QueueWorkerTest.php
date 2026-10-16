@@ -38,9 +38,51 @@ class SampleFailingJob extends Job
 
 class QueueWorkerTest extends TestCase
 {
+    private array $queueDirs = [];
+
     public function setUp(): void
     {
         SampleSuccessJob::$executed = false;
+        $this->queueDirs = [];
+    }
+
+    protected function tearDown(): void
+    {
+        foreach ($this->queueDirs as $dir) {
+            $this->removeDirectory($dir);
+        }
+        $this->queueDirs = [];
+        parent::tearDown();
+    }
+
+    private function createQueueDir(): string
+    {
+        $dir = __DIR__ . '/../../storage/test_queue_' . uniqid('', true);
+        $this->queueDirs[] = $dir;
+        return $dir;
+    }
+
+    private function removeDirectory(string $dir): void
+    {
+        if (!is_dir($dir)) {
+            return;
+        }
+        $items = scandir($dir);
+        if (!is_array($items)) {
+            return;
+        }
+        foreach ($items as $item) {
+            if ($item === '.' || $item === '..') {
+                continue;
+            }
+            $path = $dir . '/' . $item;
+            if (is_dir($path)) {
+                $this->removeDirectory($path);
+            } else {
+                @unlink($path);
+            }
+        }
+        @rmdir($dir);
     }
 
     public function testSyncQueueDriverInstantExecution(): void
@@ -55,7 +97,7 @@ class QueueWorkerTest extends TestCase
 
     public function testFileQueueDriverAndWorkerWithRetryAndDLQ(): void
     {
-        $queueDir = __DIR__ . '/../../storage/test_queue_' . uniqid('', true);
+        $queueDir = $this->createQueueDir();
         $serializer = new PhpJobSerializer([SampleSuccessJob::class, SampleFailingJob::class]);
         $driver = new FileQueueDriver($queueDir, $serializer);
         $driver->clear('default');
@@ -91,7 +133,7 @@ class QueueWorkerTest extends TestCase
 
     public function testMaxBackoffSecondsIsEnforced(): void
     {
-        $queueDir = __DIR__ . '/../../storage/test_queue_' . uniqid('', true);
+        $queueDir = $this->createQueueDir();
         $serializer = new PhpJobSerializer([SampleFailingJob::class]);
         $driver = new FileQueueDriver($queueDir, $serializer);
         $connection = new Connection(['driver' => 'memory']);
@@ -106,7 +148,7 @@ class QueueWorkerTest extends TestCase
 
     public function testPriorityQueuesArraySupport(): void
     {
-        $queueDir = __DIR__ . '/../../storage/test_queue_' . uniqid('', true);
+        $queueDir = $this->createQueueDir();
         $serializer = new PhpJobSerializer([SampleSuccessJob::class]);
         $driver = new FileQueueDriver($queueDir, $serializer);
         $connection = new Connection(['driver' => 'memory']);
@@ -130,7 +172,7 @@ class QueueWorkerTest extends TestCase
 
     public function testDeadLetterQueueReceivesExhaustedJob(): void
     {
-        $queueDir = __DIR__ . '/../../storage/test_queue_' . uniqid('', true);
+        $queueDir = $this->createQueueDir();
         $serializer = new PhpJobSerializer([SampleFailingJob::class]);
         $driver = new FileQueueDriver($queueDir, $serializer);
         $connection = new Connection(['driver' => 'memory']);

@@ -23,10 +23,28 @@ final class MentionPluginServiceProvider implements FeatureProviderInterface
 
     public function register(RegistrationContext $context): void
     {
+        $context->singleton(\App\Plugins\MentionPlugin\Services\MentionNotificationService::class, function () use ($context) {
+            $users = $context->has(\App\Domain\Repositories\UserRepositoryInterface::class)
+                ? $context->get(\App\Domain\Repositories\UserRepositoryInterface::class)
+                : null;
+            return new \App\Plugins\MentionPlugin\Services\MentionNotificationService($users);
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
+        MentionPlugin::setAttached(true);
+
+        $service = $context->has(\App\Plugins\MentionPlugin\Services\MentionNotificationService::class)
+            ? $context->get(\App\Plugins\MentionPlugin\Services\MentionNotificationService::class)
+            : new \App\Plugins\MentionPlugin\Services\MentionNotificationService();
+
+        \App\Events\Hook::addFilter('post.content.filter', function (string $content) use ($service): string {
+            if (!MentionPlugin::isAttached()) {
+                return $content;
+            }
+            return $service->renderMentions($content);
+        }, 20);
     }
 
     public function routes(): array

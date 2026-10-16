@@ -23,10 +23,22 @@ final class BadgePluginServiceProvider implements FeatureProviderInterface
 
     public function register(RegistrationContext $context): void
     {
+        $context->singleton(\App\Http\Controllers\Admin\AdminBadgeController::class);
+        $context->singleton(\App\Plugins\BadgePlugin\Services\BadgeRuleEvaluator::class);
+        $context->singleton(\App\Plugins\BadgePlugin\Services\BadgeRecalculationService::class);
     }
 
     public function boot(RuntimeContext $context): void
     {
+        BadgePlugin::setAttached(true);
+
+        \App\View\Theme\ThemeHookEngine::getInstance()->addHook('user_profile_badges', function (array $badges = []): string {
+            if (!BadgePlugin::isAttached() || empty($badges)) {
+                return '';
+            }
+
+            return \App\Core\FileLoader::capture('plugin.badge.views.badge_list', ['badges' => $badges]);
+        });
     }
 
     public function routes(): array

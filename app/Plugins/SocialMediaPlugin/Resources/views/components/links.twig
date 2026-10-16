@@ -1,0 +1,14 @@
+<div class="social-links-container" data-social-variant="{{ htmlspecialchars((variant ?? 'footer')) }}">
+    {% for link in links %}
+        <a href="{{ htmlspecialchars((link['url'] ?? '')) }}"
+           target="_blank"
+           rel="noopener noreferrer"
+           title="{{ htmlspecialchars((link['label'] ?? '')) }}"
+           aria-label="{{ htmlspecialchars((link['label'] ?? '')) }}"
+           data-platform="{{ htmlspecialchars((link['platform'] ?? '')) }}"
+           data-color="{{ htmlspecialchars((link['color'] ?? '#6366F1')) }}"
+           class="social-link-btn">
+            <i class="{{ htmlspecialchars((link['icon'] ?? 'fa-solid fa-globe')) }}"></i>
+        </a>
+    {% endfor %}
+</div>

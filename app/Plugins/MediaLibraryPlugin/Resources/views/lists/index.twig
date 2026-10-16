@@ -1,0 +1,154 @@
+{% do enqueue_style('media_library_css') %}{% do enqueue_style('media_library_js') %}
+{% set paginated = paginated ?? null %}
+{% if not (paginated == null) %}
+{% set filters = filters ?? paginated.getFilters() %}
+{% set isLoggedIn = (isLoggedIn ?? false) %}
+{% set currentUser = currentUser ?? null %}
+{% set noindex = (noindex ?? false) %}
+{% set capabilities = paginated.getCapabilities() %}
+{% set tierAvailable = (capabilities['tier_lists'] ?? true) %}
+{% set activeKind = filters.getKind() %}
+{% set activeMedia = filters.getMediaProfile() %}
+{% set activeVisibility = filters.getVisibility() %}
+{% set activeSort = filters.getSort() %}
+{% if noindex %}
+    <meta name="robots" content="noindex,follow" />
+{% endif %}
+
+<div class="media-page media-discovery-container" data-discovery-root data-api-url="{{ sanitize(route('api.v1.lists.index')) }}" data-index-url="{{ sanitize(route('media.lists.index')) }}">
+    <div class="media-discovery-header">
+        <div class="media-discovery-header-top">
+            <div class="media-discovery-title-wrap">
+                <h1 class="media-discovery-title">
+                    <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+                    {{ sanitize(__('media.discovery.title')) }}
+                </h1>
+                <p class="media-discovery-subtitle">
+                    {{ sanitize(__('media.discovery.subtitle')) }}
+                </p>
+            </div>
+            <div class="media-discovery-actions">
+                {% if isLoggedIn %}
+                    <a href="{{ sanitize(route('media.lists.mine')) }}" class="media-btn media-btn--secondary">
+                        <i class="fa-solid fa-folder-user" aria-hidden="true"></i>
+                        {{ sanitize(__('media.discovery.my_lists_btn')) }}
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="media-discovery-tabs" role="tablist">
+            <a href="{{ sanitize(route('media.lists.index', array_filter({'kind': 'all', 'q': filters.getQuery(), 'media': activeMedia != 'all' ? activeMedia : null, 'sort': activeSort != 'updated_desc' ? activeSort : null}))) }}"
+               class="media-discovery-tab {{ activeKind == 'all' ? 'is-active' : '' }}"
+               role="tab"
+               aria-selected="{{ activeKind == 'all' ? 'true' : 'false' }}"
+               data-action="filter-kind"
+               data-kind="all"
+               hx-get="{{ sanitize(route('media.lists.index', array_filter({'kind': 'all', 'q': filters.getQuery(), 'media': activeMedia != 'all' ? activeMedia : null, 'sort': activeSort != 'updated_desc' ? activeSort : null}))) }}"
+               hx-target="#mediaDiscoveryGridWrap"
+               hx-push-url="true"
+               hx-indicator="#mediaDiscoverySkeleton">
+                <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
+                {{ sanitize(__('media.discovery.tab_all')) }}
+            </a>
+
+            <a href="{{ sanitize(route('media.lists.index', array_filter({'kind': 'collection', 'q': filters.getQuery(), 'media': activeMedia != 'all' ? activeMedia : null, 'sort': activeSort != 'updated_desc' ? activeSort : null}))) }}"
+               class="media-discovery-tab {{ activeKind == 'collection' ? 'is-active' : '' }}"
+               role="tab"
+               aria-selected="{{ activeKind == 'collection' ? 'true' : 'false' }}"
+               data-action="filter-kind"
+               data-kind="collection"
+               hx-get="{{ sanitize(route('media.lists.index', array_filter({'kind': 'collection', 'q': filters.getQuery(), 'media': activeMedia != 'all' ? activeMedia : null, 'sort': activeSort != 'updated_desc' ? activeSort : null}))) }}"
+               hx-target="#mediaDiscoveryGridWrap"
+               hx-push-url="true"
+               hx-indicator="#mediaDiscoverySkeleton">
+                <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+                {{ sanitize(__('media.discovery.tab_collections')) }}
+            </a>
+
+            {% if tierAvailable %}
+                <a href="{{ sanitize(route('media.lists.index', array_filter({'kind': 'tier', 'q': filters.getQuery(), 'media': activeMedia != 'all' ? activeMedia : null, 'sort': activeSort != 'updated_desc' ? activeSort : null}))) }}"
+                   class="media-discovery-tab {{ activeKind == 'tier' ? 'is-active' : '' }}"
+                   role="tab"
+                   aria-selected="{{ activeKind == 'tier' ? 'true' : 'false' }}"
+                   data-action="filter-kind"
+                   data-kind="tier"
+                   hx-get="{{ sanitize(route('media.lists.index', array_filter({'kind': 'tier', 'q': filters.getQuery(), 'media': activeMedia != 'all' ? activeMedia : null, 'sort': activeSort != 'updated_desc' ? activeSort : null}))) }}"
+                   hx-target="#mediaDiscoveryGridWrap"
+                   hx-push-url="true"
+                   hx-indicator="#mediaDiscoverySkeleton">
+                    <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                    {{ sanitize(__('media.discovery.tab_tierlists')) }}
+                </a>
+            {% endif %}
+        </div>
+
+        <div class="media-discovery-controls">
+            <div class="media-discovery-search-wrap">
+                <i class="fa-solid fa-magnifying-glass media-discovery-search-icon" aria-hidden="true"></i>
+                <input type="search"
+                       id="mediaDiscoverySearchInput"
+                       class="media-discovery-search-input"
+                       placeholder="{{ sanitize(__('media.discovery.search_placeholder')) }}"
+                       value="{{ sanitize(filters.getQuery() ?? '') }}"
+                       autocomplete="off"
+                       data-action="search-lists" />
+                <button type="button" class="media-discovery-search-clear {{ (filters.getQuery() is not empty) ? 'is-visible' : '' }}" data-action="clear-search" aria-label="{{ sanitize(__('media.common.delete')) }}">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <div class="media-discovery-filter-group">
+                <select id="mediaFilterProfile" class="media-discovery-select" data-action="filter-change" data-param="media" aria-label="{{ sanitize(__('media.discovery.filter_media')) }}">
+                    <option value="all" {{ activeMedia == 'all' ? 'selected' : '' }}>{{ sanitize(__('media.discovery.media_all')) }}</option>
+                    <option value="anime" {{ activeMedia == 'anime' ? 'selected' : '' }}>{{ sanitize(__('media.discovery.media_anime')) }}</option>
+                    <option value="manga" {{ activeMedia == 'manga' ? 'selected' : '' }}>{{ sanitize(__('media.discovery.media_manga')) }}</option>
+                    <option value="mixed" {{ activeMedia == 'mixed' ? 'selected' : '' }}>{{ sanitize(__('media.discovery.media_mixed')) }}</option>
+                </select>
+
+                <select id="mediaFilterVisibility" class="media-discovery-select" data-action="filter-change" data-param="visibility" aria-label="{{ sanitize(__('media.discovery.filter_visibility')) }}">
+                    <option value="all" {{ activeVisibility == 'all' ? 'selected' : '' }}>{{ sanitize(__('media.discovery.visibility_all')) }}</option>
+                    <option value="public" {{ activeVisibility == 'public' ? 'selected' : '' }}>{{ sanitize(__('media.discovery.visibility_public')) }}</option>
+                    <option value="friends_only" {{ activeVisibility == 'friends_only' ? 'selected' : '' }}>{{ sanitize(__('media.discovery.visibility_friends')) }}</option>
+                </select>
+
+                <select id="mediaFilterSort" class="media-discovery-select" data-action="filter-change" data-param="sort" aria-label="{{ sanitize(__('media.discovery.filter_sort')) }}">
+                    <option value="updated_desc" {{ activeSort == 'updated_desc' ? 'selected' : '' }}>{{ sanitize(__('media.discovery.sort_updated')) }}</option>
+                    <option value="created_desc" {{ activeSort == 'created_desc' ? 'selected' : '' }}>{{ sanitize(__('media.discovery.sort_created')) }}</option>
+                    <option value="likes_desc" {{ activeSort == 'likes_desc' ? 'selected' : '' }}>{{ sanitize(__('media.discovery.sort_likes')) }}</option>
+                    <option value="items_desc" {{ activeSort == 'items_desc' ? 'selected' : '' }}>{{ sanitize(__('media.discovery.sort_items')) }}</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="media-header-flex">
+            <span class="media-card-badge media-card-badge--static" id="mediaDiscoveryTotalCount">
+                {{ sanitize(__('media.discovery.total_count', {'count': paginated.getTotal()})) }}
+            </span>
+            {% if filters.hasActiveFilters() %}
+                <a href="{{ sanitize(route('media.lists.index')) }}" class="media-btn media-btn--secondary media-btn--sm" data-action="reset-filters">
+                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                    {{ sanitize(__('media.discovery.reset_filters')) }}
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="media-discovery-grid media-discovery-skeleton hidden" id="mediaDiscoverySkeleton" aria-hidden="true" role="status" aria-label="{{ sanitize(__('media.discovery.aria_loading')) }}">
+        {% if (8) > (0) %}{% for i in (0)..((8) - 1) %}
+            <div class="media-skeleton-card">
+                <div class="media-skeleton-box media-skeleton-box--cover"></div>
+                <div class="media-skeleton-content">
+                    <div class="media-skeleton-box media-skeleton-box--title"></div>
+                    <div class="media-skeleton-box media-skeleton-box--summary"></div>
+                    <div class="media-skeleton-box media-skeleton-box--meta"></div>
+                </div>
+            </div>
+        {% endfor %}{% endif %}
+    </div>
+
+    <div class="media-discovery-grid-wrap" id="mediaDiscoveryGridWrap">
+        {{ file_include(path_app('Plugins/MediaLibraryPlugin/Resources/views/lists/partials/grid.twig'), {'paginated': paginated, 'filters': filters, 'isLoggedIn': isLoggedIn, 'currentUser': currentUser, 'isMine': false}) }}
+    </div>
+</div>
+{% endif %}

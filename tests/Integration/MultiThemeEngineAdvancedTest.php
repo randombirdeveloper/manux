@@ -79,7 +79,36 @@ class MultiThemeEngineAdvancedTest extends TestCase
     {
         $installer = new ThemePackageInstaller();
 
-        $valid = $installer->validateManifest(['name' => 'Test Theme', 'version' => '1.0.0']);
+        $valid = $installer->validateManifest([
+            'id' => 'theme_test_theme',
+            'name' => 'Test Theme',
+            'type' => 'theme',
+            'version' => '1.0.0',
+            'contractVersion' => '4.0',
+            'provider' => '',
+            'activation' => ['mode' => 'opt_in', 'mutable' => true],
+            'dependencies' => ['required' => ['theme_default'], 'optional' => [], 'conflicts' => []],
+            'requires' => ['framework' => '^2.0', 'php' => '>=8.3', 'extensions' => [], 'packages' => []],
+            'autoload' => ['psr-4' => []],
+            'resources' => ['config' => null, 'routes' => [], 'translations' => [], 'views' => [], 'assets' => []],
+            'contributions' => [
+                'commands' => [], 'middlewares' => [], 'listeners' => [], 'permissions' => [], 'menus' => [],
+                'schedules' => [], 'slots' => [], 'healthChecks' => [], 'seo' => [], 'sitemaps' => [],
+            ],
+            'capabilities' => [],
+            'theme' => [
+                'apiVersion' => '5.0',
+                'slug' => 'test-theme',
+                'parent' => 'theme_default',
+                'engine' => 'twig',
+                'templates' => 'templates',
+                'assets' => 'assets',
+                'tokens' => 'tokens.json',
+                'supports' => [],
+                'regions' => [],
+                'defaults' => [],
+            ],
+        ]);
         $invalid = $installer->validateManifest(['author' => 'Unknown']);
 
         $this->assertTrue($valid === true);

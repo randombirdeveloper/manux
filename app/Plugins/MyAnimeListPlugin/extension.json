@@ -2,7 +2,7 @@
     "id": "my_anime_list",
     "type": "plugin",
     "version": "1.0.0",
-    "contractVersion": "3.0",
+    "contractVersion": "4.0",
     "provider": "App\\Plugins\\MyAnimeListPlugin\\MyAnimeListPluginServiceProvider",
     "dependencies": {
         "required": [
@@ -17,17 +17,25 @@
         }
     },
     "resources": {
+        "config": null,
+        "routes": [],
         "translations": [
-            "Resources/lang"
+            {
+                "path": "Resources/lang",
+                "registration": "provider"
+            }
         ],
         "views": [
-            "Resources/views"
-        ]
+            {
+                "path": "Resources/views",
+                "registration": "provider"
+            }
+        ],
+        "assets": []
     },
     "capabilities": [
         "database"
     ],
-    "minFrameworkVersion": "1.0.0",
     "name": "My Anime List",
     "activation": {
         "mode": "opt_in",
@@ -39,5 +47,21 @@
         "extensions": [],
         "packages": []
     },
-    "contributions": []
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    },
+    "author": "Entertainment Lab",
+    "description": "Connect MyAnimeList profiles, display favorite anime, scores, and watch statistics on user profile.",
+    "admin": {
+        "settingsRoute": "admin.mal"
+    }
 }

@@ -52,7 +52,7 @@ final class ReleaseVersionCommand implements CommandInterface
         if (isset($manifest['themes'])) {
             foreach (array_keys($manifest['themes']) as $tName) {
                 $manifest['themes'][$tName] = $newVersion;
-                $themePath = Path::themes($tName . '/theme.json');
+                $themePath = Path::themes($tName . '/extension.json');
                 if (file_exists($themePath)) {
                     $tData = json_decode((string)file_get_contents($themePath), true);
                     if (is_array($tData)) {

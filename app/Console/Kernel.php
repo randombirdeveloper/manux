@@ -7,6 +7,7 @@ namespace App\Console;
 use App\Core\Config;
 use App\Core\Container;
 use App\I18n\Translator;
+use Framework\Contracts\Extension\CommandContribution;
 use Throwable;
 
 final class Kernel
@@ -38,11 +39,7 @@ final class Kernel
         if ($this->container->has(\Framework\Contracts\Extension\CompiledRuntimeSnapshot::class)) {
             $snapshot = $this->container->get(\Framework\Contracts\Extension\CompiledRuntimeSnapshot::class);
             if ($snapshot instanceof \Framework\Contracts\Extension\CompiledRuntimeSnapshot) {
-                foreach ($snapshot->getCommands() as $commandName => $commandClass) {
-                    if (!$this->registry->has($commandName)) {
-                        $this->registry->register($commandName, fn () => $this->container->make($commandClass));
-                    }
-                }
+                $this->registerExtensionCommands($snapshot->getCommands());
             }
         }
     }
@@ -57,6 +54,7 @@ final class Kernel
         try {
             $parsedArgs = [];
             $commandName = null;
+            $machineReadable = in_array('--json', array_slice($argv, 1), true);
 
             foreach (array_slice($argv, 1) as $arg) {
                 if (str_starts_with($arg, '--lang=')) {
@@ -71,11 +69,12 @@ final class Kernel
 
             $commandName = $commandName ?? 'help';
 
-            $title = $this->translator->trans('cli.title');
-            $executedMessage = $this->translator->trans('cli.command_executed', ['command' => $commandName]);
-
-            echo "{$title}\n";
-            echo "{$executedMessage}\n\n";
+            if (!$machineReadable) {
+                $title = $this->translator->trans('cli.title');
+                $executedMessage = $this->translator->trans('cli.command_executed', ['command' => $commandName]);
+                echo "{$title}\n";
+                echo "{$executedMessage}\n\n";
+            }
 
             $cmd = $this->registry->get($commandName, $this->resolver);
             if ($cmd === null) {
@@ -98,6 +97,30 @@ final class Kernel
                 echo $this->translator->trans('cli.debug_stack', ['stack' => $e->getTraceAsString()]) . "\n";
             }
             return 1;
+        }
+    }
+
+    private function registerExtensionCommands(array $commands): void
+    {
+        foreach ($commands as $key => $entry) {
+            if ($entry instanceof CommandContribution) {
+                $this->registerExtensionCommand($entry->getName(), $entry->getService());
+                continue;
+            }
+            if (is_array($entry)) {
+                $this->registerExtensionCommands($entry);
+                continue;
+            }
+            if (is_string($key) && is_string($entry)) {
+                $this->registerExtensionCommand($key, $entry);
+            }
+        }
+    }
+
+    private function registerExtensionCommand(string $name, string $service): void
+    {
+        if (!$this->registry->has($name)) {
+            $this->registry->register($name, fn () => $this->container->make($service));
         }
     }
 

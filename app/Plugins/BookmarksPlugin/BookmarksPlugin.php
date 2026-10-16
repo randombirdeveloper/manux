@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Plugins\BookmarksPlugin;
 
-use App\Plugins\PluginInterface;
 
-final class BookmarksPlugin implements PluginInterface
+final class BookmarksPlugin
 {
     public function getName(): string
     {

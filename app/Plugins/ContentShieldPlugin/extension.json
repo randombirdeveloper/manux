@@ -3,7 +3,7 @@
     "name": "Content Shield & Moderation Guard",
     "type": "plugin",
     "version": "1.0.0",
-    "contractVersion": "3.0",
+    "contractVersion": "4.0",
     "provider": "App\\Plugins\\ContentShieldPlugin\\ContentShieldPluginServiceProvider",
     "dependencies": {
         "required": [],
@@ -16,21 +16,31 @@
         }
     },
     "resources": {
+        "config": null,
+        "routes": [],
         "translations": [
-            "Resources/lang"
+            {
+                "path": "Resources/lang",
+                "registration": "provider"
+            }
         ],
         "views": [
-            "Resources/views"
+            {
+                "path": "Resources/views",
+                "registration": "provider"
+            }
         ],
         "assets": [
-            "Resources/assets"
+            {
+                "path": "Resources/assets",
+                "registration": "provider"
+            }
         ]
     },
     "capabilities": [
         "database",
         "admin_routes"
     ],
-    "minFrameworkVersion": "1.0.0",
     "activation": {
         "mode": "opt_in",
         "mutable": true
@@ -41,5 +51,21 @@
         "extensions": [],
         "packages": []
     },
-    "contributions": []
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    },
+    "author": "Security & Moderation Team",
+    "description": "Intelligent moderation guard detecting profanity, insults, and evasion attempts with warning cards and blur masking.",
+    "admin": {
+        "settingsRoute": "admin.content_shield.index"
+    }
 }

@@ -54,7 +54,7 @@ header.site-header {
     box-shadow: none;
     margin-bottom: 20px;
     position: relative;
-    z-index: 20;
+    z-index: 100;
 }
 
 .header-actions {

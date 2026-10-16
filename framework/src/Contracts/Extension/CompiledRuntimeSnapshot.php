@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Framework\Contracts\Extension;
 
-final readonly class CompiledRuntimeSnapshot implements ExtensionFeatureAvailabilityInterface
+final readonly class CompiledRuntimeSnapshot implements ExtensionRuntimeInterface
 {
     public function __construct(
         private int $revision,
@@ -24,8 +24,8 @@ final readonly class CompiledRuntimeSnapshot implements ExtensionFeatureAvailabi
         private string $fingerprint = '',
         private int $timestamp = 0,
         private ?ExtensionScope $scope = null,
-        private string $buildId = 'v3-initial',
-        private string $schemaVersion = '3.0',
+        private string $buildId = 'v4-compiled',
+        private string $schemaVersion = '4.0',
         private array $activeCapabilities = [],
         private array $services = [],
         private array $themes = []
@@ -71,6 +71,29 @@ final readonly class CompiledRuntimeSnapshot implements ExtensionFeatureAvailabi
             }
         }
         return null;
+    }
+
+    public function getActiveManifests(): array
+    {
+        $active = [];
+        foreach ($this->activeExtensionIds as $id) {
+            $manifest = $this->getManifest($id);
+            if ($manifest !== null) {
+                $active[$id] = $manifest;
+            }
+        }
+        return $active;
+    }
+
+    public function getSelectedTheme(): ?string
+    {
+        if (isset($this->themes['active']) && is_string($this->themes['active'])) {
+            return $this->themes['active'];
+        }
+        if (isset($this->themes['selected']) && is_string($this->themes['selected'])) {
+            return $this->themes['selected'];
+        }
+        return 'theme_default';
     }
 
     public function getContributionCatalog(): ContributionCatalog

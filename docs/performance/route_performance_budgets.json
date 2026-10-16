@@ -3,13 +3,13 @@
     "results": [
         {
             "metric": "first_page_css_transfer_kb",
-            "actual": 5.98,
+            "actual": 1.74,
             "target": 75,
             "passed": true
         },
         {
             "metric": "core_js_transfer_kb",
-            "actual": 0,
+            "actual": 32.86,
             "target": 100,
             "passed": true
         },

@@ -110,5 +110,45 @@ final class IdentityAccessRepositoryRegistrar
         $context->singleton(\App\Modules\IdentityAccess\Domain\Repository\LegacyPasswordRepositoryInterface::class, function () use ($context) {
             return new DatabaseLegacyPasswordRepository($context->get(EntityStoreInterface::class));
         });
+
+        $context->singleton(\App\Modules\IdentityAccess\Application\Service\NodePermissionAnalyzerService::class, function () use ($context) {
+            return new \App\Modules\IdentityAccess\Application\Service\NodePermissionAnalyzerService(
+                $context->get(EntityStoreInterface::class)
+            );
+        });
+
+        $context->singleton(\App\Modules\IdentityAccess\Application\Service\PermissionCombinationService::class, function () use ($context) {
+            return new \App\Modules\IdentityAccess\Application\Service\PermissionCombinationService(
+                $context->get(\App\Modules\IdentityAccess\Application\Service\NodePermissionAnalyzerService::class),
+                $context->get(EntityStoreInterface::class)
+            );
+        });
+
+        $context->singleton(\App\Modules\IdentityAccess\Application\Service\VisualPermissionMatrixService::class, function () use ($context) {
+            return new \App\Modules\IdentityAccess\Application\Service\VisualPermissionMatrixService(
+                $context->get(\App\Modules\IdentityAccess\Application\Service\NodePermissionAnalyzerService::class),
+                $context->get(\App\Modules\IdentityAccess\Application\Service\PermissionCombinationService::class)
+            );
+        });
+
+        $context->singleton(\App\Modules\IdentityAccess\Application\Service\UserCriteriaEvaluator::class, function () {
+            return new \App\Modules\IdentityAccess\Application\Service\UserCriteriaEvaluator();
+        });
+
+        $context->singleton(\App\Modules\IdentityAccess\Application\Service\UserGroupPromotionService::class, function () use ($context) {
+            return new \App\Modules\IdentityAccess\Application\Service\UserGroupPromotionService(
+                $context->get(UserRepositoryInterface::class),
+                $context->has(\App\Security\AuditLoggerInterface::class) ? $context->get(\App\Security\AuditLoggerInterface::class) : null,
+                $context->get(EntityStoreInterface::class)
+            );
+        });
+
+        $context->singleton(\App\Modules\IdentityAccess\Application\Service\UserUpgradeService::class, function () use ($context) {
+            return new \App\Modules\IdentityAccess\Application\Service\UserUpgradeService(
+                $context->get(UserRepositoryInterface::class),
+                $context->has(\App\Security\AuditLoggerInterface::class) ? $context->get(\App\Security\AuditLoggerInterface::class) : null,
+                $context->get(EntityStoreInterface::class)
+            );
+        });
     }
 }

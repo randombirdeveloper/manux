@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Plugins\KnowledgeBasePlugin;
 
-use App\Plugins\PluginInterface;
 
-final class KnowledgeBasePlugin implements PluginInterface
+final class KnowledgeBasePlugin
 {
     public function getName(): string
     {

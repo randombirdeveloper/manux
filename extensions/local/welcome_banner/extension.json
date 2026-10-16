@@ -1,0 +1,78 @@
+{
+    "id": "welcome_banner",
+    "name": "Welcome Banner",
+    "type": "plugin",
+    "version": "1.0.0",
+    "contractVersion": "4.0",
+    "author": "Forum Community",
+    "description": "Displays a customizable welcome banner above forum topics with shortcode support",
+    "provider": "Extensions\\Local\\WelcomeBanner\\WelcomeBannerProvider",
+    "activation": {
+        "mode": "opt_in",
+        "mutable": true
+    },
+    "dependencies": {
+        "required": [],
+        "optional": [],
+        "conflicts": []
+    },
+    "requires": {
+        "framework": "^2.0",
+        "php": ">=8.3",
+        "extensions": [],
+        "packages": []
+    },
+    "autoload": {
+        "psr-4": {
+            "Extensions\\Local\\WelcomeBanner\\": "src/"
+        }
+    },
+    "resources": {
+        "config": null,
+        "routes": [
+            {
+                "path": "routes/web.php",
+                "scope": "web",
+                "registration": "declarative"
+            }
+        ],
+        "translations": [
+            {
+                "path": "resources/lang",
+                "namespace": "welcome_banner",
+                "registration": "declarative"
+            }
+        ],
+        "views": [
+            {
+                "path": "resources/views",
+                "namespace": "welcome_banner",
+                "registration": "declarative"
+            }
+        ],
+        "assets": []
+    },
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    },
+    "capabilities": [
+        "routes",
+        "views",
+        "translations"
+    ],
+    "integrity": {
+        "algorithm": "sha256-rsa",
+        "keyId": "manux-example-2026",
+        "payloadDigest": "408c99a1c99f85074cf1e6d2a79adb5e70e6a750e9c2909ccb651271eb2a29e0",
+        "signature": "ErYwH6oNMSoSMDWy/KnXnKJbwIlmW2PmhXwynWZXrE+FH7OabT69eii4oiip60xmeA4K5O75ICOCovIWO95NNin6k5bsY/HWcvd2MR/SCmH+9DsEK0NMoTEzO5QrTnIzw0pL42q5aXpIlQDwxjCWkimCa7WCIssitAwcLGGMiyXowagX9Ro9Ps1AihNAiZ49XaqO9+heeKgNHf6naPEHOo4kQoKg+cOBasTmu5Zg6gH7kYzEJUrbXMhP1pWE/MbocC/YfuNW4iHwJHqhBThpHEniAcIBqf/H+0DtKzqOnDLtT4ABje62x9oSIqxXEodATnsKHnbN2IlMNLe6piTGwQ=="
+    }
+}

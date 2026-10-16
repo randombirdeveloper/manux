@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\Services\Extension\ExtensionSecurityPolicy;
 use App\View\Theme\ThemePackageInstaller;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
@@ -41,12 +42,12 @@ final class ThemePackageInstallerSecurityTest extends TestCase
         $zipPath = $this->workspace . DIRECTORY_SEPARATOR . 'malicious.zip';
         $zip = new ZipArchive();
         self::assertTrue($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE));
-        $zip->addFromString('theme.json', (string)json_encode(['name' => 'Secure Theme', 'version' => '1.0.0']));
+        $zip->addFromString('extension.json', (string)json_encode($this->manifest('secure_theme', 'Secure Theme', '1.0.0')));
         $zip->addFromString('../escape.txt', 'escape');
         $zip->close();
 
         $themesPath = $this->workspace . DIRECTORY_SEPARATOR . 'themes';
-        $result = (new ThemePackageInstaller($themesPath))->installFromZip($zipPath);
+        $result = (new ThemePackageInstaller($themesPath, new ExtensionSecurityPolicy(true)))->installFromZip($zipPath);
 
         self::assertFalse($result['success']);
         self::assertFileDoesNotExist($this->workspace . DIRECTORY_SEPARATOR . 'escape.txt');
@@ -59,14 +60,45 @@ final class ThemePackageInstallerSecurityTest extends TestCase
         $zipPath = $this->workspace . DIRECTORY_SEPARATOR . 'valid.zip';
         $zip = new ZipArchive();
         self::assertTrue($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE));
-        $zip->addFromString('theme.json', (string)json_encode(['name' => 'Validated Theme', 'version' => '1.2.3']));
+        $zip->addFromString('extension.json', (string)json_encode($this->manifest('validated_theme', 'Validated Theme', '1.2.3')));
         $zip->addFromString('assets/style.css', '.theme{}');
+        $zip->addFromString('tokens.json', '{}');
         $zip->close();
 
         $themesPath = $this->workspace . DIRECTORY_SEPARATOR . 'themes';
-        $result = (new ThemePackageInstaller($themesPath))->installFromZip($zipPath);
+        $result = (new ThemePackageInstaller($themesPath, new ExtensionSecurityPolicy(true)))->installFromZip($zipPath);
 
         self::assertTrue($result['success']);
         self::assertFileExists($themesPath . DIRECTORY_SEPARATOR . 'validated-theme' . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'style.css');
+    }
+
+    private function manifest(string $id, string $name, string $version): array
+    {
+        return [
+            'id' => 'theme_' . $id,
+            'name' => $name,
+            'type' => 'theme',
+            'version' => $version,
+            'contractVersion' => '4.0',
+            'activation' => ['mode' => 'opt_in', 'mutable' => true],
+            'dependencies' => ['required' => ['theme_default'], 'optional' => [], 'conflicts' => []],
+            'requires' => ['framework' => '^2.0', 'php' => '>=8.3', 'extensions' => [], 'packages' => []],
+            'autoload' => ['psr-4' => []],
+            'resources' => ['config' => null, 'routes' => [], 'translations' => [], 'views' => [], 'assets' => []],
+            'contributions' => ['commands' => [], 'middlewares' => [], 'listeners' => [], 'permissions' => [], 'menus' => [], 'schedules' => [], 'slots' => [], 'healthChecks' => [], 'seo' => [], 'sitemaps' => []],
+            'capabilities' => [],
+            'theme' => [
+                'apiVersion' => '5.0',
+                'slug' => str_replace('_', '-', $id),
+                'parent' => 'theme_default',
+                'engine' => 'twig',
+                'templates' => 'templates',
+                'assets' => 'assets',
+                'tokens' => 'tokens.json',
+                'supports' => [],
+                'regions' => [],
+                'defaults' => [],
+            ],
+        ];
     }
 }

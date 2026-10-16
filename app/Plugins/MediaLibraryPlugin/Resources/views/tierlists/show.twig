@@ -1,0 +1,104 @@
+{% do enqueue_style('tier_editor_css') %}{% do enqueue_style('media_library_css') %}{% do enqueue_style('media_library_js') %}
+{% set tierList = tierList ?? null %}
+{% set populatedTiers = populatedTiers ?? {'rows': [], 'pool': []} %}
+{% set isOwner = (isOwner ?? false) %}
+{% set author = author ?? null %}
+{% set card = card ?? null %}
+{% set isLoggedIn = (isLoggedIn ?? false) %}
+{% set referer = (server_get('HTTP_REFERER') ?? '') %}
+{% set backToMine = str_contains(referer, '/lists/mine') %}
+{% set backUrl = backToMine
+    ? (true ? route('media.lists.mine') : '/lists/mine')
+    : (true ? route('media.lists.index', {'kind': 'tier'}) : '/lists?kind=tier') %}
+{% set backLabel = backToMine ? __('media.discovery.back_to_mine') : __('media.discovery.back_to_discovery') %}
+{% set coverImage = tierList.getCoverImagePath() ?? card.getCoverImagePath() %}
+{% set likeCount = card != null ? card.getLikeCount() : 0 %}
+{% set isLiked = card != null ? card.isLikedByViewer() : false %}
+{% set loginUrl = true ? route('login', {'return_to': server_get('REQUEST_URI') ?? '/lists'}) : '/login' %}
+{% set authorUsername = author != null ? author.username : '' %}
+{% set authorAvatar = author != null and (author.avatar is not empty) ? author.avatar : (true ? current_user_avatar() : '/themes/default/assets/images/default-avatar.png') %}
+{% set authorProfileUrl = true and authorUsername != '' ? route('user.profile', {'username': authorUsername}) : '#' %}
+<div class="tier-editor-container" data-media-config data-duplicate-tier-list-url="{{ sanitize(route('api.v1.tierlists.index')) }}" data-edit-url-pattern="{{ sanitize(route('media.tierlists.edit', {'id': 999999})) }}">
+    <div class="tier-editor-header">
+        <div>
+            <a href="{{ sanitize(backUrl) }}" class="media-btn media-btn--secondary media-btn--sm media-btn--mb">
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ sanitize(backLabel) }}
+            </a>
+            <h1 class="media-title--xl">
+                {{ sanitize(tierList ? tierList.getTitle() : '') }}
+                <span class="media-card__badge media-card__badge--static-sm">
+                    {{ sanitize(tierList ? tierList.getVisibility().label() : '') }}
+                </span>
+            </h1>
+            {% if authorUsername != '' %}
+                <div class="media-card-author media-card-author--show">
+                    <a href="{{ sanitize(authorProfileUrl) }}" class="media-card-author">
+                        <img src="{{ sanitize(authorAvatar) }}" alt="{{ sanitize(authorUsername) }}" class="media-card-author-avatar" loading="lazy" width="28" height="28" />
+                        <span class="media-card-author-name">{{ sanitize(authorUsername) }}</span>
+                    </a>
+                </div>
+            {% endif %}
+            {% if tierList and tierList.getDescription() %}
+                <p class="media-card__desc--wide">
+                    {{ sanitize(tierList.getDescription()) }}
+                </p>
+            {% endif %}
+        </div>
+        <div class="media-flex-row">
+            {% if tierList != null %}
+                <button type="button"
+                    class="media-like-btn {{ isLiked ? 'is-liked' : '' }}"
+                    data-action="toggle-list-like"
+                    data-kind="tier"
+                    data-id="{{ tierList.getId() }}"
+                    data-is-liked="{{ isLiked ? '1' : '0' }}"
+                    data-like-count="{{ likeCount }}"
+                    data-guest="{{ isLoggedIn ? '0' : '1' }}"
+                    data-login-url="{{ sanitize(loginUrl) }}"
+                    data-swal-login-title="{{ sanitize(__('media.discovery.like')) }}"
+                    data-swal-login-text="{{ sanitize(__('media.discovery.login_to_like')) }}"
+                    data-swal-error-title="{{ sanitize(__('media.discovery.error_title')) }}"
+                    data-swal-error-text="{{ sanitize(__('media.discovery.like_error')) }}"
+                    aria-label="{{ sanitize(__('media.discovery.likes_count', {'count': likeCount})) }}">
+                    <i class="{{ isLiked ? 'fa-solid' : 'fa-regular' }} fa-heart" aria-hidden="true"></i>
+                    <span class="media-like-count">{{ likeCount }}</span>
+                </button>
+            {% endif %}
+
+            {% if isOwner and tierList != null %}
+                <a href="{{ sanitize(route('media.tierlists.edit', {'id': tierList.getId()})) }}" class="media-btn media-btn--primary">
+                    <i class="fa-solid fa-pen" aria-hidden="true"></i> {{ sanitize(__('media.common.edit')) }}
+                </a>
+            {% endif %}
+            {% if tierList != null %}
+                <button type="button" class="media-btn media-btn--secondary" data-action="duplicate-tier-list" data-tierlist-id="{{ tierList.getId() }}">
+                    <i class="fa-solid fa-copy" aria-hidden="true"></i> {{ sanitize(__('media.common.duplicate')) }}
+                </button>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if (coverImage is not empty) %}
+        <div class="media-show-cover-banner">
+            <img src="{{ sanitize(coverImage) }}" alt="{{ sanitize(tierList ? tierList.getTitle() : '') }}" class="media-show-cover-img" loading="lazy" />
+        </div>
+    {% endif %}
+
+    <div class="tier-rows-container">
+        {% for row in populatedTiers['rows'] %}
+            <div class="tier-row">
+                <div class="tier-row__header" data-tier-color="{{ sanitize(row['color'] ?? '#ff7f7f') }}">
+                    <span class="tier-row__label">{{ sanitize(row['label'] ?? '') }}</span>
+                </div>
+                <div class="tier-row__items">
+                    {% for item in row['populated_items'] ?? [] %}
+                        <div class="tier-item">
+                            <img src="{{ sanitize(item.getCoverImage() ?? '/themes/default/assets/images/placeholder-cover.jpg') }}" alt="{{ sanitize(item.getTitleRomaji() ?: __('media.tier_editor.item_cover')) }}" class="tier-item__cover" loading="lazy" />
+                            <div class="tier-item__title">{{ sanitize(item.getTitleRomaji()) }}</div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>

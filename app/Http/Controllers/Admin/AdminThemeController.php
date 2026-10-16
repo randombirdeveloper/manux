@@ -16,6 +16,8 @@ use App\I18n\Translator;
 use App\Table\TableBuilder;
 use App\View\PageBuilder\PageBuilderRenderer;
 use App\View\ThemeManager;
+use App\Services\Extension\ExtensionPackageInstaller;
+use Psr\Http\Message\UploadedFileInterface;
 
 class AdminThemeController extends AbstractAdminController
 {
@@ -27,7 +29,8 @@ class AdminThemeController extends AbstractAdminController
         private readonly ThemeManager $themeManager,
         private readonly PageBuilderRenderer $pageBuilderRenderer,
         private readonly ForumLayoutRevisionRepositoryInterface $revisionRepo,
-        private readonly \App\Modules\Experience\Application\Service\ThemeDefaultsService $themeDefaultsService
+        private readonly \App\Modules\Experience\Application\Service\ThemeDefaultsService $themeDefaultsService,
+        private readonly ExtensionPackageInstaller $packageInstaller
     ) {
         parent::__construct($responder, $translator);
     }
@@ -90,7 +93,24 @@ class AdminThemeController extends AbstractAdminController
 
     public function store(Psr7Request $request): Psr7Response
     {
-        return $this->redirect(route('admin.themes'));
+        $uploaded = $request->getUploadedFiles()['theme_package'] ?? null;
+        if (!$uploaded instanceof UploadedFileInterface || $uploaded->getError() !== UPLOAD_ERR_OK) {
+            $this->flashError((string)__('errors.invalid_upload_content'));
+            return $this->redirect(route('admin.themes.add'));
+        }
+        $path = $uploaded->getStream()->getMetadata('uri');
+        if (!is_string($path) || $path === '') {
+            $this->flashError((string)__('errors.invalid_upload_content'));
+            return $this->redirect(route('admin.themes.add'));
+        }
+        try {
+            $this->packageInstaller->installFromZip($path);
+            $this->flashSuccess((string)__('theme.v5.install_success'));
+            return $this->redirect(route('admin.themes'));
+        } catch (\Throwable $exception) {
+            $this->flashError($exception->getMessage());
+            return $this->redirect(route('admin.themes.add'));
+        }
     }
 
     public function edit(Psr7Request $request, string $id = 'default'): Psr7Response
@@ -108,6 +128,7 @@ class AdminThemeController extends AbstractAdminController
             'activeRoute' => 'themes',
             'themeId' => $themeId,
             'themeDefaults' => $defaults,
+            'themeSettingsSchema' => (new \App\View\Theme\ThemeSettingsSchema($this->themeManager))->schema($themeId),
             'baseTokens' => $this->themeDefaultsService->getAllBaseTokens(),
             'version' => (int)($defaults['version'] ?? 1),
             'successMessage' => $success,
@@ -154,7 +175,12 @@ class AdminThemeController extends AbstractAdminController
 
     public function activate(Psr7Request $request, string $id = 'default'): Psr7Response
     {
-        $this->themeService->activateTheme(urldecode($id));
+        try {
+            $this->themeService->activateTheme(urldecode($id));
+            $this->flashSuccess((string)__('theme.v5.activation_success'));
+        } catch (\Throwable $exception) {
+            $this->flashError($exception->getMessage());
+        }
         return $this->redirect(route('admin.themes'));
     }
 

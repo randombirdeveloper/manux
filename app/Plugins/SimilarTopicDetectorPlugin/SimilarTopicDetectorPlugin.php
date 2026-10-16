@@ -9,9 +9,8 @@ use App\Core\Container;
 use App\Http\Controllers\Api\V1\SimilarTopicApiController;
 use App\Http\Router;
 use App\Infrastructure\Services\DefaultSimilarTopicFinder;
-use App\Plugins\PluginInterface;
 
-class SimilarTopicDetectorPlugin implements PluginInterface
+class SimilarTopicDetectorPlugin
 {
     private static bool $attached = false;
 
@@ -42,15 +41,14 @@ class SimilarTopicDetectorPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(SimilarTopicFinderInterface::class, DefaultSimilarTopicFinder::class);
-        $container->singleton(SimilarTopicApiController::class, function () {
-            return new SimilarTopicApiController();
-        });
+        (new SimilarTopicDetectorPluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
         self::$attached = true;
+
+        (new SimilarTopicDetectorPluginServiceProvider())->boot($container);
 
         if ($container->has(Router::class)) {
             $router = $container->get(Router::class);
@@ -65,6 +63,11 @@ class SimilarTopicDetectorPlugin implements PluginInterface
         }
 
         $router->get('/api/v1/topics/similar', [SimilarTopicApiController::class, 'search']);
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

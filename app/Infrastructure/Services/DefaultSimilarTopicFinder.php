@@ -35,7 +35,7 @@ class DefaultSimilarTopicFinder implements SimilarTopicFinderInterface
 
     public function findSimilar(string $title, int $limit = 5): array
     {
-        $cleanTitle = trim($title);
+        $cleanTitle = trim(localized_value($title));
         if (mb_strlen($cleanTitle, 'UTF-8') < 3) {
             return [];
         }
@@ -53,7 +53,7 @@ class DefaultSimilarTopicFinder implements SimilarTopicFinderInterface
                 : [];
 
             foreach ($threads as $thread) {
-                $existingTitle = (string)$thread->title;
+                $existingTitle = localized_value((string)$thread->title);
                 $score = $this->calculateSimilarity($cleanTitle, $existingTitle);
                 if ($score >= 35.0) {
                     $tid = (int)$thread->id;

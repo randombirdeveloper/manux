@@ -21,7 +21,7 @@ final class FileLoaderTest extends TestCase
         self::assertSame(Path::base('bootstrap/app.php'), FileLoader::path('bootstrap.app'));
         self::assertSame(Path::base('routes/web.php'), FileLoader::path('routes.web'));
         self::assertSame(Path::base('routes/api.php'), FileLoader::path('routes.api'));
-        self::assertSame(Path::base('themes/default/partials/breadcrumbs.php'), FileLoader::path('theme.default.breadcrumbs'));
+        self::assertSame(Path::base('themes/default/partials/breadcrumbs.twig'), FileLoader::path('theme.default.breadcrumbs'));
     }
 
     public function testNonAliasFallsBackToDirectPath(): void

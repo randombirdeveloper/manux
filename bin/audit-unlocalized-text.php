@@ -103,6 +103,26 @@ final class UnlocalizedTextAuditor
             }
         }
 
+        $extraLangDirs = array_merge(
+            [$this->rootDir . '/lang/en'],
+            glob($this->rootDir . '/extensions/*/*/resources/lang/en') ?: []
+        );
+        foreach ($extraLangDirs as $langDir) {
+            foreach (glob($langDir . '/*.php') ?: [] as $langFile) {
+                $group = pathinfo($langFile, PATHINFO_FILENAME);
+                try {
+                    $loaded = require $langFile;
+                    if (is_array($loaded)) {
+                        $this->validTranslationKeys = array_merge(
+                            $this->validTranslationKeys,
+                            $this->flattenKeys($loaded, $group)
+                        );
+                    }
+                } catch (\Throwable) {
+                }
+            }
+        }
+
         $allowlistPath = $this->rootDir . '/tests/Fixtures/hardcoded_text_allowlist.php';
         if (is_file($allowlistPath)) {
             $al = \App\Core\FileLoader::load('fixtures.hardcoded_text_allowlist');

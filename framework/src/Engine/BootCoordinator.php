@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Framework\Engine;
 
 use Framework\Contracts\Extension\CompiledRuntimeSnapshot;
-use Framework\Contracts\Extension\ContributionCatalog;
 use Framework\Contracts\Extension\ExtensionManifest;
 use Framework\Contracts\Extension\ExtensionProviderInterface;
 use Framework\Contracts\Extension\ExtensionRuntimeSnapshot;
@@ -199,7 +198,7 @@ final class BootCoordinator
             $stateSnapshot->getRevision(),
             $activeIdsList,
             $manifestMap,
-            new ContributionCatalog(),
+            $this->aggregator->buildCatalog(),
             $this->aggregator->getRoutes(),
             $sortedMiddlewares,
             $this->aggregator->getViews(),
@@ -218,6 +217,8 @@ final class BootCoordinator
         if ($container instanceof ServiceBinderInterface) {
             $container->instance(ExtensionRuntimeSnapshot::class, $this->currentSnapshot);
             $container->instance(CompiledRuntimeSnapshot::class, $this->currentCompiledSnapshot);
+            $container->instance(\Framework\Contracts\Extension\ExtensionRuntimeInterface::class, $this->currentCompiledSnapshot);
+            $container->instance(\Framework\Contracts\Extension\ExtensionFeatureAvailabilityInterface::class, $this->currentCompiledSnapshot);
             $container->instance(ExtensionSnapshot::class, new ExtensionSnapshot($this->currentSnapshot->getRevision(), $this->currentSnapshot->getActiveIds(), $this->currentSnapshot->getManifests()));
             $container->instance(ContributionAggregator::class, $this->aggregator);
             if ($this->installerRegistry !== null) {
@@ -227,7 +228,17 @@ final class BootCoordinator
 
         $appRelease = (string)($_ENV['APP_RELEASE'] ?? getenv('APP_RELEASE') ?: '1.0.0');
         try {
-            $this->cacheService->saveSnapshot($this->currentSnapshot, $fingerprint, $appRelease);
+            if ($this->cacheService->hasValidCache($stateSnapshot->getRevision(), $fingerprint, $this->scope->getKey(), $appRelease)) {
+                $cachedSnapshot = $this->cacheService->getCachedSnapshot();
+                if ($cachedSnapshot !== null) {
+                    $this->currentSnapshot = $cachedSnapshot;
+                    if ($container instanceof ServiceBinderInterface) {
+                        $container->instance(ExtensionRuntimeSnapshot::class, $this->currentSnapshot);
+                    }
+                }
+            } else {
+                $this->cacheService->saveSnapshot($this->currentSnapshot, $fingerprint, $appRelease);
+            }
         } catch (\Throwable $e) {
             error_log(sprintf('Extension snapshot cache save failed: %s', $e->getMessage()));
         }

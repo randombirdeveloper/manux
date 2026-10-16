@@ -28,21 +28,21 @@ class AdminWebhookDeliveryController extends AbstractAdminController
         $tableBuilder = TableBuilder::create()
             ->addColumn('id', $this->trans('admin.common.id'), null, 'left')
             ->addColumn('target_url', $this->trans('admin.modules.webhook_deliveries.target_url'), function ($val) {
-                return "<span class='font-mono text-xs text-dark-muted'>" . sanitize((string)$val) . "</span>";
+                return \App\View\UI\TableCellRenderer::muted((string)$val, true);
             })
             ->addColumn('event', $this->trans('admin.modules.webhook_deliveries.event'), function ($val) {
-                return "<span class='font-mono text-xs text-brand-400 bg-brand-600/15 px-2 py-0.5 rounded border border-brand-600/30 font-bold'>" . sanitize((string)$val) . "</span>";
+                return \App\View\UI\TableCellRenderer::badge((string)$val, 'brand');
             }, 'center')
             ->addColumn('status_code', $this->trans('admin.modules.webhook_deliveries.status_code'), function ($val) {
                 $code = (int)$val;
-                $class = ($code >= 200 && $code < 300) ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-rose-500/15 text-rose-400 border-rose-500/30';
-                return "<span class='inline-flex items-center px-2.5 py-1 rounded text-xs font-mono font-bold border {$class}'>" . $code . "</span>";
+                $variant = ($code >= 200 && $code < 300) ? 'emerald' : 'danger';
+                return \App\View\UI\TableCellRenderer::badge((string)$code, $variant);
             }, 'center')
             ->addColumn('duration_ms', $this->trans('admin.modules.webhook_deliveries.duration_ms'), function ($val) {
-                return "<span class='font-mono text-xs text-dark-muted'>" . sanitize((string)$val) . " ms</span>";
+                return \App\View\UI\TableCellRenderer::muted((string)$val . ' ms', true);
             }, 'center')
             ->addColumn('delivered_at', $this->trans('admin.modules.webhook_deliveries.delivered_at'), function ($val) {
-                return "<span class='text-dark-muted text-xs font-mono'>" . sanitize((string)$val) . "</span>";
+                return \App\View\UI\TableCellRenderer::muted((string)$val, true);
             }, 'center');
 
         foreach ($deliveries as $d) {
@@ -60,7 +60,7 @@ class AdminWebhookDeliveryController extends AbstractAdminController
 
         return $this->render('admin/webhook-deliveries/index', [
             'pageTitle' => $this->trans('admin.modules.webhook_deliveries.title'),
-            'activeRoute' => 'webhooks',
+            'activeRoute' => 'webhook_deliveries',
             'tableHtml' => $tableBuilder->render(),
         ]);
     }

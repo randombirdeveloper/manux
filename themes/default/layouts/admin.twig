@@ -1,0 +1,53 @@
+{% set siteName = (siteName ?? __('admin.common.default_site_name')) %}
+{% set siteDesc = (siteDesc ?? '') %}
+{% set siteKeywords = (siteKeywords ?? '') %}
+{% set siteAuthor = (siteAuthor ?? '') %}
+{% set headPartial = themeManager.resolveTemplate('admin/partials/head') %}
+{% set sidebarPartial = themeManager.resolveTemplate('admin/partials/sidebar') %}
+{% set headerPartial = themeManager.resolveTemplate('admin/partials/header') %}
+{% set mybbHeaderPartial = themeManager.resolveTemplate('admin/partials/mybb-header') %}
+{% set footerPartial = themeManager.resolveTemplate('admin/partials/footer') %}
+{% set customizerPartial = themeManager.resolveTemplate('admin/partials/theme-customizer') %}
+{% set scriptsPartial = themeManager.resolveTemplate('admin/partials/scripts') %}
+{% set safeAccentClass = in_array(defaultAccent, ['crimson', 'emerald', 'indigo', 'amber', 'cyan'], true) ? 'accent-'  ~  defaultAccent : '' %}
+{% set activeRouteName = (activeRoute ?? '') %}
+<!DOCTYPE html>
+<html lang="{{ sanitize(session_get('locale') ?? locale ?? 'tr') }}" class="{{ defaultMode == 'light' ? 'light' : 'dark' }} {{ safeAccentClass }} admin-ui" data-theme="{{ sanitize(defaultMode) }}" data-theme-accent="{{ sanitize(defaultAccent) }}" data-default-mode="{{ sanitize(defaultMode) }}" data-default-accent="{{ sanitize(defaultAccent) }}" hidden>
+<head{% if spaAdminEnabled %} hx-head="merge"{% endif %}>
+    {{ file_include(headPartial, _context) }}
+</head>
+<body class="admin-app"{% if spaAdminEnabled %} hx-ext="head-support" data-admin-spa="on" data-admin-spa-enabled="true"{% endif %}>
+    {% if spaAdminEnabled %}
+        <div id="admin-spa-progress-bar" class="admin-spa-progress-bar" aria-hidden="true"></div>
+    {% endif %}
+    <a href="#main-content" class="skip-link sr-only focus:not-sr-only">{{ sanitize(__('admin.header.skip_to_content')) }}</a>
+    <div id="admin-spa-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div id="sidebar-overlay" class="hidden"></div>
+    <div id="mybb-nav-wrapper" class="hidden">
+        {{ file_include(mybbHeaderPartial, _context) }}
+    </div>
+    <div id="admin-layout-container" class="admin-shell">
+        <div id="sidebar-nav-wrapper" class="contents">
+            {{ file_include(sidebarPartial, _context) }}
+        </div>
+        <div class="admin-main-column">
+            <div id="sidebar-header-wrapper">
+                {{ file_include(headerPartial, _context) }}
+            </div>
+            <main class="admin-main-content" id="main-content" tabindex="-1" data-admin-route="{{ sanitize(activeRouteName) }}" data-admin-spa-content="true">
+                {% if (swalSuccess is not empty) %}
+                    <div data-swal-type="success" data-swal-toast="true" data-swal-title="{{ sanitize(__('admin.common.success')) }}" data-swal-text="{{ sanitize(swalSuccess) }}" class="hidden"></div>
+                {% endif %}
+                {% if (swalError is not empty) %}
+                    <div data-swal-type="error" data-swal-title="{{ sanitize(__('admin.common.error')) }}" data-swal-text="{{ sanitize(swalError) }}" class="hidden"></div>
+                {% endif %}
+                {{ breadcrumb_render(activeRouteName) }}
+                {{ render_content() }}
+            </main>
+            {{ file_include(footerPartial, _context) }}
+        </div>
+    </div>
+    {{ file_include(customizerPartial, array_merge(_context, {'showNavMode': true})) }}
+    {{ file_include(scriptsPartial, _context) }}
+</body>
+</html>

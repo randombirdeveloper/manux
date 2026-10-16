@@ -23,7 +23,7 @@ final class ManifestHydrator
         $typeString = (string)($data['type'] ?? 'plugin');
         $type = ExtensionType::tryFrom($typeString) ?? ExtensionType::PLUGIN;
         $version = (string)($data['version'] ?? '1.0.0');
-        $contractVersion = (string)($data['contractVersion'] ?? '3.0');
+        $contractVersion = (string)($data['contractVersion'] ?? '4.0');
         $provider = (string)($data['provider'] ?? '');
         $sharedProvider = (bool)($data['sharedProvider'] ?? false);
 
@@ -60,6 +60,9 @@ final class ManifestHydrator
         $rawContributions = (array)($data['contributions'] ?? []);
         $contributions = $this->hydrateContributions($rawContributions);
         $migration = (array)($data['migration'] ?? []);
+        $author = (string)($data['author'] ?? '');
+        $description = (string)($data['description'] ?? '');
+        $theme = isset($data['theme']) && is_array($data['theme']) ? $data['theme'] : null;
 
         return new ExtensionManifest(
             $id,
@@ -79,7 +82,10 @@ final class ManifestHydrator
             $integrity,
             $resolvedBasePath,
             $sharedProvider,
-            $migration
+            $migration,
+            $author,
+            $description,
+            $theme
         );
     }
 

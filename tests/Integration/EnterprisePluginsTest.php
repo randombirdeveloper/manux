@@ -24,20 +24,15 @@ use App\Infrastructure\Services\DefaultChatbotNotifier;
 use App\Infrastructure\Services\DefaultRealtimeStreamProvider;
 use App\Infrastructure\Services\DefaultSimilarTopicFinder;
 use App\Infrastructure\Services\DefaultWebPushManager;
+use App\Application\Admin\Plugins\PluginAdminService;
 use App\Navigation\SidebarBuilder;
 use App\Navigation\SidebarConfig;
-use App\Plugins\AiModeratorPlugin\AiModeratorPlugin;
-use App\Plugins\DiscordTelegramNotifierPlugin\DiscordTelegramNotifierPlugin;
-use App\Plugins\PluginManager;
-use App\Plugins\RealtimeLiveStreamPlugin\RealtimeLiveStreamPlugin;
-use App\Plugins\SimilarTopicDetectorPlugin\SimilarTopicDetectorPlugin;
-use App\Plugins\WebPushPlugin\WebPushPlugin;
 use PHPUnit\Framework\TestCase;
 
 final class EnterprisePluginsTest extends TestCase
 {
     private Container $container;
-    private PluginManager $pluginManager;
+    private PluginAdminService $pluginService;
 
     protected function setUp(): void
     {
@@ -47,13 +42,7 @@ final class EnterprisePluginsTest extends TestCase
         $coordinator = new \App\Adapters\AppBootCoordinator();
         $coordinator->boot($this->container);
 
-        $this->pluginManager = new PluginManager($this->container);
-        $this->pluginManager->loadPlugins();
-        $this->pluginManager->bootPlugins();
-
-        $this->container->singleton(PluginManager::class, function () {
-            return $this->pluginManager;
-        });
+        $this->pluginService = new PluginAdminService();
         $this->container->singleton(AiModeratorInterface::class, DefaultAiModerator::class);
         $this->container->singleton(SimilarTopicFinderInterface::class, DefaultSimilarTopicFinder::class);
         $this->container->singleton(ChatbotNotifierInterface::class, DefaultChatbotNotifier::class);
@@ -65,7 +54,7 @@ final class EnterprisePluginsTest extends TestCase
 
     protected function tearDown(): void
     {
-        $this->pluginManager->reset();
+        Container::setInstance(null);
         parent::tearDown();
     }
 
@@ -194,14 +183,15 @@ final class EnterprisePluginsTest extends TestCase
 
     public function testEnterprisePluginDetachmentSuppressesRoutesAndSidebar(): void
     {
-        $this->assertTrue(PluginManager::isPluginAttached('bot_notifier'));
+        $this->pluginService->enablePlugin('bot_notifier');
+        $this->assertTrue(extension_active('bot_notifier'));
 
         $sidebarBuilder = new SidebarBuilder();
         $sidebarAttached = $sidebarBuilder->renderNavigation();
         $this->assertStringContainsString('admin/bot-notifications', $sidebarAttached);
 
-        $this->pluginManager->detachPlugin('bot_notifier');
-        $this->assertFalse(PluginManager::isPluginAttached('bot_notifier'));
+        $this->pluginService->disablePlugin('bot_notifier');
+        $this->assertFalse(extension_active('bot_notifier'));
 
         $sidebarDetached = $sidebarBuilder->renderNavigation();
         $this->assertStringNotContainsString('admin/bot-notifications', $sidebarDetached);
@@ -215,20 +205,24 @@ final class EnterprisePluginsTest extends TestCase
         }, $routes);
 
         $this->assertNotContains(route_path('admin.bot_notifications'), $registeredPaths);
+        $this->pluginService->enablePlugin('bot_notifier');
     }
 
     public function testSpaNavigationPluginLifecycleAndHooks(): void
     {
-        $this->assertTrue(PluginManager::isPluginAttached('spa_navigation'));
+        $this->pluginService->enablePlugin('spa_navigation');
+        (new \App\Plugins\SpaNavigationPlugin\SpaNavigationPluginServiceProvider())->boot(new \Framework\Engine\ExtensionRuntimeContext($this->container, 'spa_navigation', ''));
+        $this->assertTrue(extension_active('spa_navigation'));
 
         $rendered = \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('spa_scripts');
         $this->assertStringContainsString('turbo-drive', $rendered);
 
-        $this->pluginManager->detachPlugin('spa_navigation');
-        $this->assertFalse(PluginManager::isPluginAttached('spa_navigation'));
+        $this->pluginService->disablePlugin('spa_navigation');
+        $this->assertFalse(extension_active('spa_navigation'));
 
         $detachedRendered = \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('spa_scripts');
         $this->assertEmpty($detachedRendered);
+        $this->pluginService->enablePlugin('spa_navigation');
     }
 
     public function testRichEditorApiControllerEndpointsAndPreview(): void
@@ -333,12 +327,13 @@ final class EnterprisePluginsTest extends TestCase
 
     public function testPluginLinkAndUrlHelpersOmitWhenDetached(): void
     {
+        $this->pluginService->enablePlugin('rich_editor');
         $this->assertTrue(plugin_active('rich_editor'));
         $linkActive = plugin_link('rich_editor', 'forum.index', 'Forum Home', ['class' => 'test-link']);
         $this->assertStringContainsString('Forum Home', $linkActive);
         $this->assertStringContainsString('test-link', $linkActive);
 
-        $this->pluginManager->detachPlugin('rich_editor');
+        $this->pluginService->disablePlugin('rich_editor');
         $this->assertFalse(plugin_active('rich_editor'));
 
         $linkInactive = plugin_link('rich_editor', 'forum.index', 'Forum Home', ['class' => 'test-link']);
@@ -346,5 +341,7 @@ final class EnterprisePluginsTest extends TestCase
 
         $urlInactive = plugin_url('rich_editor', 'forum.index');
         $this->assertNull($urlInactive);
+
+        $this->pluginService->enablePlugin('rich_editor');
     }
 }

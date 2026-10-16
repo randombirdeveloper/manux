@@ -6,11 +6,10 @@ namespace App\Plugins\TopicDraftPlugin;
 
 use App\Core\Container;
 use App\Http\Router;
-use App\Plugins\PluginInterface;
 use App\Plugins\TopicDraftPlugin\Controllers\AdminDraftSettingsController;
 use App\Plugins\TopicDraftPlugin\Controllers\DraftApiController;
 
-class TopicDraftPlugin implements PluginInterface
+class TopicDraftPlugin
 {
     private static bool $attached = false;
 
@@ -41,17 +40,14 @@ class TopicDraftPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(AdminDraftSettingsController::class, function () {
-            return new AdminDraftSettingsController();
-        });
-        $container->singleton(DraftApiController::class, function () {
-            return new DraftApiController();
-        });
+        (new TopicDraftPluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
         self::$attached = true;
+
+        (new TopicDraftPluginServiceProvider())->boot($container);
 
         if ($container->has(Router::class)) {
             $router = $container->get(Router::class);
@@ -71,6 +67,11 @@ class TopicDraftPlugin implements PluginInterface
         $router->get('/api/v1/drafts/get', [DraftApiController::class, 'get']);
         $router->post('/api/v1/drafts/save', [DraftApiController::class, 'save']);
         $router->post('/api/v1/drafts/delete', [DraftApiController::class, 'delete']);
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

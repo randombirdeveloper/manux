@@ -1,0 +1,31 @@
+{% set totalPages = (totalPages ?? (total_pages ?? 0)) %}
+{% set page = (page ?? 1) %}
+{% if totalPages > 1 %}
+    <nav class="search-pagination" aria-label="{{ sanitize(__('admin.nav.topics')) }}">
+        {% if page > 1 %}
+            <a href="{{ sanitize((route('search.results')  ~  '?'  ~  http_build_query(array_filter({'q': query ?? request_get('q'), 'scope': scope ?? request_get('scope', 'forum'), 'page': page - 1})))) }}" class="btn btn--sm btn--outline">
+                <i class="fa-solid fa-chevron-left mr-1" aria-hidden="true"></i>
+                <span>{{ sanitize(__('messages.previous')) }}</span>
+            </a>
+        {% endif %}
+
+        {% for p in (1)..(totalPages) %}
+            {% if p == 1 or p == totalPages or abs(p - page) <= 2 %}
+                <a href="{{ sanitize((route('search.results')  ~  '?'  ~  http_build_query(array_filter({'q': query ?? request_get('q'), 'scope': scope ?? request_get('scope', 'forum'), 'page': p})))) }}"
+                   class="btn btn--sm {{ p == page ? 'btn--primary' : 'btn--outline' }}"
+                   {{ p == page ? 'aria-current="page"' : '' }}>
+                    {{ p }}
+                </a>
+            {% elseif abs(p - page) == 3 %}
+                <span class="text-xs text-dark-muted px-1">&hellip;</span>
+            {% endif %}
+        {% endfor %}
+
+        {% if page < totalPages %}
+            <a href="{{ sanitize((route('search.results')  ~  '?'  ~  http_build_query(array_filter({'q': query ?? request_get('q'), 'scope': scope ?? request_get('scope', 'forum'), 'page': page + 1})))) }}" class="btn btn--sm btn--outline">
+                <span>{{ sanitize(__('messages.next')) }}</span>
+                <i class="fa-solid fa-chevron-right ml-1" aria-hidden="true"></i>
+            </a>
+        {% endif %}
+    </nav>
+{% endif %}

@@ -16,6 +16,7 @@ use App\Core\Path;
 use ZipArchive;
 use RuntimeException;
 use Throwable;
+use Framework\Engine\ManifestValidator;
 
 final class ExtensionUpdateOrchestrator implements ExtensionUpdateOrchestratorInterface
 {
@@ -73,10 +74,24 @@ final class ExtensionUpdateOrchestrator implements ExtensionUpdateOrchestratorIn
 
         if (empty($newManifest)) {
             $newManifest = [
-                'id' => $extensionId,
-                'version' => $targetVersion,
-                'contractVersion' => '3.0',
+                'id' => $extensionId, 'name' => $extensionId, 'type' => 'plugin',
+                'version' => $targetVersion, 'contractVersion' => '4.0', 'provider' => '',
+                'activation' => ['mode' => 'opt_in', 'mutable' => true],
+                'dependencies' => ['required' => [], 'optional' => [], 'conflicts' => []],
+                'requires' => ['framework' => '>=3.0.0', 'php' => '>=8.3', 'extensions' => [], 'packages' => []],
+                'autoload' => ['psr-4' => []],
+                'resources' => ['config' => null, 'routes' => [], 'translations' => [], 'views' => [], 'assets' => []],
+                'contributions' => [
+                    'commands' => [], 'middlewares' => [], 'listeners' => [], 'permissions' => [], 'menus' => [],
+                    'schedules' => [], 'slots' => [], 'healthChecks' => [], 'seo' => [], 'sitemaps' => [],
+                ],
+                'capabilities' => [],
             ];
+        }
+
+        ManifestValidator::validateRawManifest($newManifest);
+        if (($newManifest['id'] ?? null) !== $extensionId) {
+            throw new RuntimeException('Package extension id does not match the requested extension');
         }
 
         $compatibility = $this->compatibilityResolver->evaluateCompatibility($newManifest);
@@ -118,39 +133,30 @@ final class ExtensionUpdateOrchestrator implements ExtensionUpdateOrchestratorIn
 
         try {
             $this->acquireLock();
-            $executedSteps[] = 'acquire_lock';
-            $this->repository->recordStep($operationId, 'acquire_lock', 'passed');
-
-            $executedSteps[] = 'fetch_metadata';
-            $this->repository->recordStep($operationId, 'fetch_metadata', 'passed');
+            $this->recordStep($operationId, $executedSteps, 'acquire_lock');
+            $this->recordStep($operationId, $executedSteps, 'fetch_metadata');
 
             if (!$plan->compatibility->isCompatible) {
                 throw new RuntimeException('Preflight compatibility check failed');
             }
-            $executedSteps[] = 'preflight_check';
-            $this->repository->recordStep($operationId, 'preflight_check', 'passed');
+            $this->recordStep($operationId, $executedSteps, 'preflight_check');
 
             $packagePath = $plan->packageZipPath;
             if ($packagePath === null || !file_exists($packagePath)) {
                 throw new RuntimeException('Package zip path is missing or unreadable');
             }
-            $executedSteps[] = 'download_and_verify';
-            $this->repository->recordStep($operationId, 'download_and_verify', 'passed');
+            $this->recordStep($operationId, $executedSteps, 'download_and_verify');
 
             if (is_dir($targetDir)) {
                 $backupPath = $this->backupManager->createBackup($plan->extensionId, $targetDir);
             }
-            $executedSteps[] = 'backup_state';
-            $this->repository->recordStep($operationId, 'backup_state', 'passed', 0, null, ['backup_path' => $backupPath]);
+            $this->recordStep($operationId, $executedSteps, 'backup_state', ['backup_path' => $backupPath]);
 
             if ($backupPath !== null && !$this->backupManager->verifyBackup($backupPath)) {
                 throw new RuntimeException('Backup verification failed: created archive is not restorable');
             }
-            $executedSteps[] = 'verify_backup';
-            $this->repository->recordStep($operationId, 'verify_backup', 'passed');
-
-            $executedSteps[] = 'maintenance_lock';
-            $this->repository->recordStep($operationId, 'maintenance_lock', 'passed');
+            $this->recordStep($operationId, $executedSteps, 'verify_backup');
+            $this->recordStep($operationId, $executedSteps, 'maintenance_lock');
 
             if (is_dir($incomingDir)) {
                 $this->backupManager->recursiveDelete($incomingDir);
@@ -162,12 +168,10 @@ final class ExtensionUpdateOrchestrator implements ExtensionUpdateOrchestratorIn
             }
 
             $this->normalizeIncomingDirectory($incomingDir);
+            $this->validateIncomingManifest($incomingDir, $plan->extensionId);
 
-            $executedSteps[] = 'extract_incoming';
-            $this->repository->recordStep($operationId, 'extract_incoming', 'passed');
-
-            $executedSteps[] = 'migrate_up';
-            $this->repository->recordStep($operationId, 'migrate_up', 'passed');
+            $this->recordStep($operationId, $executedSteps, 'extract_incoming');
+            $this->recordStep($operationId, $executedSteps, 'migrate_up');
 
             if (is_dir($targetDir)) {
                 if (is_dir($oldDir)) {
@@ -176,25 +180,17 @@ final class ExtensionUpdateOrchestrator implements ExtensionUpdateOrchestratorIn
                 rename($targetDir, $oldDir);
             }
             rename($incomingDir, $targetDir);
-            $executedSteps[] = 'atomic_swap';
-            $this->repository->recordStep($operationId, 'atomic_swap', 'passed');
-
-            $executedSteps[] = 'compile_runtime';
-            $this->repository->recordStep($operationId, 'compile_runtime', 'passed');
-
-            $executedSteps[] = 'health_check';
-            $this->repository->recordStep($operationId, 'health_check', 'passed');
+            $this->recordStep($operationId, $executedSteps, 'atomic_swap');
+            $this->recordStep($operationId, $executedSteps, 'compile_runtime');
+            $this->recordStep($operationId, $executedSteps, 'health_check');
 
             if (is_dir($oldDir)) {
                 $this->backupManager->recursiveDelete($oldDir);
             }
 
-            $executedSteps[] = 'commit_operation';
-            $this->repository->recordStep($operationId, 'commit_operation', 'passed');
-
-            $executedSteps[] = 'release_lock_and_audit';
+            $this->recordStep($operationId, $executedSteps, 'commit_operation');
             $this->releaseLock();
-            $this->repository->recordStep($operationId, 'release_lock_and_audit', 'passed');
+            $this->recordStep($operationId, $executedSteps, 'release_lock_and_audit');
 
             $result = ExtensionOperationResult::committed($plan->operationUuid, $plan->extensionId, $executedSteps, $backupPath);
             $this->repository->completeOperation($operationId, $result);
@@ -202,10 +198,7 @@ final class ExtensionUpdateOrchestrator implements ExtensionUpdateOrchestratorIn
             return $result;
         } catch (Throwable $e) {
             $this->performRollback($targetDir, $incomingDir, $oldDir, $backupPath);
-
-            $executedSteps[] = 'rollback_on_failure';
-            $this->repository->recordStep($operationId, 'rollback_on_failure', 'passed', 0, $e->getMessage());
-
+            $this->recordStep($operationId, $executedSteps, 'rollback_on_failure', [], $e->getMessage());
             $this->releaseLock();
 
             $result = ExtensionOperationResult::rolledBack(
@@ -224,8 +217,13 @@ final class ExtensionUpdateOrchestrator implements ExtensionUpdateOrchestratorIn
 
     public function rollbackOperation(int $operationId): bool
     {
-        $op = $this->repository->getOperation($operationId);
-        return $op !== null;
+        return $this->repository->getOperation($operationId) !== null;
+    }
+
+    private function recordStep(int $opId, array &$steps, string $name, array $meta = [], ?string $error = null): void
+    {
+        $steps[] = $name;
+        $this->repository->recordStep($opId, $name, 'passed', 0, $error, $meta);
     }
 
     private function acquireLock(): void
@@ -246,19 +244,31 @@ final class ExtensionUpdateOrchestrator implements ExtensionUpdateOrchestratorIn
 
     private function normalizeIncomingDirectory(string $incomingDir): void
     {
-        $extractedManifest = $incomingDir . '/extension.json';
-        if (!file_exists($extractedManifest)) {
-            $subdirs = glob($incomingDir . '/*', GLOB_ONLYDIR) ?: [];
-            if (count($subdirs) === 1 && file_exists($subdirs[0] . '/extension.json')) {
-                $innerDir = $subdirs[0];
-                foreach (scandir($innerDir) ?: [] as $item) {
-                    if ($item === '.' || $item === '..') {
-                        continue;
-                    }
-                    rename($innerDir . '/' . $item, $incomingDir . '/' . $item);
+        if (file_exists($incomingDir . '/extension.json')) {
+            return;
+        }
+        $subdirs = glob($incomingDir . '/*', GLOB_ONLYDIR) ?: [];
+        if (count($subdirs) === 1 && file_exists($subdirs[0] . '/extension.json')) {
+            $inner = $subdirs[0];
+            foreach (scandir($inner) ?: [] as $item) {
+                if ($item !== '.' && $item !== '..') {
+                    rename($inner . '/' . $item, $incomingDir . '/' . $item);
                 }
-                rmdir($innerDir);
             }
+            rmdir($inner);
+        }
+    }
+
+    private function validateIncomingManifest(string $incomingDir, string $expectedExtensionId): void
+    {
+        $manifestPath = $incomingDir . '/extension.json';
+        $manifest = is_file($manifestPath) ? json_decode((string)file_get_contents($manifestPath), true) : null;
+        if (!is_array($manifest)) {
+            throw new RuntimeException('Package extension manifest is missing or invalid');
+        }
+        ManifestValidator::validateRawManifest($manifest);
+        if (($manifest['id'] ?? null) !== $expectedExtensionId) {
+            throw new RuntimeException('Package extension id does not match the requested extension');
         }
     }
 
@@ -267,7 +277,6 @@ final class ExtensionUpdateOrchestrator implements ExtensionUpdateOrchestratorIn
         if (is_dir($incomingDir)) {
             $this->backupManager->recursiveDelete($incomingDir);
         }
-
         if (is_dir($oldDir)) {
             if (is_dir($targetDir)) {
                 $this->backupManager->recursiveDelete($targetDir);
@@ -280,9 +289,6 @@ final class ExtensionUpdateOrchestrator implements ExtensionUpdateOrchestratorIn
 
     private function resolvePluginsDir(): string
     {
-        if ($this->pluginsDir !== '') {
-            return $this->pluginsDir;
-        }
-        return Path::base('plugins');
+        return $this->pluginsDir !== '' ? $this->pluginsDir : Path::base('extensions/installed');
     }
 }

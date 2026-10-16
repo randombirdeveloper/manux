@@ -40,13 +40,6 @@ final class FeatureDiscoverer
             $this->registerFromExtensionJson($extensionFile, $registry, $disabled);
         }
 
-        $moduleManifests = glob(Path::app('Modules/*/manifest.php')) ?: [];
-        foreach ($moduleManifests as $manifestFile) {
-            $manifest = ConfigLoader::loadFile($manifestFile);
-            if ($manifest instanceof FeatureManifest && !in_array($manifest->getId(), $disabled, true) && !$registry->hasManifest($manifest->getId())) {
-                $registry->registerManifest($manifest);
-            }
-        }
     }
 
     public function discoverPlugins(FeatureRegistry $registry): void
@@ -56,26 +49,6 @@ final class FeatureDiscoverer
             $this->registerFromExtensionJson($extensionFile, $registry);
         }
 
-        $externalPluginExtensions = glob(Path::base('plugins/*/extension.json')) ?: [];
-        foreach ($externalPluginExtensions as $extensionFile) {
-            $this->registerFromExtensionJson($extensionFile, $registry);
-        }
-
-        $internalPluginManifests = glob(Path::app('Plugins/*/manifest.php')) ?: [];
-        foreach ($internalPluginManifests as $manifestFile) {
-            $manifest = ConfigLoader::loadFile($manifestFile);
-            if ($manifest instanceof FeatureManifest && !$registry->hasManifest($manifest->getId())) {
-                $registry->registerManifest($manifest);
-            }
-        }
-
-        $externalPluginManifests = glob(Path::base('plugins/*/manifest.php')) ?: [];
-        foreach ($externalPluginManifests as $manifestFile) {
-            $manifest = ConfigLoader::loadFile($manifestFile);
-            if ($manifest instanceof FeatureManifest && !$registry->hasManifest($manifest->getId())) {
-                $registry->registerManifest($manifest);
-            }
-        }
     }
 
     private function registerFromExtensionJson(string $jsonPath, FeatureRegistry $registry, array $disabled = []): void

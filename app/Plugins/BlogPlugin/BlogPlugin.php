@@ -9,10 +9,8 @@ use App\Http\Router;
 use App\Plugins\BlogPlugin\Migrations\AddAiGeneratedColumnToBlogRevisionsMigration;
 use App\Plugins\BlogPlugin\Migrations\AddIsAnonymousColumnToBlogCommentsMigration;
 use App\Plugins\BlogPlugin\Migrations\CreateBlogTablesMigration;
-use App\Plugins\ConfigurablePluginInterface;
-use App\Plugins\PluginInterface;
 
-class BlogPlugin implements PluginInterface, ConfigurablePluginInterface
+class BlogPlugin
 {
     public function getName(): string
     {

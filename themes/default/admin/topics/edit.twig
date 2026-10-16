@@ -1,0 +1,199 @@
+{% do enqueue_style('admin_topics_js') %}
+{% set updateUrl = route('admin.topics.update', {'id': thread.id}) %}
+
+<div class="admin-page-container">
+    <div class="admin-page-hero">
+        <div class="admin-page-hero__main">
+            <div class="admin-page-hero__icon">
+                <i class="fa-solid fa-pen-to-square"></i>
+            </div>
+            <div>
+                <h1 class="admin-page-hero__title">
+                    <span>{{ sanitize(__('admin.modules.topics.edit_topic')) }}: {{ sanitize(localized_value(thread.title)) }}</span>
+                </h1>
+                <p class="admin-page-hero__subtitle">{{ sanitize(__('admin.modules.topics.edit_topic_desc')) }}</p>
+            </div>
+        </div>
+        <div class="admin-page-hero__actions">
+            <a href="{{ route('admin.topics') }}" class="admin-btn admin-btn--secondary">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>{{ sanitize(__('admin.common.cancel')) }}</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-6">
+            <form id="adminTopicEditForm" action="{{ updateUrl }}" method="POST" class="space-y-6">
+                {{ true ? csrf_field() : '' }}
+
+                <div class="admin-panel space-y-4">
+                    {{ admin_field('text', 'title', {'id': 'adminInputTitle', 'label': __('admin.modules.topics.topic_title'), 'value': localized_value(thread.title), 'icon': 'fa-heading', 'required': true}) }}
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="admin-field-group">
+                            <label class="admin-field-label" for="adminSelectCategory">
+                                <span>{{ sanitize(__('admin.modules.categories.title')) }}</span>
+                            </label>
+                            <div class="admin-select-wrap">
+                                <span class="admin-field-icon" aria-hidden="true"><i class="fa-solid fa-folder"></i></span>
+                                <select id="adminSelectCategory" name="category_id" data-searchable="true" class="admin-select admin-select--with-icon">
+                                    {% for c in categories ?? [] %}
+                                        <option value="{{ c.id }}" {{ thread.category_id == c.id ? 'selected' : '' }}>
+                                            {{ sanitize(localized_value(c.name)) }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                                <span class="admin-select-chevron" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span>
+                            </div>
+                        </div>
+                        <div class="admin-field-group">
+                            <label class="admin-field-label" for="adminSelectPrefix">
+                                <span>{{ sanitize(__('threads.prefix_label')) }}</span>
+                            </label>
+                            <div class="admin-select-wrap">
+                                <span class="admin-field-icon" aria-hidden="true"><i class="fa-solid fa-tags"></i></span>
+                                <select id="adminSelectPrefix" name="prefix_id" class="admin-select admin-select--with-icon">
+                                    <option value="">{{ sanitize(__('threads.no_prefix')) }}</option>
+                                    {% for p in prefixes ?? [] %}
+                                        <option value="{{ p.id }}" {{ (thread.prefix_id ?? null) == p.id ? 'selected' : '' }}>
+                                            {{ sanitize(localized_value((p.title ?? p.name ?? ''))) }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                                <span class="admin-select-chevron" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="admin-field-group">
+                        <label class="admin-field-label" for="adminSelectUser">
+                            <span>{{ sanitize(__('admin.modules.topics.owner_change')) }}</span>
+                        </label>
+                        <div class="admin-select-wrap">
+                            <span class="admin-field-icon" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
+                            <select id="adminSelectUser" name="user_id" data-searchable="true" class="admin-select admin-select--with-icon">
+                                {% for u in users ?? [] %}
+                                    <option value="{{ u.id }}" {{ thread.user_id == u.id ? 'selected' : '' }}>
+                                        {{ sanitize(u.username)  ~  ' (ID: #'  ~  u.id  ~  ')' }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <span class="admin-select-chevron" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span>
+                        </div>
+                        <p class="admin-field-help">{{ sanitize(__('admin.modules.topics.owner_change_desc')) }}</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <label class="admin-panel flex items-center justify-between p-4 cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <div class="admin-panel__icon text-emerald-400">
+                                <i class="fa-solid fa-thumbtack"></i>
+                            </div>
+                            <div>
+                                <span class="block text-xs font-bold text-white">{{ sanitize(__('threads.pin_label')) }}</span>
+                                <span class="block text-[11px] text-dark-muted">{{ sanitize(__('admin.modules.topics.pin_keep')) }}</span>
+                            </div>
+                        </div>
+                        <div class="relative inline-flex items-center shrink-0">
+                            <input type="checkbox" id="togglePinned" name="is_pinned" value="1" {{ (thread.is_pinned is not empty) ? 'checked' : '' }} class="sr-only peer">
+                            <div class="custom-switch-track switch-emerald"></div>
+                        </div>
+                    </label>
+
+                    <label class="admin-panel flex items-center justify-between p-4 cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <div class="admin-panel__icon text-amber-400">
+                                <i class="fa-solid fa-lock"></i>
+                            </div>
+                            <div>
+                                <span class="block text-xs font-bold text-white">{{ sanitize(__('threads.lock_label')) }}</span>
+                                <span class="block text-[11px] text-dark-muted">{{ sanitize(__('admin.modules.topics.lock_comment')) }}</span>
+                            </div>
+                        </div>
+                        <div class="relative inline-flex items-center shrink-0">
+                            <input type="checkbox" id="toggleLocked" name="is_locked" value="1" {{ (thread.is_locked is not empty) ? 'checked' : '' }} class="sr-only peer">
+                            <div class="custom-switch-track switch-amber"></div>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="admin-panel space-y-3">
+                    <div class="flex items-center justify-between border-b border-dark-border/60 pb-3">
+                        <label class="form-label flex items-center gap-2 m-0">
+                            <i class="fa-solid fa-align-left text-brand-400"></i>
+                            <span>{{ sanitize(__('admin.modules.topics.content')) }}</span>
+                        </label>
+                        <button type="button" id="adminBtnToggleCode" class="admin-btn admin-btn--secondary py-1 px-2.5">
+                            <i class="fa-solid fa-code"></i>
+                            <span>{{ sanitize(__('admin.modules.topics.editor_code_toggle')) }}</span>
+                        </button>
+                    </div>
+
+                    {{ file_include('theme.default.admin_wysiwyg_toolbar', _context) }}
+
+                    <div id="adminEditorVisual" contenteditable="true" class="min-h-[220px] max-h-[400px] overflow-y-auto bg-dark-bg border border-dark-border/80 rounded-xl p-4 text-sm text-white focus:outline-none focus:border-brand-500 leading-relaxed shadow-inner">
+                        {{ sanitize(localized_value((thread.content ?? ''))) }}
+                    </div>
+
+                    <textarea id="adminInputContent" name="content" rows="8" class="hidden">{{ sanitize(localized_value((thread.content ?? ''))) }}</textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <button type="submit" class="admin-btn admin-btn--primary px-6 py-3">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>{{ sanitize(__('admin.common.save')) }}</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="lg:col-span-5 space-y-6 sticky top-6">
+            <div class="admin-panel space-y-5">
+                <div class="flex items-center justify-between border-b border-dark-border/60 pb-3">
+                    <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-400">
+                        <i class="fa-solid fa-eye text-sm"></i>
+                        <span>{{ sanitize(__('admin.modules.topics.admin_sim_title')) }}</span>
+                    </div>
+                    <span class="badge badge-emerald">{{ sanitize(__('threads.instant_view')) }}</span>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="adminPreviewPrefixBadge" class="hidden badge badge-primary">
+                            <i class="fa-solid fa-tag mr-1"></i><span id="adminPreviewPrefixText">{{ sanitize(__('threads.no_prefix')) }}</span>
+                        </span>
+                        <span id="adminPreviewCategoryBadge" class="badge">
+                            <i class="fa-solid fa-folder mr-1 text-amber-400"></i><span id="adminPreviewCategoryText">{{ sanitize(__('messages.default_category')) }}</span>
+                        </span>
+                        <span id="adminPreviewPinnedBadge" class="{{ (thread.is_pinned is not empty) ? '' : 'hidden' }} badge badge-emerald">
+                            <i class="fa-solid fa-thumbtack mr-1"></i>{{ sanitize(__('threads.pin_label')) }}
+                        </span>
+                        <span id="adminPreviewLockedBadge" class="{{ (thread.is_locked is not empty) ? '' : 'hidden' }} badge badge-amber">
+                            <i class="fa-solid fa-lock mr-1"></i>{{ sanitize(__('threads.lock_label')) }}
+                        </span>
+                    </div>
+
+                    <h2 id="adminPreviewTitle" class="text-lg font-bold text-white leading-snug m-0 break-words">
+                        {{ sanitize(localized_value(thread.title)) }}
+                    </h2>
+
+                    <div class="flex items-center gap-3 text-xs text-dark-muted border-b border-dark-border/40 pb-3 pt-1">
+                        <div class="w-7 h-7 rounded-full bg-brand-600/30 text-brand-300 font-bold flex items-center justify-center text-xs">
+                            A
+                        </div>
+                        <div>
+                            <span id="adminPreviewAuthorName" class="font-bold text-white">{{ sanitize(__('threads.sys_admin')) }}</span>
+                            <span class="text-[10px] text-dark-muted block">{{ sanitize(__('messages.created')) }}: {{ sanitize(thread.created_at) }} • {{ thread.views ?? 0 }} {{ sanitize(__('messages.views')) }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="adminPreviewContent" class="text-xs text-dark-muted leading-relaxed space-y-2 min-h-[80px] p-3 rounded-xl bg-dark-bg/60 border border-dark-border/40 break-words">
+                    {{ sanitize(__('admin.modules.topics.admin_saved_preview')) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Adapters\Extension\ExtensionSourceFactory;
 use App\Console\CommandInterface;
 use App\Database\Connection;
 use App\I18n\Translator;
 use Framework\Adapter\Database\MigrationCoordinator;
-use Framework\Adapter\Source\LocalDirectoryExtensionSource;
+use Framework\Engine\ManifestDiscoveryService;
 use Framework\Contracts\Extension\MigrationContributorInterface;
 use Throwable;
 
@@ -41,14 +42,10 @@ final class ExtensionMigrateCommand implements CommandInterface
     public function execute(array $args): int
     {
         try {
-            $source = new LocalDirectoryExtensionSource([
-                \App\Core\Path::app('Modules'),
-                \App\Core\Path::app('Plugins'),
-                \App\Core\Path::base('plugins'),
-            ]);
+            $discovery = new ManifestDiscoveryService((new ExtensionSourceFactory())->createSources());
 
             $migrationsByExtension = [];
-            foreach ($source->discover() as $manifest) {
+            foreach ($discovery->discover() as $manifest) {
                 $providerClass = $manifest->getProviderClass();
                 if (class_exists($providerClass)) {
                     $provider = new $providerClass();

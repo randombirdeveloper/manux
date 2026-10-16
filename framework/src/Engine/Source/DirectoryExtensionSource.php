@@ -6,6 +6,7 @@ namespace Framework\Engine\Source;
 
 use Framework\Contracts\Extension\ExtensionSourceInterface;
 use Framework\Engine\ManifestHydrator;
+use Framework\Engine\ManifestValidator;
 
 final class DirectoryExtensionSource implements ExtensionSourceInterface
 {
@@ -19,6 +20,8 @@ final class DirectoryExtensionSource implements ExtensionSourceInterface
         $this->directories = is_array($directories) ? $directories : [$directories];
         $this->hydrator = $hydrator ?? new ManifestHydrator();
     }
+
+    private static array $manifestCache = [];
 
     public function discover(): iterable
     {
@@ -48,6 +51,12 @@ final class DirectoryExtensionSource implements ExtensionSourceInterface
                     continue;
                 }
 
+                $cacheKey = $manifestPath . ':' . (int)@filemtime($manifestPath) . ':' . (int)@filesize($manifestPath);
+                if (isset(self::$manifestCache[$cacheKey])) {
+                    $manifests[] = self::$manifestCache[$cacheKey];
+                    continue;
+                }
+
                 $raw = file_get_contents($manifestPath);
                 if ($raw === false) {
                     continue;
@@ -58,7 +67,10 @@ final class DirectoryExtensionSource implements ExtensionSourceInterface
                     continue;
                 }
 
-                $manifests[] = $this->hydrator->hydrate($data, $packageDir);
+                ManifestValidator::validateRawManifest($data);
+                $hydrated = $this->hydrator->hydrate($data, $packageDir);
+                self::$manifestCache[$cacheKey] = $hydrated;
+                $manifests[] = $hydrated;
             }
         }
 

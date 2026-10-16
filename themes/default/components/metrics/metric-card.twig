@@ -1,0 +1,29 @@
+{% set metric = metric ?? null %}
+{% if not (metric == null) %}
+{% set id = sanitize(metric.getId()) %}
+{% set icon = sanitize(metric.getIcon()) %}
+{% set label = sanitize(__(metric.getLabelKey())) %}
+{% set formattedValue = sanitize(metric.getFormattedValue()) %}
+{% set title = metric.getTitle() != null ? sanitize(metric.getTitle()) : '' %}
+{% set href = metric.getHref() != null ? sanitize(metric.getHref()) : '' %}
+{% set isText = metric.getValueFormat() == 'text' %}
+{% set valueClass = 'stat-metric-value'  ~  (isText ? ' stat-metric-value--text' : '') %}
+{% set toneClass = metric.getTone() != 'neutral' ? ' stat-metric-card--'  ~  sanitize(metric.getTone()) : '' %}
+{% if href != '' %}
+<a href="{{ href }}" class="stat-metric-card{{ toneClass }}" data-stat-card="{{ id }}"{{ title != '' ? ' title="'  ~  title  ~  '"' : '' }}>
+{% else %}
+<div class="stat-metric-card{{ toneClass }}" data-stat-card="{{ id }}"{{ title != '' ? ' title="'  ~  title  ~  '"' : '' }}>
+{% endif %}
+    <div class="stat-metric-icon">
+        <i class="fa-solid fa-{{ icon }}" aria-hidden="true"></i>
+    </div>
+    <div class="stat-metric-content">
+        <div class="{{ valueClass }}"{{ title != '' ? ' title="'  ~  title  ~  '"' : '' }}>{{ formattedValue }}</div>
+        <div class="stat-metric-label" data-i18n-key="{{ sanitize(metric.getLabelKey()) }}">{{ label }}</div>
+    </div>
+{% if href != '' %}
+</a>
+{% else %}
+</div>
+{% endif %}
+{% endif %}

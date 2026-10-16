@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Plugins\ReactionsPlugin;
 
-use App\Plugins\PluginInterface;
 
-final class ReactionsPlugin implements PluginInterface
+final class ReactionsPlugin
 {
     public function getName(): string
     {

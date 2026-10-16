@@ -254,12 +254,22 @@ class Container implements ContainerInterface, ServiceBinderInterface, ScopedCon
         return Path::base($relativePath);
     }
 
-    public function requireCapability(string $capability): void
+    public function requireCapability(string $capability): void {}
+
+    private array $tags = [];
+
+    public function addContribution(ContributionEnvelope $contribution): void {}
+
+    public function contribute(mixed $contribution): void {}
+
+    public function tag(string $serviceId, string $tag, array $attributes = []): void
     {
+        $this->tags[$tag][] = ['service' => $serviceId, 'attributes' => $attributes];
     }
 
-    public function addContribution(ContributionEnvelope $contribution): void
+    public function getTagged(string $tag): array
     {
+        return $this->tags[$tag] ?? [];
     }
 
     public function getEnvironment(): string
@@ -276,11 +286,7 @@ class Container implements ContainerInterface, ServiceBinderInterface, ScopedCon
     {
         if ($this->registry->hasDeferred($id)) {
             $provider = $this->registry->popDeferred($id);
-            if (is_string($provider)) {
-                $instance = new $provider();
-            } else {
-                $instance = $provider;
-            }
+            $instance = is_string($provider) ? new $provider() : $provider;
             if ($instance instanceof DeferredServiceProviderInterface || method_exists($instance, 'register')) {
                 $instance->register($this);
             }

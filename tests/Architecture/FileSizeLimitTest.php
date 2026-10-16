@@ -15,9 +15,6 @@ final class FileSizeLimitTest extends TestCase
     private const ALLOWLIST = [
         'app/Http/Controllers/Web/Forum/ThreadDetailPresenter.php' => ['reason' => 'Discussion presentation pipeline'],
         'app/View/Components/Forum/DiscussionToolbarRenderer.php' => ['reason' => 'Discussion toolbar template renderer'],
-        'app/Services/DiscussionQueryService.php' => ['reason' => 'Core discussion query service'],
-        'app/Plugins/BlogPlugin/Components/BlogSliderComponent.php' => ['reason' => 'Blog slider multi-tenant component'],
-        'app/View/Components/Forum/CategoryListComponent.php' => ['reason' => 'Category hierarchy and accordion component renderer'],
     ];
 
     public function testFirstPartySourceFilesDoNotExceedLineLimit(): void

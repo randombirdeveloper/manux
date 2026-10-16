@@ -26,14 +26,38 @@ final class FileLoader
         self::ensureLoaded();
 
         if (isset(self::$registry[$nameOrPath])) {
-            return Path::base((string) self::$registry[$nameOrPath]);
+            return self::resolveExistingAlternate(Path::base((string) self::$registry[$nameOrPath]));
         }
 
         if (file_exists($nameOrPath)) {
             return $nameOrPath;
         }
 
-        return Path::base($nameOrPath);
+        $directAlt = self::resolveExistingAlternate($nameOrPath);
+        if ($directAlt !== $nameOrPath && file_exists($directAlt)) {
+            return $directAlt;
+        }
+
+        return self::resolveExistingAlternate(Path::base($nameOrPath));
+    }
+
+    private static function resolveExistingAlternate(string $path): string
+    {
+        if (file_exists($path)) {
+            return $path;
+        }
+        if (str_ends_with($path, '.php')) {
+            $twigPath = substr($path, 0, -4) . '.twig';
+            if (file_exists($twigPath)) {
+                return $twigPath;
+            }
+        } elseif (str_ends_with($path, '.twig')) {
+            $phpPath = substr($path, 0, -5) . '.php';
+            if (file_exists($phpPath)) {
+                return $phpPath;
+            }
+        }
+        return $path;
     }
 
     public static function has(string $name): bool

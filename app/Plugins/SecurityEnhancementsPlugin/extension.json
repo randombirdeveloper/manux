@@ -2,7 +2,7 @@
     "id": "security_enhancements",
     "type": "plugin",
     "version": "1.0.0",
-    "contractVersion": "3.0",
+    "contractVersion": "4.0",
     "provider": "App\\Plugins\\SecurityEnhancementsPlugin\\SecurityEnhancementsPluginServiceProvider",
     "dependencies": {
         "required": [
@@ -17,18 +17,29 @@
         }
     },
     "resources": {
+        "config": null,
         "routes": [
-            "Infrastructure/Http/Routes/web.php",
-            "Infrastructure/Http/Routes/api.php"
+            {
+                "path": "Infrastructure/Http/Routes/web.php",
+                "registration": "provider"
+            },
+            {
+                "path": "Infrastructure/Http/Routes/api.php",
+                "registration": "provider"
+            }
         ],
         "translations": [
-            "Resources/lang"
-        ]
+            {
+                "path": "Resources/lang",
+                "registration": "provider"
+            }
+        ],
+        "views": [],
+        "assets": []
     },
     "capabilities": [
         "database"
     ],
-    "minFrameworkVersion": "1.0.0",
     "name": "Security Enhancements",
     "activation": {
         "mode": "opt_in",
@@ -40,5 +51,18 @@
         "extensions": [],
         "packages": []
     },
-    "contributions": []
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    },
+    "author": "Security Lab",
+    "description": "Geolocation logging, progressive rate limiting, and session security."
 }

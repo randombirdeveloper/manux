@@ -1,0 +1,82 @@
+{% set results = (results ?? []) %}
+{% set viewMode = (viewMode ?? (view ?? 'compact')) %}
+{% set query = (query ?? '') %}
+<div class="search-results-list search-results-list--{{ viewMode == 'card' ? 'card' : 'compact' }}">
+    {% for item in results %}
+        {% set itemTitle = normalize_title((item['title'] ?? '')) %}
+{% set itemSnippet = localized_value((item['snippet'] ?? '')) %}
+{% set itemAuthor = safe_text((item['author_name'] ?? '')) %}
+{% set itemCreatedAt = (item['created_at'] ?? '') %}
+{% set itemDate = true ? format_localized_date(itemCreatedAt) : substr(itemCreatedAt, 0, 10) %}
+{% set itemUrl = (item['target_url'] ?? '#') %}
+{% set itemCategory = safe_text((item['category_name'] ?? '')) %}
+{% set itemType = (item['type'] ?? 'thread') %}
+{% set matchingPostId = ((item['matching_post_id'] is defined and item['matching_post_id'] is not null)) and is_numeric(item['matching_post_id']) ? item['matching_post_id'] : null %}
+{% set itemPostNumber = ((item['post_number'] is defined and item['post_number'] is not null)) and is_numeric(item['post_number']) ? item['post_number'] : 0 %}
+        <article class="search-result-card">
+            <div class="search-result-card__header">
+                <div class="search-result-card__title-row">
+                    {% if itemType == 'post' or matchingPostId != null %}
+                        <span class="badge badge--neutral">
+                            <i class="fa-regular fa-comment mr-1" aria-hidden="true"></i>{{ sanitize(__('admin.analytics.posts')) }}
+                        </span>
+                    {% else %}
+                        <span class="badge badge--primary">
+                            <i class="fa-solid fa-layer-group mr-1" aria-hidden="true"></i>{{ sanitize(__('admin.nav.topics')) }}
+                        </span>
+                    {% endif %}
+                    <h2 class="search-result-card__title">
+                        <a href="{{ sanitize(itemUrl) }}">
+                            {{ itemTitle }}
+                        </a>
+                    </h2>
+                </div>
+                {% if itemCategory != '' %}
+                    <span class="badge badge--ghost">
+                        <i class="fa-solid fa-folder mr-1" aria-hidden="true"></i>
+                        <span>{{ itemCategory }}</span>
+                    </span>
+                {% endif %}
+            </div>
+
+            {% if itemSnippet != '' %}
+                <p class="search-result-card__snippet">
+                    {{ (query != '' ? preg_replace('/('  ~  preg_replace('/([.\+*?\[^\]$(){}=!<>|:\\/-])/', '\\$1', trim(query))  ~  ')/iu', '<mark>$1</mark>', sanitize(itemSnippet)) : sanitize(itemSnippet)) }}
+                </p>
+            {% endif %}
+
+            <div class="search-result-card__footer">
+                <div class="search-result-card__meta">
+                    <span class="search-result-card__author">
+                        <i class="fa-regular fa-user" aria-hidden="true"></i>
+                        <span>{{ itemAuthor }}</span>
+                    </span>
+                    <time datetime="{{ sanitize(itemCreatedAt) }}" class="inline-flex items-center gap-1">
+                        <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                        <span>{{ sanitize(itemDate) }}</span>
+                    </time>
+                    {% if itemType == 'post' and itemPostNumber > 0 %}
+                        <span class="text-primary font-medium">
+                            {{ sanitize(__('search_engine.in_post', {'number': itemPostNumber})) }}
+                        </span>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <a href="{{ sanitize(itemUrl) }}" class="search-result-card__action-btn">
+                        {% if itemType == 'post' or matchingPostId != null %}
+                            <span>{{ sanitize(__('search_engine.jump_to_post')) }}</span>
+                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        {% elseif itemType == 'blog' %}
+                            <span>{{ sanitize(__('blog.read_more')) }}</span>
+                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        {% else %}
+                            <span>{{ sanitize(__('search_engine.view_thread')) }}</span>
+                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        {% endif %}
+                    </a>
+                </div>
+            </div>
+        </article>
+    {% endfor %}
+</div>

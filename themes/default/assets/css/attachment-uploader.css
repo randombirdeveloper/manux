@@ -78,6 +78,11 @@
     margin-top: 1rem;
 }
 
+.attachment-items-grid:empty {
+    display: none;
+    margin-top: 0;
+}
+
 @keyframes attachmentItemEnter {
     from {
         opacity: 0;

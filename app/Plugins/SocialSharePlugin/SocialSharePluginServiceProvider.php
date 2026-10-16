@@ -60,5 +60,15 @@ final class SocialSharePluginServiceProvider implements FeatureProviderInterface
 
     public function boot(RuntimeContext $context): void
     {
+        SocialSharePlugin::setAttached(true);
+    }
+
+    public static function render(string $url, string $title): string
+    {
+        $service = function_exists('app') && app()->has(SocialShareService::class)
+            ? app(SocialShareService::class)
+            : new SocialShareService();
+
+        return $service->renderDropdown($url, $title);
     }
 }

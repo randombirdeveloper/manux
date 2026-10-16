@@ -1,0 +1,59 @@
+{% set conversations = conversations ?? [] %}
+{% set activeConversationId = (activeConversationId ?? 0) %}
+{% set activeConversation = activeConversation ?? null %}
+{% set messages = messages ?? [] %}
+{% set targetUserId = (targetUserId ?? 0) %}
+{% set targetUser = targetUser ?? null %}
+{% set totalUnread = (totalUnread ?? 0) %}
+{% set currentUserId = (currentUserId ?? 0) %}
+{% set csrfToken = true
+    ? csrf_token()
+    : '' %}
+{% set hasActiveChat = activeConversation != null or targetUser != null %}
+{% set recipientData = activeConversation['recipient'] ?? (targetUser ?? []) %}
+{% set recipientId = (recipientData['id'] ?? 0) %}
+{% set recipientName = (recipientData['username'] ?? __('admin.common.admin_user')) %}
+{% set recipientRawAvatar = (recipientData['avatar_url'] ?? (recipientData['avatar'] ?? '')) %}
+{% set recipientAvatar = avatar_url(recipientRawAvatar) ?: '/assets/avatars/default.png' %}
+{% set recipientInitials = mb_strtoupper(mb_substr(recipientName != '' ? recipientName : 'U', 0, 2, 'UTF-8'), 'UTF-8') %}
+{% set profileUrl = recipientId > 0 and true
+    ? route('user.profile', {'username': recipientName, 'id': recipientId})
+    : '#' %}
+<div class="site-container dm-page-wrapper">
+    <div id="dm-messenger-app"
+         class="dm-container {{ hasActiveChat ? 'dm-show-chat' : '' }}"
+         data-current-user-id="{{ currentUserId }}"
+         data-active-cid="{{ activeConversationId }}"
+         data-recipient-id="{{ recipientId }}"
+         data-csrf="{{ sanitize(csrfToken) }}"
+         data-endpoint-send="{{ sanitize(endpoint_url('api.v1.post.dm.send')) }}"
+         data-endpoint-conversations="{{ sanitize(endpoint_url('api.v1.get.dm.conversations')) }}"
+         data-endpoint-messages="{{ sanitize(endpoint_url('api.v1.get.dm.messages')) }}"
+         data-endpoint-delete="{{ sanitize(endpoint_url('api.v1.post.dm.delete')) }}"
+         data-endpoint-read="{{ sanitize(endpoint_url('api.v1.post.dm.read')) }}"
+         data-endpoint-typing="{{ sanitize(endpoint_url('api.v1.post.dm.typing')) }}"
+         data-endpoint-seen="{{ sanitize(endpoint_url('api.v1.post.dm.seen')) }}"
+         data-endpoint-stream="{{ sanitize(endpoint_url('api.v1.get.realtime.stream', {'channel': 'dm_'})) }}"
+         data-endpoint-recipients="{{ sanitize(endpoint_url('api.v1.get.dm.recipients')) }}"
+         data-i18n-delete-confirm="{{ sanitize(__('messages.dm_delete_confirm')) }}"
+         data-i18n-deleted="{{ sanitize(__('messages.dm_deleted')) }}"
+         data-i18n-typing="{{ sanitize(__('messages.dm_typing', {'username': ':username'})) }}"
+         data-i18n-confirm-yes="{{ sanitize(__('admin.common.confirm_yes')) }}"
+         data-i18n-cancel="{{ sanitize(__('admin.common.cancel')) }}"
+         data-i18n-new-messages="{{ sanitize(__('messages.dm_new_messages')) }}"
+         data-i18n-search-no-results="{{ sanitize(__('messages.dm_search_no_results')) }}"
+         data-i18n-send-failed="{{ sanitize(__('messages.dm_send_failed')) }}"
+         data-i18n-sending="{{ sanitize(__('messages.dm_sending')) }}"
+         data-i18n-error-title="{{ sanitize(__('messages.error.title')) }}"
+         data-i18n-online="{{ sanitize(__('messages.dm_online')) }}"
+         data-i18n-offline="{{ sanitize(__('messages.dm_offline')) }}"
+         data-i18n-type-message="{{ sanitize(__('messages.dm_type_message')) }}"
+         data-i18n-no-conversations="{{ sanitize(__('messages.dm_no_conversations')) }}">
+
+        {{ render_partial('messages/partials/sidebar', {'conversations': conversations, 'activeConversationId': activeConversationId, 'targetUser': targetUser, 'totalUnread': totalUnread, 'recipientId': recipientId, 'recipientName': recipientName, 'recipientAvatar': recipientAvatar, 'recipientInitials': recipientInitials}) }}
+
+        {{ render_partial('messages/partials/chat-area', {'hasActiveChat': hasActiveChat, 'activeConversationId': activeConversationId, 'recipientId': recipientId, 'recipientName': recipientName, 'recipientAvatar': recipientAvatar, 'recipientInitials': recipientInitials, 'profileUrl': profileUrl, 'messages': messages}) }}
+    </div>
+</div>
+
+<script type="module" src="/themes/default/assets/js/pages/messages.js"></script>

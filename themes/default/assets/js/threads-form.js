@@ -44,6 +44,135 @@
         const previewAdultBadge = composerRoot.querySelector('#previewAdultBadge');
         const previewContent = composerRoot.querySelector('#previewContent');
 
+        const inputSeoTitle = form.querySelector('#inputSeoMetaTitle') || form.querySelector('input[name="seo_meta_title"]');
+        const inputSeoDesc = form.querySelector('#inputSeoMetaDesc') || form.querySelector('textarea[name="seo_meta_description"]');
+        const inputSeoKeywords = form.querySelector('#inputSeoMetaKeywords') || form.querySelector('input[name="seo_meta_keywords"]');
+        const seoTitleCounter = form.querySelector('#seoThreadTitleCount');
+        const seoDescCounter = form.querySelector('#seoThreadDescCount');
+
+        const SEO_STOPWORDS = new Set([
+            've', 'ile', 'bir', 'bu', 'şu', 'o', 'için', 'gibi', 'kadar', 'daha',
+            'çok', 'en', 'ama', 'fakat', 'ancak', 'lakin', 'veya', 'ya', 'yahut',
+            'da', 'de', 'ki', 'mi', 'mı', 'mu', 'mü', 'ne', 'nasıl', 'neden',
+            'niçin', 'niye', 'kim', 'hangi', 'nereye', 'nerede', 'nereden', 'her',
+            'hiç', 'hiçbir', 'bazı', 'tüm', 'bütün', 'olan', 'olarak', 'oldu',
+            'olur', 'olup', 'olmak', 'olması', 'var', 'yok', 'değil', 'ben', 'sen',
+            'biz', 'siz', 'onlar', 'bana', 'sana', 'bize', 'size', 'bunu', 'şunu',
+            'onu', 'böyle', 'şöyle', 'öyle', 'sonra', 'önce', 'üzere', 'göre',
+            'karşı', 'rağmen', 'doğru', 'beri', 'ait', 'ise', 'hem', 'bile',
+            'sadece', 'yalnız', 'acaba', 'belki', 'çünkü', 'eğer', 'kez', 'defa',
+            'şey', 'the', 'and', 'for', 'that', 'this', 'with', 'from', 'your',
+            'have', 'has', 'had', 'are', 'was', 'were', 'will', 'would', 'can',
+            'could', 'should', 'not', 'but', 'what', 'all', 'when', 'where', 'who',
+            'which', 'there', 'their', 'they', 'them', 'then', 'than', 'into',
+            'about', 'more', 'some', 'such', 'only', 'other', 'new', 'one', 'two',
+            'may', 'out', 'use', 'how', 'our', 'you', 'his', 'her', 'its', 'der',
+            'die', 'das', 'und', 'den', 'von', 'zu', 'mit', 'sich', 'auf', 'für',
+            'ist', 'im', 'dem', 'nicht', 'ein', 'eine', 'als', 'auch', 'es', 'an',
+            'http', 'https', 'www', 'com', 'org', 'net', 'quot', 'amp', 'nbsp'
+        ]);
+
+        function stripToPlainText(raw) {
+            if (!raw) return '';
+            return String(raw)
+                .replace(/\[\/?[a-zA-Z0-9_=-]+(?:\s+[^\]]*)?\]/g, ' ')
+                .replace(/<[^>]*>/g, ' ')
+                .replace(/&(nbsp|amp|quot|#39|lt|gt);/gi, ' ')
+                .replace(/https?:\/\/\S+/gi, ' ')
+                .replace(/[\u200B-\u200D\uFEFF]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function getRawEditorText() {
+            const richContainer = form.querySelector('[data-rich-editor="true"]');
+            const instance = richContainer?._richEditorInstance;
+            if (instance && typeof instance.getPreviewHtml === 'function') {
+                const html = instance.getPreviewHtml();
+                if (html && !html.includes('rich-editor-preview-placeholder')) {
+                    return stripToPlainText(html);
+                }
+            }
+            if (inputContent && inputContent.value.trim() !== '') {
+                return stripToPlainText(inputContent.value);
+            }
+            if (editableSurface) {
+                return stripToPlainText(editableSurface.innerHTML);
+            }
+            return '';
+        }
+
+        function generateSeoTitle(title) {
+            const clean = stripToPlainText(title);
+            if (!clean) return '';
+            return clean.length <= 70 ? clean : clean.slice(0, 70).trim();
+        }
+
+        function generateSeoDescription(contentText, fallbackTitle) {
+            const source = contentText || stripToPlainText(fallbackTitle);
+            if (!source) return '';
+            if (source.length <= 160) return source;
+            let slice = source.slice(0, 157);
+            const lastSpace = slice.lastIndexOf(' ');
+            if (lastSpace > 95) {
+                slice = slice.slice(0, lastSpace);
+            }
+            return slice.replace(/[.,;:\-\s]+$/, '') + '...';
+        }
+
+        function extractTopSeoKeywords(titleText, contentText) {
+            const combined = (stripToPlainText(titleText) + ' ' + stripToPlainText(titleText) + ' ' + (contentText || ''))
+                .replace(/İ/g, 'i')
+                .replace(/I/g, 'ı')
+                .toLowerCase();
+            const matches = combined.match(/[a-z0-9çğıöşüâîûäöß]{3,}/gi);
+            if (!matches || matches.length === 0) return '';
+            const counts = Object.create(null);
+            for (let i = 0; i < matches.length; i++) {
+                const word = matches[i];
+                if (/^\d+$/.test(word) || SEO_STOPWORDS.has(word)) continue;
+                counts[word] = (counts[word] || 0) + 1;
+            }
+            const sorted = Object.keys(counts).sort(function(a, b) {
+                return counts[b] - counts[a];
+            });
+            return sorted.slice(0, 7).join(', ');
+        }
+
+        function updateSeoCounters() {
+            if (seoTitleCounter && inputSeoTitle) {
+                seoTitleCounter.textContent = inputSeoTitle.value.length + ' / 70';
+            }
+            if (seoDescCounter && inputSeoDesc) {
+                seoDescCounter.textContent = inputSeoDesc.value.length + ' / 160';
+            }
+        }
+
+        function syncAutoSeoFields() {
+            if (!inputSeoTitle && !inputSeoDesc && !inputSeoKeywords) return;
+            const titleVal = inputTitle ? inputTitle.value.trim() : '';
+            const contentVal = getRawEditorText();
+
+            if (inputSeoTitle && inputSeoTitle.dataset.seoAuto !== 'false') {
+                inputSeoTitle.value = generateSeoTitle(titleVal);
+            }
+            if (inputSeoDesc && inputSeoDesc.dataset.seoAuto !== 'false') {
+                inputSeoDesc.value = generateSeoDescription(contentVal, titleVal);
+            }
+            if (inputSeoKeywords && inputSeoKeywords.dataset.seoAuto !== 'false') {
+                inputSeoKeywords.value = extractTopSeoKeywords(titleVal, contentVal);
+            }
+            updateSeoCounters();
+        }
+
+        [inputSeoTitle, inputSeoDesc, inputSeoKeywords].forEach(function(seoInput) {
+            if (!seoInput) return;
+            seoInput.addEventListener('input', function() {
+                seoInput.dataset.seoAuto = seoInput.value.trim() === '' ? 'true' : 'false';
+                updateSeoCounters();
+            });
+        });
+
         let isPreviewOpen = previewPanel ? !previewPanel.classList.contains('hidden') : false;
 
         function isPreviewActive() {
@@ -185,6 +314,7 @@
 
         if (inputTitle) {
             inputTitle.addEventListener('input', function() {
+                syncAutoSeoFields();
                 if (isPreviewActive()) updateTitle();
             });
         }
@@ -224,6 +354,7 @@
 
         if (inputContent) {
             inputContent.addEventListener('input', function() {
+                syncAutoSeoFields();
                 if (isPreviewActive()) syncPreviewContent();
             });
         }
@@ -233,6 +364,7 @@
                 clearTimeout(editableDebounceTimer);
                 editableDebounceTimer = setTimeout(function() {
                     inputContent.value = sanitizeEditorMarkup(editableSurface.innerHTML);
+                    syncAutoSeoFields();
                     if (isPreviewActive()) {
                         syncPreviewContent();
                     }
@@ -241,6 +373,7 @@
 
             form.addEventListener('submit', function() {
                 inputContent.value = sanitizeEditorMarkup(editableSurface.innerHTML);
+                syncAutoSeoFields();
             });
         }
 
@@ -316,11 +449,13 @@
         if (editableSurface) editableSurface.addEventListener('input', queueDraftSave);
         form.addEventListener('rich-editor:change', function(e) {
             queueDraftSave();
+            syncAutoSeoFields();
             if (isPreviewActive()) {
                 syncPreviewContent();
             }
         });
         form.addEventListener('rich-editor:ready', function(e) {
+            syncAutoSeoFields();
             if (isPreviewActive()) {
                 syncPreviewContent();
             }
@@ -332,6 +467,8 @@
                 e.stopImmediatePropagation();
                 return false;
             }
+
+            syncAutoSeoFields();
 
             const titleVal = inputTitle ? inputTitle.value.trim() : '';
             const rawContentVal = inputContent ? inputContent.value.trim() : (editableSurface ? editableSurface.innerHTML : '');
@@ -392,6 +529,7 @@
         });
 
         updateOptionCards();
+        syncAutoSeoFields();
 
         if (isPreviewActive()) {
             refreshPreview();

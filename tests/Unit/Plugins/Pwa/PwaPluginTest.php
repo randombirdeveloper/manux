@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit\Plugins\Pwa;
 
 use App\Core\Container;
-use App\Plugins\PluginInterface;
 use App\Plugins\PwaPlugin\PwaPlugin;
+use App\Plugins\PwaPlugin\PwaPluginServiceProvider;
+use Framework\Contracts\Extension\ExtensionProviderInterface;
 use PHPUnit\Framework\TestCase;
 
 final class PwaPluginTest extends TestCase
@@ -25,9 +26,9 @@ final class PwaPluginTest extends TestCase
         $this->plugin->detach();
     }
 
-    public function testPluginImplementsPluginInterface(): void
+    public function testManifestProviderImplementsExtensionProviderInterface(): void
     {
-        self::assertInstanceOf(PluginInterface::class, $this->plugin);
+        self::assertInstanceOf(ExtensionProviderInterface::class, new PwaPluginServiceProvider());
     }
 
     public function testPluginMetadata(): void

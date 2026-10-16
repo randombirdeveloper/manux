@@ -3,7 +3,7 @@
     "name": "Cross-Platform Migration Center",
     "type": "module",
     "version": "1.0.0",
-    "contractVersion": "3.0",
+    "contractVersion": "4.0",
     "provider": "App\\Modules\\Migration\\MigrationServiceProvider",
     "activation": {
         "mode": "opt_in",
@@ -34,22 +34,45 @@
         "translations"
     ],
     "resources": {
+        "config": null,
         "routes": [
             {
                 "path": "Infrastructure/Http/Routes/web.php",
-                "scope": "web"
+                "scope": "web",
+                "registration": "declarative"
             },
             {
                 "path": "Infrastructure/Http/Routes/api.php",
-                "scope": "api"
+                "scope": "api",
+                "registration": "declarative"
             }
         ],
         "translations": [
             {
                 "path": "Resources/lang",
-                "namespace": "migration"
+                "namespace": "migration",
+                "registration": "declarative"
             }
-        ]
+        ],
+        "views": [],
+        "assets": []
     },
-    "contributions": []
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    },
+    "requires": {
+        "framework": "^2.0",
+        "php": ">=8.3",
+        "extensions": [],
+        "packages": []
+    }
 }

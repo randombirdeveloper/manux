@@ -178,11 +178,18 @@ final class ThreadPollCardComponent extends AbstractComponent
         $html .= "<h3 class='poll-card__title text-lg font-bold text-main mb-3 leading-snug'>{$question}</h3>";
 
         if ($notice !== null) {
-            $safeNotice = sanitize($notice);
-            $html .= "<div class='p-3 mb-4 rounded-xl bg-primary/10 border border-primary/20 text-xs text-primary font-medium flex items-center gap-2' data-poll-notice>
-                <i class='fa-solid fa-circle-info' aria-hidden='true'></i>
-                <span>{$safeNotice}</span>
-            </div>";
+            $html .= renderStatusCard([
+                'variant' => 'info',
+                'icon' => 'fa-solid fa-circle-info',
+                'message' => $notice,
+                'compact' => true,
+                'minimal' => true,
+                'motion' => false,
+                'class' => 'mb-4',
+                'attrs' => [
+                    'data-poll-notice' => 'true',
+                ],
+            ]);
         }
 
         $voteFormDisplay = $showVoteFormInitially ? '' : 'hidden';

@@ -30,10 +30,91 @@ final class AiAssistantPluginServiceProvider implements FeatureProviderInterface
 
     public function register(RegistrationContext $context): void
     {
+        $config = (array)\App\Core\Config::get('ai', []);
+        $settings = $context->has(\App\Settings\SettingsSchemaManager::class)
+            ? $context->get(\App\Settings\SettingsSchemaManager::class)
+            : ($context->has(\App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface::class)
+                ? new \App\Settings\SettingsSchemaManager($context->get(\App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface::class))
+                : new \App\Settings\SettingsSchemaManager());
+        $providerName = (string)$settings->getSetting('ai_provider', $config['provider'] ?? 'ollama');
+        $providerConfig = is_array($config['providers'][$providerName] ?? null) ? $config['providers'][$providerName] : [];
+        $configuredModel = (string)$settings->getSetting('ai_model', '');
+        $configuredEndpoint = (string)$settings->getSetting('ai_endpoint', '');
+        $configuredKey = (string)$settings->getSetting('ai_api_key', '');
+        if ($configuredModel !== '') {
+            $providerConfig['model'] = $configuredModel;
+        }
+        if ($configuredEndpoint !== '') {
+            $providerConfig['endpoint'] = $configuredEndpoint;
+        }
+        if ($configuredKey !== '') {
+            $providerConfig['api_key'] = $configuredKey;
+        }
+        $context->singleton(\App\Plugins\AiAssistantPlugin\Services\AiProviderInterface::class, function () use ($context, $providerName, $providerConfig) {
+            $http = $context->get(\App\Application\Contracts\HttpClientInterface::class);
+            return match ($providerName) {
+                'openai' => new \App\Plugins\AiAssistantPlugin\Services\OpenAiProvider($http, $providerConfig),
+                'claude' => new \App\Plugins\AiAssistantPlugin\Services\ClaudeProvider($http, $providerConfig),
+                default => new \App\Plugins\AiAssistantPlugin\Services\OllamaProvider($http, $providerConfig),
+            };
+        });
+        $context->singleton(\App\Plugins\AiAssistantPlugin\Repositories\AiSummaryRepositoryInterface::class, function () use ($context) {
+            return new \App\Plugins\AiAssistantPlugin\Repositories\DatabaseAiSummaryRepository(
+                $context->has(\App\Application\Contracts\EntityStoreInterface::class)
+                    ? $context->get(\App\Application\Contracts\EntityStoreInterface::class)
+                    : null
+            );
+        });
+        $context->singleton(\App\Plugins\AiAssistantPlugin\Commands\SummarizeThreadHandler::class, function () use ($context, $providerName, $providerConfig) {
+            $threads = $context->has(\App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface::class)
+                ? $context->get(\App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface::class)
+                : null;
+            $posts = $context->has(\App\Modules\Forum\Domain\Repository\PostRepositoryInterface::class)
+                ? $context->get(\App\Modules\Forum\Domain\Repository\PostRepositoryInterface::class)
+                : null;
+            return new \App\Plugins\AiAssistantPlugin\Commands\SummarizeThreadHandler(
+                new \App\Cqrs\Queries\GetThreadDetailHandler($threads, $posts),
+                $context->get(\App\Plugins\AiAssistantPlugin\Services\AiProviderInterface::class),
+                $context->get(\App\Plugins\AiAssistantPlugin\Repositories\AiSummaryRepositoryInterface::class),
+                array_merge($providerConfig, ['provider' => $providerName])
+            );
+        });
+        if ($context->has(\App\Cqrs\CommandBus::class)) {
+            $context->get(\App\Cqrs\CommandBus::class)->register(
+                \App\Plugins\AiAssistantPlugin\Commands\SummarizeThreadCommand::class,
+                \App\Plugins\AiAssistantPlugin\Commands\SummarizeThreadHandler::class
+            );
+        }
+        $context->singleton(\App\Plugins\AiAssistantPlugin\Controllers\AiAssistantController::class, function () use ($context) {
+            return new \App\Plugins\AiAssistantPlugin\Controllers\AiAssistantController($context->get(\App\Cqrs\CommandBus::class));
+        });
+        $context->singleton(\App\Plugins\AiAssistantPlugin\Controllers\AdminAiSettingsController::class, fn () => new \App\Plugins\AiAssistantPlugin\Controllers\AdminAiSettingsController(
+            $settings,
+            $context->get(\App\Http\Responders\AdminResponder::class),
+            $context->get(\App\I18n\Translator::class)
+        ));
+        if ((bool)$settings->getSetting('ai_auto_tag_enabled', $config['auto_tag_enabled'] ?? false)) {
+            \App\Events\Hook::addAction('thread.created', function (object $event) use ($context): void {
+                if (!$context->has(\App\Modules\Forum\Domain\Repository\TagRepositoryInterface::class) || !$context->has(\App\Logging\Logger::class)) {
+                    return;
+                }
+                if (!$event instanceof \App\Modules\Forum\Domain\Event\ThreadCreated) {
+                    return;
+                }
+                $subscriber = new \App\Plugins\AiAssistantPlugin\Subscribers\AutoTagSubscriber(
+                    $context->get(\App\Modules\Forum\Domain\Repository\TagRepositoryInterface::class),
+                    $context->get(\App\Modules\Forum\Domain\Repository\ThreadTagRepositoryInterface::class),
+                    $context->get(\App\Plugins\AiAssistantPlugin\Services\AiProviderInterface::class),
+                    $context->get(\App\Logging\Logger::class)
+                );
+                $subscriber->onThreadCreated($event);
+            });
+        }
     }
 
     public function boot(RuntimeContext $context): void
     {
+        AiAssistantPlugin::setAttached(true);
     }
 
     public function routes(): array

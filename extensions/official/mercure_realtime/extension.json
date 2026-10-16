@@ -3,7 +3,7 @@
     "name": "Mercure Realtime Hub",
     "type": "plugin",
     "version": "1.0.0",
-    "contractVersion": "3.0",
+    "contractVersion": "4.0",
     "provider": "Manux\\Extension\\MercureRealtime\\MercureRealtimeProvider",
     "activation": {
         "mode": "opt_in",
@@ -27,19 +27,39 @@
         "config": {
             "path": "config/mercure.php"
         },
+        "routes": [],
         "translations": [
             {
                 "path": "resources/lang",
-                "namespace": "mercure"
+                "namespace": "mercure",
+                "registration": "declarative"
             }
         ],
-        "routes": []
+        "views": [],
+        "assets": []
     },
-    "contributions": [],
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    },
     "integrity": {
         "algorithm": "sha256",
         "payloadDigest": "",
         "keyId": "manux-official-2026",
         "signature": ""
+    },
+    "requires": {
+        "framework": "^2.0",
+        "php": ">=8.3",
+        "extensions": [],
+        "packages": []
     }
 }

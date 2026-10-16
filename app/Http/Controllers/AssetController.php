@@ -21,8 +21,18 @@ class AssetController
 
     public function serveThemeAsset(string $path = ''): Psr7Response
     {
-        $baseDir = \App\Core\Path::themes();
-        return $this->serveStaticFile($baseDir, $path);
+        $segments = explode('/', trim(str_replace('\\', '/', $path), '/'));
+        $theme = \App\Security\PathSanitizer::sanitizeFilename((string)($segments[0] ?? ''));
+        if ($theme === '' || ($segments[1] ?? '') !== 'assets') {
+            return $this->notFound();
+        }
+        $themeManager = new \App\View\ThemeManager();
+        $themeDirectory = $themeManager->resolveThemeDirectory($theme);
+        if ($themeDirectory === null) {
+            return $this->notFound();
+        }
+        $assetPath = implode('/', array_slice($segments, 2));
+        return $this->serveStaticFile($themeDirectory . '/assets', $assetPath);
     }
 
     public function servePublicAsset(string $path = ''): Psr7Response
@@ -34,10 +44,11 @@ class AssetController
     private function serveStaticFile(string $baseDir, string $relativePath): Psr7Response
     {
         $cleanPath = ltrim(str_replace(['../', '..\\'], '', $relativePath), '/');
-        $fullPath = rtrim($baseDir, '/') . '/' . $cleanPath;
+        $realBase = realpath($baseDir);
+        $fullPath = $realBase === false ? false : realpath($realBase . '/' . $cleanPath);
 
-        if (!file_exists($fullPath) || !is_file($fullPath)) {
-            return new Psr7Response(404, ['Content-Type' => 'text/plain'], '404 Not Found');
+        if ($realBase === false || $fullPath === false || !str_starts_with($fullPath, $realBase . DIRECTORY_SEPARATOR) || !is_file($fullPath)) {
+            return $this->notFound();
         }
 
         $ext = strtolower(pathinfo($fullPath, PATHINFO_EXTENSION));
@@ -54,15 +65,25 @@ class AssetController
             'woff' => 'font/woff',
             'woff2' => 'font/woff2',
             'ttf' => 'font/ttf',
+            'otf' => 'font/otf',
+            'avif' => 'image/avif',
             'ico' => 'image/x-icon',
         ];
 
-        $contentType = $mimeTypes[$ext] ?? 'text/plain';
+        if (!isset($mimeTypes[$ext])) {
+            return $this->notFound();
+        }
+        $contentType = $mimeTypes[$ext];
         $content = file_get_contents($fullPath) ?: '';
 
         return new Psr7Response(200, [
             'Content-Type' => $contentType,
             'Cache-Control' => 'public, max-age=604800',
         ], $content);
+    }
+
+    private function notFound(): Psr7Response
+    {
+        return new Psr7Response(404, ['Content-Type' => 'text/plain; charset=UTF-8'], (string)__('errors.not_found'));
     }
 }

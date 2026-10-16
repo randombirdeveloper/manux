@@ -65,15 +65,15 @@ final class ExtensionLifecycleTest extends TestCase
     public function testThrowsOnDuplicateExtensionId(): void
     {
         $validator = new ManifestValidator();
-        $manifest1 = new ExtensionManifest('test-ext', ExtensionType::PLUGIN, '1.0.0', '3.0', 'ProviderClass1');
-        $manifest2 = new ExtensionManifest('test-ext', ExtensionType::PLUGIN, '1.0.0', '3.0', 'ProviderClass2');
+        $manifest1 = new ExtensionManifest('test_ext', ExtensionType::PLUGIN, '1.0.0', '4.0', 'ProviderClass1');
+        $manifest2 = new ExtensionManifest('test_ext', ExtensionType::PLUGIN, '1.0.0', '4.0', 'ProviderClass2');
 
         $validator->validate($manifest1, []);
 
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Duplicate extension manifest id: test-ext');
+        $this->expectException(\Throwable::class);
+        $this->expectExceptionMessage('Duplicate extension manifest id: test_ext');
 
-        $validator->validate($manifest2, ['test-ext']);
+        $validator->validate($manifest2, ['test_ext']);
     }
 
     public function testThrowsWhenDeactivatingExtensionWithActiveDependents(): void

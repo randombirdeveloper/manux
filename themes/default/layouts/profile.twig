@@ -1,0 +1,13 @@
+<div class="site-container py-6 sm:py-8">
+    <div class="profile-breadcrumbs mb-6">
+        {{ render_partial('breadcrumbs', {'breadcrumbs': breadcrumbs}) }}
+    </div>
+    <div class="profile-layout grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+        <div class="lg:col-span-1">
+            {{ render_partial('profile-sidebar') }}
+        </div>
+        <div class="lg:col-span-3 min-w-0 profile-main-content">
+            {{ render_content() }}
+        </div>
+    </div>
+</div>

@@ -1,0 +1,16 @@
+{% set item = card ?? props ?? {} %}
+{% if item is not empty %}
+<article class="content-card zenith-card flex flex-col rounded-2xl border border-border bg-surface overflow-hidden transition group" data-theme="zenith" data-card-id="{{ item.id ?? '' }}">
+    <div class="content-card__body p-4 flex flex-col flex-1">
+        {% if item.category is defined and item.category != '' %}
+            <span class="text-[10px] font-semibold text-primary uppercase tracking-wider mb-1 block">{{ item.category }}</span>
+        {% endif %}
+        <h3 class="content-card__title text-sm font-bold text-text group-hover:text-primary transition line-clamp-2 mb-1.5">
+            <a href="{{ item.href ?? '#' }}">{{ item.title ?? '' }}</a>
+        </h3>
+        {% if item.summary is defined and item.summary != '' %}
+            <p class="content-card__summary text-xs text-muted line-clamp-3 mb-4 flex-1">{{ item.summary }}</p>
+        {% endif %}
+    </div>
+</article>
+{% endif %}

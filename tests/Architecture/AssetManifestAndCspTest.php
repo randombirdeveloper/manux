@@ -55,7 +55,7 @@ final class AssetManifestAndCspTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
         $violations = [];
-        foreach (['themes/default/admin/partials/head.php', 'themes/default/admin/partials/scripts.php'] as $relative) {
+        foreach (['themes/default/admin/partials/head.twig', 'themes/default/admin/partials/scripts.twig'] as $relative) {
             $contents = (string)file_get_contents($root . '/' . $relative);
             preg_match_all("/asset\('([^']+)'\)/", $contents, $matches);
             if (count($matches[1]) !== count(array_unique($matches[1]))) {
@@ -65,11 +65,11 @@ final class AssetManifestAndCspTest extends TestCase
 
         $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root . '/themes'));
         foreach ($iterator as $file) {
-            if (!$file->isFile() || strtolower($file->getExtension()) !== 'php') {
+            if (!$file->isFile() || !in_array(strtolower($file->getExtension()), ['php', 'twig'], true)) {
                 continue;
             }
             $contents = (string)file_get_contents($file->getPathname());
-            if (preg_match('~(?:href|src)=["\']/assets/|\?v=<\?=\s*time\s*\(\s*\)~', $contents) === 1) {
+            if (preg_match('~(?:href|src)=["\']/assets/|\?v=(?:<\?=|\{\{)\s*time\s*\(\s*\)~', $contents) === 1) {
                 $violations[] = $file->getPathname();
             }
         }

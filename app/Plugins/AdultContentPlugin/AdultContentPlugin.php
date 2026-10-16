@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Plugins\AdultContentPlugin;
 
-use App\Plugins\PluginInterface;
 
-final class AdultContentPlugin implements PluginInterface
+final class AdultContentPlugin
 {
     public function getName(): string
     {

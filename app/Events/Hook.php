@@ -34,6 +34,18 @@ class Hook
 
         foreach (self::$sortedActions[$tag] as $priorityGroup) {
             foreach ($priorityGroup as $entry) {
+                $owner = is_array($entry) && isset($entry['owner']) ? $entry['owner'] : null;
+                if ($owner !== null && function_exists('extension_active')) {
+                    $container = \App\Core\Container::getInstance();
+                    $hasRuntime = $container !== null && (
+                        $container->has(\Framework\Contracts\Extension\ExtensionFeatureAvailabilityInterface::class)
+                        || $container->has(\Framework\Contracts\Extension\ExtensionRuntimeInterface::class)
+                        || $container->has(\Framework\Contracts\Extension\CompiledRuntimeSnapshot::class)
+                    );
+                    if ($hasRuntime && !extension_active($owner)) {
+                        continue;
+                    }
+                }
                 $callback = is_array($entry) && isset($entry['callback']) ? $entry['callback'] : $entry;
                 try {
                     call_user_func_array($callback, $args);
@@ -67,6 +79,18 @@ class Hook
 
         foreach (self::$sortedFilters[$tag] as $priorityGroup) {
             foreach ($priorityGroup as $entry) {
+                $owner = is_array($entry) && isset($entry['owner']) ? $entry['owner'] : null;
+                if ($owner !== null && function_exists('extension_active')) {
+                    $container = \App\Core\Container::getInstance();
+                    $hasRuntime = $container !== null && (
+                        $container->has(\Framework\Contracts\Extension\ExtensionFeatureAvailabilityInterface::class)
+                        || $container->has(\Framework\Contracts\Extension\ExtensionRuntimeInterface::class)
+                        || $container->has(\Framework\Contracts\Extension\CompiledRuntimeSnapshot::class)
+                    );
+                    if ($hasRuntime && !extension_active($owner)) {
+                        continue;
+                    }
+                }
                 $callback = is_array($entry) && isset($entry['callback']) ? $entry['callback'] : $entry;
                 try {
                     $value = call_user_func_array($callback, array_merge([$value], $args));

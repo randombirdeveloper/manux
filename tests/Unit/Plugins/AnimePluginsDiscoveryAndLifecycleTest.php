@@ -9,8 +9,6 @@ use App\Core\Features\FeatureDiscoverer;
 use App\Core\Features\FeatureRegistry;
 use App\Events\Hook;
 use App\Plugins\Contracts\ContentBlockContributorInterface;
-use App\Plugins\PluginDiscoverer;
-use App\Plugins\PluginManager;
 use App\Plugins\Registry\ContentBlockRegistry;
 use App\Plugins\Registry\CronExpressionEvaluator;
 use App\Plugins\Registry\ScheduledTaskRegistry;
@@ -53,17 +51,17 @@ final class AnimePluginsDiscoveryAndLifecycleTest extends TestCase
         $expectedPluginIds = [
             'anilist',
             'kitsu',
-            'episode-discussion',
+            'episode_discussion',
             'versus',
             'tierlist',
             'minireview',
-            'scene-finder',
-            'media-discovery',
-            'lore-archive',
+            'scene_finder',
+            'media_discovery',
+            'lore_archive',
             'my_anime_list',
             'spoiler',
             'profile_decoration',
-            'media-library',
+            'media_library',
         ];
 
         foreach ($expectedPluginIds as $id) {

@@ -2,7 +2,7 @@
     "id": "warning_system",
     "type": "plugin",
     "version": "1.0.0",
-    "contractVersion": "3.0",
+    "contractVersion": "4.0",
     "provider": "App\\Plugins\\WarningSystemPlugin\\WarningSystemPluginServiceProvider",
     "dependencies": {
         "required": [
@@ -17,17 +17,25 @@
         }
     },
     "resources": {
+        "config": null,
+        "routes": [],
         "translations": [
-            "Resources/lang"
+            {
+                "path": "Resources/lang",
+                "registration": "provider"
+            }
         ],
         "views": [
-            "Resources/views"
-        ]
+            {
+                "path": "Resources/views",
+                "registration": "provider"
+            }
+        ],
+        "assets": []
     },
     "capabilities": [
         "database"
     ],
-    "minFrameworkVersion": "1.0.0",
     "name": "Warning System",
     "activation": {
         "mode": "opt_in",
@@ -39,5 +47,21 @@
         "extensions": [],
         "packages": []
     },
-    "contributions": []
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    },
+    "author": "Moderation Security Lab",
+    "description": "Disciplinary warning system with predefined rules, points accumulation, and automatic ban at 100 points.",
+    "admin": {
+        "settingsRoute": "admin.warnings"
+    }
 }

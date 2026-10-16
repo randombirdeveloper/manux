@@ -8,9 +8,8 @@ use App\Core\Container;
 use App\Http\Controllers\Admin\AdminWebhookController;
 use App\Http\Controllers\Admin\AdminWebhookDeliveryController;
 use App\Http\Router;
-use App\Plugins\PluginInterface;
 
-class WebhookPlugin implements PluginInterface
+class WebhookPlugin
 {
     private static bool $attached = false;
 
@@ -41,40 +40,14 @@ class WebhookPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(AdminWebhookController::class, function (Container $c) {
-            $dispatcher = $c->get(\App\Webhooks\WebhookDispatcher::class);
-            $translator = $c->get(\App\I18n\Translator::class);
-            $responder = $c->get(\App\Http\Responders\AdminResponder::class);
-            $webhooks = $c->has(\App\Modules\Operations\Domain\Repository\WebhookRepositoryInterface::class)
-                ? $c->get(\App\Modules\Operations\Domain\Repository\WebhookRepositoryInterface::class)
-                : null;
-
-            return new AdminWebhookController(
-                new \App\Application\Admin\Webhooks\WebhookCommandService($webhooks, $dispatcher),
-                new \App\Application\Admin\Webhooks\WebhookQueryService($webhooks),
-                $responder,
-                $translator
-            );
-        });
-
-        $container->singleton(AdminWebhookDeliveryController::class, function (Container $c) {
-            $translator = $c->get(\App\I18n\Translator::class);
-            $responder = $c->get(\App\Http\Responders\AdminResponder::class);
-            $settings = $c->has(\App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface::class)
-                ? $c->get(\App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface::class)
-                : null;
-
-            return new AdminWebhookDeliveryController(
-                new \App\Application\Admin\Webhooks\WebhookDeliveryQueryService($settings),
-                $responder,
-                $translator
-            );
-        });
+        (new WebhookPluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
         self::$attached = true;
+
+        (new WebhookPluginServiceProvider())->boot($container);
 
         if ($container->has(Router::class)) {
             $router = $container->get(Router::class);
@@ -95,6 +68,11 @@ class WebhookPlugin implements PluginInterface
         $router->post('/admin/webhooks/update/{id}', [AdminWebhookController::class, 'update']);
         $router->post('/admin/webhooks/delete/{id}', [AdminWebhookController::class, 'destroy']);
         $router->get('/admin/webhooks/deliveries', [AdminWebhookDeliveryController::class, 'index']);
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

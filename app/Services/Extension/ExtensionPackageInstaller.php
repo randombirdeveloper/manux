@@ -7,12 +7,15 @@ namespace App\Services\Extension;
 use App\Exceptions\SecurityConfigurationException;
 use App\Exceptions\ValidationException;
 use Framework\Engine\ExtensionAutoloader;
+use Framework\Engine\ManifestHydrator;
+use Framework\Engine\ManifestValidator;
 
 final class ExtensionPackageInstaller
 {
     private readonly ExtensionZipValidator $zipValidator;
     private readonly ExtensionPackageStager $stager;
     private readonly ExtensionEncryptedConfigStore $configStore;
+    private readonly ExtensionSecurityPolicy $securityPolicy;
 
     public function __construct(
         string $pluginsDir = '',
@@ -21,14 +24,16 @@ final class ExtensionPackageInstaller
         string $configDir = '',
         ?ExtensionZipValidator $zipValidator = null,
         ?ExtensionPackageStager $stager = null,
-        ?ExtensionEncryptedConfigStore $configStore = null
+        ?ExtensionEncryptedConfigStore $configStore = null,
+        ?ExtensionSecurityPolicy $securityPolicy = null
     ) {
         $this->stager = $stager ?? new ExtensionPackageStager($pluginsDir, $stagingDir, $backupsDir, $configDir);
         $this->zipValidator = $zipValidator ?? new ExtensionZipValidator();
         $this->configStore = $configStore ?? new ExtensionEncryptedConfigStore($this->stager);
+        $this->securityPolicy = $securityPolicy ?? ExtensionSecurityPolicy::fromConfig();
     }
 
-    public function installFromZip(string $zipPath, bool $verifySignature = true): array
+    public function installFromZip(string $zipPath, ?string $expectedExtensionId = null): array
     {
         $validation = $this->validateZipArchive($zipPath);
         if (!$validation['valid']) {
@@ -63,26 +68,57 @@ final class ExtensionPackageInstaller
         }
 
         $extensionId = (string)$manifestData['id'];
-        if (preg_match('/^[a-z][a-z0-9_-]*$/', $extensionId) !== 1) {
+        if (preg_match('/^[a-z][a-z0-9_]*$/', $extensionId) !== 1) {
             $this->stager->recursiveDelete($stagingPath);
             throw new ValidationException(['package' => [__('errors.invalid_schema_identifier')]]);
         }
 
-        if (($manifestData['contractVersion'] ?? null) !== '3.0') {
+        if (($manifestData['contractVersion'] ?? null) !== '4.0') {
             $this->stager->recursiveDelete($stagingPath);
             throw new ValidationException(['package' => [__('errors.invalid_upload_content')]]);
         }
 
-        if ($verifySignature && !$this->verifyPackageIntegrity($contentDir, $manifestData)) {
+        if ($expectedExtensionId !== null && $extensionId !== $expectedExtensionId) {
             $this->stager->recursiveDelete($stagingPath);
-            throw new SecurityConfigurationException(__('plugins.signature_verification_failed'));
+            throw new ValidationException(['package' => [__('errors.invalid_schema_identifier')]]);
+        }
+
+        try {
+            ManifestValidator::validateRawManifest($manifestData);
+            $manifest = (new ManifestHydrator())->hydrate($manifestData, $contentDir);
+            (new ManifestValidator(verifyFilesExist: true))->validate($manifest);
+            if (($manifestData['type'] ?? null) === 'theme') {
+                $contracts = new \App\View\Theme\ThemeContractRegistry(\App\Core\Path::themes(\App\View\Theme\ThemeManifest::BASE_SLUG));
+                (new \App\View\Theme\ThemePackageValidator($contracts))->validateDirectory($contentDir);
+            }
+        } catch (\Throwable $exception) {
+            $this->stager->recursiveDelete($stagingPath);
+            throw new ValidationException(['package' => [$exception->getMessage()]]);
+        }
+
+        try {
+            $this->securityPolicy->assertAllowed($contentDir, $manifestData, 'package_upload');
+        } catch (SecurityConfigurationException $exception) {
+            $this->stager->recursiveDelete($stagingPath);
+            throw $exception;
         }
 
         $pluginsBase = $this->stager->resolvePluginsDir();
-        $targetDir = $pluginsBase . DIRECTORY_SEPARATOR . $extensionId;
+        $directoryName = ($manifestData['type'] ?? null) === 'theme'
+            ? (string)($manifestData['theme']['slug'] ?? $extensionId)
+            : $extensionId;
+        if (preg_match('/^[a-z][a-z0-9_-]*$/', $directoryName) !== 1) {
+            $this->stager->recursiveDelete($stagingPath);
+            throw new ValidationException(['package' => [__('errors.invalid_schema_identifier')]]);
+        }
+        if (($manifestData['type'] ?? null) === 'theme' && is_dir(\App\Core\Path::themes($directoryName))) {
+            $this->stager->recursiveDelete($stagingPath);
+            throw new ValidationException(['package' => [__('theme.already_installed')]]);
+        }
+        $targetDir = $pluginsBase . DIRECTORY_SEPARATOR . $directoryName;
         $backupPath = is_dir($targetDir) ? $this->backupExisting($extensionId, $targetDir) : null;
 
-        $incomingDir = $pluginsBase . DIRECTORY_SEPARATOR . $extensionId . '.incoming';
+        $incomingDir = $pluginsBase . DIRECTORY_SEPARATOR . $directoryName . '.incoming';
         if (is_dir($incomingDir)) {
             $this->stager->recursiveDelete($incomingDir);
         }
@@ -91,7 +127,7 @@ final class ExtensionPackageInstaller
         $this->stager->recursiveDelete($stagingPath);
 
         if (is_dir($targetDir)) {
-            $previousOldDir = $pluginsBase . DIRECTORY_SEPARATOR . $extensionId . '.old';
+            $previousOldDir = $pluginsBase . DIRECTORY_SEPARATOR . $directoryName . '.old';
             if (is_dir($previousOldDir)) {
                 $this->stager->recursiveDelete($previousOldDir);
             }

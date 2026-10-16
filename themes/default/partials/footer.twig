@@ -1,0 +1,10 @@
+{% if not showShellFooter %}
+{% set customFooterHtml = '' %}
+{% elseif customFooterHtml != null and customFooterHtml != '' %}
+{{ customFooterHtml }}
+{% elseif showShellFooter %}
+{{ render_partial('footer-content', _context) }}
+{% endif %}
+{{ render_partial('scripts', _context) }}
+</body>
+</html>

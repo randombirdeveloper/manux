@@ -57,5 +57,16 @@ final class DiscoveryFeedPluginServiceProvider implements FeatureProviderInterfa
 
     public function boot(RuntimeContext $context): void
     {
+        \App\Events\Hook::addFilter('forum.navigation.explore', static function (array $items, array $context): array {
+            $locale = (string)($context['locale'] ?? 'tr');
+            $url = route('discovery.index', [], $locale);
+            $items[] = [
+                'key' => 'discovery_feed',
+                'label' => (string)__('theme.sidebar_nav.feed', [], $locale),
+                'url' => $url,
+                'icon' => 'fa-compass',
+            ];
+            return $items;
+        }, 10, 'discovery_feed');
     }
 }

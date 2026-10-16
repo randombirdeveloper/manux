@@ -75,5 +75,9 @@ final class MiniReviewPluginServiceProvider implements FeatureProviderInterface,
 
     public function boot(RuntimeContext $context): void
     {
+        MiniReviewPlugin::setAttached(true);
+        $contributor = new \App\Plugins\MiniReviewPlugin\Services\MiniReviewContentBlockContributor();
+        \App\Plugins\Registry\ContentBlockRegistry::getInstance()->registerBlock('minireview', $contributor, 'minireview');
+        \App\Plugins\Registry\ContentBlockRegistry::getInstance()->registerBlock('review', $contributor, 'minireview');
     }
 }

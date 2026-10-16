@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://manux.dev/schemas/extension-v4.json",
+  "title": "Manux Extension Manifest v4",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "type",
+    "version",
+    "contractVersion",
+    "activation",
+    "dependencies",
+    "requires",
+    "autoload",
+    "resources",
+    "contributions",
+    "capabilities"
+  ],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "name": {"type": "string", "minLength": 1},
+    "type": {"enum": ["platform", "module", "plugin", "theme"]},
+    "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[A-Za-z0-9.-]+)?$"},
+    "contractVersion": {"const": "4.0"},
+    "provider": {"type": "string"},
+    "sharedProvider": {"type": "boolean"},
+    "author": {"type": "string"},
+    "description": {"type": "string"},
+    "activation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "mutable"],
+      "properties": {
+        "mode": {"enum": ["always", "default", "opt_in"]},
+        "mutable": {"type": "boolean"}
+      }
+    },
+    "dependencies": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required", "optional", "conflicts"],
+      "properties": {
+        "required": {"$ref": "#/$defs/stringList"},
+        "optional": {"$ref": "#/$defs/stringList"},
+        "conflicts": {"$ref": "#/$defs/stringList"}
+      }
+    },
+    "requires": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["framework", "php", "extensions", "packages"],
+      "properties": {
+        "framework": {"type": "string"},
+        "php": {"type": "string"},
+        "extensions": {"$ref": "#/$defs/stringList"},
+        "packages": {"$ref": "#/$defs/stringList"}
+      }
+    },
+    "autoload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["psr-4"],
+      "properties": {
+        "psr-4": {
+          "type": "object",
+          "additionalProperties": {"type": "string"}
+        }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["config", "routes", "translations", "views", "assets"],
+      "properties": {
+        "config": {
+          "oneOf": [{"type": "null"}, {"$ref": "#/$defs/resource"}]
+        },
+        "routes": {"type": "array", "items": {"$ref": "#/$defs/routeResource"}},
+        "translations": {"type": "array", "items": {"$ref": "#/$defs/namespacedResource"}},
+        "views": {"type": "array", "items": {"$ref": "#/$defs/namespacedResource"}},
+        "assets": {"type": "array", "items": {"$ref": "#/$defs/assetResource"}}
+      }
+    },
+    "contributions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "commands",
+        "middlewares",
+        "listeners",
+        "permissions",
+        "menus",
+        "schedules",
+        "slots",
+        "healthChecks",
+        "seo",
+        "sitemaps"
+      ],
+      "properties": {
+        "commands": {"$ref": "#/$defs/objectList"},
+        "middlewares": {"$ref": "#/$defs/objectList"},
+        "listeners": {"$ref": "#/$defs/objectList"},
+        "permissions": {"$ref": "#/$defs/objectList"},
+        "menus": {"$ref": "#/$defs/objectList"},
+        "schedules": {"$ref": "#/$defs/objectList"},
+        "slots": {"$ref": "#/$defs/slotList"},
+        "healthChecks": {"$ref": "#/$defs/objectList"},
+        "seo": {"$ref": "#/$defs/objectList"},
+        "sitemaps": {"$ref": "#/$defs/objectList"}
+      }
+    },
+    "capabilities": {"$ref": "#/$defs/stringList"},
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "keyId", "payloadDigest", "signature"],
+      "properties": {
+        "algorithm": {"enum": ["ed25519", "sha256-rsa"]},
+        "keyId": {"type": "string", "minLength": 1},
+        "payloadDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "signature": {"type": "string", "minLength": 1}
+      }
+    },
+    "migration": {"type": "object"},
+    "theme": {"$ref": "#/$defs/theme"},
+    "admin": {"type": "object"},
+    "basePath": {"type": "string"}
+  },
+  "$defs": {
+    "theme": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["apiVersion", "slug", "parent", "engine", "templates", "assets", "tokens", "supports", "regions", "defaults"],
+      "properties": {
+        "apiVersion": {"const": "5.0"},
+        "slug": {"type": "string", "pattern": "^[a-z][a-z0-9_-]*$"},
+        "parent": {"oneOf": [{"type": "null"}, {"enum": ["default", "theme_default"]}]},
+        "engine": {"const": "twig"},
+        "templates": {"type": "string", "minLength": 1},
+        "assets": {"type": "string", "minLength": 1},
+        "tokens": {"type": "string", "minLength": 1},
+        "settingsSchema": {"type": "string", "minLength": 1},
+        "preview": {"type": "string", "minLength": 1},
+        "supports": {"$ref": "#/$defs/stringList"},
+        "regions": {"$ref": "#/$defs/stringList"},
+        "defaults": {"type": "object"}
+      }
+    },
+    "stringList": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    },
+    "objectList": {
+      "type": "array",
+      "items": {"type": "object"}
+    },
+    "slotList": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["slot", "template"],
+        "properties": {
+          "slot": {"type": "string", "minLength": 1},
+          "template": {"type": "string", "minLength": 1},
+          "priority": {"type": "integer"},
+          "props": {"type": "object"}
+        }
+      }
+    },
+    "registration": {"enum": ["declarative", "provider"]},
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "registration": {"$ref": "#/$defs/registration"}
+      }
+    },
+    "routeResource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "scope": {"enum": ["web", "api", "admin"]},
+        "registration": {"$ref": "#/$defs/registration"}
+      }
+    },
+    "namespacedResource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "namespace": {"type": "string", "minLength": 1},
+        "registration": {"$ref": "#/$defs/registration"}
+      }
+    },
+    "assetResource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path"],
+      "properties": {
+        "handle": {"type": "string", "minLength": 1},
+        "path": {"type": "string", "minLength": 1},
+        "type": {"enum": ["asset", "script", "style", "js", "css"]},
+        "scope": {"type": "string"},
+        "dependencies": {"$ref": "#/$defs/stringList"},
+        "loading": {"enum": ["defer", "async", "sync"]},
+        "attributes": {"type": "object"},
+        "conditions": {"type": "object"},
+        "registration": {"$ref": "#/$defs/registration"}
+      }
+    }
+  }
+}

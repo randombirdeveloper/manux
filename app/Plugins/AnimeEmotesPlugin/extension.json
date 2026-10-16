@@ -3,7 +3,7 @@
     "name": "Anime Emotes & Reaction GIFs",
     "type": "plugin",
     "version": "1.0.0",
-    "contractVersion": "3.0",
+    "contractVersion": "4.0",
     "provider": "App\\Plugins\\AnimeEmotesPlugin\\AnimeEmotesPluginServiceProvider",
     "dependencies": {
         "required": [],
@@ -16,14 +16,25 @@
         }
     },
     "resources": {
+        "config": null,
+        "routes": [],
         "translations": [
-            "Resources/lang"
+            {
+                "path": "Resources/lang",
+                "registration": "provider"
+            }
         ],
         "views": [
-            "Resources/views"
+            {
+                "path": "Resources/views",
+                "registration": "provider"
+            }
         ],
         "assets": [
-            "Resources/assets"
+            {
+                "path": "Resources/assets",
+                "registration": "provider"
+            }
         ]
     },
     "capabilities": [
@@ -31,7 +42,6 @@
         "filesystem",
         "admin_routes"
     ],
-    "minFrameworkVersion": "1.0.0",
     "activation": {
         "mode": "opt_in",
         "mutable": true
@@ -42,5 +52,21 @@
         "extensions": [],
         "packages": []
     },
-    "contributions": []
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    },
+    "author": "Community Media Team",
+    "description": "Cute anime emojis and reaction GIF picker popover for forum threads, quick replies, and blog comments.",
+    "admin": {
+        "settingsRoute": "admin.anime_emotes.index"
+    }
 }

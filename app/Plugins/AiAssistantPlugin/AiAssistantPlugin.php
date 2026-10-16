@@ -22,12 +22,11 @@ use App\Plugins\AiAssistantPlugin\Services\ClaudeProvider;
 use App\Plugins\AiAssistantPlugin\Services\OllamaProvider;
 use App\Plugins\AiAssistantPlugin\Services\OpenAiProvider;
 use App\Plugins\AiAssistantPlugin\Subscribers\AutoTagSubscriber;
-use App\Plugins\PluginInterface;
 use App\Settings\SettingsSchemaManager;
 use App\Http\Responders\AdminResponder;
 use App\I18n\Translator;
 
-final class AiAssistantPlugin implements PluginInterface
+final class AiAssistantPlugin
 {
     private static bool $attached = false;
 
@@ -58,99 +57,22 @@ final class AiAssistantPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $config = (array) \App\Core\Config::get('ai', []);
-        $settings = $container->has(SettingsSchemaManager::class)
-            ? $container->get(SettingsSchemaManager::class)
-            : ($container->has(\App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface::class)
-                ? new SettingsSchemaManager($container->get(\App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface::class))
-                : new SettingsSchemaManager());
-        $providerName = (string)$settings->getSetting('ai_provider', $config['provider'] ?? 'ollama');
-        $providerConfig = is_array($config['providers'][$providerName] ?? null) ? $config['providers'][$providerName] : [];
-        $configuredModel = (string)$settings->getSetting('ai_model', '');
-        $configuredEndpoint = (string)$settings->getSetting('ai_endpoint', '');
-        $configuredKey = (string)$settings->getSetting('ai_api_key', '');
-        if ($configuredModel !== '') {
-            $providerConfig['model'] = $configuredModel;
-        }
-        if ($configuredEndpoint !== '') {
-            $providerConfig['endpoint'] = $configuredEndpoint;
-        }
-        if ($configuredKey !== '') {
-            $providerConfig['api_key'] = $configuredKey;
-        }
-        $container->singleton(AiProviderInterface::class, function () use ($container, $providerName, $providerConfig) {
-            $http = $container->get(HttpClientInterface::class);
-            return match ($providerName) {
-                'openai' => new OpenAiProvider($http, $providerConfig),
-                'claude' => new ClaudeProvider($http, $providerConfig),
-                default => new OllamaProvider($http, $providerConfig),
-            };
-        });
-        $container->singleton(AiSummaryRepositoryInterface::class, function () use ($container) {
-            return new DatabaseAiSummaryRepository(
-                $container->has(\App\Application\Contracts\EntityStoreInterface::class)
-                    ? $container->get(\App\Application\Contracts\EntityStoreInterface::class)
-                    : null
-            );
-        });
-
-        $container->singleton(SummarizeThreadHandler::class, function () use ($container, $providerName, $providerConfig) {
-            $threads = $container->has(\App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface::class)
-                ? $container->get(\App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface::class)
-                : null;
-            $posts = $container->has(\App\Modules\Forum\Domain\Repository\PostRepositoryInterface::class)
-                ? $container->get(\App\Modules\Forum\Domain\Repository\PostRepositoryInterface::class)
-                : null;
-
-            return new SummarizeThreadHandler(
-                new GetThreadDetailHandler($threads, $posts),
-                $container->get(AiProviderInterface::class),
-                $container->get(AiSummaryRepositoryInterface::class),
-                array_merge($providerConfig, ['provider' => $providerName])
-            );
-        });
-
-        if ($container->has(CommandBus::class)) {
-            $container->get(CommandBus::class)->register(SummarizeThreadCommand::class, SummarizeThreadHandler::class);
-        }
-
-        $container->singleton(AiAssistantController::class, function () use ($container) {
-            return new AiAssistantController($container->get(CommandBus::class));
-        });
-
-        $container->singleton(AdminAiSettingsController::class, fn () => new AdminAiSettingsController(
-            $settings,
-            $container->get(AdminResponder::class),
-            $container->get(Translator::class)
-        ));
-
-        if ((bool)$settings->getSetting('ai_auto_tag_enabled', $config['auto_tag_enabled'] ?? false)) {
-            Hook::addAction('thread.created', function (object $event) use ($container): void {
-                if (!$container->has(\App\Modules\Forum\Domain\Repository\TagRepositoryInterface::class) || !$container->has(Logger::class)) {
-                    return;
-                }
-                if (!$event instanceof \App\Modules\Forum\Domain\Event\ThreadCreated) {
-                    return;
-                }
-                $subscriber = new AutoTagSubscriber(
-                    $container->get(\App\Modules\Forum\Domain\Repository\TagRepositoryInterface::class),
-                    $container->get(\App\Modules\Forum\Domain\Repository\ThreadTagRepositoryInterface::class),
-                    $container->get(AiProviderInterface::class),
-                    $container->get(Logger::class)
-                );
-                $subscriber->onThreadCreated($event);
-            });
-        }
+        (new AiAssistantPluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
-        self::$attached = true;
+        (new AiAssistantPluginServiceProvider())->boot($container);
     }
 
     public function detach(): void
     {
         self::$attached = false;
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public static function isAttached(): bool

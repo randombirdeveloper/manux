@@ -37,6 +37,7 @@ final class ForumOverviewComponent extends AbstractComponent
     public function getDefaultProps(): array
     {
         return [
+            'title' => '',
             'mode' => 'inherit',
             'density' => 'inherit',
         ];
@@ -45,6 +46,7 @@ final class ForumOverviewComponent extends AbstractComponent
     public function getEditableProps(): array
     {
         return [
+            'title' => 'text',
             'mode' => 'select:inherit,tabs,columns',
             'density' => 'select:inherit,comfortable,compact',
         ];

@@ -20,7 +20,8 @@ class ThemeEngineApiController extends ApiController
     public function __construct(
         ?ThemePresetManager $presetManager = null,
         ?ThemePackageInstaller $installer = null,
-        ?ThemeManager $themeManager = null
+        ?ThemeManager $themeManager = null,
+        private readonly ?\App\Application\Admin\Themes\ThemeAdminService $themeAdminService = null
     ) {
         $this->presetManager = $presetManager ?? app(ThemePresetManager::class);
         $this->installer = $installer ?? app(ThemePackageInstaller::class);
@@ -68,10 +69,14 @@ class ThemeEngineApiController extends ApiController
             return $this->jsonError(__('validation.required', ['field' => __('validation.fields.theme')]), 422);
         }
 
-        $this->themeManager->setActiveTheme($theme);
+        if ($this->themeAdminService !== null) {
+            $this->themeAdminService->activateTheme((string)$theme);
+        } else {
+            $this->themeManager->setActiveTheme((string)$theme);
+        }
         return $this->jsonResponse([
             'message' => __('messages.success'),
-            'active_theme' => $theme,
+            'active_theme' => $this->themeManager->getActiveTheme(),
         ]);
     }
 }

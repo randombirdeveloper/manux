@@ -9,9 +9,8 @@ use App\Core\Container;
 use App\Http\Controllers\Api\V1\RealtimeStreamApiController;
 use App\Http\Router;
 use App\Infrastructure\Services\DefaultRealtimeStreamProvider;
-use App\Plugins\PluginInterface;
 
-class RealtimeLiveStreamPlugin implements PluginInterface
+class RealtimeLiveStreamPlugin
 {
     private static bool $attached = false;
 
@@ -42,15 +41,14 @@ class RealtimeLiveStreamPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(RealtimeStreamProviderInterface::class, DefaultRealtimeStreamProvider::class);
-        $container->singleton(RealtimeStreamApiController::class, function () {
-            return new RealtimeStreamApiController();
-        });
+        (new RealtimeLiveStreamPluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
         self::$attached = true;
+
+        (new RealtimeLiveStreamPluginServiceProvider())->boot($container);
 
         if ($container->has(Router::class)) {
             $router = $container->get(Router::class);
@@ -67,6 +65,11 @@ class RealtimeLiveStreamPlugin implements PluginInterface
         $router->post('/api/v1/realtime/typing', [RealtimeStreamApiController::class, 'typing'], [\App\Http\Middlewares\ApiAuthMiddleware::class]);
         $router->get('/api/v1/realtime/events/{channel}', [RealtimeStreamApiController::class, 'events']);
         $router->get('/api/v1/realtime/stream/{channel}', [RealtimeStreamApiController::class, 'stream']);
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Migration\Domain\Contract;
 
-use PDO;
-
 interface SourceConnectionInterface
 {
     public function query(string $sql, array $params = []): array;
@@ -24,7 +22,7 @@ interface SourceConnectionInterface
 
     public function getTablePrefix(): string;
 
-    public function getPdo(): ?PDO;
+    public function getPdo(): ?object;
 
     public function disconnect(): void;
 }

@@ -1,0 +1,59 @@
+{% set searchEndpoint = route('api.v1.get.search.instant') %}
+{% set adminEndpoint = route('api.admin.spotlight') %}
+{% set urlCategories = route('categories.show', {'slug': ':slug', 'id': ':id'}) %}
+{% set urlMembers = route('user.profile', {'username': ':username', 'id': ':id'}) %}
+{% set urlThreads = route('threads.show', {'id': ':id'}) %}
+{% set hasAdminAccess = (session_get('is_admin') is not empty) or (session_get('permissions')['can_access_admin'] is not empty) %}
+{% set placeholder = __('command_palette.placeholder') %}
+{% set noResults = __('command_palette.no_results') %}
+{% set hint = __('command_palette.shortcut_hint') %}
+{% set topicsLabel = __('command_palette.topics') %}
+{% set categoriesLabel = __('command_palette.categories') %}
+{% set membersLabel = __('command_palette.members') %}
+{% set toolsLabel = __('command_palette.tools') %}
+{% set allLabel = __('command_palette.all') %}
+{% set closeLabel = __('command_palette.close') %}
+{% set escBadge = __('command_palette.esc') %}
+<div id="spotlight-backdrop" class="spotlight-backdrop" role="dialog" aria-modal="true" aria-label="{{ sanitize(placeholder) }}" hidden
+     data-endpoint-search="{{ sanitize(searchEndpoint) }}"
+     data-endpoint-admin="{{ sanitize(adminEndpoint) }}"
+     data-url-categories="{{ sanitize(urlCategories) }}"
+     data-url-members="{{ sanitize(urlMembers) }}"
+     data-url-threads="{{ sanitize(urlThreads) }}"
+     data-has-admin="{{ hasAdminAccess ? 'true' : 'false' }}"
+     data-no-results="{{ sanitize(noResults) }}"
+     data-topics="{{ sanitize(topicsLabel) }}"
+     data-categories="{{ sanitize(categoriesLabel) }}"
+     data-members="{{ sanitize(membersLabel) }}"
+     data-tools="{{ sanitize(toolsLabel) }}"
+     data-all="{{ sanitize(allLabel) }}"
+     data-close="{{ sanitize(closeLabel) }}">
+    <div class="spotlight-modal">
+        <div class="spotlight-header">
+            <i class="fa-solid fa-magnifying-glass spotlight-search-icon" aria-hidden="true"></i>
+            <input type="text" id="spotlight-input" class="spotlight-input" placeholder="{{ sanitize(placeholder) }}" aria-label="{{ sanitize(placeholder) }}" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-controls="spotlight-results">
+            <span class="spotlight-badge" id="spotlight-kbd-shortcut">{{ sanitize(escBadge) }}</span>
+        </div>
+
+        <div class="spotlight-filters" role="tablist">
+            <button type="button" class="spotlight-filter-btn is-active" data-filter="all" role="tab" aria-selected="true">{{ sanitize(allLabel) }}</button>
+            <button type="button" class="spotlight-filter-btn" data-filter="topics" role="tab" aria-selected="false">{{ sanitize(topicsLabel) }}</button>
+            <button type="button" class="spotlight-filter-btn" data-filter="categories" role="tab" aria-selected="false">{{ sanitize(categoriesLabel) }}</button>
+            <button type="button" class="spotlight-filter-btn" data-filter="members" role="tab" aria-selected="false">{{ sanitize(membersLabel) }}</button>
+            {% if hasAdminAccess %}
+                <button type="button" class="spotlight-filter-btn" data-filter="tools" role="tab" aria-selected="false">{{ sanitize(toolsLabel) }}</button>
+            {% endif %}
+        </div>
+
+        <div id="spotlight-results" class="spotlight-results" role="listbox" tabindex="-1"></div>
+
+        <div class="spotlight-footer">
+            <div class="spotlight-hints">
+                <span class="spotlight-hint-item"><span class="spotlight-hint-key">↑↓</span> {{ sanitize(hint) }}</span>
+            </div>
+            <button type="button" class="btn btn--ghost btn--xs" id="spotlight-close-btn" aria-label="{{ sanitize(closeLabel) }}">
+                {{ sanitize(closeLabel) }}
+            </button>
+        </div>
+    </div>
+</div>

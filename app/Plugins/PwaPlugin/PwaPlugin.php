@@ -6,12 +6,11 @@ namespace App\Plugins\PwaPlugin;
 
 use App\Core\Container;
 use App\Http\Router;
-use App\Plugins\PluginInterface;
 use App\Plugins\PwaPlugin\Controllers\PwaApiController;
 use App\Plugins\PwaPlugin\Services\CacheVersionManager;
 use App\Plugins\PwaPlugin\Services\OfflineSyncService;
 
-final class PwaPlugin implements PluginInterface
+final class PwaPlugin
 {
     private static bool $attached = false;
 
@@ -42,32 +41,14 @@ final class PwaPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(OfflineSyncService::class, function () {
-            return new OfflineSyncService();
-        });
-
-        $container->singleton(CacheVersionManager::class, function () {
-            return new CacheVersionManager();
-        });
-
-        $container->singleton(PwaApiController::class, function () use ($container) {
-            return new PwaApiController(
-                $container->get(OfflineSyncService::class),
-                $container->get(CacheVersionManager::class)
-            );
-        });
+        (new PwaPluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
         self::$attached = true;
-        $registry = \App\Core\View\ViewRegistry::getDefaultInstance();
-        $registry->registerSlot(new \App\Core\View\ViewSlotContribution('head', 'pwa', static function (): string {
-            return \App\Core\FileLoader::capture('plugin.pwa.views.fragments.head');
-        }));
-        $registry->registerSlot(new \App\Core\View\ViewSlotContribution('scripts', 'pwa', static function (): string {
-            return \App\Core\FileLoader::capture('plugin.pwa.views.fragments.scripts');
-        }));
+
+        (new PwaPluginServiceProvider())->boot($container);
 
         if ($container->has(Router::class)) {
             $router = $container->get(Router::class);
@@ -84,6 +65,11 @@ final class PwaPlugin implements PluginInterface
         $router->get('/api/v1/pwa/cache-manifest', [PwaApiController::class, 'cacheManifest']);
         $router->post('/api/v1/pwa/sync', [PwaApiController::class, 'sync']);
         $router->get('/api/v1/pwa/storage-stats', [PwaApiController::class, 'storageStats']);
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

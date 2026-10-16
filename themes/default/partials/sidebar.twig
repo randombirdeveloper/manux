@@ -1,0 +1,148 @@
+<aside class="forum-sidebar">
+    <div class="sidebar-widget" data-widget-id="quick-profile">
+        <div class="sidebar-widget__header">
+            <h3 class="sidebar-widget__title">
+                <i class="fa-solid {{ currentUserId > 0 ? 'fa-user-check' : 'fa-door-open' }}"></i>
+                {{ sanitize(currentUserId > 0 ? __('theme.sidebar.member_panel') : __('theme.sidebar.welcome_guest')) }}
+            </h3>
+            <button type="button" class="sidebar-widget__toggle" aria-label="{{ sanitize(__('theme.sidebar.collapse_widget')) }}">
+                <i class="fa-solid fa-chevron-down"></i>
+            </button>
+        </div>
+        <div class="sidebar-widget__body">
+            {% if currentUserId > 0 %}
+                <div class="user-quick-profile">
+                    <div class="user-quick-profile__avatar-wrap">
+                        {% if currentUserAvatar != '' %}
+                            <img src="{{ sanitize(currentUserAvatar) }}" alt="{{ sanitize(currentUsername) }}" class="user-quick-profile__avatar" />
+                        {% else %}
+                            <div class="avatar-fallback avatar-fallback--lg">{{ sanitize(userInitials) }}</div>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <h4 class="user-quick-profile__name">{{ sanitize(currentUsername) }}</h4>
+                        <span class="badge badge--primary user-quick-profile__role">{{ sanitize(currentUserRole) }}</span>
+                    </div>
+
+                    <div class="user-quick-profile__stats">
+                        <div class="user-quick-profile__stat-item">
+                            <span class="user-quick-profile__stat-value">{{ currentUserPoints }}</span>
+                            <span class="user-quick-profile__stat-label">{{ sanitize(__('gamification.leaderboard.points')) }}</span>
+                        </div>
+                        <div class="user-quick-profile__stat-item">
+                            <span class="user-quick-profile__stat-value">{{ statThreads }}</span>
+                            <span class="user-quick-profile__stat-label">{{ sanitize(__('theme.sidebar.member_topics')) }}</span>
+                        </div>
+                        <div class="user-quick-profile__stat-item">
+                            <span class="user-quick-profile__stat-value">{{ statPosts }}</span>
+                            <span class="user-quick-profile__stat-label">{{ sanitize(__('theme.sidebar.member_posts')) }}</span>
+                        </div>
+                    </div>
+
+                    <div class="btn--block mt-2">
+                        <a href="{{ sanitize(route('threads.create')) }}" class="btn btn--primary btn--sm btn--block">
+                            <i class="fa-solid fa-plus mr-1"></i>{{ sanitize(__('threads.create_title')) }}
+                        </a>
+                    </div>
+                </div>
+            {% else %}
+                <div class="guest-welcome-card">
+                    <div class="guest-welcome-card__icon">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <p class="guest-welcome-card__text">
+                        {{ sanitize(__('theme.sidebar.guest_desc')) }}
+                    </p>
+                    <div class="guest-welcome-card__actions">
+                        <a href="{{ sanitize(route('login')) }}" class="btn btn--outline btn--sm btn--block">
+                            <i class="fa-solid fa-right-to-bracket mr-1"></i>{{ sanitize(__('components.navbar.login')) }}
+                        </a>
+                        <a href="{{ sanitize(route('register')) }}" class="btn btn--primary btn--sm btn--block">
+                            <i class="fa-solid fa-user-plus mr-1"></i>{{ sanitize(__('components.navbar.register')) }}
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if (showSidebarStats is not empty) %}
+        <div class="sidebar-widget" data-widget-id="stats">
+            <div class="sidebar-widget__header">
+                <h3 class="sidebar-widget__title">
+                    <i class="fa-solid fa-chart-simple"></i>
+                    {{ sanitize(__('theme.sidebar.statistics')) }}
+                </h3>
+                <button type="button" class="sidebar-widget__toggle" aria-label="{{ sanitize(__('theme.sidebar.collapse_widget')) }}">
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+            </div>
+            <div class="sidebar-widget__body">
+                <div class="forum-stats-grid">
+                    <div class="forum-stat-box">
+                        <span class="forum-stat-box__value">{{ number_format(statThreads) }}</span>
+                        <span class="forum-stat-box__label">{{ sanitize(__('messages.threads')) }}</span>
+                    </div>
+                    <div class="forum-stat-box">
+                        <span class="forum-stat-box__value">{{ number_format(statPosts) }}</span>
+                        <span class="forum-stat-box__label">{{ sanitize(__('theme.postbit.posts')) }}</span>
+                    </div>
+                    <div class="forum-stat-box">
+                        <span class="forum-stat-box__value">{{ number_format(statMembers) }}</span>
+                        <span class="forum-stat-box__label">{{ sanitize(__('components.navbar.members')) }}</span>
+                    </div>
+                    <div class="forum-stat-box">
+                        <span class="forum-stat-box__value truncate" title="{{ sanitize(latestMemberName) }}">
+                            {{ sanitize(latestMemberName != '' ? latestMemberName : '-') }}
+                        </span>
+                        <span class="forum-stat-box__label">{{ sanitize(__('theme.sidebar.latest_member')) }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    {% set widgetFiles = ['widgets/sidebar-recent-posts', 'widgets/sidebar-new-members', 'widgets/sidebar-trending', 'widgets/sidebar-profile-posts'] %}
+{% for wFile in widgetFiles %}
+{{ render_partial(wFile, _context) }}
+{% endfor %}
+
+    <div class="sidebar-widget" data-widget-id="online-members">
+        <div class="sidebar-widget__header">
+            <h3 class="sidebar-widget__title">
+                <i class="fa-solid fa-circle-dot text-success"></i>
+                {{ sanitize(__('theme.sidebar.online_members')) }}
+            </h3>
+            <button type="button" class="sidebar-widget__toggle" aria-label="{{ sanitize(__('theme.sidebar.collapse_widget')) }}">
+                <i class="fa-solid fa-chevron-down"></i>
+            </button>
+        </div>
+        <div class="sidebar-widget__body">
+            {% if (onlineMembersList is not empty) %}
+                <div class="online-members-list">
+                    {% for mem in onlineMembersList %}
+                        {% set mName = (mem['username'] ?? '') %}
+{% set mAvatar = avatar_url((mem['avatar'] ?? '')) %}
+{% set mInitials = mb_strtoupper(mb_substr(mName != '' ? mName : 'M', 0, 2, 'UTF-8'), 'UTF-8') %}
+{% set mId = (mem['id'] ?? 0) %}
+{% set mUrl = route('user.profile', {'username': mName, 'id': mId}) %}
+                        <a href="{{ sanitize(mUrl) }}" class="inline-block" title="{{ sanitize(mName) }}" data-tooltip="{{ sanitize(mName) }}" data-username="{{ sanitize(mName) }}">
+                            {% if mAvatar != '' %}
+                                <img src="{{ sanitize(mAvatar) }}" alt="{{ sanitize(mName) }}" title="{{ sanitize(mName) }}" data-tooltip="{{ sanitize(mName) }}" data-username="{{ sanitize(mName) }}" class="online-member-avatar" />
+                            {% else %}
+                                <div class="avatar-fallback avatar-fallback--sm" title="{{ sanitize(mName) }}" data-tooltip="{{ sanitize(mName) }}" data-username="{{ sanitize(mName) }}">{{ sanitize(mInitials) }}</div>
+                            {% endif %}
+                        </a>
+                    {% endfor %}
+                </div>
+                <div class="online-members-count">
+                    <span>{{ sanitize(__('components.navbar.members')) }}: <strong>{{ count(onlineMembersList) }}</strong></span>
+                </div>
+            {% else %}
+                <div class="online-members-empty">
+                    {{ sanitize(__('theme.stats.no_online_users')) }}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</aside>

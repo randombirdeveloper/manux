@@ -6,14 +6,12 @@ namespace App\Plugins\MediaLibraryPlugin;
 
 use App\Core\Container;
 use App\Http\Router;
-use App\Plugins\ConfigurablePluginInterface;
 use App\Plugins\MediaLibraryPlugin\Migrations\CreateMediaLibraryTablesMigration;
 use App\Plugins\MediaLibraryPlugin\Migrations\SeedMediaLibraryPermissionsMigration;
 use App\Plugins\MediaLibraryPlugin\Migrations\UpgradeMediaListDiscoveryAndLikesTablesMigration;
-use App\Plugins\PluginInterface;
 use App\View\Theme\StyleLoader;
 
-class MediaLibraryPlugin implements PluginInterface, ConfigurablePluginInterface
+class MediaLibraryPlugin
 {
     private static bool $attached = false;
 
@@ -164,6 +162,11 @@ class MediaLibraryPlugin implements PluginInterface, ConfigurablePluginInterface
         if (class_exists(Container::class) && Container::getInstance()->has(\App\Cache\HybridCacheManager::class)) {
             Container::getInstance()->get(\App\Cache\HybridCacheManager::class)->flushTags(['media_lists', 'media_discovery']);
         }
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public static function isAttached(): bool

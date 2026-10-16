@@ -22,7 +22,6 @@ use App\Plugins\BlogPlugin\Domain\Repositories\BlogPostRepositoryInterface;
 use App\Plugins\BlogPlugin\Domain\Repositories\BlogPostRevisionRepositoryInterface;
 use App\Plugins\BlogPlugin\Migrations\AddAiGeneratedColumnToBlogRevisionsMigration;
 use App\Plugins\BlogPlugin\Migrations\CreateBlogTablesMigration;
-use App\Plugins\PluginManager;
 use App\View\Components\ComponentRegistry;
 use App\View\PageBuilder\PageBuilderEngine;
 use PDO;

@@ -8,11 +8,10 @@ use App\Application\Contracts\LoginSecurityInterface;
 use App\Core\Container;
 use App\Modules\IdentityAccess\Domain\Repository\LoginSecurityRepositoryInterface;
 use App\Modules\IdentityAccess\Infrastructure\Persistence\DatabaseLoginSecurityRepository;
-use App\Plugins\PluginInterface;
 use App\Plugins\SecurityEnhancementsPlugin\Controllers\SecuritySessionController;
 use App\Plugins\SecurityEnhancementsPlugin\Services\LoginSecurityService;
 
-final class SecurityEnhancementsPlugin implements PluginInterface
+final class SecurityEnhancementsPlugin
 {
     private static bool $attached = false;
 
@@ -43,22 +42,18 @@ final class SecurityEnhancementsPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        if (!$container->has(LoginSecurityRepositoryInterface::class)) {
-            $container->singleton(LoginSecurityRepositoryInterface::class, function () {
-                return new DatabaseLoginSecurityRepository();
-            });
-        }
-        $container->singleton(LoginSecurityInterface::class, function () use ($container) {
-            return new LoginSecurityService($container->get(LoginSecurityRepositoryInterface::class));
-        });
-        $container->singleton(SecuritySessionController::class, function () use ($container) {
-            return new SecuritySessionController($container->get(LoginSecurityInterface::class));
-        });
+        (new SecurityEnhancementsPluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
         self::$attached = true;
+        (new SecurityEnhancementsPluginServiceProvider())->boot($container);
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

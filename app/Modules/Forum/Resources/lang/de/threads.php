@@ -116,4 +116,12 @@ return [
     'draft_saved' => 'Entwurf gespeichert',
     'draft_saving' => 'Entwurf wird gespeichert...',
     'double_submit_warning' => 'Übermittlung läuft, bitte warten',
+    'type_solved' => 'Gelöst',
+    'type_question' => 'Frage',
+    'type_suggestion_votes' => 'Vorschlag (:votes Stimmen)',
+    'type_article' => 'Artikel',
+    'custom_field_yes' => 'Ja',
+    'custom_field_no' => 'Nein',
+    'unread_badge' => 'Neu',
+    'jump_to_unread' => 'Zum ersten ungelesenen Beitrag',
 ];

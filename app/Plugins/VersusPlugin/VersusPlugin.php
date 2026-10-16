@@ -6,13 +6,12 @@ namespace App\Plugins\VersusPlugin;
 
 use App\Core\Container;
 use App\Plugins\Contracts\ContentBlockContributorInterface;
-use App\Plugins\PluginInterface;
 use App\Plugins\Registry\ContentBlockRegistry;
 use App\Plugins\VersusPlugin\Migrations\CreateVersusMatchesTable;
 use App\Plugins\VersusPlugin\Services\VersusMatchService;
 use App\Security\XssFilter;
 
-final class VersusPlugin implements PluginInterface, ContentBlockContributorInterface
+final class VersusPlugin implements ContentBlockContributorInterface
 {
     private static bool $attached = false;
 
@@ -48,8 +47,12 @@ final class VersusPlugin implements PluginInterface, ContentBlockContributorInte
 
     public function boot(Container $container): void
     {
-        self::$attached = true;
-        ContentBlockRegistry::getInstance()->registerBlock('versus', $this, 'versus');
+        (new VersusPluginServiceProvider())->boot($container);
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function attach(?Container $container = null): void

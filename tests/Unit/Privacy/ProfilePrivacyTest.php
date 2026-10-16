@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Unit\Privacy;
 
 use App\Domain\Entities\UserPrivacySetting;
-use App\Plugins\PluginManager;
 use PHPUnit\Framework\TestCase;
 
 final class ProfilePrivacyTest extends TestCase

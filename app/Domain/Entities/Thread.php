@@ -27,7 +27,7 @@ class Thread
     public ?string $author_avatar = null;
     public ?string $role_name = null;
     public ?string $username = null;
-    public ?int $reply_count = null;
+    public ?int $reply_count = 0;
     public bool $is_solved = false;
     public ?string $last_post_at = null;
     public ?string $locked_at = null;
@@ -39,6 +39,15 @@ class Thread
     public int $rating_count = 0;
     public float $bayesian_rating = 0.0;
     public string $content_format = 'legacy_auto';
+    public string $thread_type = 'discussion';
+    public int $suggestion_votes = 0;
+    public string $suggestion_status = 'open';
+    public ?string $custom_fields = null;
+    public ?int $solution_post_id = null;
+    public ?int $first_post_id = null;
+    public ?int $last_post_id = null;
+    public ?int $last_post_user_id = null;
+    public ?string $last_post_username = null;
 
     public function __construct(array $attributes = [])
     {
@@ -48,7 +57,7 @@ class Thread
                     $this->{$key} = (bool)$val;
                 } elseif ($key === 'bayesian_rating' && $val !== null) {
                     $this->{$key} = (float)$val;
-                } elseif (in_array($key, ['id', 'tenant_id', 'category_id', 'user_id', 'views', 'prefix_id', 'version', 'reply_count', 'rating_sum', 'rating_count'], true) && $val !== null) {
+                } elseif (in_array($key, ['id', 'tenant_id', 'category_id', 'user_id', 'views', 'prefix_id', 'version', 'reply_count', 'rating_sum', 'rating_count', 'suggestion_votes', 'solution_post_id', 'first_post_id', 'last_post_id', 'last_post_user_id'], true) && $val !== null) {
                     $this->{$key} = (int)$val;
                 } else {
                     $this->{$key} = $val;

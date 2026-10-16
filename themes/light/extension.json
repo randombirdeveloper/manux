@@ -1,0 +1,76 @@
+{
+    "id": "theme_light",
+    "name": "Manux Light Theme",
+    "type": "theme",
+    "version": "5.0.0",
+    "contractVersion": "4.0",
+    "author": "Manux Core Team",
+    "description": "Bright, clean light theme inheriting from default theme",
+    "activation": {
+        "mode": "opt_in",
+        "mutable": true
+    },
+    "dependencies": {
+        "required": [
+            "theme_default"
+        ],
+        "optional": [],
+        "conflicts": []
+    },
+    "requires": {
+        "framework": "^2.0",
+        "php": ">=8.3",
+        "extensions": [],
+        "packages": []
+    },
+    "autoload": {
+        "psr-4": []
+    },
+    "resources": {
+        "config": null,
+        "routes": [],
+        "translations": [],
+        "views": [],
+        "assets": []
+    },
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    },
+    "capabilities": [
+        "views",
+        "assets"
+    ],
+    "theme": {
+        "apiVersion": "5.0",
+        "slug": "light",
+        "parent": "theme_default",
+        "engine": "twig",
+        "templates": "templates",
+        "assets": "assets",
+        "tokens": "tokens.json",
+        "settingsSchema": "theme.settings.schema.json",
+        "supports": [
+            "page-builder",
+            "custom-colors"
+        ],
+        "regions": [],
+        "defaults": {
+            "colors": {
+                "primary": "#0284c7",
+                "secondary": "#4f46e5",
+                "bg": "#f8fafc",
+                "surface": "#ffffff",
+                "text": "#0f172a"
+            }
+        }
+    }
+}

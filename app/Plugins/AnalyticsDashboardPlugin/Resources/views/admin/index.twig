@@ -1,0 +1,20 @@
+{% do enqueue_style('apexcharts') %}{% do enqueue_style('analytics_dashboard_js') %}
+<div class="space-y-6" data-analytics-dashboard data-url="{{ htmlspecialchars(analyticsDataUrl) }}" data-users-label="{{ htmlspecialchars(__('admin.analytics.users')) }}" data-threads-label="{{ htmlspecialchars(__('admin.analytics.threads')) }}" data-posts-label="{{ htmlspecialchars(__('admin.analytics.posts')) }}">
+    <div class="flex items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-white m-0">{{ htmlspecialchars(__('admin.analytics.title')) }}</h1>
+            <p class="text-sm text-dark-muted mt-1">{{ htmlspecialchars(__('admin.analytics.description')) }}</p>
+        </div>
+        <a href="{{ htmlspecialchars(analyticsCsvUrl) }}" class="btn btn--primary">{{ htmlspecialchars(__('admin.analytics.export_csv')) }}</a>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="card p-5"><span class="text-xs text-dark-muted">{{ htmlspecialchars(__('admin.analytics.dau')) }}</span><strong class="block text-2xl text-white" data-analytics-dau>0</strong></div>
+        <div class="card p-5"><span class="text-xs text-dark-muted">{{ htmlspecialchars(__('admin.analytics.mau')) }}</span><strong class="block text-2xl text-white" data-analytics-mau>0</strong></div>
+        <div class="card p-5"><span class="text-xs text-dark-muted">{{ htmlspecialchars(__('admin.analytics.conversion')) }}</span><strong class="block text-2xl text-white" data-analytics-conversion>0%</strong></div>
+    </div>
+    <div class="card p-6"><h2 class="text-lg font-bold text-white">{{ htmlspecialchars(__('admin.analytics.activity')) }}</h2><div data-analytics-chart></div></div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <section class="card p-6"><h2 class="text-lg font-bold text-white">{{ htmlspecialchars(__('admin.analytics.search_opportunities')) }}</h2><div class="space-y-2" data-analytics-search></div></section>
+        <section class="card p-6"><h2 class="text-lg font-bold text-white">{{ htmlspecialchars(__('admin.analytics.categories')) }}</h2><div class="space-y-2" data-analytics-categories></div></section>
+    </div>
+</div>

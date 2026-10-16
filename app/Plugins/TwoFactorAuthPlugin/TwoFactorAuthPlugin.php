@@ -6,11 +6,10 @@ namespace App\Plugins\TwoFactorAuthPlugin;
 
 use App\Core\Container;
 use App\Http\Router;
-use App\Plugins\PluginInterface;
 use App\Plugins\TwoFactorAuthPlugin\Controllers\TwoFactorAuthController;
 use App\Plugins\TwoFactorAuthPlugin\Services\TwoFactorAuthService;
 
-class TwoFactorAuthPlugin implements PluginInterface
+class TwoFactorAuthPlugin
 {
     private static bool $attached = false;
 
@@ -41,21 +40,14 @@ class TwoFactorAuthPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(TwoFactorAuthService::class, function () use ($container) {
-            $repo = $container->has(\App\Modules\IdentityAccess\Domain\Repository\TwoFactorAuthRepositoryInterface::class)
-                ? $container->get(\App\Modules\IdentityAccess\Domain\Repository\TwoFactorAuthRepositoryInterface::class)
-                : null;
-            return new TwoFactorAuthService($repo);
-        });
-
-        $container->singleton(TwoFactorAuthController::class, function () use ($container) {
-            return new TwoFactorAuthController(null, null, $container->get(TwoFactorAuthService::class));
-        });
+        (new TwoFactorAuthPluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
         self::$attached = true;
+
+        (new TwoFactorAuthPluginServiceProvider())->boot($container);
 
         if ($container->has(Router::class)) {
             $router = $container->get(Router::class);
@@ -74,6 +66,11 @@ class TwoFactorAuthPlugin implements PluginInterface
         $router->post('/2fa/disable', [TwoFactorAuthController::class, 'disable']);
     }
 
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
+    }
+
     public function detach(): void
     {
         self::$attached = false;
@@ -86,8 +83,6 @@ class TwoFactorAuthPlugin implements PluginInterface
 
     public function getMigrations(): array
     {
-        return [
-            \App\Plugins\TwoFactorAuthPlugin\Migrations\CreateUserTwoFactorAuthTable::class,
-        ];
+        return (new TwoFactorAuthPluginServiceProvider())->migrations();
     }
 }

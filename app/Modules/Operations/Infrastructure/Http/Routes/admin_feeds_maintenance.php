@@ -26,6 +26,28 @@ return  [
     'permission' => null,
     'plugin' => null,
   ],
+  'feed.rss' =>
+   [
+    'name' => 'feed.rss',
+    'callback' =>
+     [
+      0 => 'App\\Http\\Controllers\\Web\\FeedController',
+      1 => 'rss',
+    ],
+    'methods' =>
+     [
+      0 => 'GET',
+    ],
+    'href' => 'routes.feed_rss',
+    'prefix_href' => '',
+    'slug' => '/feed/rss',
+    'prefix_slug' => '',
+    'middlewares' =>
+     [
+    ],
+    'permission' => null,
+    'plugin' => null,
+  ],
   'feed.category' =>
    [
     'name' => 'feed.category',

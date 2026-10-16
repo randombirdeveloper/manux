@@ -65,7 +65,7 @@ class ThemeInputRenderer
     public static function textarea(string $name, mixed $value = '', int $rows = 3, array $attrs = []): string
     {
         $theme = self::getActiveTheme();
-        $baseClasses = self::getBaseInputClasses($theme);
+        $baseClasses = 'form-textarea form-control ' . self::getBaseInputClasses($theme);
         $customClass = (string)($attrs['class'] ?? '');
         $icon = isset($attrs['icon']) && trim((string)$attrs['icon']) !== '' ? trim((string)$attrs['icon']) : null;
         if ($icon !== null && !str_contains($customClass, 'input-with-icon')) {
@@ -75,10 +75,12 @@ class ThemeInputRenderer
         $placeholder = isset($attrs['placeholder']) ? ' placeholder="' . sanitize((string)$attrs['placeholder']) . '"' : '';
         $id = isset($attrs['id']) ? ' id="' . sanitize((string)$attrs['id']) . '"' : '';
         $required = !empty($attrs['required']) ? ' required' : '';
+        $maxlength = isset($attrs['maxlength']) ? ' maxlength="' . (int)$attrs['maxlength'] . '"' : '';
+        $dataAttrs = self::renderDataAttributes($attrs);
         $val = sanitize((string)$value);
         $safeName = sanitize($name);
 
-        $textareaHtml = "<textarea name=\"{$safeName}\" rows=\"{$rows}\" class=\"{$class}\"{$id}{$placeholder}{$required}>{$val}</textarea>";
+        $textareaHtml = "<textarea name=\"{$safeName}\" rows=\"{$rows}\" class=\"{$class}\"{$id}{$placeholder}{$required}{$maxlength}{$dataAttrs}>{$val}</textarea>";
 
         if ($icon !== null) {
             $norm = function_exists('normalize_fa_icon') ? normalize_fa_icon($icon) : $icon;
@@ -92,7 +94,7 @@ class ThemeInputRenderer
     public static function select(string $name, array $options = [], mixed $selected = null, array $attrs = []): string
     {
         $theme = self::getActiveTheme();
-        $baseClasses = self::getBaseInputClasses($theme);
+        $baseClasses = 'form-select form-control ' . self::getBaseInputClasses($theme);
         $customClass = (string)($attrs['class'] ?? '');
         $icon = isset($attrs['icon']) && trim((string)$attrs['icon']) !== '' ? trim((string)$attrs['icon']) : null;
         if ($icon !== null && !str_contains($customClass, 'input-with-icon')) {
@@ -101,6 +103,7 @@ class ThemeInputRenderer
         $class = trim("{$baseClasses} {$customClass}");
         $id = isset($attrs['id']) ? ' id="' . sanitize((string)$attrs['id']) . '"' : '';
         $required = !empty($attrs['required']) ? ' required' : '';
+        $dataAttrs = self::renderDataAttributes($attrs);
         $safeName = sanitize($name);
 
         $optionsHtml = '';
@@ -111,7 +114,7 @@ class ThemeInputRenderer
             $optionsHtml .= "<option value=\"" . sanitize($val) . "\"{$isSelected}>{$lbl}</option>";
         }
 
-        $selectHtml = "<select name=\"{$safeName}\" class=\"{$class}\"{$id}{$required}>{$optionsHtml}</select>";
+        $selectHtml = "<select name=\"{$safeName}\" class=\"{$class}\"{$id}{$required}{$dataAttrs}>{$optionsHtml}</select>";
 
         if ($icon !== null) {
             $norm = function_exists('normalize_fa_icon') ? normalize_fa_icon($icon) : $icon;
@@ -129,7 +132,7 @@ class ThemeInputRenderer
         $label = isset($attrs['label']) ? sanitize((string)$attrs['label']) : '';
         $safeName = sanitize($name);
 
-        $input = "<input type=\"checkbox\" name=\"{$safeName}\" value=\"1\"{$id}{$isChecked} class=\"w-4 h-4 rounded border-dark-border text-brand-600 focus:ring-brand-500 bg-dark-bg transition-colors\">";
+        $input = "<input type=\"checkbox\" name=\"{$safeName}\" value=\"1\"{$id}{$isChecked} class=\"form-checkbox w-4 h-4 rounded border-dark-border text-brand-600 focus:ring-brand-500 bg-dark-bg transition-colors\">";
 
         if ($label !== '') {
             return "<label class=\"inline-flex items-center gap-2.5 cursor-pointer text-sm text-dark-text select-none\">{$input}<span>{$label}</span></label>";
@@ -141,11 +144,11 @@ class ThemeInputRenderer
     public static function group(string $label, string $fieldHtml, ?string $helpText = null, bool $required = false): string
     {
         $safeLabel = sanitize($label);
-        $reqBadge = $required ? ' <span class="text-rose-500">*</span>' : '';
-        $helpHtml = $helpText !== null ? '<p class="text-[11px] text-dark-muted m-0 mt-1.5">' . sanitize($helpText) . '</p>' : '';
+        $reqBadge = $required ? ' <span class="text-rose-500 required">*</span>' : '';
+        $helpHtml = $helpText !== null ? '<p class="form-help text-[11px] text-dark-muted m-0 mt-1.5">' . sanitize($helpText) . '</p>' : '';
 
-        return "<div class=\"space-y-1.5\">
-            <label class=\"block text-xs font-bold text-dark-muted uppercase tracking-wider\">{$safeLabel}{$reqBadge}</label>
+        return "<div class=\"thread-composer__field form-group space-y-1.5\">
+            <label class=\"thread-composer__label form-label block text-xs font-bold text-dark-muted uppercase tracking-wider\">{$safeLabel}{$reqBadge}</label>
             {$fieldHtml}
             {$helpHtml}
         </div>";
@@ -156,12 +159,11 @@ class ThemeInputRenderer
         $safeTitle = sanitize($title);
         $safeIcon = sanitize($icon);
         $customClass = (string)($attrs['class'] ?? '');
-        $class = trim("bg-dark-surface border border-dark-border rounded-xl p-5 my-4 space-y-4 shadow-sm {$customClass}");
+        $class = trim("theme-input-card bg-dark-surface border border-dark-border rounded-xl p-5 my-4 space-y-4 shadow-sm {$customClass}");
 
         return "<div class=\"{$class}\">
-            <h4 class=\"text-sm font-bold text-white flex items-center gap-2 m-0 border-b border-dark-border/60 pb-3\">
-                <i class=\"{$safeIcon} text-brand-500\"></i>
-                <span>{$safeTitle}</span>
+            <h4 class=\"theme-input-card__header text-sm font-bold text-white flex items-center gap-2 m-0 border-b border-dark-border/60 pb-3\">
+                <span class=\"theme-input-card__title\"><i class=\"{$safeIcon} text-brand-500\"></i><span>{$safeTitle}</span></span>
             </h4>
             {$contentHtml}
         </div>";
@@ -170,7 +172,7 @@ class ThemeInputRenderer
     private function renderInput(string $type, string $name, mixed $value = '', array $attrs = []): string
     {
         $theme = self::getActiveTheme();
-        $baseClasses = self::getBaseInputClasses($theme);
+        $baseClasses = 'form-input form-control ' . self::getBaseInputClasses($theme);
         $customClass = (string)($attrs['class'] ?? '');
         $icon = isset($attrs['icon']) && trim((string)$attrs['icon']) !== '' ? trim((string)$attrs['icon']) : null;
         if ($icon !== null && !str_contains($customClass, 'input-with-icon')) {
@@ -182,11 +184,12 @@ class ThemeInputRenderer
         $required = !empty($attrs['required']) ? ' required' : '';
         $pattern = isset($attrs['pattern']) ? ' pattern="' . sanitize((string)$attrs['pattern']) . '"' : '';
         $maxlength = isset($attrs['maxlength']) ? ' maxlength="' . (int)$attrs['maxlength'] . '"' : '';
+        $dataAttrs = self::renderDataAttributes($attrs);
         $val = sanitize((string)$value);
         $safeType = sanitize($type);
         $safeName = sanitize($name);
 
-        $inputHtml = "<input type=\"{$safeType}\" name=\"{$safeName}\" value=\"{$val}\" class=\"{$class}\"{$id}{$placeholder}{$required}{$pattern}{$maxlength}>";
+        $inputHtml = "<input type=\"{$safeType}\" name=\"{$safeName}\" value=\"{$val}\" class=\"{$class}\"{$id}{$placeholder}{$required}{$pattern}{$maxlength}{$dataAttrs}>";
 
         if ($icon !== null) {
             $norm = function_exists('normalize_fa_icon') ? normalize_fa_icon($icon) : $icon;
@@ -195,6 +198,20 @@ class ThemeInputRenderer
         }
 
         return $inputHtml;
+    }
+
+    private static function renderDataAttributes(array $attrs): string
+    {
+        $out = '';
+        foreach ($attrs as $key => $val) {
+            if (is_string($key) && str_starts_with($key, 'data-') && (is_scalar($val) || $val === null)) {
+                $safeKey = preg_replace('/[^a-zA-Z0-9_-]/', '', $key) ?: '';
+                if ($safeKey !== '') {
+                    $out .= ' ' . $safeKey . '="' . sanitize((string)$val) . '"';
+                }
+            }
+        }
+        return $out;
     }
 
     private static function getBaseInputClasses(string $theme): string

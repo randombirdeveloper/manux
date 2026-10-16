@@ -8,17 +8,14 @@ use ZipArchive;
 use RecursiveIteratorIterator;
 use RecursiveDirectoryIterator;
 use App\Security\ExtensionSigner;
+use Framework\Engine\ManifestValidator;
+use Framework\Constants\ExtensionConstant;
 
 final class ExtensionVerificationPipeline
 {
     private const MAX_UNCOMPRESSED_SIZE_BYTES = 52428800;
     private const MAX_COMPRESSION_RATIO = 100;
     private const FORBIDDEN_EXTENSIONS = ['exe', 'bat', 'sh', 'bin', 'dll', 'so', 'dylib', 'cmd', 'vbs', 'ps1'];
-    private const SUPPORTED_CAPABILITIES = [
-        'admin_routes', 'ai', 'database', 'filesystem', 'moderation', 'monitoring',
-        'network', 'payment', 'queue', 'routes', 'search', 'system_settings',
-        'translations', 'views',
-    ];
 
     public function __construct(
         private readonly ?string $signingPrivateKey = null,
@@ -238,19 +235,18 @@ final class ExtensionVerificationPipeline
             ];
         }
 
-        $required = ['id', 'name', 'version', 'contractVersion'];
-        foreach ($required as $field) {
-            if (empty($manifestData[$field]) || !is_string($manifestData[$field])) {
-                return [
-                    'name' => 'manifest_schema',
-                    'status' => 'failed',
-                    'error_code' => 'MISSING_REQUIRED_MANIFEST_FIELD',
-                    'details' => ['field' => $field],
-                ];
-            }
+        try {
+            ManifestValidator::validateRawManifest($manifestData);
+        } catch (\Throwable $exception) {
+            return [
+                'name' => 'manifest_schema',
+                'status' => 'failed',
+                'error_code' => 'INVALID_V4_MANIFEST',
+                'details' => ['message' => $exception->getMessage()],
+            ];
         }
 
-        if (preg_match('/^[a-z][a-z0-9_-]*$/', (string)$manifestData['id']) !== 1) {
+        if (preg_match('/^[a-z][a-z0-9_]*$/', (string)$manifestData['id']) !== 1) {
             return [
                 'name' => 'manifest_schema',
                 'status' => 'failed',
@@ -265,15 +261,6 @@ final class ExtensionVerificationPipeline
                 'status' => 'failed',
                 'error_code' => 'INVALID_SEMVER_VERSION',
                 'details' => ['version' => $manifestData['version']],
-            ];
-        }
-
-        if (($manifestData['contractVersion'] ?? null) !== '3.0') {
-            return [
-                'name' => 'manifest_schema',
-                'status' => 'failed',
-                'error_code' => 'UNSUPPORTED_CONTRACT_VERSION',
-                'details' => ['contract_version' => $manifestData['contractVersion']],
             ];
         }
 
@@ -352,7 +339,7 @@ final class ExtensionVerificationPipeline
         $declaredCapabilities = (array)($manifest['capabilities'] ?? []);
         $invalidCapabilities = array_values(array_filter(
             $declaredCapabilities,
-            static fn (mixed $capability): bool => !is_string($capability) || !in_array($capability, self::SUPPORTED_CAPABILITIES, true)
+            static fn (mixed $capability): bool => !is_string($capability) || !in_array($capability, ExtensionConstant::SUPPORTED_CAPABILITIES, true)
         ));
         if ($invalidCapabilities !== [] || count($declaredCapabilities) !== count(array_unique($declaredCapabilities))) {
             return [

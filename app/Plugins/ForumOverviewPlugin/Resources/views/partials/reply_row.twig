@@ -1,0 +1,79 @@
+{% set threadId = (row['thread_id'] ?? 0) %}
+{% set postId = (row['id'] ?? 0) %}
+{% set threadData = {'id': threadId, 'slug': (row['thread_slug'] ?? ''), 'title': localized_value((row['thread_title'] ?? ''), locale ?? null)} %}
+{% set postUrl = thread_url(threadData, [], 'post-'  ~  postId, locale ?? null) %}
+{% set showAvatar = settings.shouldShowAvatarForBlock(blockKey ?? 'recent_replies') %}
+{% set dateStr = (row['created_at'] is not empty) ? format_localized_date(row['created_at'], locale ?? null) : '' %}
+{% set userId = (row['user_id'] ?? 0) %}
+{% set rawAuthor = trim((row['author_name'] ?? '')) %}
+{% set rawUser = trim((row['username'] ?? '')) %}
+{% set displayUsername = rawAuthor != '' ? rawAuthor : (rawUser != '' ? rawUser : __('threads.anonymous_author', [], locale ?? null)) %}
+{% set usernameParam = rawUser != '' ? rawUser : (rawAuthor != '' ? rawAuthor : 'user') %}
+{% set userUrl = (userId > 0)
+    ? (true
+        ? route('user.profile', {'username': usernameParam, 'id': userId}, locale ?? null)
+        : ('/u/'  ~  user_slug(usernameParam, userId)))
+    : '' %}
+{% set catId = (row['category_id'] ?? 0) %}
+{% set catSlug = trim((row['category_slug'] ?? '')) %}
+{% set catSlugParam = catSlug != '' ? catSlug : catId %}
+{% set catUrl = route('categories.show', {'slug': catSlugParam, 'id': catId}, locale ?? null) %}
+<div class="overview-item{{ showAvatar ? '' : ' overview-item--no-avatar' }}">
+    <div class="overview-item__primary">
+        <div class="overview-item__identity overview-item__identity--start">
+            {% if showAvatar %}
+                <div class="overview-avatar-wrap">
+                    {% if userUrl != '' %}
+                        <a href="{{ sanitize(userUrl) }}" class="overview-avatar-link" title="{{ htmlspecialchars(displayUsername) }}" data-tooltip="{{ htmlspecialchars(displayUsername) }}" data-username="{{ htmlspecialchars(displayUsername) }}">
+                            {{ avatarProvider.getAvatar(userId, displayUsername, settings.avatarSize) }}
+                        </a>
+                    {% else %}
+                        {{ avatarProvider.getAvatar(userId, displayUsername, settings.avatarSize) }}
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            <div class="overview-item__content">
+            <h4 class="overview-item__title">
+                <a href="{{ sanitize(postUrl) }}">
+                    {{ htmlspecialchars(localized_value((row['thread_title'] ?? ''), locale ?? null)) }}
+                </a>
+            </h4>
+
+            {% if settings.showExcerpt and (row['excerpt'] is not empty) %}
+                <p class="overview-item__excerpt">
+                    {{ htmlspecialchars(html_entity_decode(row['excerpt'])) }}
+                </p>
+            {% endif %}
+
+            <div class="overview-item__meta">
+                {% if settings.showAuthor %}
+                    <span class="overview-item__meta-entry">
+                        <span class="overview-item__meta-label sr-only">{{ htmlspecialchars(__('plugins.forum_overview.ui.by', [], locale ?? null)) }}</span>
+                        {% if userUrl != '' %}
+                            <a href="{{ sanitize(userUrl) }}" class="overview-item__author">{{ htmlspecialchars(displayUsername) }}</a>
+                        {% else %}
+                            <span class="overview-item__author">{{ htmlspecialchars(displayUsername) }}</span>
+                        {% endif %}
+                    </span>
+                {% endif %}
+
+                {% if settings.showCategory and (row['category_name'] is not empty) %}
+                    <span class="overview-item__meta-separator">·</span>
+                    <span class="overview-item__meta-entry">
+                        <span class="overview-item__meta-label sr-only">{{ htmlspecialchars(__('plugins.forum_overview.ui.in', [], locale ?? null)) }}</span>
+                        <a href="{{ sanitize(catUrl) }}" class="overview-item__category">
+                            <span>{{ htmlspecialchars(localized_value(row['category_name'], locale ?? null)) }}</span>
+                        </a>
+                    </span>
+                {% endif %}
+
+                {% if settings.showDate and dateStr != '' %}
+                    <span class="overview-item__meta-separator">·</span>
+                    <span>{{ htmlspecialchars(dateStr) }}</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+</div>

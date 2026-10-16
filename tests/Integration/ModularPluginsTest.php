@@ -11,7 +11,6 @@ use App\Database\MigrationRunner;
 use App\Http\Router;
 use App\Plugins\AnnouncementPlugin\AnnouncementPlugin;
 use App\Plugins\BadgePlugin\BadgePlugin;
-use App\Plugins\PluginManager;
 use App\Plugins\PollPlugin\PollPlugin;
 use App\Plugins\WebhookPlugin\WebhookPlugin;
 use App\View\Theme\ThemeHookEngine;
@@ -20,12 +19,10 @@ use PHPUnit\Framework\TestCase;
 final class ModularPluginsTest extends TestCase
 {
     private Container $container;
-    private PluginManager $pluginManager;
 
     protected function setUp(): void
     {
         $this->container = Container::getInstance();
-        $this->pluginManager = new PluginManager($this->container);
 
         $connection = new Connection(['driver' => 'memory']);
         $em = new EntityManager($connection);

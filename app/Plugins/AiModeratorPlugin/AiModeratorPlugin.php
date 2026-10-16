@@ -11,9 +11,8 @@ use App\Infrastructure\Services\DefaultAiModerator;
 use App\Moderation\Adapters\RuleBasedModeratorAdapter;
 use App\Moderation\Services\QuarantineService;
 use App\Plugins\AiModeratorPlugin\Controllers\AiModeratorApiController;
-use App\Plugins\PluginInterface;
 
-class AiModeratorPlugin implements PluginInterface
+class AiModeratorPlugin
 {
     private static bool $attached = false;
 
@@ -44,28 +43,12 @@ class AiModeratorPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(RuleBasedModeratorAdapter::class, function () {
-            return new RuleBasedModeratorAdapter();
-        });
-
-        $container->singleton(QuarantineService::class, function () {
-            return new QuarantineService();
-        });
-
-        $container->singleton(AiModeratorInterface::class, DefaultAiModerator::class);
-
-        $container->singleton(AiModeratorApiController::class, function () use ($container) {
-            return new AiModeratorApiController(
-                $container->get(RuleBasedModeratorAdapter::class),
-                $container->get(QuarantineService::class),
-                $container->get(AiModeratorInterface::class)
-            );
-        });
+        (new AiModeratorPluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
-        self::$attached = true;
+        (new AiModeratorPluginServiceProvider())->boot($container);
 
         if ($container->has(Router::class)) {
             $router = $container->get(Router::class);
@@ -88,6 +71,11 @@ class AiModeratorPlugin implements PluginInterface
     public function detach(): void
     {
         self::$attached = false;
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public static function isAttached(): bool

@@ -66,13 +66,18 @@ final class DatabaseForumShellRepository implements ForumShellRepositoryInterfac
                 ]);
                 if ($release && !empty($release['manifest_json'])) {
                     $manifest = json_decode((string)$release['manifest_json'], true);
-                    if (is_array($manifest) && isset($manifest['shell_revision_id'])) {
-                        $revId = (int)$manifest['shell_revision_id'];
-                        $revision = $this->entityStore->tableFindOne('layout_revisions', [
-                            'id' => $revId,
-                        ]);
-                        if ($revision && !empty($revision['data_json']) && is_string($revision['data_json'])) {
-                            return $revision['data_json'];
+                    if (is_array($manifest)) {
+                        $revId = (int)($manifest['shell_revision_id']
+                            ?? ($manifest['shell:global']['revision_id']
+                            ?? ($manifest['shell:classic']['revision_id']
+                            ?? ($manifest['shell:sidebar']['revision_id'] ?? 0))));
+                        if ($revId > 0) {
+                            $revision = $this->entityStore->tableFindOne('layout_revisions', [
+                                'id' => $revId,
+                            ]);
+                            if ($revision && !empty($revision['data_json']) && is_string($revision['data_json'])) {
+                                return $revision['data_json'];
+                            }
                         }
                     }
                 }

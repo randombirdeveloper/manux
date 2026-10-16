@@ -1,0 +1,30 @@
+{% set pagination = pagination ?? [] %}
+{% set currentPage = (pagination['currentPage'] ?? 1) %}
+{% set totalPages = (pagination['totalPages'] ?? 1) %}
+{% set baseUrl = (pagination['baseUrl'] ?? '?page=') %}
+{% set ariaLabel = sanitize((pagination['ariaLabel'] ?? (pagination['aria_label'] ?? ''))) %}
+{% set prevLabel = sanitize((pagination['prevLabel'] ?? (pagination['prev_label'] ?? ''))) %}
+{% set nextLabel = sanitize((pagination['nextLabel'] ?? (pagination['next_label'] ?? ''))) %}
+{% if not (totalPages <= 1) %}
+<nav class="pagination-nav flex items-center justify-center gap-1.5 py-4"{{ ariaLabel != '' ? ' aria-label="'  ~  ariaLabel  ~  '"' : '' }}>
+    {% if currentPage > 1 %}
+        <a href="{{ sanitize(baseUrl  ~  (currentPage - 1)) }}" class="pagination-btn pagination-prev px-3 py-1.5 rounded-lg border border-border bg-surface text-xs font-medium text-text hover:border-primary transition"{{ prevLabel != '' ? ' aria-label="'  ~  prevLabel  ~  '"' : '' }}>
+            <i class="fa-solid fa-chevron-left text-[10px]" aria-hidden="true"></i>
+        </a>
+    {% endif %}
+
+    {% for p in (max(1, currentPage - 2))..(min(totalPages, currentPage + 2)) %}
+        {% if p == currentPage %}
+            <span class="pagination-btn pagination-current px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-semibold shadow-sm" aria-current="page">{{ p }}</span>
+        {% else %}
+            <a href="{{ sanitize(baseUrl  ~  p) }}" class="pagination-btn px-3 py-1.5 rounded-lg border border-border bg-surface text-xs font-medium text-text hover:border-primary transition">{{ p }}</a>
+        {% endif %}
+    {% endfor %}
+
+    {% if currentPage < totalPages %}
+        <a href="{{ sanitize(baseUrl  ~  (currentPage + 1)) }}" class="pagination-btn pagination-next px-3 py-1.5 rounded-lg border border-border bg-surface text-xs font-medium text-text hover:border-primary transition"{{ nextLabel != '' ? ' aria-label="'  ~  nextLabel  ~  '"' : '' }}>
+            <i class="fa-solid fa-chevron-right text-[10px]" aria-hidden="true"></i>
+        </a>
+    {% endif %}
+</nav>
+{% endif %}

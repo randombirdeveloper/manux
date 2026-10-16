@@ -4,17 +4,20 @@ declare(strict_types=1);
 
 namespace App\Adapters\Extension;
 
+use App\Core\Features\FeatureAvailabilityInterface;
 use Framework\Contracts\Extension\CompiledRuntimeSnapshot;
 use Framework\Contracts\Extension\ExtensionFeatureAvailabilityInterface;
 use Framework\Contracts\Extension\ExtensionRuntimeSnapshot;
 
-final class ExtensionFeatureAvailability implements ExtensionFeatureAvailabilityInterface
+final class ExtensionFeatureAvailability implements ExtensionFeatureAvailabilityInterface, FeatureAvailabilityInterface
 {
     private array $activeMap = [];
     private array $activeIds = [];
 
-    public function __construct(CompiledRuntimeSnapshot|ExtensionRuntimeSnapshot|array $snapshotOrActiveIds = [])
-    {
+    public function __construct(
+        CompiledRuntimeSnapshot|ExtensionRuntimeSnapshot|array $snapshotOrActiveIds = [],
+        private ?\Framework\Contracts\Extension\ExtensionStateRepositoryInterface $stateRepo = null
+    ) {
         if ($snapshotOrActiveIds instanceof CompiledRuntimeSnapshot) {
             $ids = $snapshotOrActiveIds->getActiveExtensionIds();
         } elseif ($snapshotOrActiveIds instanceof ExtensionRuntimeSnapshot) {
@@ -33,10 +36,33 @@ final class ExtensionFeatureAvailability implements ExtensionFeatureAvailability
 
     public function isExtensionActive(string $extensionId): bool
     {
-        if (class_exists(\App\Plugins\PluginManager::class)) {
-            $pluginManager = \App\Plugins\PluginManager::getStaticInstance();
-            if ($pluginManager instanceof \App\Plugins\PluginManager && $pluginManager->getPlugin($extensionId) !== null) {
-                return $pluginManager->isAttached($extensionId);
+        $repo = $this->stateRepo;
+        if ($repo === null) {
+            $container = \App\Core\Container::getInstance();
+            if ($container !== null && $container->hasBindingOrInstance(\Framework\Contracts\Extension\ExtensionStateRepositoryInterface::class)) {
+                $resolved = $container->get(\Framework\Contracts\Extension\ExtensionStateRepositoryInterface::class);
+                if ($resolved instanceof \Framework\Contracts\Extension\ExtensionStateRepositoryInterface) {
+                    $repo = $resolved;
+                }
+            }
+        }
+
+        if ($repo instanceof \Framework\Contracts\Extension\ExtensionStateRepositoryInterface) {
+            try {
+                $snapshot = $repo->read(\Framework\Contracts\Extension\ExtensionScope::global());
+                $overrides = $snapshot->getOverrides();
+                $candidates = [
+                    $extensionId,
+                    strtolower($extensionId),
+                    str_replace('-', '_', strtolower($extensionId)),
+                ];
+                foreach ($candidates as $cand) {
+                    if (array_key_exists($cand, $overrides)) {
+                        return (bool)$overrides[$cand];
+                    }
+                }
+            } catch (\Throwable $e) {
+                error_log($e->getMessage());
             }
         }
 

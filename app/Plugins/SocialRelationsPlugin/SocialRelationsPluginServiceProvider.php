@@ -57,5 +57,17 @@ final class SocialRelationsPluginServiceProvider implements FeatureProviderInter
 
     public function boot(RuntimeContext $context): void
     {
+        \App\Events\Hook::addFilter('user.relationship.are_friends', static function (bool $current, array $ctx) use ($context): bool {
+            $userId = (int)($ctx['user_id'] ?? 0);
+            $targetUserId = (int)($ctx['target_user_id'] ?? 0);
+            if ($userId <= 0 || $targetUserId <= 0) {
+                return false;
+            }
+            $repo = $ctx['friendships'] ?? ($context->has(\App\Domain\Repositories\UserFriendshipRepositoryInterface::class) ? $context->get(\App\Domain\Repositories\UserFriendshipRepositoryInterface::class) : null);
+            if ($repo instanceof \App\Domain\Repositories\UserFriendshipRepositoryInterface) {
+                return $repo->areFriends($userId, $targetUserId);
+            }
+            return false;
+        }, 10, 'social-relations');
     }
 }

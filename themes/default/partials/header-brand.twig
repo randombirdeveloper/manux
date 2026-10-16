@@ -1,0 +1,26 @@
+{% set headerConfig = headerConfig ?? header_config() %}
+{% set logoConfig = logoConfig ?? headerConfig.getLogoConfig() %}
+{% set logoText = (logoConfig['text_key'] is not empty) ? __(logoConfig['text_key']) : (siteTitle ?? 'Manux') %}
+{% set logoIcon = (logoConfig['icon'] ?? 'fa-fire-flame-curved') %}
+{% set logoSrc = (logoConfig['src'] ?? '') %}
+{% set brandProps = ((shellModel is defined and shellModel is not null)) and is_object(shellModel)
+    ? shellModel.getShellNodeProps('hdr-brand', 'header-brand', 'header-logo')
+    : [] %}
+{% if not ((brandProps['visible'] ?? true) == false) %}
+{% set logoText = (brandProps['logo_text'] ?? (brandProps['title'] ?? logoText)) %}
+{% set logoSrc = (brandProps['logo_url'] ?? (brandProps['image_url'] ?? logoSrc)) %}
+<div class="site-header__brand">
+    <a href="{{ sanitize(route('forum.index')) }}" class="site-header__brand no-underline" aria-label="{{ sanitize(logoText) }}">
+        {% if (logoSrc is not empty) %}
+            <img src="{{ sanitize(url(logoSrc)) }}" alt="{{ sanitize(logoText) }}" class="site-header__brand-logo" width="36" height="36" decoding="async" fetchpriority="high" />
+        {% else %}
+            <div class="site-header__brand-mark" aria-hidden="true">
+                <i class="{{ sanitize(normalize_fa_icon(logoIcon, 'fa-comments')) }}"></i>
+            </div>
+        {% endif %}
+        <span class="site-header__brand-title">
+            {{ sanitize(logoText) }}<span class="text-primary">.</span>
+        </span>
+    </a>
+</div>
+{% endif %}

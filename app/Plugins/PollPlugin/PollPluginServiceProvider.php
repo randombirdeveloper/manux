@@ -23,14 +23,58 @@ final class PollPluginServiceProvider implements FeatureProviderInterface
 
     public function register(RegistrationContext $context): void
     {
+        $context->singleton(\App\Http\Controllers\Admin\AdminPollController::class, function () use ($context) {
+            $polls = $context->has(\App\Modules\Forum\Domain\Repository\PollRepositoryInterface::class)
+                ? $context->get(\App\Modules\Forum\Domain\Repository\PollRepositoryInterface::class)
+                : null;
+            $options = $context->has(\App\Modules\Forum\Domain\Repository\PollOptionRepositoryInterface::class)
+                ? $context->get(\App\Modules\Forum\Domain\Repository\PollOptionRepositoryInterface::class)
+                : null;
+            $translator = $context->get(\App\I18n\Translator::class);
+            $responder = $context->get(\App\Http\Responders\AdminResponder::class);
+
+            return new \App\Http\Controllers\Admin\AdminPollController(
+                new \App\Application\Admin\Polls\PollCommandService($polls, $options),
+                new \App\Application\Admin\Polls\PollQueryService($polls, $options),
+                $responder,
+                $translator
+            );
+        });
+        $context->singleton(\App\Http\Controllers\Api\V1\PollApiController::class, function () {
+            return new \App\Http\Controllers\Api\V1\PollApiController();
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
+        PollPlugin::setAttached(true);
+
         \App\View\SlotRegistry::register('thread.composer.after_content', \App\Plugins\PollPlugin\Components\ThreadPollComposerComponent::class, 10, [], 'poll');
         \App\View\SlotRegistry::register('thread.detail.header_actions', \App\Plugins\PollPlugin\Components\ThreadPollHeaderActionComponent::class, 10, [], 'poll');
         \App\View\SlotRegistry::register('thread.detail.before_posts', \App\Plugins\PollPlugin\Components\ThreadPollCardComponent::class, 10, [], 'poll');
         \App\View\SlotRegistry::register('thread.detail.modals', \App\Plugins\PollPlugin\Components\ThreadPollModalComponent::class, 10, [], 'poll');
+
+        \App\View\Theme\ThemeHookEngine::getInstance()->addHook('thread_form_poll', function (): string {
+            if (!PollPlugin::isAttached()) {
+                return '';
+            }
+
+            $pollTitle = __('plugins.poll.create_poll');
+            $questionLabel = __('plugins.poll.question');
+            $optionsLabel = __('plugins.poll.options_placeholder');
+
+            $qInput = \App\View\Form\ThemeInputRenderer::text('poll_question', '', ['placeholder' => $questionLabel]);
+            $qGroup = \App\View\Form\ThemeInputRenderer::group($questionLabel, $qInput);
+
+            $optInput = \App\View\Form\ThemeInputRenderer::textarea('poll_options', '', 3, ['placeholder' => $optionsLabel]);
+            $optGroup = \App\View\Form\ThemeInputRenderer::group(__('plugins.poll.options'), $optInput, __('plugins.poll.options_help'));
+
+            $multiCheck = \App\View\Form\ThemeInputRenderer::checkbox('poll_allow_multiple', false, ['label' => __('plugins.poll.allow_multiple')]);
+
+            $content = $qGroup . $optGroup . '<div class="mt-2">' . $multiCheck . '</div>';
+
+            return \App\View\Form\ThemeInputRenderer::card($pollTitle, 'fa-solid fa-square-poll-vertical', $content);
+        });
     }
 
     public function routes(): array

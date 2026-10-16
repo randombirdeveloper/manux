@@ -165,7 +165,7 @@ final class PersonalFeedQueryService
 
                 $items[] = [
                     'id' => $tId,
-                    'title' => (string)$row['title'],
+                    'title' => localized_value((string)$row['title']),
                     'slug' => (string)$row['slug'],
                     'author_id' => (int)($row['user_id'] ?? 0),
                     'category_id' => (int)($row['category_id'] ?? 0),
@@ -185,7 +185,7 @@ final class PersonalFeedQueryService
                     $meta = $threadMeta[$tId] ?? ['feed_reason' => 'recommended', 'feed_activity_at' => (string)$thread->updated_at];
                     $items[] = [
                         'id' => (int)$thread->id,
-                        'title' => (string)$thread->title,
+                        'title' => localized_value((string)$thread->title),
                         'slug' => (string)$thread->slug,
                         'author_id' => (int)$thread->user_id,
                         'category_id' => (int)$thread->category_id,

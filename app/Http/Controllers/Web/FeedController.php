@@ -9,6 +9,7 @@ use App\Core\Config;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\Seo\Feed\AtomFeedBuilder;
+use App\Seo\Feed\RssFeedBuilder;
 
 final class FeedController
 {
@@ -17,9 +18,11 @@ final class FeedController
     public function __construct(
         private readonly FeedQueryService $queryService,
         private readonly AtomFeedBuilder $builder,
-        string $baseUrl = ''
+        string $baseUrl = '',
+        private ?RssFeedBuilder $rssBuilder = null
     ) {
         $this->baseUrl = $baseUrl !== '' ? rtrim($baseUrl, '/') : rtrim((string)Config::get('app.url', 'http://localhost'), '/');
+        $this->rssBuilder ??= new RssFeedBuilder();
     }
 
     public function index(Psr7Request $request): Psr7Response
@@ -33,14 +36,18 @@ final class FeedController
         $entries = array_map(function (array $t) use ($contentAccess, $curUid): array {
             $tId = (int)($t['id'] ?? 0);
             $threadPath = function_exists('thread_url') ? thread_url($t) : route('threads.show', ['id' => $tId]);
-            $content = (string)($t['title'] ?? '');
+            $entryUrl = str_starts_with($threadPath, 'http://') || str_starts_with($threadPath, 'https://')
+                ? $threadPath
+                : $this->baseUrl . $threadPath;
+            $rawTitle = function_exists('localized_value') ? localized_value($t['title'] ?? '') : (string)($t['title'] ?? '');
+            $content = $rawTitle;
             if ($contentAccess !== null && $tId > 0) {
                 $content = $contentAccess->maskAdultExcerpt($content, $tId, $curUid);
             }
             return [
-                'id' => $this->baseUrl . $threadPath,
-                'title' => (string)($t['title'] ?? ''),
-                'url' => $this->baseUrl . $threadPath,
+                'id' => $entryUrl,
+                'title' => $rawTitle,
+                'url' => $entryUrl,
                 'updated_at' => (string)($t['updated_at'] ?? $t['created_at'] ?? date('c')),
                 'author' => (string)($t['author'] ?? 'Anonymous'),
                 'content' => $content,
@@ -73,14 +80,18 @@ final class FeedController
         $entries = array_map(function (array $t) use ($contentAccess, $curUid): array {
             $tId = (int)($t['id'] ?? 0);
             $threadPath = route_path('threads.show', ['id' => $tId, 'slug' => ($t['slug'] ?? $tId)]);
-            $content = (string)($t['title'] ?? '');
+            $entryUrl = str_starts_with($threadPath, 'http://') || str_starts_with($threadPath, 'https://')
+                ? $threadPath
+                : $this->baseUrl . $threadPath;
+            $rawTitle = function_exists('localized_value') ? localized_value($t['title'] ?? '') : (string)($t['title'] ?? '');
+            $content = $rawTitle;
             if ($contentAccess !== null && $tId > 0) {
                 $content = $contentAccess->maskAdultExcerpt($content, $tId, $curUid);
             }
             return [
-                'id' => $this->baseUrl . $threadPath,
-                'title' => (string)($t['title'] ?? ''),
-                'url' => $this->baseUrl . $threadPath,
+                'id' => $entryUrl,
+                'title' => $rawTitle,
+                'url' => $entryUrl,
                 'updated_at' => (string)($t['updated_at'] ?? $t['created_at'] ?? date('c')),
                 'author' => (string)($t['author'] ?? 'Anonymous'),
                 'content' => $content,
@@ -136,7 +147,51 @@ final class FeedController
         return $this->respondWithConditionalCache($request, $xml);
     }
 
-    private function respondWithConditionalCache(Psr7Request $request, string $xml): Psr7Response
+    public function rss(Psr7Request $request): Psr7Response
+    {
+        $threads = $this->queryService->getRecentThreads(20);
+        $contentAccess = class_exists(\App\Core\Container::class) && \App\Core\Container::getInstance()->has(\App\Application\Contracts\ContentAccessConstraintInterface::class)
+            ? \App\Core\Container::getInstance()->get(\App\Application\Contracts\ContentAccessConstraintInterface::class)
+            : null;
+        $curUid = current_user_id() ?? 0;
+
+        $entries = array_map(function (array $t) use ($contentAccess, $curUid): array {
+            $tId = (int)($t['id'] ?? 0);
+            $threadPath = function_exists('thread_url') ? thread_url($t) : route('threads.show', ['id' => $tId]);
+            $entryUrl = str_starts_with($threadPath, 'http://') || str_starts_with($threadPath, 'https://')
+                ? $threadPath
+                : $this->baseUrl . $threadPath;
+            $rawTitle = function_exists('localized_value') ? localized_value($t['title'] ?? '') : (string)($t['title'] ?? '');
+            $content = $rawTitle;
+            if ($contentAccess !== null && $tId > 0) {
+                $content = $contentAccess->maskAdultExcerpt($content, $tId, $curUid);
+            }
+            return [
+                'id' => $entryUrl,
+                'title' => $rawTitle,
+                'url' => $entryUrl,
+                'updated_at' => (string)($t['updated_at'] ?? $t['created_at'] ?? date('c')),
+                'author' => (string)($t['author'] ?? 'Anonymous'),
+                'content' => $content,
+            ];
+        }, $threads);
+
+        $feedRssPath = function_exists('route_path') && \App\Core\Routing\RouteCatalog::getDefaultInstance()->has('feed.rss')
+            ? route_path('feed.rss')
+            : '/feed/rss';
+
+        $xml = $this->rssBuilder->build(
+            (string)__('feeds.title.site'),
+            $this->baseUrl,
+            $this->baseUrl . $feedRssPath,
+            $entries,
+            (string)__('feeds.description.site')
+        );
+
+        return $this->respondWithConditionalCache($request, $xml, 'application/rss+xml; charset=utf-8');
+    }
+
+    private function respondWithConditionalCache(Psr7Request $request, string $xml, string $contentType = 'application/atom+xml; charset=utf-8'): Psr7Response
     {
         $etag = '"' . md5($xml) . '"';
         $clientEtag = trim($request->getHeaderLine('If-None-Match'));
@@ -149,7 +204,7 @@ final class FeedController
         }
 
         return new Psr7Response(200, [
-            'Content-Type' => 'application/atom+xml; charset=utf-8',
+            'Content-Type' => $contentType,
             'ETag' => $etag,
             'Cache-Control' => 'public, max-age=300',
         ], $xml);

@@ -23,7 +23,6 @@ use App\Plugins\ForumOverviewPlugin\Infrastructure\Services\DefaultOverviewAvata
 use App\Plugins\ForumOverviewPlugin\Infrastructure\Services\OverviewCacheSubscriber;
 use App\Plugins\ForumOverviewPlugin\Infrastructure\Services\OverviewDataService;
 use App\Plugins\ForumOverviewPlugin\Migrations\CreateForumOverviewSettingsTable;
-use App\Plugins\PluginManager;
 use App\View\Components\ComponentRegistry;
 use App\View\PageBuilder\PageBuilderEngine;
 use App\View\PageBuilder\PageBuilderRenderer;

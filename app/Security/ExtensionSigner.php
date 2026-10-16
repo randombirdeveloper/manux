@@ -15,6 +15,15 @@ final class ExtensionSigner
         'manux-official-2026' => '-----BEGIN PUBLIC KEY-----
 MCowBQYDK2VwAyEAGb2aH59kS5PZzXjKqY3v7B9m8w0c1D4e6F8g0H2i4K8=
 -----END PUBLIC KEY-----',
+        'manux-example-2026' => '-----BEGIN PUBLIC KEY-----
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuOZ+qBbS9WOWLpRoFvDq
+o5KY+0gSaQ5FxuxunDu/M38xU8M/fzEr4JRNokR1ImZrU0hsoZ/hb7AQhtvQEaaT
+5gh+d6tUBvFjD7bLrz1WvSlLz4C7aQSjJeGu3BG0kt9ikliJ37cI6BrnyPK258+R
+BZ50CD3HLE35xEaf95wTmsUlQuNDwP0UMJRIQ3ioeuSOizb/yWGvBVVcYqgZjmJJ
+HoZSYdDxFU8JPfHABzbNVMwo3Dopwmz1GH3IbDHR7eVCABUN6j7Y87BvO2sLeTPj
+KzakBaug5BnJd7c7v99KfN0UdOhPcvf3nVnhNro1ke41YeHSMpoMJ14C3iGvvaUu
+vwIDAQAB
+-----END PUBLIC KEY-----',
     ];
 
     private array $trustedPublicKeys;
@@ -120,17 +129,20 @@ MCowBQYDK2VwAyEAGb2aH59kS5PZzXjKqY3v7B9m8w0c1D4e6F8g0H2i4K8=
     {
         $digest = $this->calculateCanonicalDigest($packageDir, $manifestData);
         $signatureBase64 = '';
+        $algorithm = '';
 
         if (str_contains($privateKey, 'BEGIN PRIVATE KEY') || str_contains($privateKey, 'BEGIN RSA PRIVATE KEY')) {
             $sig = '';
             if (@openssl_sign($digest, $sig, $privateKey, OPENSSL_ALGO_SHA256)) {
                 $signatureBase64 = base64_encode($sig);
+                $algorithm = 'sha256-rsa';
             }
         } elseif (function_exists('sodium_crypto_sign_detached')) {
             $rawKey = $this->extractRawSodiumKey($privateKey);
             if ($rawKey !== null && strlen($rawKey) === SODIUM_CRYPTO_SIGN_SECRETKEYBYTES) {
                 $sig = sodium_crypto_sign_detached($digest, $rawKey);
                 $signatureBase64 = base64_encode($sig);
+                $algorithm = 'ed25519';
             }
         }
 
@@ -139,7 +151,7 @@ MCowBQYDK2VwAyEAGb2aH59kS5PZzXjKqY3v7B9m8w0c1D4e6F8g0H2i4K8=
         }
 
         $manifestData['integrity'] = [
-            'algorithm' => 'sha256-ed25519',
+            'algorithm' => $algorithm,
             'keyId' => $keyId,
             'payloadDigest' => $digest,
             'signature' => $signatureBase64,

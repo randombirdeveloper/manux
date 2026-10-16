@@ -6,7 +6,6 @@ namespace App\Plugins\ProfileDecorationPlugin;
 
 use App\Core\Container;
 use App\Http\Router;
-use App\Plugins\PluginInterface;
 use App\Plugins\ProfileDecorationPlugin\Components\AvatarFrameComponent;
 use App\Plugins\ProfileDecorationPlugin\Components\ProfileBannerComponent;
 use App\Plugins\ProfileDecorationPlugin\Controllers\AdminAvatarFrameController;
@@ -14,7 +13,7 @@ use App\Plugins\ProfileDecorationPlugin\Controllers\ProfileDecorationApiControll
 use App\Plugins\ProfileDecorationPlugin\Services\DecorationService;
 use App\View\SlotRegistry;
 
-class ProfileDecorationPlugin implements PluginInterface
+class ProfileDecorationPlugin
 {
     private static bool $attached = false;
 
@@ -45,23 +44,14 @@ class ProfileDecorationPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(DecorationService::class, function () {
-            return new DecorationService();
-        });
-        $container->singleton(AdminAvatarFrameController::class, function () {
-            return new AdminAvatarFrameController();
-        });
-        $container->singleton(ProfileDecorationApiController::class, function () {
-            return new ProfileDecorationApiController();
-        });
+        (new ProfileDecorationPluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
         self::$attached = true;
 
-        SlotRegistry::register('user.avatar', AvatarFrameComponent::class);
-        SlotRegistry::register('profile.header', ProfileBannerComponent::class);
+        (new ProfileDecorationPluginServiceProvider())->boot($container);
 
         if ($container->has(Router::class)) {
             $router = $container->get(Router::class);
@@ -84,6 +74,11 @@ class ProfileDecorationPlugin implements PluginInterface
         $router->get('/api/v1/decorations/frames', [ProfileDecorationApiController::class, 'availableFrames']);
         $router->post('/api/v1/decorations/equip-frame', [ProfileDecorationApiController::class, 'equipFrame']);
         $router->post('/api/v1/decorations/banner', [ProfileDecorationApiController::class, 'setBanner']);
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

@@ -212,7 +212,7 @@ final class DatabaseSearchQueryPort implements SearchQueryPortInterface
             ->limit($perPage)
             ->get();
 
-        $results = $this->mapThreadPostsToResults($threadId, (string)$threadRow['title'], (string)$threadRow['category_name'], $rows, $cleanQuery, $threadPostsPerPage);
+        $results = $this->mapThreadPostsToResults($threadId, localized_value((string)$threadRow['title']), localized_value((string)$threadRow['category_name']), $rows, $cleanQuery, $threadPostsPerPage);
 
         return [
             'results' => $results,

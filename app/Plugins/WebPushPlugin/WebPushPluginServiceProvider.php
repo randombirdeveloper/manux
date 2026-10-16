@@ -23,10 +23,15 @@ final class WebPushPluginServiceProvider implements FeatureProviderInterface
 
     public function register(RegistrationContext $context): void
     {
+        $context->singleton(\App\Application\Contracts\WebPushManagerInterface::class, \App\Infrastructure\Services\DefaultWebPushManager::class);
+        $context->singleton(\App\Http\Controllers\Api\V1\WebPushApiController::class, function () {
+            return new \App\Http\Controllers\Api\V1\WebPushApiController();
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
+        WebPushPlugin::setAttached(true);
     }
 
     public function routes(): array

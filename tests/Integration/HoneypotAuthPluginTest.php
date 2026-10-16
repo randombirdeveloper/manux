@@ -11,7 +11,6 @@ use App\Http\Psr7Request;
 use App\Http\Router;
 use App\Plugins\HoneypotAuthPlugin\Controllers\FakeAdminLoginController;
 use App\Plugins\HoneypotAuthPlugin\HoneypotAuthPlugin;
-use App\Plugins\PluginManager;
 
 class HoneypotAuthPluginTest extends TestCase
 {
@@ -38,18 +37,16 @@ class HoneypotAuthPluginTest extends TestCase
             return $router;
         });
 
-        $pluginManager = new PluginManager($container);
         $plugin = new HoneypotAuthPlugin('/secret-honeypot');
-
-        $pluginManager->registerPlugin($plugin);
-        $pluginManager->bootPlugins();
+        $plugin->register($container);
+        $plugin->boot($container);
 
         $request = new Psr7Request('GET', '/secret-honeypot');
         $response = $router->handle($request);
         $this->assertEquals(200, $response->getStatusCode());
 
-        $pluginManager->detachPlugin($plugin->getName());
-        $this->assertFalse(array_key_exists($plugin->getName(), $pluginManager->getLoadedPlugins()));
+        $plugin->detach();
+        $this->assertFalse(HoneypotAuthPlugin::isAttached());
     }
 
     public function testFakeLoginAttemptLogsToDatabase(): void

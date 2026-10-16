@@ -1,0 +1,46 @@
+<div class="sidebar-widget" data-widget-id="trending">
+    <div class="sidebar-widget__header">
+        <h3 class="sidebar-widget__title">
+            <i class="fa-solid fa-fire text-amber-500"></i>
+            {{ sanitize(__('theme.sidebar.trending')) }}
+        </h3>
+        <button type="button" class="sidebar-widget__toggle" aria-label="{{ sanitize(__('theme.sidebar.collapse_widget')) }}">
+            <i class="fa-solid fa-chevron-down"></i>
+        </button>
+    </div>
+    <div class="sidebar-widget__body">
+        {% if (trendingThreadsList is not empty) %}
+            <div class="sidebar-trending-list">
+                {% for index, item in trendingThreadsList %}
+                    {% set rank = index + 1 %}
+{% set badgeClass = badgeColors[rank] ?? 'sidebar-trending-badge--default' %}
+{% set tId = (item['id'] ?? 0) %}
+{% set tTitle = localized_value((item['title'] ?? '')) %}
+{% set tSlug = (item['slug'] ?? tId) %}
+{% set tScore = ((item['score'] is defined and item['score'] is not null))
+                        ? item['score']
+                        : number_format((((item['reply_count'] ?? 0)) * 2 + ((item['views'] ?? (item['view_count'] ?? 0))) * 0.1) / 10, 1) %}
+{% set tUrl = true ? thread_url(item) : route('threads.show', {'slug': tSlug, 'id': tId}) %}
+                    <div class="sidebar-trending-item">
+                        <div class="sidebar-trending-badge {{ badgeClass }}">
+                            {{ rank }}
+                        </div>
+                        <div class="sidebar-trending-content">
+                            <a href="{{ sanitize(tUrl) }}" class="sidebar-trending-title" title="{{ sanitize(tTitle) }}">
+                                {{ sanitize(tTitle) }}
+                            </a>
+                            <div class="sidebar-trending-score">
+                                <span class="sidebar-trending-flame">&#128293;</span>
+                                <span>{{ sanitize(tScore) }}</span>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="sidebar-widget__empty">
+                {{ sanitize(__('theme.sidebar.no_trending')) }}
+            </div>
+        {% endif %}
+    </div>
+</div>

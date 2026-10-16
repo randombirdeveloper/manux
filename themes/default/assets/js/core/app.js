@@ -21,6 +21,7 @@ import { initHtmxLifecycle } from './htmx-lifecycle.js';
 import { initCustomSelects } from './custom-select.js';
 import { initHtmxIdiomorph } from './htmx-idiomorph.js';
 import { setNavigationBusy } from './interaction-state.js';
+import { initTooltips } from '../common/tooltip-manager.js';
 
 if (typeof window !== 'undefined') {
   if (!window.__appConfig) {
@@ -115,6 +116,7 @@ const initApp = () => {
   bindFormValidation();
   initBlogHero(document);
   mountModules(document);
+  initTooltips();
 
   document.addEventListener('click', (e) => {
     const card = e.target.closest('.category-card[data-href], .forum-row[data-href]');

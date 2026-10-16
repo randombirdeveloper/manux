@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Plugins\ReputationStorePlugin;
 
 use App\Core\Container;
-use App\Plugins\PluginInterface;
 use App\Domain\Repositories\BadgeRepositoryInterface;
 use App\Domain\Repositories\UserBadgeRepositoryInterface;
 use App\Domain\Repositories\UserRepositoryInterface;
@@ -19,7 +18,7 @@ use App\Plugins\ReputationStorePlugin\Repositories\ReputationStoreRepositoryInte
 use App\Plugins\ReputationStorePlugin\Services\ReputationStoreService;
 use App\Events\Hook;
 
-final class ReputationStorePlugin implements PluginInterface
+final class ReputationStorePlugin
 {
     private static bool $attached = false;
 
@@ -50,48 +49,18 @@ final class ReputationStorePlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(ReputationStoreRepositoryInterface::class, function () use ($container) {
-            return new DatabaseReputationStoreRepository($container->get(Connection::class));
-        });
-        $container->singleton(ReputationStoreService::class, function () use ($container) {
-            return new ReputationStoreService(
-                $container->get(ReputationStoreRepositoryInterface::class),
-                $container->has(UserRepositoryInterface::class) ? $container->get(UserRepositoryInterface::class) : null,
-                $container->has(BadgeRepositoryInterface::class) ? $container->get(BadgeRepositoryInterface::class) : null,
-                $container->has(UserBadgeRepositoryInterface::class) ? $container->get(UserBadgeRepositoryInterface::class) : null
-            );
-        });
-        $container->singleton(ReputationStoreController::class, function () use ($container) {
-            return new ReputationStoreController($container->get(ReputationStoreService::class));
-        });
-        $container->singleton(AdminReputationStoreController::class, fn () => new AdminReputationStoreController(
-            $container->get(ReputationStoreService::class),
-            $container->get(AdminResponder::class),
-            $container->get(Translator::class)
-        ));
-        Hook::addAction('thread.created', function (object $event): void {
-            $userId = (int)($event->user_id ?? 0);
-            if ($userId > 0 && function_exists('app') && app()->has(ReputationStoreService::class)) {
-                app(ReputationStoreService::class)->record($userId, 'thread_created');
-            }
-        });
-        Hook::addAction('post.created', function (object $post): void {
-            $userId = (int)($post->user_id ?? 0);
-            if ($userId > 0 && function_exists('app') && app()->has(ReputationStoreService::class)) {
-                app(ReputationStoreService::class)->record($userId, 'post_created');
-            }
-        });
-        Hook::addAction('vote.cast', function (object $vote): void {
-            $userId = (int)($vote->user_id ?? 0);
-            if ($userId > 0 && function_exists('app') && app()->has(ReputationStoreService::class)) {
-                app(ReputationStoreService::class)->record($userId, 'vote_cast');
-            }
-        });
+        (new ReputationStorePluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
         self::$attached = true;
+        (new ReputationStorePluginServiceProvider())->boot($container);
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

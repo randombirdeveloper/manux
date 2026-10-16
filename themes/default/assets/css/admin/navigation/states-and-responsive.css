@@ -100,7 +100,7 @@
         height: 100vh !important;
         max-height: 100vh !important;
         min-height: 100vh !important;
-        z-index: 50 !important;
+        z-index: 1050 !important;
         transform: translateX(-100%) !important;
         width: 272px !important;
         min-width: 272px !important;
@@ -117,6 +117,6 @@
         inset: 0 !important;
         background-color: rgba(0, 0, 0, 0.7) !important;
         backdrop-filter: blur(4px) !important;
-        z-index: 45 !important;
+        z-index: 1045 !important;
     }
 }

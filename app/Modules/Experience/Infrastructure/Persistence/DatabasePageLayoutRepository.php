@@ -228,21 +228,41 @@ class DatabasePageLayoutRepository implements PageLayoutRepositoryInterface, Lay
             }
         }
 
-        $pageTypeLayout = $this->entityStore->findOneBy(PageLayout::class, [
-            'slug' => $pageType,
-            'tenant_id' => $tenantId,
-            'is_active' => 1,
-        ]);
-        if ($pageTypeLayout instanceof PageLayout) {
-            $decoded = json_decode((string)$pageTypeLayout->layout_data, true);
+        $candidateSlugs = [$pageType, 'page_' . $pageType];
+        if ($pageType === 'home') {
+            $candidateSlugs[] = 'shell_global';
+        }
+
+        $bestLayout = null;
+        foreach ($candidateSlugs as $candidateSlug) {
+            $found = $this->entityStore->findOneBy(PageLayout::class, [
+                'slug' => $candidateSlug,
+                'tenant_id' => $tenantId,
+                'theme' => $theme,
+                'is_active' => 1,
+            ]) ?? $this->entityStore->findOneBy(PageLayout::class, [
+                'slug' => $candidateSlug,
+                'tenant_id' => $tenantId,
+                'is_active' => 1,
+            ]);
+
+            if ($found instanceof PageLayout) {
+                if ($bestLayout === null || (string)$found->updated_at > (string)$bestLayout->updated_at || ((string)$found->updated_at === (string)$bestLayout->updated_at && (int)$found->id > (int)$bestLayout->id)) {
+                    $bestLayout = $found;
+                }
+            }
+        }
+
+        if ($bestLayout instanceof PageLayout) {
+            $decoded = json_decode((string)$bestLayout->layout_data, true);
             return [
-                'id' => (int)$pageTypeLayout->id,
-                'name' => (string)$pageTypeLayout->name,
-                'slug' => (string)$pageTypeLayout->slug,
+                'id' => (int)$bestLayout->id,
+                'name' => (string)$bestLayout->name,
+                'slug' => (string)$bestLayout->slug,
                 'page_type' => (string)($decoded['page_type'] ?? $pageType),
-                'route_pattern' => (string)$pageTypeLayout->route_pattern,
-                'layout_data' => $decoded,
-                'updated_at' => (string)$pageTypeLayout->updated_at,
+                'route_pattern' => (string)$bestLayout->route_pattern,
+                'layout_data' => is_array($decoded) ? $decoded : [],
+                'updated_at' => (string)$bestLayout->updated_at,
             ];
         }
 

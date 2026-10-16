@@ -72,7 +72,7 @@ final class NoHardcodedPluginConditionTest extends TestCase
         );
 
         foreach ($iterator as $file) {
-            if (!$file->isFile() || $file->getExtension() !== 'php') {
+            if (!$file->isFile() || !in_array($file->getExtension(), ['php', 'twig'], true)) {
                 continue;
             }
 

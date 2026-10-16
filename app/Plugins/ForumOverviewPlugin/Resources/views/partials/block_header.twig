@@ -1,0 +1,13 @@
+{% set locale = locale ?? (true ? current_locale() : 'tr') %}
+<div class="overview-block-header">
+    <div class="overview-block-header__title">
+        {% if (settings.showIcons is not empty) %}
+            <span class="overview-block-header__icon">
+                <i class="fa-solid {{ iconClass }}"></i>
+            </span>
+        {% endif %}
+        <h3>
+            {{ htmlspecialchars(__(labelKey, [], locale)) }}
+        </h3>
+    </div>
+</div>

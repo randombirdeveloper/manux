@@ -6,13 +6,11 @@ namespace App\Plugins\ForumOverviewPlugin;
 
 use App\Core\Container;
 use App\Http\Router;
-use App\Plugins\ConfigurablePluginInterface;
 use App\Plugins\ForumOverviewPlugin\Controllers\AdminForumOverviewController;
 use App\Plugins\ForumOverviewPlugin\Controllers\ForumOverviewPublicController;
 use App\Plugins\ForumOverviewPlugin\Migrations\CreateForumOverviewSettingsTable;
-use App\Plugins\PluginInterface;
 
-class ForumOverviewPlugin implements PluginInterface, ConfigurablePluginInterface
+class ForumOverviewPlugin
 {
     public function getName(): string
     {

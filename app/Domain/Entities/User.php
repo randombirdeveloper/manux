@@ -39,6 +39,8 @@ class User
     public ?string $terms_agreed_at = null;
     public string|int|null $tenant_id = 'default';
     public int $version = 1;
+    public ?string $secondary_role_ids = null;
+    public ?int $permission_combination_id = null;
 
     public function __construct(array $attributes = [])
     {
@@ -59,6 +61,84 @@ class User
             $this->status = UserStatus::ACTIVE->value;
         }
         $this->is_active = $this->getStatus()->canLogin();
+    }
+
+    public function getSecondaryRoleIds(): array
+    {
+        if ($this->secondary_role_ids === null || trim($this->secondary_role_ids) === '') {
+            return [];
+        }
+
+        $raw = trim($this->secondary_role_ids);
+        if (str_starts_with($raw, '[')) {
+            $decoded = json_decode($raw, true);
+            $parts = is_array($decoded) ? $decoded : [];
+        } else {
+            $parts = explode(',', $raw);
+        }
+
+        $ids = [];
+        foreach ($parts as $p) {
+            $id = (int)trim((string)$p);
+            if ($id > 0 && $id !== $this->role_id) {
+                $ids[$id] = $id;
+            }
+        }
+
+        ksort($ids);
+        return array_values($ids);
+    }
+
+    public function setSecondaryRoleIds(array $roleIds): void
+    {
+        $ids = [];
+        foreach ($roleIds as $r) {
+            $id = (int)$r;
+            if ($id > 0 && $id !== $this->role_id) {
+                $ids[$id] = $id;
+            }
+        }
+
+        ksort($ids);
+        $this->secondary_role_ids = empty($ids) ? null : implode(',', array_values($ids));
+    }
+
+    public function addSecondaryRoleId(int $roleId): bool
+    {
+        if ($roleId <= 0 || $roleId === $this->role_id) {
+            return false;
+        }
+
+        $current = $this->getSecondaryRoleIds();
+        if (in_array($roleId, $current, true)) {
+            return false;
+        }
+
+        $current[] = $roleId;
+        $this->setSecondaryRoleIds($current);
+        return true;
+    }
+
+    public function removeSecondaryRoleId(int $roleId): bool
+    {
+        $current = $this->getSecondaryRoleIds();
+        if (!in_array($roleId, $current, true)) {
+            return false;
+        }
+
+        $filtered = array_values(array_filter($current, static fn (int $id): bool => $id !== $roleId));
+        $this->setSecondaryRoleIds($filtered);
+        return true;
+    }
+
+    public function getEffectiveRoleIds(): array
+    {
+        $ids = $this->getSecondaryRoleIds();
+        if ($this->role_id > 0 && !in_array($this->role_id, $ids, true)) {
+            $ids[] = $this->role_id;
+        }
+        sort($ids);
+        return $ids;
     }
 
     public function isEmailVerified(): bool

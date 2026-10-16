@@ -12,8 +12,24 @@ export class SettingsPanel {
     this.selectedWidget = widget;
     if (!this.container) return;
 
-    const propsSchema = catalogItem ? catalogItem.editable_props : {};
-    const currentProps = widget.props || {};
+    widget.props = widget.props || {};
+    const currentProps = widget.props;
+    const rawSchema = (catalogItem && catalogItem.editable_props && typeof catalogItem.editable_props === 'object' && !Array.isArray(catalogItem.editable_props))
+      ? { ...catalogItem.editable_props }
+      : {};
+    if (Object.keys(rawSchema).length === 0) {
+      rawSchema.title = 'text';
+      rawSchema.subtitle = 'textarea';
+    }
+    Object.keys(currentProps).forEach(k => {
+      if (k !== 'widget_id' && k !== 'visible' && !(k in rawSchema)) {
+        rawSchema[k] = typeof currentProps[k] === 'boolean' ? 'boolean' : (typeof currentProps[k] === 'number' ? 'number' : 'text');
+      }
+    });
+    const propsSchema = { visible: 'boolean', ...rawSchema };
+    if (currentProps.visible === undefined) {
+      currentProps.visible = widget.visible !== false;
+    }
 
     const headerDiv = document.createElement('div');
     headerDiv.className = 'settings-header card p-3 mb-4 flex justify--between items--center';
@@ -231,7 +247,11 @@ export class SettingsPanel {
       const typeDef = typeof rawDef === 'object' && rawDef !== null ? (rawDef.type || 'text') : String(rawDef || 'text');
 
       if (typeDef === 'boolean' || e.target.type === 'checkbox') {
-        this.selectedWidget.props[fieldName] = Boolean(e.target.checked);
+        const checked = Boolean(e.target.checked);
+        this.selectedWidget.props[fieldName] = checked;
+        if (fieldName === 'visible') {
+          this.selectedWidget.visible = checked;
+        }
       } else if (typeDef === 'number' || e.target.type === 'number') {
         this.selectedWidget.props[fieldName] = e.target.value === '' ? '' : Number(e.target.value);
       } else {

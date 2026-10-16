@@ -1,0 +1,79 @@
+{% set locale = locale ?? (true ? current_locale() : 'tr') %}
+{% set isMember = (session_get('user') is not empty) %}
+{% set isGuest = not isMember %}
+{% if not (isGuest and not in_array('guest', settings.visitorVisibility, true)) %}
+{% if not (isMember and not in_array('member', settings.visitorVisibility, true)) %}
+{% set safeInstanceKey = preg_replace('/[^a-zA-Z0-9_-]/', '-', (instanceKey ?? 'primary')) ?: 'primary' %}
+{% set overviewId = 'overview-'  ~  substr(hash('sha256', tenantKey  ~  ':'  ~  safeInstanceKey), 0, 12) %}
+{% set visibleTabs = [] %}
+{% for tabKey in settings.enabledTabs %}
+{% set isTopicBlock = in_array(tabKey, ['recent_topics', 'active_topics', 'recent_replies', 'most_replied_topics', 'most_viewed_topics', 'unanswered_topics'], true) %}
+{% if settings.hideEmptyBlocks and not isTopicBlock %}
+{% set blockData = snapshot.get(tabKey) %}
+{% if tabKey == 'forum_totals' %}
+{% set totalCount = (blockData['total_topics'] ?? 0) + (blockData['total_posts'] ?? 0) + (blockData['total_members'] ?? 0) %}
+{% if totalCount == 0 %}
+{% continue %}
+{% endif %}
+{% elseif (blockData is empty) %}
+{% continue %}
+{% endif %}
+{% endif %}
+{% set visibleTabs = (visibleTabs ?? [])|merge([tabKey]) %}
+{% endfor %}
+{% if (visibleTabs is empty) and (settings.enabledTabs is not empty) %}
+{% set visibleTabs = settings.enabledTabs %}
+{% endif %}
+{% set activeTab = in_array(settings.defaultTab, visibleTabs, true) ? settings.defaultTab : (visibleTabs[0] ?? 'recent_topics') %}
+{% set activePaneId = overviewId  ~  '-panel-'  ~  activeTab %}
+{% set collapseStorageKey = 'overview:'  ~  tenantKey  ~  ':'  ~  safeInstanceKey  ~  ':collapsed' %}
+{% set autoRefreshUrl = '' %}
+{% set interval = 0 %}
+{% if settings.autoRefreshEnabled and settings.autoRefreshIntervalSeconds >= 30 %}
+{% set interval = settings.autoRefreshIntervalSeconds %}
+{% set fragmentUrl = route('forum_overview.fragment', [], locale) %}
+{% set autoRefreshUrl = fragmentUrl  ~  '?tab='  ~  rawurlencode(activeTab) %}
+{% endif %}
+<section class="overview-shell" id="{{ htmlspecialchars(overviewId) }}" data-overview-root data-overview-density="{{ htmlspecialchars(settings.density.value) }}">
+    <div class="overview-poller hidden" aria-hidden="true"
+        {% if autoRefreshUrl != '' %}
+            hx-get="{{ htmlspecialchars(autoRefreshUrl) }}"
+            hx-trigger="every {{ interval }}s"
+            hx-target="#{{ htmlspecialchars(activePaneId) }}"
+            hx-swap="innerHTML"
+        {% endif %}
+    ></div>
+    {% if settings.showTitle %}
+        <div class="overview-header">
+            <h2 class="overview-header__title">
+                <span class="overview-header__icon">
+                    <i class="fa-solid fa-comments"></i>
+                </span>
+                <span>{{ htmlspecialchars(settings.getTitle(locale)) }}</span>
+            </h2>
+            <div class="overview-header__actions">
+                {% set createTopicUrl = route('threads.create', [], locale) %}
+{% set newTopicUrl = isMember
+            ? createTopicUrl
+            : route('login', [], locale)  ~  '?return_to='  ~  urlencode(createTopicUrl) %}
+                <a href="{{ htmlspecialchars(newTopicUrl) }}" class="btn btn--primary btn--sm overview-new-topic-btn">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>{{ htmlspecialchars(ltrim(__('plugins.forum_overview.new_topic', [], locale), '+ ')) }}</span>
+                </a>
+                <button type="button" class="overview-collapse" data-overview-collapse aria-expanded="true" aria-controls="{{ htmlspecialchars(overviewId  ~  '-body') }}" data-collapse-storage="{{ htmlspecialchars(collapseStorageKey) }}" aria-label="{{ htmlspecialchars(settings.getTitle(locale)) }}">
+                    <i class="fa-solid fa-chevron-up"></i>
+                </button>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="overview-body" id="{{ htmlspecialchars(overviewId  ~  '-body') }}">
+        {% if settings.mode.value == 'columns' %}
+            {{ render_partial('plugin.forum_overview::public/columns', {'settings': settings, 'snapshot': snapshot, 'avatarProvider': avatarProvider, 'tenantKey': tenantKey, 'locale': locale, 'templateEngine': templateEngine, 'overviewId': overviewId, 'visibleTabs': visibleTabs, 'activeTab': activeTab}) }}
+        {% else %}
+            {{ render_partial('plugin.forum_overview::public/tabs', {'settings': settings, 'snapshot': snapshot, 'avatarProvider': avatarProvider, 'tenantKey': tenantKey, 'locale': locale, 'templateEngine': templateEngine, 'overviewId': overviewId, 'visibleTabs': visibleTabs, 'activeTab': activeTab}) }}
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+{% endif %}

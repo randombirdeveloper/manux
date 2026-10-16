@@ -1,0 +1,35 @@
+{% set uName = (username ?? (user.username ?? (user['username'] ?? ''))) %}
+{% set uId = (userId ?? (user.id ?? (user['id'] ?? 0))) %}
+{% set initials = avatar_initials(uName) %}
+{% set paletteIndex = avatar_palette_index(uName, uId > 0 ? uId : null) %}
+{% set size = (size ?? 40) %}
+{% set shape = (shape ?? 'square') %}
+{% set extraClass = (class ?? '') %}
+{% set rawAvatar = (avatarUrl ?? (user.avatar ?? (user['avatar'] ?? (user.avatar_url ?? (user['avatar_url'] ?? ''))))) %}
+{% set resolvedUrl = '' %}
+{% if rawAvatar != '' and rawAvatar != '/assets/avatars/default.png' %}
+{% set resolvedUrl = true
+        ? (avatar_url(rawAvatar) ?: rawAvatar)
+        : rawAvatar %}
+{% endif %}
+{% set shapeClass = shape == 'circle' ? 'user-avatar-wrap--circle' : 'user-avatar-wrap--square' %}
+{% set sizeClass = (size == 20 ? 'w-5 h-5 min-w-5 min-h-5 text-xs' : (size == 24 ? 'w-6 h-6 min-w-6 min-h-6 text-xs' : (size == 28 ? 'w-7 h-7 min-w-7 min-h-7 text-xs' : (size == 32 ? 'w-8 h-8 min-w-8 min-h-8 text-xs' : (size == 36 ? 'w-9 h-9 min-w-9 min-h-9 text-xs' : (size == 44 ? 'w-11 h-11 min-w-11 min-h-11 text-sm' : (size == 48 ? 'w-12 h-12 min-w-12 min-h-12 text-base' : (size == 56 ? 'w-14 h-14 min-w-14 min-h-14 text-base' : (size == 64 ? 'w-16 h-16 min-w-16 min-h-16 text-lg' : (size == 72 ? 'w-18 h-18 min-w-18 min-h-18 text-xl' : (size == 80 ? 'w-20 h-20 min-w-20 min-h-20 text-2xl' : (size == 96 ? 'w-24 h-24 min-w-24 min-h-24 text-3xl' : (size == 112 ? 'w-28 h-28 min-w-28 min-h-28 text-4xl' : 'w-10 h-10 min-w-10 min-h-10 text-sm'))))))))))))) %}
+<div class="user-avatar-wrap relative overflow-hidden inline-flex items-center justify-center select-none flex-shrink-0 {{ sanitize(shapeClass) }} {{ sanitize(sizeClass) }} {{ sanitize(extraClass) }}"
+     data-user-avatar
+     data-avatar-size="{{ size }}"
+     {{ uName != '' ? 'data-tooltip="'  ~  sanitize(uName)  ~  '" title="'  ~  sanitize(uName)  ~  '" data-username="'  ~  sanitize(uName)  ~  '" aria-label="'  ~  sanitize(uName)  ~  '"' : '' }}>
+    <div class="user-avatar-fallback avatar-fallback avatar-fallback--palette-{{ paletteIndex }} absolute inset-0 flex items-center justify-center font-bold"
+         data-avatar-fallback
+         aria-hidden="true">{{ sanitize(initials) }}</div>
+    {% if resolvedUrl != '' %}
+        <img src="{{ sanitize(resolvedUrl) }}"
+             alt="{{ sanitize((alt ?? uName)) }}"
+             width="{{ size }}"
+             height="{{ size }}"
+             loading="{{ sanitize((loading ?? 'eager')) }}"
+             decoding="async"
+             class="user-avatar-img w-full h-full object-cover absolute inset-0 opacity-0 transition-opacity duration-200"
+             data-avatar-img
+             {{ uName != '' ? 'data-tooltip="'  ~  sanitize(uName)  ~  '" title="'  ~  sanitize(uName)  ~  '" data-username="'  ~  sanitize(uName)  ~  '"' : '' }} />
+    {% endif %}
+</div>

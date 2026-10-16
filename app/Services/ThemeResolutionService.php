@@ -25,6 +25,10 @@ class ThemeResolutionService
     public function resolveTheme(string $tenantId = 'default', ?int $userId = null): string
     {
         $themeManager = $this->themeManager ?? (function_exists('app') && app()->has(ThemeManager::class) ? app(ThemeManager::class) : new ThemeManager());
+        $previewToken = $_GET['theme_preview'] ?? ($GLOBALS['_GET']['theme_preview'] ?? null);
+        if (is_string($previewToken) && $previewToken !== '') {
+            $themeManager->applyPreviewToken($previewToken);
+        }
         return $themeManager->getActiveTheme();
     }
 

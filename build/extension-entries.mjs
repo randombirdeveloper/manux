@@ -9,9 +9,10 @@ export function resolveExtensionEntries(rootDir) {
     path.join(root, 'extensions', 'platform'),
     path.join(root, 'app', 'Modules'),
     path.join(root, 'app', 'Plugins'),
-    path.join(root, 'plugins'),
     path.join(root, 'extensions', 'official'),
-    path.join(root, 'extensions'),
+    path.join(root, 'extensions', 'local'),
+    path.join(root, 'extensions', 'installed'),
+    path.join(root, 'themes'),
   ];
 
   for (const baseDir of searchDirs) {
@@ -35,29 +36,22 @@ export function resolveExtensionEntries(rootDir) {
       const manifest = JSON.parse(raw);
       const assets = manifest.resources?.assets;
 
-      if (assets && typeof assets === 'object') {
-        if (Array.isArray(assets.js)) {
-          for (const relJs of assets.js) {
-            const fullJs = path.join(packageDir, relJs);
-            if (fs.existsSync(fullJs)) {
-              const cleanRel = relJs.replace(/^Resources\/assets\//, '').replace(/\.js$/, '').replace(/[\/\\]/g, '-');
-              const name = `${manifest.id}-${cleanRel}`;
-              entries[name] = fullJs;
-            }
+      if (Array.isArray(assets)) {
+        for (const asset of assets) {
+          if (!asset || typeof asset.path !== 'string') {
+            continue;
           }
-        }
-        if (Array.isArray(assets.css)) {
-          for (const relCss of assets.css) {
-            const fullCss = path.join(packageDir, relCss);
-            if (fs.existsSync(fullCss)) {
-              const cleanRel = relCss.replace(/^Resources\/assets\//, '').replace(/\.css$/, '').replace(/[\/\\]/g, '-');
-              let name = `${manifest.id}-${cleanRel}`;
-              if (entries[name]) {
-                name = `${name}-style`;
-              }
-              entries[name] = fullCss;
-            }
+          const fullPath = path.join(packageDir, asset.path);
+          if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) {
+            continue;
           }
+          const kind = ['style', 'css'].includes(String(asset.type).toLowerCase()) ? 'css' : 'js';
+          const basename = path.basename(asset.path).replace(/\.(css|js)$/i, '');
+          const name = `${manifest.id}-${kind}-${basename}`.replace(/[^a-zA-Z0-9_-]/g, '-');
+          if (entries[name]) {
+            throw new Error(`Duplicate extension asset handle: ${name}`);
+          }
+          entries[name] = fullPath;
         }
       }
     }

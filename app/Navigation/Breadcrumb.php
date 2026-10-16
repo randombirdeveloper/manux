@@ -30,7 +30,7 @@ class Breadcrumb
             $cleanRoute = 'dashboard';
         }
 
-        $meta = self::$routeLabels[$cleanRoute] ?? [
+        $meta = self::$routeLabels[$cleanRoute] ?? self::resolveFromSidebar($cleanRoute) ?? [
             'parent' => 'general',
             'label_key' => $cleanRoute,
             'icon' => 'fa-layer-group',
@@ -40,15 +40,25 @@ class Breadcrumb
         $rawParent = function_exists('__') ? __($parentKey) : null;
         $parentLabel = ($rawParent && $rawParent !== $parentKey) ? $rawParent : ucfirst(str_replace('_', ' ', $meta['parent']));
 
-        $itemKey = "admin.nav.{$meta['label_key']}";
-        $rawItem = function_exists('__') ? __($itemKey) : null;
-        if (!$rawItem || $rawItem === $itemKey) {
-            $moduleKey = "admin.modules.{$meta['label_key']}.title";
-            $rawModule = function_exists('__') ? __($moduleKey) : null;
-            if ($rawModule && $rawModule !== $moduleKey) {
-                $rawItem = $rawModule;
-            } else {
-                $rawItem = ucfirst(str_replace('_', ' ', $meta['label_key']));
+        $rawItem = null;
+        if (!empty($meta['full_label_key']) && function_exists('__')) {
+            $candidate = __((string)$meta['full_label_key']);
+            if ($candidate !== '' && $candidate !== $meta['full_label_key']) {
+                $rawItem = $candidate;
+            }
+        }
+
+        if (!$rawItem) {
+            $itemKey = "admin.nav.{$meta['label_key']}";
+            $rawItem = function_exists('__') ? __($itemKey) : null;
+            if (!$rawItem || $rawItem === $itemKey) {
+                $moduleKey = "admin.modules.{$meta['label_key']}.title";
+                $rawModule = function_exists('__') ? __($moduleKey) : null;
+                if ($rawModule && $rawModule !== $moduleKey) {
+                    $rawItem = $rawModule;
+                } else {
+                    $rawItem = ucfirst(str_replace('_', ' ', $meta['label_key']));
+                }
             }
         }
         $itemLabel = $rawItem;
@@ -75,5 +85,39 @@ class Breadcrumb
         $html .= "</nav>";
 
         return $html;
+    }
+
+    private static function resolveFromSidebar(string $cleanRoute): ?array
+    {
+        $sections = (new SidebarConfig())->getSections();
+        foreach ($sections as $sectionKey => $section) {
+            $parentKey = (string)($section['key'] ?? $sectionKey);
+            foreach (($section['items'] ?? []) as $item) {
+                $itemKey = str_replace(['admin.', 'admin_'], '', (string)($item['key'] ?? ''));
+                $itemRoute = str_replace(['admin.', 'admin_'], '', (string)($item['route'] ?? ''));
+                if ($cleanRoute === $itemKey || $cleanRoute === $itemRoute) {
+                    return [
+                        'parent' => $parentKey,
+                        'label_key' => $cleanRoute,
+                        'full_label_key' => (string)($item['label'] ?? ''),
+                        'icon' => (string)($item['icon'] ?? 'fa-layer-group'),
+                    ];
+                }
+                foreach (($item['children'] ?? []) as $child) {
+                    $childKey = str_replace(['admin.', 'admin_'], '', (string)($child['key'] ?? ''));
+                    $childRoute = str_replace(['admin.', 'admin_'], '', (string)($child['route'] ?? ''));
+                    if ($cleanRoute === $childKey || $cleanRoute === $childRoute) {
+                        return [
+                            'parent' => $parentKey,
+                            'label_key' => $cleanRoute,
+                            'full_label_key' => (string)($child['label'] ?? ''),
+                            'icon' => (string)($child['icon'] ?? ($item['icon'] ?? 'fa-layer-group')),
+                        ];
+                    }
+                }
+            }
+        }
+
+        return null;
     }
 }

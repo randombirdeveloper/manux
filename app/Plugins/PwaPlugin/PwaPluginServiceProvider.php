@@ -23,10 +23,32 @@ final class PwaPluginServiceProvider implements FeatureProviderInterface
 
     public function register(RegistrationContext $context): void
     {
+        $context->singleton(\App\Plugins\PwaPlugin\Services\OfflineSyncService::class, function () {
+            return new \App\Plugins\PwaPlugin\Services\OfflineSyncService();
+        });
+
+        $context->singleton(\App\Plugins\PwaPlugin\Services\CacheVersionManager::class, function () {
+            return new \App\Plugins\PwaPlugin\Services\CacheVersionManager();
+        });
+
+        $context->singleton(\App\Plugins\PwaPlugin\Controllers\PwaApiController::class, function () use ($context) {
+            return new \App\Plugins\PwaPlugin\Controllers\PwaApiController(
+                $context->get(\App\Plugins\PwaPlugin\Services\OfflineSyncService::class),
+                $context->get(\App\Plugins\PwaPlugin\Services\CacheVersionManager::class)
+            );
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
+        PwaPlugin::setAttached(true);
+        $registry = \App\Core\View\ViewRegistry::getDefaultInstance();
+        $registry->registerSlot(new \App\Core\View\ViewSlotContribution('head', 'pwa', static function (): string {
+            return \App\Core\FileLoader::capture('plugin.pwa.views.fragments.head');
+        }));
+        $registry->registerSlot(new \App\Core\View\ViewSlotContribution('scripts', 'pwa', static function (): string {
+            return \App\Core\FileLoader::capture('plugin.pwa.views.fragments.scripts');
+        }));
     }
 
     public function routes(): array

@@ -1,0 +1,22 @@
+{% set grid = grid ?? null %}
+{% if not (grid == null) %}
+{% set cols = grid.getColumns() %}
+{% set variant = grid.getVariant() %}
+{% set ariaLabel = sanitize(__(grid.getAriaLabelKey())) %}
+{% set gridClass = 'statistics-grid' %}
+{% if cols == 2 %}
+{% set gridClass = (gridClass ?? '') ~ (' statistics-grid--cols-2') %}
+{% elseif cols == 3 %}
+{% set gridClass = (gridClass ?? '') ~ (' statistics-grid--cols-3') %}
+{% elseif cols == 1 %}
+{% set gridClass = (gridClass ?? '') ~ (' statistics-grid--cols-1') %}
+{% endif %}
+{% if variant != 'forum' %}
+{% set gridClass = (gridClass ?? '') ~ (' statistics-grid--'  ~  sanitize(variant)) %}
+{% endif %}
+<div class="{{ gridClass }}" role="region" aria-label="{{ ariaLabel }}">
+    {% for metric in grid.getItems() %}
+        {{ file_include(path_themes('default/components/metrics')  ~  '/metric-card.twig', {'metric': metric}) }}
+    {% endfor %}
+</div>
+{% endif %}

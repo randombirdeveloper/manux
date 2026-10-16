@@ -2,7 +2,7 @@
     "id": "mention",
     "type": "plugin",
     "version": "1.0.0",
-    "contractVersion": "3.0",
+    "contractVersion": "4.0",
     "provider": "App\\Plugins\\MentionPlugin\\MentionPluginServiceProvider",
     "dependencies": {
         "required": [
@@ -17,14 +17,20 @@
         }
     },
     "resources": {
+        "config": null,
+        "routes": [],
         "translations": [
-            "Resources/lang"
-        ]
+            {
+                "path": "Resources/lang",
+                "registration": "provider"
+            }
+        ],
+        "views": [],
+        "assets": []
     },
     "capabilities": [
         "database"
     ],
-    "minFrameworkVersion": "1.0.0",
     "name": "Mention",
     "activation": {
         "mode": "opt_in",
@@ -36,5 +42,18 @@
         "extensions": [],
         "packages": []
     },
-    "contributions": []
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    },
+    "author": "Social Lab",
+    "description": "Parses @username mentions in posts and delivers instant notifications."
 }

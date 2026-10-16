@@ -6,6 +6,12 @@ namespace Framework\Constants;
 
 final class ExtensionConstant
 {
+    public const SUPPORTED_CAPABILITIES = [
+        'admin_routes', 'ai', 'assets', 'authentication', 'broadcasting', 'cache',
+        'components', 'cqrs', 'database', 'events', 'filesystem', 'logging', 'mail',
+        'moderation', 'monitoring', 'network', 'payment', 'queue', 'routes', 'search',
+        'seo', 'system_settings', 'translations', 'views',
+    ];
     public const MANIFEST_FILENAME = 'extension.json';
     public const KEY_ID = 'id';
     public const KEY_TYPE = 'type';

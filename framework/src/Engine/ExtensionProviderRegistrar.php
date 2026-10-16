@@ -58,11 +58,14 @@ final class ExtensionProviderRegistrar
             }
         }
 
-        $provider = $this->resolveProvider($manifest->getProviderClass(), $container);
-        $this->instantiatedProviders[$id] = $provider;
+        $providerClass = trim($manifest->getProviderClass());
+        if ($providerClass !== '') {
+            $provider = $this->resolveProvider($providerClass, $container);
+            $this->instantiatedProviders[$id] = $provider;
 
-        $regContext = new ExtensionRegistrationContext($container, $id, $manifest->getBasePath(), $manifest->getCapabilities());
-        $provider->register($regContext);
+            $regContext = new ExtensionRegistrationContext($container, $id, $manifest->getBasePath(), $manifest->getCapabilities());
+            $provider->register($regContext);
+        }
 
         $this->registeredProviders[$id] = true;
     }

@@ -1,0 +1,48 @@
+{% set field = field ?? [] %}
+{% if not ((field is empty)) %}
+{% set id = sanitize((field['id'] ?? uniqid('field_', false))) %}
+{% set name = sanitize((field['name'] ?? id)) %}
+{% set type = sanitize((field['type'] ?? 'text')) %}
+{% set label = sanitize((field['label'] ?? '')) %}
+{% set value = sanitize((field['value'] ?? '')) %}
+{% set placeholder = sanitize((field['placeholder'] ?? '')) %}
+{% set helpText = sanitize((field['helpText'] ?? '')) %}
+{% set error = sanitize((field['error'] ?? '')) %}
+{% set required = (field['required'] is not empty) %}
+{% set disabled = (field['disabled'] is not empty) %}
+{% set options = (field['options'] ?? []) %}
+<div class="form-group flex flex-col gap-1.5 mb-4" data-field-group="{{ id }}">
+    {% if label != '' %}
+        <label for="{{ id }}" class="form-label text-sm font-semibold text-text">
+            {{ label }}
+            {% if required %}
+                <span class="text-danger required-tooltip" aria-hidden="true" data-tooltip="{{ sanitize(__('errors.required_field')) }}">*</span>
+            {% endif %}
+        </label>
+    {% endif %}
+
+    {% if type == 'textarea' %}
+        <textarea id="{{ id }}" name="{{ name }}" class="form-control form-textarea rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text focus:border-primary focus:outline-none" placeholder="{{ placeholder }}" rows="{{ (field['rows'] ?? 4) }}"{{ required ? ' required' : '' }}{{ disabled ? ' disabled' : '' }}>{{ value }}</textarea>
+    {% elseif type == 'select' %}
+        <select id="{{ id }}" name="{{ name }}" class="form-control form-select rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text focus:border-primary focus:outline-none"{{ required ? ' required' : '' }}{{ disabled ? ' disabled' : '' }}>
+            {% for optVal, optLabel in options %}
+                {% set sVal = sanitize(optVal) %}
+                <option value="{{ sVal }}"{{ sVal == value ? ' selected' : '' }}>{{ sanitize(optLabel) }}</option>
+            {% endfor %}
+        </select>
+    {% elseif type == 'checkbox' %}
+        <label class="inline-flex items-center gap-2 text-sm text-text cursor-pointer">
+            <input type="checkbox" id="{{ id }}" name="{{ name }}" value="{{ value != '' ? value : '1' }}" class="form-checkbox rounded border-border text-primary focus:ring-primary"{{ (field['checked'] is not empty) ? ' checked' : '' }}{{ disabled ? ' disabled' : '' }}>
+            <span>{{ placeholder != '' ? placeholder : label }}</span>
+        </label>
+    {% else %}
+        <input type="{{ type }}" id="{{ id }}" name="{{ name }}" value="{{ value }}" class="form-control form-input rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text focus:border-primary focus:outline-none" placeholder="{{ placeholder }}"{{ required ? ' required' : '' }}{{ disabled ? ' disabled' : '' }}>
+    {% endif %}
+
+    {% if error != '' %}
+        {{ renderStatusCard({'variant': 'danger', 'icon': 'fa-solid fa-circle-exclamation', 'message': (field['error'] ?? ''), 'compact': true, 'minimal': true, 'motion': false, 'role': 'alert', 'class': 'form-error mt-1'}) }}
+    {% elseif helpText != '' %}
+        <p class="form-help text-xs text-muted">{{ helpText }}</p>
+    {% endif %}
+</div>
+{% endif %}

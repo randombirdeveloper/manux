@@ -1,0 +1,128 @@
+<div class="postbit__header">
+    <div class="postbit__header-user">
+        {% if (visibleUserFields['avatar'] is not empty) %}
+            <div class="postbit__avatar-wrap" {{ postAuthorId > 0 ? 'data-user-card-hover data-user-id="'  ~  postAuthorId  ~  '"' : '' }}>
+                {% if postAuthorId > 0 %}
+                <a href="{{ sanitize(authorProfileUrl) }}" class="block" aria-label="{{ sanitize(postAuthorName) }}">
+                    {{ render_partial('avatar', {'username': postAuthorName, 'avatarUrl': postAuthorAvatar, 'userId': postAuthorId, 'size': 44, 'loading': postNumber > 1 ? 'lazy' : 'eager', 'class': 'rounded-xl'}) }}
+                </a>
+                {% else %}
+                <div class="block" aria-label="{{ sanitize(postAuthorName) }}">
+                    {{ render_partial('avatar', {'username': postAuthorName, 'avatarUrl': postAuthorAvatar, 'userId': 0, 'size': 44, 'loading': postNumber > 1 ? 'lazy' : 'eager', 'class': 'rounded-xl'}) }}
+                </div>
+                {% endif %}
+                {% if postAuthorId > 0 and (visibleUserFields['online_status'] is not empty) and hasVerifiedOnline %}
+                    <span class="postbit__online-dot {{ postIsOnline ? 'postbit__online-dot--online' : 'postbit__online-dot--offline' }}" title="{{ sanitize(postIsOnline ? __('theme.postbit.online') : __('theme.postbit.offline')) }}"></span>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <div class="postbit__user-info">
+            <div class="postbit__user-main">
+                {% if (visibleUserFields['username'] is not empty) %}
+                    {% if postAuthorId > 0 %}
+                    <a href="{{ sanitize(authorProfileUrl) }}" class="postbit__username hover:text-primary font-bold" data-user-card-hover data-user-id="{{ postAuthorId }}" title="{{ sanitize(postAuthorName) }}">
+                        {{ sanitize(postAuthorName) }}
+                    </a>
+                    {% else %}
+                    <span class="postbit__username font-bold" title="{{ sanitize(postAuthorName) }}">
+                        {{ sanitize(postAuthorName) }}
+                    </span>
+                    {% endif %}
+                {% endif %}
+
+                {% if isThreadOp %}
+                    <span class="postbit__op-badge" title="{{ sanitize(__('theme.thread_view.op_badge')) }}"><i class="fa-solid fa-crown text-[9px] mr-1" aria-hidden="true"></i>{{ sanitize(__('theme.thread_view.op_badge')) }}</span>
+                {% endif %}
+
+                {% if postAuthorId <= 0 %}
+                    <span class="postbit__user-badge postbit__user-badge--guest">{{ sanitize(__('threads.guest_author_prefix')) }}</span>
+                {% elseif showRoleBadge %}
+                    <span class="postbit__user-badge">{{ sanitize(postAuthorRole) }}</span>
+                {% endif %}
+
+                {% if (visibleUserFields['custom_title'] is not empty) and postAuthorTitle != '' %}
+                    <span class="postbit__user-title">{{ sanitize(postAuthorTitle) }}</span>
+                {% endif %}
+            </div>
+
+            <div class="postbit__header-sub">
+                <time datetime="{{ sanitize(postCreatedAt) }}" class="postbit__date"><i class="fa-regular fa-clock mr-1 text-[10px]" aria-hidden="true"></i>{{ sanitize(displayDate) }}</time>
+                {% if (lastReadPostId is not empty) and postId > lastReadPostId %}
+                    <span class="badge badge--primary text-[10px]">
+                        <i class="fa-solid fa-sparkles mr-1" aria-hidden="true"></i>{{ sanitize(__('theme.read_position.new_posts')) }}
+                    </span>
+                {% endif %}
+                {% if isSolution %}
+                    <span class="badge badge--success text-[10px]">
+                        <i class="fa-solid fa-check mr-1" aria-hidden="true"></i>{{ sanitize(__('theme.postbit.solution')) }}
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+        {% if postAuthorId > 0 %}
+        <div class="postbit__user-action">
+            <button type="button"
+                    class="postbit__member-info-btn postbit__member-info-btn--header"
+                    data-user-card-trigger
+                    data-card-mode="detailed"
+                    aria-controls="user-hover-card"
+                    data-user-id="{{ postAuthorId }}"
+                    data-username="{{ sanitize(postAuthorName) }}"
+                    data-avatar="{{ sanitize((visibleUserFields['avatar'] is not empty) ? postAuthorAvatar : '') }}"
+                    data-role="{{ sanitize(showRoleBadge ? postAuthorRole : '') }}"
+                    data-title="{{ sanitize((visibleUserFields['custom_title'] is not empty) ? postAuthorTitle : '') }}"
+                    data-posts="{{ (visibleUserFields['posts_count'] is not empty) ? postAuthorPostsCount : '' }}"
+                    data-reputation="{{ (visibleUserFields['reputation'] is not empty) ? postAuthorRep : '' }}"
+                    data-joined="{{ sanitize((visibleUserFields['join_date'] is not empty) ? (true ? format_localized_date(postAuthorJoined) : substr(postAuthorJoined, 0, 10)) : '') }}"
+                    data-profile-url="{{ sanitize(authorProfileUrl) }}"
+                    aria-haspopup="dialog"
+                    aria-expanded="false"
+                    aria-label="{{ sanitize(__('threads.member_info')) }}"
+                    title="{{ sanitize(__('threads.member_info')) }}">
+                <i class="fa-solid fa-circle-info text-[11px]" aria-hidden="true"></i>
+                <span>{{ sanitize(__('threads.member_info')) }}</span>
+            </button>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="postbit__header-actions">
+        <span class="postbit__number">#{{ postNumber }}</span>
+        <a href="#post-{{ postId }}"
+           class="postbit__permalink"
+           data-action="copy-permalink"
+           data-post-id="{{ postId }}"
+           data-copied-msg="{{ sanitize(__('theme.share.link_copied')) }}"
+           role="button"
+           aria-label="{{ sanitize(__('threads.link_to_post')) }}"
+           title="{{ sanitize(__('threads.link_to_post')) }}">
+            <i class="fa-solid fa-link text-xs" aria-hidden="true"></i>
+        </a>
+
+        {% if hasPostMenu %}
+            <div class="dropdown postbit__menu-dropdown">
+                <button type="button" class="btn btn--ghost btn--icon btn--xs dropdown-toggle" aria-expanded="false" aria-haspopup="true" aria-label="{{ sanitize(__('threads.more_actions')) }}" title="{{ sanitize(__('threads.more_actions')) }}">
+                    <i class="fa-solid fa-ellipsis text-xs" aria-hidden="true"></i>
+                </button>
+                <div class="dropdown-menu dropdown-menu--right text-xs">
+                    {% if canEditThis and postNumber == 1 and ((thread is defined and thread is not null)) and is_object(thread) %}
+                        <a href="{{ sanitize(route('threads.edit', {'id': thread.id})) }}" class="dropdown-item">
+                            <i class="fa-solid fa-pen-to-square mr-1.5" aria-hidden="true"></i>{{ sanitize(__('theme.postbit.edit')) }}
+                        </a>
+                    {% endif %}
+                    {% if canDeleteThis %}
+                        <button type="button" class="dropdown-item dropdown-item--danger w-full text-left" data-action="delete-post" data-post-id="{{ postId }}" data-delete-url="{{ sanitize(route('api.v1.delete.posts.id', {'id': postId}), 'url') }}" data-confirm="{{ sanitize(__('theme.postbit.delete_confirm')) }}" data-swal-confirm-text="{{ sanitize(__('theme.postbit.delete')) }}" data-swal-cancel-text="{{ sanitize(__('admin.common.cancel')) }}" data-swal-post-deleted="{{ sanitize(__('theme.postbit.delete_success')) }}">
+                            <i class="fa-solid fa-trash mr-1.5" aria-hidden="true"></i>{{ sanitize(__('theme.postbit.delete')) }}
+                        </button>
+                    {% endif %}
+                    {% if canReportThis %}
+                        <button type="button" class="dropdown-item w-full text-left text-dim" data-report-post="{{ postId }}" data-post-id="{{ postId }}" aria-label="{{ sanitize(__('theme.postbit.report')) }}" data-report-title="{{ sanitize(__('theme.postbit.report_title')) }}" data-report-placeholder="{{ sanitize(__('theme.postbit.report_placeholder')) }}" data-report-submit="{{ sanitize(__('messages.submit')) }}" data-report-cancel="{{ sanitize(__('admin.common.cancel')) }}" data-report-required="{{ sanitize(__('theme.postbit.report_reason_required')) }}" data-report-success="{{ sanitize(__('theme.postbit.report_success')) }}" data-report-fail="{{ sanitize(__('theme.postbit.operation_failed')) }}">
+                            <i class="fa-solid fa-flag mr-1.5" aria-hidden="true"></i>{{ sanitize(__('theme.postbit.report')) }}
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>

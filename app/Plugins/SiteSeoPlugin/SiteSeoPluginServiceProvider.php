@@ -30,10 +30,30 @@ final class SiteSeoPluginServiceProvider implements FeatureProviderInterface, Mi
 
     public function register(RegistrationContext $context): void
     {
+        $context->singleton(\App\Plugins\SiteSeoPlugin\Services\SiteSeoService::class, function () use ($context) {
+            $conn = $context->has(\App\Database\Connection::class) ? $context->get(\App\Database\Connection::class) : null;
+            return new \App\Plugins\SiteSeoPlugin\Services\SiteSeoService($conn);
+        });
+
+        $context->singleton(\App\Plugins\SiteSeoPlugin\Controllers\AdminSiteSeoController::class, function () use ($context) {
+            return new \App\Plugins\SiteSeoPlugin\Controllers\AdminSiteSeoController(null, null, $context->get(\App\Plugins\SiteSeoPlugin\Services\SiteSeoService::class));
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
+        SiteSeoPlugin::setAttached(true);
+
+        $service = $context->has(\App\Plugins\SiteSeoPlugin\Services\SiteSeoService::class)
+            ? $context->get(\App\Plugins\SiteSeoPlugin\Services\SiteSeoService::class)
+            : new \App\Plugins\SiteSeoPlugin\Services\SiteSeoService();
+
+        \App\View\Theme\ThemeHookEngine::getInstance()->addHook('site_head_meta', function (string $page = 'global') use ($service): string {
+            if (!SiteSeoPlugin::isAttached()) {
+                return '';
+            }
+            return $service->renderHeadMeta($page);
+        });
     }
 
     public function routes(): array

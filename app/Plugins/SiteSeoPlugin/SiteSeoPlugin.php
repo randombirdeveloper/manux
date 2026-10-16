@@ -6,12 +6,11 @@ namespace App\Plugins\SiteSeoPlugin;
 
 use App\Core\Container;
 use App\Http\Router;
-use App\Plugins\PluginInterface;
 use App\Plugins\SiteSeoPlugin\Controllers\AdminSiteSeoController;
 use App\Plugins\SiteSeoPlugin\Services\SiteSeoService;
 use App\View\Theme\ThemeHookEngine;
 
-class SiteSeoPlugin implements PluginInterface
+class SiteSeoPlugin
 {
     private static bool $attached = false;
 
@@ -42,30 +41,14 @@ class SiteSeoPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(SiteSeoService::class, function () use ($container) {
-            $conn = $container->has(\App\Database\Connection::class) ? $container->get(\App\Database\Connection::class) : null;
-            return new SiteSeoService($conn);
-        });
-
-        $container->singleton(AdminSiteSeoController::class, function () use ($container) {
-            return new AdminSiteSeoController(null, null, $container->get(SiteSeoService::class));
-        });
+        (new SiteSeoPluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
         self::$attached = true;
 
-        $service = $container->has(SiteSeoService::class)
-            ? $container->get(SiteSeoService::class)
-            : new SiteSeoService();
-
-        ThemeHookEngine::getInstance()->addHook('site_head_meta', function (string $page = 'global') use ($service): string {
-            if (!self::$attached) {
-                return '';
-            }
-            return $service->renderHeadMeta($page);
-        });
+        (new SiteSeoPluginServiceProvider())->boot($container);
 
         if ($container->has(Router::class)) {
             $router = $container->get(Router::class);
@@ -83,6 +66,11 @@ class SiteSeoPlugin implements PluginInterface
         $router->post('/admin/plugins/site-seo', [AdminSiteSeoController::class, 'update']);
     }
 
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
+    }
+
     public function detach(): void
     {
         self::$attached = false;
@@ -95,8 +83,6 @@ class SiteSeoPlugin implements PluginInterface
 
     public function getMigrations(): array
     {
-        return [
-            \App\Plugins\SiteSeoPlugin\Migrations\CreateSiteSeoSettingsTable::class,
-        ];
+        return (new SiteSeoPluginServiceProvider())->migrations();
     }
 }

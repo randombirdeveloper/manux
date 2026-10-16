@@ -24,6 +24,7 @@ class ThemeDefaultsService
     public const VALID_OPTIMIZATIONS = ['off', 'low', 'medium', 'high', 'auto'];
 
     private EntityStoreInterface $entityStore;
+    private \App\View\Theme\ThemeSettingsSchema $settingsSchema;
 
     public function __construct(EntityStoreInterface|Connection|null $entityStoreOrConnection = null)
     {
@@ -36,6 +37,10 @@ class ThemeDefaultsService
         } else {
             $this->entityStore = new EntityManager();
         }
+        $themeManager = function_exists('app') && app()->has(\App\View\ThemeManager::class)
+            ? app(\App\View\ThemeManager::class)
+            : new \App\View\ThemeManager();
+        $this->settingsSchema = new \App\View\Theme\ThemeSettingsSchema($themeManager);
     }
 
     public function getDefaults(string $themeName = 'default', string $tenantId = 'default'): array
@@ -48,7 +53,7 @@ class ThemeDefaultsService
             'key_name' => self::KEY_CONFIG,
         ]);
 
-        $defaults = $this->getInitialDefaults();
+        $defaults = array_replace_recursive($this->getInitialDefaults(), $this->settingsSchema->defaults($themeName));
 
         if ($record instanceof ThemeCustomization && !empty($record->value_text)) {
             $saved = json_decode($record->value_text, true);
@@ -63,7 +68,7 @@ class ThemeDefaultsService
 
     public function saveDefaults(string $themeName, array $payload, string $tenantId = 'default', int $expectedVersion = 1): int
     {
-        $validated = $this->validatePayload($payload);
+        $validated = $this->validatePayload($payload, $themeName);
 
         $record = $this->entityStore->findOneBy(ThemeCustomization::class, [
             'theme_name' => $themeName,
@@ -101,7 +106,7 @@ class ThemeDefaultsService
         return $nextVersion;
     }
 
-    public function validatePayload(array $payload): array
+    public function validatePayload(array $payload, string $themeName = 'default'): array
     {
         $errors = [];
         $clean = [];
@@ -175,7 +180,7 @@ class ThemeDefaultsService
             throw new ValidationException($errors);
         }
 
-        return $clean;
+        return array_replace($clean, $this->settingsSchema->validate($themeName, $payload));
     }
 
     public function isValidColor(string $color): bool

@@ -1,0 +1,167 @@
+{% set flowId = (flowId ?? '') %}
+{% set username = (username ?? '') %}
+{% set email = (email ?? '') %}
+{% set termsRequired = (termsRequired is not empty) %}
+{% set termsUrl = (termsUrl ?? '') %}
+{% set privacyUrl = (privacyUrl ?? '') %}
+{% set errors = is_array(errors ?? null) ? errors : [] %}
+<div class="auth-card">
+    <div class="auth-card__header">
+        <div class="auth-steps" role="navigation" aria-label="{{ sanitize(__('auth.registration_steps')) }}">
+            <div class="auth-step auth-step--completed">
+                <span class="auth-step__badge"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
+                <span class="auth-step__name">{{ sanitize(__('auth.step_1_title')) }}</span>
+            </div>
+            <div class="auth-step__separator auth-step__separator--completed" aria-hidden="true"></div>
+            <div class="auth-step auth-step--active" aria-current="step">
+                <span class="auth-step__badge">2</span>
+                <span class="auth-step__name">{{ sanitize(__('auth.step_2_title')) }}</span>
+            </div>
+        </div>
+        <h1 class="auth-card__title">{{ sanitize(__('auth.register_step2_heading')) }}</h1>
+        <p class="auth-card__subtitle">{{ sanitize(__('auth.register_step2_subtitle')) }}</p>
+    </div>
+
+    <div class="auth-summary">
+        <div class="auth-summary__row">
+            <div class="auth-summary__item">
+                <span class="auth-summary__label">{{ sanitize(__('auth.username')) }}:</span>
+                <span class="auth-summary__value">{{ sanitize(username) }}</span>
+            </div>
+            <div class="auth-summary__item">
+                <span class="auth-summary__label">{{ sanitize(__('auth.email')) }}:</span>
+                <span class="auth-summary__value">{{ sanitize(email) }}</span>
+            </div>
+        </div>
+        <a href="{{ sanitize(route('register')  ~  '?flow_id='  ~  urlencode(flowId)) }}" class="auth-link auth-link--sm auth-summary__edit">
+            <i class="fa-solid fa-pen-to-square mr-1" aria-hidden="true"></i>
+            {{ sanitize(__('auth.edit_account_details')) }}
+        </a>
+    </div>
+
+    {% if (errors['general'] is not empty) %}
+        {{ renderStatusCard({'variant': 'danger', 'icon': 'fa-solid fa-circle-exclamation', 'message': errors['general'], 'compact': true, 'motion': false, 'role': 'alert', 'class': 'mb-4'}) }}
+    {% endif %}
+
+    <form action="{{ sanitize(route('register.security')) }}" method="POST" class="auth-form" novalidate>
+        {{ csrf_field() }}
+        <input type="hidden" name="flow_id" value="{{ sanitize(flowId) }}" />
+
+        <div class="auth-field {{ (errors['password'] is not empty) ? 'auth-field--error' : '' }}">
+            <label for="reg-password" class="auth-field__label">
+                {{ sanitize(__('auth.password')) }}
+                <span class="auth-field__required required-tooltip" aria-hidden="true" data-tooltip="{{ sanitize(__('errors.required_field')) }}">*</span>
+            </label>
+            <div class="auth-field__control">
+                <i class="fa-solid fa-lock auth-field__icon" aria-hidden="true"></i>
+                <input type="password"
+                       id="reg-password"
+                       name="password"
+                       required
+                       autofocus
+                       autocomplete="new-password"
+                       placeholder="{{ sanitize(__('auth.password_placeholder')) }}"
+                       class="auth-input auth-input--has-toggle {{ (errors['password'] is not empty) ? 'auth-input--invalid' : '' }}"
+                       aria-invalid="{{ (errors['password'] is not empty) ? 'true' : 'false' }}"
+                       {% if (errors['password'] is not empty) %}aria-describedby="reg-password-error"{% endif %} />
+                <button type="button"
+                        class="auth-field__toggle-btn"
+                        data-password-toggle="reg-password"
+                        data-label-show="{{ sanitize(__('auth.show_password')) }}"
+                        data-label-hide="{{ sanitize(__('auth.hide_password')) }}"
+                        aria-label="{{ sanitize(__('auth.show_password')) }}"
+                        title="{{ sanitize(__('auth.show_password')) }}">
+                    <i class="fa-solid fa-eye auth-field__toggle-icon" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="auth-field__hint hidden text-warning" data-caps-warning>
+                <i class="fa-solid fa-triangle-exclamation mr-1" aria-hidden="true"></i>
+                {{ sanitize(__('auth.caps_lock_on')) }}
+            </div>
+            {% if (errors['password'] is not empty) %}
+                {{ renderStatusCard({'id': 'reg-password-error', 'variant': 'danger', 'icon': 'fa-solid fa-circle-exclamation', 'message': errors['password'], 'compact': true, 'minimal': true, 'motion': false, 'role': 'alert', 'class': 'mt-1.5'}) }}
+            {% else %}
+                <div class="auth-field__hint">
+                    {{ sanitize(__('auth.password_rules_hint')) }}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="auth-field {{ (errors['password_confirmation'] is not empty) ? 'auth-field--error' : '' }}">
+            <label for="reg-password-confirmation" class="auth-field__label">
+                {{ sanitize(__('auth.password_confirmation')) }}
+                <span class="auth-field__required required-tooltip" aria-hidden="true" data-tooltip="{{ sanitize(__('errors.required_field')) }}">*</span>
+            </label>
+            <div class="auth-field__control">
+                <i class="fa-solid fa-shield-halved auth-field__icon" aria-hidden="true"></i>
+                <input type="password"
+                       id="reg-password-confirmation"
+                       name="password_confirmation"
+                       required
+                       autocomplete="new-password"
+                       placeholder="{{ sanitize(__('auth.password_confirmation_placeholder')) }}"
+                       class="auth-input auth-input--has-toggle {{ (errors['password_confirmation'] is not empty) ? 'auth-input--invalid' : '' }}"
+                       aria-invalid="{{ (errors['password_confirmation'] is not empty) ? 'true' : 'false' }}"
+                       {% if (errors['password_confirmation'] is not empty) %}aria-describedby="reg-confirmation-error"{% endif %} />
+                <button type="button"
+                        class="auth-field__toggle-btn"
+                        data-password-toggle="reg-password-confirmation"
+                        data-label-show="{{ sanitize(__('auth.show_password')) }}"
+                        data-label-hide="{{ sanitize(__('auth.hide_password')) }}"
+                        aria-label="{{ sanitize(__('auth.show_password')) }}"
+                        title="{{ sanitize(__('auth.show_password')) }}">
+                    <i class="fa-solid fa-eye auth-field__toggle-icon" aria-hidden="true"></i>
+                </button>
+            </div>
+            {% if (errors['password_confirmation'] is not empty) %}
+                {{ renderStatusCard({'id': 'reg-confirmation-error', 'variant': 'danger', 'icon': 'fa-solid fa-circle-exclamation', 'message': errors['password_confirmation'], 'compact': true, 'minimal': true, 'motion': false, 'role': 'alert', 'class': 'mt-1.5'}) }}
+            {% endif %}
+        </div>
+
+        {% if termsRequired or termsUrl != '' or privacyUrl != '' %}
+            <div class="auth-form__row">
+                <label class="auth-checkbox {{ (errors['terms'] is not empty) ? 'auth-field--error' : '' }}">
+                    <input type="checkbox"
+                           id="reg-terms"
+                           name="terms"
+                           value="1"
+                           {{ termsRequired ? 'required' : '' }}
+                           class="auth-checkbox__input"
+                           aria-invalid="{{ (errors['terms'] is not empty) ? 'true' : 'false' }}" />
+                    <span class="auth-checkbox__custom" aria-hidden="true"></span>
+                    <span class="auth-checkbox__label">
+                        {% if termsUrl != '' and privacyUrl != '' %}
+                            {{ sprintf(
+                                sanitize(__('auth.terms_and_privacy_agreement')),
+                                '<a href="'  ~  sanitize(termsUrl)  ~  '" target="_blank" rel="noopener noreferrer" class="auth-link">'  ~  sanitize(__('auth.terms_of_service'))  ~  '</a>',
+                                '<a href="'  ~  sanitize(privacyUrl)  ~  '" target="_blank" rel="noopener noreferrer" class="auth-link">'  ~  sanitize(__('auth.privacy_policy'))  ~  '</a>'
+                            ) }}
+                        {% elseif termsUrl != '' %}
+                            {{ sprintf(
+                                sanitize(__('auth.terms_only_agreement')),
+                                '<a href="'  ~  sanitize(termsUrl)  ~  '" target="_blank" rel="noopener noreferrer" class="auth-link">'  ~  sanitize(__('auth.terms_of_service'))  ~  '</a>'
+                            ) }}
+                        {% else %}
+                            {{ sanitize(__('auth.accept_terms_label')) }}
+                        {% endif %}
+                    </span>
+                </label>
+                {% if (errors['terms'] is not empty) %}
+                    {{ renderStatusCard({'variant': 'danger', 'icon': 'fa-solid fa-circle-exclamation', 'message': errors['terms'], 'compact': true, 'minimal': true, 'motion': false, 'role': 'alert', 'class': 'mt-1.5'}) }}
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <div class="auth-actions">
+            <a href="{{ sanitize(route('register')  ~  '?flow_id='  ~  urlencode(flowId)) }}" class="auth-btn auth-btn--secondary">
+                <i class="fa-solid fa-arrow-left mr-1.5" aria-hidden="true"></i>
+                {{ sanitize(__('auth.back_button')) }}
+            </a>
+            <button type="submit" class="auth-btn auth-btn--primary auth-btn--flex" data-loading-text="{{ sanitize(__('auth.creating_account')) }}">
+                <span class="auth-btn__spinner hidden" data-spinner aria-hidden="true"><i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i></span>
+                <span data-submit-text>{{ sanitize(__('auth.create_account_submit')) }}</span>
+                <i class="fa-solid fa-check ml-1.5" aria-hidden="true"></i>
+            </button>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,92 @@
+{% set totals = is_array(totalsData ?? null) ? totalsData : [] %}
+{% set totalTopics = (totals['total_topics'] ?? 0) %}
+{% set totalPosts = (totals['total_posts'] ?? 0) %}
+{% set totalMembers = (totals['total_members'] ?? 0) %}
+{% set onlineCount = (totals['online_members_count'] ?? 0) %}
+{% set latestMember = is_array(totals['latest_member'] ?? null) ? totals['latest_member'] : null %}
+{% set showAvatar = settings.shouldShowAvatarForBlock('forum_totals') %}
+<div class="overview-totals-grid">
+    <div class="overview-total">
+        <div class="overview-total__header">
+            <span>{{ htmlspecialchars(__('plugins.forum_overview.totals.topics', [], locale ?? null)) }}</span>
+            <span class="overview-total__icon">
+                <i class="fa-solid fa-comments"></i>
+            </span>
+        </div>
+        <div class="overview-total__value">
+            {{ number_format(totalTopics) }}
+        </div>
+    </div>
+
+    <div class="overview-total">
+        <div class="overview-total__header">
+            <span>{{ htmlspecialchars(__('plugins.forum_overview.totals.posts', [], locale ?? null)) }}</span>
+            <span class="overview-total__icon">
+                <i class="fa-solid fa-message"></i>
+            </span>
+        </div>
+        <div class="overview-total__value">
+            {{ number_format(totalPosts) }}
+        </div>
+    </div>
+
+    <div class="overview-total">
+        <div class="overview-total__header">
+            <span>{{ htmlspecialchars(__('plugins.forum_overview.totals.members', [], locale ?? null)) }}</span>
+            <span class="overview-total__icon">
+                <i class="fa-solid fa-users"></i>
+            </span>
+        </div>
+        <div class="overview-total__value">
+            {{ number_format(totalMembers) }}
+        </div>
+    </div>
+
+    <div class="overview-total">
+        <div class="overview-total__header">
+            <span>{{ htmlspecialchars(__('plugins.forum_overview.totals.online', [], locale ?? null)) }}</span>
+            <span class="overview-total__icon">
+                <i class="fa-solid fa-signal"></i>
+            </span>
+        </div>
+        <div class="overview-total__value">
+            {{ number_format(onlineCount) }}
+        </div>
+    </div>
+
+    <div class="overview-total">
+        <div class="overview-total__header">
+            <span>{{ htmlspecialchars(__('plugins.forum_overview.totals.latest_member', [], locale ?? null)) }}</span>
+            <span class="overview-total__icon">
+                <i class="fa-solid fa-user-plus"></i>
+            </span>
+        </div>
+        <div>
+            {% if latestMember != null and (latestMember['username'] is not empty) %}
+                {% set latestId = (latestMember['id'] ?? 0) %}
+{% set latestName = trim(latestMember['username']) %}
+{% set displayLatestName = latestName != '' ? latestName : __('admin.common.unknown_author', [], locale ?? null) %}
+{% set latestUsernameParam = latestName != '' ? latestName : 'user' %}
+{% set latestUrl = true
+                    ? route('user.profile', {'username': latestUsernameParam, 'id': latestId}, locale ?? null)
+                    : '/user/'  ~  latestId %}
+                <div class="overview-total__latest">
+                    {% if showAvatar %}
+                        <div class="overview-avatar-wrap">
+                            <a href="{{ htmlspecialchars(latestUrl) }}" class="overview-avatar-link" title="{{ htmlspecialchars(displayLatestName) }}">
+                                {{ avatarProvider.getAvatar(latestId, displayLatestName, 'xs') }}
+                            </a>
+                        </div>
+                    {% endif %}
+                    <a href="{{ htmlspecialchars(latestUrl) }}">
+                        {{ htmlspecialchars(displayLatestName) }}
+                    </a>
+                </div>
+            {% else %}
+                <span class="overview-item__meta">
+                    {{ htmlspecialchars(__('plugins.forum_overview.totals.no_member_yet', [], locale ?? null)) }}
+                </span>
+            {% endif %}
+        </div>
+    </div>
+</div>

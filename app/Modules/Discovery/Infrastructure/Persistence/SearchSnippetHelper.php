@@ -16,7 +16,8 @@ final class SearchSnippetHelper
 {
     public function buildSnippet(string $content, string $query, int $length = 180): string
     {
-        $plain = trim(preg_replace('/\s+/', ' ', strip_tags($content)) ?? '');
+        $localized = localized_value($content);
+        $plain = trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode($localized, ENT_QUOTES | ENT_HTML5, 'UTF-8'))) ?? '');
         if ($plain === '') {
             return '';
         }

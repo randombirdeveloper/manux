@@ -1,0 +1,28 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+        "mode": {
+            "type": "string",
+            "enum": ["light", "dark", "midnight", "ocean"],
+            "default": "dark"
+        },
+        "accent": {
+            "type": "string",
+      "pattern": "^(?:#[0-9a-fA-F]{6}|crimson|emerald|indigo|amber|cyan)$",
+            "default": "#eb1536"
+        },
+        "density": {
+            "type": "string",
+            "enum": ["compact", "comfortable", "spacious"],
+            "default": "comfortable"
+        },
+        "fontScale": {
+            "type": "number",
+            "minimum": 0.7,
+            "maximum": 1.5,
+            "default": 1
+        }
+    }
+}

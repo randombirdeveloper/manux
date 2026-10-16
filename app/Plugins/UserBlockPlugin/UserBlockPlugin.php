@@ -6,12 +6,11 @@ namespace App\Plugins\UserBlockPlugin;
 
 use App\Core\Container;
 use App\Http\Router;
-use App\Plugins\PluginInterface;
 use App\Plugins\UserBlockPlugin\Controllers\AdminBlockSettingsController;
 use App\Plugins\UserBlockPlugin\Controllers\UserBlockApiController;
 use App\Plugins\UserBlockPlugin\Services\UserBlockManager;
 
-class UserBlockPlugin implements PluginInterface
+class UserBlockPlugin
 {
     private static bool $attached = false;
 
@@ -42,25 +41,22 @@ class UserBlockPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(UserBlockManager::class, function () {
-            return new UserBlockManager();
-        });
-        $container->singleton(AdminBlockSettingsController::class, function () {
-            return new AdminBlockSettingsController();
-        });
-        $container->singleton(UserBlockApiController::class, function () {
-            return new UserBlockApiController();
-        });
+        (new UserBlockPluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
-        self::$attached = true;
+        (new UserBlockPluginServiceProvider())->boot($container);
 
         if ($container->has(Router::class)) {
             $router = $container->get(Router::class);
             $this->registerRoutes($router);
         }
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function registerRoutes(Router $router): void

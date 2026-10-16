@@ -23,10 +23,35 @@ final class LiveInteractionsPluginServiceProvider implements FeatureProviderInte
 
     public function register(RegistrationContext $context): void
     {
+        $context->singleton(LiveTopicRegistry::class, function () {
+            $baseUrl = (string)($_ENV['APP_URL'] ?? 'http://localhost:8080');
+            return new LiveTopicRegistry($baseUrl);
+        });
+        $context->singleton(\App\Plugins\LiveInteractionsPlugin\Controllers\LiveInteractionsController::class, function () use ($context) {
+            return new \App\Plugins\LiveInteractionsPlugin\Controllers\LiveInteractionsController(
+                $context->get(\App\Realtime\BroadcastManager::class),
+                $context->get(LiveTopicRegistry::class)
+            );
+        });
+        \App\Events\Hook::addAction('vote.cast', function (object $vote) use ($context): void {
+            if (($vote->votable_type ?? '') !== 'post') {
+                return;
+            }
+            $post = $context->get(\App\Modules\Forum\Domain\Repository\PostRepositoryInterface::class)->find((int)($vote->votable_id ?? 0));
+            if (!$post instanceof \App\Domain\Entities\Post) {
+                return;
+            }
+            $score = $context->get(\App\Modules\Engagement\Domain\Repository\VoteRepositoryInterface::class)->sumByTarget('post', (int)$post->id);
+            $context->get(\App\Realtime\BroadcastManager::class)->publish(
+                $context->get(LiveTopicRegistry::class)->thread($post->thread_id, 'votes'),
+                ['event' => 'vote_updated', 'thread_id' => $post->thread_id, 'post_id' => $post->id, 'score' => $score]
+            );
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
+        LiveInteractionsPlugin::setAttached(true);
     }
 
     public function routes(): array

@@ -1,0 +1,95 @@
+{
+    "id": "theme_zenith",
+    "name": "Zenith Theme",
+    "type": "theme",
+    "version": "5.0.0",
+    "contractVersion": "4.0",
+    "author": "Antigravity Core Team",
+    "description": "Reference child theme for the v5 theme contract",
+    "activation": {
+        "mode": "opt_in",
+        "mutable": true
+    },
+    "dependencies": {
+        "required": [
+            "theme_default"
+        ],
+        "optional": [],
+        "conflicts": []
+    },
+    "requires": {
+        "framework": "^2.0",
+        "php": ">=8.3",
+        "extensions": [],
+        "packages": []
+    },
+    "autoload": {
+        "psr-4": []
+    },
+    "resources": {
+        "config": null,
+        "routes": [],
+        "translations": [],
+        "views": [
+            {
+                "path": "templates",
+                "namespace": "theme.zenith",
+                "registration": "declarative"
+            }
+        ],
+        "assets": [
+            {
+                "handle": "theme.zenith",
+                "path": "assets/css/theme.css",
+                "type": "style",
+                "scope": "forum",
+                "registration": "declarative"
+            }
+        ]
+    },
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    },
+    "capabilities": [
+        "views",
+        "assets"
+    ],
+    "theme": {
+        "apiVersion": "5.0",
+        "slug": "zenith",
+        "parent": "theme_default",
+        "engine": "twig",
+        "templates": "templates",
+        "assets": "assets",
+        "tokens": "tokens.json",
+        "settingsSchema": "theme.settings.schema.json",
+        "supports": [
+            "page-builder",
+            "dark-mode"
+        ],
+        "regions": [
+            "header",
+            "sidebar-left",
+            "main",
+            "footer"
+        ],
+        "defaults": {
+            "colors": {
+                "bg": "#090d16",
+                "surface": "#111827",
+                "border": "#1f2937",
+                "primary": "#6366f1",
+                "text": "#f9fafb"
+            }
+        }
+    }
+}

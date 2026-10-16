@@ -1,0 +1,60 @@
+<div class="sidebar-widget" data-widget-id="profile-posts">
+    <div class="sidebar-widget__header">
+        <h3 class="sidebar-widget__title">
+            <i class="fa-solid fa-comment-dots text-primary"></i>
+            {{ sanitize(__('theme.sidebar.profile_posts')) }}
+        </h3>
+        <button type="button" class="sidebar-widget__toggle" aria-label="{{ sanitize(__('theme.sidebar.collapse_widget')) }}">
+            <i class="fa-solid fa-chevron-down"></i>
+        </button>
+    </div>
+    <div class="sidebar-widget__body">
+        {% if (profilePostsList is not empty) %}
+            <div class="sidebar-profile-posts-list">
+                {% for item in profilePostsList %}
+                    {% set sender = trim((item['sender'] ?? '')) %}
+{% if sender == '' %}
+{% set sender = __('threads.anonymous_author') %}
+{% endif %}
+{% set recipient = trim((item['recipient'] ?? '')) %}
+{% if recipient == '' %}
+{% set recipient = sender %}
+{% endif %}
+{% set avatar = (item['avatar'] ?? '') %}
+{% set rawItemContent = localized_value((item['content'] ?? '')) %}
+{% set content = trim(preg_replace('/\s+/u', ' ', strip_tags(html_entity_decode(rawItemContent)))) %}
+{% set initials = mb_strtoupper(mb_substr(sender != '' ? sender : 'U', 0, 2, 'UTF-8'), 'UTF-8') %}
+{% set senderId = (item['sender_id'] ?? 0) %}
+{% set senderUrl = route('user.profile', {'username': sender, 'id': senderId}) %}
+                    <div class="sidebar-profile-post-item">
+                        <div class="sidebar-profile-post-item__avatar-col">
+                            <a href="{{ sanitize(senderUrl) }}" class="sidebar-profile-post-item__avatar-link" title="{{ sanitize(sender) }}" data-tooltip="{{ sanitize(sender) }}" data-username="{{ sanitize(sender) }}">
+                                {% if avatar != '' %}
+                                    <img src="{{ sanitize(avatar) }}" alt="{{ sanitize(sender) }}" title="{{ sanitize(sender) }}" data-tooltip="{{ sanitize(sender) }}" data-username="{{ sanitize(sender) }}" class="sidebar-profile-post-item__avatar" loading="lazy" />
+                                {% else %}
+                                    <div class="avatar-fallback avatar-fallback--sm" title="{{ sanitize(sender) }}" data-tooltip="{{ sanitize(sender) }}" data-username="{{ sanitize(sender) }}">{{ sanitize(initials) }}</div>
+                                {% endif %}
+                            </a>
+                        </div>
+                        <div class="sidebar-profile-post-item__body">
+                            <div class="sidebar-profile-post-item__authors">
+                                <span class="sidebar-profile-post-item__sender">{{ sanitize(sender) }}</span>
+                                {% if recipient != '' and recipient != sender %}
+                                    <span class="sidebar-profile-post-item__arrow">&rarr;</span>
+                                    <span class="sidebar-profile-post-item__recipient">{{ sanitize(recipient) }}</span>
+                                {% endif %}
+                            </div>
+                            <p class="sidebar-profile-post-item__snippet">
+                                {{ sanitize(mb_substr(content, 0, 80, 'UTF-8')) }}
+                            </p>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="sidebar-widget__empty">
+                {{ sanitize(__('theme.sidebar.no_profile_posts')) }}
+            </div>
+        {% endif %}
+    </div>
+</div>

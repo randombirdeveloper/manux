@@ -1,0 +1,10 @@
+{% set attrParts = [] %}
+{% for attrKey, attrVal in (attrs ?? []) %}
+{% set safeAttrKey = preg_replace('/[^a-zA-Z0-9_-]/', '', attrKey) ?: '' %}
+{% if safeAttrKey != '' %}
+{% set attrParts = (attrParts ?? [])|merge([safeAttrKey  ~  "='"  ~  sanitize(attrVal)  ~  "'"]) %}
+{% endif %}
+{% endfor %}
+{% set attrString = (attrParts is not empty) ? ' '  ~  implode(' ', attrParts) : '' %}
+{% set badgeClass = trim('badge '  ~  (variantClass ?? '')  ~  ' '  ~  (extraClass ?? '')) %}
+<span class='{{ sanitize(badgeClass) }}'{{ attrString }}>{% if (icon is not empty) %}<i class='fa-solid {{ sanitize(icon) }} mr-1'></i>{% endif %}{{ sanitize((label ?? '')) }}</span>

@@ -3,7 +3,7 @@
     "name": "Platform CQRS",
     "type": "platform",
     "version": "2.0.0",
-    "contractVersion": "3.0",
+    "contractVersion": "4.0",
     "provider": "App\\Providers\\CqrsServiceProvider",
     "activation": {
         "mode": "always",
@@ -18,6 +18,32 @@
         "cqrs",
         "events"
     ],
-    "resources": [],
-    "contributions": []
+    "resources": {
+        "config": null,
+        "routes": [],
+        "translations": [],
+        "views": [],
+        "assets": []
+    },
+    "contributions": {
+        "commands": [],
+        "middlewares": [],
+        "listeners": [],
+        "permissions": [],
+        "menus": [],
+        "schedules": [],
+        "slots": [],
+        "healthChecks": [],
+        "seo": [],
+        "sitemaps": []
+    },
+    "requires": {
+        "framework": "^2.0",
+        "php": ">=8.3",
+        "extensions": [],
+        "packages": []
+    },
+    "autoload": {
+        "psr-4": []
+    }
 }

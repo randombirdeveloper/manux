@@ -103,8 +103,7 @@ class MediaListWebController
 
     public function redirectTierLists(Psr7Request $request): Psr7Response
     {
-        $tierActive = (class_exists(\App\Plugins\TierListPlugin\TierListPlugin::class) && \App\Plugins\TierListPlugin\TierListPlugin::isAttached())
-            || (function_exists('plugin_active') && plugin_active('tierlist'));
+        $tierActive = extension_active('tierlist');
 
         $target = $tierActive ? '/lists?kind=tier' : '/lists';
 

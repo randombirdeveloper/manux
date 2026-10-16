@@ -8,6 +8,8 @@ use App\Application\Contracts\ContentAccessConstraintInterface;
 use App\Contracts\Attachment\AttachmentServiceInterface;
 use App\Core\Container;
 use App\Http\Psr7Request;
+use App\Modules\Experience\Domain\Repository\SeoMetadataRepositoryInterface;
+use App\Plugins\ThreadSeoPlugin\Services\ThreadSeoService;
 use App\Settings\SettingsSchemaManager;
 
 final class ThreadMutationAttachmentHelper
@@ -62,9 +64,19 @@ final class ThreadMutationAttachmentHelper
 
     public function markAdultIfApplicable(int $threadId, array $body, int $userId): void
     {
-        if (Container::getInstance()->has(ContentAccessConstraintInterface::class)) {
-            $contentAccess = Container::getInstance()->get(ContentAccessConstraintInterface::class);
+        $container = Container::getInstance();
+        if ($container->has(ContentAccessConstraintInterface::class)) {
+            $contentAccess = $container->get(ContentAccessConstraintInterface::class);
             $contentAccess->markThreadAdult($threadId, !empty($body['is_adult']), $userId);
+        }
+        if ($threadId > 0 && $container->has(SeoMetadataRepositoryInterface::class)) {
+            $seoRepo = $container->get(SeoMetadataRepositoryInterface::class);
+            if ($seoRepo instanceof SeoMetadataRepositoryInterface) {
+                $title = trim((string)($body['title'] ?? ''));
+                $content = trim((string)($body['content'] ?? ''));
+                $payload = ThreadSeoService::resolveSeoPayload($title, $content, $body);
+                $seoRepo->saveThreadSeo($threadId, $payload);
+            }
         }
     }
 }

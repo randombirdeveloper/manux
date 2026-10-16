@@ -6,9 +6,8 @@ namespace App\Plugins\MailTesterPlugin;
 
 use App\Core\Container;
 use App\Http\Router;
-use App\Plugins\PluginInterface;
 
-class MailTesterPlugin implements PluginInterface
+class MailTesterPlugin
 {
     private static bool $attached = false;
 
@@ -58,6 +57,11 @@ class MailTesterPlugin implements PluginInterface
 
         $router->get('/admin/mail-test', [\App\Http\Controllers\Admin\AdminMailTestController::class, 'index']);
         $router->post('/admin/mail-test/send', [\App\Http\Controllers\Admin\AdminMailTestController::class, 'send']);
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

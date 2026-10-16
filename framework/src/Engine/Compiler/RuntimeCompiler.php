@@ -97,7 +97,7 @@ final class RuntimeCompiler
             $timestamp,
             $scope,
             $buildId,
-            '3.0',
+            '4.0',
             $activeCapabilities,
             [],
             []

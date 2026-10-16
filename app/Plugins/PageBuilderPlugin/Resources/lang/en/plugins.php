@@ -13,6 +13,7 @@ return  [
     'description' => 'Create custom static and modular pages with SEO metadata, custom slugs, and component layouts.',
     'edit_page' => 'Edit Custom Page',
     'edit_subtitle' => 'Edit page: :title',
+    'layout_data' => 'Layout Data (JSON)',
     'meta_description' => 'SEO Meta Description',
     'meta_keywords' => 'SEO Meta Keywords',
     'meta_title' => 'SEO Meta Title',

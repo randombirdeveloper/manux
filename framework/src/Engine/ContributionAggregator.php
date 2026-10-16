@@ -31,6 +31,7 @@ use Framework\Contracts\Extension\SeoContributorInterface;
 use Framework\Contracts\Extension\SitemapContribution;
 use Framework\Contracts\Extension\SitemapContributorInterface;
 use Framework\Contracts\Extension\SlotContributorInterface;
+use Framework\Contracts\Extension\StateConflictException;
 use Framework\Contracts\Extension\TranslationContribution;
 use Framework\Contracts\Extension\TranslationContributorInterface;
 use Framework\Contracts\Extension\ViewContribution;
@@ -42,7 +43,7 @@ final class ContributionAggregator
     private array $assets = [], $commands = [], $listeners = [], $schedules = [];
     private array $migrations = [], $menus = [], $permissions = [], $slots = [];
     private array $configs = [], $healthChecks = [], $requirements = [], $configSchemas = [];
-    private array $seo = [], $sitemaps = [], $registeredKeys = [];
+    private array $seo = [], $sitemaps = [], $registeredKeys = [], $globalRegistry = [];
     private DeclarativeContributionLoader $declarativeLoader;
 
     public function __construct(?DeclarativeContributionLoader $declarativeLoader = null)
@@ -60,8 +61,20 @@ final class ContributionAggregator
         foreach ($this->declarativeLoader->loadCommands($manifest) as $c) { $this->addCommand($owner, $c); }
         foreach ($this->declarativeLoader->loadMiddlewares($manifest) as $m) { $this->addMiddleware($owner, $m); }
         foreach ($this->declarativeLoader->loadPermissions($manifest) as $p) { $this->addPermission($owner, $p); }
+        foreach ($this->declarativeLoader->loadMenus($manifest) as $m) { $this->addMenu($owner, $m); }
         foreach ($this->declarativeLoader->loadSeo($manifest) as $s) { $this->addSeo($owner, $s); }
         foreach ($this->declarativeLoader->loadSitemaps($manifest) as $sm) { $this->addSitemap($owner, $sm); }
+        $contributions = $manifest->getContributions();
+        if ($contributions->getListeners() !== []) { $this->listeners[$owner] = $contributions->getListeners(); }
+        if ($contributions->getSchedules() !== []) { $this->schedules[$owner] = $contributions->getSchedules(); }
+        if ($contributions->getHealthChecks() !== []) { $this->healthChecks[$owner] = $contributions->getHealthChecks(); }
+        foreach ($manifest->getContributions()->getSlots() as $slotId => $slotDef) {
+            $id = is_string($slotId) ? $slotId : (is_array($slotDef) ? ($slotDef['id'] ?? '') : '');
+            if ($id !== '') {
+                $this->isUnique($owner, 'slot', 'slot:' . $id);
+            }
+            $this->slots[$owner][$slotId] = $slotDef;
+        }
     }
 
     public function collect(string $extensionId, ExtensionProviderInterface $provider): void
@@ -76,6 +89,12 @@ final class ContributionAggregator
         if ($provider instanceof SlotContributorInterface) {
             $slots = $provider->slots();
             $slotsArray = is_array($slots) ? $slots : iterator_to_array($slots);
+            foreach ($slotsArray as $slotId => $slotDef) {
+                $id = is_string($slotId) ? $slotId : (is_array($slotDef) ? ($slotDef['id'] ?? '') : '');
+                if ($id !== '') {
+                    $this->isUnique($extensionId, 'slot', 'slot:' . $id);
+                }
+            }
             $this->slots[$extensionId] = array_merge($this->slots[$extensionId] ?? [], $slotsArray);
         }
         if ($provider instanceof RouteContributorInterface || method_exists($provider, 'routes')) {
@@ -127,19 +146,24 @@ final class ContributionAggregator
         $this->assets = $this->commands = $this->listeners = $this->schedules = [];
         $this->migrations = $this->menus = $this->permissions = $this->slots = [];
         $this->configs = $this->healthChecks = $this->requirements = $this->configSchemas = [];
-        $this->seo = $this->sitemaps = $this->registeredKeys = [];
+        $this->seo = $this->sitemaps = $this->registeredKeys = $this->globalRegistry = [];
     }
 
     public function remove(string $owner): void
     {
         unset(
-            $this->routes[$owner], $this->translations[$owner], $this->middlewares[$owner],
-            $this->views[$owner], $this->assets[$owner], $this->commands[$owner],
-            $this->listeners[$owner], $this->schedules[$owner], $this->migrations[$owner],
-            $this->menus[$owner], $this->permissions[$owner], $this->slots[$owner],
+            $this->routes[$owner], $this->translations[$owner], $this->middlewares[$owner], $this->views[$owner],
+            $this->assets[$owner], $this->commands[$owner], $this->listeners[$owner], $this->schedules[$owner],
+            $this->migrations[$owner], $this->menus[$owner], $this->permissions[$owner], $this->slots[$owner],
             $this->configs[$owner], $this->healthChecks[$owner], $this->requirements[$owner],
             $this->configSchemas[$owner], $this->seo[$owner], $this->sitemaps[$owner]
         );
+
+        foreach ($this->globalRegistry as $type => $entries) {
+            foreach ($entries as $k => $registeredOwner) {
+                if ($registeredOwner === $owner) { unset($this->globalRegistry[$type][$k]); }
+            }
+        }
     }
 
     public function getRoutes(?string $owner = null): array { return $owner !== null ? ($this->routes[$owner] ?? []) : $this->routes; }
@@ -168,34 +192,16 @@ final class ContributionAggregator
     public function buildCatalog(): ContributionCatalog
     {
         return new ContributionCatalog(
-            [],
-            $this->getAllRoutes(),
-            $this->getAllMiddlewares(),
-            $this->getAllViews(),
-            $this->getAllTranslations(),
-            $this->assets,
-            $this->commands,
-            $this->listeners,
-            $this->schedules,
-            $this->permissions,
-            $this->menus,
-            $this->slots,
-            $this->healthChecks,
-            $this->seo,
-            $this->sitemaps,
-            $this->migrations
+            [], $this->getAllRoutes(), $this->getAllMiddlewares(), $this->getAllViews(),
+            $this->getAllTranslations(), $this->assets, $this->commands, $this->listeners,
+            $this->schedules, $this->permissions, $this->menus, $this->slots,
+            $this->healthChecks, $this->seo, $this->sitemaps, $this->migrations
         );
     }
 
     private function flatten(array $items): array
     {
-        $all = [];
-        foreach ($items as $list) {
-            foreach ($list as $item) {
-                $all[] = $item;
-            }
-        }
-        return $all;
+        return array_merge(...array_values($items) ?: [[]]);
     }
 
     private function addRoute(string $owner, RouteContribution $route): void
@@ -209,75 +215,76 @@ final class ContributionAggregator
     private function addTranslation(string $owner, TranslationContribution $translation): void
     {
         $t = $translation->getOwner() !== '' ? $translation : $translation->withOwner($owner);
-        if ($this->isUnique($owner, 'translation', 'translation:' . $t->getNamespace())) {
-            $this->translations[$owner][] = $t;
-        }
+        if ($this->isUnique($owner, 'translation', 'translation:' . $t->getNamespace())) { $this->translations[$owner][] = $t; }
     }
 
     private function addView(string $owner, ViewContribution $view): void
     {
         $v = $view->getOwner() !== '' ? $view : $view->withOwner($owner);
-        if ($this->isUnique($owner, 'view', 'view:' . $v->getNamespace())) {
-            $this->views[$owner][] = $v;
-        }
+        if ($this->isUnique($owner, 'view', 'view:' . $v->getNamespace())) { $this->views[$owner][] = $v; }
     }
 
     private function addAsset(string $owner, AssetContribution $asset): void
     {
         $a = $asset->getOwner() !== '' ? $asset : $asset->withOwner($owner);
-        if ($this->isUnique($owner, 'asset', 'asset:' . $a->getHandle())) {
-            $this->assets[$owner][] = $a;
-        }
+        if ($this->isUnique($owner, 'asset', 'asset:' . $a->getHandle())) { $this->assets[$owner][] = $a; }
     }
 
     private function addCommand(string $owner, CommandContribution $command): void
     {
         $c = $command->getOwner() !== '' ? $command : $command->withOwner($owner);
-        if ($this->isUnique($owner, 'command', 'command:' . $c->getName())) {
-            $this->commands[$owner][] = $c;
-        }
+        if ($this->isUnique($owner, 'command', 'command:' . $c->getName())) { $this->commands[$owner][] = $c; }
     }
 
     private function addMiddleware(string $owner, MiddlewareContribution $middleware): void
     {
         $m = $middleware->getOwner() !== '' ? $middleware : $middleware->withOwner($owner);
-        if ($this->isUnique($owner, 'middleware', 'middleware:' . $m->getAlias())) {
-            $this->middlewares[$owner][] = $m;
-        }
+        if ($this->isUnique($owner, 'middleware', 'middleware:' . $m->getAlias())) { $this->middlewares[$owner][] = $m; }
     }
 
     private function addPermission(string $owner, PermissionContribution $permission): void
     {
         $p = $permission->getOwner() !== '' ? $permission : $permission->withOwner($owner);
-        if ($this->isUnique($owner, 'permission', 'permission:' . $p->getKey())) {
-            $this->permissions[$owner][] = $p;
-        }
+        if ($this->isUnique($owner, 'permission', 'permission:' . $p->getKey())) { $this->permissions[$owner][] = $p; }
     }
 
     private function addMenu(string $owner, NavigationContribution $menu): void
     {
-        $m = $menu->getOwner() !== '' ? $menu : $menu->withOwner($owner);
-        $this->menus[$owner][] = $m;
+        $this->menus[$owner][] = $menu->getOwner() !== '' ? $menu : $menu->withOwner($owner);
     }
 
     private function addSeo(string $owner, SeoContribution $seo): void
     {
         $s = $seo->getOwner() !== '' ? $seo : $seo->withOwner($owner);
-        if ($this->isUnique($owner, 'seo', 'seo:' . $s->getRoutePattern())) {
-            $this->seo[$owner][] = $s;
-        }
+        if ($this->isUnique($owner, 'seo', 'seo:' . $s->getRoutePattern())) { $this->seo[$owner][] = $s; }
     }
 
     private function addSitemap(string $owner, SitemapContribution $sitemap): void
     {
         $sm = $sitemap->getOwner() !== '' ? $sitemap : $sitemap->withOwner($owner);
-        if ($this->isUnique($owner, 'sitemap', 'sitemap:' . $sm->getSection())) {
-            $this->sitemaps[$owner][] = $sm;
-        }
+        if ($this->isUnique($owner, 'sitemap', 'sitemap:' . $sm->getSection())) { $this->sitemaps[$owner][] = $sm; }
     }
 
     private function isUnique(string $owner, string $type, string $key): bool
     {
+        $collisionCriticalTypes = ['route', 'command', 'asset', 'permission', 'shortcode'];
+        if (in_array($type, $collisionCriticalTypes, true)) {
+            if (isset($this->globalRegistry[$type][$key])) {
+                $existingOwner = $this->globalRegistry[$type][$key];
+                if ($existingOwner !== $owner) {
+                    throw new StateConflictException(sprintf(
+                        'Collision detected for contribution [%s] with identifier [%s]: already registered by [%s], attempted by [%s].',
+                        $type,
+                        $key,
+                        $existingOwner,
+                        $owner
+                    ));
+                }
+                return false;
+            }
+            $this->globalRegistry[$type][$key] = $owner;
+        }
+
         $identity = $owner . ':' . $type . ':' . $key;
         if (isset($this->registeredKeys[$identity])) {
             return false;

@@ -9,7 +9,6 @@ use App\Core\Config;
 use App\Core\Path;
 use App\Core\Routing\RouteCatalog;
 use App\Http\Middlewares\CsrfMiddleware;
-use App\Plugins\DataSaverPlugin\DataSaverPlugin;
 use App\Services\ThemeResolutionService;
 use App\Settings\SettingsSchemaManager;
 use Psr\Http\Message\ServerRequestInterface;
@@ -215,7 +214,7 @@ final class ErrorPagePresenter
             'static' => __('maintenance.bg_modes.static'),
             'solid' => __('maintenance.bg_modes.solid'),
         ];
-        $dataSaverAttached = class_exists(DataSaverPlugin::class) && DataSaverPlugin::isAttached();
+        $dataSaverAttached = extension_active('data_saver');
         $context['dataSaverAttached'] = $dataSaverAttached;
         $context['dataSaverLevels'] = [
             'off' => __('maintenance.data_saver_levels.off'),

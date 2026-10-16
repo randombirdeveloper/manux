@@ -208,11 +208,11 @@ class DatabaseSeoMetadataRepository implements SeoMetadataRepositoryInterface, L
             $record->created_at = date('Y-m-d H:i:s');
         }
 
-        $record->meta_title = trim((string)($data['meta_title'] ?? ''));
-        $record->meta_description = trim((string)($data['meta_description'] ?? ''));
-        $record->meta_keywords = trim((string)($data['meta_keywords'] ?? ''));
-        $record->canonical_url = trim((string)($data['canonical_url'] ?? ''));
-        $record->og_image = trim((string)($data['og_image'] ?? ''));
+        $record->meta_title = trim((string)($data['seo_meta_title'] ?? $data['meta_title'] ?? ''));
+        $record->meta_description = trim((string)($data['seo_meta_description'] ?? $data['meta_description'] ?? ''));
+        $record->meta_keywords = trim((string)($data['seo_meta_keywords'] ?? $data['meta_keywords'] ?? ''));
+        $record->canonical_url = trim((string)($data['seo_canonical_url'] ?? $data['canonical_url'] ?? ''));
+        $record->og_image = trim((string)($data['seo_og_image'] ?? $data['og_image'] ?? ''));
         $record->updated_at = date('Y-m-d H:i:s');
 
         $this->entityStore->save($record);

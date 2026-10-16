@@ -23,11 +23,9 @@ use Framework\Contracts\Extension\SlotContributorInterface;
 use Framework\Contracts\Extension\TranslationContributorInterface;
 use Framework\Contracts\Extension\ViewContributorInterface;
 use Framework\Contracts\RouterInterface;
-use Framework\Engine\Installer\AssetInstaller;
 use Framework\Engine\Installer\CommandInstaller;
 use Framework\Engine\Installer\ConfigInstaller;
 use Framework\Engine\Installer\ContributionInstallerRegistry;
-use Framework\Engine\Installer\EventInstaller;
 use Framework\Engine\Installer\HealthCheckInstaller;
 use Framework\Engine\Installer\MenuInstaller;
 use Framework\Engine\Installer\MiddlewareInstaller;
@@ -35,9 +33,6 @@ use Framework\Engine\Installer\PermissionInstaller;
 use Framework\Engine\Installer\ScheduleInstaller;
 use Framework\Engine\Installer\SeoInstaller;
 use Framework\Engine\Installer\SitemapInstaller;
-use Framework\Engine\Installer\SlotInstaller;
-use Framework\Engine\Installer\TranslationInstaller;
-use Framework\Engine\Installer\ViewInstaller;
 
 final class AppInstallerRegistryFactory
 {
@@ -51,12 +46,56 @@ final class AppInstallerRegistryFactory
         }
 
         $registry->registerInstaller('configs', ConfigContributorInterface::class, 'configurations', new ConfigInstaller(), 5);
-        $registry->registerInstaller('translations', TranslationContributorInterface::class, 'translations', new TranslationInstaller(), 20);
-        $registry->registerInstaller('views', ViewContributorInterface::class, 'views', new ViewInstaller(), 30);
+        $registry->registerInstaller(
+            'translations',
+            TranslationContributorInterface::class,
+            'translations',
+            new AppTranslationInstaller(\App\Core\I18n\TranslationSourceRegistry::getDefaultInstance()),
+            20
+        );
+        $registry->registerInstaller(
+            'views',
+            ViewContributorInterface::class,
+            'views',
+            new AppViewInstaller(\App\Core\View\ViewRegistry::getDefaultInstance()),
+            30
+        );
         $registry->registerInstaller('middlewares', MiddlewareContributorInterface::class, 'middlewares', new MiddlewareInstaller(null, $container), 40);
-        $registry->registerInstaller('assets', AssetContributorInterface::class, 'assets', new AssetInstaller(), 50);
+        $registry->registerInstaller(
+            'assets',
+            AssetContributorInterface::class,
+            'assets',
+            new AppAssetInstaller(\App\View\Theme\StyleLoader::getInstance()),
+            50
+        );
         $registry->registerInstaller('commands', CommandContributorInterface::class, 'commands', new CommandInstaller(), 60);
-        $registry->registerInstaller('listeners', EventContributorInterface::class, 'listeners', new EventInstaller(), 70);
+        $registry->registerInstaller('listeners', EventContributorInterface::class, 'listeners', new AppEventInstaller($container), 70);
+        $registry->registerInstaller(
+            'schedules',
+            ScheduleContributorInterface::class,
+            'schedules',
+            new ScheduleInstaller(
+                installHook: static function (string $extensionId, array $contributions): void {
+                    $taskRegistry = \App\Plugins\Registry\ScheduledTaskRegistry::getInstance();
+                    foreach ($contributions as $taskName => $taskConfig) {
+                        if (is_callable($taskConfig)) {
+                            $taskRegistry->registerTask($extensionId, (string)$taskName, $taskConfig);
+                        } elseif (is_array($taskConfig) && isset($taskConfig['handler']) && is_callable($taskConfig['handler'])) {
+                            $taskRegistry->registerTask(
+                                $extensionId,
+                                (string)$taskName,
+                                $taskConfig['handler'],
+                                (string)($taskConfig['expression'] ?? '* * * * *')
+                            );
+                        }
+                    }
+                },
+                uninstallHook: static function (string $extensionId): void {
+                    \App\Plugins\Registry\ScheduledTaskRegistry::getInstance()->unregisterOwner($extensionId);
+                }
+            ),
+            80
+        );
         PermissionInstaller::setHooks(
             installHook: function (string $extensionId, array $contributions): void {
                 $registry = \App\Security\PermissionRegistry::getInstance();
@@ -76,7 +115,7 @@ final class AppInstallerRegistryFactory
         );
         $registry->registerInstaller('permissions', PermissionContributorInterface::class, 'permissions', new PermissionInstaller(), 90);
         $registry->registerInstaller('menus', MenuContributorInterface::class, 'menuItems', new MenuInstaller(), 100);
-        $registry->registerInstaller('slots', SlotContributorInterface::class, 'slots', new SlotInstaller(), 110);
+        $registry->registerInstaller('slots', SlotContributorInterface::class, 'slots', new AppSlotInstaller(), 110);
         $registry->registerInstaller('healthChecks', HealthCheckContributorInterface::class, 'healthChecks', new HealthCheckInstaller(), 120);
         $registry->registerInstaller('seo', SeoContributorInterface::class, 'seo', new SeoInstaller(), 130);
         $registry->registerInstaller('sitemaps', SitemapContributorInterface::class, 'sitemaps', new SitemapInstaller(), 140);

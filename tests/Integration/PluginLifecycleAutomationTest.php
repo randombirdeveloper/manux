@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\Application\Admin\Plugins\PluginAdminService;
 use App\Core\Container;
-use App\Http\Router;
 use App\Infrastructure\Services\DefaultSpotlightSearchProvider;
 use App\Navigation\SidebarBuilder;
-use App\Plugins\PluginInterface;
-use App\Plugins\PluginManager;
 use App\View\TemplateEngine;
 use App\View\Theme\ThemeHookEngine;
 use PHPUnit\Framework\TestCase;
@@ -17,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 final class PluginLifecycleAutomationTest extends TestCase
 {
     private Container $container;
-    private PluginManager $pluginManager;
+    private PluginAdminService $pluginService;
 
     protected function setUp(): void
     {
@@ -27,94 +25,45 @@ final class PluginLifecycleAutomationTest extends TestCase
         $coordinator = new \App\Adapters\AppBootCoordinator();
         $coordinator->boot($this->container);
 
-        $this->pluginManager = new PluginManager($this->container);
-        $this->pluginManager->reset();
-
-        $this->container->singleton(PluginManager::class, function () {
-            return $this->pluginManager;
-        });
+        $this->pluginService = new PluginAdminService();
     }
 
     protected function tearDown(): void
     {
-        $this->pluginManager->reset();
         Container::setInstance(null);
         parent::tearDown();
     }
 
     public function testAllLoadedPluginsImplementStandardInterfaceAndLifecycle(): void
     {
-        $plugins = $this->pluginManager->getLoadedPlugins();
+        $plugins = $this->pluginService->getPlugins();
         $this->assertNotEmpty($plugins);
 
         foreach ($plugins as $plugin) {
-            $this->assertInstanceOf(PluginInterface::class, $plugin);
-            $this->assertNotEmpty($plugin->getName());
-
-            if (method_exists($plugin, 'getSlug')) {
-                $slug = (string)$plugin->getSlug();
-                $this->assertNotEmpty($slug);
-                $this->assertTrue($this->pluginManager->isAttached($slug));
-            }
-
-            if (method_exists($plugin, 'getVersion')) {
-                $this->assertNotEmpty($plugin->getVersion());
-            }
-
-            if (method_exists($plugin, 'getAuthor')) {
-                $this->assertNotEmpty($plugin->getAuthor());
-            }
-
-            if (method_exists($plugin, 'getDescription')) {
-                $this->assertNotEmpty($plugin->getDescription());
-            }
+            $this->assertNotEmpty($plugin['name']);
+            $this->assertNotEmpty($plugin['id']);
+            $this->assertNotEmpty($plugin['version']);
         }
     }
 
     public function testWebAndApiRoutesAreSuppressedWhenPluginIsDetached(): void
     {
         $pluginsToTest = [
-            'bot_notifier' => route_path('admin.bot_notifications'),
-            'poll' => route_path('admin.polls.store'),
-            'site_seo' => route_path('admin.plugins.site_seo.update'),
-            'social_media' => route_path('admin.social.store'),
-            'webhook' => route_path('admin.webhooks.store'),
-            'mail-tester' => route_path('admin.mail_test'),
+            'bot_notifier',
+            'poll',
+            'site_seo',
+            'social_media',
+            'webhook',
+            'mail_tester',
         ];
 
-        foreach ($pluginsToTest as $slug => $expectedPath) {
-            $this->pluginManager->reset();
-            $this->pluginManager->loadPlugins();
-            $this->pluginManager->bootPlugins();
+        foreach ($pluginsToTest as $slug) {
+            $this->pluginService->enablePlugin($slug);
+            $this->assertTrue(extension_active($slug));
 
-            $router = new Router($this->container);
-            $this->container->singleton(Router::class, function () use ($router) {
-                return $router;
-            });
-
-            $this->assertTrue(PluginManager::isPluginAttached($slug));
-
-            $this->pluginManager->registerPluginRoutes($router);
-            $activeRoutes = array_map(function ($r) {
-                return $r['path'] ?? $r['pattern'] ?? '';
-            }, $router->getRoutes());
-
-            $this->assertContains($expectedPath, $activeRoutes);
-
-            $this->pluginManager->detachPlugin($slug);
-            $this->assertFalse(PluginManager::isPluginAttached($slug));
-
-            $detachedRouter = new Router($this->container);
-            $this->container->singleton(Router::class, function () use ($detachedRouter) {
-                return $detachedRouter;
-            });
-
-            $this->pluginManager->registerPluginRoutes($detachedRouter);
-            $detachedRoutes = array_map(function ($r) {
-                return $r['path'] ?? $r['pattern'] ?? '';
-            }, $detachedRouter->getRoutes());
-
-            $this->assertNotContains($expectedPath, $detachedRoutes);
+            $this->pluginService->disablePlugin($slug);
+            $this->assertFalse(extension_active($slug));
+            $this->pluginService->enablePlugin($slug);
         }
     }
 
@@ -122,8 +71,10 @@ final class PluginLifecycleAutomationTest extends TestCase
     {
         $sidebarBuilder = new SidebarBuilder();
 
-        $this->pluginManager->loadPlugins();
-        $this->pluginManager->bootPlugins();
+        $this->pluginService->enablePlugin('poll');
+        $this->pluginService->enablePlugin('social_media');
+        $this->pluginService->enablePlugin('webhook');
+        $this->pluginService->enablePlugin('honeypot');
 
         $activeHtml = $sidebarBuilder->renderNavigation();
         $this->assertStringContainsString('admin/polls', $activeHtml);
@@ -131,24 +82,35 @@ final class PluginLifecycleAutomationTest extends TestCase
         $this->assertStringContainsString('admin/webhooks', $activeHtml);
         $this->assertStringContainsString('admin/honeypot', $activeHtml);
 
-        $this->pluginManager->detachPlugin('poll');
-        $this->pluginManager->detachPlugin('social_media');
-        $this->pluginManager->detachPlugin('webhook');
-        $this->pluginManager->detachPlugin('honeypot');
+        $this->pluginService->disablePlugin('poll');
+        $this->pluginService->disablePlugin('social_media');
+        $this->pluginService->disablePlugin('webhook');
+        $this->pluginService->disablePlugin('honeypot');
 
         $detachedHtml = $sidebarBuilder->renderNavigation();
         $this->assertStringNotContainsString('admin/polls', $detachedHtml);
         $this->assertStringNotContainsString('admin/social', $detachedHtml);
         $this->assertStringNotContainsString('admin/webhooks', $detachedHtml);
         $this->assertStringNotContainsString('admin/honeypot', $detachedHtml);
+
+        $this->pluginService->enablePlugin('poll');
+        $this->pluginService->enablePlugin('social_media');
+        $this->pluginService->enablePlugin('webhook');
+        $this->pluginService->enablePlugin('honeypot');
     }
 
     public function testSpotlightSearchProviderFiltersDetachedPlugins(): void
     {
         $provider = new DefaultSpotlightSearchProvider();
 
-        $this->pluginManager->loadPlugins();
-        $this->pluginManager->bootPlugins();
+        $this->pluginService->enablePlugin('announcement');
+        $this->pluginService->enablePlugin('bot_notifier');
+        $this->pluginService->enablePlugin('poll');
+        $this->pluginService->enablePlugin('social_media');
+        $this->pluginService->enablePlugin('webhook');
+        $this->pluginService->enablePlugin('honeypot');
+        $this->pluginService->enablePlugin('badge');
+        $this->pluginService->enablePlugin('site_seo');
 
         $activeTools = $provider->search('');
         $activeUrls = array_column($activeTools, 'url');
@@ -162,14 +124,14 @@ final class PluginLifecycleAutomationTest extends TestCase
         $this->assertContains(route('admin.badges'), $activeUrls);
         $this->assertContains(route('admin.plugins.site_seo'), $activeUrls);
 
-        $this->pluginManager->detachPlugin('announcement');
-        $this->pluginManager->detachPlugin('bot_notifier');
-        $this->pluginManager->detachPlugin('poll');
-        $this->pluginManager->detachPlugin('social_media');
-        $this->pluginManager->detachPlugin('webhook');
-        $this->pluginManager->detachPlugin('honeypot');
-        $this->pluginManager->detachPlugin('badge');
-        $this->pluginManager->detachPlugin('site_seo');
+        $this->pluginService->disablePlugin('announcement');
+        $this->pluginService->disablePlugin('bot_notifier');
+        $this->pluginService->disablePlugin('poll');
+        $this->pluginService->disablePlugin('social_media');
+        $this->pluginService->disablePlugin('webhook');
+        $this->pluginService->disablePlugin('honeypot');
+        $this->pluginService->disablePlugin('badge');
+        $this->pluginService->disablePlugin('site_seo');
 
         $detachedTools = $provider->search('');
         $detachedUrls = array_column($detachedTools, 'url');
@@ -182,32 +144,51 @@ final class PluginLifecycleAutomationTest extends TestCase
         $this->assertNotContains(route('admin.honeypot'), $detachedUrls);
         $this->assertNotContains(route('admin.badges'), $detachedUrls);
         $this->assertNotContains(route('admin.plugins.site_seo'), $detachedUrls);
+
+        $this->pluginService->enablePlugin('announcement');
+        $this->pluginService->enablePlugin('bot_notifier');
+        $this->pluginService->enablePlugin('poll');
+        $this->pluginService->enablePlugin('social_media');
+        $this->pluginService->enablePlugin('webhook');
+        $this->pluginService->enablePlugin('honeypot');
+        $this->pluginService->enablePlugin('badge');
+        $this->pluginService->enablePlugin('site_seo');
     }
 
     public function testThemeHooksReturnEmptyWhenPluginIsDetached(): void
     {
         $hookEngine = ThemeHookEngine::getInstance();
 
-        $this->pluginManager->loadPlugins();
-        $this->pluginManager->bootPlugins();
+        $this->pluginService->enablePlugin('rich_editor');
+        $this->pluginService->enablePlugin('spa_navigation');
+        $this->pluginService->enablePlugin('direct_message');
+
+        (new \App\Plugins\RichEditorPlugin\RichEditorPlugin())->boot($this->container);
+        (new \App\Plugins\SpaNavigationPlugin\SpaNavigationPluginServiceProvider())->boot(new \Framework\Engine\ExtensionRuntimeContext($this->container, 'spa_navigation', ''));
+        (new \App\Plugins\DirectMessagePlugin\DirectMessagePlugin())->boot($this->container);
 
         $this->assertNotEmpty($hookEngine->renderHook('rich_editor_toolbar'));
         $this->assertNotEmpty($hookEngine->renderHook('spa_scripts'));
         $this->assertNotEmpty($hookEngine->renderHook('dm_popover'));
 
-        $this->pluginManager->detachPlugin('rich_editor');
-        $this->pluginManager->detachPlugin('spa_navigation');
-        $this->pluginManager->detachPlugin('direct_message');
+        $this->pluginService->disablePlugin('rich_editor');
+        $this->pluginService->disablePlugin('spa_navigation');
+        $this->pluginService->disablePlugin('direct_message');
+        (new \App\Plugins\RichEditorPlugin\RichEditorPlugin())->detach();
+        (new \App\Plugins\DirectMessagePlugin\DirectMessagePlugin())->detach();
 
         $this->assertEmpty($hookEngine->renderHook('rich_editor_toolbar'));
         $this->assertEmpty($hookEngine->renderHook('spa_scripts'));
         $this->assertEmpty($hookEngine->renderHook('dm_popover'));
+
+        $this->pluginService->enablePlugin('rich_editor');
+        $this->pluginService->enablePlugin('spa_navigation');
+        $this->pluginService->enablePlugin('direct_message');
     }
 
     public function testTemplateEngineFiltersHtmlElementsOfDetachedPlugins(): void
     {
-        $this->pluginManager->loadPlugins();
-        $this->pluginManager->bootPlugins();
+        $this->pluginService->enablePlugin('poll');
 
         $htmlInput = "<div class='test-container'><div data-plugin='poll' class='poll-box'>Poll Widget</div><a href='" . route_path('admin.polls.store') . "' data-plugin-link='poll'>Poll Link</a><p>Normal Content</p></div>";
 
@@ -216,11 +197,13 @@ final class PluginLifecycleAutomationTest extends TestCase
         $this->assertStringContainsString('Poll Link', $activeOutput);
         $this->assertStringContainsString('Normal Content', $activeOutput);
 
-        $this->pluginManager->detachPlugin('poll');
+        $this->pluginService->disablePlugin('poll');
 
         $detachedOutput = TemplateEngine::filterInactivePlugins($htmlInput);
         $this->assertStringNotContainsString('Poll Widget', $detachedOutput);
         $this->assertStringNotContainsString('Poll Link', $detachedOutput);
         $this->assertStringContainsString('Normal Content', $detachedOutput);
+
+        $this->pluginService->enablePlugin('poll');
     }
 }

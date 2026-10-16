@@ -11,6 +11,18 @@ class ComponentRegistry
     private array $components = [];
     private array $contracts = [];
     private array $owners = [];
+    private array $templates = [];
+    private ?\App\View\TemplateEngine $templateEngine;
+
+    public function __construct(?\App\View\TemplateEngine $templateEngine = null)
+    {
+        $this->templateEngine = $templateEngine;
+    }
+
+    public function setTemplateEngine(?\App\View\TemplateEngine $templateEngine): void
+    {
+        $this->templateEngine = $templateEngine;
+    }
 
     public static function getInstance(): self
     {
@@ -51,6 +63,52 @@ class ComponentRegistry
         }
     }
 
+    public function registerTemplate(string $name, string $templateId, ComponentContract $contract, ?string $ownerId = null): void
+    {
+        $this->templates[$name] = $templateId;
+        $this->contracts[$name] = $contract;
+        if ($ownerId !== null) {
+            $this->owners[$name] = $ownerId;
+        }
+    }
+
+    public function render(string $name, array $props = [], array $slots = []): string
+    {
+        $container = \App\Core\Container::getInstance();
+        $engine = $this->templateEngine ?? ($container !== null && $container->has(\App\View\TemplateEngine::class)
+            ? $container->get(\App\View\TemplateEngine::class)
+            : new \App\View\TemplateEngine());
+        $contract = $this->contracts[$name] ?? null;
+        $component = $this->get($name);
+        $explicitTemplate = $this->templates[$name] ?? ($contract instanceof ComponentContract ? $contract->templateId : null);
+        $category = $contract instanceof ComponentContract ? $contract->category : ($component?->getCategory() ?? '');
+        $cleanName = ltrim($name, '/');
+        $candidates = [];
+        if (is_string($explicitTemplate) && $explicitTemplate !== '') {
+            $candidates[] = $explicitTemplate;
+        }
+        $candidates[] = 'components/' . $cleanName;
+        if ($category !== '' && !str_contains($cleanName, '/')) {
+            $candidates[] = 'components/' . ltrim($category, '/') . '/' . $cleanName;
+        }
+        foreach (array_unique($candidates) as $candidateTemplate) {
+            $resolvedPath = $engine->getThemeManager()->resolveTemplate($candidateTemplate);
+            if (str_ends_with($resolvedPath, '.twig') && is_file($resolvedPath)) {
+                $context = $component instanceof AbstractComponent
+                    ? $component->resolveContext($props, $slots)
+                    : array_merge($props, $slots, ['props' => $props, 'slots' => $slots]);
+                return $engine->render($candidateTemplate, $context, null);
+            }
+        }
+        if ($component !== null) {
+            return $component->render($props, $slots);
+        }
+        if (is_string($explicitTemplate) && $explicitTemplate !== '') {
+            return $engine->render($explicitTemplate, array_merge($props, $slots, ['props' => $props, 'slots' => $slots]), null);
+        }
+        return '';
+    }
+
     public function getContract(string $name): ?ComponentContract
     {
         return $this->contracts[$name] ?? null;
@@ -79,14 +137,14 @@ class ComponentRegistry
 
     public function unregister(string $componentName): void
     {
-        unset($this->components[$componentName], $this->contracts[$componentName], $this->owners[$componentName]);
+        unset($this->components[$componentName], $this->contracts[$componentName], $this->owners[$componentName], $this->templates[$componentName]);
     }
 
     public function unregisterOwner(string $ownerId): void
     {
         foreach ($this->owners as $name => $owner) {
             if ($owner === $ownerId) {
-                unset($this->components[$name], $this->contracts[$name], $this->owners[$name]);
+                unset($this->components[$name], $this->contracts[$name], $this->owners[$name], $this->templates[$name]);
             }
         }
     }
@@ -168,6 +226,7 @@ class ComponentRegistry
         $this->components = [];
         $this->contracts = [];
         $this->owners = [];
+        $this->templates = [];
         if ($withDefaults) {
             $this->registerDefaultContracts();
         }

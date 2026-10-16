@@ -286,7 +286,9 @@ final class FormComponentsRenderer
         $reqStar = $required ? ' <span class="form-label-required text-danger required-tooltip" aria-hidden="true" data-tooltip="' . sanitize((string)__('errors.required_field')) . '">*</span>' : '';
         $labelHtml = '<label for="' . sanitize($id) . '" class="block text-sm font-semibold text-color">' . sanitize($label) . $reqStar . '</label>';
         $helpHtml = $help !== null ? '<p class="text-xs text-muted mt-1">' . sanitize((string)$help) . '</p>' : '';
-        $errorHtml = $error !== null ? '<p class="form-error text-xs text-danger mt-1">' . sanitize((string)$error) . '</p>' : '';
+        $errorHtml = ($error !== null && trim($error) !== '')
+            ? renderStatusCard(['variant' => 'danger', 'icon' => 'fa-solid fa-circle-exclamation', 'message' => (string)$error, 'compact' => true, 'minimal' => true, 'motion' => false, 'role' => 'alert', 'class' => 'form-error mt-1'])
+            : '';
 
         return '<div class="' . sanitize($groupClass) . '">' . $labelHtml . $controlHtml . $helpHtml . $errorHtml . '</div>';
     }

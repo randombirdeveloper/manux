@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Security;
 
+use App\Console\Commands\Extension\ExtensionSignCommand;
 use App\Security\ExtensionSigner;
 use PHPUnit\Framework\TestCase;
 
@@ -52,7 +53,7 @@ final class ExtensionSignerTest extends TestCase
         $signer->signPackage($this->tempDir, $manifest, $keys['secretKey'], 'test-key-1');
 
         self::assertArrayHasKey('integrity', $manifest);
-        self::assertSame('sha256-ed25519', $manifest['integrity']['algorithm']);
+        self::assertContains($manifest['integrity']['algorithm'], ['ed25519', 'sha256-rsa']);
         self::assertSame('test-key-1', $manifest['integrity']['keyId']);
 
         $customSigner = new ExtensionSigner(['test-key-1' => $keys['publicKey']]);
@@ -91,5 +92,32 @@ final class ExtensionSignerTest extends TestCase
 
         $verifier = new ExtensionSigner(['revoked-key-id' => $keys['publicKey']], ['revoked-key-id']);
         self::assertFalse($verifier->verifyPackage($this->tempDir, $manifest));
+    }
+
+    public function testSignCommandPreservesCompleteManifest(): void
+    {
+        $keys = (new ExtensionSigner())->generateKeyPair();
+        $keyPath = $this->tempDir . '/private.pem';
+        $manifestPath = $this->tempDir . '/extension.json';
+        file_put_contents($keyPath, $keys['secretKey']);
+        file_put_contents($manifestPath, json_encode([
+            'id' => 'sign_command_test',
+            'name' => 'Sign Command Test',
+            'version' => '1.0.0',
+        ], JSON_THROW_ON_ERROR));
+
+        ob_start();
+        $status = (new ExtensionSignCommand())->execute([
+            $this->tempDir,
+            '--key=' . $keyPath,
+            '--key-id=command-key',
+        ]);
+        ob_end_clean();
+
+        $signed = json_decode((string)file_get_contents($manifestPath), true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame(0, $status);
+        self::assertSame('sign_command_test', $signed['id']);
+        self::assertSame('Sign Command Test', $signed['name']);
+        self::assertSame('command-key', $signed['integrity']['keyId']);
     }
 }

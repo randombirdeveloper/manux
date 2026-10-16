@@ -8,7 +8,6 @@ use PHPUnit\Framework\TestCase;
 use App\Console\Commands\MakeControllerCommand;
 use App\Console\Commands\MakeEntityCommand;
 use App\Console\Commands\MakeMigrationCommand;
-use App\Console\Commands\PluginCommand;
 use App\Console\Commands\QueueRetryCommand;
 use App\Console\Commands\QueueWorkCommand;
 use App\Console\Commands\SearchReindexCommand;
@@ -90,17 +89,17 @@ class ConsoleCommandsExhaustiveTest extends TestCase
         }
     }
 
-    public function testPluginCommand(): void
+    public function testExtensionPointsCommand(): void
     {
-        $cmd = new PluginCommand();
-        $this->assertEquals('plugin:manage', $cmd->getName());
+        $cmd = new \App\Console\Commands\Extension\ExtensionPointsCommand();
+        $this->assertEquals('extension:points', $cmd->getName());
 
         ob_start();
-        $code = $cmd->execute([]);
+        $code = $cmd->execute(['--json']);
         $output = ob_get_clean();
 
         $this->assertEquals(0, $code);
-        $this->assertStringContainsString('[SUCCESS]', $output);
+        $this->assertNotEmpty($output);
     }
 
     public function testQueueWorkCommand(): void

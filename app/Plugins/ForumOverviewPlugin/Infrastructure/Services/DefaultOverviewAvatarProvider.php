@@ -36,14 +36,14 @@ final class DefaultOverviewAvatarProvider implements OverviewAvatarProviderInter
             }
 
             $escapedUrl = htmlspecialchars($resolvedUrl, ENT_QUOTES, 'UTF-8');
-            return "<img src='{$escapedUrl}' alt='{$escapedUsername}' class='overview-avatar {$sizeClasses}' loading='lazy'>";
+            return "<img src='{$escapedUrl}' alt='{$escapedUsername}' title='{$escapedUsername}' data-tooltip='{$escapedUsername}' data-username='{$escapedUsername}' class='overview-avatar {$sizeClasses}' loading='lazy'>";
         }
 
         $paletteIndex = ($userId > 0 ? $userId : abs(crc32($displayName))) % 6;
         $paletteClass = 'overview-avatar--palette-' . ($paletteIndex + 1);
 
         $initials = htmlspecialchars($this->getInitials($displayName), ENT_QUOTES, 'UTF-8');
-        return "<span class='overview-avatar {$sizeClasses} {$paletteClass}' title='{$escapedUsername}' aria-hidden='true'>{$initials}</span>";
+        return "<span class='overview-avatar {$sizeClasses} {$paletteClass}' title='{$escapedUsername}' data-tooltip='{$escapedUsername}' data-username='{$escapedUsername}' aria-hidden='true'>{$initials}</span>";
     }
 
     public function getAvatarUrl(int $userId, string $username): ?string

@@ -8,11 +8,10 @@ use App\Core\Container;
 use App\Plugins\Contracts\ContentBlockContributorInterface;
 use App\Plugins\LoreArchivePlugin\Migrations\CreateLoreEntriesTable;
 use App\Plugins\LoreArchivePlugin\Services\LoreArchiveService;
-use App\Plugins\PluginInterface;
 use App\Plugins\Registry\ContentBlockRegistry;
 use App\Security\XssFilter;
 
-final class LoreArchivePlugin implements PluginInterface, ContentBlockContributorInterface
+final class LoreArchivePlugin implements ContentBlockContributorInterface
 {
     private static bool $attached = false;
 
@@ -56,6 +55,11 @@ final class LoreArchivePlugin implements PluginInterface, ContentBlockContributo
     public function attach(?Container $container = null): void
     {
         self::$attached = true;
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

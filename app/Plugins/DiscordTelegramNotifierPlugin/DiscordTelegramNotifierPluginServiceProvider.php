@@ -23,10 +23,19 @@ final class DiscordTelegramNotifierPluginServiceProvider implements FeatureProvi
 
     public function register(RegistrationContext $context): void
     {
+        $context->singleton(\App\Application\Contracts\ChatbotNotifierInterface::class, \App\Infrastructure\Services\DefaultChatbotNotifier::class);
+        $context->singleton(\App\Http\Controllers\Admin\AdminBotNotificationController::class, function () use ($context) {
+            $notifier = $context->get(\App\Application\Contracts\ChatbotNotifierInterface::class);
+            $translator = $context->get(\App\I18n\Translator::class);
+            $responder = $context->get(\App\Http\Responders\AdminResponder::class);
+
+            return new \App\Http\Controllers\Admin\AdminBotNotificationController($notifier, $responder, $translator);
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
+        DiscordTelegramNotifierPlugin::setAttached(true);
     }
 
     public function routes(): array

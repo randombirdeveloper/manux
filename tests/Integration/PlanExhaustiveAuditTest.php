@@ -43,7 +43,6 @@ use App\Plugins\OAuthPlugins\GithubAuthPlugin;
 use App\Plugins\OAuthPlugins\GoogleAuthPlugin;
 use App\Plugins\PageBuilderPlugin\Entities\CustomPage;
 use App\Plugins\PageBuilderPlugin\Services\CustomPageRenderer;
-use App\Plugins\PluginManager;
 use App\Plugins\ProfileDecorationPlugin\Components\AvatarFrameComponent;
 use App\Plugins\ProfileDecorationPlugin\Components\ProfileBannerComponent;
 use App\Plugins\ProfileDecorationPlugin\Entities\AvatarFrame;

@@ -1,0 +1,15 @@
+{% if has_content() or (content is not empty) %}
+{{ (content is defined and content is not empty) ? content : render_content() }}
+{% else %}
+{% set listHtml = render_component('thread-list', {'presentation': 'discussion-index', 'limit': (pagination['perPage'] ?? 20), 'show_filters': true}, _context) %}
+{% set isHtmx = (is_htmx is not empty)
+    or (((server_get('HTTP_HX_REQUEST') is defined and server_get('HTTP_HX_REQUEST') is not null)) and strtolower(server_get('HTTP_HX_REQUEST')) == 'true' and (server_get('HTTP_HX_BOOSTED') is empty)) %}
+{% if isHtmx %}
+{{ listHtml }}
+{% else %}
+<div class="site-container py-6">
+    {{ render_partial('breadcrumbs', _context) }}
+    {{ listHtml }}
+</div>
+{% endif %}
+{% endif %}

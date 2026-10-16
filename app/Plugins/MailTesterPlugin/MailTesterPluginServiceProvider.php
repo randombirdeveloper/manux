@@ -18,7 +18,7 @@ final class MailTesterPluginServiceProvider implements FeatureProviderInterface
 {
     public static function manifest(): FeatureManifest
     {
-        return new FeatureManifest('mail-tester', FeatureType::PLUGIN, self::class, 100);
+        return new FeatureManifest('mail_tester', FeatureType::PLUGIN, self::class, 100);
     }
 
     public function register(RegistrationContext $context): void
@@ -27,16 +27,17 @@ final class MailTesterPluginServiceProvider implements FeatureProviderInterface
 
     public function boot(RuntimeContext $context): void
     {
+        MailTesterPlugin::setAttached(true);
     }
 
     public function routes(): array
     {
         $definitions = [];
         $webFile = \App\Core\Path::plugin('MailTesterPlugin', 'Infrastructure/Http/Routes/web.php');
-        $definitions = array_merge($definitions, \App\Core\Routing\RouteFileLoader::load($webFile, RouteScope::WEB, 'mail-tester'));
+        $definitions = array_merge($definitions, \App\Core\Routing\RouteFileLoader::load($webFile, RouteScope::WEB, 'mail_tester'));
 
         $apiFile = \App\Core\Path::plugin('MailTesterPlugin', 'Infrastructure/Http/Routes/api.php');
-        $definitions = array_merge($definitions, \App\Core\Routing\RouteFileLoader::load($apiFile, RouteScope::API, 'mail-tester'));
+        $definitions = array_merge($definitions, \App\Core\Routing\RouteFileLoader::load($apiFile, RouteScope::API, 'mail_tester'));
 
         return $definitions;
     }
@@ -51,7 +52,7 @@ final class MailTesterPluginServiceProvider implements FeatureProviderInterface
                 $files = glob($dir . '/*.php') ?: [];
                 foreach ($files as $file) {
                     $group = pathinfo($file, PATHINFO_FILENAME);
-                    $sources[] = new TranslationSource('mail-tester', $locale, $group, [], $file);
+                    $sources[] = new TranslationSource('mail_tester', $locale, $group, [], $file);
                 }
             }
         }
@@ -68,7 +69,7 @@ final class MailTesterPluginServiceProvider implements FeatureProviderInterface
     {
         $viewDir = \App\Core\Path::plugin('MailTesterPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
-            return [new ViewSource('mail-tester', 'plugin.mail-tester', $viewDir, [
+            return [new ViewSource('mail_tester', 'plugin.mail-tester', $viewDir, [
   0 => 'admin/mail-test/index',
 ])];
         }

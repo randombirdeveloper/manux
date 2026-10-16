@@ -23,10 +23,26 @@ final class AntiSpamPluginServiceProvider implements FeatureProviderInterface
 
     public function register(RegistrationContext $context): void
     {
+        $context->singleton(\App\Plugins\AntiSpamPlugin\Services\Gd2CaptchaGenerator::class, function () {
+            return new \App\Plugins\AntiSpamPlugin\Services\Gd2CaptchaGenerator();
+        });
+        $context->singleton(\App\Plugins\AntiSpamPlugin\Services\RateLimitGuard::class, function () {
+            return new \App\Plugins\AntiSpamPlugin\Services\RateLimitGuard();
+        });
+        $context->singleton(\App\Plugins\AntiSpamPlugin\Services\AbuseFingerprintDetector::class, function () {
+            return new \App\Plugins\AntiSpamPlugin\Services\AbuseFingerprintDetector();
+        });
+        $context->singleton(\App\Plugins\AntiSpamPlugin\Controllers\AdminAntiSpamController::class, function () {
+            return new \App\Plugins\AntiSpamPlugin\Controllers\AdminAntiSpamController();
+        });
+        $context->singleton(\App\Plugins\AntiSpamPlugin\Controllers\CaptchaApiController::class, function () {
+            return new \App\Plugins\AntiSpamPlugin\Controllers\CaptchaApiController();
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
+        AntiSpamPlugin::setAttached(true);
     }
 
     public function routes(): array

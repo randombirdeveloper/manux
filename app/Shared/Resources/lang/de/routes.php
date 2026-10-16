@@ -34,6 +34,7 @@ return  [
   'dashboard' => '',
   'discovery' => '/entdecken',
   'feed' => '/feed',
+  'feed_rss' => '/feed/rss',
   'feed_category' => '/feed/kategorie/{slug}',
   'feed_thread' => '/feed/thema/{id}',
   'sitemap' => '/sitemap.xml',

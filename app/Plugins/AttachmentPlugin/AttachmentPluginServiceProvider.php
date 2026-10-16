@@ -23,11 +23,27 @@ final class AttachmentPluginServiceProvider implements FeatureProviderInterface
 
     public function register(RegistrationContext $context): void
     {
-        $context->singleton(\App\Contracts\Attachment\AttachmentServiceInterface::class, \App\Plugins\AttachmentPlugin\Services\AttachmentService::class);
+        $context->singleton(\App\Plugins\AttachmentPlugin\Services\AttachmentService::class, function () use ($context) {
+            return new \App\Plugins\AttachmentPlugin\Services\AttachmentService(
+                queue: $context->has(\App\Queue\QueueInterface::class) ? $context->get(\App\Queue\QueueInterface::class) : null
+            );
+        });
+        $context->singleton(\App\Contracts\Attachment\AttachmentServiceInterface::class, function () use ($context) {
+            return $context->get(\App\Plugins\AttachmentPlugin\Services\AttachmentService::class);
+        });
+        $context->singleton(\App\Plugins\AttachmentPlugin\Controllers\AdminAttachmentSettingsController::class, function () {
+            return new \App\Plugins\AttachmentPlugin\Controllers\AdminAttachmentSettingsController();
+        });
+        $context->singleton(\App\Plugins\AttachmentPlugin\Controllers\AttachmentApiController::class, function () {
+            return new \App\Plugins\AttachmentPlugin\Controllers\AttachmentApiController();
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
+        AttachmentPlugin::setAttached(true);
+        \App\View\SlotRegistry::register('post.attachments', \App\Plugins\AttachmentPlugin\Components\AttachmentDisplayComponent::class);
+        \App\View\SlotRegistry::register('thread.attachments', \App\Plugins\AttachmentPlugin\Components\AttachmentDisplayComponent::class);
     }
 
     public function routes(): array

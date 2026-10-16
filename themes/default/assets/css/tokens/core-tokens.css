@@ -144,12 +144,13 @@
     --glass-blur: blur(16px);
 
     --z-dropdown: 100;
-    --z-sticky: 200;
-    --z-drawer: 300;
-    --z-modal-backdrop: 400;
-    --z-modal: 500;
-    --z-popover: 600;
-    --z-toast: 1000;
+    --z-sticky: 1020;
+    --z-header: 1020;
+    --z-drawer: 1040;
+    --z-modal-backdrop: 1050;
+    --z-modal: 1060;
+    --z-popover: 1070;
+    --z-toast: 1080;
     --z-fixed: 10000;
 
     --site-max-width: 1280px;

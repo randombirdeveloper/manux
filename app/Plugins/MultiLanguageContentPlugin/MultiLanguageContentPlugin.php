@@ -7,13 +7,11 @@ namespace App\Plugins\MultiLanguageContentPlugin;
 use App\Core\Container;
 use App\Core\FileLoader;
 use App\Http\Router;
-use App\Plugins\ConfigurablePluginInterface;
-use App\Plugins\PluginInterface;
 use App\Plugins\MultiLanguageContentPlugin\Controllers\AdminMultiLanguageSettingsController;
 use App\Plugins\MultiLanguageContentPlugin\Services\MultiLanguageContentService;
 use App\View\Theme\ThemeHookEngine;
 
-class MultiLanguageContentPlugin implements PluginInterface, ConfigurablePluginInterface
+class MultiLanguageContentPlugin
 {
     private static bool $attached = false;
 
@@ -49,42 +47,14 @@ class MultiLanguageContentPlugin implements PluginInterface, ConfigurablePluginI
 
     public function register(Container $container): void
     {
-        $container->singleton(MultiLanguageContentService::class, function () {
-            return new MultiLanguageContentService();
-        });
-
-        $container->singleton(AdminMultiLanguageSettingsController::class, function () {
-            return new AdminMultiLanguageSettingsController();
-        });
+        (new MultiLanguageContentPluginServiceProvider())->register($container);
     }
 
     public function boot(Container $container): void
     {
         self::$attached = true;
 
-        ThemeHookEngine::getInstance()->addHook('category_form_name_tabs', function (mixed $category = null, mixed $isEdit = false): string {
-            if (!self::$attached) {
-                return '';
-            }
-
-            $context = is_array($category) && (isset($category['category']) || isset($category['isEdit']))
-                ? $category
-                : ['category' => $category, 'isEdit' => (bool)$isEdit];
-
-            return FileLoader::capture('plugin.multi_lang.views.category_tabs', $context);
-        });
-
-        ThemeHookEngine::getInstance()->addHook('blog_editor_content_tabs', function (mixed $revision = null): string {
-            if (!self::$attached) {
-                return '';
-            }
-
-            $context = is_array($revision) && isset($revision['revision'])
-                ? $revision
-                : ['revision' => $revision];
-
-            return FileLoader::capture('plugin.multi_lang.views.blog_tabs', $context);
-        });
+        (new MultiLanguageContentPluginServiceProvider())->boot($container);
 
         if ($container->has(Router::class)) {
             $router = $container->get(Router::class);
@@ -100,6 +70,11 @@ class MultiLanguageContentPlugin implements PluginInterface, ConfigurablePluginI
 
         $router->get('/admin/plugins/multi-language/settings', [AdminMultiLanguageSettingsController::class, 'index'], [], 'admin.plugins.multi_lang.settings');
         $router->post('/admin/plugins/multi-language/settings', [AdminMultiLanguageSettingsController::class, 'update'], [], 'admin.plugins.multi_lang.update');
+    }
+
+    public static function setAttached(bool $attached): void
+    {
+        self::$attached = $attached;
     }
 
     public function detach(): void

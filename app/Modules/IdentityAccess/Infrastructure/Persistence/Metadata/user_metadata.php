@@ -144,6 +144,16 @@ return [
                 'type' => 'int',
                 'nullable' => true,
             ],
+            'secondary_role_ids' => [
+                'name' => 'secondary_role_ids',
+                'type' => 'string',
+                'nullable' => true,
+            ],
+            'permission_combination_id' => [
+                'name' => 'permission_combination_id',
+                'type' => 'int',
+                'nullable' => true,
+            ],
             'version' => [
                 'name' => 'version',
                 'type' => 'int',

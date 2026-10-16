@@ -1,0 +1,52 @@
+{% set person = person ?? [] %}
+{% if not ((person is empty)) %}
+{% set id = sanitize((person['id'] ?? '')) %}
+{% set username = sanitize((person['username'] ?? '')) %}
+{% set displayName = sanitize((person['displayName'] ?? username)) %}
+{% set avatarUrl = sanitize((person['avatarUrl'] ?? '')) %}
+{% set role = sanitize((person['role'] ?? '')) %}
+{% set reputation = (person['reputation'] ?? 0) %}
+{% set profileUrl = sanitize((person['profileUrl'] ?? '/u/' ~ (username))) %}
+{% set isFollowing = (person['isFollowing'] is not empty) %}
+{% set followActionUrl = sanitize((person['followActionUrl'] ?? '')) %}
+{% set csrfToken = sanitize((person['csrfToken'] ?? '')) %}
+{% set actionLabel = sanitize((person['actionLabel'] ?? (person['followLabel'] ?? ''))) %}
+<div class="profile-person-card flex items-center justify-between p-4 rounded-2xl border border-border bg-surface hover:border-primary/40 transition gap-3" data-user-id="{{ id }}">
+    <div class="flex items-center gap-3 min-w-0 flex-1">
+        <a href="{{ profileUrl }}" class="profile-avatar-wrap relative w-10 h-10 rounded-full overflow-hidden shrink-0 bg-surface-variant">
+            {% if avatarUrl != '' %}
+                <img src="{{ avatarUrl }}" alt="{{ displayName }}" class="w-full h-full object-cover" loading="lazy" width="40" height="40">
+            {% else %}
+                <div class="w-full h-full flex items-center justify-center text-muted font-bold text-sm bg-primary/10 text-primary">
+                    {{ strtoupper(substr(displayName, 0, 1)) }}
+                </div>
+            {% endif %}
+        </a>
+
+        <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+                <a href="{{ profileUrl }}" class="font-semibold text-sm text-text hover:text-primary transition truncate block">{{ displayName }}</a>
+                {% if role != '' %}
+                    <span class="badge px-1.5 py-0.5 rounded text-[10px] font-semibold bg-surface-variant text-muted uppercase">{{ role }}</span>
+                {% endif %}
+            </div>
+            <div class="flex items-center gap-2 text-xs text-muted mt-0.5">
+                <span>@{{ username }}</span>
+                <span>•</span>
+                <span><i class="fa-solid fa-star text-amber-500 text-[10px]" aria-hidden="true"></i> {{ number_format(reputation) }}</span>
+            </div>
+        </div>
+    </div>
+
+    {% if followActionUrl != '' and actionLabel != '' %}
+        <form action="{{ followActionUrl }}" method="POST" class="shrink-0">
+            {% if csrfToken != '' %}
+                <input type="hidden" name="_csrf_token" value="{{ csrfToken }}">
+            {% endif %}
+            <button type="submit" class="btn px-3 py-1.5 rounded-xl text-xs font-semibold {{ isFollowing ? 'border border-border text-muted hover:text-danger hover:border-danger' : 'bg-primary text-white hover:bg-primary-hover shadow-sm' }} transition">
+                {{ actionLabel }}
+            </button>
+        </form>
+    {% endif %}
+</div>
+{% endif %}

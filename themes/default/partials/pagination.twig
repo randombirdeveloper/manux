@@ -1,0 +1,52 @@
+{% set curPage = (curPage ?? (pagination['page'] ?? 1)) %}
+{% set totalPages = (totalPages ?? (pagination['totalPages'] ?? 1)) %}
+{% set baseUrl = (baseUrl ?? '') %}
+{% set queryArgs = (queryArgs ?? []) %}
+{% set navLabel = (navLabel ?? __('theme.pagination.page')) %}
+{% if not (totalPages <= 1) %}
+<nav class="pagination-nav" aria-label="{{ sanitize(navLabel) }}">
+    <ul class="pagination">
+        {% if curPage > 1 %}
+            <li class="page-item">
+                <a href="{{ sanitize(((baseUrl == '' ? '?' : baseUrl  ~  (str_contains(baseUrl, '?') ? '&' : '?'))  ~  http_build_query(array_merge(queryArgs, {'page': curPage - 1})))) }}" class="page-link" rel="prev" aria-label="{{ sanitize(__('theme.pagination.previous')) }}">
+                    <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                </a>
+            </li>
+        {% else %}
+            <li class="page-item page-item--disabled" aria-disabled="true">
+                <span class="page-link">
+                    <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                </span>
+            </li>
+        {% endif %}
+
+        {% for p in (1)..(totalPages) %}
+            {% if p == 1 or p == totalPages or abs(p - curPage) <= 2 %}
+                <li class="page-item {{ p == curPage ? 'page-item--active' : '' }}"{{ p == curPage ? ' aria-current="page"' : '' }}>
+                    <a href="{{ sanitize(((baseUrl == '' ? '?' : baseUrl  ~  (str_contains(baseUrl, '?') ? '&' : '?'))  ~  http_build_query(array_merge(queryArgs, {'page': p})))) }}" class="page-link">
+                        {{ p }}
+                    </a>
+                </li>
+            {% elseif abs(p - curPage) == 3 %}
+                <li class="page-item page-item--disabled" aria-disabled="true">
+                    <span class="page-link">&hellip;</span>
+                </li>
+            {% endif %}
+        {% endfor %}
+
+        {% if curPage < totalPages %}
+            <li class="page-item">
+                <a href="{{ sanitize(((baseUrl == '' ? '?' : baseUrl  ~  (str_contains(baseUrl, '?') ? '&' : '?'))  ~  http_build_query(array_merge(queryArgs, {'page': curPage + 1})))) }}" class="page-link" rel="next" aria-label="{{ sanitize(__('theme.pagination.next')) }}">
+                    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                </a>
+            </li>
+        {% else %}
+            <li class="page-item page-item--disabled" aria-disabled="true">
+                <span class="page-link">
+                    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                </span>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}

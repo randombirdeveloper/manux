@@ -151,7 +151,7 @@
         height: 100dvh;
         width: min(320px, calc(100vw - 32px)) !important;
         transform: translateX(-100%);
-        z-index: 90;
+        z-index: 1035;
         box-shadow: var(--shadow-xl, 0 20px 25px -5px rgba(0, 0, 0, 0.5));
         transition: transform 0.20s ease-in-out;
         visibility: hidden;

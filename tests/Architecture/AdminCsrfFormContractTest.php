@@ -18,7 +18,7 @@ final class AdminCsrfFormContractTest extends TestCase
 
         $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($adminThemeDir));
         foreach ($iterator as $file) {
-            if (!$file->isFile() || strtolower($file->getExtension()) !== 'php') {
+            if (!$file->isFile() || !in_array(strtolower($file->getExtension()), ['php', 'twig'], true)) {
                 continue;
             }
 

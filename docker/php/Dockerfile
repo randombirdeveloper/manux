@@ -53,8 +53,8 @@ RUN { \
         echo 'opcache.validate_timestamps=0'; \
         echo 'opcache.preload=/var/www/html/config/preload.php'; \
         echo 'opcache.preload_user=www-data'; \
-        echo 'opcache.jit=off'; \
-        echo 'opcache.jit_buffer_size=0'; \
+        echo 'opcache.jit=tracing'; \
+        echo 'opcache.jit_buffer_size=128M'; \
     } > /usr/local/etc/php/conf.d/opcache-recommended.ini
 RUN { \
         echo '[www]'; \

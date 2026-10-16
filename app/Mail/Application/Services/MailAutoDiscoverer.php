@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Mail\Application\Services;
 
 use App\Core\Container;
-use App\Core\Path;
 use App\Mail\Domain\Contracts\MailBlockInterface;
 use App\Mail\Domain\Contracts\MailLayoutInterface;
 use App\Mail\Domain\Contracts\MailPurposeInterface;
@@ -29,6 +28,7 @@ use App\Mail\Domain\Purposes\NewsletterPurpose;
 use App\Mail\Domain\Purposes\NotificationPurpose;
 use App\Mail\Domain\Purposes\PasswordResetPurpose;
 use Framework\Contracts\Extension\CompiledRuntimeSnapshot;
+use Framework\Contracts\Extension\ExtensionManifest;
 use ReflectionClass;
 
 class MailAutoDiscoverer
@@ -100,43 +100,44 @@ class MailAutoDiscoverer
 
     private function discoverPluginComponents(MailRegistry $registry): void
     {
-        $pluginsDirs = [
-            Path::app('Plugins'),
-            Path::base('plugins'),
-        ];
-
-        $activeIds = [];
-        if ($this->container !== null && $this->container->has(CompiledRuntimeSnapshot::class)) {
-            $snapshot = $this->container->get(CompiledRuntimeSnapshot::class);
-            if ($snapshot instanceof CompiledRuntimeSnapshot) {
-                $activeIds = $snapshot->getActiveExtensionIds();
-            }
+        if ($this->container === null || !$this->container->has(CompiledRuntimeSnapshot::class)) {
+            return;
         }
 
-        foreach ($pluginsDirs as $baseDir) {
-            if (!is_dir($baseDir)) {
+        $snapshot = $this->container->get(CompiledRuntimeSnapshot::class);
+        if (!$snapshot instanceof CompiledRuntimeSnapshot) {
+            return;
+        }
+
+        foreach ($snapshot->getActiveManifests() as $manifest) {
+            if ($manifest instanceof ExtensionManifest) {
+                $this->discoverManifestMailComponents($manifest, $registry);
+            }
+        }
+    }
+
+    private function discoverManifestMailComponents(ExtensionManifest $manifest, MailRegistry $registry): void
+    {
+        $psr4 = $manifest->getAutoload()['psr-4'] ?? [];
+        if (!is_array($psr4)) {
+            return;
+        }
+
+        foreach ($psr4 as $namespace => $relativePath) {
+            if (!is_string($namespace) || !is_string($relativePath)) {
                 continue;
             }
 
-            $entries = scandir($baseDir) ?: [];
-            foreach ($entries as $entry) {
-                if ($entry === '.' || $entry === '..' || !is_dir($baseDir . '/' . $entry)) {
-                    continue;
-                }
-
-                $pluginSlug = strtolower(preg_replace('/Plugin$/', '', $entry) ?? $entry);
-                $isActive = function_exists('plugin_active')
-                    ? plugin_active($pluginSlug) || plugin_active($entry)
-                    : (empty($activeIds) || in_array($pluginSlug, $activeIds, true) || in_array($entry, $activeIds, true));
-
-                if (!$isActive) {
-                    continue;
-                }
-
-                $pluginDir = $baseDir . '/' . $entry;
-                $this->scanDirectoryForMailComponents($pluginDir . '/Mail', $registry, "App\\Plugins\\{$entry}\\Mail");
-                $this->scanDirectoryForMailComponents($pluginDir . '/src/Mail', $registry, "Plugins\\{$entry}\\Mail");
+            $sourceDir = rtrim($manifest->getBasePath(), '/\\');
+            if ($relativePath !== '') {
+                $sourceDir .= DIRECTORY_SEPARATOR . trim($relativePath, '/\\');
             }
+
+            $this->scanDirectoryForMailComponents(
+                $sourceDir . DIRECTORY_SEPARATOR . 'Mail',
+                $registry,
+                trim($namespace, '\\') . '\\Mail'
+            );
         }
     }
 

@@ -22,10 +22,25 @@ final class SeasonHubPluginServiceProvider implements FeatureProviderInterface
 
     public function register(RegistrationContext $context): void
     {
+        $context->singleton(\App\Plugins\SeasonHubPlugin\Services\SeasonHubService::class, function () {
+            return new \App\Plugins\SeasonHubPlugin\Services\SeasonHubService();
+        });
+
+        $context->singleton(\App\Plugins\SeasonHubPlugin\Services\ScheduleExportService::class, function () {
+            return new \App\Plugins\SeasonHubPlugin\Services\ScheduleExportService();
+        });
+
+        $context->singleton(\App\Plugins\SeasonHubPlugin\Controllers\SeasonHubApiController::class, function () use ($context) {
+            return new \App\Plugins\SeasonHubPlugin\Controllers\SeasonHubApiController(
+                $context->get(\App\Plugins\SeasonHubPlugin\Services\SeasonHubService::class),
+                $context->get(\App\Plugins\SeasonHubPlugin\Services\ScheduleExportService::class)
+            );
+        });
     }
 
     public function boot(RuntimeContext $context): void
     {
+        SeasonHubPlugin::setAttached(true);
     }
 
     public function routes(): array

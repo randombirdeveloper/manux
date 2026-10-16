@@ -68,7 +68,7 @@ final class NoDynamicStyleTest extends TestCase
 
         $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($scanDir));
         foreach ($iterator as $file) {
-            if (!$file->isFile() || $file->getExtension() !== 'php') {
+            if (!$file->isFile() || !in_array($file->getExtension(), ['php', 'twig'], true)) {
                 continue;
             }
 
