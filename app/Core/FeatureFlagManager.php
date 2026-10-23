@@ -138,8 +138,9 @@ final class FeatureFlagManager
             return $this->repository;
         }
 
-        if (function_exists('app') && app()->has(FeatureFlagRepositoryInterface::class)) {
-            $this->repository = app(FeatureFlagRepositoryInterface::class);
+        $container = Container::getInstance();
+        if ($container !== null && $container->has(FeatureFlagRepositoryInterface::class)) {
+            $this->repository = $container->get(FeatureFlagRepositoryInterface::class);
             return $this->repository;
         }
 

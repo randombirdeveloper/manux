@@ -54,7 +54,7 @@
                     ? notification['data']
                     : (json_decode((notification['data'] ?? '{}'), true) ?? []) %}
 {% set actorName = (data['user'] ?? (data['username'] ?? (data['actor_name'] ?? (data['reactor_name'] ?? '')))) %}
-{% set threadTitle = (data['thread'] ?? (data['thread_title'] ?? (data['title'] ?? ''))) %}
+{% set threadTitle = (data['thread'] ?? (data['thread_title'] ?? '')) %}
 {% set badgeName = (data['badge'] ?? (data['badge_name'] ?? '')) %}
 {% set threadId = (data['thread_id'] ?? 0) %}
 {% set postId = (data['post_id'] ?? 0) %}
@@ -70,33 +70,36 @@
 {% set typeKey = strtolower(basename(str_replace('\\', '/', type))) %}
 {% set iconClass = 'fa-bell' %}
 {% set message = '' %}
-{% if (typeKey) == ('new_reply') %}
+{% if (typeKey == 'new_reply' or typeKey == 'thread_reply' or typeKey == 'reply' or typeKey == 'post_created') %}
 {% set iconClass = 'fa-reply' %}
 {% set message = __('notifications.new_reply', {'user': actorName != '' ? actorName : __('components.forum.author'), 'thread': threadTitle != '' ? threadTitle : __('messages.threads')}) %}
-{% elseif (typeKey) == ('new_mention') %}
+{% elseif (typeKey == 'new_mention' or typeKey == 'mention') %}
 {% set iconClass = 'fa-at' %}
 {% set message = __('notifications.new_mention', {'user': actorName != '' ? actorName : __('components.forum.author'), 'thread': threadTitle != '' ? threadTitle : __('messages.threads')}) %}
-{% elseif (typeKey) == ('post_reaction') %}
+{% elseif (typeKey == 'post_reaction' or typeKey == 'reaction' or typeKey == 'thread_reaction') %}
 {% set iconClass = 'fa-heart' %}
 {% set message = __('notifications.post_reaction', {'user': actorName != '' ? actorName : __('components.forum.author'), 'thread': threadTitle != '' ? threadTitle : __('messages.threads')}) %}
-{% elseif (typeKey) == ('badge_earned') %}
+{% elseif (typeKey == 'badge_earned') %}
 {% set iconClass = 'fa-award' %}
 {% set message = __('notifications.badge_earned', {'badge': badgeName != '' ? badgeName : 'Badge'}) %}
-{% elseif (typeKey) == ('new_message') %}
+{% elseif (typeKey == 'new_message' or typeKey == 'private_message') %}
 {% set iconClass = 'fa-envelope' %}
 {% set message = __('notifications.new_message', {'user': actorName != '' ? actorName : __('components.forum.author')}) %}
-{% elseif (typeKey) == ('thread_locked') %}
+{% elseif (typeKey == 'thread_locked') %}
 {% set iconClass = 'fa-lock' %}
 {% set message = __('notifications.thread_locked', {'thread': threadTitle != '' ? threadTitle : __('messages.threads')}) %}
-{% elseif (typeKey) == ('subscription_update') %}
+{% elseif (typeKey == 'subscription_update') %}
 {% set iconClass = 'fa-rss' %}
 {% set message = __('notifications.subscription_update', {'thread': threadTitle != '' ? threadTitle : __('messages.threads')}) %}
-{% elseif (typeKey) == ('report_resolved') %}
+{% elseif (typeKey == 'report_resolved') %}
 {% set iconClass = 'fa-check' %}
 {% set message = __('notifications.report_resolved', {'item': threadTitle != '' ? threadTitle : __('messages.threads')}) %}
+{% elseif (typeKey == 'system_update' or typeKey == 'system') %}
+{% set iconClass = 'fa-database' %}
+{% set message = (current_locale() == 'tr' and data['message'] is not empty) ? data['message'] : __('notifications.system') %}
 {% else %}
 {% set message = (data['message'] is not empty)
-                            ? data['message']
+                            ? localized_value(data['message'])
                             : __('notifications.system') %}
 {% endif %}
                 <div class="notification-item {{ isRead ? '' : 'notification-item--unread' }}" id="notification-{{ nId }}">

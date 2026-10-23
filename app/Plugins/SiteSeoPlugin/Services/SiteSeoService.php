@@ -84,10 +84,13 @@ class SiteSeoService
             $html .= '<link rel="canonical" href="' . htmlspecialchars($seo['canonical_url'], ENT_QUOTES, 'UTF-8') . '">' . "\n";
         }
 
-        $structuredData = !empty($seo['structured_data']) ? $seo['structured_data'] : '{"@context": "https://schema.org", "@type": "WebSite", "name": "' . $siteNameVal . '", "url": "' . (string)\App\Core\Config::get('app.url', 'https://forum.example.com') . '"}';
+        $structuredData = !empty($seo['structured_data'])
+            ? (string)$seo['structured_data']
+            : '{"@context": "https://schema.org", "@type": "WebSite", "name": "' . $siteNameVal . '", "url": "' . (string)\App\Core\Config::get('app.url', 'https://forum.example.com') . '"}';
 
-        if (!empty($structuredData)) {
-            $html .= '<script type="application/ld+json">' . $structuredData . '</script>' . "\n";
+        if ($structuredData !== '') {
+            $safeStructured = str_ireplace(['</script', "\x3c!--"], ['<\/script', "\x3c\\!--"], $structuredData);
+            $html .= '<script type="application/ld+json">' . $safeStructured . '</script>' . "\n";
         }
 
         return $html;

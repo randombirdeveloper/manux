@@ -55,7 +55,7 @@ final class AppBootCoordinatorFactory
         $installerRegistryFactory = new AppInstallerRegistryFactory();
         $installerRegistry = $installerRegistryFactory->createRegistry($container, $router);
 
-        return new BootCoordinator(
+        $coordinator = new BootCoordinator(
             $repository,
             $discoveryService,
             $planService,
@@ -65,6 +65,18 @@ final class AppBootCoordinatorFactory
             $installerRegistry,
             $scope ?? ExtensionScope::global()
         );
+        $coordinator->setFaultObserver(static function (string $extId, string $phase, \Throwable $e): void {
+            \App\Core\Isolation\CoreIsolationBoundary::recordFault(
+                \App\Enums\IsolationLayer::Core,
+                $extId,
+                'boot.' . $phase,
+                $e,
+                false
+            );
+            \App\Core\Isolation\CoreIsolationBoundary::quarantine($extId, $e->getMessage(), \App\Enums\IsolationLayer::Core);
+        });
+
+        return $coordinator;
     }
 
     private function resolveStateRepository(Container $container): ExtensionStateRepositoryInterface
@@ -99,7 +111,10 @@ final class AppBootCoordinatorFactory
         }
 
         try {
-            $conn = new Connection();
+            $conn = Connection::getSharedInstance() ?? new Connection();
+            if (Connection::getSharedInstance() === null) {
+                Connection::setSharedInstance($conn);
+            }
             $pdo = $conn->getPdo();
             if ($pdo instanceof PDO) {
                 return new DatabaseExtensionStateStore($pdo);

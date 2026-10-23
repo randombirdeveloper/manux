@@ -119,12 +119,24 @@ final class StyleScopeDefaults
     ): void
     {
         $hasRegistry = func_num_args() >= 5;
-        foreach (self::ALL_SCOPE_DEFAULT_STYLES as $defaultStyle) {
-            unset($enqueuedStyles[$defaultStyle]);
+        $defaultStyleSet = array_flip(self::ALL_SCOPE_DEFAULT_STYLES);
+        $defaultScriptSet = array_flip(self::ALL_SCOPE_DEFAULT_SCRIPTS);
+
+        $customStyles = [];
+        foreach ($enqueuedStyles as $handle => $val) {
+            if (!isset($defaultStyleSet[$handle]) && (!isset($registry[$handle]) || empty($registry[$handle]['theme_managed']))) {
+                $customStyles[] = (string)$handle;
+            }
         }
-        foreach (self::ALL_SCOPE_DEFAULT_SCRIPTS as $defaultScript) {
-            unset($enqueuedScripts[$defaultScript]);
+        $customScripts = [];
+        foreach ($enqueuedScripts as $handle => $val) {
+            if (!isset($defaultScriptSet[$handle]) && (!isset($registry[$handle]) || empty($registry[$handle]['theme_managed']))) {
+                $customScripts[] = (string)$handle;
+            }
         }
+
+        $enqueuedStyles = [];
+        $enqueuedScripts = [];
 
         if ($scope === 'auth') {
             $defaultStyles = ['theme_tokens', 'theme_critical', 'fontawesome', 'sweetalert2', 'outfit', 'inter', 'theme_auth_css'];
@@ -138,6 +150,12 @@ final class StyleScopeDefaults
             if ($hasRegistry) {
                 ThemeAssetRegistry::sync($registry, $enqueuedStyles, $enqueuedScripts, $scope, $enqueue);
             }
+            foreach ($customStyles as $handle) {
+                $enqueue($handle);
+            }
+            foreach ($customScripts as $handle) {
+                $enqueue($handle);
+            }
             return;
         }
 
@@ -148,6 +166,12 @@ final class StyleScopeDefaults
                 $enqueue($handle);
             }
             foreach ($defaultScripts as $handle) {
+                $enqueue($handle);
+            }
+            foreach ($customStyles as $handle) {
+                $enqueue($handle);
+            }
+            foreach ($customScripts as $handle) {
                 $enqueue($handle);
             }
             return;
@@ -190,6 +214,14 @@ final class StyleScopeDefaults
 
         if ($hasRegistry) {
             ThemeAssetRegistry::sync($registry, $enqueuedStyles, $enqueuedScripts, $scope, $enqueue);
+        }
+
+        foreach ($customStyles as $handle) {
+            $enqueue($handle);
+        }
+
+        foreach ($customScripts as $handle) {
+            $enqueue($handle);
         }
     }
 }

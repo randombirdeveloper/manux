@@ -38,8 +38,10 @@ class StreamHandler implements HandlerInterface
         }
 
         $timestamp = date('Y-m-d H:i:s');
-        $contextStr = !empty($context) ? ' ' . json_encode($context, JSON_UNESCAPED_UNICODE) : '';
-        $logLine = sprintf("[%s] %s: %s%s%s", $timestamp, strtoupper($level), $message, $contextStr, PHP_EOL);
+        $safeLevel = str_replace(["\r", "\n"], '', strtoupper($level));
+        $safeMessage = str_replace(["\r", "\n"], ' ', $message);
+        $contextStr = !empty($context) ? ' ' . str_replace(["\r", "\n"], ' ', (string)json_encode($context, JSON_UNESCAPED_UNICODE)) : '';
+        $logLine = sprintf("[%s] %s: %s%s%s", $timestamp, $safeLevel, $safeMessage, $contextStr, PHP_EOL);
         @file_put_contents($this->stream, $logLine, FILE_APPEND | LOCK_EX);
     }
 }

@@ -52,13 +52,33 @@ final class AttachmentService implements AttachmentServiceInterface
             throw new ValidationException(['file' => [__('plugins.attachment.file_too_large', ['max' => $maxSizeMb])]]);
         }
 
-        $allowedExts = explode(',', strtolower((string)$this->settings->getSetting('attachment_allowed_exts', 'png,jpg,jpeg,webp,avif,gif,pdf,zip,txt')));
+        $allowedExts = array_map('trim', explode(',', strtolower((string)$this->settings->getSetting('attachment_allowed_exts', 'png,jpg,jpeg,webp,avif,gif,pdf,zip,txt'))));
         $ext = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
 
-        if (!in_array($ext, array_map('trim', $allowedExts), true)) {
+        $safeMimeMap = [
+            'png' => 'image/png',
+            'jpg' => 'image/jpeg',
+            'jpeg' => 'image/jpeg',
+            'webp' => 'image/webp',
+            'avif' => 'image/avif',
+            'gif' => 'image/gif',
+            'pdf' => 'application/pdf',
+            'zip' => 'application/zip',
+            'txt' => 'text/plain',
+        ];
+
+        if ($ext === '' || !isset($safeMimeMap[$ext]) || !in_array($ext, $allowedExts, true)) {
             throw new ValidationException(['file' => [__('plugins.attachment.invalid_extension', ['ext' => $ext])]]);
         }
 
+        if ($tmpPath !== '' && file_exists($tmpPath)) {
+            $rawContent = (string)file_get_contents($tmpPath, false, null, 0, 65536);
+            if (preg_match('/<\?(?:php|=)|<script\s+language\s*=\s*["\']?php/i', $rawContent) === 1) {
+                throw new ValidationException(['file' => [__('errors.invalid_upload_content')]]);
+            }
+        }
+
+        $mime = $safeMimeMap[$ext];
         $hash = file_exists($tmpPath) ? hash_file('sha256', $tmpPath) : hash('sha256', uniqid('', true));
         $savedFileName = $hash . ($ext !== '' ? ".{$ext}" : '');
         $destination = "{$this->storageDir}/{$savedFileName}";
@@ -100,11 +120,17 @@ final class AttachmentService implements AttachmentServiceInterface
         return $attachment;
     }
 
-    public function bindAttachmentsToThread(array $attachmentIds, int $threadId): void
+    public function bindAttachmentsToThread(array $attachmentIds, int $threadId, ?int $userId = null): void
     {
         foreach ($attachmentIds as $id) {
             $attachment = $this->getAttachment((int)$id);
             if ($attachment instanceof Attachment) {
+                if ($userId !== null && (int)$attachment->user_id !== $userId) {
+                    continue;
+                }
+                if ($attachment->thread_id !== null && (int)$attachment->thread_id > 0 && (int)$attachment->thread_id !== $threadId) {
+                    continue;
+                }
                 $attachment->thread_id = $threadId;
                 $attachment->status = \App\Domain\Enums\AttachmentStatus::ACTIVE->value;
                 $this->repository->save($attachment);

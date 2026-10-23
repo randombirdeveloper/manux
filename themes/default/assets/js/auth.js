@@ -267,6 +267,8 @@
     }
 
     document.addEventListener('htmx:afterSwap', () => {
-        init();
+        if (document.querySelector('[data-auth-form], .auth-shell, .auth-card')) {
+            init();
+        }
     });
 })();

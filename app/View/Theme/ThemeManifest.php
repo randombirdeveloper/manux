@@ -24,7 +24,9 @@ final readonly class ThemeManifest
         public ?string $settingsSchemaPath,
         public array $capabilities,
         public array $regions,
-        public array $defaults
+        public array $defaults,
+        public array $supports = [],
+        public string $engine = self::ENGINE
     ) {
     }
 
@@ -81,7 +83,8 @@ final readonly class ThemeManifest
             settingsSchemaPath: $settingsSchema,
             capabilities: array_values((array)($data['capabilities'] ?? [])),
             regions: array_values((array)($theme['regions'] ?? [])),
-            defaults: (array)($theme['defaults'] ?? [])
+            defaults: (array)($theme['defaults'] ?? []),
+            supports: array_values((array)($theme['supports'] ?? []))
         );
     }
 

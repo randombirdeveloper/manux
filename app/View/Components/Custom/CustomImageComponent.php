@@ -50,8 +50,6 @@ class CustomImageComponent extends AbstractComponent
         $p = $this->mergeProps($props);
 
         $src = (string)($p['src'] ?? '');
-        $alt = $this->sanitize((string)($p['alt'] ?? ''));
-        $caption = $this->sanitize((string)($p['caption'] ?? ''));
         $linkUrl = filter_var((string)($p['link_url'] ?? ''), FILTER_VALIDATE_URL) ? (string)$p['link_url'] : '';
 
         $widthClass = match ($p['width'] ?? 'full') {
@@ -61,24 +59,12 @@ class CustomImageComponent extends AbstractComponent
             default => 'w-full',
         };
 
-        if ($src === '') {
-            return "<div class='border-2 border-dashed border-border rounded-xl p-8 text-center text-text-muted mb-4 bg-surface/50'>"
-                . "<i class='fa-regular fa-image text-3xl mb-2 block text-primary/60'></i>"
-                . "<span class='text-xs'>{$alt}</span>"
-                . "</div>";
-        }
-
-        $safeSrc = $this->sanitize($src);
-        $imgTag = "<img src='{$safeSrc}' alt='{$alt}' class='rounded-xl w-full h-auto object-cover shadow-sm' loading='lazy' decoding='async' />";
-
-        if ($linkUrl !== '') {
-            $imgTag = "<a href='{$this->sanitize($linkUrl)}' class='block'>{$imgTag}</a>";
-        }
-
-        $captionHtml = $caption !== ''
-            ? "<figcaption class='text-xs text-text-muted text-center mt-2'>{$caption}</figcaption>"
-            : '';
-
-        return "<figure class='mx-auto mb-4 {$widthClass}'>{$imgTag}{$captionHtml}</figure>";
+        return $this->renderView('theme.default.block.custom.image', [
+            'safeSrc' => $src !== '' ? $this->sanitize($src) : '',
+            'alt' => $this->sanitize((string)($p['alt'] ?? '')),
+            'caption' => $this->sanitize((string)($p['caption'] ?? '')),
+            'linkUrl' => $linkUrl !== '' ? $this->sanitize($linkUrl) : '',
+            'widthClass' => $widthClass,
+        ]);
     }
 }

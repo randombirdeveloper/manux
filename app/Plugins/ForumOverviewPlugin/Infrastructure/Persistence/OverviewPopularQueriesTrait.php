@@ -47,7 +47,9 @@ trait OverviewPopularQueriesTrait
                         't.views',
                         't.created_at',
                         't.user_id',
+                        't.content AS _has_op',
                         'u.username',
+                        'u.avatar AS author_avatar',
                         'c.id AS category_id',
                         'c.name AS category_name',
                         'c.slug AS category_slug',
@@ -74,7 +76,9 @@ trait OverviewPopularQueriesTrait
                     't.views',
                     't.created_at',
                     't.user_id',
+                    't.content',
                     'u.username',
+                    'u.avatar',
                     'c.id',
                     'c.name',
                     'c.slug',
@@ -86,7 +90,19 @@ trait OverviewPopularQueriesTrait
                     ->limit($limit)
                     ->get();
 
-                return is_array($rows) ? $rows : [];
+                if (!is_array($rows)) {
+                    return [];
+                }
+                foreach ($rows as &$row) {
+                    $rawOp = (string)($row['_has_op'] ?? '');
+                    $hasOp = trim($rawOp) !== '';
+                    $row['excerpt'] = $this->extractExcerpt($rawOp);
+                    unset($row['_has_op']);
+                    $row['reply_count'] = $hasOp ? max(0, ((int)($row['reply_count'] ?? 0)) - 1) : (int)($row['reply_count'] ?? 0);
+                }
+                unset($row);
+
+                return $rows;
             };
 
             $rows = $buildQuery(true);
@@ -132,7 +148,9 @@ trait OverviewPopularQueriesTrait
                         't.views',
                         't.created_at',
                         't.user_id',
+                        't.content AS _has_op',
                         'u.username',
+                        'u.avatar AS author_avatar',
                         'c.id AS category_id',
                         'c.name AS category_name',
                         'c.slug AS category_slug',
@@ -154,7 +172,19 @@ trait OverviewPopularQueriesTrait
                     ->limit($limit)
                     ->get();
 
-                return is_array($rows) ? $rows : [];
+                if (!is_array($rows)) {
+                    return [];
+                }
+                foreach ($rows as &$row) {
+                    $rawOp = (string)($row['_has_op'] ?? '');
+                    $hasOp = trim($rawOp) !== '';
+                    $row['excerpt'] = $this->extractExcerpt($rawOp);
+                    unset($row['_has_op']);
+                    $row['reply_count'] = $hasOp ? max(0, ((int)($row['reply_count'] ?? 0)) - 1) : (int)($row['reply_count'] ?? 0);
+                }
+                unset($row);
+
+                return $rows;
             };
 
             $rows = $buildQuery(true);

@@ -1,22 +1,26 @@
-{% do enqueue_style('media_library_css') %}
+{% do enqueue_style('media_library_css') %}{% do enqueue_style('media_library_js') %}
 {% set items = items ?? [] %}
 {% set total = (total ?? 0) %}
 {% set page = (page ?? 1) %}
 {% set totalPages = (totalPages ?? 1) %}
 {% set filters = filters ?? [] %}
-<div class="media-page">
+<div class="media-page" data-data-saver-region>
     <div class="media-header">
         <h1 class="media-header__title">
-            <i class="fa-solid fa-layer-group"></i>
+            <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
             {{ sanitize(__('media.nav.catalog')) }}
         </h1>
         <div class="media-header__actions">
+            <a href="{{ sanitize(route('media.lists.index')) }}" class="media-btn media-btn--secondary">
+                <i class="fa-solid fa-compass" aria-hidden="true"></i>
+                {{ sanitize(__('media.discovery.title')) }}
+            </a>
             <a href="{{ sanitize(route('media.library')) }}" class="media-btn media-btn--secondary">
-                <i class="fa-solid fa-bookmark"></i>
+                <i class="fa-solid fa-bookmark" aria-hidden="true"></i>
                 {{ sanitize(__('media.nav.my_library')) }}
             </a>
             <a href="{{ sanitize(route('media.tierlists')) }}" class="media-btn media-btn--secondary">
-                <i class="fa-solid fa-list-ol"></i>
+                <i class="fa-solid fa-list-ol" aria-hidden="true"></i>
                 {{ sanitize(__('media.nav.tier_lists')) }}
             </a>
         </div>
@@ -34,7 +38,7 @@
                 <option value="popular">{{ sanitize(__('media.common.all')) }}</option>
                 <option value="score" {{ (filters['order_by'] ?? '') == 'score' ? 'selected' : '' }}>{{ sanitize(__('media.common.score')) }}</option>
                 <option value="title" {{ (filters['order_by'] ?? '') == 'title' ? 'selected' : '' }}>{{ sanitize(__('media.common.title')) }}</option>
-                <option value="newest" {{ (filters['order_by'] ?? '') == 'newest' ? 'selected' : '' }}>{{ sanitize(__('media.common.actions')) }}</option>
+                <option value="newest" {{ (filters['order_by'] ?? '') == 'newest' ? 'selected' : '' }}>{{ sanitize(__('media.meta.release_year')) }}</option>
             </select>
             <button type="submit" class="media-btn media-btn--primary">{{ sanitize(__('media.common.filter')) }}</button>
             {% if (filters['search'] is not empty) or (filters['type'] is not empty) %}
@@ -51,36 +55,89 @@
             [{'label': __('media.common.clear_filters'), 'url': route('media.catalog'), 'class': 'btn-primary'}]
         ) }}
     {% else %}
-        <div class="media-grid">
+        <div class="media-grid media-grid--rich">
             {% for item in items %}
-                <div class="media-card">
+                {% set detailUrl = true ? route('media.catalog.show', {'id': item.getId()}) : '/media/catalog/' ~ item.getId() %}
+                {% set releaseYear = item.getReleaseYear() %}
+                {% set originCode = item.getCountryOfOrigin() %}
+                {% set originLabel = item.getCountryLabel() %}
+                {% set malScore = item.getMalScore() %}
+                {% set imdbScore = item.getImdbScore() %}
+                {% set rawAvgScore = item.getAverageScore() %}
+                {% set avgScore = rawAvgScore != null ? (rawAvgScore > 10 ? (rawAvgScore / 10) : rawAvgScore) : null %}
+                {% set genres = item.getGenres() %}
+                <article class="media-card media-card--rich">
                     <div class="media-card__cover-wrap">
-                        <img src="{{ sanitize(item.getCoverImage() ?? '/themes/default/assets/images/placeholder-cover.jpg') }}" alt="{{ sanitize(item.getTitleRomaji()) }}" class="media-card__cover" loading="lazy" />
-                        <span class="media-card__badge">{{ sanitize(item.getType().label()) }}</span>
+                        <a href="{{ sanitize(detailUrl) }}" class="media-card__cover-link" aria-label="{{ sanitize(item.getTitleRomaji()) }}">
+                            <img src="{{ sanitize(item.getCoverImage() ?? '/themes/default/assets/images/placeholder-cover.jpg') }}" alt="{{ sanitize(item.getTitleRomaji()) }}" class="media-card__cover" loading="lazy" decoding="async" />
+                        </a>
+                        <div class="media-card__top-badges">
+                            <span class="media-type-pill">{{ sanitize(item.getType().label()) }}</span>
+                        </div>
+                        <div class="media-card__origin-top">
+                            <span class="media-origin-chip" title="{{ sanitize(__('media.meta.origin')) }}: {{ sanitize(originLabel) }}">
+                                {{ sanitize(originCode) }}{% if releaseYear != null %} &bull; {{ releaseYear }}{% endif %}
+                            </span>
+                        </div>
+                        <div class="media-card__ratings-bar">
+                            {% if malScore != null %}
+                                <span class="media-rating-pill media-rating-pill--mal" title="{{ sanitize(__('media.meta.mal_score')) }}">
+                                    <strong>{{ sanitize(__('media.meta.mal_short')) }}</strong> {{ number_format(malScore, 2) }}
+                                </span>
+                            {% endif %}
+                            {% if imdbScore != null %}
+                                <span class="media-rating-pill media-rating-pill--imdb" title="{{ sanitize(__('media.meta.imdb_score')) }}">
+                                    <strong>{{ sanitize(__('media.meta.imdb_short')) }}</strong> {{ number_format(imdbScore, 1) }}
+                                </span>
+                            {% elseif avgScore != null %}
+                                <span class="media-rating-pill media-rating-pill--community" title="{{ sanitize(__('media.meta.community_score')) }}">
+                                    <i class="fa-solid fa-star" aria-hidden="true"></i> {{ number_format(avgScore, 1) }}
+                                </span>
+                            {% endif %}
+                        </div>
                     </div>
                     <div class="media-card__content">
-                        <h3 class="media-card__title" title="{{ sanitize(item.getTitleRomaji()) }}">
-                            {{ sanitize(item.getTitleRomaji()) }}
-                        </h3>
+                        <a href="{{ sanitize(detailUrl) }}" class="media-card__title-link">
+                            <h3 class="media-card__title" title="{{ sanitize(item.getTitleRomaji()) }}">
+                                {{ sanitize(item.getTitleRomaji()) }}
+                            </h3>
+                        </a>
+                        <div class="media-card__meta-row">
+                            <span class="media-origin-badge">
+                                <i class="fa-solid fa-earth-asia" aria-hidden="true"></i>
+                                {{ sanitize(originLabel) }}
+                            </span>
+                            {% if releaseYear != null %}
+                                <span class="media-year-badge">
+                                    <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                                    {{ releaseYear }}
+                                </span>
+                            {% endif %}
+                        </div>
                         <div class="media-card__subtitle">
                             {{ sanitize(item.getFormat().label()) }} &bull; {{ sanitize(item.getStatus().label()) }}
                         </div>
                         <div class="media-card__progress">
                             <span>
                                 {% if item.getType().value == 'anime' %}
-                                    {{ item.getEpisodes() != null ? item.getEpisodes()  ~  ' '  ~  sanitize(__('media.common.episodes')) : '?' }}
+                                    {{ item.getEpisodes() != null ? item.getEpisodes() ~ ' ' ~ sanitize(__('media.common.episodes')) : '?' }}
                                 {% else %}
-                                    {{ item.getChapters() != null ? item.getChapters()  ~  ' '  ~  sanitize(__('media.common.chapters')) : '?' }}
+                                    {{ item.getChapters() != null ? item.getChapters() ~ ' ' ~ sanitize(__('media.common.chapters')) : '?' }}
                                 {% endif %}
                             </span>
-                            {% if item.getAverageScore() != null %}
-                                <span class="media-score-highlight">
-                                    <i class="fa-solid fa-star"></i> {{ number_format(item.getAverageScore(), 1) }}
-                                </span>
-                            {% endif %}
+                            <a href="{{ sanitize(detailUrl) }}" class="media-card__detail-cta">
+                                {{ sanitize(__('media.meta.view_details')) }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            </a>
                         </div>
+                        {% if (genres is not empty) %}
+                            <div class="media-card__genres">
+                                {% for genre in genres|slice(0, 2) %}
+                                    <span class="media-genre-tag">{{ sanitize(genre) }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
                     </div>
-                </div>
+                </article>
             {% endfor %}
         </div>
 

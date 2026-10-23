@@ -6,7 +6,9 @@ namespace App\Modules\Forum\Infrastructure\Persistence;
 
 use App\Application\Contracts\CategoryCountQueryInterface;
 use App\Database\Connection;
-use PDO;
+use App\Database\Query\Expression;
+use App\Database\Query\JoinClause;
+use App\Database\Query\QueryBuilder;
 
 final readonly class DatabaseCategoryCountQuery implements CategoryCountQueryInterface
 {
@@ -16,13 +18,36 @@ final readonly class DatabaseCategoryCountQuery implements CategoryCountQueryInt
 
     public function countsByCategory(): array
     {
-        $pdo = $this->connection->getPdo();
-        if (!$pdo instanceof PDO) {
-            return [];
+        $threadRows = (new QueryBuilder($this->connection))
+            ->table('threads')
+            ->select('category_id', new Expression('COUNT(*) as cnt'))
+            ->whereNull('deleted_at')
+            ->groupBy('category_id')
+            ->get();
+
+        $threadCounts = [];
+        foreach ($threadRows as $row) {
+            $catId = (int)($row['category_id'] ?? 0);
+            $threadCounts[$catId] = (int)($row['cnt'] ?? 0);
         }
 
-        $threadCounts = $pdo->query('SELECT category_id, COUNT(*) as cnt FROM threads WHERE deleted_at IS NULL GROUP BY category_id')->fetchAll(PDO::FETCH_KEY_PAIR);
-        $postCounts = $pdo->query('SELECT t.category_id, COUNT(p.id) as cnt FROM posts p INNER JOIN threads t ON p.thread_id = t.id WHERE p.deleted_at IS NULL AND t.deleted_at IS NULL GROUP BY t.category_id')->fetchAll(PDO::FETCH_KEY_PAIR);
+        $postRows = (new QueryBuilder($this->connection))
+            ->table('posts', 'p')
+            ->select('t.category_id', new Expression('COUNT(p.id) as cnt'))
+            ->join('threads as t', function (JoinClause $join): void {
+                $join->on('p.thread_id', '=', 't.id');
+            })
+            ->whereNull('p.deleted_at')
+            ->whereNull('t.deleted_at')
+            ->groupBy('t.category_id')
+            ->get();
+
+        $postCounts = [];
+        foreach ($postRows as $row) {
+            $catId = (int)($row['category_id'] ?? 0);
+            $postCounts[$catId] = (int)($row['cnt'] ?? 0);
+        }
+
         $categoryIds = array_unique(array_merge(array_keys($threadCounts), array_keys($postCounts)));
         $counts = [];
 
@@ -36,3 +61,4 @@ final readonly class DatabaseCategoryCountQuery implements CategoryCountQueryInt
         return $counts;
     }
 }
+

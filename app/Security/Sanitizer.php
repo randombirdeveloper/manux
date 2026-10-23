@@ -124,6 +124,10 @@ final class Sanitizer
             $html = (string)mb_convert_encoding($html, 'UTF-8', 'UTF-8');
         }
 
+        if (!class_exists(HtmlSanitizer::class)) {
+            return (new NativeDomHtmlSanitizer())->sanitize($html);
+        }
+
         if ($this->htmlSanitizer === null) {
             $config = (new HtmlSanitizerConfig())
                 ->allowSafeElements()

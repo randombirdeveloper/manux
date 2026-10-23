@@ -1,0 +1,115 @@
+<div class='thread-sidebar-wrapper w-full'>
+    <div class='thread-sidebar-mobile-header lg:hidden mb-4'>
+        <button type='button' class='btn btn--outline w-full flex items-center justify-between py-2.5 px-4 rounded-xl' data-action='toggle-thread-sidebar' aria-expanded='false' aria-controls='thread-sidebar-content' aria-label='{{ toggle_btn_text }}'>
+            <span class='inline-flex items-center gap-2 font-semibold text-sm'><i class='fa-solid fa-circle-info text-primary' aria-hidden='true'></i><span>{{ toggle_label }}</span></span>
+            <i class='fa-solid fa-chevron-down text-xs transition-transform duration-200' data-sidebar-toggle-chevron aria-hidden='true'></i>
+        </button>
+    </div>
+    <div id='thread-sidebar-content' class='thread-sidebar' data-thread-sidebar>
+        {% if summary is not null %}
+            <div class='sidebar-card sidebar-card--summary'>
+                <div class='sidebar-card__header'><i class='fa-solid fa-chart-pie text-brand-400' aria-hidden='true'></i><h3 class='sidebar-card__title'>{{ summary.title }}</h3></div>
+                <div class='sidebar-card__body'>
+                    <dl class='sidebar-summary__list'>
+                        <div class='sidebar-summary__item'>
+                            <dt class='sidebar-summary__key'><i class='fa-regular fa-folder text-xs' aria-hidden='true'></i><span>{{ summary.cat_label }}</span></dt>
+                            <dd class='sidebar-summary__val'>
+                                {% if summary.category_name != '' %}
+                                    <a href='{{ summary.category_url }}' class='sidebar-summary__cat-link' data-cat-color='{{ summary.category_color }}'><span class='sidebar-summary__cat-dot'></span><span>{{ summary.category_name }}</span></a>
+                                {% else %}
+                                    <span class='text-muted'>&mdash;</span>
+                                {% endif %}
+                            </dd>
+                        </div>
+                        <div class='sidebar-summary__item'>
+                            <dt class='sidebar-summary__key'><i class='fa-regular fa-user text-xs' aria-hidden='true'></i><span>{{ summary.opened_by_label }}</span></dt>
+                            <dd class='sidebar-summary__val'>
+                                {% if summary.author_id > 0 and summary.author_url != '#' %}
+                                    <a href='{{ summary.author_url }}' class='sidebar-summary__author-link'><i class='fa-solid fa-circle-user text-xs mr-1 text-primary' aria-hidden='true'></i><span>{{ summary.author_name }}</span></a>
+                                {% else %}
+                                    <span class='sidebar-summary__author-link'><i class='fa-solid fa-circle-user text-xs mr-1 text-primary' aria-hidden='true'></i><span>{{ summary.author_name }}</span></span>
+                                {% endif %}
+                            </dd>
+                        </div>
+                        <div class='sidebar-summary__item'>
+                            <dt class='sidebar-summary__key'><i class='fa-regular fa-calendar-check text-xs' aria-hidden='true'></i><span>{{ summary.opened_at_label }}</span></dt>
+                            <dd class='sidebar-summary__val'><time datetime='{{ summary.created_at_raw }}'>{{ summary.created_at_formatted }}</time></dd>
+                        </div>
+                        <div class='sidebar-summary__item'>
+                            <dt class='sidebar-summary__key'><i class='fa-regular fa-comments text-xs' aria-hidden='true'></i><span>{{ summary.replies_label }}</span></dt>
+                            <dd class='sidebar-summary__val font-mono font-semibold'>{{ summary.total_replies }}</dd>
+                        </div>
+                        <div class='sidebar-summary__item'>
+                            <dt class='sidebar-summary__key'><i class='fa-regular fa-eye text-xs' aria-hidden='true'></i><span>{{ summary.views_label }}</span></dt>
+                            <dd class='sidebar-summary__val font-mono font-semibold'>{{ summary.views_count }}</dd>
+                        </div>
+                    </dl>
+                </div>
+            </div>
+        {% endif %}
+        {% if participants is not null %}
+            <div class='sidebar-card sidebar-card--participants'>
+                <div class='sidebar-card__header'>
+                    <div class='flex items-center gap-2'><i class='fa-solid fa-users text-emerald-400' aria-hidden='true'></i><h3 class='sidebar-card__title'>{{ participants.title }}</h3></div>
+                    <span class='sidebar-card__badge'>{{ participants.total_count }}</span>
+                </div>
+                <div class='sidebar-card__body'>
+                    <div class='sidebar-participants__grid'>
+                        {% for user in participants.items %}
+                            <a href='{{ user.profile_url }}' class='sidebar-participants__item' title='{{ user.name }}' aria-label='{{ user.name }}' data-user-card-hover data-user-id='{{ user.id }}'>
+                                {{ user.avatar_html|raw }}
+                                {% if user.is_op %}<span class='sidebar-participants__op-indicator' title='{{ participants.op_title }}'><i class='fa-solid fa-crown text-[8px]' aria-hidden='true'></i></span>{% endif %}
+                            </a>
+                        {% endfor %}
+                        {% if participants.overflow > 0 %}
+                            <div class='sidebar-participants__overflow' title='+{{ participants.overflow }}'>+{{ participants.overflow }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+        {% if toc is not null %}
+            <div class='sidebar-card sidebar-card--toc'>
+                <div class='sidebar-card__header'><i class='fa-solid fa-list-ol text-blue-400' aria-hidden='true'></i><h3 class='sidebar-card__title'>{{ toc.title }}</h3></div>
+                <div class='sidebar-card__body'>
+                    <ul class='sidebar-toc__list' role='list' data-toc-list>
+                        {% for item in toc.items %}
+                            <li class='sidebar-toc__item' data-toc-post-id='{{ item.post_id }}'>
+                                <a href='#post-{{ item.post_id }}' class='sidebar-toc__link' data-toc-link>
+                                    <span class='sidebar-toc__dot'></span>
+                                    <span class='sidebar-toc__label truncate'>{{ item.label }}</span>
+                                    {% if item.is_solution %}<i class='fa-solid fa-check text-emerald-400 text-[10px] ml-1.5' title='{{ toc.solution_title }}'></i>{% endif %}
+                                    <span class='sidebar-toc__number'>#{{ item.post_num }}</span>
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        {% endif %}
+        {% if similar is not null %}
+            <div class='sidebar-card sidebar-card--similar'>
+                <div class='sidebar-card__header'><i class='fa-solid fa-layer-group text-amber-400' aria-hidden='true'></i><h3 class='sidebar-card__title'>{{ similar.title }}</h3></div>
+                <div class='sidebar-card__body'>
+                    {% if similar.items is not empty %}
+                        <div class='sidebar-similar__list'>
+                            {% for sim in similar.items %}
+                                <a href='{{ sim.url }}' class='sidebar-similar__item'>
+                                    <div class='sidebar-similar__content'>
+                                        <i class='fa-regular fa-file-lines sidebar-similar__icon' aria-hidden='true'></i>
+                                        <span class='sidebar-similar__text truncate'>{{ sim.title }}</span>
+                                    </div>
+                                    <span class='sidebar-similar__badge'>{{ sim.replies }}</span>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class='sidebar-similar__empty' data-similar-topics-async data-query='{{ similar.query_attr }}' data-current-id='{{ similar.thread_id }}'>
+                            <p class='text-xs text-muted leading-relaxed'>{{ similar.no_similar_text }}</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>

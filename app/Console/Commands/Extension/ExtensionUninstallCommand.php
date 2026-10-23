@@ -69,7 +69,7 @@ final class ExtensionUninstallCommand implements CommandInterface
             }
             if ($manifest->getType() === ExtensionType::THEME
                 && str_contains($normalized, '/themes/')
-                && !in_array($manifest->getId(), ['theme_default', 'theme_light', 'theme_zenith'], true)) {
+                && !in_array($manifest->getId(), ['theme_default'], true)) {
                 $isDeletable = true;
             }
         }

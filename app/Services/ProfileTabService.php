@@ -12,6 +12,7 @@ final class ProfileTabService
     public const array ALLOWED_TABS = [
         'threads',
         'posts',
+        'lists',
         'followers',
         'friends',
         'visitors',
@@ -31,7 +32,9 @@ final class ProfileTabService
     public static function isPartialRequest(Psr7Request $request): bool
     {
         $isBoosted = strtolower($request->getHeaderLine('HX-Boosted')) === 'true';
-        if ($isBoosted) {
+        $isHistoryRestore = strtolower($request->getHeaderLine('HX-History-Restore-Request')) === 'true';
+        $hxTarget = strtolower($request->getHeaderLine('HX-Target'));
+        if ($isBoosted || $isHistoryRestore || $hxTarget === 'body') {
             return false;
         }
 

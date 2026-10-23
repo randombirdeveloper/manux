@@ -8,7 +8,7 @@ export function queryIncludingRoot(scope, selector) {
 }
 
 export function isExemptMedia(el) {
-    return el.hasAttribute('data-no-data-saver') || Boolean(el.closest('[data-no-data-saver]'));
+    return el.hasAttribute('data-no-data-saver') || Boolean(el.closest('[data-no-data-saver], #profile-avatar-picker-modal.hidden, #profile-cover-picker-panel.hidden'));
 }
 
 export function isInlineSource(value) {

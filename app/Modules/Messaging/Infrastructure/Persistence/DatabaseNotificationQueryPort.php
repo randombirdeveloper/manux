@@ -40,14 +40,7 @@ class DatabaseNotificationQueryPort implements NotificationQueryPortInterface
             $safeOffset
         );
 
-        return array_map(static fn (NotificationEntity $n): array => [
-            'id' => $n->id,
-            'user_id' => $n->user_id,
-            'type' => $n->type,
-            'data' => $n->data,
-            'is_read' => $n->is_read,
-            'created_at' => $n->created_at,
-        ], $entities);
+        return array_map(fn (NotificationEntity $n): array => $this->formatNotificationRow($n), $entities);
     }
 
     public function getUnreadCount(int $userId): int
@@ -81,14 +74,7 @@ class DatabaseNotificationQueryPort implements NotificationQueryPortInterface
             $offset
         );
 
-        $items = array_map(static fn (NotificationEntity $n): array => [
-            'id' => $n->id,
-            'user_id' => $n->user_id,
-            'type' => $n->type,
-            'data' => $n->data,
-            'is_read' => $n->is_read,
-            'created_at' => $n->created_at,
-        ], $entities);
+        $items = array_map(fn (NotificationEntity $n): array => $this->formatNotificationRow($n), $entities);
 
         return [
             'items' => $items,
@@ -96,6 +82,26 @@ class DatabaseNotificationQueryPort implements NotificationQueryPortInterface
             'unread_count' => $unreadCount,
             'page' => $page,
             'per_page' => $perPage,
+        ];
+    }
+
+    private function formatNotificationRow(NotificationEntity $n): array
+    {
+        $decoded = is_string($n->data) ? (json_decode($n->data, true) ?: []) : (is_array($n->data) ? $n->data : []);
+        $rawText = isset($decoded['message']) && is_string($decoded['message']) ? $decoded['message'] : '';
+        if (empty($decoded['user']) && empty($decoded['username']) && empty($decoded['actor_name']) && $rawText !== '' && preg_match('/^([^\s]+)\s+kullanıcısı(?:ndan)?/u', $rawText, $m)) {
+            $decoded['user'] = $m[1];
+        }
+        if (empty($decoded['thread']) && empty($decoded['thread_title']) && $rawText !== '' && preg_match('/kullanıcısı\s+(.+?)\s+konusuna/u', $rawText, $m)) {
+            $decoded['thread_title'] = $m[1];
+        }
+        return [
+            'id' => $n->id,
+            'user_id' => $n->user_id,
+            'type' => $n->type,
+            'data' => !empty($decoded) ? (string)json_encode($decoded, JSON_UNESCAPED_UNICODE) : $n->data,
+            'is_read' => $n->is_read,
+            'created_at' => $n->created_at,
         ];
     }
 }

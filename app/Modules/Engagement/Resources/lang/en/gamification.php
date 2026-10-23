@@ -47,4 +47,12 @@ return  [
     'rank_2_badge' => '#2 Silver',
     'rank_3_badge' => '#3 Bronze',
   ],
+  'ranks' =>
+   [
+    'newcomer' => 'Newcomer',
+    'active_member' => 'Active Member',
+    'senior_contributor' => 'Senior Contributor',
+    'master' => 'Master',
+    'grand_master' => 'Grand Master',
+  ],
 ];

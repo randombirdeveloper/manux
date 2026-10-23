@@ -61,6 +61,21 @@ final class NodePermissionAnalyzerService
         $this->nodeQuotas[$categoryId][$this->normalizeKey($role)][$this->normalizeKey($permission)] = $limit < 0 ? self::QUOTA_UNLIMITED : $limit;
     }
 
+    private function applyRuleInMemory(int $categoryId, string $role, string $permission, string $state, ?int $quotaValue): void
+    {
+        if ($categoryId > 0) {
+            $this->setNodePermission($categoryId, $role, $permission, $state);
+            if ($quotaValue !== null) {
+                $this->setNodeQuota($categoryId, $role, $permission, $quotaValue);
+            }
+            return;
+        }
+        $this->setRolePermission($role, $permission, $state);
+        if ($quotaValue !== null) {
+            $this->setRoleQuota($role, $permission, $quotaValue);
+        }
+    }
+
     public function persistNodeRule(
         int $categoryId,
         string $role,
@@ -69,17 +84,7 @@ final class NodePermissionAnalyzerService
         ?int $quotaValue = null,
         string $tenantId = 'default'
     ): void {
-        if ($categoryId > 0) {
-            $this->setNodePermission($categoryId, $role, $permission, $state);
-            if ($quotaValue !== null) {
-                $this->setNodeQuota($categoryId, $role, $permission, $quotaValue);
-            }
-        } else {
-            $this->setRolePermission($role, $permission, $state);
-            if ($quotaValue !== null) {
-                $this->setRoleQuota($role, $permission, $quotaValue);
-            }
-        }
+        $this->applyRuleInMemory($categoryId, $role, $permission, $state, $quotaValue);
         if ($this->entityStore === null) {
             return;
         }
@@ -107,30 +112,17 @@ final class NodePermissionAnalyzerService
             return 0;
         }
         try {
-            $rows = $this->entityStore->query('node_permissions')
-                ->where('tenant_id', $tenantId)->get();
+            $rows = $this->entityStore->query('node_permissions')->where('tenant_id', $tenantId)->get();
             $loaded = 0;
             foreach ($rows as $row) {
                 $d = is_object($row) ? get_object_vars($row) : $row;
-                $catId = (int)($d['category_id'] ?? 0);
                 $role = (string)($d['role_key'] ?? '');
                 $perm = (string)($d['permission_slug'] ?? '');
-                $state = (string)($d['state'] ?? self::STATE_INHERIT);
-                $quota = isset($d['quota_value']) && is_numeric($d['quota_value']) ? (int)$d['quota_value'] : null;
                 if ($role === '' || $perm === '') {
                     continue;
                 }
-                if ($catId > 0) {
-                    $this->setNodePermission($catId, $role, $perm, $state);
-                    if ($quota !== null) {
-                        $this->setNodeQuota($catId, $role, $perm, $quota);
-                    }
-                } else {
-                    $this->setRolePermission($role, $perm, $state);
-                    if ($quota !== null) {
-                        $this->setRoleQuota($role, $perm, $quota);
-                    }
-                }
+                $quota = isset($d['quota_value']) && is_numeric($d['quota_value']) ? (int)$d['quota_value'] : null;
+                $this->applyRuleInMemory((int)($d['category_id'] ?? 0), $role, $perm, (string)($d['state'] ?? self::STATE_INHERIT), $quota);
                 $loaded++;
             }
             return $loaded;

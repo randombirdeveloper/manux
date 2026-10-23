@@ -228,4 +228,18 @@ final class MediaListDiscoveryRepositoryTest extends TestCase
         $this->assertSame(1, $otherMine->getTotal());
         $this->assertSame('Alice Pub', $otherMine->getItems()[0]->getTitle());
     }
+
+    public function testHydratedCardResolvesOwnerPresetAvatarUrl(): void
+    {
+        $this->pdo->prepare('UPDATE users SET avatar = ? WHERE id = ?')->execute(['preset:erza', 1001]);
+
+        $pubId = $this->listRepo->save(new MediaCustomList(null, 'default', 1001, 'Alice Avatar List', 'alice-avatar', null, MediaVisibility::PUBLIC, false, 0, date('Y-m-d H:i:s'), date('Y-m-d H:i:s')));
+        $this->rebuilder->rebuildForCustomList($pubId, 'default');
+
+        $card = $this->discoveryRepo->findCard('collection', $pubId, 0, null, 'default');
+        $this->assertNotNull($card);
+        $owner = $card->getOwner();
+        $this->assertSame('/assets/media/avatars/erza.webp', $owner['avatar_url']);
+        $this->assertSame('preset:erza', $owner['avatar']);
+    }
 }

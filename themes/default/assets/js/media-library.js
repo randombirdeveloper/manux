@@ -3,33 +3,123 @@ function getMediaConfig() {
     return el && el.dataset ? el.dataset : (window.MediaLibraryConfig || {});
 }
 
-function incrementProgress(entryId, type) {
+function getCsrfToken() {
+    if (typeof document === 'undefined') {
+        return '';
+    }
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    return meta ? (meta.getAttribute('content') || '') : '';
+}
+
+function buildMutatingHeaders(extra = {}) {
+    const headers = {
+        'Accept': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest',
+        ...extra
+    };
+    const token = getCsrfToken();
+    if (token) {
+        headers['X-CSRF-Token'] = token;
+    }
+    return headers;
+}
+
+function extractErrorMessage(data, fallback = '') {
+    if (!data || typeof data !== 'object') {
+        return fallback;
+    }
+    if (typeof data.error === 'string' && data.error.trim() !== '') {
+        return data.error;
+    }
+    if (data.error && typeof data.error === 'object' && typeof data.error.message === 'string' && data.error.message.trim() !== '') {
+        return data.error.message;
+    }
+    if (typeof data.message === 'string' && data.message.trim() !== '') {
+        return data.message;
+    }
+    return fallback;
+}
+
+function showLocalizedError(btn, message) {
+    const errorTitle = (btn && btn.dataset && btn.dataset.swalErrorTitle) ? btn.dataset.swalErrorTitle : '';
+    const errorText = message || ((btn && btn.dataset && btn.dataset.swalErrorText) ? btn.dataset.swalErrorText : '');
+    if (window.Swal && (errorTitle || errorText)) {
+        window.Swal.fire({
+            icon: 'error',
+            title: errorTitle,
+            text: errorText
+        });
+    }
+}
+
+function promptGuestLogin(btn) {
+    if (!btn || !btn.dataset || btn.dataset.guest !== '1') {
+        return false;
+    }
+    const loginUrl = btn.dataset.loginUrl || '';
+    if (!loginUrl) {
+        return true;
+    }
+    if (window.Swal) {
+        window.Swal.fire({
+            icon: 'info',
+            title: btn.dataset.swalLoginTitle || '',
+            text: btn.dataset.swalLoginText || '',
+            showCancelButton: true
+        }).then((res) => {
+            if (res.isConfirmed) {
+                window.location.href = loginUrl;
+            }
+        });
+    } else {
+        window.location.href = loginUrl;
+    }
+    return true;
+}
+
+function incrementProgress(entryId, type, btn) {
     const config = getMediaConfig();
-    const baseUrl = config.libraryUrl || '';
+    const baseUrl = config.libraryUrl || '/api/v1/library';
     if (!baseUrl) return;
 
-    fetch(baseUrl + '/' + entryId, {
+    return fetch(baseUrl + '/' + entryId, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: buildMutatingHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
             episodes: type === 'anime' ? 1 : undefined,
             chapters: type === 'manga' ? 1.0 : undefined
         })
-    }).then(res => res.json()).then(data => {
-        if (data.success) {
+    })
+    .then((res) => res.json().catch(() => ({})).then((data) => ({ ok: res.ok, data })))
+    .then(({ ok, data }) => {
+        const payload = (data && typeof data === 'object' && data.data) ? data.data : data;
+        if (ok && payload && payload.success) {
             window.location.reload();
+        } else {
+            showLocalizedError(btn, extractErrorMessage(data));
         }
+    })
+    .catch(() => {
+        showLocalizedError(btn, '');
     });
 }
 
 function openCreateListModal() {
     const modal = document.getElementById('createListModal');
-    if (modal) modal.style.display = 'flex';
+    if (modal) {
+        modal.classList.remove('hidden');
+        modal.removeAttribute('hidden');
+        modal.style.display = 'flex';
+    }
 }
 
 function closeCreateListModal() {
     const modal = document.getElementById('createListModal');
-    if (modal) modal.style.display = 'none';
+    if (modal) {
+        modal.classList.add('hidden');
+        modal.setAttribute('hidden', 'hidden');
+        modal.style.display = 'none';
+    }
 }
 
 function submitCreateList(e) {
@@ -43,56 +133,89 @@ function submitCreateList(e) {
     const vis = visEl ? visEl.value : 'public';
 
     const config = getMediaConfig();
-    const url = config.collectionsUrl || '';
+    const url = config.collectionsUrl || '/api/v1/collections';
     if (!url) return;
 
-    fetch(url, {
+    return fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: buildMutatingHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
             title: title,
             description: desc,
             visibility: vis
         })
-    }).then(res => res.json()).then(data => {
-        if (data.success) {
+    })
+    .then((res) => res.json().catch(() => ({})).then((data) => ({ ok: res.ok, data })))
+    .then(({ ok, data }) => {
+        const payload = (data && typeof data === 'object' && data.data) ? data.data : data;
+        if (ok && payload && payload.success) {
             window.location.reload();
-        } else if (window.Swal) {
-            window.Swal.fire({
-                icon: 'error',
-                text: data.error || ''
-            });
+        } else {
+            showLocalizedError(null, extractErrorMessage(data));
         }
+    })
+    .catch(() => {
+        showLocalizedError(null, '');
     });
 }
 
 function openSearchModal() {
     const modal = document.querySelector('[data-media-search-modal]');
-    if (modal) modal.style.display = 'flex';
+    if (modal) {
+        modal.classList.remove('hidden');
+        modal.removeAttribute('hidden');
+        modal.style.display = 'flex';
+        const input = modal.querySelector('[data-search-input]');
+        if (input) {
+            input.focus();
+        }
+    }
 }
 
-function deleteCollection(id) {
+function closeSearchModal() {
+    const modal = document.querySelector('[data-media-search-modal]');
+    if (modal) {
+        modal.classList.add('hidden');
+        modal.setAttribute('hidden', 'hidden');
+        modal.style.display = 'none';
+    }
+}
+
+function deleteCollection(id, btn) {
     const config = getMediaConfig();
-    const baseUrl = config.collectionsUrl || '';
-    const redirectUrl = config.collectionsRedirect || '';
+    const baseUrl = config.collectionsUrl || '/api/v1/collections';
+    const redirectUrl = config.collectionsRedirect || '/lists/mine';
     if (!baseUrl) return;
 
     const executeDelete = () => {
-        fetch(baseUrl + '/' + id, { method: 'DELETE' })
-            .then(res => res.json())
-            .then(data => {
-                if (data.success && redirectUrl) window.location.href = redirectUrl;
-            });
+        fetch(baseUrl + '/' + id, {
+            method: 'DELETE',
+            headers: buildMutatingHeaders()
+        })
+        .then((res) => res.json().catch(() => ({})).then((data) => ({ ok: res.ok, data })))
+        .then(({ ok, data }) => {
+            const payload = (data && typeof data === 'object' && data.data) ? data.data : data;
+            if (ok && payload && payload.success && redirectUrl) {
+                window.location.href = redirectUrl;
+            } else {
+                showLocalizedError(btn, extractErrorMessage(data));
+            }
+        })
+        .catch(() => {
+            showLocalizedError(btn, '');
+        });
     };
 
     if (window.Swal) {
         const swalConfig = document.querySelector('[data-swal-config]')?.dataset || {};
         window.Swal.fire({
             icon: 'warning',
+            title: (btn && btn.dataset.swalConfirmTitle) || swalConfig.swalTitle || '',
+            text: (btn && btn.dataset.swalConfirmText) || swalConfig.swalText || '',
             showCancelButton: true,
             confirmButtonText: swalConfig.swalConfirm || 'OK',
             cancelButtonText: swalConfig.swalCancel || ''
-        }).then(result => {
+        }).then((result) => {
             if (result.isConfirmed) executeDelete();
         });
     } else {
@@ -100,47 +223,181 @@ function deleteCollection(id) {
     }
 }
 
-function duplicateCollection(id) {
-    const config = getMediaConfig();
-    const baseUrl = config.collectionsUrl || '';
-    const redirectUrl = config.collectionsRedirect || '';
-    if (!baseUrl) return;
+function duplicateCollection(id, btn) {
+    if (promptGuestLogin(btn)) {
+        return Promise.resolve();
+    }
+    if (btn && btn.getAttribute('aria-busy') === 'true') {
+        return Promise.resolve();
+    }
 
-    fetch(baseUrl + '/' + id + '/duplicate', { method: 'POST' })
-        .then(res => res.json())
-        .then(data => {
-            if (data.success && data.list && redirectUrl) {
-                window.location.href = redirectUrl + '/' + data.list.id;
+    const config = getMediaConfig();
+    const baseUrl = (btn && btn.dataset.collectionsUrl) || config.collectionsUrl || '/api/v1/collections';
+    const redirectUrl = config.collectionsRedirect || '/lists/mine';
+    if (!baseUrl) {
+        return Promise.resolve();
+    }
+
+    if (btn) {
+        btn.setAttribute('aria-busy', 'true');
+    }
+
+    return fetch(baseUrl + '/' + id + '/duplicate', {
+        method: 'POST',
+        headers: buildMutatingHeaders({ 'Content-Type': 'application/json' })
+    })
+    .then((res) => res.json().catch(() => ({})).then((data) => ({ ok: res.ok, status: res.status, data })))
+    .then(({ ok, status, data }) => {
+        const payload = (data && typeof data === 'object' && data.data) ? data.data : data;
+        if (ok && payload && payload.success) {
+            const targetUrl = payload.redirect_url
+                || (payload.list && payload.list.slug ? '/collections/' + payload.list.slug : '')
+                || (payload.list && payload.list.id ? '/collections/' + payload.list.id : '')
+                || redirectUrl;
+            if (targetUrl) {
+                window.location.href = targetUrl;
             }
-        });
+            return;
+        }
+        if (status === 401 && btn && btn.dataset && btn.dataset.loginUrl) {
+            btn.dataset.guest = '1';
+            promptGuestLogin(btn);
+            return;
+        }
+        const errMsg = extractErrorMessage(data, btn && btn.dataset ? btn.dataset.swalErrorText : '');
+        showLocalizedError(btn, errMsg);
+    })
+    .catch(() => {
+        showLocalizedError(btn, btn && btn.dataset ? btn.dataset.swalErrorText : '');
+    })
+    .finally(() => {
+        if (btn) {
+            btn.removeAttribute('aria-busy');
+        }
+    });
 }
 
-function removeItem(listId, mediaItemId) {
+function removeItem(listId, mediaItemId, btn) {
     const config = getMediaConfig();
-    const baseUrl = config.collectionsUrl || '';
+    const baseUrl = config.collectionsUrl || '/api/v1/collections';
     if (!baseUrl) return;
 
-    fetch(baseUrl + '/' + listId + '/items/' + mediaItemId, { method: 'DELETE' })
-        .then(res => res.json())
-        .then(data => {
-            if (data.success) window.location.reload();
-        });
+    return fetch(baseUrl + '/' + listId + '/items/' + mediaItemId, {
+        method: 'DELETE',
+        headers: buildMutatingHeaders()
+    })
+    .then((res) => res.json().catch(() => ({})).then((data) => ({ ok: res.ok, data })))
+    .then(({ ok, data }) => {
+        const payload = (data && typeof data === 'object' && data.data) ? data.data : data;
+        if (ok && payload && payload.success) {
+            window.location.reload();
+        } else {
+            showLocalizedError(btn, extractErrorMessage(data));
+        }
+    })
+    .catch(() => {
+        showLocalizedError(btn, '');
+    });
 }
 
-function duplicateTierList(id) {
+function addMediaToCollection(listId, mediaItemId, btn) {
+    if (!listId || !mediaItemId) {
+        return Promise.resolve();
+    }
+    if (promptGuestLogin(btn)) {
+        return Promise.resolve();
+    }
     const config = getMediaConfig();
-    const baseUrl = config.duplicateTierListUrl || '';
-    if (!baseUrl) return;
+    const baseUrl = (btn && btn.dataset.collectionsUrl) || config.collectionsUrl || '/api/v1/collections';
+    if (btn) {
+        btn.setAttribute('aria-busy', 'true');
+    }
 
-    fetch(baseUrl + '/' + id + '/duplicate', { method: 'POST' })
-        .then(res => res.json())
-        .then(data => {
-            if (data.success && data.tier_list) {
-                const pattern = config.editUrlPattern || '';
-                const url = pattern ? pattern.replace('999999', String(data.tier_list.id)) : '';
-                if (url) window.location.href = url;
+    return fetch(baseUrl + '/' + encodeURIComponent(listId) + '/items', {
+        method: 'POST',
+        headers: buildMutatingHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ media_item_id: Number(mediaItemId) })
+    })
+    .then((res) => res.json().catch(() => ({})).then((data) => ({ ok: res.ok, data })))
+    .then(({ ok, data }) => {
+        const payload = (data && typeof data === 'object' && data.data) ? data.data : data;
+        if (ok && payload && payload.success) {
+            if (window.Swal && btn && btn.dataset && btn.dataset.swalSuccessText) {
+                window.Swal.fire({
+                    icon: 'success',
+                    title: btn.dataset.swalSuccessTitle || '',
+                    text: btn.dataset.swalSuccessText,
+                    timer: 1600,
+                    showConfirmButton: false
+                });
+            } else {
+                window.location.reload();
             }
-        });
+        } else {
+            showLocalizedError(btn, extractErrorMessage(data, btn && btn.dataset ? btn.dataset.swalErrorText : ''));
+        }
+    })
+    .catch(() => {
+        showLocalizedError(btn, btn && btn.dataset ? btn.dataset.swalErrorText : '');
+    })
+    .finally(() => {
+        if (btn) {
+            btn.removeAttribute('aria-busy');
+        }
+    });
+}
+
+function duplicateTierList(id, btn) {
+    if (promptGuestLogin(btn)) {
+        return Promise.resolve();
+    }
+    if (btn && btn.getAttribute('aria-busy') === 'true') {
+        return Promise.resolve();
+    }
+
+    const config = getMediaConfig();
+    const baseUrl = (btn && btn.dataset.duplicateTierListUrl) || config.duplicateTierListUrl || '/api/v1/tier-lists';
+    if (!baseUrl) {
+        return Promise.resolve();
+    }
+
+    if (btn) {
+        btn.setAttribute('aria-busy', 'true');
+    }
+
+    return fetch(baseUrl + '/' + id + '/duplicate', {
+        method: 'POST',
+        headers: buildMutatingHeaders({ 'Content-Type': 'application/json' })
+    })
+    .then((res) => res.json().catch(() => ({})).then((data) => ({ ok: res.ok, status: res.status, data })))
+    .then(({ ok, status, data }) => {
+        const payload = (data && typeof data === 'object' && data.data) ? data.data : data;
+        if (ok && payload && payload.success) {
+            const pattern = config.editUrlPattern || '';
+            const targetUrl = payload.redirect_url
+                || (pattern && payload.tier_list ? pattern.replace('999999', String(payload.tier_list.id)) : '')
+                || (payload.tier_list && payload.tier_list.id ? '/tier-lists/' + payload.tier_list.id + '/edit' : '');
+            if (targetUrl) {
+                window.location.href = targetUrl;
+            }
+            return;
+        }
+        if (status === 401 && btn && btn.dataset && btn.dataset.loginUrl) {
+            btn.dataset.guest = '1';
+            promptGuestLogin(btn);
+            return;
+        }
+        const errMsg = extractErrorMessage(data, btn && btn.dataset ? btn.dataset.swalErrorText : '');
+        showLocalizedError(btn, errMsg);
+    })
+    .catch(() => {
+        showLocalizedError(btn, btn && btn.dataset ? btn.dataset.swalErrorText : '');
+    })
+    .finally(() => {
+        if (btn) {
+            btn.removeAttribute('aria-busy');
+        }
+    });
 }
 
 function submitTemplate(e, id) {
@@ -163,21 +420,24 @@ function submitTemplate(e, id) {
 
     fetch(url, {
         method: method,
-        headers: { 'Content-Type': 'application/json' },
+        headers: buildMutatingHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
             title: title,
             description: desc,
             category: cat
         })
-    }).then(res => res.json()).then(data => {
-        if (data.success) {
+    })
+    .then((res) => res.json().catch(() => ({})).then((data) => ({ ok: res.ok, data })))
+    .then(({ ok, data }) => {
+        const payload = (data && typeof data === 'object' && data.data) ? data.data : data;
+        if (ok && payload && payload.success) {
             if (redirectUrl) window.location.href = redirectUrl;
-        } else if (window.Swal) {
-            window.Swal.fire({
-                icon: 'error',
-                text: data.error || ''
-            });
+        } else {
+            showLocalizedError(null, extractErrorMessage(data));
         }
+    })
+    .catch(() => {
+        showLocalizedError(null, '');
     });
 }
 
@@ -188,8 +448,8 @@ function testConnection(provider) {
 
     const separator = endpoint.includes('?') ? '&' : '?';
     fetch(endpoint + separator + 'provider=' + encodeURIComponent(provider))
-        .then(res => res.json())
-        .then(data => {
+        .then((res) => res.json())
+        .then((data) => {
             if (window.Swal) {
                 window.Swal.fire({
                     icon: data.success ? 'success' : 'error',
@@ -229,25 +489,7 @@ function toggleListLike(btn) {
         return;
     }
 
-    if (btn.dataset.guest === '1') {
-        const loginUrl = btn.dataset.loginUrl || '';
-        if (!loginUrl) {
-            return;
-        }
-        if (window.Swal) {
-            window.Swal.fire({
-                icon: 'info',
-                title: btn.dataset.swalLoginTitle || '',
-                text: btn.dataset.swalLoginText || '',
-                showCancelButton: true
-            }).then((res) => {
-                if (res.isConfirmed) {
-                    window.location.href = loginUrl;
-                }
-            });
-        } else {
-            window.location.href = loginUrl;
-        }
+    if (promptGuestLogin(btn)) {
         return;
     }
 
@@ -281,11 +523,9 @@ function toggleListLike(btn) {
 
     return fetch(apiUrl, {
         method: method,
-        headers: {
-            'Accept': 'application/json',
-            'Content-Type': 'application/json',
-            'X-Requested-With': 'XMLHttpRequest'
-        }
+        headers: buildMutatingHeaders({
+            'Content-Type': 'application/json'
+        })
     })
     .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
     .then(({ ok, data }) => {
@@ -303,7 +543,7 @@ function toggleListLike(btn) {
                 countEl.textContent = String(confirmedCount);
             }
         } else {
-            const errMsg = data && data.error ? data.error : btn.dataset.swalErrorText;
+            const errMsg = extractErrorMessage(data, btn.dataset.swalErrorText);
             rollbackLikeState(btn, wasLiked, prevCount, errMsg);
         }
     })
@@ -375,10 +615,20 @@ function fetchDiscoveryResults(url, pushState = true) {
         gridWrap.style.opacity = '1';
         if (skeleton) skeleton.classList.add('hidden');
         if (pushState) {
+            try {
+                const parsedUrl = new URL(url, window.location.origin);
+                const nextPath = parsedUrl.pathname + parsedUrl.search;
+                if (typeof sessionStorage !== 'undefined') {
+                    sessionStorage.setItem('htmx-current-path-for-history', nextPath);
+                }
+            } catch (_) {}
             window.history.pushState(null, '', url);
         }
         if (typeof window !== 'undefined' && window.DataSaver && typeof window.DataSaver.refreshMedia === 'function') {
             window.DataSaver.refreshMedia(gridWrap);
+        }
+        if (typeof window !== 'undefined' && typeof window.initAvatarFallbacks === 'function') {
+            window.initAvatarFallbacks(gridWrap);
         }
     })
     .catch((err) => {
@@ -418,6 +668,12 @@ function initMediaLibrary(root) {
                 return;
             }
 
+            const modalCloseBtn = e.target.closest('[data-modal-close]');
+            if (modalCloseBtn) {
+                closeSearchModal();
+                return;
+            }
+
             const openBtn = e.target.closest('[data-action="open-create-modal"]');
             if (openBtn) {
                 openCreateListModal();
@@ -432,7 +688,9 @@ function initMediaLibrary(root) {
 
             const removeBtn = e.target.closest('[data-action="remove-collection-item"]');
             if (removeBtn && removeBtn.dataset.listId && removeBtn.dataset.itemId) {
-                removeItem(Number(removeBtn.dataset.listId), Number(removeBtn.dataset.itemId));
+                e.preventDefault();
+                e.stopPropagation();
+                removeItem(Number(removeBtn.dataset.listId), Number(removeBtn.dataset.itemId), removeBtn);
                 return;
             }
 
@@ -444,25 +702,35 @@ function initMediaLibrary(root) {
 
             const deleteBtn = e.target.closest('[data-action="delete-collection"]');
             if (deleteBtn && deleteBtn.dataset.listId) {
-                deleteCollection(Number(deleteBtn.dataset.listId));
+                deleteCollection(Number(deleteBtn.dataset.listId), deleteBtn);
                 return;
             }
 
             const dupBtn = e.target.closest('[data-action="duplicate-collection"]');
             if (dupBtn && dupBtn.dataset.listId) {
-                duplicateCollection(Number(dupBtn.dataset.listId));
+                duplicateCollection(Number(dupBtn.dataset.listId), dupBtn);
                 return;
             }
 
             const dupTierBtn = e.target.closest('[data-action="duplicate-tier-list"]');
             if (dupTierBtn && dupTierBtn.dataset.tierlistId) {
-                duplicateTierList(Number(dupTierBtn.dataset.tierlistId));
+                duplicateTierList(Number(dupTierBtn.dataset.tierlistId), dupTierBtn);
+                return;
+            }
+
+            const addToColBtn = e.target.closest('[data-action="add-item-to-collection"]');
+            if (addToColBtn && addToColBtn.dataset.itemId) {
+                const selectEl = document.getElementById('detailCollectionSelect');
+                const listId = addToColBtn.dataset.listId || (selectEl ? selectEl.value : '');
+                if (listId) {
+                    addMediaToCollection(Number(listId), Number(addToColBtn.dataset.itemId), addToColBtn);
+                }
                 return;
             }
 
             const incBtn = e.target.closest('[data-action="increment-progress"]');
             if (incBtn && incBtn.dataset.entryId && incBtn.dataset.type) {
-                incrementProgress(Number(incBtn.dataset.entryId), incBtn.dataset.type);
+                incrementProgress(Number(incBtn.dataset.entryId), incBtn.dataset.type, incBtn);
                 return;
             }
 
@@ -497,6 +765,27 @@ function initMediaLibrary(root) {
             const resetFiltersBtn = e.target.closest('[data-action="reset-filters"]');
             if (resetFiltersBtn) {
                 e.preventDefault();
+                const searchEl = document.getElementById('mediaDiscoverySearchInput');
+                if (searchEl) {
+                    searchEl.value = '';
+                    const clearBtn = searchEl.parentElement ? searchEl.parentElement.querySelector('[data-action="clear-search"]') : null;
+                    if (clearBtn) clearBtn.classList.remove('is-visible');
+                }
+                document.querySelectorAll('.media-discovery-tab').forEach((t) => {
+                    t.classList.toggle('is-active', t.dataset.kind === 'all');
+                });
+                const resetSelects = [
+                    ['mediaFilterProfile', 'all'],
+                    ['mediaFilterVisibility', 'all'],
+                    ['mediaFilterSort', 'updated_desc']
+                ];
+                resetSelects.forEach(([id, val]) => {
+                    const sel = document.getElementById(id);
+                    if (sel && sel.value !== val) {
+                        sel.value = val;
+                        sel.dispatchEvent(new Event('update'));
+                    }
+                });
                 const rootEl = document.querySelector('[data-discovery-root]');
                 const resetUrl = rootEl && rootEl.dataset.indexUrl ? rootEl.dataset.indexUrl : window.location.pathname;
                 fetchDiscoveryResults(resetUrl, true);
@@ -515,8 +804,16 @@ function initMediaLibrary(root) {
             }
         });
 
-        window.addEventListener('popstate', () => {
+        window.addEventListener('popstate', (e) => {
+            if (e.state && e.state.htmx) {
+                return;
+            }
             if (document.querySelector('[data-discovery-root]')) {
+                try {
+                    if (typeof sessionStorage !== 'undefined') {
+                        sessionStorage.setItem('htmx-current-path-for-history', window.location.pathname + window.location.search);
+                    }
+                } catch (_) {}
                 fetchDiscoveryResults(window.location.href, false);
             }
         });
@@ -547,17 +844,22 @@ function initMediaLibrary(root) {
         el.style.backgroundColor = el.dataset.tierColor;
     });
 
+    const saverRegion = container.querySelector('[data-data-saver-region]') || (container instanceof Element && container.hasAttribute('data-data-saver-region') ? container : null);
     if (typeof window !== 'undefined' && window.DataSaver && typeof window.DataSaver.refreshMedia === 'function') {
-        const saverRegion = container.querySelector('[data-data-saver-region]');
         if (saverRegion) {
             window.DataSaver.refreshMedia(saverRegion);
         }
+    }
+    if (typeof window !== 'undefined' && typeof window.initAvatarFallbacks === 'function') {
+        window.initAvatarFallbacks(saverRegion || container);
     }
 }
 
 if (typeof window !== 'undefined') {
     window.initMediaLibrary = initMediaLibrary;
     window.toggleListLike = toggleListLike;
+    window.duplicateCollection = duplicateCollection;
+    window.duplicateTierList = duplicateTierList;
     window.buildDiscoveryQueryUrl = buildDiscoveryQueryUrl;
     window.fetchDiscoveryResults = fetchDiscoveryResults;
 }
@@ -566,6 +868,8 @@ if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
         initMediaLibrary,
         toggleListLike,
+        duplicateCollection,
+        duplicateTierList,
         buildDiscoveryQueryUrl,
         fetchDiscoveryResults,
         rollbackLikeState

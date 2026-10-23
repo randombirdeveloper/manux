@@ -58,4 +58,10 @@ final class PluginRuleCatalog
     {
         return $this->rules;
     }
+
+    public function getAllRules(): array
+    {
+        return $this->rules;
+    }
 }
+

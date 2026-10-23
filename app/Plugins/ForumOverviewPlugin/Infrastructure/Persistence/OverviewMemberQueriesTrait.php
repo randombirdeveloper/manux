@@ -28,7 +28,7 @@ trait OverviewMemberQueriesTrait
                       ->whereNull('u.deleted_at')
                       ->where('u.is_active', '=', 1);
                 }, 'u')
-                ->select('u.id', 'u.username', new Expression('MAX(s.last_seen_at) AS last_seen_at'))
+                ->select('u.id', 'u.username', 'u.avatar', new Expression('MAX(s.last_seen_at) AS last_seen_at'))
                 ->whereNull('s.revoked_at')
                 ->where('s.last_seen_at', '>=', $cutoff);
 
@@ -40,7 +40,7 @@ trait OverviewMemberQueriesTrait
                 }, 'tm');
             }
 
-            $rows = $builder->groupBy('u.id', 'u.username')
+            $rows = $builder->groupBy('u.id', 'u.username', 'u.avatar')
                 ->orderBy('last_seen_at', 'desc')
                 ->limit($limit)
                 ->get();
@@ -59,7 +59,7 @@ trait OverviewMemberQueriesTrait
 
             $builder = (new QueryBuilder($this->connection))
                 ->table('users', 'u')
-                ->select('u.id', 'u.username', 'u.created_at')
+                ->select('u.id', 'u.username', 'u.avatar', 'u.created_at')
                 ->whereNull('u.deleted_at')
                 ->where('u.is_active', '=', 1);
 
@@ -94,7 +94,7 @@ trait OverviewMemberQueriesTrait
                       ->whereNull('u.deleted_at')
                       ->where('u.is_active', '=', 1);
                 }, 'u')
-                ->select('u.id', 'u.username', new Expression('COUNT(p.id) AS post_count'))
+                ->select('u.id', 'u.username', 'u.avatar', new Expression('COUNT(p.id) AS post_count'))
                 ->whereNull('p.deleted_at');
 
             $this->applyTenantFilter($builder, 'p', $tenantId);
@@ -107,7 +107,7 @@ trait OverviewMemberQueriesTrait
                 }, 'tm');
             }
 
-            $rows = $builder->groupBy('u.id', 'u.username')
+            $rows = $builder->groupBy('u.id', 'u.username', 'u.avatar')
                 ->orderBy('post_count', 'desc')
                 ->limit($limit)
                 ->get();
@@ -130,7 +130,7 @@ trait OverviewMemberQueriesTrait
 
             $builder = (new QueryBuilder($this->connection))
                 ->table('users', 'u')
-                ->select('u.id', 'u.username', 'u.reputation')
+                ->select('u.id', 'u.username', 'u.avatar', 'u.reputation')
                 ->whereNull('u.deleted_at')
                 ->where('u.is_active', '=', 1)
                 ->where('u.reputation', '>', 0);

@@ -1,0 +1,63 @@
+<section class='panel pinned-thread-section forum-card' id='widget-{{ widget_id }}' data-widget-id='{{ widget_id }}' data-component='pinned-threads'>
+    <div class='panel__header'>
+        <h2 class='panel__title'>
+            <span class='panel__title-icon'>
+                <i class='fa-solid fa-thumbtack'></i>
+            </span>
+            <span>{{ title }}</span>
+        </h2>
+        <div class='panel__actions'>
+            <span class='badge badge--primary'>{{ pinned_count }}</span>
+            <button type='button' class='panel__collapse-btn' data-collapse-target='#{{ body_id }}' aria-controls='{{ body_id }}' data-collapse-storage='{{ storage_key }}' aria-expanded='true' aria-label='{{ collapse_label }}' data-collapse-expand-label='{{ expand_label }}' data-collapse-collapse-label='{{ collapse_label }}'>
+                <i class='fa-solid fa-chevron-up panel__collapse-icon'></i>
+            </button>
+        </div>
+    </div>
+    <div id='{{ body_id }}' class='pinned-threads-list threads-panel--single w-full' data-threads-list>
+        {% for item in items %}
+            <div class='thread-card thread-card--pinned' data-item-id='{{ item.id }}'>
+                <div class='thread-card__body'>
+                    <div class='thread-card__avatar-col user-avatar-wrap'>
+                        {% if item.author_avatar != '' %}
+                            <span class='avatar-fallback avatar-fallback--md hidden' data-avatar-fallback aria-hidden='true'>{{ item.initials }}</span>
+                            <img src='{{ item.author_avatar }}' alt='{{ item.author_name }}' class='thread-card__avatar user-avatar-img avatar' data-media-type='avatar' data-avatar-img />
+                        {% else %}
+                            <span class='avatar-fallback avatar-fallback--md' data-avatar-fallback>{{ item.initials }}</span>
+                        {% endif %}
+                    </div>
+                    <div class='thread-card__content'>
+                        <div class='thread-card__badges'>
+                            <span class='badge badge--primary'><i class='fa-solid fa-thumbtack mr-1'></i>{{ pinned_label }}</span>
+                            {% if item.prefix_name is not null %}
+                                <span class='badge badge--outline'>{{ item.prefix_name }}</span>
+                            {% endif %}
+                            {% if item.is_solved %}
+                                <span class='badge badge--success'><i class='fa-solid fa-check mr-1'></i>{{ solved_label }}</span>
+                            {% endif %}
+                            {% if item.is_locked %}
+                                <span class='badge badge--warning'><i class='fa-solid fa-lock mr-1'></i>{{ locked_label }}</span>
+                            {% endif %}
+                        </div>
+                        <h3 class='thread-card__title'>
+                            <a href='{{ item.thread_url }}'>{{ item.title }}</a>
+                        </h3>
+                        <div class='thread-card__meta'>
+                            <span class='thread-card__author'>{{ item.author_name }}</span>
+                            <span>&bull;</span>
+                            <span>{{ item.created_at }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class='thread-card__stats'>
+                    <div class='thread-card__replies'>
+                        <span class='thread-card__replies-count'>{{ item.reply_count_formatted }}</span> {{ replies_label }}
+                    </div>
+                    <span class='thread-card__views-badge'>
+                        <i class='fa-solid fa-eye text-primary'></i>
+                        <span>{{ item.view_count_formatted }}</span>
+                    </span>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>

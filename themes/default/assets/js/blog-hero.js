@@ -53,6 +53,14 @@ export function initBlogHero(scope = document) {
         const paginationEl = container.querySelector('.blog-hero-pagination') || container.querySelector('.swiper-pagination') || container.querySelector('.blog-slider__dots');
         const autoplayToggleBtn = container.querySelector('[data-hero-autoplay-toggle="true"]');
 
+        const docLang = (typeof document !== 'undefined' && document.documentElement?.lang || 'tr').toLowerCase();
+        const isTr = docLang.startsWith('tr');
+        const isDe = docLang.startsWith('de');
+        const prevMessage = prevEl?.getAttribute('aria-label') || (isTr ? 'Önceki slayt' : (isDe ? 'Vorherige Folie' : 'Previous slide'));
+        const nextMessage = nextEl?.getAttribute('aria-label') || (isTr ? 'Sonraki slayt' : (isDe ? 'Nächste Folie' : 'Next slide'));
+        const bulletMessage = isTr ? '{{index}}. slayta git' : (isDe ? 'Gehe zu Folie {{index}}' : 'Go to slide {{index}}');
+        const slideLabelMessage = isTr ? '{{index}} / {{slidesLength}}' : '{{index}} / {{slidesLength}}';
+
         const options = {
             modules: [Navigation, Pagination, Autoplay, A11y],
             slidesPerView: 1,
@@ -73,6 +81,10 @@ export function initBlogHero(scope = document) {
             },
             a11y: {
                 enabled: true,
+                prevSlideMessage: prevMessage,
+                nextSlideMessage: nextMessage,
+                paginationBulletMessage: bulletMessage,
+                slideLabelMessage: slideLabelMessage,
             },
         };
 

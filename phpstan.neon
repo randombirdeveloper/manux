@@ -1,33 +1,21 @@
+includes:
+    - phpstan-baseline.neon
+
 parameters:
     level: 8
     paths:
         - app
         - framework/src
+        - extensions
+        - services/marketplace/src
     excludePaths:
         - app/*/Resources/views/*
         - app/Plugins/*/Resources/views/*
+        - extensions/*/*/resources/views/*
     tmpDir: storage/phpstan
-    scanDirectories:
-        - extensions
     treatPhpDocTypesAsCertain: false
     reportUnmatchedIgnoredErrors: false
     ignoreErrors:
         - identifier: missingType.iterableValue
         - identifier: missingType.generics
         - identifier: missingType.parameter
-        - identifier: method.nonObject
-        - identifier: nullsafe.neverNull
-        - identifier: property.onlyWritten
-        - identifier: property.unusedType
-        - identifier: return.unusedType
-        - identifier: function.alreadyNarrowedType
-        - identifier: function.impossibleType
-        - identifier: nullCoalesce.offset
-        - identifier: nullCoalesce.property
-        - identifier: nullCoalesce.variable
-        - identifier: nullCoalesce.expr
-        - identifier: notIdentical.alwaysTrue
-        - identifier: identical.alwaysFalse
-        - identifier: booleanAnd.rightAlwaysTrue
-        - identifier: offsetAccess.nonOffsetAccessible
-        - identifier: property.notFound

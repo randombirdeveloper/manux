@@ -185,4 +185,5 @@ return [
     'content_missing_desc' => 'Das von Ihnen gesuchte Thema, die Kategorie oder der Inhalt wurde möglicherweise gelöscht, verschoben oder Sie verfügen nicht über die erforderlichen Berechtigungen.',
     'thread_missing_desc' => 'Das von Ihnen gesuchte Thema wurde möglicherweise gelöscht, verschoben oder Sie haben keine Berechtigung, es anzuzeigen. Bitte melden Sie sich an oder nutzen Sie die Suche, um andere Themen zu finden.',
     'thread_missing_title' => 'Thema nicht gefunden oder eingeschränkt',
+    'error_occurred' => 'Ein Fehler ist aufgetreten.',
 ];

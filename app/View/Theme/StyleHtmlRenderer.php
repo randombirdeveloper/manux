@@ -11,6 +11,7 @@ final class StyleHtmlRenderer
         $html = '';
         $hasGoogleFont = false;
         $hasCdnjs = false;
+        $hasJsdelivr = false;
 
         foreach ($enqueuedStyles as $asset) {
             $src = (string)($asset['src'] ?? '');
@@ -20,6 +21,9 @@ final class StyleHtmlRenderer
             if (str_contains($src, 'cdnjs.cloudflare.com')) {
                 $hasCdnjs = true;
             }
+            if (str_contains($src, 'cdn.jsdelivr.net')) {
+                $hasJsdelivr = true;
+            }
         }
 
         if ($hasGoogleFont && !$preconnectsRendered) {
@@ -28,10 +32,14 @@ final class StyleHtmlRenderer
         }
 
         if ($hasCdnjs && !$preconnectsRendered) {
-            $html .= "<link rel=\"preconnect\" href=\"https://cdnjs.cloudflare.com\">\n";
+            $html .= "<link rel=\"preconnect\" href=\"https://cdnjs.cloudflare.com\" crossorigin>\n";
         }
 
-        if ($hasGoogleFont || $hasCdnjs) {
+        if ($hasJsdelivr && !$preconnectsRendered) {
+            $html .= "<link rel=\"preconnect\" href=\"https://cdn.jsdelivr.net\" crossorigin>\n";
+        }
+
+        if ($hasGoogleFont || $hasCdnjs || $hasJsdelivr) {
             $preconnectsRendered = true;
         }
 
@@ -75,6 +83,14 @@ final class StyleHtmlRenderer
             return sanitize(asset(substr($src, 6)));
         }
 
+        if (str_starts_with($src, 'theme_asset_base:')) {
+            $path = substr($src, 17);
+            if (function_exists('theme_asset')) {
+                return sanitize(theme_asset($path, ThemeManifest::BASE_SLUG));
+            }
+            return sanitize('/themes/default/' . $path);
+        }
+
         if (str_starts_with($src, 'theme_asset:')) {
             $path = substr($src, 12);
             if (function_exists('theme_asset')) {
@@ -105,8 +121,13 @@ final class StyleHtmlRenderer
     public function getNavigationAssets(array $enqueuedStyles, array $enqueuedScripts, string $scope): array
     {
         $styles = [];
+        $seenStyleUrls = [];
         foreach ($enqueuedStyles as $handle => $asset) {
             $url = $this->resolveSrc((string)($asset['src'] ?? ''));
+            if (isset($seenStyleUrls[$url])) {
+                continue;
+            }
+            $seenStyleUrls[$url] = true;
             $safeHandle = sanitize((string)$handle);
             $styles[] = [
                 'handle' => $safeHandle,
@@ -117,8 +138,13 @@ final class StyleHtmlRenderer
         }
 
         $scripts = [];
+        $seenScriptUrls = [];
         foreach ($enqueuedScripts as $handle => $asset) {
             $url = $this->resolveSrc((string)($asset['src'] ?? ''));
+            if (isset($seenScriptUrls[$url])) {
+                continue;
+            }
+            $seenScriptUrls[$url] = true;
             $safeHandle = sanitize((string)$handle);
             $attr = (array)($asset['attributes'] ?? []);
             $type = (string)($attr['type'] ?? 'text/javascript');

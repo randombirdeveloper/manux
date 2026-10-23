@@ -1,8 +1,8 @@
 {% set updateUrl = route('admin.badges.update', {'id': badge.id}) %}
 {% set badgeForm = form_builder(updateUrl, 'POST')
     .setSubmitLabel(__('admin.common.save'))
-    .text('name', {'label': __('admin.modules.badges.name'), 'value': badge.name, 'required': true, 'icon': 'fa-award'})
-    .textarea('description', {'label': __('admin.modules.badges.description'), 'value': badge.description ?? '', 'rows': 3})
+    .text('name', {'label': __('admin.modules.badges.name'), 'value': __(badge.name ?? ''), 'required': true, 'icon': 'fa-award'})
+    .textarea('description', {'label': __('admin.modules.badges.description'), 'value': __(badge.description ?? ''), 'rows': 3})
     .number('min_reputation', {'label': __('admin.modules.badges.min_reputation'), 'value': badge.min_reputation ?? 0, 'icon': 'fa-star'})
     .toggle('is_active', {'label': __('admin.common.active'), 'checked': (badge.is_active is not empty)}) %}
 
@@ -11,7 +11,7 @@
         <div>
             <h1 class="text-2xl font-bold text-white flex items-center gap-3 m-0">
                 <i class="fa-solid fa-award text-brand-600"></i>
-                <span>{{ htmlspecialchars(__('admin.modules.badges.edit_badge')) }}: {{ htmlspecialchars(badge.name) }}</span>
+                <span>{{ htmlspecialchars(__('admin.modules.badges.edit_badge')) }}: {{ htmlspecialchars(__(badge.name ?? '')) }}</span>
             </h1>
         </div>
         <a href="{{ route('admin.badges') }}" class="bg-dark-surface hover:bg-dark-elevated text-dark-muted hover:text-white text-xs font-semibold px-4 py-2 rounded-lg border border-dark-border transition-all flex items-center gap-2">

@@ -13,6 +13,21 @@
     box-sizing: border-box;
 }
 
+.user-avatar-wrap[data-avatar-size="20"] { --avatar-size: 20px; font-size: 0.65rem; }
+.user-avatar-wrap[data-avatar-size="24"] { --avatar-size: 24px; font-size: 0.7rem; }
+.user-avatar-wrap[data-avatar-size="28"] { --avatar-size: 28px; font-size: 0.75rem; }
+.user-avatar-wrap[data-avatar-size="32"] { --avatar-size: 32px; font-size: 0.75rem; }
+.user-avatar-wrap[data-avatar-size="36"] { --avatar-size: 36px; font-size: 0.8rem; }
+.user-avatar-wrap[data-avatar-size="40"] { --avatar-size: 40px; font-size: 0.875rem; }
+.user-avatar-wrap[data-avatar-size="44"] { --avatar-size: 44px; font-size: 0.875rem; }
+.user-avatar-wrap[data-avatar-size="48"] { --avatar-size: 48px; font-size: 1rem; }
+.user-avatar-wrap[data-avatar-size="56"] { --avatar-size: 56px; font-size: 1rem; }
+.user-avatar-wrap[data-avatar-size="64"] { --avatar-size: 64px; font-size: 1.125rem; }
+.user-avatar-wrap[data-avatar-size="72"] { --avatar-size: 72px; font-size: 1.25rem; }
+.user-avatar-wrap[data-avatar-size="80"] { --avatar-size: 80px; font-size: 1.5rem; }
+.user-avatar-wrap[data-avatar-size="96"] { --avatar-size: 96px; font-size: 1.875rem; }
+.user-avatar-wrap[data-avatar-size="112"] { --avatar-size: 112px; font-size: 2.25rem; }
+
 .user-avatar-wrap--circle {
     border-radius: 9999px;
 }

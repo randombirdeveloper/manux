@@ -5,6 +5,7 @@
 {% elseif showShellFooter %}
 {{ render_partial('footer-content', _context) }}
 {% endif %}
+{{ hook('cookie_consent_banner') }}
 {{ render_partial('scripts', _context) }}
 </body>
 </html>

@@ -16,8 +16,8 @@ class ReportApiController extends ApiController
 
     public function __construct(?ReportManager $reportManager = null, ?Translator $translator = null)
     {
-        $this->reportManager = $reportManager ?? app(ReportManager::class);
-        $this->translator = $translator ?? app(Translator::class);
+        $this->reportManager = $reportManager ?? $this->resolveService(ReportManager::class);
+        $this->translator = $translator ?? $this->resolveService(Translator::class);
     }
 
     public function store(Psr7Request $request): Psr7Response

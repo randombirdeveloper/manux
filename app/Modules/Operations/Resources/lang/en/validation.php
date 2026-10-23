@@ -56,4 +56,5 @@ return [
     'dns_resolution_failed' => 'Could not resolve the domain name.',
     'private_ip_forbidden' => 'Private and local network addresses are forbidden.',
     'given_data_invalid' => 'The given data was invalid.',
+    'invalid_image' => 'The uploaded file is not a valid image.',
 ];

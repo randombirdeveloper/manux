@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Forum\Application\Query;
 
-use App\Domain\Repositories\ThreadRepositoryInterface;
-use App\Domain\Repositories\UserRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 
 final class GetForumStatsQueryHandler
 {

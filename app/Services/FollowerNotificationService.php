@@ -7,9 +7,9 @@ namespace App\Services;
 use App\Domain\Entities\NotificationEntity;
 use App\Domain\Entities\Thread;
 use App\Domain\Entities\User;
-use App\Domain\Repositories\ThreadRepositoryInterface;
-use App\Domain\Repositories\UserFollowRepositoryInterface;
 use App\I18n\Translator;
+use App\Domain\Repositories\UserFollowRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\Modules\Messaging\Domain\Repository\NotificationRepositoryInterface;
 

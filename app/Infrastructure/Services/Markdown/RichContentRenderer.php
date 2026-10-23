@@ -21,8 +21,8 @@ use League\CommonMark\MarkdownConverter;
 
 final class RichContentRenderer implements RichContentRendererInterface
 {
-    private MarkdownConverter $converter;
-    private MarkdownConverter $htmlConverter;
+    private MarkdownConverter|NativeMarkdownConverter $converter;
+    private MarkdownConverter|NativeMarkdownConverter $htmlConverter;
     private EmbedContentProcessor $embedProcessor;
     private SpoilerContentProcessor $spoilerProcessor;
     private LegacyContentProcessor $legacyProcessor;
@@ -34,35 +34,40 @@ final class RichContentRenderer implements RichContentRendererInterface
         ?LegacyContentProcessor $legacyProcessor = null,
         ?RichContentSanitizer $sanitizer = null
     ) {
-        $config = [
-            'html_input' => 'escape',
-            'allow_unsafe_links' => false,
-            'max_nesting_level' => 15,
-        ];
+        if (class_exists(MarkdownConverter::class) && class_exists(Environment::class)) {
+            $config = [
+                'html_input' => 'escape',
+                'allow_unsafe_links' => false,
+                'max_nesting_level' => 15,
+            ];
 
-        $environment = new Environment($config);
-        $environment->addExtension(new CommonMarkCoreExtension());
-        $environment->addExtension(new TableExtension());
-        $environment->addExtension(new TaskListExtension());
-        $environment->addExtension(new StrikethroughExtension());
-        $environment->addExtension(new AutolinkExtension());
+            $environment = new Environment($config);
+            $environment->addExtension(new CommonMarkCoreExtension());
+            $environment->addExtension(new TableExtension());
+            $environment->addExtension(new TaskListExtension());
+            $environment->addExtension(new StrikethroughExtension());
+            $environment->addExtension(new AutolinkExtension());
 
-        $this->converter = new MarkdownConverter($environment);
+            $this->converter = new MarkdownConverter($environment);
 
-        $htmlConfig = [
-            'html_input' => 'allow',
-            'allow_unsafe_links' => false,
-            'max_nesting_level' => 15,
-        ];
+            $htmlConfig = [
+                'html_input' => 'allow',
+                'allow_unsafe_links' => false,
+                'max_nesting_level' => 15,
+            ];
 
-        $htmlEnvironment = new Environment($htmlConfig);
-        $htmlEnvironment->addExtension(new CommonMarkCoreExtension());
-        $htmlEnvironment->addExtension(new TableExtension());
-        $htmlEnvironment->addExtension(new TaskListExtension());
-        $htmlEnvironment->addExtension(new StrikethroughExtension());
-        $htmlEnvironment->addExtension(new AutolinkExtension());
+            $htmlEnvironment = new Environment($htmlConfig);
+            $htmlEnvironment->addExtension(new CommonMarkCoreExtension());
+            $htmlEnvironment->addExtension(new TableExtension());
+            $htmlEnvironment->addExtension(new TaskListExtension());
+            $htmlEnvironment->addExtension(new StrikethroughExtension());
+            $htmlEnvironment->addExtension(new AutolinkExtension());
 
-        $this->htmlConverter = new MarkdownConverter($htmlEnvironment);
+            $this->htmlConverter = new MarkdownConverter($htmlEnvironment);
+        } else {
+            $this->converter = new NativeMarkdownConverter(false);
+            $this->htmlConverter = new NativeMarkdownConverter(true);
+        }
 
         $registry = $embedRegistry ?? (function_exists('app') && app()->has(EmbedProviderRegistryInterface::class) ? app(EmbedProviderRegistryInterface::class) : new EmbedProviderRegistry());
         $this->embedProcessor = new EmbedContentProcessor($registry);

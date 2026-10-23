@@ -170,8 +170,10 @@ class FeedContentHydrator
             ->select(
                 'f.thread_id',
                 'f.title',
+                't.title as raw_thread_title',
                 'f.slug',
                 'f.safe_excerpt',
+                't.content as raw_thread_content',
                 'f.reply_count',
                 'f.view_count',
                 'f.like_count',
@@ -208,6 +210,15 @@ class FeedContentHydrator
         $rows = $qb->get();
         $map = [];
         foreach ($rows as $row) {
+            $rawTitle = trim((string)($row['raw_thread_title'] ?? ''));
+            if ($rawTitle !== '' && (str_starts_with($rawTitle, 'i18n:') || str_starts_with($rawTitle, '{')) && function_exists('localized_value')) {
+                $row['title'] = (string)localized_value($rawTitle);
+            }
+            $rawContent = trim((string)($row['raw_thread_content'] ?? ''));
+            if ($rawContent !== '' && (str_starts_with($rawContent, 'i18n:') || str_starts_with($rawContent, '{'))) {
+                $row['safe_excerpt'] = (new FeedExcerptService())->generateExcerpt($rawContent);
+            }
+            unset($row['raw_thread_title'], $row['raw_thread_content']);
             $authorName = !empty($row['guest_author_name'])
                 ? (string)$row['guest_author_name']
                 : (!empty($row['author_name']) ? (string)$row['author_name'] : '');

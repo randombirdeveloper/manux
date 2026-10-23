@@ -12,7 +12,7 @@ use App\Cqrs\Commands\Forum\CreateThreadCommand;
 use App\Cqrs\Commands\Forum\RecordThreadViewCommand;
 use App\Cqrs\Commands\Forum\UpdateThreadCommand;
 use App\Domain\Repositories\ReadPositionRepositoryInterface;
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Http\Controllers\Web\Forum\ThreadDetailDependencies;
 use App\Http\Controllers\Web\Forum\ThreadDetailPresenter;
 use App\Http\Controllers\Web\Forum\ThreadMutationController;
 use App\Http\Psr7Request;
@@ -25,6 +25,7 @@ use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\ThreadPrefixRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\Settings\SettingsSchemaManager;
 use App\View\PageBuilder\PageBuilderRenderer;
 use App\View\PageBuilder\PageType;
@@ -65,18 +66,20 @@ class ThreadWebController
             $translator,
             $view,
             $commandBus,
-            $posts,
-            $categories,
-            $prefixes,
-            $aiSummaries,
-            $reactions,
-            $users,
-            $settings,
-            $aiDefaultEnabled,
-            $userPreferences,
-            $this->readPositions,
-            $this->authorization,
-            $this->renderer
+            $this->renderer,
+            new ThreadDetailDependencies(
+                posts: $posts,
+                categories: $categories,
+                prefixes: $prefixes,
+                aiSummaries: $aiSummaries,
+                reactions: $reactions,
+                users: $users,
+                settings: $settings,
+                aiDefaultEnabled: $aiDefaultEnabled,
+                userPreferences: $userPreferences,
+                readPositions: $this->readPositions,
+                authorization: $this->authorization
+            )
         );
 
         $this->mutationController = new ThreadMutationController(
@@ -136,8 +139,11 @@ class ThreadWebController
             $this->posts
         );
 
+        $canManageCategories = $this->authorization !== null && $currentUserId > 0 && $this->authorization->allows($currentUserId, \App\Domain\Enums\SystemCapability::CATEGORY_MANAGE);
         $category = $categoryId !== null ? $this->categories?->find($categoryId) : null;
-        $categoriesList = $this->categories?->findAll() ?? [];
+        $categoriesList = $canManageCategories
+            ? ($this->categories?->findAll() ?? [])
+            : ($this->categories?->findBy(['is_active' => 1]) ?? []);
 
         $contextData = [
             'threads' => $threadViews,

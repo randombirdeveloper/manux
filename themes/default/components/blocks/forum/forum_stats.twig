@@ -1,0 +1,21 @@
+<section class="site-statistics-section site-statistics-section--minimal w-full{% if is_compact %} site-statistics-section--compact{% endif %}" aria-label="{{ title }}" data-widget-id="forum-stats" data-component="forum-stats">
+    <div class="statistics-shell statistics-shell--minimal{% if is_compact %} statistics-shell-compact{% endif %} forum-card panel">
+        <div class="panel__header statistics-header">
+            <h2 class="panel__title statistics-header__title">
+                <span class="panel__title-icon statistics-header__icon">
+                    <i class="fa-solid fa-chart-pie" aria-hidden="true"></i>
+                </span>
+                <span>{{ title }}</span>
+            </h2>
+            <div class="panel__actions">
+                <button type="button" class="panel__collapse-btn" data-collapse-target="#{{ body_id }}" aria-controls="{{ body_id }}" data-collapse-storage="{{ storage_key }}" aria-expanded="true" aria-label="{{ collapse_label }}" data-collapse-expand-label="{{ expand_label }}" data-collapse-collapse-label="{{ collapse_label }}">
+                    <i class="fa-solid fa-chevron-up panel__collapse-icon" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+        <div id="{{ body_id }}" class="panel__body">
+            {{ metric_grid_html|raw }}
+            {{ latest_members_html|raw }}
+        </div>
+    </div>
+</section>

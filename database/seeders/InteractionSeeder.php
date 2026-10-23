@@ -84,6 +84,38 @@ class InteractionSeeder extends Seeder
                         $em->persist($msg);
                     }
                 }
+
+                $dmConv = $em->findOneBy(\App\Domain\Entities\DmConversation::class, ['title' => $cData['title']]);
+                if ($dmConv === null) {
+                    $dmConv = new \App\Domain\Entities\DmConversation();
+                    $dmConv->title = $cData['title'];
+                    $dmConv->tenant_id = 0;
+                    $dmConv->created_at = date('Y-m-d H:i:s');
+                    $dmConv->updated_at = date('Y-m-d H:i:s');
+                    $em->persist($dmConv);
+                    $em->flush();
+
+                    $participantIds = array_values(array_unique(array_map(
+                        static fn (array $m): int => (int)$m['sender_id'],
+                        $cData['messages']
+                    )));
+                    foreach ($participantIds as $pUid) {
+                        $dmPart = new \App\Domain\Entities\DmParticipant();
+                        $dmPart->conversation_id = (int)$dmConv->id;
+                        $dmPart->user_id = $pUid;
+                        $em->persist($dmPart);
+                    }
+
+                    foreach ($cData['messages'] as $mData) {
+                        $dmMsg = new \App\Domain\Entities\DmMessage();
+                        $dmMsg->conversation_id = (int)$dmConv->id;
+                        $dmMsg->sender_id = (int)$mData['sender_id'];
+                        $dmMsg->body = (string)$mData['message'];
+                        $dmMsg->is_read = 0;
+                        $dmMsg->created_at = date('Y-m-d H:i:s');
+                        $em->persist($dmMsg);
+                    }
+                }
             }
         }
         $em->flush();

@@ -110,31 +110,41 @@ final class SlotRegistry
                 }
 
                 $props = array_merge($item['props'], $context);
+                $ownerString = is_string($owner) ? $owner : null;
 
-                if (isset($item['template']) && is_string($item['template'])) {
-                    $container = Container::getInstance();
-                    $engine = $container !== null && $container->has(TemplateEngine::class)
-                        ? $container->get(TemplateEngine::class)
-                        : new TemplateEngine();
-                    $html .= $engine->render($item['template'], $props, null);
-                    continue;
-                }
+                $html .= \App\Core\Isolation\PluginExecutionSandbox::executeSlot(
+                    $ownerString,
+                    $slotName,
+                    static function () use ($item, $handler, $props): string {
+                        if (isset($item['template']) && is_string($item['template'])) {
+                            $container = Container::getInstance();
+                            $engine = $container !== null && $container->has(TemplateEngine::class)
+                                ? $container->get(TemplateEngine::class)
+                                : new TemplateEngine();
+                            return $engine->render($item['template'], $props, null);
+                        }
 
-                if (is_string($handler) && class_exists($handler)) {
-                    $instance = Container::getInstance()->has($handler)
-                        ? Container::getInstance()->get($handler)
-                        : new $handler();
+                        if (is_string($handler) && class_exists($handler)) {
+                            $instance = Container::getInstance()->has($handler)
+                                ? Container::getInstance()->get($handler)
+                                : new $handler();
 
-                    if ($instance instanceof ComponentInterface) {
-                        $html .= $instance->render($props);
-                    } elseif (is_object($instance) && is_callable([$instance, 'render'])) {
-                        $html .= (string)$instance->render($props);
-                    } elseif (is_callable($instance)) {
-                        $html .= (string)$instance($props);
+                            if ($instance instanceof ComponentInterface) {
+                                return $instance->render($props);
+                            }
+                            if (is_object($instance) && is_callable([$instance, 'render'])) {
+                                return (string)$instance->render($props);
+                            }
+                            if (is_callable($instance)) {
+                                return (string)$instance($props);
+                            }
+                        } elseif (is_callable($handler)) {
+                            return (string)call_user_func($handler, $props);
+                        }
+
+                        return '';
                     }
-                } elseif (is_callable($handler)) {
-                    $html .= (string)call_user_func($handler, $props);
-                }
+                );
             }
         }
 

@@ -24,7 +24,7 @@ final class ViewRenderer
 
     public static function capture(string $filePath, array $data = []): string
     {
-        [$resolvedPath, $templateId, $engine] = self::resolveThemeAware($filePath);
+        [$resolvedPath, $templateId, $engine] = self::resolveThemeAware($filePath, $data);
         if (!file_exists($resolvedPath)) {
             return '';
         }
@@ -70,14 +70,15 @@ final class ViewRenderer
         echo self::capture($filePath, $data);
     }
 
-    private static function resolveThemeAware(string $filePath): array
+    private static function resolveThemeAware(string $filePath, array $data = []): array
     {
         $resolvedPath = self::resolve($filePath);
         $container = \App\Core\Container::getInstance();
         $engine = $container !== null && $container->has(TemplateEngine::class)
             ? $container->get(TemplateEngine::class)
             : null;
-        $themeManager = $engine?->getThemeManager() ?? ($container !== null && $container->has(ThemeManager::class)
+        $dataThemeManager = ($data['themeManager'] ?? null) instanceof ThemeManager ? $data['themeManager'] : null;
+        $themeManager = $dataThemeManager ?? $engine?->getThemeManager() ?? ($container !== null && $container->has(ThemeManager::class)
             ? $container->get(ThemeManager::class)
             : null);
 
@@ -100,7 +101,9 @@ final class ViewRenderer
 
         $themeResolved = $themeManager->resolveTemplate($templateId);
         if (is_file($themeResolved) && $themeResolved !== $resolvedPath) {
-            $activeEngine = $engine ?? new TemplateEngine($themeManager);
+            $activeEngine = ($engine !== null && $engine->getThemeManager()->getActiveTheme() === $themeManager->getActiveTheme())
+                ? $engine
+                : new TemplateEngine($themeManager);
             return [$themeResolved, $templateId, $activeEngine];
         }
 

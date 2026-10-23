@@ -1,0 +1,62 @@
+<div class='panel last-topics' id='widget-{{ widget_id }}' data-widget-id='{{ widget_id }}' data-component='last-topics'>
+    <div class='panel__header'>
+        <h2 class='panel__title'>
+            <span class='panel__title-icon'>
+                <i class='fa-solid fa-clock-rotate-left'></i>
+            </span>
+            <span>{{ title }}</span>
+        </h2>
+        <div class='panel__actions'>
+            <span class='badge badge--secondary'>{{ topics_count }} {{ topics_label }}</span>
+            <button type='button' class='panel__collapse-btn' data-collapse-target='#{{ body_id }}' data-collapse-storage='collapse_{{ body_id }}' aria-expanded='true' aria-label='{{ title }}'>
+                <i class='fa-solid fa-chevron-up panel__collapse-icon'></i>
+            </button>
+        </div>
+    </div>
+    <div id='{{ body_id }}' class='last-topics__body'>
+        {% if has_error %}
+            <div class='last-topics__error'>
+                <p class='last-topics__error-message'>{{ error_msg }}</p>
+                <a href='{{ all_topics_url }}' class='btn btn--sm btn--outline'>{{ retry_label }}</a>
+            </div>
+        {% elseif items is empty %}
+            <div class='p-3 last-topics__empty'>{{ empty_card_html|raw }}</div>
+        {% else %}
+            <div class='last-topics__list'>
+                {% for item in items %}
+                    <article class='last-topics__item' data-item-id='{{ item.id }}'>
+                        <div class='last-topics__item-avatar'>
+                            {% if item.author_avatar != '' %}
+                                <img src='{{ item.author_avatar }}' alt='{{ item.author_name }}' class='last-topics__avatar' />
+                            {% else %}
+                                <span class='avatar-fallback avatar-fallback--sm'>{{ item.initials }}</span>
+                            {% endif %}
+                        </div>
+                        <div class='last-topics__item-content'>
+                            <h3 class='last-topics__item-title'>
+                                <a href='{{ item.thread_url }}'>{{ item.title }}</a>
+                            </h3>
+                            <div class='last-topics__item-meta'>
+                                {% if item.cat_name != '' and item.cat_url != '' %}
+                                    <a href='{{ item.cat_url }}' class='last-topics__item-category'>{{ item.cat_name }}</a><span class='last-topics__separator'>&bull;</span>
+                                {% endif %}
+                                <span class='last-topics__item-author'>{{ item.author_name }}</span>
+                                <span class='last-topics__separator'>&bull;</span>
+                                <time class='last-topics__item-time' datetime='{{ item.created_at }}'>{{ item.created_at }}</time>
+                            </div>
+                        </div>
+                        <div class='last-topics__item-replies' title='{{ item.reply_count }} {{ replies_label }}'>
+                            <i class='fa-regular fa-comment'></i>
+                            <span>{{ item.reply_count }}</span>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% endif %}
+        <div class='last-topics__footer'>
+            <a href='{{ all_topics_url }}' class='last-topics__view-all'>
+                <span>{{ view_all_label }}</span>
+            </a>
+        </div>
+    </div>
+</div>

@@ -60,14 +60,21 @@ class LoginWebController
         $remember = !empty($body['remember']);
         $returnTo = AuthHelper::sanitizeReturnTo((string)($body['return_to'] ?? ($body['return'] ?? '')));
 
-        $serverParams = $request->getServerParams();
-        $ipAddress = (string)($serverParams['REMOTE_ADDR'] ?? '0.0.0.0');
+        $ipAddress = (new \App\Security\ClientIpResolver())->resolve($request);
         $userAgent = (string)($request->getHeaderLine('User-Agent'));
         $country = (string)($request->getHeaderLine('CF-IPCountry'));
         $city = (string)($request->getHeaderLine('X-Geo-City'));
 
         $decision = $this->loginSecurity?->inspect($identifier, $ipAddress) ?? ['retry_after' => 0, 'captcha_required' => false];
-        if ((int)$decision['retry_after'] > 0 || ((bool)$decision['captcha_required'] && empty($body['captcha_verified']))) {
+        $captchaToken = (string)($body['captcha_token'] ?? ($body['g-recaptcha-response'] ?? ($body['cf-turnstile-response'] ?? '')));
+        $captchaValid = true;
+        if ((bool)$decision['captcha_required']) {
+            $verifier = (function_exists('app') && app()->has(\App\Application\Contracts\CaptchaProviderInterface::class))
+                ? app(\App\Application\Contracts\CaptchaProviderInterface::class)
+                : \App\Security\CaptchaVerifier::createNative();
+            $captchaValid = $verifier->verify($captchaToken, $ipAddress);
+        }
+        if ((int)$decision['retry_after'] > 0 || !$captchaValid) {
             $errorMessage = (bool)$decision['captcha_required']
                 ? $this->trans('plugins.security_enhancements.captcha_required')
                 : $this->trans('auth.too_many_attempts', ['seconds' => (int)$decision['retry_after']]);

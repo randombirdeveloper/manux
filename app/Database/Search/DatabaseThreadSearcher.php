@@ -70,13 +70,17 @@ final class DatabaseThreadSearcher
         if ($sort === 'newest') {
             $qb->orderBy('p.id', 'DESC');
         } elseif ($isRelevance) {
-            $escPhrase = addslashes($phraseQuery);
-            $escLike = addslashes($likeQuery);
-            $qb->orderByRaw("(CASE
-                WHEN p.content LIKE '{$escPhrase}' THEN 1
-                WHEN p.content LIKE '{$escLike}' THEN 2
-                ELSE 3
-            END) ASC, p.id ASC");
+            $qb->orderByRaw(
+                "(CASE
+                    WHEN p.content LIKE :ord_phrase THEN 1
+                    WHEN p.content LIKE :ord_like THEN 2
+                    ELSE 3
+                END) ASC, p.id ASC",
+                [
+                    'ord_phrase' => $phraseQuery,
+                    'ord_like' => $likeQuery,
+                ]
+            );
         } else {
             $qb->orderBy('p.id', 'ASC');
         }

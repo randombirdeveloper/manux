@@ -1,0 +1,2965 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Call to function method_exists\(\) with Framework\\Adapter\\State\\DatabaseExtensionStateStore and ''activate'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Adapters/AppExtensionStateStore.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Core\\Container and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Adapters/Extension/ExtensionFeatureAvailability.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 2
+			path: app/Adapters/Template/Twig/ManuxExtension.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Core\\Container and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Adapters/Template/Twig/ManuxExtension.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type App\\Core\\Container\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Adapters/Template/Twig/ManuxExtension.php
+
+		-
+			message: '#^Method App\\Adapters\\Template\\Twig\\TwigUtilityRuntime\:\:absVal\(\) never returns int so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Adapters/Template/Twig/TwigUtilityRuntime.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>revision" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Application/Admin/Localization/LocalizationPolicyCommandService.php
+
+		-
+			message: '#^Offset 0 on list\<array\> on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 3
+			path: app/Application/Admin/Theme/AdminLoginAppearanceService.php
+
+		-
+			message: '#^Cannot call method authenticate\(\) on App\\Application\\Contracts\\SessionAuthenticatorInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Application/Auth/AuthenticationFlowService.php
+
+		-
+			message: '#^Cannot call method clear\(\) on App\\Application\\Contracts\\SessionAuthenticatorInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Application/Auth/AuthenticationFlowService.php
+
+		-
+			message: '#^Cannot call method createRememberToken\(\) on App\\Application\\Auth\\RememberLoginService\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Application/Auth/AuthenticationFlowService.php
+
+		-
+			message: '#^Cannot call method revokeCurrentDevice\(\) on App\\Application\\Auth\\RememberLoginService\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Application/Auth/AuthenticationFlowService.php
+
+		-
+			message: '#^Cannot call method setCookie\(\) on App\\Application\\Auth\\RememberLoginService\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Application/Auth/AuthenticationFlowService.php
+
+		-
+			message: '#^Cannot call method markAsUsed\(\) on App\\Modules\\IdentityAccess\\Domain\\Repository\\EmailVerificationTokenRepositoryInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Application/Auth/EmailVerificationService.php
+
+		-
+			message: '#^Cannot call method save\(\) on App\\Modules\\IdentityAccess\\Domain\\Repository\\UserRepositoryInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Application/Auth/EmailVerificationService.php
+
+		-
+			message: '#^Cannot call method authenticate\(\) on App\\Application\\Contracts\\SessionAuthenticatorInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Application/Auth/RegistrationFlowService.php
+
+		-
+			message: '#^Cannot call method dispatch\(\) on App\\Cqrs\\Outbox\\OutboxDispatcher\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Application/Auth/RegistrationFlowService.php
+
+		-
+			message: '#^Cannot call method findByEmail\(\) on App\\Modules\\IdentityAccess\\Domain\\Repository\\UserRepositoryInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Application/Auth/RegistrationFlowService.php
+
+		-
+			message: '#^Cannot call method findByUsername\(\) on App\\Modules\\IdentityAccess\\Domain\\Repository\\UserRepositoryInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Application/Auth/RegistrationFlowService.php
+
+		-
+			message: '#^Cannot call method getSetting\(\) on App\\Settings\\SettingsSchemaManager\|null\.$#'
+			identifier: method.nonObject
+			count: 4
+			path: app/Application/Auth/RegistrationFlowService.php
+
+		-
+			message: '#^Cannot call method save\(\) on App\\Modules\\IdentityAccess\\Domain\\Repository\\UserRepositoryInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Application/Auth/RegistrationFlowService.php
+
+		-
+			message: '#^Cannot call method sendVerificationEmail\(\) on App\\Application\\Auth\\EmailVerificationService\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Application/Auth/RegistrationFlowService.php
+
+		-
+			message: '#^Cannot call method validate\(\) on App\\Application\\Auth\\PasswordPolicyService\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Application/Auth/RegistrationFlowService.php
+
+		-
+			message: '#^Property App\\Application\\Moderation\\UserModerationPermissionValidator\:\:\$roles is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Application/Moderation/UserModerationPermissionValidator.php
+
+		-
+			message: '#^Property App\\Domain\\Entities\\User\:\:\$role_id \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Application/Moderation/UserModerationPermissionValidator.php
+
+		-
+			message: '#^Cannot call method findBySlug\(\) on App\\Modules\\IdentityAccess\\Domain\\Repository\\PermissionRepositoryInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Auth/RbacEngine.php
+
+		-
+			message: '#^Cannot call method findPermissionsByRole\(\) on App\\Modules\\IdentityAccess\\Domain\\Repository\\RolePermissionRepositoryInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Auth/RbacEngine.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>labelKey" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Auth/RbacEngine.php
+
+		-
+			message: '#^Property App\\Cache\\CounterCacheManager\:\:\$cache is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Cache/CounterCacheManager.php
+
+		-
+			message: '#^Cannot call method getConflicts\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Console/Commands/Extension/ExtensionDoctorCommand.php
+
+		-
+			message: '#^Cannot call method getRequired\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Console/Commands/Extension/ExtensionDoctorCommand.php
+
+		-
+			message: '#^Cannot call method getConflicts\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Console/Commands/Extension/ExtensionInfoCommand.php
+
+		-
+			message: '#^Cannot call method getOptional\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Console/Commands/Extension/ExtensionInfoCommand.php
+
+		-
+			message: '#^Cannot call method getRequired\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Console/Commands/Extension/ExtensionInfoCommand.php
+
+		-
+			message: '#^Cannot call method getRevision\(\) on bool\|Framework\\Contracts\\Extension\\ExtensionStateSnapshot\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Console/Commands/ExtensionStateImportCommand.php
+
+		-
+			message: '#^Property App\\Console\\Commands\\FeedReindexCommand\:\:\$translator is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Console/Commands/FeedReindexCommand.php
+
+		-
+			message: '#^Property App\\Console\\Commands\\ReconcileFeedIndexCommand\:\:\$translator is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Console/Commands/ReconcileFeedIndexCommand.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between mixed and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 5
+			path: app/Core/EnvReader.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Core\\Container and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Core/FeatureFlagManager.php
+
+		-
+			message: '#^Static property App\\Core\\Monitoring\\TraceContext\:\:\$currentTenantId \(string\|null\) is never assigned null so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: app/Core/Monitoring/TraceContext.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Core\\Container and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 3
+			path: app/Core/Routing/LocalizedPathResolver.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Core\\Container and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Core/Routing/RouteCatalog.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Core\\Container and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 3
+			path: app/Core/Routing/RouteRegistrar.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Core\\Container and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 2
+			path: app/Core/View/ViewResolver.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Core\\Container and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Cqrs/Commands/Category/CreateCategoryHandler.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Core\\Container and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Cqrs/Commands/Category/DeleteCategoryHandler.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Core\\Container and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Cqrs/Commands/Category/UpdateCategoryHandler.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Core\\Container and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Cqrs/Commands/Conversation/StartConversationHandler.php
+
+		-
+			message: '#^Cannot call method save\(\) on App\\Modules\\Forum\\Domain\\Repository\\PostRepositoryInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Cqrs/Commands/CreateThreadHandler.php
+
+		-
+			message: '#^Cannot call method save\(\) on App\\Modules\\Forum\\Domain\\Repository\\ThreadRepositoryInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Cqrs/Commands/CreateThreadHandler.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Application\\Contracts\\PrincipalAuthorizationInterface and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Cqrs/Commands/DeleteThreadHandler.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>thread_id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Cqrs/Commands/Reaction/ReactToPostHandler.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>user_id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Cqrs/Commands/Reaction/ReactToPostHandler.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between App\\Application\\Contracts\\PrincipalAuthorizationInterface and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Cqrs/Commands/UpdateThreadHandler.php
+
+		-
+			message: '#^Cannot call method execute\(\) on App\\Database\\MemoryPdoStatement\|PDOStatement\|false\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Database/MigrationDatabase.php
+
+		-
+			message: '#^Cannot call method fetchColumn\(\) on App\\Database\\MemoryPdoStatement\|PDOStatement\|false\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Database/MigrationDatabase.php
+
+		-
+			message: '#^Cannot call method getConnection\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Database/Repositories/DatabaseEmailVerificationTokenRepository.php
+
+		-
+			message: '#^Cannot call method getConnection\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Database/Repositories/DatabaseRememberLoginTokenRepository.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Database/Search/DatabaseSearchService.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Database/Search/DatabaseThreadSearcher.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Domain/Entities/OutboxMessage.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Core\\Container and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 2
+			path: app/Events/Hook.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between non\-empty\-string and '''' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 2
+			path: app/Exceptions/ExceptionHandler.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: app/Http/Controllers/Admin/AdminMaintenanceController.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: app/Http/Controllers/Admin/AdminMediaPresetController.php
+
+		-
+			message: '#^Property App\\Http\\Controllers\\Admin\\AdminPluginController\:\:\$backupManager is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Http/Controllers/Admin/AdminPluginController.php
+
+		-
+			message: '#^Property App\\Http\\Controllers\\Admin\\AdminPluginController\:\:\$trustStore is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Http/Controllers/Admin/AdminPluginController.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Core\\Container and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 5
+			path: app/Http/Controllers/Api/HealthCheckController.php
+
+		-
+			message: '#^Property App\\Domain\\Entities\\Poll\:\:\$max_choices \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Http/Controllers/Api/V1/Actions/VotePollApiAction.php
+
+		-
+			message: '#^Property App\\Http\\Controllers\\Api\\V1\\ActivityApiController\:\:\$translator is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Http/Controllers/Api/V1/ActivityApiController.php
+
+		-
+			message: '#^Property App\\Domain\\Entities\\User\:\:\$reputation \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Http/Controllers/Api/V1/BadgeApiController.php
+
+		-
+			message: '#^Property App\\Domain\\Entities\\Category\:\:\$sort_order \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Http/Controllers/Api/V1/CategoryApiController.php
+
+		-
+			message: '#^Cannot access offset ''approve'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Api/V1/ClubApiController.php
+
+		-
+			message: '#^Cannot access offset ''description'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Api/V1/ClubApiController.php
+
+		-
+			message: '#^Cannot access offset ''name'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Api/V1/ClubApiController.php
+
+		-
+			message: '#^Cannot access offset ''notes'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Api/V1/ClubApiController.php
+
+		-
+			message: '#^Cannot access offset ''slug'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Api/V1/ClubApiController.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between non\-falsy\-string\|false and '''' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/Api/V1/DiscoveryApiController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>role_id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/V1/LiveDesignApiController.php
+
+		-
+			message: '#^Cannot access offset ''remember'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Api/V1/MaintenanceApiController.php
+
+		-
+			message: '#^Cannot access offset ''step'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Api/V1/OnboardingApiController.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 4
+			path: app/Http/Controllers/Api/V1/PostApiController.php
+
+		-
+			message: '#^Property App\\Domain\\Entities\\Poll\:\:\$max_choices \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Http/Controllers/Api/V1/Presenters/PollApiPresenter.php
+
+		-
+			message: '#^Property App\\Domain\\Entities\\Poll\:\:\$results_visibility \(string\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Http/Controllers/Api/V1/Presenters/PollApiPresenter.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between int and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/Api/V1/ProfileMediaApiController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between int and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 2
+			path: app/Http/Controllers/Api/V1/ProfileMediaApiController.php
+
+		-
+			message: '#^Property App\\Domain\\Entities\\Role\:\:\$slug \(string\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Http/Controllers/Api/V1/ProfileModerationApiController.php
+
+		-
+			message: '#^Property App\\Domain\\Entities\\User\:\:\$is_active \(bool\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Http/Controllers/Api/V1/ProfileModerationApiController.php
+
+		-
+			message: '#^Property App\\Domain\\Entities\\User\:\:\$role_id \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 2
+			path: app/Http/Controllers/Api/V1/ProfileModerationApiController.php
+
+		-
+			message: '#^Property App\\Domain\\Entities\\User\:\:\$username \(string\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Http/Controllers/Api/V1/ProfileModerationApiController.php
+
+		-
+			message: '#^Property App\\Domain\\Entities\\UserBan\:\:\$banned_by \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Http/Controllers/Api/V1/ProfileModerationApiController.php
+
+		-
+			message: '#^Property App\\Domain\\Entities\\UserBan\:\:\$created_at \(string\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 2
+			path: app/Http/Controllers/Api/V1/ProfileModerationApiController.php
+
+		-
+			message: '#^Property App\\Domain\\Entities\\UserBan\:\:\$reason \(string\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 2
+			path: app/Http/Controllers/Api/V1/ProfileModerationApiController.php
+
+		-
+			message: '#^Property App\\Domain\\Entities\\UserBan\:\:\$scope \(string\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 2
+			path: app/Http/Controllers/Api/V1/ProfileModerationApiController.php
+
+		-
+			message: '#^Property App\\Http\\Controllers\\Api\\V1\\ProfileVisitorApiController\:\:\$translator is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Http/Controllers/Api/V1/ProfileVisitorApiController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>value_text" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/V1/ProfileVisitorApiController.php
+
+		-
+			message: '#^Property App\\Domain\\Entities\\ThreadSubscription\:\:\$level \(string\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Http/Controllers/Api/V1/SubscriptionApiController.php
+
+		-
+			message: '#^Property App\\Domain\\Entities\\Thread\:\:\$created_at \(string\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Http/Controllers/Api/V3/V3ThreadApiController.php
+
+		-
+			message: '#^Property App\\Domain\\Entities\\Thread\:\:\$category_id \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Http/Controllers/DynamicOgImageController.php
+
+		-
+			message: '#^Property App\\Domain\\Entities\\Thread\:\:\$title \(string\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Http/Controllers/DynamicOgImageController.php
+
+		-
+			message: '#^Property App\\Domain\\Entities\\Thread\:\:\$user_id \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Http/Controllers/DynamicOgImageController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Web/CategoryWebController.php
+
+		-
+			message: '#^Property App\\Http\\Controllers\\Web\\DirectMessageWebController\:\:\$translator is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Http/Controllers/Web/DirectMessageWebController.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between non\-falsy\-string\|false and '''' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/Web/DiscoveryWebController.php
+
+		-
+			message: '#^Cannot call method build\(\) on App\\Seo\\Feed\\RssFeedBuilder\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Web/FeedController.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$data\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Web/NotificationCenterController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Web/ThreadWebController.php
+
+		-
+			message: '#^Property App\\Http\\Controllers\\Web\\UserSettingsWebController\:\:\$userRepo is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Http/Controllers/Web/UserSettingsWebController.php
+
+		-
+			message: '#^Parameter \#3 \$follows of class App\\Services\\UserProfileDataAssembler constructor expects App\\Modules\\Engagement\\Domain\\Repository\\UserFollowRepositoryInterface\|null, App\\Domain\\Repositories\\UserFollowRepositoryInterface\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Web/UserWebController.php
+
+		-
+			message: '#^Parameter \#4 \$friendships of class App\\Services\\UserProfileDataAssembler constructor expects App\\Modules\\Engagement\\Domain\\Repository\\UserFriendshipRepositoryInterface\|null, App\\Domain\\Repositories\\UserFriendshipRepositoryInterface\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Web/UserWebController.php
+
+		-
+			message: '#^Parameter \#5 \$visitors of class App\\Services\\UserProfileDataAssembler constructor expects App\\Modules\\Engagement\\Domain\\Repository\\ProfileVisitorRepositoryInterface\|null, App\\Domain\\Repositories\\ProfileVisitorRepositoryInterface\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Web/UserWebController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>value_text" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Web/UserWebController.php
+
+		-
+			message: '#^Property Psr\\Http\\Server\\RequestHandlerInterface@anonymous/app/Http/MiddlewareIsolationGuard\.php\:83\:\:\$called is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Http/MiddlewareIsolationGuard.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between mixed and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Http/Middlewares/DebugToolbarMiddleware.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Http/Middlewares/MaintenanceMiddleware.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: app/Http/Middlewares/PermissionMiddleware.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: app/Http/Middlewares/RateLimiterMiddleware.php
+
+		-
+			message: '#^Cannot call method get\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Middlewares/TracingMiddleware.php
+
+		-
+			message: '#^Cannot call method has\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Middlewares/TracingMiddleware.php
+
+		-
+			message: '#^Method App\\Http\\Psr7Stream\:\:getSize\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Http/Psr7Stream.php
+
+		-
+			message: '#^Cannot call method trans\(\) on App\\I18n\\Translator\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Responders/AdminResponder.php
+
+		-
+			message: '#^Property App\\Infrastructure\\Documentation\\OpenApiGenerator\:\:\$translator is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Infrastructure/Documentation/OpenApiGenerator.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 4
+			path: app/Infrastructure/Persistence/DatabaseLoreRepository.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 3
+			path: app/Infrastructure/Persistence/DatabaseMediaPresetRepository.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: app/Infrastructure/Persistence/DatabasePasskeyRepository.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: app/Infrastructure/Persistence/DatabaseWatchPartyRepository.php
+
+		-
+			message: '#^Cannot call method findBy\(\) on App\\Application\\Contracts\\EntityStoreInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Infrastructure/Persistence/EntityManagerBadgeRepository.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>created_at" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Infrastructure/Persistence/EntityManagerBookmarkRepository.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>created_at" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Infrastructure/Persistence/EntityManagerSubscriptionRepository.php
+
+		-
+			message: '#^Offset ''mime'' on array\{0\: int\<0, max\>, 1\: int\<0, max\>, 2\: int, 3\: string, mime\: string, channels\?\: int, bits\?\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Infrastructure/Services/DefaultMaintenanceManager.php
+
+		-
+			message: '#^Call to function is_string\(\) with ''announcement''\|''badge''\|''bot_notifier''\|''honeypot''\|''poll''\|''site_seo''\|''social_media''\|''webhook'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Infrastructure/Services/DefaultSpotlightSearchProvider.php
+
+		-
+			message: '#^Offset ''plugin'' on array\{title\: string, url\: string, icon\: ''fa\-bullhorn'', category\: string, type\: ''tools'', plugin\: ''announcement''\}\|array\{title\: string, url\: string, icon\: ''fa\-certificate'', category\: string, type\: ''tools'', plugin\: ''badge''\}\|array\{title\: string, url\: string, icon\: ''fa\-magnifying\-glass…'', category\: string, type\: ''tools'', plugin\: ''site_seo''\}\|array\{title\: string, url\: string, icon\: ''fa\-network\-wired'', category\: string, type\: ''tools'', plugin\: ''webhook''\}\|array\{title\: string, url\: string, icon\: ''fa\-robot'', category\: string, type\: ''tools'', plugin\: ''bot_notifier''\}\|array\{title\: string, url\: string, icon\: ''fa\-share\-nodes'', category\: string, type\: ''tools'', plugin\: ''social_media''\}\|array\{title\: string, url\: string, icon\: ''fa\-shield\-cat'', category\: string, type\: ''tools'', plugin\: ''honeypot''\}\|array\{title\: string, url\: string, icon\: ''fa\-square\-poll…'', category\: string, type\: ''tools'', plugin\: ''poll''\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Infrastructure/Services/DefaultSpotlightSearchProvider.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between ''announcement''\|''badge''\|''bot_notifier''\|''honeypot''\|''poll''\|''site_seo''\|''social_media''\|''webhook'' and '''' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Infrastructure/Services/DefaultSpotlightSearchProvider.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>body" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Infrastructure/Services/DmConversationQueryHelper.php
+
+		-
+			message: '#^Property App\\Domain\\Entities\\Role\:\:\$max_dm_conversations \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Infrastructure/Services/DmRoleLimitValidator.php
+
+		-
+			message: '#^Property App\\Domain\\Entities\\Role\:\:\$max_dm_messages \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Infrastructure/Services/DmRoleLimitValidator.php
+
+		-
+			message: '#^Property App\\Domain\\Entities\\User\:\:\$role_id \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Infrastructure/Services/DmRoleLimitValidator.php
+
+		-
+			message: '#^Offset 1 on array\{list\<string\>, list\<string\>\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Infrastructure/Services/Markdown/HtmlToMarkdownConverter.php
+
+		-
+			message: '#^Offset 1 on array\{non\-falsy\-string, string, string, string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Infrastructure/Services/Markdown/Processors/LegacyContentProcessor.php
+
+		-
+			message: '#^Offset 2 on array\{non\-falsy\-string, string, string, string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Infrastructure/Services/Markdown/Processors/LegacyContentProcessor.php
+
+		-
+			message: '#^Offset 1 on array\{non\-falsy\-string, string, string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Infrastructure/Services/Markdown/Processors/SpoilerContentProcessor.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>extra" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Infrastructure/Services/Markdown/Processors/SpoilerContentProcessor.php
+
+		-
+			message: '#^Offset 3 on array\{non\-falsy\-string, non\-empty\-string, string, string, string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 3
+			path: app/Infrastructure/Services/Markdown/RichContentRenderer.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>contentFormat" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Infrastructure/Services/Markdown/RichContentRenderer.php
+
+		-
+			message: '#^Offset ''mime'' on array\{0\: int\<0, max\>, 1\: int\<0, max\>, 2\: int, 3\: string, mime\: string, channels\?\: int, bits\?\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Infrastructure/Services/Media/RemoteImageImporter.php
+
+		-
+			message: '#^Offset 0 on array\{0\: int\<0, max\>, 1\: int\<0, max\>, 2\: int, 3\: string, mime\: string, channels\?\: int, bits\?\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Infrastructure/Services/Media/RemoteImageImporter.php
+
+		-
+			message: '#^Offset 1 on array\{0\: int\<0, max\>, 1\: int\<0, max\>, 2\: int, 3\: string, mime\: string, channels\?\: int, bits\?\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Infrastructure/Services/Media/RemoteImageImporter.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\<int\|string, array\<mixed\>\|string\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Installer/Controllers/InstallController.php
+
+		-
+			message: '#^Method App\\Mail\\Domain\\Purposes\\DigestPurpose\:\:getDefaultPreheader\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Mail/Domain/Purposes/DigestPurpose.php
+
+		-
+			message: '#^Method App\\Mail\\Domain\\Purposes\\EmailChangePurpose\:\:getDefaultPreheader\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Mail/Domain/Purposes/EmailChangePurpose.php
+
+		-
+			message: '#^Method App\\Mail\\Domain\\Purposes\\EmailVerificationPurpose\:\:getDefaultPreheader\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Mail/Domain/Purposes/EmailVerificationPurpose.php
+
+		-
+			message: '#^Method App\\Mail\\Domain\\Purposes\\MailTestPurpose\:\:getDefaultPreheader\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Mail/Domain/Purposes/MailTestPurpose.php
+
+		-
+			message: '#^Method App\\Mail\\Domain\\Purposes\\NewsletterPurpose\:\:getDefaultPreheader\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Mail/Domain/Purposes/NewsletterPurpose.php
+
+		-
+			message: '#^Method App\\Mail\\Domain\\Purposes\\NotificationPurpose\:\:getDefaultPreheader\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Mail/Domain/Purposes/NotificationPurpose.php
+
+		-
+			message: '#^Method App\\Mail\\Domain\\Purposes\\PasswordResetPurpose\:\:getDefaultPreheader\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Mail/Domain/Purposes/PasswordResetPurpose.php
+
+		-
+			message: '#^Cannot call method getConnection\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Mail/Infrastructure/Persistence/DatabaseMailAssignmentRepository.php
+
+		-
+			message: '#^Cannot call method getConnection\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Mail/Infrastructure/Persistence/DatabaseMailTemplateRepository.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Modules/Discovery/Application/Service/KnowledgeBaseService.php
+
+		-
+			message: '#^Property App\\Modules\\Discovery\\Infrastructure\\Persistence\\DatabaseSearchQueryPort\:\:\$searchService is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Modules/Discovery/Infrastructure/Persistence/DatabaseSearchQueryPort.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Modules/Engagement/Application/Service/ClubService.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 4
+			path: app/Modules/Engagement/Application/Service/ContinueHubQueryService.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: app/Modules/Engagement/Infrastructure/Persistence/DatabaseLeaderboardQueryPort.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Modules/Engagement/Infrastructure/Persistence/DatabasePurchaseRepository.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>type" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Modules/Engagement/Infrastructure/Persistence/DatabasePurchaseRepository.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>progress" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Modules/Engagement/Infrastructure/Persistence/DatabaseQuestRepository.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Modules/Experience/Infrastructure/Persistence/Resource/CategoryResourceAdapter.php
+
+		-
+			message: '#^Call to function is_bool\(\) with mixed will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Modules/Forum/Application/Service/ForumNodeTypeService.php
+
+		-
+			message: '#^Call to function method_exists\(\) with App\\Modules\\Forum\\Domain\\Repository\\CategoryRepositoryInterface and ''save'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Modules/Forum/Application/Service/ThreadDenormalizationService.php
+
+		-
+			message: '#^Property App\\Domain\\Entities\\Category\:\:\$posts_count \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Modules/Forum/Application/Service/ThreadDenormalizationService.php
+
+		-
+			message: '#^Call to function is_object\(\) with array will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Modules/Forum/Application/Service/UrlUnfurlService.php
+
+		-
+			message: '#^Cannot call method fetchAll\(\) on PDOStatement\|false\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Modules/Forum/Infrastructure/Persistence/DatabaseCategoryCountQuery.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Modules/Forum/Infrastructure/Persistence/DatabaseCategorySlugAliasRepository.php
+
+		-
+			message: '#^Cannot call method getConnection\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Modules/Forum/Infrastructure/Persistence/DatabaseCategorySlugAliasRepository.php
+
+		-
+			message: '#^Property App\\Modules\\Messaging\\Application\\Service\\CommunityRecapService\:\:\$translator is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Modules/Messaging/Application/Service/CommunityRecapService.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Modules/Messaging/Infrastructure/Persistence/DatabaseNotificationQueryPort.php
+
+		-
+			message: '#^Offset 2 on array\{non\-falsy\-string, string, string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Modules/Migration/Application/Service/ContentAstConverter.php
+
+		-
+			message: '#^Property App\\Modules\\Migration\\Application\\Service\\LowDowntimeDeltaPipeline\:\:\$idMapper is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Modules/Migration/Application/Service/LowDowntimeDeltaPipeline.php
+
+		-
+			message: '#^Property App\\Modules\\Migration\\Application\\Service\\LowDowntimeDeltaPipeline\:\:\$issueRepo is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Modules/Migration/Application/Service/LowDowntimeDeltaPipeline.php
+
+		-
+			message: '#^Property App\\Modules\\Migration\\Application\\Service\\LowDowntimeDeltaPipeline\:\:\$runRepo is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Modules/Migration/Application/Service/LowDowntimeDeltaPipeline.php
+
+		-
+			message: '#^Property App\\Modules\\Migration\\Application\\Service\\LowDowntimeDeltaPipeline\:\:\$stepRepo is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Modules/Migration/Application/Service/LowDowntimeDeltaPipeline.php
+
+		-
+			message: '#^Property App\\Modules\\Migration\\Application\\Service\\MigrationOrchestrator\:\:\$idMapper is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Modules/Migration/Application/Service/MigrationOrchestrator.php
+
+		-
+			message: '#^Property App\\Modules\\Migration\\Application\\Service\\MigrationOrchestrator\:\:\$quarantineService is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Modules/Migration/Application/Service/MigrationOrchestrator.php
+
+		-
+			message: '#^Property App\\Modules\\Migration\\Application\\Service\\OneOffMigrationPipeline\:\:\$idMapper is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Modules/Migration/Application/Service/OneOffMigrationPipeline.php
+
+		-
+			message: '#^Property App\\Modules\\Migration\\Application\\Service\\OneOffMigrationPipeline\:\:\$runRepo is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Modules/Migration/Application/Service/OneOffMigrationPipeline.php
+
+		-
+			message: '#^Property App\\Modules\\Migration\\Application\\Service\\RollbackService\:\:\$artifactRepo is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Modules/Migration/Application/Service/RollbackService.php
+
+		-
+			message: '#^Access to an undefined property App\\Modules\\Migration\\Domain\\DTO\\ValidationReport\:\:\$checks\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Modules/Migration/Infrastructure/Console/MigrationValidateCommand.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Modules/Migration/Infrastructure/Persistence/DatabaseMigrationArtifactRepository.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Modules/Migration/Infrastructure/Persistence/DatabaseMigrationFeatureMatchRepository.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Modules/Migration/Infrastructure/Persistence/DatabaseMigrationIdMapRepository.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Modules/Migration/Infrastructure/Persistence/DatabaseMigrationIssueRepository.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Modules/Migration/Infrastructure/Persistence/DatabaseMigrationRunRepository.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Modules/Migration/Infrastructure/Persistence/DatabaseMigrationStepRepository.php
+
+		-
+			message: '#^Call to function is_object\(\) with array will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Modules/Moderation/Application/Service/SpamCleanerService.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between int and ''processed'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Modules/Operations/Infrastructure/Persistence/OutboxEntityStateMutator.php
+
+		-
+			message: '#^Call to function class_exists\(\) with ''App\\\\Modules…''\|''App\\\\Modules\\\\Forum…'' and false will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Modules/module_aliases.php
+
+		-
+			message: '#^Property App\\Plugins\\AiModeratorPlugin\\Controllers\\AiModeratorApiController\:\:\$aiModerator is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Plugins/AiModeratorPlugin/Controllers/AiModeratorApiController.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 4
+			path: app/Plugins/AnalyticsDashboardPlugin/Infrastructure/DatabaseAnalyticsQueryPort.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\<int\<0, max\>\|string, mixed\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: app/Plugins/AnimeEmotesPlugin/AnimeEmotesPluginServiceProvider.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between non\-falsy\-string and '''' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Plugins/AnimeEmotesPlugin/Controllers/AdminAnimeEmotesController.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Core\\Container and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Plugins/AnimeEmotesPlugin/Services/EmoteParser.php
+
+		-
+			message: '#^Property App\\Plugins\\AttachmentPlugin\\Entities\\Attachment\:\:\$is_image \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Plugins/AttachmentPlugin/Controllers/AttachmentApiController.php
+
+		-
+			message: '#^Property App\\Plugins\\AttachmentPlugin\\Entities\\Attachment\:\:\$status \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Plugins/AttachmentPlugin/Controllers/AttachmentApiController.php
+
+		-
+			message: '#^Cannot call method findById\(\) on App\\Modules\\Experience\\Domain\\Repository\\AttachmentRepositoryInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Plugins/AttachmentPlugin/Services/AttachmentService.php
+
+		-
+			message: '#^Cannot call method findByPost\(\) on App\\Modules\\Experience\\Domain\\Repository\\AttachmentRepositoryInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Plugins/AttachmentPlugin/Services/AttachmentService.php
+
+		-
+			message: '#^Cannot call method findByThread\(\) on App\\Modules\\Experience\\Domain\\Repository\\AttachmentRepositoryInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Plugins/AttachmentPlugin/Services/AttachmentService.php
+
+		-
+			message: '#^Cannot call method incrementDownloadCount\(\) on App\\Modules\\Experience\\Domain\\Repository\\AttachmentRepositoryInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Plugins/AttachmentPlugin/Services/AttachmentService.php
+
+		-
+			message: '#^Cannot call method isActive\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Plugins/AttachmentPlugin/Services/AttachmentService.php
+
+		-
+			message: '#^Cannot call method save\(\) on App\\Modules\\Experience\\Domain\\Repository\\AttachmentRepositoryInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Plugins/AttachmentPlugin/Services/AttachmentService.php
+
+		-
+			message: '#^Call to function method_exists\(\) with App\\Cache\\HybridCacheManager and ''flushTags'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Plugins/BlogPlugin/Application/Services/BlogStatsService.php
+
+		-
+			message: '#^Call to function method_exists\(\) with App\\Cache\\HybridCacheManager and ''tags'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: app/Plugins/BlogPlugin/Application/Services/BlogStatsService.php
+
+		-
+			message: '#^Cannot call method getAvatar\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Plugins/BlogPlugin/Application/Services/BlogStatsService.php
+
+		-
+			message: '#^Cannot call method getId\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Plugins/BlogPlugin/Application/Services/BlogStatsService.php
+
+		-
+			message: '#^Cannot call method getUsername\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Plugins/BlogPlugin/Application/Services/BlogStatsService.php
+
+		-
+			message: '#^Cannot call method getSlug\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Plugins/BlogPlugin/Components/BlogSliderRenderer.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$value\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Plugins/BlogPlugin/Components/BlogTagsComponent.php
+
+		-
+			message: '#^Cannot access offset ''action'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/AdminBlogController.php
+
+		-
+			message: '#^Cannot access offset ''auto_approve_comments'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/AdminBlogController.php
+
+		-
+			message: '#^Cannot access offset ''comments_enabled'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/AdminBlogController.php
+
+		-
+			message: '#^Cannot access offset ''guest_comments'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/AdminBlogController.php
+
+		-
+			message: '#^Cannot access offset ''id'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/AdminBlogController.php
+
+		-
+			message: '#^Cannot access offset ''posts_per_page'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/AdminBlogController.php
+
+		-
+			message: '#^Cannot access offset ''require_review'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/AdminBlogController.php
+
+		-
+			message: '#^Cannot access offset ''slider_autoplay'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/AdminBlogController.php
+
+		-
+			message: '#^Cannot access offset ''slider_enabled'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/AdminBlogController.php
+
+		-
+			message: '#^Cannot access offset ''slider_limit'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/AdminBlogController.php
+
+		-
+			message: '#^Cannot access offset ''slider_period'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/AdminBlogController.php
+
+		-
+			message: '#^Cannot access offset ''feedback_note'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/AdminBlogReviewAction.php
+
+		-
+			message: '#^Cannot access offset ''is_ai_generated'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/AdminBlogReviewAction.php
+
+		-
+			message: '#^Cannot access offset ''post_id'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/AdminBlogReviewAction.php
+
+		-
+			message: '#^Cannot access offset ''revision_id'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/AdminBlogReviewAction.php
+
+		-
+			message: '#^Cannot access offset ''color'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/AdminBlogTaxonomyAction.php
+
+		-
+			message: '#^Cannot access offset ''description'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/AdminBlogTaxonomyAction.php
+
+		-
+			message: '#^Cannot access offset ''display_order'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/AdminBlogTaxonomyAction.php
+
+		-
+			message: '#^Cannot access offset ''id'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 4
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/AdminBlogTaxonomyAction.php
+
+		-
+			message: '#^Cannot access offset ''name'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/AdminBlogTaxonomyAction.php
+
+		-
+			message: '#^Cannot access offset ''parent_id'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/AdminBlogTaxonomyAction.php
+
+		-
+			message: '#^Cannot access offset ''reassign_to_id'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/AdminBlogTaxonomyAction.php
+
+		-
+			message: '#^Cannot access offset ''slug'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/AdminBlogTaxonomyAction.php
+
+		-
+			message: '#^Cannot access offset ''style'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/AdminBlogTaxonomyAction.php
+
+		-
+			message: '#^Cannot access offset ''content'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/BlogApiController.php
+
+		-
+			message: '#^Property App\\Plugins\\BlogPlugin\\HTTP\\Controllers\\BlogApiController\:\:\$revisionRepo is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/BlogApiController.php
+
+		-
+			message: '#^Cannot access offset ''category_ids'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/BlogAuthorController.php
+
+		-
+			message: '#^Cannot access offset ''content'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/BlogAuthorController.php
+
+		-
+			message: '#^Cannot access offset ''cover_image_path'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/BlogAuthorController.php
+
+		-
+			message: '#^Cannot access offset ''excerpt'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/BlogAuthorController.php
+
+		-
+			message: '#^Cannot access offset ''is_ai_generated'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/BlogAuthorController.php
+
+		-
+			message: '#^Cannot access offset ''post_id'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/BlogAuthorController.php
+
+		-
+			message: '#^Cannot access offset ''save_action'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/BlogAuthorController.php
+
+		-
+			message: '#^Cannot access offset ''tags'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/BlogAuthorController.php
+
+		-
+			message: '#^Cannot access offset ''title'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/BlogAuthorController.php
+
+		-
+			message: '#^Cannot access offset ''version'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/BlogAuthorController.php
+
+		-
+			message: '#^Property App\\Plugins\\BlogPlugin\\HTTP\\Controllers\\BlogAuthorController\:\:\$mediaService is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/BlogAuthorController.php
+
+		-
+			message: '#^Property App\\Plugins\\BlogPlugin\\HTTP\\Controllers\\BlogAuthorController\:\:\$settingsService is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Plugins/BlogPlugin/HTTP/Controllers/BlogAuthorController.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between mixed and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Plugins/BlogPlugin/Infrastructure/Persistence/PdoBlogCategoryRepository.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between mixed and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 2
+			path: app/Plugins/BlogPlugin/Infrastructure/Persistence/PdoBlogCommentRepository.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between mixed and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Plugins/BlogPlugin/Infrastructure/Persistence/PdoBlogSlugHistoryRepository.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Plugins/EpisodeDiscussionPlugin/Infrastructure/Persistence/DatabaseEpisodeReleaseRepository.php
+
+		-
+			message: '#^Call to function is_array\(\) with App\\Domain\\Entities\\Thread will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Plugins/EpisodeDiscussionPlugin/Services/EpisodeDiscussionAutomationService.php
+
+		-
+			message: '#^Call to function is_object\(\) with App\\Domain\\Entities\\Thread will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Plugins/EpisodeDiscussionPlugin/Services/EpisodeDiscussionAutomationService.php
+
+		-
+			message: '#^Offset ''id'' on \*NEVER\* on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Plugins/EpisodeDiscussionPlugin/Services/EpisodeDiscussionAutomationService.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 10
+			path: app/Plugins/ForumOverviewPlugin/Infrastructure/Persistence/DatabaseOverviewQueryPort.php
+
+		-
+			message: '#^Cannot call method logAttempt\(\) on App\\Modules\\IdentityAccess\\Domain\\Repository\\HoneypotRepositoryInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Plugins/HoneypotAuthPlugin/Controllers/FakeAdminLoginController.php
+
+		-
+			message: '#^Cannot call method request\(\) on App\\Application\\Contracts\\HttpClientInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Plugins/KitsuPlugin/Services/KitsuApiClient.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Plugins/LoreArchivePlugin/Infrastructure/Persistence/DatabaseLoreEntryRepository.php
+
+		-
+			message: '#^Call to function is_int\(\) with int will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Plugins/MediaDiscoveryPlugin/Services/TagRecommendationEngine.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between float and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/Application/Services/LibraryService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between mixed and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 4
+			path: app/Plugins/MediaLibraryPlugin/Application/Services/LibraryService.php
+
+		-
+			message: '#^Cannot access offset ''media_item_id'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/HTTP/Controllers/Api/LibraryApiController.php
+
+		-
+			message: '#^Cannot access offset ''status'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/HTTP/Controllers/Api/LibraryApiController.php
+
+		-
+			message: '#^Cannot access offset ''provider'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/HTTP/Controllers/Api/MediaCatalogApiController.php
+
+		-
+			message: '#^Cannot access offset ''provider_item_id'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/HTTP/Controllers/Api/MediaCatalogApiController.php
+
+		-
+			message: '#^Cannot access offset ''type'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/HTTP/Controllers/Api/MediaCatalogApiController.php
+
+		-
+			message: '#^Cannot access offset ''cover_entry_id'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/HTTP/Controllers/Api/TierListApiController.php
+
+		-
+			message: '#^Cannot access offset ''cover_image_path'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/HTTP/Controllers/Api/TierListApiController.php
+
+		-
+			message: '#^Cannot access offset ''description'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/HTTP/Controllers/Api/TierListApiController.php
+
+		-
+			message: '#^Cannot access offset ''slug'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/HTTP/Controllers/Api/TierListApiController.php
+
+		-
+			message: '#^Cannot access offset ''template_id'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/HTTP/Controllers/Api/TierListApiController.php
+
+		-
+			message: '#^Cannot access offset ''tiers'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/HTTP/Controllers/Api/TierListApiController.php
+
+		-
+			message: '#^Cannot access offset ''title'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/HTTP/Controllers/Api/TierListApiController.php
+
+		-
+			message: '#^Cannot access offset ''visibility'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/HTTP/Controllers/Api/TierListApiController.php
+
+		-
+			message: '#^Cannot access offset ''category'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/HTTP/Controllers/Api/TierTemplateApiController.php
+
+		-
+			message: '#^Cannot access offset ''default_tiers'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/HTTP/Controllers/Api/TierTemplateApiController.php
+
+		-
+			message: '#^Cannot access offset ''description'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/HTTP/Controllers/Api/TierTemplateApiController.php
+
+		-
+			message: '#^Cannot access offset ''entry_pool'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/HTTP/Controllers/Api/TierTemplateApiController.php
+
+		-
+			message: '#^Cannot access offset ''slug'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/HTTP/Controllers/Api/TierTemplateApiController.php
+
+		-
+			message: '#^Cannot access offset ''title'' on array\|object\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/HTTP/Controllers/Api/TierTemplateApiController.php
+
+		-
+			message: '#^Property App\\Plugins\\MediaLibraryPlugin\\HTTP\\Controllers\\Web\\MediaListWebController\:\:\$policyService is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/HTTP/Controllers/Web/MediaListWebController.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/Infrastructure/Persistence/MediaSyncRepository.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: app/Plugins/MediaLibraryPlugin/Infrastructure/Persistence/PdoMediaCustomListRepository.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/Infrastructure/Persistence/PdoMediaEntryRepository.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/Infrastructure/Persistence/PdoMediaItemRepository.php
+
+		-
+			message: '#^Cannot call method execute\(\) on App\\Database\\MemoryPdoStatement\|PDOStatement\|false\.$#'
+			identifier: method.nonObject
+			count: 8
+			path: app/Plugins/MediaLibraryPlugin/Infrastructure/Persistence/PdoMediaListDiscoveryRepository.php
+
+		-
+			message: '#^Cannot call method fetch\(\) on App\\Database\\MemoryPdoStatement\|PDOStatement\|false\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Plugins/MediaLibraryPlugin/Infrastructure/Persistence/PdoMediaListDiscoveryRepository.php
+
+		-
+			message: '#^Cannot call method fetchAll\(\) on App\\Database\\MemoryPdoStatement\|PDOStatement\|false\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Plugins/MediaLibraryPlugin/Infrastructure/Persistence/PdoMediaListDiscoveryRepository.php
+
+		-
+			message: '#^Cannot call method fetchColumn\(\) on App\\Database\\MemoryPdoStatement\|PDOStatement\|false\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Plugins/MediaLibraryPlugin/Infrastructure/Persistence/PdoMediaListDiscoveryRepository.php
+
+		-
+			message: '#^Property App\\Plugins\\MediaLibraryPlugin\\Infrastructure\\Persistence\\PdoMediaListDiscoveryRepository\:\:\$policyService is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/Infrastructure/Persistence/PdoMediaListDiscoveryRepository.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Core\\Container and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/Infrastructure/Persistence/PdoMediaListDiscoveryRepository.php
+
+		-
+			message: '#^Call to function method_exists\(\) with PDO and ''getAttribute'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/Infrastructure/Persistence/PdoMediaListLikeRepository.php
+
+		-
+			message: '#^Cannot call method execute\(\) on App\\Database\\MemoryPdoStatement\|PDOStatement\|false\.$#'
+			identifier: method.nonObject
+			count: 8
+			path: app/Plugins/MediaLibraryPlugin/Infrastructure/Persistence/PdoMediaListLikeRepository.php
+
+		-
+			message: '#^Cannot call method fetchColumn\(\) on App\\Database\\MemoryPdoStatement\|PDOStatement\|false\.$#'
+			identifier: method.nonObject
+			count: 4
+			path: app/Plugins/MediaLibraryPlugin/Infrastructure/Persistence/PdoMediaListLikeRepository.php
+
+		-
+			message: '#^Call to function method_exists\(\) with PDO and ''getAttribute'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/Infrastructure/Persistence/PdoMediaListProjectionRepository.php
+
+		-
+			message: '#^Cannot call method execute\(\) on App\\Database\\MemoryPdoStatement\|PDOStatement\|false\.$#'
+			identifier: method.nonObject
+			count: 12
+			path: app/Plugins/MediaLibraryPlugin/Infrastructure/Persistence/PdoMediaListProjectionRepository.php
+
+		-
+			message: '#^Cannot call method fetch\(\) on App\\Database\\MemoryPdoStatement\|PDOStatement\|false\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Plugins/MediaLibraryPlugin/Infrastructure/Persistence/PdoMediaListProjectionRepository.php
+
+		-
+			message: '#^Cannot call method fetchAll\(\) on App\\Database\\MemoryPdoStatement\|PDOStatement\|false\.$#'
+			identifier: method.nonObject
+			count: 4
+			path: app/Plugins/MediaLibraryPlugin/Infrastructure/Persistence/PdoMediaListProjectionRepository.php
+
+		-
+			message: '#^Cannot call method fetchColumn\(\) on App\\Database\\MemoryPdoStatement\|PDOStatement\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/Infrastructure/Persistence/PdoMediaListProjectionRepository.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: app/Plugins/MediaLibraryPlugin/Infrastructure/Persistence/PdoMediaTierListRepository.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: app/Plugins/MediaLibraryPlugin/Infrastructure/Persistence/PdoMediaTierTemplateRepository.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/Infrastructure/Providers/MalProviderAdapter.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Plugins/MediaLibraryPlugin/Infrastructure/Providers/MangaUpdatesProviderAdapter.php
+
+		-
+			message: '#^Cannot call method execute\(\) on App\\Database\\MemoryPdoStatement\|PDOStatement\|false\.$#'
+			identifier: method.nonObject
+			count: 6
+			path: app/Plugins/MediaLibraryPlugin/Migrations/UpgradeMediaListDiscoveryAndLikesTablesMigration.php
+
+		-
+			message: '#^Cannot call method fetchAll\(\) on App\\Database\\MemoryPdoStatement\|PDOStatement\|false\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Plugins/MediaLibraryPlugin/Migrations/UpgradeMediaListDiscoveryAndLikesTablesMigration.php
+
+		-
+			message: '#^Cannot call method fetchColumn\(\) on App\\Database\\MemoryPdoStatement\|PDOStatement\|false\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Plugins/MediaLibraryPlugin/Migrations/UpgradeMediaListDiscoveryAndLikesTablesMigration.php
+
+		-
+			message: '#^Cannot call method request\(\) on App\\Application\\Contracts\\HttpClientInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Plugins/MyAnimeListPlugin/Services/MalApiClient.php
+
+		-
+			message: '#^Property App\\Domain\\Entities\\Poll\:\:\$results_visibility \(string\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Plugins/PollPlugin/Components/ThreadPollCardComponent.php
+
+		-
+			message: '#^Cannot call method deleteFrame\(\) on App\\Modules\\Experience\\Domain\\Repository\\ProfileDecorationRepositoryInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Plugins/ProfileDecorationPlugin/Controllers/AdminAvatarFrameController.php
+
+		-
+			message: '#^Cannot call method findAllFrames\(\) on App\\Modules\\Experience\\Domain\\Repository\\ProfileDecorationRepositoryInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Plugins/ProfileDecorationPlugin/Controllers/AdminAvatarFrameController.php
+
+		-
+			message: '#^Cannot call method findFrameById\(\) on App\\Modules\\Experience\\Domain\\Repository\\ProfileDecorationRepositoryInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Plugins/ProfileDecorationPlugin/Controllers/AdminAvatarFrameController.php
+
+		-
+			message: '#^Cannot call method saveFrame\(\) on App\\Modules\\Experience\\Domain\\Repository\\ProfileDecorationRepositoryInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Plugins/ProfileDecorationPlugin/Controllers/AdminAvatarFrameController.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 3
+			path: app/Plugins/SeasonHubPlugin/Infrastructure/Persistence/SeasonHubRepository.php
+
+		-
+			message: '#^Cannot call method findSiteSeo\(\) on App\\Modules\\Experience\\Domain\\Repository\\SeoMetadataRepositoryInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Plugins/SiteSeoPlugin/Services/SiteSeoService.php
+
+		-
+			message: '#^Cannot call method saveSiteSeo\(\) on App\\Modules\\Experience\\Domain\\Repository\\SeoMetadataRepositoryInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Plugins/SiteSeoPlugin/Services/SiteSeoService.php
+
+		-
+			message: '#^Offset 1 on array\{non\-falsy\-string, string, string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Plugins/SpoilerPlugin/Services/SpoilerParser.php
+
+		-
+			message: '#^Property App\\Plugins\\SpoilerPlugin\\Services\\SpoilerParser\:\:\$mediaCatalogPort is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Plugins/SpoilerPlugin/Services/SpoilerParser.php
+
+		-
+			message: '#^Cannot call method deleteCategorySeo\(\) on App\\Modules\\Experience\\Domain\\Repository\\SeoMetadataRepositoryInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Plugins/ThreadSeoPlugin/Services/CategorySeoService.php
+
+		-
+			message: '#^Cannot call method findCategorySeo\(\) on App\\Modules\\Experience\\Domain\\Repository\\SeoMetadataRepositoryInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Plugins/ThreadSeoPlugin/Services/CategorySeoService.php
+
+		-
+			message: '#^Cannot call method saveCategorySeo\(\) on App\\Modules\\Experience\\Domain\\Repository\\SeoMetadataRepositoryInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Plugins/ThreadSeoPlugin/Services/CategorySeoService.php
+
+		-
+			message: '#^Offset 0 on array\{list\<string\>\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Plugins/ThreadSeoPlugin/Services/ThreadSeoService.php
+
+		-
+			message: '#^Cannot call method deleteDraft\(\) on App\\Modules\\Forum\\Domain\\Repository\\TopicDraftRepositoryInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Plugins/TopicDraftPlugin/Controllers/DraftApiController.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 3
+			path: app/Privacy/DataExportService.php
+
+		-
+			message: '#^Cannot call method get\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 33
+			path: app/Providers/AuthServiceProvider.php
+
+		-
+			message: '#^Cannot call method has\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Providers/AuthServiceProvider.php
+
+		-
+			message: '#^Cannot call method singleton\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 12
+			path: app/Providers/AuthServiceProvider.php
+
+		-
+			message: '#^Cannot call method get\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Providers/BroadcastServiceProvider.php
+
+		-
+			message: '#^Cannot call method has\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Providers/BroadcastServiceProvider.php
+
+		-
+			message: '#^Cannot call method hasBindingOrInstance\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Providers/BroadcastServiceProvider.php
+
+		-
+			message: '#^Cannot call method singleton\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Providers/BroadcastServiceProvider.php
+
+		-
+			message: '#^Cannot call method get\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Providers/CacheServiceProvider.php
+
+		-
+			message: '#^Cannot call method singleton\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Providers/CacheServiceProvider.php
+
+		-
+			message: '#^Cannot call method get\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 28
+			path: app/Providers/CqrsServiceProvider.php
+
+		-
+			message: '#^Cannot call method has\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 13
+			path: app/Providers/CqrsServiceProvider.php
+
+		-
+			message: '#^Cannot call method singleton\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 7
+			path: app/Providers/CqrsServiceProvider.php
+
+		-
+			message: '#^Cannot call method get\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 8
+			path: app/Providers/DatabaseServiceProvider.php
+
+		-
+			message: '#^Cannot call method singleton\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 10
+			path: app/Providers/DatabaseServiceProvider.php
+
+		-
+			message: '#^Cannot call method singleton\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Providers/HttpKernelServiceProvider.php
+
+		-
+			message: '#^Cannot call method hasBindingOrInstance\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Providers/InfrastructureServiceProvider.php
+
+		-
+			message: '#^Cannot call method singleton\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 29
+			path: app/Providers/InfrastructureServiceProvider.php
+
+		-
+			message: '#^Cannot call method get\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 4
+			path: app/Providers/LoggingServiceProvider.php
+
+		-
+			message: '#^Cannot call method singleton\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 4
+			path: app/Providers/LoggingServiceProvider.php
+
+		-
+			message: '#^Cannot call method get\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 16
+			path: app/Providers/MailServiceProvider.php
+
+		-
+			message: '#^Cannot call method has\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Providers/MailServiceProvider.php
+
+		-
+			message: '#^Cannot call method singleton\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 10
+			path: app/Providers/MailServiceProvider.php
+
+		-
+			message: '#^Cannot call method singleton\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Providers/MonitoringServiceProvider.php
+
+		-
+			message: '#^Cannot call method get\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Providers/PresentationServiceProvider.php
+
+		-
+			message: '#^Cannot call method has\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Providers/PresentationServiceProvider.php
+
+		-
+			message: '#^Cannot call method singleton\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Providers/PresentationServiceProvider.php
+
+		-
+			message: '#^Cannot call method get\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Providers/QueueServiceProvider.php
+
+		-
+			message: '#^Cannot call method singleton\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Providers/QueueServiceProvider.php
+
+		-
+			message: '#^Cannot call method get\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 16
+			path: app/Providers/SearchServiceProvider.php
+
+		-
+			message: '#^Cannot call method has\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 6
+			path: app/Providers/SearchServiceProvider.php
+
+		-
+			message: '#^Cannot call method singleton\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 4
+			path: app/Providers/SearchServiceProvider.php
+
+		-
+			message: '#^Cannot call method get\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 7
+			path: app/Providers/SeoServiceProvider.php
+
+		-
+			message: '#^Cannot call method has\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Providers/SeoServiceProvider.php
+
+		-
+			message: '#^Cannot call method singleton\(\) on App\\Core\\Container\|null\.$#'
+			identifier: method.nonObject
+			count: 8
+			path: app/Providers/SeoServiceProvider.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Realtime/OutboxRealtimeRelayService.php
+
+		-
+			message: '#^Method App\\Security\\ExtensionSigner\:\:extractRawSodiumKey\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Security/ExtensionSigner.php
+
+		-
+			message: '#^Call to function is_object\(\) with UnitEnum will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Security/PermissionEnumLoader.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type ReflectionNamedType\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Security/PermissionEnumLoader.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>defaultRoles" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Security/PermissionEnumLoader.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>descriptionKey" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Security/PermissionEnumLoader.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>group" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Security/PermissionEnumLoader.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>implies" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Security/PermissionEnumLoader.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>isCompound" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Security/PermissionEnumLoader.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>isPermanent" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Security/PermissionEnumLoader.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>labelKey" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Security/PermissionEnumLoader.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>legacyAliases" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Security/PermissionEnumLoader.php
+
+		-
+			message: '#^Method App\\Security\\Session\\DedicatedFileSessionHandler\:\:gc\(\) never returns false so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Security/Session/DedicatedFileSessionHandler.php
+
+		-
+			message: '#^Method App\\Security\\Session\\DedicatedFileSessionHandler\:\:read\(\) never returns false so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Security/Session/DedicatedFileSessionHandler.php
+
+		-
+			message: '#^Call to function method_exists\(\) with App\\Modules\\Forum\\Domain\\Repository\\PostRepositoryInterface and ''getReplyCountsForTh…'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Services/DiscussionMemoryQueryExecutor.php
+
+		-
+			message: '#^Cannot call method query\(\) on App\\Application\\Contracts\\EntityStoreInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/DiscussionQueryService.php
+
+		-
+			message: '#^Property App\\Services\\DiscussionQueryService\:\:\$categories is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Services/DiscussionQueryService.php
+
+		-
+			message: '#^Property App\\Services\\DiscussionQueryService\:\:\$prefixes is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Services/DiscussionQueryService.php
+
+		-
+			message: '#^Property App\\Services\\Extension\\ExtensionUpdateOrchestrator\:\:\$stagingDir is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Services/Extension/ExtensionUpdateOrchestrator.php
+
+		-
+			message: '#^Property App\\Services\\Extension\\ExtensionUpdateOrchestrator\:\:\$trustStore is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Services/Extension/ExtensionUpdateOrchestrator.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Services/ExternalMediaListAccountService.php
+
+		-
+			message: '#^Call to method getFollowerIds\(\) on an unknown class App\\Modules\\Engagement\\Domain\\Repository\\UserFollowRepositoryInterface\.$#'
+			identifier: class.notFound
+			count: 2
+			path: app/Services/FollowerNotificationService.php
+
+		-
+			message: '#^Class App\\Modules\\Engagement\\Domain\\Repository\\UserFollowRepositoryInterface not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/FollowerNotificationService.php
+
+		-
+			message: '#^Parameter \$follows of method App\\Services\\FollowerNotificationService\:\:__construct\(\) has invalid type App\\Modules\\Engagement\\Domain\\Repository\\UserFollowRepositoryInterface\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/FollowerNotificationService.php
+
+		-
+			message: '#^Property App\\Services\\FollowerNotificationService\:\:\$follows has unknown class App\\Modules\\Engagement\\Domain\\Repository\\UserFollowRepositoryInterface as its type\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/FollowerNotificationService.php
+
+		-
+			message: '#^Property App\\Services\\InboundEmailTokenManager\:\:\$entityManager is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Services/InboundEmailTokenManager.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: app/Services/TextPresenter.php
+
+		-
+			message: '#^Variable \$_GET on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 2
+			path: app/Services/ThemeResolutionService.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$content\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/UserProfileDataAssembler.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$reply_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/UserProfileDataAssembler.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$thread_slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/UserProfileDataAssembler.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$thread_title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/UserProfileDataAssembler.php
+
+		-
+			message: '#^Call to method getFollowerCount\(\) on an unknown class App\\Modules\\Engagement\\Domain\\Repository\\UserFollowRepositoryInterface\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/UserProfileDataAssembler.php
+
+		-
+			message: '#^Call to method getFollowingCount\(\) on an unknown class App\\Modules\\Engagement\\Domain\\Repository\\UserFollowRepositoryInterface\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/UserProfileDataAssembler.php
+
+		-
+			message: '#^Call to method getFriendCount\(\) on an unknown class App\\Modules\\Engagement\\Domain\\Repository\\UserFriendshipRepositoryInterface\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/UserProfileDataAssembler.php
+
+		-
+			message: '#^Call to method getVisitorCount\(\) on an unknown class App\\Modules\\Engagement\\Domain\\Repository\\ProfileVisitorRepositoryInterface\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/UserProfileDataAssembler.php
+
+		-
+			message: '#^Parameter \$follows of method App\\Services\\UserProfileDataAssembler\:\:__construct\(\) has invalid type App\\Modules\\Engagement\\Domain\\Repository\\UserFollowRepositoryInterface\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/UserProfileDataAssembler.php
+
+		-
+			message: '#^Parameter \$friendships of method App\\Services\\UserProfileDataAssembler\:\:__construct\(\) has invalid type App\\Modules\\Engagement\\Domain\\Repository\\UserFriendshipRepositoryInterface\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/UserProfileDataAssembler.php
+
+		-
+			message: '#^Parameter \$visitors of method App\\Services\\UserProfileDataAssembler\:\:__construct\(\) has invalid type App\\Modules\\Engagement\\Domain\\Repository\\ProfileVisitorRepositoryInterface\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/UserProfileDataAssembler.php
+
+		-
+			message: '#^Property App\\Services\\UserProfileDataAssembler\:\:\$follows has unknown class App\\Modules\\Engagement\\Domain\\Repository\\UserFollowRepositoryInterface as its type\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/UserProfileDataAssembler.php
+
+		-
+			message: '#^Property App\\Services\\UserProfileDataAssembler\:\:\$friendships has unknown class App\\Modules\\Engagement\\Domain\\Repository\\UserFriendshipRepositoryInterface as its type\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/UserProfileDataAssembler.php
+
+		-
+			message: '#^Property App\\Services\\UserProfileDataAssembler\:\:\$visitors has unknown class App\\Modules\\Engagement\\Domain\\Repository\\ProfileVisitorRepositoryInterface as its type\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/UserProfileDataAssembler.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between int and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Services/UserProfileDataAssembler.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>value_text" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Services/UserProfileDataAssembler.php
+
+		-
+			message: '#^Cannot call method save\(\) on App\\Modules\\Operations\\Domain\\Repository\\AuditLogRepositoryInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Shared/Application/Bus/Middleware/AuditMiddleware.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Core\\Container and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 3
+			path: app/Support/Helpers/core.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Core\\Container and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 6
+			path: app/Support/Helpers/view.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Core\\Container and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 3
+			path: app/Support/Helpers/view_components.php
+
+		-
+			message: '#^Property App\\Domain\\Entities\\Tenant\:\:\$name \(string\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Tenancy/TenantIdentity.php
+
+		-
+			message: '#^Property App\\Domain\\Entities\\Tenant\:\:\$slug \(string\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Tenancy/TenantIdentity.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Core\\Container and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/View/Components/ComponentRegistry.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$homepage_label\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/View/Components/Forum/CategoryListComponent.php
+
+		-
+			message: '#^Cannot call method findByCategory\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/View/Components/Forum/CategorySectionRenderer.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Core\\Container and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/View/Components/Forum/ThreadHeaderToolbarRenderer.php
+
+		-
+			message: '#^Cannot call method getBadgeDesign\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/View/Composers/AdminPageViewComposer.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Core\\Container and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/View/Composers/AdminPageViewComposer.php
+
+		-
+			message: '#^Offset 0 on list\<array\> on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 3
+			path: app/View/Composers/LayoutViewComposer.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Core\\Container and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 3
+			path: app/View/Composers/LayoutViewComposer.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\<mixed\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/View/Composers/PartialViewComposer.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Core\\Container and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 6
+			path: app/View/Composers/PartialViewComposer.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between mixed and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 3
+			path: app/View/Composers/PartialViewComposer.php
+
+		-
+			message: '#^Variable \$_GET on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: app/View/Composers/PartialViewComposer.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Core\\Container and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/View/Composers/PluginViewComposer.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Core\\Container and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 4
+			path: app/View/Composers/UserViewComposer.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$author_avatar\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/View/Composers/WidgetViewComposer.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$author_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/View/Composers/WidgetViewComposer.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$author_username\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/View/Composers/WidgetViewComposer.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$username\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/View/Composers/WidgetViewComposer.php
+
+		-
+			message: '#^Cannot access an offset on float\|int\|list\<array\<string, mixed\>\>\|string\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/View/Composers/WidgetViewComposer.php
+
+		-
+			message: '#^Cannot call method findById\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/View/Composers/WidgetViewComposer.php
+
+		-
+			message: '#^Cannot call method findLatest\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 6
+			path: app/View/Composers/WidgetViewComposer.php
+
+		-
+			message: '#^Cannot call method findPopular\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/View/Composers/WidgetViewComposer.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Core\\Container and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 10
+			path: app/View/Composers/WidgetViewComposer.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$has_checked_last_thread\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/View/DataBinding/CategoryDataProvider.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$last_post_author\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/View/DataBinding/CategoryDataProvider.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$last_post_username\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/View/DataBinding/CategoryDataProvider.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$last_thread_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/View/DataBinding/CategoryDataProvider.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$last_thread_slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/View/DataBinding/CategoryDataProvider.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$last_thread_title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/View/DataBinding/CategoryDataProvider.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$posts_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/View/DataBinding/CategoryDataProvider.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$threads_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/View/DataBinding/CategoryDataProvider.php
+
+		-
+			message: '#^Cannot call method findByCategory\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/View/DataBinding/CategoryDataProvider.php
+
+		-
+			message: '#^Cannot call method tags\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/View/DataBinding/CategoryDataProvider.php
+
+		-
+			message: '#^Cannot call method trans\(\) on App\\I18n\\Translator\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/View/PageTitleResolver.php
+
+		-
+			message: '#^Offset 0 on list\<array\> on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 3
+			path: app/View/Presenters/ErrorPagePresenter.php
+
+		-
+			message: '#^Variable \$_GET on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: app/View/Shell/ForumShell.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Core\\Container and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 2
+			path: app/View/SlotRegistry.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Core\\Container and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/View/Theme/ThemeAssetRegistry.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>sampleData" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/View/Theme/ThemeContractRegistry.php
+
+		-
+			message: '#^Method App\\View\\ViewModels\\Metrics\\MetricCardViewModel\:\:getAriaLabel\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/View/ViewModels/Metrics/MetricCardViewModel.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Core\\Container and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 2
+			path: app/View/ViewRenderer.php
+
+		-
+			message: '#^Property App\\Domain\\Entities\\Thread\:\:\$content \(string\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: extensions/official/graphql_api/src/GraphQLQueryResolver.php
+
+		-
+			message: '#^Property App\\Domain\\Entities\\User\:\:\$reputation \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: extensions/official/graphql_api/src/GraphQLQueryResolver.php
+
+		-
+			message: '#^Property App\\Domain\\Entities\\User\:\:\$role_id \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: extensions/official/graphql_api/src/GraphQLQueryResolver.php
+
+		-
+			message: '#^Offset 1 on array\{non\-falsy\-string, string, string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: extensions/official/graphql_api/src/SchemaGraphQLExecutor.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between ''false''\|''true'' and '''' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: extensions/official/graphql_api/src/SchemaGraphQLExecutor.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between non\-empty\-string and '''' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: extensions/official/graphql_api/src/SchemaGraphQLExecutor.php
+
+		-
+			message: '#^Property Manux\\Extension\\MigrationMyBb\\Reader\\MyBbStreamReader\:\:\$options is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: extensions/official/migration_mybb/src/Reader/MyBbStreamReader.php
+
+		-
+			message: '#^Property Manux\\Extension\\MigrationVBulletin34\\Reader\\VBulletin34StreamReader\:\:\$options is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: extensions/official/migration_vbulletin34/src/Reader/VBulletin34StreamReader.php
+
+		-
+			message: '#^Property Manux\\Extension\\MigrationVBulletin56\\Reader\\VBulletin56StreamReader\:\:\$options is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: extensions/official/migration_vbulletin56/src/Reader/VBulletin56StreamReader.php
+
+		-
+			message: '#^Property Manux\\Extension\\MigrationXenForo\\Reader\\XenForoStreamReader\:\:\$options is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: extensions/official/migration_xenforo/src/Reader/XenForoStreamReader.php
+
+		-
+			message: '#^Cannot call method isConnected\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: extensions/official/redis_infrastructure/src/RedisCacheDriver.php
+
+		-
+			message: '#^Cannot call method isConnected\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: extensions/official/redis_infrastructure/src/RedisConnector.php
+
+		-
+			message: '#^Cannot call method ping\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: extensions/official/redis_infrastructure/src/RedisConnector.php
+
+		-
+			message: '#^Call to function method_exists\(\) with Redis and ''isConnected'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 3
+			path: extensions/official/redis_infrastructure/src/RedisLockProvider.php
+
+		-
+			message: '#^Call to function method_exists\(\) with Redis and ''isConnected'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: extensions/official/redis_infrastructure/src/RedisQueueDriver.php
+
+		-
+			message: '#^Property Manux\\Extension\\RedisInfrastructure\\RedisQueueDriver\:\:\$config is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: extensions/official/redis_infrastructure/src/RedisQueueDriver.php
+
+		-
+			message: '#^Cannot call method del\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: extensions/official/redis_infrastructure/src/RedisTagManager.php
+
+		-
+			message: '#^Cannot call method pipeline\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: extensions/official/redis_infrastructure/src/RedisTagManager.php
+
+		-
+			message: '#^Cannot call method sMembers\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: extensions/official/redis_infrastructure/src/RedisTagManager.php
+
+		-
+			message: '#^Cannot call method del\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: extensions/official/redis_infrastructure/src/RedisTelemetryStore.php
+
+		-
+			message: '#^Cannot call method hGetAll\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: extensions/official/redis_infrastructure/src/RedisTelemetryStore.php
+
+		-
+			message: '#^Cannot call method hIncrBy\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: extensions/official/redis_infrastructure/src/RedisTelemetryStore.php
+
+		-
+			message: '#^Cannot call method hSet\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: extensions/official/redis_infrastructure/src/RedisTelemetryStore.php
+
+		-
+			message: '#^Cannot call method incrBy\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: extensions/official/redis_infrastructure/src/RedisTelemetryStore.php
+
+		-
+			message: '#^Cannot call method lTrim\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: extensions/official/redis_infrastructure/src/RedisTelemetryStore.php
+
+		-
+			message: '#^Cannot call method rPush\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: extensions/official/redis_infrastructure/src/RedisTelemetryStore.php
+
+		-
+			message: '#^Cannot call method set\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: extensions/official/redis_infrastructure/src/RedisTelemetryStore.php
+
+		-
+			message: '#^Call to function method_exists\(\) with Redis and ''isConnected'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: extensions/official/redis_infrastructure/src/Redlock.php
+
+		-
+			message: '#^Method Framework\\Contracts\\Extension\\CompiledRuntimeSnapshot\:\:getSelectedTheme\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: framework/src/Contracts/Extension/CompiledRuntimeSnapshot.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: framework/src/Contracts/Extension/ExtensionManifest.php
+
+		-
+			message: '#^Call to function is_object\(\) with non\-empty\-string will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: framework/src/Contracts/Extension/NavigationContribution.php
+
+		-
+			message: '#^Call to function method_exists\(\) with \*NEVER\* and ''key'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: framework/src/Contracts/Extension/NavigationContribution.php
+
+		-
+			message: '#^Call to function is_object\(\) with non\-empty\-string will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: framework/src/Contracts/Extension/RouteContribution.php
+
+		-
+			message: '#^Call to function method_exists\(\) with \*NEVER\* and ''key'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: framework/src/Contracts/Extension/RouteContribution.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between mixed and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: framework/src/Engine/ManifestValidator.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: framework/src/Http/Response.php
+
+		-
+			message: '#^Cannot call method approveSubmission\(\) on Marketplace\\Application\\MarketplaceSubmissionWorkflowService\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: services/marketplace/src/Application/MarketplaceCatalogService.php
+
+		-
+			message: '#^Cannot call method rejectSubmission\(\) on Marketplace\\Application\\MarketplaceSubmissionWorkflowService\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: services/marketplace/src/Application/MarketplaceCatalogService.php
+
+		-
+			message: '#^Cannot call method submitVersion\(\) on Marketplace\\Application\\MarketplaceSubmissionWorkflowService\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: services/marketplace/src/Application/MarketplaceCatalogService.php
+
+		-
+			message: '#^Cannot call method yankVersion\(\) on Marketplace\\Application\\MarketplaceSubmissionWorkflowService\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: services/marketplace/src/Application/MarketplaceCatalogService.php

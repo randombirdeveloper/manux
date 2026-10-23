@@ -123,7 +123,7 @@ class AdminAuthMiddleware implements MiddlewareInterface
             $cookieParams = $request->getCookieParams();
             $sessName = session_name() ?: 'PHPSESSID';
             $sid = $cookieParams[$sessName] ?? $cookieParams['session'] ?? $_COOKIE[$sessName] ?? $_COOKIE['session'] ?? null;
-            if ($sid !== null && $sid !== '' && is_string($sid)) {
+            if (PHP_SAPI === 'cli' && is_string($sid) && preg_match('/^[a-zA-Z0-9,-]{22,128}$/', $sid) === 1) {
                 session_id($sid);
             }
             session_start();
@@ -138,6 +138,9 @@ class AdminAuthMiddleware implements MiddlewareInterface
                 $verified = $pat->verifyToken($token);
                 if ($verified !== null) {
                     $userId = (int)$verified['user_id'];
+                    $request = $request
+                        ->withAttribute('auth_token_id', (int)($verified['token_id'] ?? $verified['id'] ?? 1))
+                        ->withAttribute('auth_token_scopes', (array)($verified['scopes'] ?? []));
                 }
             }
         }

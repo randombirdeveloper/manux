@@ -11,6 +11,7 @@ use App\Http\Responders\AdminResponder;
 use App\I18n\Translator;
 use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
 use App\Plugins\ForumOverviewPlugin\DTO\OverviewSettings;
+use App\Plugins\ForumOverviewPlugin\Enums\OverviewBlock;
 use App\Plugins\ForumOverviewPlugin\Infrastructure\Services\OverviewDataService;
 use Throwable;
 
@@ -55,6 +56,7 @@ final class AdminForumOverviewController extends AbstractAdminController
             'pageTitle' => $this->trans('plugins.forum_overview.admin_title'),
             'activeRoute' => 'forum_overview',
             'settings' => $settings,
+            'overviewBlocks' => OverviewBlock::cases(),
             'previewHtml' => $previewHtml,
             'categories' => $categories,
             'tenantKey' => $tenantKey,

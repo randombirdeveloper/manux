@@ -41,6 +41,8 @@ return new class () extends Migration {
 
             if ($this->hasTable($pdo, 'posts')) {
                 try {
+                    $pdo->exec('UPDATE `threads` SET `reply_count` = COALESCE((SELECT CASE WHEN COUNT(*) > 1 THEN COUNT(*) - 1 ELSE 0 END FROM `posts` WHERE `posts`.`thread_id` = `threads`.`id` AND `posts`.`deleted_at` IS NULL), 0)');
+                    $pdo->exec('UPDATE `threads` SET `first_post_id` = (SELECT `id` FROM `posts` WHERE `posts`.`thread_id` = `threads`.`id` AND `posts`.`deleted_at` IS NULL ORDER BY `id` ASC LIMIT 1) WHERE `first_post_id` IS NULL');
                     $pdo->exec('UPDATE `threads` SET `is_solved` = CASE WHEN EXISTS (SELECT 1 FROM `posts` WHERE `posts`.`thread_id` = `threads`.`id` AND `posts`.`is_solution` = 1 AND `posts`.`deleted_at` IS NULL) THEN 1 ELSE `is_solved` END');
                     $pdo->exec('UPDATE `threads` SET `solution_post_id` = (SELECT `id` FROM `posts` WHERE `posts`.`thread_id` = `threads`.`id` AND `posts`.`is_solution` = 1 AND `posts`.`deleted_at` IS NULL ORDER BY `id` DESC LIMIT 1) WHERE `solution_post_id` IS NULL');
                     $pdo->exec('UPDATE `threads` SET `last_post_id` = (SELECT `id` FROM `posts` WHERE `posts`.`thread_id` = `threads`.`id` AND `posts`.`deleted_at` IS NULL ORDER BY `id` DESC LIMIT 1) WHERE `last_post_id` IS NULL');

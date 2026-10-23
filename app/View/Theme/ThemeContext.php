@@ -12,17 +12,23 @@ final readonly class ThemeContext
         public string $locale = 'en',
         public bool $rightToLeft = false,
         public string $tenantId = 'default',
-        public bool $preview = false
+        public bool $preview = false,
+        public array $parentChain = []
     ) {
     }
 
     public function templateDirectories(): array
     {
-        $directories = [$this->theme->templateDirectory(), $this->theme->basePath];
-        if ($this->theme->slug !== $this->baseTheme->slug) {
-            $directories[] = $this->baseTheme->templateDirectory();
-            $directories[] = $this->baseTheme->basePath;
+        $chain = $this->parentChain !== [] ? $this->parentChain : [$this->theme];
+        $directories = [];
+        foreach ($chain as $manifest) {
+            if ($manifest instanceof ThemeManifest) {
+                $directories[] = $manifest->templateDirectory();
+                $directories[] = $manifest->basePath;
+            }
         }
+        $directories[] = $this->baseTheme->templateDirectory();
+        $directories[] = $this->baseTheme->basePath;
         return array_values(array_unique(array_filter($directories, 'is_dir')));
     }
 }

@@ -119,9 +119,39 @@ final class RemoteImageImporter implements RemoteImageImporterInterface
         $targetIp = $ips[0];
         $this->assertIpIsPublic($targetIp);
 
+        if (!\App\Security\ShellGuard::isFunctionAvailable('curl_init') || !\App\Security\ShellGuard::isFunctionAvailable('curl_exec')) {
+            try {
+                $streamRes = (new \App\Infrastructure\Http\StreamHttpClient())->requestPinnedHttps(
+                    'GET',
+                    $url,
+                    $targetIp,
+                    ['User-Agent: ForumBot/2.0 (+https://example.com)'],
+                    '',
+                    self::TIMEOUT_SECONDS,
+                    self::MAX_FILE_SIZE + 1024
+                );
+            } catch (\Throwable) {
+                throw new ValidationException(['url' => [__('plugins.rich_editor.upload_failed')]]);
+            }
+
+            $redirectHeader = (string)($streamRes->headers['location'] ?? '');
+            if (in_array($streamRes->statusCode, [301, 302, 303, 307, 308], true) && $redirectHeader !== '') {
+                $this->validateUrlScheme($redirectHeader);
+                return $this->downloadWithSsrfProtection($redirectHeader, $redirectCount + 1);
+            }
+
+            if ($streamRes->statusCode !== 200 || $streamRes->body === '') {
+                throw new ValidationException(['url' => [__('plugins.rich_editor.upload_failed')]]);
+            }
+
+            return $streamRes->body;
+        }
+
         $ch = curl_init();
+        $responseBody = '';
+        $maxBytes = self::MAX_FILE_SIZE;
         curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, false);
         curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
         curl_setopt($ch, CURLOPT_TIMEOUT, self::TIMEOUT_SECONDS);
         curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, self::TIMEOUT_SECONDS);
@@ -129,14 +159,21 @@ final class RemoteImageImporter implements RemoteImageImporterInterface
         curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
         curl_setopt($ch, CURLOPT_USERAGENT, 'ForumBot/2.0 (+https://example.com)');
         curl_setopt($ch, CURLOPT_RESOLVE, ["{$host}:443:{$targetIp}"]);
+        curl_setopt($ch, CURLOPT_WRITEFUNCTION, static function ($curl, string $chunk) use (&$responseBody, $maxBytes): int {
+            if (strlen($responseBody) + strlen($chunk) > $maxBytes) {
+                return 0;
+            }
+            $responseBody .= $chunk;
+            return strlen($chunk);
+        });
 
-        $response = curl_exec($ch);
+        $ok = curl_exec($ch);
         $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $error = curl_error($ch);
         $redirectUrl = (string)curl_getinfo($ch, CURLINFO_REDIRECT_URL);
         curl_close($ch);
 
-        if ($error !== '') {
+        if ($ok === false || $error !== '') {
             throw new ValidationException(['url' => [__('plugins.rich_editor.upload_failed')]]);
         }
 
@@ -145,11 +182,11 @@ final class RemoteImageImporter implements RemoteImageImporterInterface
             return $this->downloadWithSsrfProtection($redirectUrl, $redirectCount + 1);
         }
 
-        if ($httpCode !== 200 || !is_string($response)) {
+        if ($httpCode !== 200 || $responseBody === '') {
             throw new ValidationException(['url' => [__('plugins.rich_editor.upload_failed')]]);
         }
 
-        return $response;
+        return $responseBody;
     }
 
     private function assertIpIsPublic(string $ip): void

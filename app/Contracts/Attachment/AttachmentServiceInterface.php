@@ -6,7 +6,7 @@ namespace App\Contracts\Attachment;
 
 interface AttachmentServiceInterface
 {
-    public function bindAttachmentsToThread(array $attachmentIds, int $threadId): void;
+    public function bindAttachmentsToThread(array $attachmentIds, int $threadId, ?int $userId = null): void;
 
     public function storeUpload(int $userId, array $fileData, ?int $threadId = null, ?int $postId = null): mixed;
 

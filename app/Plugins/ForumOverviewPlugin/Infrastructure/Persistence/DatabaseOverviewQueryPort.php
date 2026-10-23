@@ -158,4 +158,17 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
             return false;
         }
     }
+
+    private function extractExcerpt(string $raw, int $maxLength = 200): string
+    {
+        $rawContent = function_exists('localized_value') ? (string)localized_value($raw) : $raw;
+        $spacedHtml = str_replace('<', ' <', html_entity_decode($rawContent, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        $plain = trim(strip_tags($spacedHtml));
+        $cleanPlain = (string)preg_replace('/\s+/u', ' ', $plain);
+        if ($cleanPlain === '') {
+            return '';
+        }
+
+        return mb_strlen($cleanPlain) > $maxLength ? mb_substr($cleanPlain, 0, $maxLength) . '...' : $cleanPlain;
+    }
 }

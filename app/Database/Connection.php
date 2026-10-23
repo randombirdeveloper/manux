@@ -45,6 +45,7 @@ class Connection
             if (empty($config)) {
                 if (self::$sharedInstance !== null && self::$sharedInstance !== $this) {
                     $this->config = self::$sharedInstance->getConfig();
+                    $this->pdo = self::$sharedInstance->pdo;
                     $this->statementCacheLimit = (int)($this->config['statement_cache_size'] ?? 50);
                     return;
                 }

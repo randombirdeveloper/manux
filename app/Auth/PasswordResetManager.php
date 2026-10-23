@@ -52,6 +52,25 @@ class PasswordResetManager
         $user->password_hash = password_hash($newPassword, PASSWORD_ARGON2ID);
         $this->users->save($user);
 
+        if ($user->id !== null && (int)$user->id > 0) {
+            $uid = (int)$user->id;
+            if (function_exists('app')) {
+                $container = app();
+                if ($container->has(\App\Modules\IdentityAccess\Domain\Repository\RememberLoginTokenRepositoryInterface::class)) {
+                    $container->get(\App\Modules\IdentityAccess\Domain\Repository\RememberLoginTokenRepositoryInterface::class)->deleteByUserId($uid);
+                }
+                if ($container->has(\App\Modules\IdentityAccess\Domain\Repository\PersonalAccessTokenRepositoryInterface::class)) {
+                    $patRepo = $container->get(\App\Modules\IdentityAccess\Domain\Repository\PersonalAccessTokenRepositoryInterface::class);
+                    if (method_exists($patRepo, 'revokeAllForUser')) {
+                        $patRepo->revokeAllForUser($uid);
+                    }
+                }
+            }
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                @session_regenerate_id(true);
+            }
+        }
+
         return true;
     }
 }

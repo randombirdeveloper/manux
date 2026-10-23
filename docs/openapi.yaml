@@ -2072,6 +2072,42 @@ paths:
           $ref: "#/components/responses/Problem"
         '404':
           $ref: "#/components/responses/Problem"
+  /api/v1/kvkk-compliance/save:
+    post:
+      operationId: api.v1.cookie_consent.save
+      summary: "Api v1 cookie consent save"
+      tags:
+        - "Cookie_consent"
+      security:
+        []
+      x-plugin: cookie_consent
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/kvkk-compliance/status:
+    get:
+      operationId: api.v1.cookie_consent.status
+      summary: "Api v1 cookie consent status"
+      tags:
+        - "Cookie_consent"
+      security:
+        []
+      x-plugin: cookie_consent
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
   /api/v1/library:
     get:
       operationId: api.v1.library.index
@@ -5898,6 +5934,57 @@ paths:
           $ref: "#/components/responses/Problem"
         '429':
           $ref: "#/components/responses/Problem"
+  /api/v1/user/external-lists/link:
+    post:
+      operationId: api.v1.post.user.external_lists.link
+      summary: "Api v1 post user external lists link"
+      tags:
+        - "Api"
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/user/external-lists/sync:
+    post:
+      operationId: api.v1.post.user.external_lists.sync
+      summary: "Api v1 post user external lists sync"
+      tags:
+        - "Api"
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/user/external-lists/unlink:
+    post:
+      operationId: api.v1.post.user.external_lists.unlink
+      summary: "Api v1 post user external lists unlink"
+      tags:
+        - "Api"
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
   /api/v1/user/feed-preferences:
     get:
       operationId: api.v1.get.user.feed-preferences
@@ -6012,6 +6099,29 @@ paths:
         '401':
           $ref: "#/components/responses/Problem"
         '403':
+          $ref: "#/components/responses/Problem"
+  /api/v1/user/{id}/external-lists:
+    get:
+      operationId: api.v1.get.user.external_lists
+      summary: "Api v1 get user external lists"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        []
+      responses:
+        '200':
+          description: "Successful response"
+        '403':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
           $ref: "#/components/responses/Problem"
   /api/v1/users/mention-search:
     get:
@@ -6218,6 +6328,93 @@ paths:
           $ref: "#/components/responses/Problem"
         '422':
           $ref: "#/components/responses/Problem"
+  /api/v3/bootstrap:
+    get:
+      operationId: api.v3.get.bootstrap
+      summary: "Api v3 get bootstrap"
+      tags:
+        - "Api"
+      security:
+        []
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+  /api/v3/categories:
+    get:
+      operationId: api.v3.get.categories
+      summary: "Api v3 get categories"
+      tags:
+        - "Api"
+      security:
+        []
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+  /api/v3/categories/{id}:
+    get:
+      operationId: api.v3.get.categories.id
+      summary: "Api v3 get categories id"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        []
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+  /api/v3/threads:
+    get:
+      operationId: api.v3.get.threads
+      summary: "Api v3 get threads"
+      tags:
+        - "Api"
+      security:
+        []
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+  /api/v3/threads/{id}:
+    get:
+      operationId: api.v3.get.threads.id
+      summary: "Api v3 get threads id"
+      tags:
+        - "Api"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        []
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
   /graphql:
     post:
       operationId: graphql
@@ -6246,6 +6443,40 @@ paths:
         '400':
           $ref: "#/components/responses/Problem"
         '410':
+          $ref: "#/components/responses/Problem"
+  /system/cron:
+    get:
+      operationId: system.cron
+      summary: "System cron"
+      tags:
+        - "System"
+      security:
+        []
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /system/realtime/poll:
+    get:
+      operationId: system.realtime.poll
+      summary: "System realtime poll"
+      tags:
+        - "System"
+      security:
+        []
+      responses:
+        '200':
+          description: "Successful response"
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
           $ref: "#/components/responses/Problem"
 components:
   securitySchemes:

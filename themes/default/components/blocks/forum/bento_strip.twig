@@ -1,0 +1,21 @@
+<section class="studio-bento-strip" id="widget-{{ sanitize(widget_id ?? 'bs') }}" data-widget-id="{{ sanitize(widget_id ?? 'bs') }}" aria-label="{{ sanitize(title ?? __('season_hub.title')) }}">
+    {% for item in (items ?? []) %}
+        <article class="studio-bento-card" data-thread-id="{{ item.id }}">
+            <div class="flex items-center justify-between gap-2">
+                {% if (show_pinned_badge ?? true) and item.is_pinned %}
+                    <span class="badge badge--primary"><i class="fa-solid fa-thumbtack" aria-hidden="true"></i><span>{{ sanitize(pinned_label ?? __('messages.pinned')) }}</span></span>
+                {% else %}
+                    <span class="badge studio-badge--emerald">{{ sanitize(item.is_first ? (season_hub_label ?? __('season_hub.title')) : (forum_badge_label ?? __('feeds.badge_forum'))) }}</span>
+                {% endif %}
+                <span class="text-xs text-muted">{{ item.reply_count_formatted }} {{ sanitize(replies_label ?? __('messages.replies')) }}</span>
+            </div>
+            <h2 class="text-sm font-semibold text-white line-clamp-2">
+                <a href="{{ sanitize(item.thread_url) }}" class="hover:text-primary">{{ sanitize(item.title) }}</a>
+            </h2>
+            <div class="flex items-center justify-between text-xs text-muted pt-1 border-t border-border">
+                <span>{{ sanitize(item.author_name) }}</span>
+                <a href="{{ sanitize(item.thread_url) }}" class="text-primary font-medium">{{ sanitize(continue_reading_label ?? __('feeds.continue_reading')) }}</a>
+            </div>
+        </article>
+    {% endfor %}
+</section>

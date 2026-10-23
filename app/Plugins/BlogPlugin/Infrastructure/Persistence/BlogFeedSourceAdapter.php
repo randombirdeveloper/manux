@@ -13,14 +13,24 @@ use App\Modules\Discovery\Application\Port\FeedSourceInterface;
 
 class BlogFeedSourceAdapter implements FeedSourceInterface
 {
-    private EntityManager $em;
+    private ?EntityManager $em;
     private ?bool $forcedAvailability = null;
 
     public function __construct(?EntityManager $em = null)
     {
-        $this->em = $em ?? (function_exists('app') && app()->has(EntityManager::class)
+        $this->em = $em;
+    }
+
+    private function getEntityManager(): EntityManager
+    {
+        if ($this->em !== null) {
+            return $this->em;
+        }
+        $resolved = function_exists('app') && app()->has(EntityManager::class)
             ? app(EntityManager::class)
-            : new EntityManager(new Connection()));
+            : null;
+        $this->em = $resolved instanceof EntityManager ? $resolved : new EntityManager(new Connection());
+        return $this->em;
     }
 
     public function setForcedAvailability(?bool $available): void
@@ -51,7 +61,7 @@ class BlogFeedSourceAdapter implements FeedSourceInterface
         }
 
         try {
-            (new QueryBuilder($this->em->getConnection()))
+            (new QueryBuilder($this->getEntityManager()->getConnection()))
                 ->table('blog_posts')
                 ->limit(1)
                 ->get();
@@ -70,7 +80,7 @@ class BlogFeedSourceAdapter implements FeedSourceInterface
         $sort = (string)($options['sort'] ?? 'for_you');
         $now = date('Y-m-d H:i:s');
 
-        $qb = (new QueryBuilder($this->em->getConnection()))
+        $qb = (new QueryBuilder($this->getEntityManager()->getConnection()))
             ->table('blog_posts', 'p')
             ->join('blog_post_revisions', function (JoinClause $j): void {
                 $j->on('r.id', '=', 'p.published_revision_id');

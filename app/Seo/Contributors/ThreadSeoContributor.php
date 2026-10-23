@@ -39,20 +39,34 @@ final class ThreadSeoContributor implements SeoMetadataContributorInterface
         $entity = $context->entity;
         $threadData = is_array($entity) ? $entity : (is_object($entity) ? get_object_vars($entity) : []);
 
-        $title = (string)($threadData['title'] ?? '');
+        $title = localized_value((string)($threadData['title'] ?? ''), $context->locale);
         if ($title !== '') {
             $metadata->title = $title;
         }
 
-        $content = (string)($threadData['content'] ?? '');
+        $content = localized_value((string)($threadData['content'] ?? ''), $context->locale);
         if ($content !== '') {
-            $cleanText = strip_tags($content);
+            $cleanText = (string)preg_replace('/\s+/u', ' ', trim(strip_tags($content)));
             $metadata->description = mb_substr($cleanText, 0, 160);
         }
 
         $metadata->ogType = 'article';
 
+        if ($metadata->ogImage === null || $metadata->ogImage === '') {
+            if (!empty($threadData['image'])) {
+                $metadata->ogImage = (string)$threadData['image'];
+            } elseif (!empty($threadData['id']) && function_exists('route')) {
+                try {
+                    $metadata->ogImage = route('og.thread', ['id' => (int)$threadData['id']]);
+                } catch (\Throwable) {
+                    $metadata->ogImage = null;
+                }
+            }
+        }
+
         if ($title !== '') {
+            $threadData['title'] = $title;
+            $threadData['content'] = $content;
             $posts = isset($threadData['posts']) && is_array($threadData['posts']) ? $threadData['posts'] : [];
             $replyCount = isset($threadData['reply_count']) ? (int)$threadData['reply_count'] : null;
             $threadSchema = $this->structuredDataBuilder->buildThreadPosting(
@@ -66,7 +80,7 @@ final class ThreadSeoContributor implements SeoMetadataContributorInterface
                 ['name' => (string)\App\Core\Config::get('app.name', 'Manux Forum'), 'url' => $context->baseUrl . '/'],
             ];
             if (!empty($threadData['category_name']) || !empty($threadData['category_id'])) {
-                $catName = (string)($threadData['category_name'] ?? '');
+                $catName = localized_value((string)($threadData['category_name'] ?? ''), $context->locale);
                 $catId = (int)($threadData['category_id'] ?? 0);
                 $catUrl = $catId > 0 ? route('categories.show', ['id' => $catId]) : route('categories.index');
                 $breadcrumbs[] = ['name' => $catName !== '' ? $catName : 'Category', 'url' => $catUrl];

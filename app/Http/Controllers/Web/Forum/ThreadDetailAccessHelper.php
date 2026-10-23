@@ -4,17 +4,93 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Web\Forum;
 
+use App\Application\Contracts\ContentAccessConstraintInterface;
 use App\Application\Contracts\PrincipalAuthorizationInterface;
 use App\Auth\RbacEngine;
 use App\Core\Container;
-use App\Domain\Entities\Thread;
+use App\Http\Psr7Request;
+use App\Http\Psr7Response;
 use App\I18n\Translator;
 use App\Modules\Experience\Domain\Repository\UserThemePreferenceRepositoryInterface;
+use App\Domain\Entities\Thread;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
+use App\Services\ThreadSlugService;
+use App\Services\ThreadUrlGenerator;
 use App\View\TemplateEngine;
 use App\View\ThemeCustomizer;
 
 final class ThreadDetailAccessHelper
 {
+    public function findActiveThread(ThreadRepositoryInterface $threads, string $rawParam): ?Thread
+    {
+        $threadId = ThreadSlugService::extractId($rawParam);
+        if ($threadId !== null && $threadId > 0) {
+            $candidate = $threads->find($threadId);
+            if ($candidate instanceof Thread && $candidate->deleted_at === null) {
+                return $candidate;
+            }
+        }
+
+        if ($rawParam !== '') {
+            $candidate = $threads->findBySlug($rawParam);
+            if ($candidate instanceof Thread && $candidate->deleted_at === null) {
+                return $candidate;
+            }
+        }
+
+        if (preg_match('/(\d+)/', $rawParam, $matches)) {
+            $candidate = $threads->find((int)$matches[1]);
+            if ($candidate instanceof Thread && $candidate->deleted_at === null) {
+                return $candidate;
+            }
+        }
+
+        return null;
+    }
+
+    public function resolveContentDenialResponse(int $currentUserId, int $threadId, Thread $thread, TemplateEngine $view): ?Psr7Response
+    {
+        if (!Container::getInstance()->has(ContentAccessConstraintInterface::class)) {
+            return null;
+        }
+
+        $contentAccess = Container::getInstance()->get(ContentAccessConstraintInterface::class);
+        $denialReason = $contentAccess->getAccessDenialReason($currentUserId, $threadId);
+        if ($denialReason === null) {
+            return null;
+        }
+
+        $html = $view->render('threads/restricted', ['reason' => $denialReason, 'thread' => $thread], 'layouts/main');
+        return new Psr7Response(403, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+    }
+
+    public function resolveCanonicalRedirect(Psr7Request $request, Thread $thread): array
+    {
+        $isHistoryRestore = (bool)$request->getAttribute('is_history_restore', false)
+            || strtolower($request->getHeaderLine('HX-History-Restore-Request')) === 'true';
+        $isBoosted = (bool)$request->getAttribute('is_boosted', false)
+            || strtolower($request->getHeaderLine('HX-Boosted')) === 'true'
+            || $isHistoryRestore;
+        $isHtmxPartial = ((bool)$request->getAttribute('is_htmx', false) || strtolower($request->getHeaderLine('HX-Request')) === 'true') && !$isBoosted;
+
+        $canonicalUrl = ThreadUrlGenerator::url($thread);
+        $canonicalPath = (string)parse_url($canonicalUrl, PHP_URL_PATH);
+        $requestPath = (string)parse_url((string)$request->getUri(), PHP_URL_PATH);
+
+        $redirectResponse = null;
+        if (!$isHtmxPartial && rtrim($requestPath, '/') !== rtrim($canonicalPath, '/')) {
+            $queryParams = $request->getQueryParams();
+            $targetUrl = $canonicalUrl;
+            if (!empty($queryParams)) {
+                $separator = str_contains($targetUrl, '?') ? '&' : '?';
+                $targetUrl .= $separator . http_build_query($queryParams);
+            }
+            $redirectResponse = new Psr7Response(301, ['Location' => $targetUrl], '');
+        }
+
+        return [$canonicalUrl, $isHtmxPartial, $redirectResponse];
+    }
+
     public function canAccessPrivateThread(Thread $thread, ?PrincipalAuthorizationInterface $authorization, int $currentUserId): bool
     {
         if (empty($thread->is_private)) {

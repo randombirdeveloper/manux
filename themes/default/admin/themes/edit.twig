@@ -131,9 +131,9 @@
                         </div>
                     </div>
                     <div class="flex items-center gap-2 border-b border-dark-border pb-3" id="color-mode-tabs">
-                        {% for m in array_keys(modes) %}
+                        {% for m, mInfo in modes %}
                             <button type="button" class="color-mode-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold {{ m == activeMode ? 'bg-brand-600 text-white' : 'bg-dark-bg text-dark-muted hover:text-white' }}" data-mode="{{ m }}">
-                                <span>{{ strtoupper(m) }}</span>
+                                <span>{{ sanitize(mInfo['title'] ?? strtoupper(m)) }}</span>
                             </button>
                         {% endfor %}
                     </div>

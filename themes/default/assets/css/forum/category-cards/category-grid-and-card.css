@@ -378,8 +378,8 @@
     color: var(--color-text);
 }
 
-.category-grid--cols-1,
-.category-grid--list {
+html:not([data-category-view-mode="double"]) .category-grid--cols-1,
+html:not([data-category-view-mode="double"]) .category-grid--list {
     grid-template-columns: minmax(0, 1fr) !important;
     gap: 14px;
 }
@@ -390,22 +390,26 @@
 }
 
 html[data-category-view-mode="single"] .category-showcase .category-grid,
-html[data-category-view-mode="single"] .category-section .category-grid {
+html[data-category-view-mode="single"] .category-section .category-grid,
+html[data-category-view-mode="single"] .category-groups .category-grid,
+html:not([data-category-view-mode="double"]) [data-category-layout="single"] .category-grid {
     grid-template-columns: minmax(0, 1fr) !important;
-}
-
-[data-category-layout="single"] .category-grid {
-    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 14px;
 }
 
 @media (min-width: 768px) {
     html[data-category-view-mode="double"] .category-showcase .category-grid,
-    html[data-category-view-mode="double"] .category-section .category-grid {
+    html[data-category-view-mode="double"] .category-section .category-grid,
+    html[data-category-view-mode="double"] .category-groups .category-grid,
+    html:not([data-category-view-mode="single"]) [data-category-layout="double"] .category-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     }
 
-    [data-category-layout="double"] .category-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    html[data-category-view-mode="single"] .category-showcase .category-grid,
+    html[data-category-view-mode="single"] .category-section .category-grid,
+    html[data-category-view-mode="single"] .category-groups .category-grid,
+    html[data-category-view-mode="single"] [data-category-layout] .category-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
     }
 }
 
@@ -819,8 +823,12 @@ html.data-saver-high .category-card__fallback-icon {
     }
 }
 
-.category-grid--cols-1 .category-card__desc,
-.category-grid--list .category-card__desc {
+html:not([data-category-view-mode="double"]) .category-grid--cols-1 .category-card__desc,
+html:not([data-category-view-mode="double"]) .category-grid--list .category-card__desc,
+html:not([data-category-view-mode="double"]) [data-category-layout="single"] .category-card__desc,
+html[data-category-view-mode="single"] .category-showcase .category-grid .category-card__desc,
+html[data-category-view-mode="single"] .category-section .category-grid .category-card__desc,
+html[data-category-view-mode="single"] .category-groups .category-grid .category-card__desc {
     -webkit-line-clamp: 4;
 }
 

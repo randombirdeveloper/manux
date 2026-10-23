@@ -597,6 +597,7 @@
                     root.classList.add('accent-custom');
                 }
                 root.dataset.themeAccent = nextAccent;
+                root.dataset.accent = nextAccent;
                 state.accent = nextAccent;
 
                 storage.setItem(keys.accent, nextAccent);
@@ -733,7 +734,7 @@
             return;
         }
 
-        const tabBtn = e.target.closest('[data-tab-target]');
+        const tabBtn = e.target.closest('[data-theme-customizer-panel] [data-tab-target]');
         if (tabBtn) {
             e.preventDefault();
             e.stopPropagation();
@@ -824,16 +825,19 @@
             storage.removeItem(manager.keys.fontPreset);
             storage.removeItem('layout_mode');
             storage.removeItem('community_layout_position');
-            const wasSidebar = manager.getState().layout === 'sidebar';
-            const wasNotSide = manager.getState().communityPosition !== 'side';
             const siteDefaults = (window.__appConfig && window.__appConfig.themeDefaults) ? window.__appConfig.themeDefaults : {};
             const defMode = siteDefaults.mode || 'dark';
             const defAccent = siteDefaults.accent || 'crimson';
             const defFontPreset = siteDefaults.font_preset || 'modern';
+            const defLayout = VALID_LAYOUTS.includes(siteDefaults.layout_mode)
+                ? siteDefaults.layout_mode
+                : (VALID_LAYOUTS.includes(siteDefaults.layout) ? siteDefaults.layout : 'sidebar');
+            const wasDifferentLayout = manager.getState().layout !== defLayout;
+            const wasNotSide = manager.getState().communityPosition !== 'side';
             manager.apply({ mode: defMode, accent: defAccent }, { skipSave: true });
-            manager.applyFontPreset(defFontPreset);
+            manager.applyFontPreset(defFontPreset, { skipSave: true });
             manager.applyCommunityPosition('side', { skipReload: true, skipSave: true });
-            manager.applyLayout('classic', { skipReload: !wasSidebar && !wasNotSide, skipSave: true });
+            manager.applyLayout(defLayout, { skipReload: !wasDifferentLayout && !wasNotSide, skipSave: true });
             const tabColors = document.querySelector('#tab-btn-colors, [data-tab-target="colors"]');
             if (tabColors && typeof tabColors.click === 'function') {
                 tabColors.click();

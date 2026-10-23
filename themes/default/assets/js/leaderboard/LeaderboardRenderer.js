@@ -47,11 +47,16 @@ export function renderPodium(topThree, i18n, sort = 'reputation') {
     const rankTitle = item.rank_title || '';
     const isAnonymous = !!item.is_anonymous;
     const initials = getInitials(username);
-    const profileUrl = '/u/' + encodeURIComponent(username);
+    const avatar = !isAnonymous ? (item.avatar_path || item.avatar || '') : '';
+    const avatarHtml = avatar
+      ? `<img src="${escapeHtml(avatar)}" alt="${escapeHtml(username)}" class="w-full h-full object-cover rounded-full avatar" data-media-type="avatar" loading="lazy">`
+      : escapeHtml(initials);
+    const userId = item.user_id || item.id || 0;
+    const profileUrl = item.profile_url || (userId ? `/kullanici/${encodeURIComponent(username)}-${userId}` : '/u/' + encodeURIComponent(username));
 
     html += `<div class="podium-card ${p.className}">`;
     html += `<div class="podium-medal ${p.medalClass}"><i class="fa-solid ${p.icon}"></i><span>${escapeHtml(p.badge)}</span></div>`;
-    html += `<div class="leaderboard-podium__avatar">${escapeHtml(initials)}</div>`;
+    html += `<div class="leaderboard-podium__avatar overflow-hidden" data-username="${escapeHtml(username)}">${avatarHtml}</div>`;
 
     if (isAnonymous) {
       html += `<span class="leaderboard-podium__name">${escapeHtml(username)}</span>`;
@@ -115,7 +120,12 @@ export function renderTable(leaderboard, i18n, sort = 'reputation') {
     const rankTitle = entry.rank_title || '';
     const isAnonymous = !!entry.is_anonymous;
     const initials = getInitials(username);
-    const profileUrl = '/u/' + encodeURIComponent(username);
+    const avatar = !isAnonymous ? (entry.avatar_path || entry.avatar || '') : '';
+    const avatarHtml = avatar
+      ? `<img src="${escapeHtml(avatar)}" alt="${escapeHtml(username)}" class="w-full h-full object-cover avatar" data-media-type="avatar" loading="lazy">`
+      : escapeHtml(initials);
+    const entryUserId = entry.user_id || entry.id || 0;
+    const profileUrl = entry.profile_url || (entryUserId ? `/kullanici/${encodeURIComponent(username)}-${entryUserId}` : '/u/' + encodeURIComponent(username));
     const rowClass = isAnonymous ? 'opacity-70' : '';
 
     const rankBadge = rank <= 3
@@ -125,7 +135,7 @@ export function renderTable(leaderboard, i18n, sort = 'reputation') {
     html += `<tr class="${rowClass}">`;
     html += `<td class="text-center font-bold font-mono">${rankBadge}</td>`;
     html += `<td><div class="leaderboard-row__member">`;
-    html += `<div class="leaderboard-row__avatar">${escapeHtml(initials)}</div>`;
+    html += `<div class="leaderboard-row__avatar overflow-hidden" data-username="${escapeHtml(username)}">${avatarHtml}</div>`;
     html += `<div class="leaderboard-row__info">`;
 
     if (isAnonymous) {

@@ -132,6 +132,24 @@ final class ErrorPagePresenter
             $accent = (string)$_COOKIE['theme_accent'];
         }
 
+        if (!in_array($mode, ['dark', 'light', 'midnight', 'ocean'], true)) {
+            $mode = 'dark';
+        }
+        $hexAccentMap = [
+            '#eb1536' => 'crimson',
+            '#e11d48' => 'crimson',
+            '#10b981' => 'emerald',
+            '#6366f1' => 'indigo',
+            '#f59e0b' => 'amber',
+            '#06b6d4' => 'cyan',
+        ];
+        $lowerAccent = strtolower(trim($accent));
+        if (isset($hexAccentMap[$lowerAccent])) {
+            $accent = $hexAccentMap[$lowerAccent];
+        } elseif (!in_array($accent, ['crimson', 'emerald', 'indigo', 'amber', 'cyan'], true)) {
+            $accent = 'crimson';
+        }
+
         $context['theme'] = $theme;
         $context['mode'] = $mode;
         $context['accent'] = $accent;

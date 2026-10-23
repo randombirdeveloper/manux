@@ -107,11 +107,11 @@ export function initThemeModeToggle(root = document) {
 
     wrap.__updateThemeModeWrap = updateWrapState;
 
-    if (wrap.dataset.themeModeBound) {
+    if (wrap.__themeModeBound) {
       updateWrapState();
       return;
     }
-    wrap.dataset.themeModeBound = 'true';
+    wrap.__themeModeBound = true;
     updateWrapState();
 
     function openDropdown() {

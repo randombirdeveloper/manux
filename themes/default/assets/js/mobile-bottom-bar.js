@@ -6,6 +6,7 @@
         if (!main) {
             return {
                 home: false,
+                categories: false,
                 search: false,
                 create: false,
                 notifications: false,
@@ -20,6 +21,7 @@
                 var parsed = JSON.parse(navJson);
                 return {
                     home: Boolean(parsed.home),
+                    categories: Boolean(parsed.categories),
                     search: Boolean(parsed.search),
                     create: Boolean(parsed.create),
                     notifications: Boolean(parsed.notifications),
@@ -32,6 +34,7 @@
 
         return {
             home: main.getAttribute('data-nav-home') === 'true',
+            categories: main.getAttribute('data-nav-categories') === 'true',
             search: main.getAttribute('data-nav-search') === 'true',
             create: main.getAttribute('data-nav-create') === 'true',
             notifications: main.getAttribute('data-nav-notifications') === 'true',
@@ -99,6 +102,8 @@
             var shouldBeActive = false;
 
             if (targetType === 'home' && nav.home) {
+                shouldBeActive = true;
+            } else if (targetType === 'categories' && nav.categories) {
                 shouldBeActive = true;
             } else if (targetType === 'search' && nav.search) {
                 shouldBeActive = true;

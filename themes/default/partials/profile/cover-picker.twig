@@ -71,7 +71,7 @@
                         data-preset-slug="{{ sanitize(slug) }}"
                         data-title="{{ sanitize(mb_strtolower(item['title'], 'UTF-8')) }}"
                         title="{{ sanitize(item['title']) }}">
-                    <img src="{{ sanitize(item['url']) }}" alt="{{ sanitize(item['title']) }}" loading="lazy" decoding="async" />
+                    <img data-src="{{ sanitize(item['url']) }}" alt="{{ sanitize(item['title']) }}" loading="lazy" decoding="async" />
                     <div class="profile-banner-meta">
                         <span class="profile-banner-title">{{ sanitize(item['title']) }}</span>
                         <span class="profile-banner-badge">{{ sanitize(item['category']) }}</span>

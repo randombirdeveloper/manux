@@ -31,7 +31,7 @@ final class ThreadMutationViewRenderer
         int $categoryId,
         ?int $prefixId
     ): Psr7Response {
-        $categories = $this->categories?->findAll() ?? [];
+        $categories = $this->categories?->findBy(['is_active' => 1]) ?? [];
         $roleId = (int)$request->getAttribute('auth_role_id', 0);
         $prefixes = $this->resolvePrefixes($categoryId, $roleId);
 
@@ -64,7 +64,7 @@ final class ThreadMutationViewRenderer
         int $categoryId,
         ?int $prefixId
     ): Psr7Response {
-        $categories = $this->categories?->findAll() ?? [];
+        $categories = $this->categories?->findBy(['is_active' => 1]) ?? [];
         $roleId = (int)$request->getAttribute('auth_role_id', 0);
         $prefixes = $this->resolvePrefixes($categoryId, $roleId);
         $thread = $this->threads->find($id);

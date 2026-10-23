@@ -13,6 +13,7 @@ final class SvgSanitizer
     private const DISALLOWED_TAGS = [
         'script', 'iframe', 'object', 'embed', 'applet', 'meta', 'link',
         'foreignobject', 'template', 'style', 'xml', 'html', 'head', 'body',
+        'set', 'animate', 'animatetransform', 'animatemotion', 'mpath', 'feimage', 'a',
     ];
 
     public static function clean(string $svgContent): string
@@ -34,7 +35,8 @@ final class SvgSanitizer
                 return '';
             }
 
-            if (strtolower($dom->documentElement->tagName) !== 'svg') {
+            $rootName = strtolower((string)($dom->documentElement->localName ?: $dom->documentElement->tagName));
+            if ($rootName !== 'svg') {
                 return '';
             }
 
@@ -53,7 +55,8 @@ final class SvgSanitizer
     {
         if ($node instanceof DOMElement) {
             $tagName = strtolower($node->tagName);
-            if (in_array($tagName, self::DISALLOWED_TAGS, true)) {
+            $localName = strtolower((string)($node->localName ?: $node->tagName));
+            if (in_array($tagName, self::DISALLOWED_TAGS, true) || in_array($localName, self::DISALLOWED_TAGS, true)) {
                 $node->parentNode?->removeChild($node);
                 return;
             }
@@ -61,14 +64,21 @@ final class SvgSanitizer
             $attributesToRemove = [];
             foreach ($node->attributes as $attribute) {
                 $attrName = strtolower($attribute->name);
+                $attrLocal = strtolower((string)($attribute->localName ?: $attribute->name));
                 $attrValue = trim($attribute->value);
+                $normalizedVal = preg_replace('/[\x00-\x20]+/', '', $attrValue) ?? '';
 
-                if (str_starts_with($attrName, 'on')) {
+                if (str_starts_with($attrName, 'on') || str_starts_with($attrLocal, 'on')) {
                     $attributesToRemove[] = $attribute->name;
                     continue;
                 }
 
-                if (preg_match('/^(?:javascript|vbscript|data\s*:\s*text\/html)/i', $attrValue) === 1) {
+                if (preg_match('/^(?:javascript|vbscript|data)\s*:/i', $normalizedVal) === 1) {
+                    $attributesToRemove[] = $attribute->name;
+                    continue;
+                }
+
+                if (($attrLocal === 'href' || $attrName === 'xlink:href') && !str_starts_with($attrValue, '#')) {
                     $attributesToRemove[] = $attribute->name;
                 }
             }

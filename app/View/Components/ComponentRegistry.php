@@ -74,39 +74,39 @@ class ComponentRegistry
 
     public function render(string $name, array $props = [], array $slots = []): string
     {
-        $container = \App\Core\Container::getInstance();
-        $engine = $this->templateEngine ?? ($container !== null && $container->has(\App\View\TemplateEngine::class)
-            ? $container->get(\App\View\TemplateEngine::class)
-            : new \App\View\TemplateEngine());
-        $contract = $this->contracts[$name] ?? null;
-        $component = $this->get($name);
-        $explicitTemplate = $this->templates[$name] ?? ($contract instanceof ComponentContract ? $contract->templateId : null);
-        $category = $contract instanceof ComponentContract ? $contract->category : ($component?->getCategory() ?? '');
-        $cleanName = ltrim($name, '/');
-        $candidates = [];
-        if (is_string($explicitTemplate) && $explicitTemplate !== '') {
-            $candidates[] = $explicitTemplate;
-        }
-        $candidates[] = 'components/' . $cleanName;
-        if ($category !== '' && !str_contains($cleanName, '/')) {
-            $candidates[] = 'components/' . ltrim($category, '/') . '/' . $cleanName;
-        }
-        foreach (array_unique($candidates) as $candidateTemplate) {
-            $resolvedPath = $engine->getThemeManager()->resolveTemplate($candidateTemplate);
-            if (str_ends_with($resolvedPath, '.twig') && is_file($resolvedPath)) {
-                $context = $component instanceof AbstractComponent
-                    ? $component->resolveContext($props, $slots)
-                    : array_merge($props, $slots, ['props' => $props, 'slots' => $slots]);
-                return $engine->render($candidateTemplate, $context, null);
+        $owner = $this->owners[$name] ?? ($this->contracts[$name]->ownerPlugin ?? null);
+        return \App\Core\Isolation\PluginExecutionSandbox::executeComponent($owner, $name, function () use ($name, $props, $slots): string {
+            $container = \App\Core\Container::getInstance();
+            $slotTm = ($slots['themeManager'] ?? null) instanceof \App\View\ThemeManager ? $slots['themeManager'] : null;
+            $engine = $this->templateEngine ?? ($slotTm !== null ? new \App\View\TemplateEngine($slotTm) : ($container !== null && $container->has(\App\View\TemplateEngine::class)
+                ? $container->get(\App\View\TemplateEngine::class) : new \App\View\TemplateEngine()));
+            $contract = $this->contracts[$name] ?? null;
+            $component = $this->get($name);
+            $explicitTemplate = $this->templates[$name] ?? ($contract instanceof ComponentContract ? $contract->templateId : null);
+            $category = $contract instanceof ComponentContract ? $contract->category : ($component?->getCategory() ?? '');
+            $cleanName = ltrim($name, '/');
+            $candidates = is_string($explicitTemplate) && $explicitTemplate !== '' ? [$explicitTemplate] : [];
+            $candidates[] = 'components/' . $cleanName;
+            if ($category !== '' && !str_contains($cleanName, '/')) {
+                $candidates[] = 'components/' . ltrim($category, '/') . '/' . $cleanName;
             }
-        }
-        if ($component !== null) {
-            return $component->render($props, $slots);
-        }
-        if (is_string($explicitTemplate) && $explicitTemplate !== '') {
-            return $engine->render($explicitTemplate, array_merge($props, $slots, ['props' => $props, 'slots' => $slots]), null);
-        }
-        return '';
+            foreach (array_unique($candidates) as $candidateTemplate) {
+                $resolvedPath = $engine->getThemeManager()->resolveTemplate($candidateTemplate);
+                if (str_ends_with($resolvedPath, '.twig') && is_file($resolvedPath)) {
+                    $context = $component instanceof AbstractComponent
+                        ? $component->resolveContext($props, $slots)
+                        : array_merge($props, $slots, ['props' => $props, 'slots' => $slots]);
+                    return $engine->render($candidateTemplate, $context, null);
+                }
+            }
+            if ($component !== null) {
+                return $component->render($props, $slots);
+            }
+            if (is_string($explicitTemplate) && $explicitTemplate !== '') {
+                return $engine->render($explicitTemplate, array_merge($props, $slots, ['props' => $props, 'slots' => $slots]), null);
+            }
+            return '';
+        });
     }
 
     public function getContract(string $name): ?ComponentContract

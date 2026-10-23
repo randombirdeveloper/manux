@@ -8,10 +8,12 @@ use App\Application\Contracts\EntityStoreInterface;
 use App\Application\Contracts\SearchEngineInterface;
 use App\Application\Contracts\SearchFallbackInterface;
 use App\Application\Contracts\SearchQueryRecorderInterface;
+use App\Core\Container;
 use App\Domain\Entities\Category;
 use App\Domain\Entities\Post;
 use App\Domain\Entities\Thread;
 use App\Domain\Entities\User;
+use App\Infrastructure\Persistence\NullEntityStore;
 use App\Logging\Logger;
 use App\Metrics\MetricsCollector;
 
@@ -20,6 +22,7 @@ final class SearchManager
     private readonly EntityStoreInterface $store;
     private readonly ?SearchEngineInterface $driver;
     private readonly bool $fallbackToSql;
+    private readonly SemanticTextVectorizer $vectorizer;
 
     public function __construct(
         SearchEngineInterface|EntityStoreInterface|null $driver = null,
@@ -27,16 +30,21 @@ final class SearchManager
         private readonly ?Logger $logger = null,
         ?bool $fallbackToSql = null,
         private readonly ?SearchFallbackInterface $databaseFallback = null,
-        private readonly ?SearchQueryRecorderInterface $queryRecorder = null
+        private readonly ?SearchQueryRecorderInterface $queryRecorder = null,
+        ?SemanticTextVectorizer $vectorizer = null
     ) {
+        $container = Container::getInstance();
         if ($driver instanceof EntityStoreInterface) {
             $this->store = $driver;
             $this->driver = null;
         } else {
             $this->driver = $driver;
-            $this->store = $store instanceof EntityStoreInterface ? $store : (function_exists('app') && app()->has(EntityStoreInterface::class) ? app(EntityStoreInterface::class) : new \App\Infrastructure\Persistence\NullEntityStore());
+            $this->store = $store instanceof EntityStoreInterface
+                ? $store
+                : ($container->has(EntityStoreInterface::class) ? $container->get(EntityStoreInterface::class) : new NullEntityStore());
         }
         $this->fallbackToSql = $fallbackToSql ?? $this->driver === null;
+        $this->vectorizer = $vectorizer ?? new SemanticTextVectorizer();
     }
 
     public function getDriver(): ?SearchEngineInterface
@@ -61,6 +69,11 @@ final class SearchManager
 
     public function indexThread(array $document): bool
     {
+        if (!isset($document['semantic_vector'])) {
+            $text = trim(((string)($document['title'] ?? '')) . ' ' . ((string)($document['content'] ?? '')));
+            $document['semantic_vector'] = $this->vectorizer->embed($text);
+        }
+
         return $this->index('threads', [$document]);
     }
 
@@ -104,6 +117,32 @@ final class SearchManager
         return [];
     }
 
+    public function hybridSearch(string $indexName, string $query, int $limit = 20, float $semanticWeight = 0.35): array
+    {
+        $results = $this->search($indexName, $query, $limit);
+        $weight = max(0.0, min(1.0, $semanticWeight));
+
+        foreach ($results as $idx => $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $text = trim(((string)($item['title'] ?? $item['name'] ?? $item['username'] ?? '')) . ' ' . ((string)($item['content'] ?? $item['description'] ?? '')));
+            $semanticScore = $text !== '' ? $this->vectorizer->similarity($query, $text) : 0.0;
+            $lexicalScore = isset($item['score']) && is_numeric($item['score']) ? (float)$item['score'] : max(0.0, 100.0 - ($idx * 5.0));
+            $item['semantic_score'] = round($semanticScore, 2);
+            $item['hybrid_score'] = round(((1.0 - $weight) * $lexicalScore) + ($weight * $semanticScore), 2);
+            $results[$idx] = $item;
+        }
+
+        usort($results, static function (mixed $a, mixed $b): int {
+            $scoreA = is_array($a) ? (float)($a['hybrid_score'] ?? 0.0) : 0.0;
+            $scoreB = is_array($b) ? (float)($b['hybrid_score'] ?? 0.0) : 0.0;
+            return $scoreB <=> $scoreA;
+        });
+
+        return array_slice($results, 0, max(1, $limit));
+    }
+
     private function searchSqlFallback(string $indexName, string $query, int $limit): array
     {
         $query = trim($query);
@@ -114,8 +153,9 @@ final class SearchManager
         if ($this->databaseFallback !== null) {
             return $this->databaseFallback->search($indexName, $query, $limit);
         }
-        if (function_exists('app') && app()->has(SearchFallbackInterface::class)) {
-            return app(SearchFallbackInterface::class)->search($indexName, $query, $limit);
+        $container = Container::getInstance();
+        if ($container->has(SearchFallbackInterface::class)) {
+            return $container->get(SearchFallbackInterface::class)->search($indexName, $query, $limit);
         }
 
         $definitions = [

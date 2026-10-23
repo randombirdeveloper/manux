@@ -87,4 +87,15 @@ final class PasskeyServiceIntegrationTest extends TestCase
         $emptyPasskeys = $this->service->getUserPasskeys(3, 'default');
         self::assertEmpty($emptyPasskeys);
     }
+
+    public function testVerifyLoginAssertionRejectsInvalidCryptographicSignature(): void
+    {
+        $pdo = $this->connection->getPdo();
+        $now = date('Y-m-d H:i:s');
+        $pdo->exec("INSERT INTO user_passkey_credentials (tenant_id, user_id, credential_id, public_key, counter, device_name, created_at, updated_at) VALUES ('default', 4, 'cred_sig_test', '-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE\n-----END PUBLIC KEY-----', 0, 'YubiKey', '$now', '$now')");
+
+        $loginOptions = $this->service->generateLoginOptions(4, 'default');
+        $this->expectException(\InvalidArgumentException::class);
+        $this->service->verifyLoginAssertion('cred_sig_test', $loginOptions['challenge'], 'default', 'bad_sig', 'bad_auth', 'bad_client');
+    }
 }

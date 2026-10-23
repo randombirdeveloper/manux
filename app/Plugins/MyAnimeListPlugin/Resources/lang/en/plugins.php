@@ -28,5 +28,8 @@ return  [
     'sync_help' => 'Interval between automated profile refreshes.',
     'synced_success' => 'MyAnimeList statistics synchronized successfully.',
     'view_on_mal' => 'View MAL Profile',
+    'provider_name' => 'MyAnimeList',
+    'invalid_username' => 'Invalid MyAnimeList username.',
+    'untitled' => 'Untitled',
   ],
 ];

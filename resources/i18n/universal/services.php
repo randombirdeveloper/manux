@@ -21,4 +21,23 @@ return [
         'oauth_token_url' => 'https://discord.com/api/oauth2/token',
         'api_user_url' => 'https://discord.com/api/users/@me',
     ],
+    'anilist' => [
+        'graphql' => 'https://graphql.anilist.co',
+        'web_url' => 'https://anilist.co',
+        'profile_url' => 'https://anilist.co/user/{username}',
+        'media_url' => 'https://anilist.co/{type}/{id}',
+    ],
+    'kitsu' => [
+        'api_v1' => 'https://kitsu.io/api/edge',
+        'web_url' => 'https://kitsu.io',
+        'profile_url' => 'https://kitsu.io/users/{username}',
+        'media_url' => 'https://kitsu.io/{type}/{slug}',
+    ],
+    'myanimelist' => [
+        'api_v2' => 'https://api.myanimelist.net/v2',
+        'jikan_v4' => 'https://api.jikan.moe/v4',
+        'web_url' => 'https://myanimelist.net',
+        'profile_url' => 'https://myanimelist.net/profile/{username}',
+        'media_url' => 'https://myanimelist.net/{type}/{id}',
+    ],
 ];

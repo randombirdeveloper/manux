@@ -1,7 +1,8 @@
 export const initSearchPage = (scope = document) => {
   const forms = scope.querySelectorAll('.search-form');
   forms.forEach((form) => {
-    if (form.dataset.searchInitialized === 'true') return;
+    if (form.__searchInitialized) return;
+    form.__searchInitialized = true;
     form.dataset.searchInitialized = 'true';
 
     const categorySelect = form.querySelector('#search-filter-category');

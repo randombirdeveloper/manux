@@ -1,0 +1,13 @@
+<div class='threads-active-chips' role='region'>
+    {% for chip in (chips ?? []) %}
+        <span class='badge-chip'>
+            <span>{{ chip.label }}</span>
+            <a href='{{ chip.remove_url }}' class='badge-chip__remove' aria-label='{{ chip.remove_aria }}' hx-get='{{ chip.remove_url }}' hx-target='{{ targetRegionId }}' hx-swap='outerHTML' hx-push-url='true'>
+                <i class='fa-solid fa-xmark'></i>
+            </a>
+        </span>
+    {% endfor %}
+    <a href='{{ baseUrl }}' class='threads-active-chips__clear' hx-get='{{ baseUrl }}' hx-target='{{ targetRegionId }}' hx-swap='outerHTML' hx-push-url='true'>
+        {{ clearAllLabel }}
+    </a>
+</div>

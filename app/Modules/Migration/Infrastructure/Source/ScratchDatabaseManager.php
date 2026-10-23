@@ -23,6 +23,12 @@ final class ScratchDatabaseManager
 
     public function createFromDump(string $sqlFilePath, string $runUuid, string $tablePrefix = ''): SourceConnectionInterface
     {
+        if (str_contains($sqlFilePath, '..') || str_contains($sqlFilePath, "\0") || !preg_match('/\.(sql|sql\.gz)$/i', $sqlFilePath)) {
+            throw new RuntimeException('Invalid SQL dump file path.');
+        }
+        if (!preg_match('/^[a-zA-Z0-9_-]+$/', $runUuid)) {
+            throw new RuntimeException('Invalid migration run identifier.');
+        }
         if (!file_exists($sqlFilePath)) {
             throw new RuntimeException("SQL dump file not found: {$sqlFilePath}");
         }
@@ -46,6 +52,9 @@ final class ScratchDatabaseManager
 
     public function cleanup(string $runUuid): void
     {
+        if (!preg_match('/^[a-zA-Z0-9_-]+$/', $runUuid)) {
+            return;
+        }
         $scratchFile = "{$this->scratchDir}/migration_{$runUuid}.sqlite";
         if (file_exists($scratchFile)) {
             @unlink($scratchFile);
@@ -138,6 +147,10 @@ final class ScratchDatabaseManager
             || str_starts_with($upper, '/*!')
             || str_starts_with($upper, 'START TRANSACTION')
             || str_starts_with($upper, 'COMMIT')
+            || str_starts_with($upper, 'ATTACH')
+            || str_starts_with($upper, 'DETACH')
+            || str_starts_with($upper, 'PRAGMA')
+            || preg_match('/\b(ATTACH\s+DATABASE|DETACH\s+DATABASE|PRAGMA\s+)\b/i', $sql)
         ) {
             return null;
         }

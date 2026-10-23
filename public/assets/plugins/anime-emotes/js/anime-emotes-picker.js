@@ -32,7 +32,10 @@
     }
 
     function togglePopover(trigger) {
-        if (!popoverEl) {
+        if (!popoverEl || !document.body.contains(popoverEl)) {
+            document.querySelectorAll('.anime-picker-popover').forEach(function (el) {
+                el.remove();
+            });
             createPopover();
         }
 
@@ -90,13 +93,16 @@
     }
 
     function createPopover() {
+        const lang = (document.documentElement.lang || 'tr').toLowerCase();
+        const titleText = (window.AnimeEmotesI18n && window.AnimeEmotesI18n.title)
+            || (lang.startsWith('en') ? 'Anime Emotes' : (lang.startsWith('de') ? 'Anime-Emotes' : 'Anime Emojileri'));
         popoverEl = document.createElement('div');
         popoverEl.className = 'anime-picker-popover';
         popoverEl.innerHTML = `
             <div class="anime-picker-header">
                 <div class="anime-picker-title">
                     <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    <span data-i18n="title">Anime Emotes</span>
+                    <span data-i18n="title">${titleText}</span>
                 </div>
                 <button type="button" class="btn btn--ghost btn--xs" data-action="close" style="color: rgba(255,255,255,0.6); padding: 4px;">
                     <i class="fa-solid fa-xmark"></i>
@@ -161,7 +167,10 @@
     }
 
     function fetchCatalog() {
-        fetch('/api/v1/emotes/catalog')
+        const catalogEndpoint = popoverEl?.dataset?.catalogUrl || window.__appConfig?.api?.emotesCatalog || '';
+        if (!catalogEndpoint) return;
+
+        fetch(catalogEndpoint)
             .then(function (res) {
                 return res.json();
             })
@@ -171,8 +180,11 @@
                 renderEmotes();
             })
             .catch(function () {
-                const body = popoverEl.querySelector('.anime-picker-body');
-                body.innerHTML = '<div class="anime-picker-empty">Emojiler yüklenirken hata oluştu.</div>';
+                const body = popoverEl ? popoverEl.querySelector('.anime-picker-body') : null;
+                if (body) {
+                    const errorText = popoverEl.dataset.errorText || '';
+                    body.innerHTML = '<div class="anime-picker-empty">' + errorText + '</div>';
+                }
             });
     }
 

@@ -1,0 +1,132 @@
+html {
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-dark-bg);
+    color: var(--text-white);
+    font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+}
+
+html.light body {
+    background-color: #f8fafc !important;
+    color: #0f172a !important;
+}
+
+#admin-layout-container {
+    display: flex;
+    min-height: 100vh;
+    background-color: var(--bg-dark-bg);
+    position: relative;
+    align-items: stretch;
+}
+
+#main-content {
+    flex: 1;
+    min-width: 0;
+    background-color: var(--bg-dark-bg);
+    padding: 0.875rem;
+}
+
+@media (min-width: 640px) {
+    #main-content {
+        padding: 1.5rem;
+    }
+}
+
+.bg-dark-bg { background-color: var(--bg-dark-bg) !important; }
+.bg-dark-surface { background-color: var(--bg-dark-surface) !important; }
+.bg-dark-elevated { background-color: var(--bg-dark-elevated) !important; }
+.bg-dark-hover { background-color: var(--bg-dark-hover) !important; }
+
+.border-dark-border { border-color: var(--admin-border) !important; }
+.border-dark-border\/80 { border-color: var(--admin-border) !important; }
+.border-dark-border\/60,
+.border-dark-border\/50 { border-color: var(--admin-border-subtle) !important; }
+.border-dark-border\/40,
+.border-dark-border\/30 { border-color: var(--admin-border-subtle) !important; }
+.border-slate-800 { border-color: var(--admin-border-strong) !important; }
+.border-slate-700 { border-color: var(--admin-border) !important; }
+
+.text-dark-muted { color: var(--text-dark-muted) !important; }
+.text-white { color: var(--text-white) !important; }
+
+html.light .bg-dark-bg { background-color: #f8fafc !important; }
+html.light .bg-dark-surface { background-color: #ffffff !important; }
+html.light .bg-dark-elevated { background-color: #ffffff !important; }
+html.light .bg-dark-hover { background-color: #f1f5f9 !important; }
+
+html.light .border-dark-border,
+html.light .border-dark-border\/80 { border-color: var(--admin-border) !important; }
+html.light .border-dark-border\/60,
+html.light .border-dark-border\/50 { border-color: rgba(15, 23, 42, 0.07) !important; }
+html.light .border-dark-border\/40,
+html.light .border-dark-border\/30 { border-color: var(--admin-border-subtle) !important; }
+html.light .border-slate-800 { border-color: var(--admin-border-strong) !important; }
+html.light .border-slate-700 { border-color: var(--admin-border) !important; }
+
+html.light .text-dark-muted { color: #64748b !important; }
+html.light p.text-white,
+html.light h1.text-white,
+html.light h2.text-white,
+html.light h3.text-white,
+html.light h4.text-white,
+html.light h5.text-white,
+html.light h6.text-white,
+html.light :is(span, div, button, a).text-white:not(.bg-brand-600, .bg-rose-600, .bg-emerald-600, .bg-indigo-600, .bg-amber-500, .bg-gradient-to-r, .bg-gradient-to-tr, .from-brand-500, .from-brand-700, .btn-primary) {
+    color: #0f172a !important;
+}
+
+html.light button.hover\:text-white:hover:not(.hover\:bg-brand-600, .hover\:bg-brand-700, .hover\:bg-rose-600, .hover\:bg-emerald-600, .bg-brand-600, .bg-rose-600, .bg-emerald-600, .btn-primary),
+html.light a.hover\:text-white:hover:not(.hover\:bg-brand-600, .hover\:bg-brand-700, .hover\:bg-rose-600, .hover\:bg-emerald-600, .bg-brand-600, .bg-rose-600, .bg-emerald-600, .btn-primary) {
+    color: #0f172a !important;
+}
+
+html.light .hover\:bg-dark-hover:hover:not(.hover\:bg-brand-600, .hover\:bg-brand-700, .hover\:bg-rose-600, .hover\:bg-emerald-600, .btn-primary) {
+    background-color: #e2e8f0 !important;
+    color: #0f172a !important;
+}
+
+.admin-spa-progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--brand-primary, #6366f1), var(--brand-accent, #a855f7));
+    z-index: 99999;
+    opacity: 0;
+    transform: scaleX(0);
+    transform-origin: 0% 50%;
+    transition: transform 0.2s ease, opacity 0.15s ease;
+    pointer-events: none;
+}
+
+body.is-admin-navigating .admin-spa-progress-bar {
+    opacity: 1;
+    transform: scaleX(0.75);
+    transition: transform 8s cubic-bezier(0.1, 0.5, 0.1, 1), opacity 0.1s ease;
+}
+
+body.is-admin-navigating-settling .admin-spa-progress-bar {
+    opacity: 1;
+    transform: scaleX(1);
+    transition: transform 0.15s ease, opacity 0.2s ease 0.1s;
+}
+
+#main-content.htmx-swapping {
+    opacity: 0.85;
+    transition: opacity 0.15s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-spa-progress-bar,
+    #main-content.htmx-swapping {
+        transition: none !important;
+    }
+}

@@ -1,0 +1,39 @@
+<nav class="mobile-bottom-bar" aria-label="{{ nav_aria_label }}">
+    <div class="mobile-bottom-bar__inner">
+        <a href="{{ home_url }}" class="mobile-nav-item {{ active_tab == 'home' ? 'mobile-nav-item--active' : '' }}" aria-label="{{ home_text }}">
+            <i class="fa-solid fa-house" aria-hidden="true"></i>
+            <span class="mobile-nav-label">{{ home_text }}</span>
+        </a>
+
+        <a href="{{ categories_url }}" class="mobile-nav-item {{ active_tab == 'categories' ? 'mobile-nav-item--active' : '' }}" aria-label="{{ categories_text }}">
+            <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+            <span class="mobile-nav-label">{{ categories_text }}</span>
+        </a>
+
+        <a href="{{ new_thread_url }}" class="mobile-nav-item mobile-nav-item--action" aria-label="{{ create_topic_text }}">
+            <div class="mobile-nav-fab">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+            </div>
+        </a>
+
+        <a href="{{ notifications_url }}" class="mobile-nav-item {{ active_tab == 'notifications' ? 'mobile-nav-item--active' : '' }}" aria-label="{{ notifications_text }}">
+            <div class="mobile-nav-icon-wrap">
+                <i class="fa-solid fa-bell" aria-hidden="true"></i>
+                {% if notif_badge != '' %}
+                    <span class="mobile-nav-badge">{{ notif_badge }}</span>
+                {% endif %}
+            </div>
+            <span class="mobile-nav-label">{{ notifications_text }}</span>
+        </a>
+
+        <a href="{{ profile_url }}" class="mobile-nav-item {{ active_tab == 'profile' ? 'mobile-nav-item--active' : '' }}" aria-label="{{ profile_text }}">
+            <div class="mobile-nav-icon-wrap">
+                <i class="fa-solid fa-user" aria-hidden="true"></i>
+                {% if dm_badge != '' %}
+                    <span class="mobile-nav-badge">{{ dm_badge }}</span>
+                {% endif %}
+            </div>
+            <span class="mobile-nav-label">{{ profile_text }}</span>
+        </a>
+    </div>
+</nav>

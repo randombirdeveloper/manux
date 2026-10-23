@@ -383,11 +383,7 @@ export const setupProgressBar = () => {
   });
 
   document.addEventListener('htmx:beforeHistorySave', () => {
-    resetNavigationInteractionState();
-    const mainEl = typeof document !== 'undefined' ? document.getElementById('main-content') : null;
-    if (mainEl) {
-      mainEl.classList.remove('page-content-swapping');
-    }
+    clearNavigationVisualState();
   });
 
   document.addEventListener('htmx:responseError', handleError);

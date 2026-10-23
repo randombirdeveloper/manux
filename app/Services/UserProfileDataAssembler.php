@@ -6,13 +6,13 @@ namespace App\Services;
 
 use App\Domain\Entities\Thread;
 use App\Domain\Entities\User;
-use App\Domain\Repositories\PostRepositoryInterface;
+use App\I18n\Translator;
 use App\Domain\Repositories\ProfileVisitorRepositoryInterface;
-use App\Domain\Repositories\SettingsRepositoryInterface;
-use App\Domain\Repositories\ThreadRepositoryInterface;
 use App\Domain\Repositories\UserFollowRepositoryInterface;
 use App\Domain\Repositories\UserFriendshipRepositoryInterface;
-use App\I18n\Translator;
+use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
+use App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface;
 use DateTime;
 use Throwable;
 
@@ -27,6 +27,30 @@ final class UserProfileDataAssembler
         private readonly ?SettingsRepositoryInterface $settings,
         private readonly Translator $translator
     ) {
+    }
+
+    public function resolveUserThreads(int $profileUserId): array
+    {
+        $threads = $this->threads !== null ? $this->threads->findByUser($profileUserId, 20) : [];
+        if (!empty($threads) && $this->posts !== null) {
+            $threadIds = array_values(array_filter(array_map(
+                static fn (mixed $t): int => (int)(is_object($t) ? ($t->id ?? 0) : ($t['id'] ?? 0)),
+                $threads
+            )));
+            $replyCounts = !empty($threadIds) ? $this->posts->getReplyCountsForThreads($threadIds) : [];
+            foreach ($threads as &$th) {
+                $tid = (int)(is_object($th) ? ($th->id ?? 0) : ($th['id'] ?? 0));
+                if (isset($replyCounts[$tid])) {
+                    if (is_object($th)) {
+                        $th->reply_count = max((int)($th->reply_count ?? 0), (int)$replyCounts[$tid]);
+                    } elseif (is_array($th)) {
+                        $th['reply_count'] = max((int)($th['reply_count'] ?? 0), (int)$replyCounts[$tid]);
+                    }
+                }
+            }
+            unset($th);
+        }
+        return $threads;
     }
 
     public function resolveUserPosts(int $profileUserId, int $currentUserId): array
@@ -54,6 +78,15 @@ final class UserProfileDataAssembler
             foreach ($rawPosts as $p) {
                 $thId = (int)(is_object($p) ? ($p->thread_id ?? 0) : ($p['thread_id'] ?? 0));
                 if (isset($threadsById[$thId])) {
+                    $thObj = $threadsById[$thId];
+                    $thTitle = function_exists('localized_value') ? localized_value((string)$thObj->title) : (string)$thObj->title;
+                    if (is_object($p)) {
+                        $p->thread_title = $thTitle;
+                        $p->thread_slug = (string)$thObj->slug;
+                    } elseif (is_array($p)) {
+                        $p['thread_title'] = $thTitle;
+                        $p['thread_slug'] = (string)$thObj->slug;
+                    }
                     $posts[] = $p;
                     if (count($posts) >= 20) {
                         break;
@@ -177,6 +210,21 @@ final class UserProfileDataAssembler
             return (bool)app(\App\Auth\RbacEngine::class)->roleHasPermission((int)$user->role_id, \App\Domain\Enums\SystemCapability::PROFILE_UPLOAD_COVER);
         } catch (Throwable) {
             return false;
+        }
+    }
+
+    public function resolveExternalMediaAccounts(int $profileUserId): array
+    {
+        if ($profileUserId <= 0) {
+            return [];
+        }
+        try {
+            $service = function_exists('app') && app()->has(ExternalMediaListAccountService::class)
+                ? app(ExternalMediaListAccountService::class)
+                : new ExternalMediaListAccountService(settings: $this->settings);
+            return $service->getUserExternalAccounts($profileUserId);
+        } catch (Throwable) {
+            return [];
         }
     }
 }

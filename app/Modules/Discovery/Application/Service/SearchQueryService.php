@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Discovery\Application\Service;
 
 use App\Modules\Discovery\Application\Port\SearchQueryPortInterface;
+use App\Modules\Discovery\Domain\Enums\SearchMode;
 use App\Modules\Discovery\Infrastructure\Persistence\DatabaseSearchQueryPort;
 use App\Services\PostPageResolver;
 use App\Settings\SettingsSchemaManager;
@@ -49,16 +50,21 @@ final class SearchQueryService
         ?bool $hasSolution = null,
         ?bool $unanswered = null,
         ?bool $hasAttachments = null,
-        string $sort = 'relevance'
+        string $sort = 'relevance',
+        SearchMode|string $mode = SearchMode::KEYWORD
     ): array {
         $cleanQuery = trim($query);
         $normalizedScope = strtolower($scope);
+        $resolvedMode = $mode instanceof SearchMode
+            ? $mode
+            : (SearchMode::tryFrom(strtolower(trim($mode))) ?? SearchMode::KEYWORD);
         $resolvedThreadPostsPerPage = $threadPostsPerPage ?? PostPageResolver::resolvePerPage($this->settings);
 
         if ($normalizedScope === 'blog') {
             return [
                 'query' => $cleanQuery,
                 'scope' => 'blog',
+                'mode' => $resolvedMode->value,
                 'thread_id' => null,
                 'results' => [],
                 'total' => 0,
@@ -73,6 +79,7 @@ final class SearchQueryService
                 $data = $this->port->searchThread($threadId, $cleanQuery, $tenantId, $userId, $page, $perPage, $resolvedThreadPostsPerPage);
                 $data['query'] = $cleanQuery;
                 $data['scope'] = 'thread';
+                $data['mode'] = $resolvedMode->value;
                 $data['thread_id'] = $threadId;
                 return $data;
             }
@@ -95,6 +102,7 @@ final class SearchQueryService
             );
             $data['query'] = $cleanQuery;
             $data['scope'] = 'forum';
+            $data['mode'] = $resolvedMode->value;
             $data['thread_id'] = null;
             $data['warning'] = 'invalid_thread_scope';
             return $data;
@@ -118,7 +126,9 @@ final class SearchQueryService
         );
         $data['query'] = $cleanQuery;
         $data['scope'] = 'forum';
+        $data['mode'] = $resolvedMode->value;
         $data['thread_id'] = null;
         return $data;
     }
 }
+

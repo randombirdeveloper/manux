@@ -25,17 +25,16 @@ final class MeilisearchSearchProvider implements
 {
     public function register(RegistrationContext $context): void
     {
-        $container = $context->getContainer();
         $config = $this->resolveConfig();
         $searchDriver = strtolower((string)($_ENV['SEARCH_DRIVER'] ?? getenv('SEARCH_DRIVER') ?: 'sql'));
 
-        if ($searchDriver === 'meilisearch' && method_exists($container, 'singleton')) {
-            $container->singleton(SearchEngineInterface::class, function () use ($config, $container) {
-                $httpClient = $container->has(HttpClientInterface::class)
-                    ? $container->get(HttpClientInterface::class)
+        if ($searchDriver === 'meilisearch') {
+            $context->singleton(SearchEngineInterface::class, function () use ($config, $context) {
+                $httpClient = $context->has(HttpClientInterface::class)
+                    ? $context->get(HttpClientInterface::class)
                     : null;
-                $logger = $container->has(Logger::class)
-                    ? $container->get(Logger::class)
+                $logger = $context->has(Logger::class)
+                    ? $context->get(Logger::class)
                     : null;
                 return new MeilisearchDriver($config, $httpClient, $logger);
             });

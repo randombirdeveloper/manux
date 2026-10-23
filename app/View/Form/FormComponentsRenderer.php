@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\View\Form;
 
+use App\Core\FileLoader;
+
 final class FormComponentsRenderer
 {
     public static function input(array $props = []): string
@@ -68,7 +70,10 @@ final class FormComponentsRenderer
             $attrStr .= ' ' . sanitize((string)$k) . '="' . sanitize((string)$v) . '"';
         }
 
-        $inputHtml = '<input ' . $attrStr . ' />';
+        $inputHtml = FileLoader::capture('theme.default.form.controls', [
+            'controlMode' => 'input',
+            'attrStr' => $attrStr,
+        ]);
         if ($icon !== null || $trailIcon !== null) {
             $inputHtml = self::wrapIcons($inputHtml, $icon, $trailIcon);
         }
@@ -111,7 +116,11 @@ final class FormComponentsRenderer
             $attrStr .= ' ' . sanitize((string)$k) . '="' . sanitize((string)$v) . '"';
         }
 
-        $textareaHtml = '<textarea ' . $attrStr . '>' . sanitize($value) . '</textarea>';
+        $textareaHtml = FileLoader::capture('theme.default.form.controls', [
+            'controlMode' => 'textarea',
+            'attrStr' => $attrStr,
+            'value' => $value,
+        ]);
         if ($icon !== null) {
             $textareaHtml = self::wrapIcons($textareaHtml, $icon, null, true);
         }
@@ -143,22 +152,16 @@ final class FormComponentsRenderer
             $attrStr .= ' ' . sanitize((string)$k) . '="' . sanitize((string)$v) . '"';
         }
 
-        $inputHtml = '<input ' . $attrStr . ' />';
-        if ($label === null && $description === null) {
-            return $inputHtml;
-        }
-
-        $textHtml = '<span class="custom-control-text">';
-        if ($label !== null) {
-            $reqStar = !empty($props['required']) ? ' <span class="form-label-required text-danger required-tooltip" aria-hidden="true" data-tooltip="' . sanitize((string)__('errors.required_field')) . '">*</span>' : '';
-            $textHtml .= '<span class="custom-control-title">' . sanitize($label) . $reqStar . '</span>';
-        }
-        if ($description !== null) {
-            $textHtml .= '<span class="custom-control-desc">' . sanitize($description) . '</span>';
-        }
-        $textHtml .= '</span>';
-
-        return '<label for="' . sanitize($id) . '" class="' . sanitize($containerClass) . '">' . $inputHtml . $textHtml . '</label>';
+        return FileLoader::capture('theme.default.form.controls', [
+            'controlMode' => 'checkbox',
+            'attrStr' => $attrStr,
+            'id' => $id,
+            'label' => $label,
+            'description' => $description,
+            'containerClass' => $containerClass,
+            'showRequiredStar' => !empty($props['required']),
+            'requiredTooltip' => (string)__('errors.required_field'),
+        ]);
     }
 
     public static function radio(array $props = []): string
@@ -184,21 +187,16 @@ final class FormComponentsRenderer
             $attrStr .= ' ' . sanitize((string)$k) . '="' . sanitize((string)$v) . '"';
         }
 
-        $inputHtml = '<input ' . $attrStr . ' />';
-        if ($label === null && $description === null) {
-            return $inputHtml;
-        }
-
-        $textHtml = '<span class="custom-control-text">';
-        if ($label !== null) {
-            $textHtml .= '<span class="custom-control-title">' . sanitize($label) . '</span>';
-        }
-        if ($description !== null) {
-            $textHtml .= '<span class="custom-control-desc">' . sanitize($description) . '</span>';
-        }
-        $textHtml .= '</span>';
-
-        return '<label for="' . sanitize($id) . '" class="' . sanitize($containerClass) . '">' . $inputHtml . $textHtml . '</label>';
+        return FileLoader::capture('theme.default.form.controls', [
+            'controlMode' => 'radio',
+            'attrStr' => $attrStr,
+            'id' => $id,
+            'label' => $label,
+            'description' => $description,
+            'containerClass' => $containerClass,
+            'showRequiredStar' => false,
+            'requiredTooltip' => '',
+        ]);
     }
 
     public static function select(array $props = []): string
@@ -233,7 +231,7 @@ final class FormComponentsRenderer
             $attrStr .= ' ' . sanitize((string)$k) . '="' . sanitize((string)$v) . '"';
         }
 
-        $optionsHtml = $placeholder !== null ? '<option value="">' . sanitize($placeholder) . '</option>' : '';
+        $optionsList = [];
         foreach ($options as $optKey => $optVal) {
             if (is_array($optVal) || is_object($optVal)) {
                 $obj = (object)$optVal;
@@ -243,11 +241,19 @@ final class FormComponentsRenderer
                 $val = (string)$optKey;
                 $lbl = (string)$optVal;
             }
-            $isSelected = ($selected !== null && (string)$selected === $val) ? ' selected' : '';
-            $optionsHtml .= '<option value="' . sanitize($val) . '"' . $isSelected . '>' . sanitize($lbl) . '</option>';
+            $optionsList[] = [
+                'val' => $val,
+                'label' => $lbl,
+                'selected' => ($selected !== null && (string)$selected === $val),
+            ];
         }
 
-        $selectHtml = '<select ' . $attrStr . '>' . $optionsHtml . '</select>';
+        $selectHtml = FileLoader::capture('theme.default.form.controls', [
+            'controlMode' => 'select',
+            'attrStr' => $attrStr,
+            'placeholder' => $placeholder,
+            'optionsList' => $optionsList,
+        ]);
         if ($icon !== null || $trailIcon !== null) {
             $selectHtml = self::wrapIcons($selectHtml, $icon, $trailIcon);
         }
@@ -257,39 +263,38 @@ final class FormComponentsRenderer
 
     private static function wrapIcons(string $fieldHtml, ?string $leadIcon, ?string $trailIcon = null, bool $hasTextarea = false): string
     {
-        $leadHtml = '';
-        if ($leadIcon !== null) {
-            if (str_starts_with($leadIcon, '<svg')) {
-                $leadHtml = '<span class="input-icon-lead" aria-hidden="true">' . $leadIcon . '</span>';
-            } else {
-                $norm = function_exists('normalize_fa_icon') ? normalize_fa_icon($leadIcon) : (str_starts_with($leadIcon, 'fa-') ? $leadIcon : 'fa-solid fa-' . $leadIcon);
-                $leadHtml = '<span class="input-icon-lead" aria-hidden="true"><i class="' . sanitize($norm) . '"></i></span>';
+        $resolve = static function (?string $icon): array {
+            if ($icon === null) {
+                return ['', ''];
             }
-        }
-
-        $trailHtml = '';
-        if ($trailIcon !== null) {
-            if (str_starts_with($trailIcon, '<svg')) {
-                $trailHtml = '<span class="input-icon-trail" aria-hidden="true">' . $trailIcon . '</span>';
-            } else {
-                $norm = function_exists('normalize_fa_icon') ? normalize_fa_icon($trailIcon) : (str_starts_with($trailIcon, 'fa-') ? $trailIcon : 'fa-solid fa-' . $trailIcon);
-                $trailHtml = '<span class="input-icon-trail" aria-hidden="true"><i class="' . sanitize($norm) . '"></i></span>';
+            if (str_starts_with($icon, '<') && str_contains($icon, 'svg')) {
+                return [$icon, ''];
             }
-        }
+            $norm = function_exists('normalize_fa_icon') ? normalize_fa_icon($icon) : (str_starts_with($icon, 'fa-') ? $icon : 'fa-solid fa-' . $icon);
+            return ['', $norm];
+        };
+        [$leadSvg, $leadNorm] = $resolve($leadIcon);
+        [$trailSvg, $trailNorm] = $resolve($trailIcon);
 
-        $wrapClass = 'input-icon-wrapper' . ($hasTextarea ? ' has-textarea' : '');
-        return '<div class="' . $wrapClass . '">' . $leadHtml . $fieldHtml . $trailHtml . '</div>';
+        return FileLoader::capture('theme.default.form.controls', [
+            'controlMode' => 'icon_wrap',
+            'wrapClass' => 'input-icon-wrapper' . ($hasTextarea ? ' has-textarea' : ''),
+            'leadSvg' => $leadSvg, 'leadIcon' => $leadNorm,
+            'trailSvg' => $trailSvg, 'trailIcon' => $trailNorm,
+            'fieldHtml' => $fieldHtml,
+        ]);
     }
 
     private static function wrapLabelGroup(string $id, string $label, string $controlHtml, bool $required, ?string $help, ?string $error, string $groupClass): string
     {
-        $reqStar = $required ? ' <span class="form-label-required text-danger required-tooltip" aria-hidden="true" data-tooltip="' . sanitize((string)__('errors.required_field')) . '">*</span>' : '';
-        $labelHtml = '<label for="' . sanitize($id) . '" class="block text-sm font-semibold text-color">' . sanitize($label) . $reqStar . '</label>';
-        $helpHtml = $help !== null ? '<p class="text-xs text-muted mt-1">' . sanitize((string)$help) . '</p>' : '';
         $errorHtml = ($error !== null && trim($error) !== '')
             ? renderStatusCard(['variant' => 'danger', 'icon' => 'fa-solid fa-circle-exclamation', 'message' => (string)$error, 'compact' => true, 'minimal' => true, 'motion' => false, 'role' => 'alert', 'class' => 'form-error mt-1'])
             : '';
 
-        return '<div class="' . sanitize($groupClass) . '">' . $labelHtml . $controlHtml . $helpHtml . $errorHtml . '</div>';
+        return FileLoader::capture('theme.default.form.controls', [
+            'controlMode' => 'group_wrap', 'id' => $id, 'label' => $label, 'controlHtml' => $controlHtml,
+            'required' => $required, 'requiredTooltip' => (string)__('errors.required_field'),
+            'help' => $help !== null ? (string)$help : null, 'errorHtml' => $errorHtml, 'groupClass' => $groupClass,
+        ]);
     }
 }

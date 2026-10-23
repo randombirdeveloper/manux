@@ -28,6 +28,7 @@ final class CacheServiceProvider extends ServiceProvider
             return new HybridCacheManager($l2);
         });
 
+        $this->container->singleton(HybridCacheManager::class, fn () => $this->container->get(CacheInterface::class));
         $this->container->singleton(Cache::class, fn () => new Cache());
     }
 

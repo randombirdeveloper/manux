@@ -13,17 +13,18 @@ use Psr\Http\Server\MiddlewareInterface;
 
 final class MiddlewareInstaller implements ContributionInstallerInterface
 {
-    private PipelineInterface $pipeline;
+    private ?PipelineInterface $pipeline;
     private ?ContainerInterface $container;
     private MiddlewareSorter $sorter;
     private array $installedMiddlewares = [];
+    private array $deferredContributions = [];
 
     public function __construct(
         ?PipelineInterface $pipeline = null,
         ?ContainerInterface $container = null,
         ?MiddlewareSorter $sorter = null
     ) {
-        $this->pipeline = $pipeline ?? new StandardPipeline();
+        $this->pipeline = $pipeline;
         $this->container = $container;
         $this->sorter = $sorter ?? new MiddlewareSorter();
     }
@@ -43,6 +44,36 @@ final class MiddlewareInstaller implements ContributionInstallerInterface
 
         $sortedContributions = $this->sorter->sort($middlewareContributions);
 
+        if ($this->pipeline === null) {
+            $this->deferredContributions[$extensionId] = [$sortedContributions, $rawMiddlewares];
+            unset($this->installedMiddlewares[$extensionId]);
+            return;
+        }
+
+        $this->resolveExtensionMiddlewares($extensionId, $sortedContributions, $rawMiddlewares, true);
+    }
+
+    public function uninstall(string $extensionId): void
+    {
+        unset($this->installedMiddlewares[$extensionId], $this->deferredContributions[$extensionId]);
+    }
+
+    public function getInstalledMiddlewares(): array
+    {
+        foreach ($this->deferredContributions as $extensionId => [$sortedContributions, $rawMiddlewares]) {
+            if (!isset($this->installedMiddlewares[$extensionId])) {
+                $this->resolveExtensionMiddlewares($extensionId, $sortedContributions, $rawMiddlewares, false);
+            }
+        }
+        return $this->installedMiddlewares;
+    }
+
+    private function resolveExtensionMiddlewares(
+        string $extensionId,
+        array $sortedContributions,
+        array $rawMiddlewares,
+        bool $pipeToPipeline
+    ): void {
         foreach ($sortedContributions as $item) {
             $serviceId = $item->getServiceId();
             $instance = null;
@@ -64,24 +95,18 @@ final class MiddlewareInstaller implements ContributionInstallerInterface
             }
 
             if ($instance instanceof MiddlewareInterface) {
-                $this->pipeline->pipe($instance);
+                if ($pipeToPipeline && $this->pipeline !== null) {
+                    $this->pipeline->pipe($instance);
+                }
                 $this->installedMiddlewares[$extensionId][] = $instance;
             }
         }
 
         foreach ($rawMiddlewares as $raw) {
-            $this->pipeline->pipe($raw);
+            if ($pipeToPipeline && $this->pipeline !== null) {
+                $this->pipeline->pipe($raw);
+            }
             $this->installedMiddlewares[$extensionId][] = $raw;
         }
-    }
-
-    public function uninstall(string $extensionId): void
-    {
-        unset($this->installedMiddlewares[$extensionId]);
-    }
-
-    public function getInstalledMiddlewares(): array
-    {
-        return $this->installedMiddlewares;
     }
 }

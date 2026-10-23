@@ -2,11 +2,158 @@ import { PostbitNotificationHelper } from './PostbitNotificationHelper.js';
 
 export class PostbitActionsHandler {
   static init() {
+    if (PostbitActionsHandler._bound) {
+      PostbitActionsHandler.handlePostAnchor();
+      return;
+    }
+    PostbitActionsHandler._bound = true;
+    PostbitActionsHandler.initDropdownDelegation();
+    PostbitActionsHandler.initEditPostListener();
     PostbitActionsHandler.initDeletePostListener();
+    PostbitActionsHandler.initThreadModerationListeners();
     PostbitActionsHandler.initReportPostListener();
     PostbitActionsHandler.handlePostAnchor();
     PostbitActionsHandler.setupPostbitTabs();
     PostbitActionsHandler.initViewportResize();
+  }
+
+  static initDropdownDelegation() {
+    document.addEventListener('click', (e) => {
+      const toggle = e.target.closest('.postbit__menu-dropdown .dropdown-toggle');
+      if (toggle && !toggle.__headerBound) {
+        e.stopPropagation();
+        const parent = toggle.closest('.dropdown');
+        if (!parent) return;
+        const isExpanded = parent.classList.contains('is-active');
+        document.querySelectorAll('.dropdown.is-active, .dropdown-menu.show').forEach((dd) => {
+          dd.classList.remove('is-active', 'show');
+        });
+        if (!isExpanded) {
+          parent.classList.add('is-active');
+          const menuEl = parent.querySelector('.dropdown-menu');
+          if (menuEl) menuEl.classList.add('show');
+          toggle.setAttribute('aria-expanded', 'true');
+        } else {
+          toggle.setAttribute('aria-expanded', 'false');
+        }
+      }
+    });
+  }
+
+  static initEditPostListener() {
+    document.addEventListener('click', async (e) => {
+      const editBtn = e.target.closest('[data-action="edit-post"]');
+      if (!editBtn) return;
+      e.preventDefault();
+
+      const postId = editBtn.dataset.postId;
+      const editUrl = editBtn.dataset.editUrl || '';
+      const currentContent = editBtn.dataset.postContent || '';
+      const swalConfig = document.querySelector('[data-swal-config]')?.dataset || {};
+      const editTitle = editBtn.dataset.editTitle || '';
+      const editSubmit = editBtn.dataset.editSubmit || swalConfig.swalConfirmYes || '';
+      const editCancel = editBtn.dataset.editCancel || swalConfig.swalCancel || '';
+
+      if (!postId || !editUrl || typeof Swal === 'undefined') return;
+
+      const { value: updatedContent } = await Swal.fire({
+        title: editTitle,
+        input: 'textarea',
+        inputValue: currentContent,
+        showCancelButton: true,
+        confirmButtonText: editSubmit,
+        cancelButtonText: editCancel,
+        inputValidator: (value) => {
+          if (!value || !value.trim()) {
+            return swalConfig.swalError || 'Required';
+          }
+        },
+      });
+
+      if (updatedContent && updatedContent.trim() !== currentContent.trim()) {
+        const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+        try {
+          const res = await fetch(editUrl, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRF-TOKEN': csrf,
+              'Accept': 'application/json',
+            },
+            body: JSON.stringify({ content: updatedContent.trim() }),
+          });
+          if (res.ok) {
+            window.location.reload();
+          }
+        } catch (_) {}
+      }
+    });
+  }
+
+  static initThreadModerationListeners() {
+    document.addEventListener('click', async (e) => {
+      const pinBtn = e.target.closest('[data-action="toggle-thread-pin"]');
+      const lockBtn = e.target.closest('[data-action="toggle-thread-lock"]');
+      const delThreadBtn = e.target.closest('[data-action="delete-thread"]');
+      const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+      if (pinBtn || lockBtn) {
+        e.preventDefault();
+        const targetBtn = pinBtn || lockBtn;
+        const url = targetBtn.dataset.pinUrl || targetBtn.dataset.lockUrl || '';
+        if (!url) return;
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRF-TOKEN': csrf,
+              'Accept': 'application/json',
+            },
+          });
+          if (res.ok) {
+            window.location.reload();
+          }
+        } catch (_) {}
+        return;
+      }
+
+      if (delThreadBtn) {
+        e.preventDefault();
+        const deleteUrl = delThreadBtn.dataset.deleteUrl || '';
+        const redirectUrl = delThreadBtn.dataset.redirectUrl || '/threads';
+        const confirmMsg = delThreadBtn.dataset.confirm || '';
+        const confirmBtnText = delThreadBtn.dataset.swalConfirmText || '';
+        const cancelBtnText = delThreadBtn.dataset.swalCancelText || '';
+        if (!deleteUrl) return;
+
+        if (typeof Swal !== 'undefined' && confirmMsg) {
+          const result = await Swal.fire({
+            title: confirmMsg,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: confirmBtnText,
+            cancelButtonText: cancelBtnText,
+            confirmButtonColor: '#e11d48',
+          });
+          if (!result.isConfirmed) return;
+        }
+
+        try {
+          const res = await fetch(deleteUrl, {
+            method: 'DELETE',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRF-TOKEN': csrf,
+              'Accept': 'application/json',
+            },
+          });
+          if (res.ok) {
+            window.location.href = redirectUrl;
+          }
+        } catch (_) {}
+      }
+    });
   }
 
   static initDeletePostListener() {

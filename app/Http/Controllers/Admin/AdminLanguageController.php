@@ -104,10 +104,18 @@ class AdminLanguageController extends AbstractAdminController
 
     public function edit(Psr7Request $request, string $id): Psr7Response
     {
+        $cleanCode = preg_replace('/[^a-zA-Z0-9_-]/', '', $id) ?: 'tr';
+        $groupData = \App\Core\I18n\TranslationSourceRegistry::getDefaultInstance()->getGroup($cleanCode, 'messages');
+        $translationsJson = json_encode(
+            !empty($groupData) ? $groupData : ['app' => ['name' => 'Manux']],
+            JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+        ) ?: "{}";
+
         return $this->render('admin/languages/edit', [
             'pageTitle' => $this->trans('admin.modules.languages.edit_language') . ': ' . sanitize($id),
             'activeRoute' => 'languages',
             'code' => $id,
+            'translationsJson' => $translationsJson,
         ]);
     }
 

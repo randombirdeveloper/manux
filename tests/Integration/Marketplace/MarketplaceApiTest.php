@@ -84,5 +84,10 @@ final class MarketplaceApiTest extends TestCase
         self::assertSame(404, $response['status']);
         self::assertSame('Not Found', $response['body']['title']);
         self::assertStringContainsString('non-existent-slug', $response['body']['detail']);
+
+        $reg = $this->authService->register('regular@example.com', 'regularuser', 'Pass123456!');
+        $token = $this->authService->createToken($reg['id'], $reg['publisher_id'], 'Dev Token', ['catalog:read']);
+        $modRes = $this->api->handleRequest('POST', '/v1/moderation/submissions/1/approve', ['Authorization' => 'Bearer ' . $token['token']], [], []);
+        self::assertSame(403, $modRes['status']);
     }
 }

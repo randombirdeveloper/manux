@@ -12,15 +12,14 @@ use RuntimeException;
 class BlogMediaStorage
 {
     private string $storageDir;
-    private array $allowedMimes = [
-        'image/jpeg',
-        'image/png',
-        'image/webp',
-        'image/gif',
-        'image/svg+xml',
-        'application/pdf',
-        'text/plain',
-        'application/zip',
+    private array $allowedMimeExtensions = [
+        'image/jpeg' => ['jpg', 'jpeg'],
+        'image/png' => ['png'],
+        'image/webp' => ['webp'],
+        'image/gif' => ['gif'],
+        'application/pdf' => ['pdf'],
+        'text/plain' => ['txt'],
+        'application/zip' => ['zip'],
     ];
 
     public function __construct(?string $storageDir = null)
@@ -42,7 +41,7 @@ class BlogMediaStorage
         }
 
         $tmpPath = $file['tmp_name'];
-        $originalName = (string)($file['name'] ?? 'upload.bin');
+        $originalName = \App\Security\PathSanitizer::sanitizeFilename((string)($file['name'] ?? 'upload.bin'));
         $fileSize = (int)($file['size'] ?? filesize($tmpPath));
 
         $finfo = finfo_open(FILEINFO_MIME_TYPE);
@@ -51,17 +50,23 @@ class BlogMediaStorage
             finfo_close($finfo);
         }
 
-        if (!in_array($mimeType, $this->allowedMimes, true)) {
+        if (!isset($this->allowedMimeExtensions[$mimeType])) {
             throw new InvalidArgumentException('blog.media.unsupported_type');
         }
+
+        $requestedExt = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
+        $allowedExts = $this->allowedMimeExtensions[$mimeType];
+        $extension = in_array($requestedExt, $allowedExts, true) ? $requestedExt : $allowedExts[0];
+
+        $rawContent = (string)@file_get_contents($tmpPath);
+        \App\Security\FileUploadSanitizer::inspectBinaryContent($rawContent, $extension);
 
         $checksum = hash_file('sha256', $tmpPath);
         if ($checksum === false) {
             throw new RuntimeException('blog.media.checksum_failed');
         }
 
-        $extension = pathinfo($originalName, PATHINFO_EXTENSION);
-        $safeName = $checksum . ($extension !== '' ? '.' . strtolower($extension) : '');
+        $safeName = $checksum . '.' . $extension;
         $relativeDir = date('Y/m');
         $targetDir = $this->storageDir . '/' . $relativeDir;
 

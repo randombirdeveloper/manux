@@ -19,6 +19,7 @@ return [
     'create_desc' => 'Düşüncelerinizi toplulukla paylaşın',
     'create_new' => 'Yeni Konu Aç',
     'create_title' => 'Yeni Konu Oluştur',
+    'create_topic' => 'Yeni Konu Aç',
     'created_just_now' => 'Az önce oluşturuldu • 1 Görüntülenme',
     'edit_desc' => 'Konu detaylarını, içerik ve ayarlarını güncelleyin.',
     'emoji' => 'Emoji Ekle',

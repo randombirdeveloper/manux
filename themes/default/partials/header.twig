@@ -14,8 +14,7 @@
 {% set headerConfig = header_config() %}
 {% set stickyClass = headerConfig.isSticky() ? 'site-header--sticky' : '' %}
 {% set skipText = __('theme.skip_to_content') %}
-{% set customHeaderHtml = builderRenderer.renderSavedSharedLayout('header', _context) %}
-{% if customHeaderHtml != null and customHeaderHtml != '' %}
+{% if customHeaderHtml is defined and customHeaderHtml != null and customHeaderHtml != '' %}
 {{ customHeaderHtml }}
 {% else %}
 <a href="#main-content" class="skip-to-content sr-only">

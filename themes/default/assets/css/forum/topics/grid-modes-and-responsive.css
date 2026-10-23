@@ -1,28 +1,62 @@
 @media (min-width: 1024px) {
-    .threads-panel--double {
+    html:not([data-threads-view-mode="single"]) .threads-panel--double,
+    html[data-threads-view-mode="double"] [data-threads-list] {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         background-color: var(--color-border-subtle);
         gap: 1px;
     }
 
-    .threads-panel--double .discussion-row {
+    html:not([data-threads-view-mode="single"]) .profile-thread-list.threads-panel--double,
+    html[data-threads-view-mode="double"] .profile-thread-list[data-threads-list],
+    html:not([data-threads-view-mode="single"]) .pinned-threads-list.threads-panel--double,
+    html[data-threads-view-mode="double"] .pinned-threads-list[data-threads-list] {
+        background-color: transparent;
+        gap: 12px;
+        padding: 12px;
+    }
+
+    html:not([data-threads-view-mode="single"]) .profile-thread-list.threads-panel--double .thread-card,
+    html[data-threads-view-mode="double"] .profile-thread-list[data-threads-list] .thread-card,
+    html:not([data-threads-view-mode="single"]) .pinned-threads-list.threads-panel--double .thread-card,
+    html[data-threads-view-mode="double"] .pinned-threads-list[data-threads-list] .thread-card {
+        border: 1px solid var(--color-border-subtle);
+        border-radius: var(--radius-md, 10px);
+        background-color: var(--color-surface);
+        margin: 0;
+    }
+
+    html:not([data-threads-view-mode="single"]) .threads-panel--double > .status-card,
+    html:not([data-threads-view-mode="single"]) .threads-panel--double > .threads-empty,
+    html:not([data-threads-view-mode="single"]) .threads-panel--double > .empty-state,
+    html[data-threads-view-mode="double"] [data-threads-list] > .status-card,
+    html[data-threads-view-mode="double"] [data-threads-list] > .threads-empty,
+    html[data-threads-view-mode="double"] [data-threads-list] > .empty-state {
+        grid-column: 1 / -1;
+    }
+
+    html:not([data-threads-view-mode="single"]) .threads-panel--double .discussion-row,
+    html[data-threads-view-mode="double"] [data-threads-list] .discussion-row {
         background-color: var(--color-surface);
         border-bottom: none;
         padding: 16px 20px;
         align-items: flex-start;
     }
 
-    .threads-panel--double .discussion-row:hover {
+    html:not([data-threads-view-mode="single"]) .threads-panel--double .discussion-row:hover,
+    html[data-threads-view-mode="double"] [data-threads-list] .discussion-row:hover {
         background-color: var(--color-surface-hover);
     }
 
-    .threads-panel--double .discussion-row__stats,
-    .threads-panel--double .discussion-row__last-post {
+    html:not([data-threads-view-mode="single"]) .threads-panel--double .discussion-row__stats,
+    html:not([data-threads-view-mode="single"]) .threads-panel--double .discussion-row__last-post,
+    html[data-threads-view-mode="double"] [data-threads-list] .discussion-row__stats,
+    html[data-threads-view-mode="double"] [data-threads-list] .discussion-row__last-post {
         display: none !important;
     }
 
-    .threads-panel--double .discussion-row__sub-stats {
+    html:not([data-threads-view-mode="single"]) .threads-panel--double .discussion-row__sub-stats,
+    html[data-threads-view-mode="double"] [data-threads-list] .discussion-row__sub-stats {
         display: flex !important;
     }
 }

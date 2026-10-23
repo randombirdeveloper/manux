@@ -1,0 +1,106 @@
+<div class='threads-toolbar-wrapper'>
+    <div class='threads-toolbar'>
+        <div class='{{ topClass }}'>
+            {% if showSearch %}
+                <div class='threads-toolbar__search'>
+                    <form action='{{ searchUrl }}' method='GET' class='threads-search-form' role='search' novalidate>
+                        <input type='search' name='q' class='form-input threads-search-input' placeholder='{{ searchPlaceholder }}' aria-label='{{ searchPlaceholder }}' />
+                        <button type='submit' class='btn btn--outline threads-search-btn' aria-label='{{ searchPlaceholder }}'>
+                            <i class='fa-solid fa-magnifying-glass'></i>
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+            <div class='threads-toolbar__actions'>
+                <div class='threads-view-mode-switcher' role='group' aria-label='{{ viewModeLabel }}'>
+                    <button type='button' class='btn btn--icon btn--sm view-mode-btn view-mode-btn--active' data-threads-view='single' aria-pressed='true' title='{{ viewSingleLabel }}' aria-label='{{ viewSingleLabel }}'>
+                        <i class='fa-solid fa-bars'></i>
+                    </button>
+                    <button type='button' class='btn btn--icon btn--sm view-mode-btn' data-threads-view='double' aria-pressed='false' title='{{ viewDoubleLabel }}' aria-label='{{ viewDoubleLabel }}'>
+                        <i class='fa-solid fa-table-columns'></i>
+                    </button>
+                </div>
+                {% if showCollapseBtn %}
+                    <button type='button' class='panel__collapse-btn' data-collapse-target='#{{ bodyId }}' aria-controls='{{ bodyId }}' data-collapse-storage='{{ storageKey }}' aria-expanded='true' aria-label='{{ collapseLabel }}' data-collapse-expand-label='{{ expandLabel }}' data-collapse-collapse-label='{{ collapseLabel }}'>
+                        <i class='fa-solid fa-chevron-up panel__collapse-icon'></i>
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+        <div class='threads-toolbar__controls'>
+            <button type='button' class='btn btn--outline btn--sm threads-toolbar__filter-toggle{{ toggleActive }}' data-threads-filter-toggle aria-expanded='{{ toggleExpanded }}' aria-controls='threads-advanced-filters'>
+                <i class='fa-solid fa-sliders mr-1.5'></i><span>{{ advancedToggleText }}</span>
+            </button>
+            <form action='{{ baseUrl }}' method='GET' class='threads-toolbar__filters' data-threads-filters hx-get='{{ baseUrl }}' hx-target='{{ targetRegionId }}' hx-swap='outerHTML' hx-push-url='true' hx-sync='this:replace'>
+                <input type='hidden' name='page' value='1' />
+                {% if hiddenCategoryId is not null %}
+                    <input type='hidden' name='category_id' value='{{ hiddenCategoryId }}' />
+                {% endif %}
+                {% if categoryOptions is not empty %}
+                    <select name='category_id' class='form-select form-select--sm' aria-label='{{ categoryLabel }}'>
+                        {% for opt in categoryOptions %}
+                            <option value='{{ opt.val }}'{{ opt.selected ? " selected='selected'" : '' }}>{{ opt.label }}</option>
+                        {% endfor %}
+                    </select>
+                {% endif %}
+                <select name='sort' class='form-select form-select--sm' aria-label='{{ sortLabel }}'>
+                    {% for opt in sortOptions %}
+                        <option value='{{ opt.val }}'{{ opt.selected ? " selected='selected'" : '' }}>{{ opt.label }}</option>
+                    {% endfor %}
+                </select>
+                <select name='status' class='form-select form-select--sm' aria-label='{{ statusLabel }}'>
+                    {% for opt in statusOptions %}
+                        <option value='{{ opt.val }}'{{ opt.selected ? " selected='selected'" : '' }}>{{ opt.label }}</option>
+                    {% endfor %}
+                </select>
+                {% if prefixOptions is not empty %}
+                    <select name='prefix' class='form-select form-select--sm' aria-label='{{ prefixLabel }}'>
+                        {% for opt in prefixOptions %}
+                            <option value='{{ opt.val }}'{{ opt.selected ? " selected='selected'" : '' }}>{{ opt.label }}</option>
+                        {% endfor %}
+                    </select>
+                {% endif %}
+                <noscript><button type='submit' class='btn btn--sm btn--secondary'>{{ filterBtnLabel }}</button></noscript>
+            </form>
+        </div>
+    </div>
+    <div id='threads-advanced-filters' class='threads-advanced-panel{{ openClass }}'{{ hiddenAttr }}>
+        <div class='threads-advanced-panel__grid'>
+            <div class='threads-advanced-panel__checkboxes'>
+                <label class='form-check'>
+                    <input type='checkbox' name='unanswered' value='1' form='threads-filters-form' class='form-check-input'{{ unansweredChecked }} data-filter-bind='unanswered' />
+                    <span class='form-check-label'>{{ unansweredLabel }}</span>
+                </label>
+                <label class='form-check'>
+                    <input type='checkbox' name='has_attachments' value='1' form='threads-filters-form' class='form-check-input'{{ attachmentsChecked }} data-filter-bind='has_attachments' />
+                    <span class='form-check-label'>{{ attachmentsLabel }}</span>
+                </label>
+                {% if isAuthenticated ?? false %}
+                    <label class='form-check'>
+                        <input type='checkbox' name='mine' value='1' form='threads-filters-form' class='form-check-input'{{ mineChecked }} data-filter-bind='mine' />
+                        <span class='form-check-label'>{{ mineLabel }}</span>
+                    </label>
+                {% endif %}
+            </div>
+            <div class='threads-advanced-panel__dates'>
+                <div class='form-group'>
+                    <label for='filter-date-from' class='form-label text-xs'>{{ dateFromLabel }}</label>
+                    <input type='date' id='filter-date-from' name='date_from' value='{{ dateFromVal }}' class='form-input form-input--sm' data-filter-bind='date_from' />
+                </div>
+                <div class='form-group'>
+                    <label for='filter-date-to' class='form-label text-xs'>{{ dateToLabel }}</label>
+                    <input type='date' id='filter-date-to' name='date_to' value='{{ dateToVal }}' class='form-input form-input--sm' data-filter-bind='date_to' />
+                </div>
+            </div>
+        </div>
+        <div class='threads-advanced-panel__actions'>
+            <button type='button' class='btn btn--primary btn--sm' data-threads-apply-filters>
+                <i class='fa-solid fa-check mr-1.5'></i><span>{{ applyLabel }}</span>
+            </button>
+            <a href='{{ baseUrl }}' class='btn btn--outline btn--sm' hx-get='{{ baseUrl }}' hx-target='{{ targetRegionId }}' hx-swap='outerHTML' hx-push-url='true'>
+                <i class='fa-solid fa-rotate-left mr-1.5'></i><span>{{ clearLabel }}</span>
+            </a>
+        </div>
+    </div>
+    {{ chipsHtml ?? '' }}
+</div>

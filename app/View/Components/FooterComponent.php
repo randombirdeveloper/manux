@@ -39,25 +39,16 @@ class FooterComponent extends AbstractComponent
     {
         $p = $this->mergeProps($props);
 
-        $copyright = $this->sanitize($p['copyright']);
-        $about = __('components.footer.about');
-        $privacy = __('components.footer.privacy');
-        $terms = __('components.footer.terms');
-
-        $urlAbout = route('custom_pages.show', ['slug' => 'about']);
-        $urlPrivacy = route('custom_pages.show', ['slug' => 'privacy']);
-        $urlTerms = route('custom_pages.show', ['slug' => 'terms']);
-
-        $socialHtml = \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('footer_social');
-
-        return "<footer class='card p-6 mt-8 text-center text-sm text-muted'>
-            {$socialHtml}
-            <div class='flex justify--center gap--lg mb-4'>
-                <a href='{$urlAbout}' class='text-muted'>{$about}</a>
-                <a href='{$urlPrivacy}' class='text-muted'>{$privacy}</a>
-                <a href='{$urlTerms}' class='text-muted'>{$terms}</a>
-            </div>
-            <p class='mb-0'>&copy; " . date('Y') . " {$copyright}</p>
-        </footer>";
+        return $this->renderView('theme.default.block.core.footer', [
+            'copyright' => $this->sanitize((string)$p['copyright']),
+            'about' => __('components.footer.about'),
+            'privacy' => __('components.footer.privacy'),
+            'terms' => __('components.footer.terms'),
+            'urlAbout' => route('custom_pages.show', ['slug' => 'about']),
+            'urlPrivacy' => route('legal.privacy'),
+            'urlTerms' => route('legal.terms'),
+            'socialHtml' => \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('footer_social'),
+            'year' => date('Y'),
+        ]);
     }
 }

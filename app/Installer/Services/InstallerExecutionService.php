@@ -36,11 +36,27 @@ final class InstallerExecutionService
             throw new \RuntimeException(__('errors.storage_write_failed'));
         }
 
+        $driver = strtolower(trim((string)($dbConfig['driver'] ?? 'mariadb')));
+        $database = trim((string)($dbConfig['database'] ?? ''));
+        if ($driver === 'sqlite') {
+            if ($database === '') {
+                $database = $this->baseDir . '/storage/database.sqlite';
+            } elseif ($database !== ':memory:' && !str_starts_with($database, '/') && !preg_match('/^[A-Za-z]:[\\\\\/]/', $database)) {
+                $database = rtrim($this->baseDir, '/\\') . '/' . ltrim($database, '/\\');
+            }
+            if ($database !== ':memory:') {
+                $dbDir = dirname($database);
+                if (!is_dir($dbDir)) {
+                    @mkdir($dbDir, 0775, true);
+                }
+            }
+        }
+
         $conn = new Connection([
-            'driver' => $dbConfig['driver'] ?? 'mariadb',
+            'driver' => $driver,
             'host' => $dbConfig['host'] ?? '127.0.0.1',
             'port' => (int)($dbConfig['port'] ?? 3306),
-            'database' => $dbConfig['database'] ?? '',
+            'database' => $database,
             'username' => $dbConfig['username'] ?? '',
             'password' => $dbConfig['password'] ?? '',
         ]);

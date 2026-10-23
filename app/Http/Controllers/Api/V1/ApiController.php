@@ -28,6 +28,17 @@ abstract class ApiController
         $this->jwtManager = $jwtManager;
     }
 
+    protected function resolveService(string $id): mixed
+    {
+        return \App\Core\Container::getInstance()->get($id);
+    }
+
+    protected function resolveOptionalService(string $id): mixed
+    {
+        $container = \App\Core\Container::getInstance();
+        return $container->has($id) ? $container->get($id) : null;
+    }
+
     protected function authenticatedUserId(ServerRequestInterface $request): int
     {
         $userId = $this->currentUserId($request);

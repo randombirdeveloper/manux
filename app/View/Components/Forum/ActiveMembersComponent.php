@@ -47,26 +47,63 @@ class ActiveMembersComponent extends AbstractComponent
         $p = $this->mergeProps($props);
         $defaultTitle = (string)__('components.active_members.title');
         $rawTitle = trim((string)($p['title'] ?? ''));
-        $title = ($rawTitle !== '' && $rawTitle !== $defaultTitle) ? $this->sanitize($rawTitle) : $defaultTitle;
+        $title = $rawTitle !== '' ? $this->sanitize($rawTitle) : $defaultTitle;
         $limit = max(1, min(24, (int)($p['limit'] ?? 12)));
 
         $members = [];
+        $totalMembers = 0;
         $userRepo = null;
         if (array_key_exists('members', $slots)) {
             $members = is_array($slots['members']) ? $slots['members'] : [];
-        } else {
             if (function_exists('app') && app()->has(UserRepositoryInterface::class)) {
                 $userRepo = app(UserRepositoryInterface::class);
             }
-
             if ($userRepo instanceof UserRepositoryInterface) {
-                $users = $userRepo->findBy(['is_active' => 1], ['id' => 'DESC'], $limit);
-                foreach ($users as $u) {
-                    $members[] = [
-                        'id' => (int)($u->id ?? 0),
-                        'username' => (string)($u->username ?? ''),
-                        'avatar' => \App\Core\UploadPathConfig::getAvatarUrl((string)($u->avatar ?? '')),
-                    ];
+                $totalMembers = (int)$userRepo->count(['is_active' => 1]);
+            }
+        } else {
+            $isRuntimeHttp = !defined('PHPUNIT_COMPOSER_INSTALL')
+                && !defined('__PHPUNIT_PHAR__')
+                && ((string)($_ENV['APP_ENV'] ?? getenv('APP_ENV') ?: 'production')) !== 'testing';
+            $cacheKey = "widget:active_members:{$limit}";
+            $cachedPayload = null;
+            if ($isRuntimeHttp && function_exists('app') && app()->has(\App\Cache\HybridCacheManager::class)) {
+                try {
+                    $cachedPayload = app(\App\Cache\HybridCacheManager::class)->get($cacheKey);
+                } catch (\Throwable) {
+                    $cachedPayload = null;
+                }
+            }
+
+            if (is_array($cachedPayload) && isset($cachedPayload['members'], $cachedPayload['total'])) {
+                $members = (array)$cachedPayload['members'];
+                $totalMembers = (int)$cachedPayload['total'];
+            } else {
+                if (function_exists('app') && app()->has(UserRepositoryInterface::class)) {
+                    $userRepo = app(UserRepositoryInterface::class);
+                }
+
+                if ($userRepo instanceof UserRepositoryInterface) {
+                    $users = $userRepo->findBy(['is_active' => 1], ['id' => 'DESC'], $limit);
+                    foreach ($users as $u) {
+                        $members[] = [
+                            'id' => (int)($u->id ?? 0),
+                            'username' => (string)($u->username ?? ''),
+                            'avatar' => \App\Core\UploadPathConfig::getAvatarUrl((string)($u->avatar ?? '')),
+                        ];
+                    }
+                    $totalMembers = (int)$userRepo->count(['is_active' => 1]);
+
+                    if ($isRuntimeHttp && function_exists('app') && app()->has(\App\Cache\HybridCacheManager::class)) {
+                        try {
+                            app(\App\Cache\HybridCacheManager::class)->set($cacheKey, [
+                                'members' => $members,
+                                'total' => $totalMembers,
+                            ], 60, ['users', 'forum_stats']);
+                        } catch (\Throwable) {
+                            $cachedPayload = null;
+                        }
+                    }
                 }
             }
         }
@@ -78,10 +115,6 @@ class ActiveMembersComponent extends AbstractComponent
         $storageKey = "collapse_am_{$widgetId}";
         $memberCount = count($members);
 
-        $totalMembers = 0;
-        if ($userRepo instanceof UserRepositoryInterface) {
-            $totalMembers = (int)$userRepo->count(['is_active' => 1]);
-        }
         if ($totalMembers <= 0) {
             $totalMembers = $memberCount;
         }
@@ -99,50 +132,33 @@ class ActiveMembersComponent extends AbstractComponent
         } else {
             $badgeText = '';
         }
-        $badgeHtml = $badgeText !== '' ? "<span class='badge badge--secondary'>{$badgeText}</span>" : '';
 
-        $html = "<div class='panel forum-card community-widget' data-widget-id='active-members'>
-            <div class='panel__header'>
-                <h3 class='panel__title'>
-                    <span class='panel__title-icon'><i class='fa-solid fa-users'></i></span>
-                    <span>{$title}</span>
-                </h3>
-                <div class='panel__actions'>
-                    {$badgeHtml}
-                    <button type='button' class='panel__collapse-btn' data-collapse-target='#{$bodyId}' aria-controls='{$bodyId}' data-collapse-storage='{$storageKey}' aria-expanded='true' aria-label='{$collapseLabel}' data-collapse-expand-label='{$expandLabel}' data-collapse-collapse-label='{$collapseLabel}'>
-                        <i class='fa-solid fa-chevron-up panel__collapse-icon'></i>
-                    </button>
-                </div>
-            </div>
-            <div id='{$bodyId}' class='panel__body'>";
-
-        if (empty($members)) {
-            $emptyText = $this->sanitize((string)__('components.active_members.empty'));
-            $html .= "<p class='community-widget__text'>{$emptyText}</p>";
-        } else {
-            $html .= "<div class='community-members' data-community-members>";
-            foreach ($members as $mem) {
-                $mName = $this->sanitize($mem['username']);
-                $mAvatar = \App\Core\UploadPathConfig::getAvatarUrl((string)($mem['avatar'] ?? ''));
-                $mInitials = mb_strtoupper(mb_substr($mName !== '' ? $mName : 'M', 0, 2, 'UTF-8'), 'UTF-8');
-                $mUrl = route('user.profile', ['username' => $mName, 'id' => (string)$mem['id']]);
-
-                $avatarEl = $mAvatar !== ''
-                    ? "<img src='" . sanitize($mAvatar) . "' alt='{$mName}' class='community-member__avatar' />"
-                    : "<div class='community-member__avatar community-member__avatar--fallback'>{$mInitials}</div>";
-
-                $html .= "<a href='{$mUrl}' class='community-member' title='{$mName}'>{$avatarEl}</a>";
-            }
-            $html .= "</div>";
-
-            if ($memberCount > 6) {
-                $showAllText = $this->sanitize((string)__('components.active_members.show_all'));
-                $showLessText = $this->sanitize((string)__('components.active_members.show_less'));
-                $html .= "<button type='button' class='community-widget__expand-btn' data-members-toggle aria-expanded='false' data-text-more='{$showAllText}' data-text-less='{$showLessText}'><span>{$showAllText}</span> <i class='fa-solid fa-chevron-down'></i></button>";
-            }
+        $memberItems = [];
+        foreach ($members as $mem) {
+            $mName = $this->sanitize((string)($mem['username'] ?? ''));
+            $mAvatar = \App\Core\UploadPathConfig::getAvatarUrl((string)($mem['avatar'] ?? ''));
+            $mInitials = mb_strtoupper(mb_substr($mName !== '' ? $mName : 'M', 0, 2, 'UTF-8'), 'UTF-8');
+            $mUrl = route('user.profile', ['username' => $mName, 'id' => (string)($mem['id'] ?? 0)]);
+            $memberItems[] = [
+                'name' => $mName,
+                'avatar' => $mAvatar !== '' ? sanitize($mAvatar) : '',
+                'initials' => $mInitials,
+                'url' => $mUrl,
+            ];
         }
 
-        $html .= "</div></div>";
-        return $html;
+        return $this->renderView('theme.default.block.forum.active_members', [
+            'title' => $title,
+            'badgeText' => $badgeText,
+            'bodyId' => $bodyId,
+            'storageKey' => $storageKey,
+            'collapseLabel' => $collapseLabel,
+            'expandLabel' => $expandLabel,
+            'emptyText' => $this->sanitize((string)__('components.active_members.empty')),
+            'memberItems' => $memberItems,
+            'showExpandBtn' => $memberCount > 6,
+            'showAllText' => $this->sanitize((string)__('components.active_members.show_all')),
+            'showLessText' => $this->sanitize((string)__('components.active_members.show_less')),
+        ]);
     }
 }

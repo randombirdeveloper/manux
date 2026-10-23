@@ -41,7 +41,7 @@ class FeedCardPresenter
         $categoryName = localized_value((string)($row['category_name'] ?? (function_exists('__') ? __('feeds.general_category') : '')));
         $categorySlug = (string)($row['category_slug'] ?? '');
         $categoryUrl = function_exists('route') && !empty($categorySlug)
-            ? ($contentType === 'blog' ? route('blog.category', ['slug' => $categorySlug]) : route('categories.show', ['slug' => $categorySlug]))
+            ? ($contentType === 'blog' ? route('blog.category', ['slug' => $categorySlug]) : route('categories.show', ['slug' => $categorySlug, 'id' => (string)$categoryId]))
             : ($contentType === 'blog' ? '/blog/kategori/' . rawurlencode($categorySlug) : '/kategori/' . rawurlencode($categorySlug));
 
         $createdAt = (string)($row['thread_created_at'] ?? ($row['content_created_at'] ?? ($row['created_at'] ?? '')));

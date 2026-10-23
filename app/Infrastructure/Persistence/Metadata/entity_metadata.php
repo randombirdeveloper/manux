@@ -27,6 +27,7 @@ $metadata = [
 $baseDir = \App\Core\Path::app();
 $files = array_merge(
     glob($baseDir . '/Modules/*/Infrastructure/Persistence/Metadata/entity_metadata.php') ?: [],
+    glob($baseDir . '/Modules/Migration/Infrastructure/Persistence/Metadata/migration_metadata.php') ?: [],
     glob($baseDir . '/Plugins/*/Metadata/entity_metadata.php') ?: []
 );
 

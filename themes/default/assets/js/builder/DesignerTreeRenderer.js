@@ -36,6 +36,11 @@ export class DesignerTreeRenderer {
       blog_slider: window.ForumDesignerI18n?.widget_blog_slider || '',
       'blog-slider': window.ForumDesignerI18n?.widget_blog_slider || '',
       'sec-blog-slider': window.ForumDesignerI18n?.widget_blog_slider || '',
+      region_thread_main: window.ForumDesignerI18n?.node_main_content || '',
+      region_category_main: window.ForumDesignerI18n?.node_main_content || '',
+      region_Thread_Header: window.ForumDesignerI18n?.widget_thread_header || '',
+      region_Posts_Stream: window.ForumDesignerI18n?.widget_post_stream || '',
+      region_Quick_Reply: window.ForumDesignerI18n?.widget_quick_reply || '',
     };
 
     const iconMap = {
@@ -94,13 +99,14 @@ export class DesignerTreeRenderer {
 
     const icon = iconMap[name] || iconMap[role] || (isContainer ? 'fa-folder text-brand-500' : 'fa-cube text-brand-500');
     const keyName = name ? name.replace(/-/g, '_') : '';
+    const humanize = (raw) => String(raw || '').replace(/^region_/i, '').replace(/[-_]+/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase());
     const label = friendlyMap[id]
       || friendlyMap[role]
       || friendlyMap[name]
       || window.ForumDesignerI18n?.[`widget_${keyName}`]
       || window.ForumDesignerI18n?.[id]
       || window.ForumDesignerI18n?.[role]
-      || name || role || id;
+      || humanize(name || role || id);
 
     return { icon, label, isHidden };
   }

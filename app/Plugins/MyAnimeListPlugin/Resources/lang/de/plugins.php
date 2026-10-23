@@ -28,5 +28,8 @@ return  [
     'sync_help' => 'Intervall für die automatische Profilaktualisierung.',
     'synced_success' => 'MyAnimeList-Daten erfolgreich synchronisiert.',
     'view_on_mal' => 'MAL-Profil ansehen',
+    'provider_name' => 'MyAnimeList',
+    'invalid_username' => 'Ungültiger MyAnimeList-Benutzername.',
+    'untitled' => 'Ohne Titel',
   ],
 ];

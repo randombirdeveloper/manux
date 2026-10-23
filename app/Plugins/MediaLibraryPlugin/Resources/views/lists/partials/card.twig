@@ -2,40 +2,69 @@
 {% if not (card == null) %}
 {% set isLoggedIn = (isLoggedIn ?? false) %}
 {% set owner = card.getOwner() %}
+{% set ownerId = (owner['id'] ?? 0) %}
 {% set ownerUsername = (owner['username'] ?? '') %}
-{% set ownerAvatarUrl = (owner['avatar_url'] ?? (true ? current_user_avatar() : '/themes/default/assets/images/default-avatar.png')) %}
-{% set ownerProfileUrl = (owner['profile_url'] ?? (true and (owner['id'] is not empty) ? route('user.profile', {'username': ownerUsername}) : '#')) %}
+{% set ownerAvatarUrl = (owner['avatar_url'] ?? (owner['avatar'] ?? '')) %}
+{% set ownerProfileUrl = (owner['profile_url'] ?? (true and (ownerId is not empty) ? route('user.profile', {'username': ownerUsername}) : '#')) %}
 {% set isLiked = card.isLikedByViewer() %}
 {% set likeCount = card.getLikeCount() %}
 {% set kind = card.getKind() %}
-{% set isTier = kind == 'tier' %}
+{% set kindValue = (kind.value ?? kind) %}
+{% set isTier = kindValue == 'tier' %}
+{% set visibility = card.getVisibility() %}
+{% set visibilityValue = (visibility.value ?? visibility) %}
 {% set coverImage = card.getCoverImagePath() %}
+{% set hasCustomBanner = card.hasCustomBanner() %}
+{% set previewPosters = card.getPreviewPosters() %}
 {% set loginUrl = true ? route('login', {'return_to': server_get('REQUEST_URI') ?? '/lists'}) : '/login' %}
-<div class="media-discovery-card" data-list-kind="{{ sanitize(kind.value) }}" data-list-id="{{ card.getId() }}">
-    <div class="media-card-cover-wrap">
-        {% if (coverImage is not empty) %}
-            <img src="{{ sanitize(coverImage) }}" alt="{{ sanitize(card.getTitle()) }}" class="media-card-cover-img" data-cover-img loading="lazy" decoding="async" width="300" height="169" />
-        {% else %}
-            <div class="media-card-cover-placeholder" aria-hidden="true">
-                <i class="fa-solid {{ isTier ? 'fa-layer-group' : 'fa-list-check' }}"></i>
-            </div>
-        {% endif %}
+<div class="media-discovery-card" data-list-kind="{{ sanitize(kindValue) }}" data-list-id="{{ card.getId() }}">
+    <div class="media-card-cover-wrap {{ (not hasCustomBanner and (previewPosters is not empty)) ? 'media-card-cover-wrap--collage' : '' }}">
+        <a href="{{ sanitize(card.getDetailUrl()) }}" class="media-card-cover-link" aria-label="{{ sanitize(card.getTitle()) }}">
+            {% if hasCustomBanner and (coverImage is not empty) %}
+                <img src="{{ sanitize(coverImage) }}" alt="{{ sanitize(card.getTitle()) }}" class="media-card-cover-img" data-cover-img loading="lazy" decoding="async" width="400" height="225" />
+                <div class="media-card-cover-placeholder media-card-cover-placeholder--fallback hidden" data-cover-fallback aria-hidden="true">
+                    <i class="fa-solid {{ isTier ? 'fa-layer-group' : 'fa-list-check' }}"></i>
+                </div>
+            {% elseif (previewPosters is not empty) %}
+                <div class="media-card-collage" data-collage-count="{{ previewPosters|length > 5 ? 5 : previewPosters|length }}">
+                    {% for posterUrl in previewPosters|slice(0, 5) %}
+                        <div class="media-card-collage__item">
+                            <img src="{{ sanitize(posterUrl) }}" alt="{{ sanitize(card.getTitle()) }}" class="media-card-collage__img" loading="lazy" decoding="async" width="120" height="170" />
+                        </div>
+                    {% endfor %}
+                </div>
+            {% elseif (coverImage is not empty) %}
+                <img src="{{ sanitize(coverImage) }}" alt="{{ sanitize(card.getTitle()) }}" class="media-card-cover-img" data-cover-img loading="lazy" decoding="async" width="400" height="225" />
+                <div class="media-card-cover-placeholder media-card-cover-placeholder--fallback hidden" data-cover-fallback aria-hidden="true">
+                    <i class="fa-solid {{ isTier ? 'fa-layer-group' : 'fa-list-check' }}"></i>
+                </div>
+            {% else %}
+                <div class="media-card-cover-placeholder" aria-hidden="true">
+                    <i class="fa-solid {{ isTier ? 'fa-layer-group' : 'fa-list-check' }}"></i>
+                </div>
+            {% endif %}
+            <span class="media-card-cover-overlay" aria-hidden="true"></span>
+        </a>
         <div class="media-card-badge-container">
             <span class="media-card-badge {{ isTier ? 'media-card-badge--tier' : 'media-card-badge--collection' }}">
                 <i class="fa-solid {{ isTier ? 'fa-layer-group' : 'fa-list-check' }}"></i>
                 {{ sanitize(__(kind.labelKey())) }}
             </span>
-            {% if card.getVisibility() == 'friends_only' %}
+            {% if visibilityValue == 'friends_only' %}
                 <span class="media-card-badge media-card-badge--friends">
                     <i class="fa-solid fa-user-group"></i>
                     {{ sanitize(__('media.discovery.badge_friends')) }}
                 </span>
-            {% elseif card.getVisibility() == 'private' %}
+            {% elseif visibilityValue == 'private' %}
                 <span class="media-card-badge media-card-badge--private">
                     <i class="fa-solid fa-lock"></i>
                     {{ sanitize(__('media.discovery.badge_private')) }}
                 </span>
             {% endif %}
+        </div>
+        <div class="media-card-count-pill">
+            <i class="fa-solid fa-film" aria-hidden="true"></i>
+            <span>{{ sanitize(__('media.discovery.items_count', {'count': card.getEntriesCount()})) }}</span>
         </div>
     </div>
     <div class="media-card-body">
@@ -54,7 +83,7 @@
     </div>
     <div class="media-card-footer">
         <a href="{{ sanitize(ownerProfileUrl) }}" class="media-card-author">
-            <img src="{{ sanitize(ownerAvatarUrl) }}" alt="{{ sanitize(ownerUsername) }}" class="media-card-author-avatar" loading="lazy" width="28" height="28" />
+            {{ render_partial('avatar', {'username': ownerUsername, 'userId': ownerId, 'avatarUrl': ownerAvatarUrl, 'size': 28, 'shape': 'circle', 'loading': 'lazy', 'class': 'media-card-author-avatar rounded-full inline-flex'})|raw }}
             <span class="media-card-author-name">{{ sanitize(ownerUsername) }}</span>
         </a>
         <button type="button"

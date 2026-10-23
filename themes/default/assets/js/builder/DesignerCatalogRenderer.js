@@ -13,7 +13,8 @@ export class DesignerCatalogRenderer {
 
     container.innerHTML = catalog.map((c) => {
       const keyName = c.name ? c.name.replace(/-/g, '_') : '';
-      const label = window.ForumDesignerI18n?.[`widget_${keyName}`] || c.name;
+      const fallbackLabel = c.label || String(c.name || '').replace(/[-_]+/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase());
+      const label = window.ForumDesignerI18n?.[`widget_${keyName}`] || fallbackLabel;
       const icon = c.icon ? (c.icon.startsWith('fa-') ? c.icon : `fa-${c.icon}`) : 'fa-cube';
       return `
         <div class="designer-catalog-item" data-component-name="${c.name}">

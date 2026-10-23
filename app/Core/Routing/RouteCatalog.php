@@ -153,8 +153,9 @@ final class RouteCatalog
 
     public function isPluginActive(string $plugin): bool
     {
-        if (function_exists('app') && app()->has(FeatureAvailabilityInterface::class)) {
-            return app(FeatureAvailabilityInterface::class)->isFeatureActive($plugin);
+        $container = \App\Core\Container::getInstance();
+        if ($container !== null && $container->has(FeatureAvailabilityInterface::class)) {
+            return $container->get(FeatureAvailabilityInterface::class)->isFeatureActive($plugin);
         }
 
         return true;

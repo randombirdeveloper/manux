@@ -16,17 +16,19 @@
 {% set catSlug = trim((row['category_slug'] ?? '')) %}
 {% set catSlugParam = catSlug != '' ? catSlug : catId %}
 {% set catUrl = route('categories.show', {'slug': catSlugParam, 'id': catId}, locale ?? null) %}
-<div class="overview-item{{ showAvatar ? '' : ' overview-item--no-avatar' }}">
+{% set hasPreview = settings.showExcerpt and (row['excerpt'] is not empty) %}
+<div class="overview-item{{ showAvatar ? '' : ' overview-item--no-avatar' }}"{{ hasPreview ? ' data-overview-preview-item' : '' }}>
     <div class="overview-item__primary">
         <div class="overview-item__identity">
             {% if showAvatar %}
+                {% set authorAvatar = (row['author_avatar'] ?? (row['avatar'] ?? null)) %}
                 <div class="overview-avatar-wrap">
                     {% if userUrl != '' %}
                         <a href="{{ sanitize(userUrl) }}" class="overview-avatar-link" title="{{ htmlspecialchars(displayUsername) }}" data-tooltip="{{ htmlspecialchars(displayUsername) }}" data-username="{{ htmlspecialchars(displayUsername) }}">
-                            {{ avatarProvider.getAvatar(userId, displayUsername, settings.avatarSize) }}
+                            {{ avatarProvider.getAvatar(userId, displayUsername, settings.avatarSize, authorAvatar) }}
                         </a>
                     {% else %}
-                        {{ avatarProvider.getAvatar(userId, displayUsername, settings.avatarSize) }}
+                        {{ avatarProvider.getAvatar(userId, displayUsername, settings.avatarSize, authorAvatar) }}
                     {% endif %}
                 </div>
             {% endif %}
@@ -37,6 +39,12 @@
                         {{ htmlspecialchars(localized_value((row['title'] ?? ''), locale ?? null)) }}
                     </a>
                 </h4>
+
+                {% if hasPreview %}
+                    <p class="overview-item__excerpt overview-item__excerpt--preview">
+                        {{ htmlspecialchars(html_entity_decode(row['excerpt'])) }}
+                    </p>
+                {% endif %}
 
                 <div class="overview-item__meta">
                 {% if settings.showAuthor %}

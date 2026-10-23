@@ -46,18 +46,12 @@ class CtaComponent extends AbstractComponent
     public function render(array $props = [], array $slots = []): string
     {
         $p = $this->mergeProps($props);
-        $title = $this->sanitize((string)($p['title'] ?? ''));
-        $subtitle = $this->sanitize((string)($p['subtitle'] ?? ''));
-        $btnLabel = $this->sanitize((string)($p['button_label'] ?? ''));
-        $btnUrl = $this->sanitize((string)($p['button_url'] ?? ''));
 
-        return "<div class='p-8 mb-4 rounded-2xl bg-gradient-to-r from-primary/20 via-surface-elevated to-surface border border-primary/30 text-center relative overflow-hidden shadow-lg'>"
-            . "<h3 class='text-xl sm:text-2xl font-black font-heading mb-2 text-white'>{$title}</h3>"
-            . "<p class='text-sm text-text-secondary max-w-xl mx-auto mb-5 leading-relaxed'>{$subtitle}</p>"
-            . "<a href='{$btnUrl}' class='btn btn--primary px-6 py-2.5 rounded-xl font-bold shadow-md inline-flex items-center gap-2'>"
-            . "<span>{$btnLabel}</span>"
-            . "<i class='fa-solid fa-arrow-right text-xs'></i>"
-            . "</a>"
-            . "</div>";
+        return $this->renderView('theme.default.block.custom.cta', [
+            'title' => $this->sanitize((string)($p['title'] ?? '')),
+            'subtitle' => $this->sanitize((string)($p['subtitle'] ?? '')),
+            'btnLabel' => $this->sanitize((string)($p['button_label'] ?? '')),
+            'btnUrl' => $this->sanitize((string)($p['button_url'] ?? '')),
+        ]);
     }
 }

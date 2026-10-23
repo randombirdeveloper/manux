@@ -146,6 +146,7 @@
     }
 }
 .data-saver-region-bar {
+    grid-column: 1 / -1;
     width: 100%;
     max-width: 100%;
     box-sizing: border-box;

@@ -33,8 +33,11 @@
                         <button type="button" class="blog-btn blog-btn--ghost" id="btn-toggle-preview">
                             <i class="fa-solid fa-columns"></i> {{ sanitize(__('blog.author.preview')) }}
                         </button>
-                        <button type="submit" class="blog-btn blog-btn--primary" id="btn-save-draft">
+                        <button type="submit" name="save_action" value="draft" class="blog-btn blog-btn--secondary" id="btn-save-draft">
                             <i class="fa-solid fa-floppy-disk"></i> {{ sanitize(__('blog.editor.save_draft')) }}
+                        </button>
+                        <button type="submit" name="save_action" value="publish" class="blog-btn blog-btn--primary" id="btn-publish-article">
+                            <i class="fa-solid fa-paper-plane"></i> {{ sanitize(post and post.getStatus().value == 'published' ? __('blog.editor.update_and_publish') : __('blog.editor.save_and_publish')) }}
                         </button>
                     </div>
                 </div>

@@ -107,26 +107,26 @@ final class ManuxCommunitySeeder extends Seeder
     private function seedCategories(PDO $pdo): array
     {
         $items = [
-            'hub' => ['manux-merkezi', null, 'fa-compass', '#8b5cf6', 10, 1, 'https://media.kitsu.app/anime/poster_images/3936/original.png', 'https://media.kitsu.app/anime/cover_images/3936/original.jpg'],
-            'anime' => ['anime-dunyasi', null, 'fa-tv', '#ef4444', 20, 1, 'https://media.kitsu.app/anime/poster_images/10740/original.jpg', 'https://media.kitsu.app/anime/cover_images/10740/original.jpg'],
-            'manga' => ['manga-manhwa', null, 'fa-book-open', '#06b6d4', 30, 1, 'https://media.kitsu.app/manga/poster_images/54114/original.jpg', 'https://media.kitsu.app/manga/54114/cover_image/50f5b4b656a64e8fe560fad557830dcd.png'],
-            'lists' => ['listeler-topluluk', null, 'fa-ranking-star', '#f59e0b', 40, 1, 'https://media.kitsu.app/anime/42765/poster_image/5f099d83883544fc6200be91706d70e0.jpg', 'https://media.kitsu.app/anime/cover_images/42765/original.jpeg'],
-            'community' => ['topluluk-yasam', null, 'fa-comments', '#10b981', 50, 1, 'https://media.kitsu.app/anime/poster_images/3532/original.jpg', 'https://media.kitsu.app/anime/cover_images/3532/original.png'],
-            'introductions' => ['tanisma-yeni-uyeler', 'hub', 'fa-user-group', '#a855f7', 11, 1, 'https://media.kitsu.app/anime/poster_images/3936/original.png', 'https://media.kitsu.app/anime/cover_images/3936/original.jpg'],
-            'feedback' => ['forum-onerileri-geri-bildirim', 'hub', 'fa-lightbulb', '#8b5cf6', 12, 1, 'https://media.kitsu.app/anime/poster_images/10740/original.jpg', 'https://media.kitsu.app/anime/cover_images/10740/original.jpg'],
-            'naruto' => ['naruto-evreni', 'anime', 'fa-fire-flame-curved', '#f97316', 21, 1, 'https://media.kitsu.app/anime/11/poster_image/4512d403727b2a19a6eb7e7a959be0c3.jpg', 'https://media.kitsu.app/anime/cover_images/11/original.jpg'],
-            'bleach' => ['bleach-evreni', 'anime', 'fa-bolt', '#38bdf8', 22, 1, 'https://media.kitsu.app/anime/poster_images/244/original.jpg', 'https://media.kitsu.app/anime/244/cover_image/0af23c570a48f4ae40047e8fb36dd6d8.png'],
-            'shounen' => ['shounen-aksiyon', 'anime', 'fa-hand-fist', '#dc2626', 23, 1, 'https://media.kitsu.app/anime/poster_images/41370/original.jpg', 'https://media.kitsu.app/anime/41370/cover_image/7958f9c01b57c980636386d124553791.jpg'],
-            'seinen' => ['seinen-psikolojik', 'anime', 'fa-brain', '#7c3aed', 24, 0, 'https://media.kitsu.app/anime/poster_images/1376/original.png', 'https://media.kitsu.app/anime/cover_images/1376/original.jpg'],
-            'anime_recommendations' => ['anime-onerileri', 'anime', 'fa-wand-magic-sparkles', '#f43f5e', 25, 1, 'https://media.kitsu.app/anime/poster_images/6448/original.png', 'https://media.kitsu.app/anime/cover_images/6448/original.jpg'],
-            'manga_classics' => ['manga-rehberi-klasikler', 'manga', 'fa-book', '#0ea5e9', 31, 0, 'https://media.kitsu.app/manga/54597/poster_image/543b6857c9ef3086fea523105a8edaa0.jpg', 'https://media.kitsu.app/manga/54597/cover_image/cf624ec0f7ac94c8e64633b42029edd4.jpg'],
-            'manhwa' => ['manhwa-webtoon', 'manga', 'fa-scroll', '#14b8a6', 32, 1, 'https://media.kitsu.app/manga/25436/poster_image/cc80a0b3ab9e62a3a4b4a1888b62c4e1.jpg', 'https://media.kitsu.app/manga/cover_images/25436/original.jpeg'],
-            'manga_recommendations' => ['manga-webtoon-onerileri', 'manga', 'fa-bookmark', '#0284c7', 33, 1, 'https://media.kitsu.app/manga/poster_images/54114/original.jpg', 'https://media.kitsu.app/manga/54114/cover_image/50f5b4b656a64e8fe560fad557830dcd.png'],
-            'tierlists' => ['tier-listeler', 'lists', 'fa-layer-group', '#eab308', 41, 1, 'https://media.kitsu.app/anime/poster_images/1415/original.png', 'https://media.kitsu.app/anime/cover_images/1415/original.jpg'],
-            'journals' => ['izleme-okuma-gunlukleri', 'lists', 'fa-list-check', '#ec4899', 42, 0, 'https://media.kitsu.app/anime/poster_images/3532/original.jpg', 'https://media.kitsu.app/anime/cover_images/3532/original.png'],
-            'off_topic' => ['konu-disi-kafe', 'community', 'fa-mug-hot', '#10b981', 51, 1, 'https://media.kitsu.app/anime/poster_images/3532/original.jpg', 'https://media.kitsu.app/anime/cover_images/3532/original.png'],
-            'tech_gaming' => ['teknoloji-oyun', 'community', 'fa-gamepad', '#6366f1', 52, 1, 'https://media.kitsu.app/anime/poster_images/1415/original.png', 'https://media.kitsu.app/anime/cover_images/1415/original.jpg'],
-            'creative_art' => ['cizim-yaratici-tasarim', 'community', 'fa-palette', '#d946ef', 53, 0, 'https://media.kitsu.app/anime/poster_images/1376/original.png', 'https://media.kitsu.app/anime/cover_images/1376/original.jpg'],
+            'hub' => ['manux-merkezi', null, 'fa-compass', '#8b5cf6', 10, 1, '/assets/images/community/categories/fullmetal-alchemist-brotherhood.webp', '/assets/images/community/categories/fullmetal-alchemist-brotherhood-banner.webp'],
+            'anime' => ['anime-dunyasi', null, 'fa-tv', '#ef4444', 20, 1, '/assets/images/community/categories/one-punch-man.webp', '/assets/images/community/categories/one-punch-man-banner.webp'],
+            'manga' => ['manga-manhwa', null, 'fa-book-open', '#06b6d4', 30, 1, '/assets/media/banners/solo_leveling.webp', '/assets/media/banners/solo_leveling.webp'],
+            'lists' => ['listeler-topluluk', null, 'fa-ranking-star', '#f59e0b', 40, 1, '/assets/images/community/categories/jujutsu-kaisen.webp', '/assets/images/community/categories/jujutsu-kaisen-banner.webp'],
+            'community' => ['topluluk-yasam', null, 'fa-comments', '#10b981', 50, 1, '/assets/images/community/categories/spirited-away.webp', '/assets/images/community/categories/spirited-away-banner.webp'],
+            'introductions' => ['tanisma-yeni-uyeler', 'hub', 'fa-user-group', '#a855f7', 11, 1, '/assets/images/community/categories/fullmetal-alchemist-brotherhood.webp', '/assets/images/community/categories/fullmetal-alchemist-brotherhood-banner.webp'],
+            'feedback' => ['forum-onerileri-geri-bildirim', 'hub', 'fa-lightbulb', '#8b5cf6', 12, 1, '/assets/images/community/categories/one-punch-man.webp', '/assets/images/community/categories/one-punch-man-banner.webp'],
+            'naruto' => ['naruto-evreni', 'anime', 'fa-fire-flame-curved', '#f97316', 21, 1, '/assets/images/community/categories/naruto.webp', '/assets/images/community/categories/naruto-banner.webp'],
+            'bleach' => ['bleach-evreni', 'anime', 'fa-bolt', '#38bdf8', 22, 1, '/assets/images/community/categories/bleach.webp', '/assets/images/community/categories/bleach-banner.webp'],
+            'shounen' => ['shounen-aksiyon', 'anime', 'fa-hand-fist', '#dc2626', 23, 1, '/assets/images/community/categories/demon-slayer.webp', '/assets/images/community/categories/demon-slayer-banner.webp'],
+            'seinen' => ['seinen-psikolojik', 'anime', 'fa-brain', '#7c3aed', 24, 0, '/assets/images/community/categories/death-note.webp', '/assets/images/community/categories/death-note-banner.webp'],
+            'anime_recommendations' => ['anime-onerileri', 'anime', 'fa-wand-magic-sparkles', '#f43f5e', 25, 1, '/assets/images/community/categories/hunter-x-hunter.webp', '/assets/images/community/categories/hunter-x-hunter-banner.webp'],
+            'manga_classics' => ['manga-rehberi-klasikler', 'manga', 'fa-book', '#0ea5e9', 31, 0, '/assets/media/banners/beginning_after_the_end.webp', '/assets/media/banners/beginning_after_the_end.webp'],
+            'manhwa' => ['manhwa-webtoon', 'manga', 'fa-scroll', '#14b8a6', 32, 1, '/assets/media/banners/tower_of_god.webp', '/assets/media/banners/tower_of_god.webp'],
+            'manga_recommendations' => ['manga-webtoon-onerileri', 'manga', 'fa-bookmark', '#0284c7', 33, 1, '/assets/media/banners/solo_leveling.webp', '/assets/media/banners/solo_leveling.webp'],
+            'tierlists' => ['tier-listeler', 'lists', 'fa-layer-group', '#eab308', 41, 1, '/assets/images/community/categories/code-geass.webp', '/assets/images/community/categories/code-geass-banner.webp'],
+            'journals' => ['izleme-okuma-gunlukleri', 'lists', 'fa-list-check', '#ec4899', 42, 0, '/assets/images/community/categories/spirited-away.webp', '/assets/images/community/categories/spirited-away-banner.webp'],
+            'off_topic' => ['konu-disi-kafe', 'community', 'fa-mug-hot', '#10b981', 51, 1, '/assets/images/community/categories/spirited-away.webp', '/assets/images/community/categories/spirited-away-banner.webp'],
+            'tech_gaming' => ['teknoloji-oyun', 'community', 'fa-gamepad', '#6366f1', 52, 1, '/assets/images/community/categories/code-geass.webp', '/assets/images/community/categories/code-geass-banner.webp'],
+            'creative_art' => ['cizim-yaratici-tasarim', 'community', 'fa-palette', '#d946ef', 53, 0, '/assets/images/community/categories/death-note.webp', '/assets/images/community/categories/death-note-banner.webp'],
         ];
 
         $sql = 'INSERT INTO categories (name, slug, description, parent_id, icon, icon_type, layout_type, order_position, is_active, access_type, image, banner_image, is_qa_mode, is_popular, auto_close_after_days, created_at, updated_at) VALUES (:name, :slug, :description, :parent_id, :icon, :icon_type, :layout_type, :order_position, 1, :access_type, :image, :banner_image, 0, :is_popular, 0, :created_at, :updated_at)';
@@ -162,21 +162,21 @@ final class ManuxCommunitySeeder extends Seeder
     private function seedThreads(PDO $pdo, int $adminId, array $categories): array
     {
         $items = [
-            'rules' => ['manux-forum-kurallari', 'hub', true, true, 680, 'https://media.kitsu.app/anime/cover_images/3936/original.jpg'],
-            'welcome' => ['manuxa-hos-geldin-anime-manga-rehberi', 'hub', true, false, 420, 'https://media.kitsu.app/anime/cover_images/10740/original.jpg'],
-            'intro' => ['yeni-uyeler-tanisma-alani', 'introductions', true, false, 310, 'https://media.kitsu.app/anime/cover_images/3936/original.jpg'],
-            'feedback' => ['forum-hakkinda-oneriler-istekler', 'feedback', true, false, 280, 'https://media.kitsu.app/anime/cover_images/10740/original.jpg'],
-            'naruto' => ['naruto-evrenine-baslangic-izleme-sirasi', 'naruto', true, false, 510, 'https://media.kitsu.app/anime/cover_images/11/original.jpg'],
-            'bleach' => ['bleach-rehberi-soul-society-tybw', 'bleach', true, false, 470, 'https://media.kitsu.app/anime/244/cover_image/0af23c570a48f4ae40047e8fb36dd6d8.png'],
-            'shounen' => ['modern-shounen-karsilastirmasi', 'shounen', false, false, 365, 'https://media.kitsu.app/anime/cover_images/42765/original.jpeg'],
-            'seinen' => ['psikolojik-anime-kulubu-evangelion-psycho-pass', 'seinen', false, false, 290, 'https://media.kitsu.app/anime/cover_images/1376/original.jpg'],
-            'anime_rec' => ['mutlaka-izlenmesi-gereken-baslangic-animeleri', 'anime_recommendations', true, false, 395, 'https://media.kitsu.app/anime/cover_images/6448/original.jpg'],
-            'manga' => ['manga-okumaya-baslayanlar-icin-yol-haritasi', 'manga_classics', true, false, 330, 'https://media.kitsu.app/manga/54597/cover_image/cf624ec0f7ac94c8e64633b42029edd4.jpg'],
-            'manga_rec' => ['surukleyici-manga-ve-webtoon-onerileri', 'manga_recommendations', true, false, 410, 'https://media.kitsu.app/manga/54114/cover_image/50f5b4b656a64e8fe560fad557830dcd.png'],
-            'manhwa' => ['manhwa-baslangic-listesi', 'manhwa', true, false, 540, 'https://media.kitsu.app/manga/54114/cover_image/50f5b4b656a64e8fe560fad557830dcd.png'],
-            'tiers' => ['populer-anime-ve-manhwa-tier-listeleri', 'tierlists', true, false, 610, 'https://media.kitsu.app/anime/cover_images/42765/original.jpeg'],
-            'offtopic' => ['serbest-sohbet-ve-gunluk-kahve-kosesi', 'off_topic', true, false, 450, 'https://media.kitsu.app/anime/cover_images/3532/original.png'],
-            'tech' => ['anime-ve-manga-takibi-icin-cihaz-ve-uygulamalar', 'tech_gaming', false, false, 320, 'https://media.kitsu.app/anime/cover_images/1415/original.jpg'],
+            'rules' => ['manux-forum-kurallari', 'hub', true, true, 680, '/assets/images/community/categories/fullmetal-alchemist-brotherhood-banner.webp'],
+            'welcome' => ['manuxa-hos-geldin-anime-manga-rehberi', 'hub', true, false, 420, '/assets/images/community/categories/one-punch-man-banner.webp'],
+            'intro' => ['yeni-uyeler-tanisma-alani', 'introductions', true, false, 310, '/assets/images/community/categories/fullmetal-alchemist-brotherhood-banner.webp'],
+            'feedback' => ['forum-hakkinda-oneriler-istekler', 'feedback', true, false, 280, '/assets/images/community/categories/one-punch-man-banner.webp'],
+            'naruto' => ['naruto-evrenine-baslangic-izleme-sirasi', 'naruto', true, false, 510, '/assets/images/community/categories/naruto-banner.webp'],
+            'bleach' => ['bleach-rehberi-soul-society-tybw', 'bleach', true, false, 470, '/assets/images/community/categories/bleach-banner.webp'],
+            'shounen' => ['modern-shounen-karsilastirmasi', 'shounen', false, false, 365, '/assets/images/community/categories/jujutsu-kaisen-banner.webp'],
+            'seinen' => ['psikolojik-anime-kulubu-evangelion-psycho-pass', 'seinen', false, false, 290, '/assets/images/community/categories/death-note-banner.webp'],
+            'anime_rec' => ['mutlaka-izlenmesi-gereken-baslangic-animeleri', 'anime_recommendations', true, false, 395, '/assets/images/community/categories/hunter-x-hunter-banner.webp'],
+            'manga' => ['manga-okumaya-baslayanlar-icin-yol-haritasi', 'manga_classics', true, false, 330, '/assets/media/banners/beginning_after_the_end.webp'],
+            'manga_rec' => ['surukleyici-manga-ve-webtoon-onerileri', 'manga_recommendations', true, false, 410, '/assets/media/banners/solo_leveling.webp'],
+            'manhwa' => ['manhwa-baslangic-listesi', 'manhwa', true, false, 540, '/assets/media/banners/solo_leveling.webp'],
+            'tiers' => ['populer-anime-ve-manhwa-tier-listeleri', 'tierlists', true, false, 610, '/assets/images/community/categories/jujutsu-kaisen-banner.webp'],
+            'offtopic' => ['serbest-sohbet-ve-gunluk-kahve-kosesi', 'off_topic', true, false, 450, '/assets/images/community/categories/spirited-away-banner.webp'],
+            'tech' => ['anime-ve-manga-takibi-icin-cihaz-ve-uygulamalar', 'tech_gaming', false, false, 320, '/assets/images/community/categories/code-geass-banner.webp'],
         ];
         $threadStmt = $pdo->prepare('INSERT INTO threads (category_id, user_id, title, slug, is_locked, is_pinned, views, content, publication_status, published_at, created_at, updated_at) VALUES (:category_id, :user_id, :title, :slug, :is_locked, :is_pinned, :views, :content, :publication_status, :published_at, :created_at, :updated_at)');
         $postStmt = $pdo->prepare('INSERT INTO posts (thread_id, user_id, content, content_format, created_at, updated_at) VALUES (:thread_id, :user_id, :content, :content_format, :created_at, :updated_at)');
@@ -220,38 +220,52 @@ final class ManuxCommunitySeeder extends Seeder
     private function seedMedia(PDO $pdo, int $adminId): array
     {
         $items = [
-            ['anime','10740','One Punch Man',83.43,4,'tv',12,'https://media.kitsu.app/anime/poster_images/10740/original.jpg','https://media.kitsu.app/anime/cover_images/10740/original.jpg'],
-            ['anime','1376','Death Note',83.05,6,'tv',37,'https://media.kitsu.app/anime/poster_images/1376/original.png','https://media.kitsu.app/anime/cover_images/1376/original.jpg'],
-            ['anime','3936','Fullmetal Alchemist: Brotherhood',83.05,7,'tv',64,'https://media.kitsu.app/anime/poster_images/3936/original.png','https://media.kitsu.app/anime/cover_images/3936/original.jpg'],
-            ['anime','6448','Hunter x Hunter (2011)',84.17,9,'tv',148,'https://media.kitsu.app/anime/poster_images/6448/original.png','https://media.kitsu.app/anime/cover_images/6448/original.jpg'],
-            ['anime','41370','Kimetsu no Yaiba',86.24,10,'tv',26,'https://media.kitsu.app/anime/poster_images/41370/original.jpg','https://media.kitsu.app/anime/41370/cover_image/7958f9c01b57c980636386d124553791.jpg'],
-            ['anime','42765','Jujutsu Kaisen',85.90,25,'tv',24,'https://media.kitsu.app/anime/42765/poster_image/5f099d83883544fc6200be91706d70e0.jpg','https://media.kitsu.app/anime/cover_images/42765/original.jpeg'],
-            ['anime','1555','Naruto: Shippuuden',84.06,28,'tv',500,'https://media.kitsu.app/anime/poster_images/1555/original.jpg','https://media.kitsu.app/anime/cover_images/1555/original.jpg'],
-            ['anime','3532','Toradora!',81.91,30,'tv',25,'https://media.kitsu.app/anime/poster_images/3532/original.jpg','https://media.kitsu.app/anime/cover_images/3532/original.png'],
-            ['anime','1415','Code Geass: Lelouch of the Rebellion',82.35,33,'tv',25,'https://media.kitsu.app/anime/poster_images/1415/original.png','https://media.kitsu.app/anime/cover_images/1415/original.jpg'],
-            ['anime','11','Naruto',80.21,41,'tv',220,'https://media.kitsu.app/anime/11/poster_image/4512d403727b2a19a6eb7e7a959be0c3.jpg','https://media.kitsu.app/anime/cover_images/11/original.jpg'],
-            ['anime','11209','Re:Zero kara Hajimeru Isekai Seikatsu',82.08,46,'tv',25,'https://media.kitsu.app/anime/poster_images/11209/original.jpg','https://media.kitsu.app/anime/cover_images/11209/original.jpg'],
-            ['anime','244','BLEACH',77.38,89,'tv',366,'https://media.kitsu.app/anime/poster_images/244/original.jpg','https://media.kitsu.app/anime/244/cover_image/0af23c570a48f4ae40047e8fb36dd6d8.png'],
-            ['manga','54114','Solo Leveling',84.50,18,'manhwa',201,'https://media.kitsu.app/manga/poster_images/54114/original.jpg','https://media.kitsu.app/manga/54114/cover_image/50f5b4b656a64e8fe560fad557830dcd.png'],
-            ['manga','25436','Tower of God',82.04,66,'manhwa',null,'https://media.kitsu.app/manga/25436/poster_image/cc80a0b3ab9e62a3a4b4a1888b62c4e1.jpg','https://media.kitsu.app/manga/cover_images/25436/original.jpeg'],
-            ['manga','54597','The Beginning After the End',82.98,69,'webtoon',null,'https://media.kitsu.app/manga/54597/poster_image/543b6857c9ef3086fea523105a8edaa0.jpg','https://media.kitsu.app/manga/54597/cover_image/cf624ec0f7ac94c8e64633b42029edd4.jpg'],
-            ['manga','56452',"Omniscient Reader's Point of View",83.81,84,'manhwa',null,'https://media.kitsu.app/manga/56452/poster_image/991b12432f29a1f5abc9a925837962c0.jpg','https://media.kitsu.app/manga/cover_images/56452/original.jpg'],
-            ['manga','23815','Noblesse',80.77,114,'manhwa',544,'https://media.kitsu.app/manga/poster_images/23815/original.jpg',null],
-            ['manga','54173',"A Returner's Magic Should Be Special",77.94,188,'manhwa',268,'https://media.kitsu.app/manga/poster_images/54173/original.jpg',null],
-            ['manga','37605','Yaoshenji',81.90,196,'manhua',null,'https://media.kitsu.app/manga/poster_images/37605/original.jpg',null],
-            ['manga','58485','SSS-Class Revival Hunter',82.29,211,'manhwa',null,'https://media.kitsu.app/manga/poster_images/58485/original.jpg',null],
-            ['manga','60854','The Greatest Estate Developer',85.74,274,'manhwa',222,'https://media.kitsu.app/manga/60854/poster_image/1bbff86c1fa13a65c93a0214a22859c6.jpg',null],
-            ['manga','58010','Iphagyongbyeong',81.04,275,'manhwa',null,'https://media.kitsu.app/manga/poster_images/58010/original.jpg','https://media.kitsu.app/manga/58010/cover_image/1d1df5246da9fb50efdb24db5e6deb5c.png'],
-            ['manga','57618','Nano Mashin',81.58,281,'manhwa',null,'https://media.kitsu.app/manga/poster_images/57618/original.jpg',null],
-            ['manga','56632','The Legend of the Northern Blade',83.57,314,'manhwa',202,'https://media.kitsu.app/manga/poster_images/56632/original.png',null],
-            ['manga','56166','Overgeared',80.17,315,'manhwa',null,'https://media.kitsu.app/manga/poster_images/56166/original.jpg',null],
-            ['manga','54688','Eleceed',82.28,318,'manhwa',null,'https://media.kitsu.app/manga/poster_images/54688/original.jpg',null],
+            ['anime','10740','One Punch Man',83.43,4,'tv',12,'/assets/media/posters/anime_10740.jpg','/assets/images/community/categories/one-punch-man-banner.webp',2015,'JP',8.49,8.7,30276,21087,'tt4508902'],
+            ['anime','1376','Death Note',83.05,6,'tv',37,'/assets/media/posters/anime_1376.jpg','/assets/images/community/categories/death-note-banner.webp',2006,'JP',8.62,8.9,1535,1535,'tt0877057'],
+            ['anime','3936','Fullmetal Alchemist: Brotherhood',83.05,7,'tv',64,'/assets/media/posters/anime_3936.jpg','/assets/images/community/categories/fullmetal-alchemist-brotherhood-banner.webp',2009,'JP',9.09,9.1,5114,5114,'tt1355642'],
+            ['anime','6448','Hunter x Hunter (2011)',84.17,9,'tv',148,'/assets/media/posters/anime_6448.jpg','/assets/images/community/categories/hunter-x-hunter-banner.webp',2011,'JP',9.03,9.0,11061,11061,'tt2098220'],
+            ['anime','41370','Kimetsu no Yaiba',86.24,10,'tv',26,'/assets/media/posters/anime_41370.jpg','/assets/images/community/categories/demon-slayer-banner.webp',2019,'JP',8.43,8.6,38000,101922,'tt9335498'],
+            ['anime','42765','Jujutsu Kaisen',85.90,25,'tv',24,'/assets/media/posters/anime_42765.jpg','/assets/images/community/categories/jujutsu-kaisen-banner.webp',2020,'JP',8.56,8.5,40748,113415,'tt12343534'],
+            ['anime','1555','Naruto: Shippuuden',84.06,28,'tv',500,'/assets/media/posters/anime_1555.jpg','/assets/images/community/categories/naruto-banner.webp',2007,'JP',8.28,8.7,1735,1735,'tt0988824'],
+            ['anime','3532','Toradora!',81.91,30,'tv',25,'/assets/media/posters/anime_3532.jpg',null,2008,'JP',8.05,7.9,4224,4224,'tt1279024'],
+            ['anime','1415','Code Geass: Lelouch of the Rebellion',82.35,33,'tv',25,'/assets/media/posters/anime_1415.jpg','/assets/images/community/categories/code-geass-banner.webp',2006,'JP',8.70,8.7,1575,1575,'tt0994314'],
+            ['anime','11','Naruto',80.21,41,'tv',220,'/assets/media/posters/anime_11.jpg','/assets/images/community/categories/naruto-banner.webp',2002,'JP',8.00,8.4,20,20,'tt0409591'],
+            ['anime','11209','Re:Zero kara Hajimeru Isekai Seikatsu',82.08,46,'tv',25,'/assets/media/posters/anime_11209.jpg','/assets/media/banners/re_zero.webp',2016,'JP',8.24,8.1,31240,21355,'tt5607616'],
+            ['anime','244','BLEACH',77.38,89,'tv',366,'/assets/media/posters/anime_244.jpg','/assets/images/community/categories/bleach-banner.webp',2004,'JP',7.96,8.2,269,269,'tt0434665'],
+            ['manga','54114','Solo Leveling',84.50,18,'manhwa',201,'/assets/media/posters/manga_54114.jpg','/assets/media/banners/solo_leveling.webp',2018,'KR',8.66,8.4,121496,105398,'tt21209876'],
+            ['manga','25436','Tower of God',82.04,66,'manhwa',null,'/assets/media/posters/manga_25436.jpg','/assets/media/banners/tower_of_god.webp',2010,'KR',8.39,7.6,122663,85143,'tt11912196'],
+            ['manga','54597','The Beginning After the End',82.98,69,'webtoon',null,'/assets/media/posters/manga_54597.jpg','/assets/media/banners/beginning_after_the_end.webp',2018,'US',8.45,null,null,null,null],
+            ['manga','56452',"Omniscient Reader's Point of View",83.81,84,'manhwa',null,'/assets/media/posters/manga_56452.jpg','/assets/media/banners/omniscient_reader.webp',2020,'KR',8.92,null,132214,119257,null],
+            ['manga','23815','Noblesse',80.77,114,'manhwa',544,'/assets/media/posters/manga_23815.jpg','/assets/media/banners/noblesse.webp',2007,'KR',7.77,6.9,29983,59983,'tt12986436'],
+            ['manga','54173',"A Returner's Magic Should Be Special",77.94,188,'manhwa',268,'/assets/media/posters/manga_54173.jpg',null,2018,'KR',7.82,6.9,132247,105393,'tt27330639'],
+            ['manga','37605','Yaoshenji',81.90,196,'manhua',null,'/assets/media/posters/manga_37605.jpg',null,2015,'CN',8.12,null,null,null,null],
+            ['manga','58485','SSS-Class Revival Hunter',82.29,211,'manhwa',null,'/assets/media/posters/manga_58485.jpg',null,2020,'KR',8.58,null,146909,128067,null],
+            ['manga','60854','The Greatest Estate Developer',85.74,274,'manhwa',222,'/assets/media/posters/manga_60854.jpg',null,2021,'KR',8.96,null,147272,140407,null],
+            ['manga','58010','Iphagyongbyeong',81.04,275,'manhwa',null,'/assets/media/posters/manga_58010.jpg',null,2020,'KR',8.21,null,146966,126297,null],
+            ['manga','57618','Nano Mashin',81.58,281,'manhwa',null,'/assets/media/posters/manga_57618.jpg','/assets/media/banners/nano_machine.webp',2020,'KR',8.25,null,147863,120980,null],
+            ['manga','56632','The Legend of the Northern Blade',83.57,314,'manhwa',202,'/assets/media/posters/manga_56632.jpg',null,2019,'KR',8.61,null,134744,119521,null],
+            ['manga','56166','Overgeared',80.17,315,'manhwa',null,'/assets/media/posters/manga_56166.jpg',null,2020,'KR',7.98,null,147727,117460,null],
+            ['manga','54688','Eleceed',82.28,318,'manhwa',null,'/assets/media/posters/manga_54688.jpg','/assets/media/banners/eleceed.webp',2018,'KR',8.69,null,147171,106929,null],
         ];
-        $stmt = $pdo->prepare('INSERT INTO media_items (tenant_id,type,format,status,title_romaji,title_english,cover_image,banner_image,episodes,chapters,average_score,popularity,is_adult,kitsu_id,extra_meta,created_at,updated_at) VALUES (:tenant_id,:type,:format,:status,:title,:title_english,:cover,:banner,:episodes,:chapters,:average_score,:popularity,0,:kitsu_id,:extra_meta,:created_at,:updated_at)');
+        $stmt = $pdo->prepare('INSERT INTO media_items (tenant_id,type,format,status,season_year,title_romaji,title_english,cover_image,banner_image,episodes,chapters,average_score,popularity,is_adult,mal_id,kitsu_id,anilist_id,extra_meta,created_at,updated_at) VALUES (:tenant_id,:type,:format,:status,:season_year,:title,:title_english,:cover,:banner,:episodes,:chapters,:average_score,:popularity,0,:mal_id,:kitsu_id,:anilist_id,:extra_meta,:created_at,:updated_at)');
         $ids = ['anime' => [], 'manga' => []];
         $now = date('Y-m-d H:i:s');
-        foreach ($items as [$type,$kitsuId,$title,$score,$rank,$format,$progress,$cover,$banner]) {
-            $stmt->execute(['tenant_id'=>self::TENANT,'type'=>$type,'format'=>$format,'status'=>'finished','title'=>$title,'title_english'=>$title,'cover'=>$cover,'banner'=>$banner,'episodes'=>$type === 'anime' ? $progress : null,'chapters'=>$type === 'manga' ? $progress : null,'average_score'=>$score,'popularity'=>$rank,'kitsu_id'=>$kitsuId,'extra_meta'=>json_encode(['source'=>'kitsu','popularity_rank'=>$rank], JSON_UNESCAPED_SLASHES),'created_at'=>$now,'updated_at'=>$now]);
+        foreach ($items as [$type,$kitsuId,$title,$score,$rank,$format,$progress,$cover,$banner,$year,$country,$malScore,$imdbScore,$malId,$anilistId,$imdbId]) {
+            $extraMeta = [
+                'source' => 'kitsu',
+                'popularity_rank' => $rank,
+                'country_of_origin' => $country,
+                'release_year' => $year,
+                'mal_score' => $malScore,
+                'imdb_score' => $imdbScore,
+                'imdb_id' => $imdbId,
+                'kitsu_score' => $score,
+                'mal_url' => $malId !== null ? 'https://myanimelist.net/' . $type . '/' . $malId : null,
+                'imdb_url' => $imdbId !== null ? 'https://www.imdb.com/title/' . $imdbId . '/' : null,
+                'kitsu_url' => 'https://kitsu.app/' . $type . '/' . $kitsuId,
+                'anilist_url' => $anilistId !== null ? 'https://anilist.co/' . $type . '/' . $anilistId : null,
+            ];
+            $stmt->execute(['tenant_id'=>self::TENANT,'type'=>$type,'format'=>$format,'status'=>'finished','season_year'=>$year,'title'=>$title,'title_english'=>$title,'cover'=>$cover,'banner'=>$banner,'episodes'=>$type === 'anime' ? $progress : null,'chapters'=>$type === 'manga' ? $progress : null,'average_score'=>$score,'popularity'=>$rank,'mal_id'=>$malId,'kitsu_id'=>$kitsuId,'anilist_id'=>$anilistId,'extra_meta'=>json_encode($extraMeta, JSON_UNESCAPED_SLASHES),'created_at'=>$now,'updated_at'=>$now]);
             $idStmt = $pdo->prepare('SELECT id FROM media_items WHERE kitsu_id=:kitsu_id AND type=:type LIMIT 1');
             $idStmt->execute(['kitsu_id'=>$kitsuId,'type'=>$type]);
             $ids[$type][$kitsuId] = (int)$idStmt->fetchColumn();
@@ -274,7 +288,7 @@ final class ManuxCommunitySeeder extends Seeder
             $coverRow = $pdo->query('SELECT cover_image FROM media_items WHERE id=' . (int)$entryIds[0])->fetch(PDO::FETCH_ASSOC);
             $title = $this->localized($titleKey);
             $description = $this->localized($descriptionKey);
-            $listStmt->execute(['tenant_id'=>self::TENANT,'user_id'=>$adminId,'title'=>$title,'slug'=>$slug,'description'=>$description,'visibility'=>'public','entries_count'=>count($entryIds),'cover_image_path'=>$coverRow['cover_image'] ?? null,'cover_entry_id'=>$entryIds[0],'created_at'=>$now,'updated_at'=>$now]);
+            $listStmt->execute(['tenant_id'=>self::TENANT,'user_id'=>$adminId,'title'=>$title,'slug'=>$slug,'description'=>$description,'visibility'=>'public','entries_count'=>count($entryIds),'cover_image_path'=>null,'cover_entry_id'=>$entryIds[0],'created_at'=>$now,'updated_at'=>$now]);
             $listId = (int)$pdo->lastInsertId();
             foreach ($entryIds as $position => $mediaId) {
                 $itemStmt->execute(['list_id'=>$listId,'media_item_id'=>$mediaId,'position'=>$position + 1,'notes'=>null,'created_at'=>$now]);
@@ -302,7 +316,7 @@ final class ManuxCommunitySeeder extends Seeder
             $templateStmt->execute(['tenant_id'=>self::TENANT,'created_by'=>$adminId,'title'=>$title,'slug'=>$slug . '-sablon','description'=>$description,'category'=>$type,'tiers'=>json_encode($tierRows, JSON_UNESCAPED_UNICODE),'pool'=>json_encode($pool),'status'=>'approved','approved_by'=>$adminId,'approved_at'=>$now,'created_at'=>$now,'updated_at'=>$now]);
             $templateId = (int)$pdo->lastInsertId();
             $coverRow = $pdo->query('SELECT cover_image FROM media_items WHERE id=' . (int)$pool[0])->fetch(PDO::FETCH_ASSOC);
-            $tierStmt->execute(['tenant_id'=>self::TENANT,'user_id'=>$adminId,'template_id'=>$templateId,'title'=>$title,'slug'=>$slug,'description'=>$description,'visibility'=>'public','cover_image_path'=>$coverRow['cover_image'] ?? null,'cover_entry_id'=>$pool[0],'tiers_json'=>json_encode(['rows'=>$rows,'pool'=>[]], JSON_UNESCAPED_UNICODE),'created_at'=>$now,'updated_at'=>$now]);
+            $tierStmt->execute(['tenant_id'=>self::TENANT,'user_id'=>$adminId,'template_id'=>$templateId,'title'=>$title,'slug'=>$slug,'description'=>$description,'visibility'=>'public','cover_image_path'=>null,'cover_entry_id'=>$pool[0],'tiers_json'=>json_encode(['rows'=>$rows,'pool'=>[]], JSON_UNESCAPED_UNICODE),'created_at'=>$now,'updated_at'=>$now]);
             $tierId = (int)$pdo->lastInsertId();
             $projectionStmt->execute(['tenant_id'=>self::TENANT,'list_kind'=>'tier','list_id'=>$tierId,'owner_user_id'=>$adminId,'title'=>$title,'slug'=>$slug,'description'=>$description,'visibility'=>'public','cover_image_path'=>$coverRow['cover_image'] ?? null,'cover_entry_id'=>$pool[0],'entries_count'=>count($pool),'anime_count'=>$type === 'anime' ? count($pool) : 0,'manga_count'=>$type === 'manga' ? count($pool) : 0,'created_at'=>$now,'updated_at'=>$now]);
         }
@@ -325,12 +339,12 @@ final class ManuxCommunitySeeder extends Seeder
             $categoryIds[$key] = (int)$pdo->lastInsertId();
         }
         $covers = [
-            'evangelion'=>'https://media.kitsu.app/anime/21/poster_image/077bf97dfb04853975a6e85694b861f4.jpg',
-            'psychopass'=>'https://media.kitsu.app/anime/poster_images/7370/original.png',
-            'historical'=>'https://media.kitsu.app/manga/54597/poster_image/543b6857c9ef3086fea523105a8edaa0.jpg',
-            'orv'=>'https://media.kitsu.app/manga/56452/poster_image/991b12432f29a1f5abc9a925837962c0.jpg',
-            'eleceed'=>'https://media.kitsu.app/manga/poster_images/54688/original.jpg',
-            'northern_blade'=>'https://media.kitsu.app/manga/poster_images/56632/original.png',
+            'evangelion'=>'/assets/images/community/categories/neon-genesis-evangelion.webp',
+            'psychopass'=>'/assets/images/community/categories/steins-gate.webp',
+            'historical'=>'/assets/media/banners/beginning_after_the_end.webp',
+            'orv'=>'/assets/media/banners/omniscient_reader.webp',
+            'eleceed'=>'/assets/media/banners/eleceed.webp',
+            'northern_blade'=>'/assets/media/banners/mount_hua_sect.webp',
         ];
         $posts = [
             'evangelion'=>['evangelionu-bugun-yeniden-izlemek','anime',380],
@@ -381,11 +395,11 @@ final class ManuxCommunitySeeder extends Seeder
         $keywords = $this->localized($keywordsKey);
         $structuredDescription = (string)__($descriptionKey, [], 'tr');
         $pages = [
-            ['home','manux_seed.seo.home_title','https://media.kitsu.app/anime/cover_images/10740/original.jpg'],
-            ['forum','manux_seed.seo.forum_title','https://media.kitsu.app/anime/cover_images/3936/original.jpg'],
-            ['blog','manux_seed.seo.blog_title','https://media.kitsu.app/anime/cover_images/1376/original.jpg'],
-            ['media.library','manux_seed.seo.library_title','https://media.kitsu.app/manga/54114/cover_image/50f5b4b656a64e8fe560fad557830dcd.png'],
-            ['media.tierlists','manux_seed.seo.tierlists_title','https://media.kitsu.app/anime/cover_images/42765/original.jpeg'],
+            ['home','manux_seed.seo.home_title','/assets/images/community/categories/one-punch-man-banner.webp'],
+            ['forum','manux_seed.seo.forum_title','/assets/images/community/categories/fullmetal-alchemist-brotherhood-banner.webp'],
+            ['blog','manux_seed.seo.blog_title','/assets/images/community/categories/death-note-banner.webp'],
+            ['media.library','manux_seed.seo.library_title','/assets/media/banners/solo_leveling.webp'],
+            ['media.tierlists','manux_seed.seo.tierlists_title','/assets/images/community/categories/jujutsu-kaisen-banner.webp'],
         ];
         $stmt = $pdo->prepare('INSERT INTO site_seo_settings (page_identifier,meta_title,meta_description,meta_keywords,og_title,og_description,og_image,og_type,twitter_card,robots,structured_data,created_at,updated_at) VALUES (:page_identifier,:meta_title,:meta_description,:meta_keywords,:og_title,:og_description,:og_image,:og_type,:twitter_card,:robots,:structured_data,:created_at,:updated_at)');
         foreach ($pages as [$identifier,$titleKey,$image]) {

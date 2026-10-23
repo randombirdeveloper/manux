@@ -41,7 +41,8 @@ final class InstallController
     public function handle(Psr7Request $request): Psr7Response
     {
         $installedFile = $this->baseDir . '/storage/framework/installed.json';
-        if (file_exists($installedFile)) {
+        $envFile = $this->baseDir . '/.env';
+        if (file_exists($installedFile) || file_exists($envFile)) {
             return new Psr7Response(302, ['Location' => '/'], '');
         }
 
@@ -98,13 +99,22 @@ final class InstallController
         }
 
         if ($step === 2) {
+            $driver = strtolower(trim((string)($body['driver'] ?? 'mariadb')));
+            if (!in_array($driver, ['mariadb', 'mysql', 'sqlite'], true)) {
+                $driver = 'mariadb';
+            }
+            $body['driver'] = $driver;
+            if ($driver === 'sqlite' && trim((string)($body['database'] ?? '')) === '') {
+                $body['database'] = 'storage/database.sqlite';
+            }
+
             $testResult = $this->databaseTester->testConnection($body);
             if (!$testResult['success']) {
                 return $this->renderStep(2, (string)($testResult['error'] ?? __('errors.database_driver_mismatch')));
             }
 
             $_SESSION['installer_db'] = [
-                'driver' => $body['driver'] ?? 'mariadb',
+                'driver' => $driver,
                 'host' => $body['host'] ?? '127.0.0.1',
                 'port' => (int)($body['port'] ?? 3306),
                 'database' => $body['database'] ?? '',

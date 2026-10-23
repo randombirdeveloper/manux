@@ -12,6 +12,7 @@ use App\Domain\Repositories\ForumShellRepositoryInterface;
 final class DatabaseForumShellRepository implements ForumShellRepositoryInterface
 {
     private EntityStoreInterface $entityStore;
+    private static ?\WeakMap $cache = null;
 
     public function __construct(EntityStoreInterface|Connection|null $entityStoreOrConnection = null)
     {
@@ -26,17 +27,32 @@ final class DatabaseForumShellRepository implements ForumShellRepositoryInterfac
         }
     }
 
-    public function getActiveReleaseVersion(string $tenantId = 'default', string $theme = 'default'): int
+    private function findDesignState(string $tenantId, string $theme): ?array
     {
+        self::$cache ??= new \WeakMap();
+        $storeCache = self::$cache[$this->entityStore] ?? [];
+        $key = "state:{$tenantId}:{$theme}";
+        if (array_key_exists($key, $storeCache)) {
+            return $storeCache[$key];
+        }
         try {
             $state = $this->entityStore->tableFindOne('forum_design_state', [
                 'tenant_id' => $tenantId,
                 'theme' => $theme,
             ]);
-            return isset($state['active_release_version']) ? (int)$state['active_release_version'] : 1;
+            $res = is_array($state) ? $state : null;
         } catch (\Throwable) {
-            return 1;
+            $res = null;
         }
+        $storeCache[$key] = $res;
+        self::$cache[$this->entityStore] = $storeCache;
+        return $res;
+    }
+
+    public function getActiveReleaseVersion(string $tenantId = 'default', string $theme = 'default'): int
+    {
+        $state = $this->findDesignState($tenantId, $theme);
+        return isset($state['active_release_version']) ? (int)$state['active_release_version'] : 1;
     }
 
     public function findDraftDocumentsJson(string $tenantId, string $theme, int $userId): ?string
@@ -56,10 +72,7 @@ final class DatabaseForumShellRepository implements ForumShellRepositoryInterfac
     public function findActiveReleaseShellRevisionDataJson(string $tenantId, string $theme): ?string
     {
         try {
-            $state = $this->entityStore->tableFindOne('forum_design_state', [
-                'tenant_id' => $tenantId,
-                'theme' => $theme,
-            ]);
+            $state = $this->findDesignState($tenantId, $theme);
             if ($state && !empty($state['active_release_id'])) {
                 $release = $this->entityStore->tableFindOne('forum_design_releases', [
                     'id' => (int)$state['active_release_id'],
@@ -90,15 +103,24 @@ final class DatabaseForumShellRepository implements ForumShellRepositoryInterfac
 
     public function findPageLayoutData(string $tenantId, string $theme, string $scope = 'shell'): ?string
     {
+        self::$cache ??= new \WeakMap();
+        $storeCache = self::$cache[$this->entityStore] ?? [];
+        $key = "layout:{$tenantId}:{$theme}:{$scope}";
+        if (array_key_exists($key, $storeCache)) {
+            return $storeCache[$key];
+        }
         try {
             $layout = $this->entityStore->tableFindOne('page_layouts', [
                 'tenant_id' => $tenantId,
                 'theme' => $theme,
                 'scope' => $scope,
             ]);
-            return isset($layout['layout_data']) && is_string($layout['layout_data']) ? $layout['layout_data'] : null;
+            $res = isset($layout['layout_data']) && is_string($layout['layout_data']) ? $layout['layout_data'] : null;
         } catch (\Throwable) {
-            return null;
+            $res = null;
         }
+        $storeCache[$key] = $res;
+        self::$cache[$this->entityStore] = $storeCache;
+        return $res;
     }
 }

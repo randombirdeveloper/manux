@@ -101,8 +101,23 @@ class RateLimiterMiddleware implements MiddlewareInterface
 
     private function resolveLimitsForPath(string $path, ?int $roleId = null, bool $isAuthenticated = false): array
     {
-        if (str_starts_with($path, '/api/auth') || str_starts_with($path, '/auth/login')) {
-            return [min($this->maxAttempts, 10), 60];
+        $authPrefixes = [
+            '/api/auth',
+            '/api/v1/auth',
+            '/auth/',
+            '/login',
+            '/giris',
+            '/register',
+            '/kayit',
+            '/password/',
+            '/sifre-',
+            '/admin/login',
+            '/yonetim/giris',
+        ];
+        foreach ($authPrefixes as $authPrefix) {
+            if ($path === rtrim($authPrefix, '/') || str_starts_with($path, $authPrefix)) {
+                return [min($this->maxAttempts, 10), 60];
+            }
         }
 
         if ($isAuthenticated && $roleId !== null) {
@@ -113,6 +128,10 @@ class RateLimiterMiddleware implements MiddlewareInterface
             if ($role === \App\Domain\Enums\UserRole::VIP) {
                 return [max($this->maxAttempts, 300), $this->decaySeconds];
             }
+        }
+
+        if (str_starts_with($path, '/api/')) {
+            return [min($this->maxAttempts, 120), $this->decaySeconds];
         }
 
         if ($isAuthenticated) {

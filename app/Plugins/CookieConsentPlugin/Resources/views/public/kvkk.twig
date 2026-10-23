@@ -1,0 +1,82 @@
+{% set settings = settings ?? {} %}
+{% set controllerName = settings['data_controller_name'] ?? config('app.name', 'Manux Forum') %}
+{% set controllerEmail = settings['data_controller_email'] ?? 'kvkk@example.com' %}
+{% set controllerKep = settings['data_controller_kep'] ?? 'forum@hs01.kep.tr' %}
+{% set controllerAddress = settings['data_controller_address'] ?? 'İstanbul, Türkiye' %}
+{% set show5651 = (settings['hosting_law_5651_enabled'] ?? '1') == '1' %}
+
+<div class="site-container kvkk-legal-page">
+    {{ render_partial('plugin.cookie_consent::partials/legal_nav', {'activeLegalTab': 'kvkk'}) }}
+
+    <article class="kvkk-legal-card">
+        <header class="kvkk-legal-card__header">
+            <span class="kvkk-banner__badge">
+                <i class="fa-solid fa-file-shield" aria-hidden="true"></i>
+                <span>{{ sanitize(__('cookie_consent.banner_badge')) }}</span>
+            </span>
+            <h1 class="kvkk-legal-card__title">{{ sanitize(__('cookie_consent.kvkk_page_title')) }}</h1>
+            <p class="kvkk-legal-card__subtitle">{{ sanitize(__('cookie_consent.kvkk_page_subtitle')) }}</p>
+        </header>
+
+        <section class="kvkk-controller-grid" aria-label="{{ sanitize(__('cookie_consent.kvkk_controller_card_title')) }}">
+            <div class="kvkk-controller-item">
+                <span class="kvkk-controller-item__label">{{ sanitize(__('cookie_consent.kvkk_controller_name_label')) }}</span>
+                <strong class="kvkk-controller-item__value">{{ sanitize(controllerName) }}</strong>
+            </div>
+            <div class="kvkk-controller-item">
+                <span class="kvkk-controller-item__label">{{ sanitize(__('cookie_consent.kvkk_controller_email_label')) }}</span>
+                <strong class="kvkk-controller-item__value">{{ sanitize(controllerEmail) }}</strong>
+            </div>
+            <div class="kvkk-controller-item">
+                <span class="kvkk-controller-item__label">{{ sanitize(__('cookie_consent.kvkk_controller_kep_label')) }}</span>
+                <strong class="kvkk-controller-item__value">{{ sanitize(controllerKep) }}</strong>
+            </div>
+            <div class="kvkk-controller-item">
+                <span class="kvkk-controller-item__label">{{ sanitize(__('cookie_consent.kvkk_controller_address_label')) }}</span>
+                <strong class="kvkk-controller-item__value">{{ sanitize(controllerAddress) }}</strong>
+            </div>
+        </section>
+
+        <div class="kvkk-legal-sections">
+            <section class="kvkk-legal-section">
+                <h2 class="kvkk-legal-section__title">{{ sanitize(__('cookie_consent.kvkk_sec1_title')) }}</h2>
+                <p class="kvkk-legal-section__body">{{ sanitize(__('cookie_consent.kvkk_sec1_body')) }}</p>
+            </section>
+
+            <section class="kvkk-legal-section">
+                <h2 class="kvkk-legal-section__title">{{ sanitize(__('cookie_consent.kvkk_sec2_title')) }}</h2>
+                <p class="kvkk-legal-section__body">{{ sanitize(__('cookie_consent.kvkk_sec2_body')) }}</p>
+            </section>
+
+            {% if show5651 %}
+            <section class="kvkk-legal-section kvkk-legal-section--highlight">
+                <h2 class="kvkk-legal-section__title">
+                    <i class="fa-solid fa-server" aria-hidden="true"></i>
+                    <span>{{ sanitize(__('cookie_consent.kvkk_sec3_title')) }}</span>
+                </h2>
+                <p class="kvkk-legal-section__body">{{ sanitize(__('cookie_consent.kvkk_sec3_body')) }}</p>
+            </section>
+            {% endif %}
+
+            <section class="kvkk-legal-section">
+                <h2 class="kvkk-legal-section__title">{{ sanitize(__('cookie_consent.kvkk_sec4_title')) }}</h2>
+                <p class="kvkk-legal-section__body">{{ sanitize(__('cookie_consent.kvkk_sec4_body')) }}</p>
+            </section>
+
+            <section class="kvkk-legal-section">
+                <h2 class="kvkk-legal-section__title">{{ sanitize(__('cookie_consent.kvkk_sec5_title')) }}</h2>
+                <p class="kvkk-legal-section__body">{{ sanitize(__('cookie_consent.kvkk_sec5_body')) }}</p>
+            </section>
+
+            <section class="kvkk-legal-section">
+                <h2 class="kvkk-legal-section__title">{{ sanitize(__('cookie_consent.kvkk_sec6_title')) }}</h2>
+                <p class="kvkk-legal-section__body">{{ sanitize(__('cookie_consent.kvkk_sec6_body')) }}</p>
+            </section>
+
+            <section class="kvkk-legal-section">
+                <h2 class="kvkk-legal-section__title">{{ sanitize(__('cookie_consent.kvkk_sec7_title')) }}</h2>
+                <p class="kvkk-legal-section__body">{{ sanitize(__('cookie_consent.kvkk_sec7_body')) }}</p>
+            </section>
+        </div>
+    </article>
+</div>

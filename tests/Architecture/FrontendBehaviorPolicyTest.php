@@ -152,7 +152,11 @@ final class FrontendBehaviorPolicyTest extends TestCase
     {
         $files = [];
         foreach ($roots as $root) {
-            $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(dirname(__DIR__, 2) . '/' . $root));
+            $dir = dirname(__DIR__, 2) . '/' . $root;
+            if (!is_dir($dir)) {
+                continue;
+            }
+            $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir));
             foreach ($iterator as $file) {
                 if ($file->isFile() && in_array(strtolower($file->getExtension()), $extensions, true)) {
                     $files[] = $file->getPathname();

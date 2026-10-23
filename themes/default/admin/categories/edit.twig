@@ -1,5 +1,6 @@
 {% do enqueue_style('admin_categories_js') %}
-{% set updateUrl = route('admin.categories.update', {'id': category['id']}) %}
+{% set categoryId = category.id ?? category['id'] ?? 0 %}
+{% set updateUrl = route('admin.categories.update', {'id': categoryId}) %}
 {% set cancelUrl = route('admin.categories') %}
 
 <div class="admin-page-container">
@@ -11,9 +12,9 @@
             <div>
                 <h1 class="admin-page-hero__title">
                     <span>{{ sanitize(__('admin.modules.categories.edit_category')) }}</span>
-                    <span class="badge badge-primary">#{{ category['id'] }}</span>
+                    <span class="badge badge-primary">#{{ categoryId }}</span>
                 </h1>
-                <p class="admin-page-hero__subtitle">{{ sanitize((category['name'] ?? '')) }}</p>
+                <p class="admin-page-hero__subtitle">{{ sanitize(localized_value(category.name ?? category['name'] ?? '')) }}</p>
             </div>
         </div>
 

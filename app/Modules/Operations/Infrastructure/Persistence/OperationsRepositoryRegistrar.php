@@ -69,7 +69,7 @@ final class OperationsRepositoryRegistrar
 
         $context->singleton(\App\Modules\Operations\Application\Service\AdminBatchUpdateService::class, function () use ($context) {
             return new \App\Modules\Operations\Application\Service\AdminBatchUpdateService(
-                $context->has(\App\Domain\Repositories\ThreadRepositoryInterface::class) ? $context->get(\App\Domain\Repositories\ThreadRepositoryInterface::class) : null,
+                $context->has(\App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface::class) ? $context->get(\App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface::class) : null,
                 $context->has(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class) ? $context->get(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class) : null,
                 $context->has(\App\Security\AuditLoggerInterface::class) ? $context->get(\App\Security\AuditLoggerInterface::class) : null,
                 $context->get(EntityStoreInterface::class)

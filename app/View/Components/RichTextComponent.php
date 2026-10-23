@@ -27,7 +27,7 @@ class RichTextComponent extends AbstractComponent
     {
         $defaultText = function_exists('__') ? (string)__('builder.rich_text_default') : 'Rich text content block. Double-click to edit using custom WYSIWYG editor.';
         return [
-            'content' => '<p>' . sanitize($defaultText) . '</p>',
+            'content' => sanitize($defaultText),
         ];
     }
 
@@ -43,8 +43,8 @@ class RichTextComponent extends AbstractComponent
         $p = $this->mergeProps($props);
         $cleanHtml = XssFilter::sanitize((string)$p['content']);
 
-        return "<div class='rich-text-content mb-4'>
-            {$cleanHtml}
-        </div>";
+        return $this->renderView('theme.default.block.core.rich_text', [
+            'cleanHtml' => $cleanHtml,
+        ]);
     }
 }

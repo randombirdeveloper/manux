@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\View\Components\Forum;
 
 use App\Core\Container;
+use App\Core\FileLoader;
 use App\Domain\Enums\ThreadFilterStatus;
 use App\Domain\Enums\ThreadSortMode;
 use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
@@ -38,10 +39,8 @@ class DiscussionIndexRenderer
 
         $currentUserId = function_exists('current_user_id') ? (current_user_id() ?? 0) : 0;
         $createRoute = route('threads.create');
-        if ($cat !== null) {
-            if ($catIdVal > 0) {
-                $createRoute .= '?category_id=' . $catIdVal;
-            }
+        if ($cat !== null && $catIdVal > 0) {
+            $createRoute .= '?category_id=' . $catIdVal;
         }
         $createUrl = $currentUserId > 0
             ? $createRoute
@@ -97,38 +96,15 @@ class DiscussionIndexRenderer
             $storageKey
         );
 
-        $html = "<div id='thread-list-region' class='thread-list-region w-full'>";
-        $html .= "<section class='discussion-index-section w-full' id='widget-{$widgetId}'>";
-
-        $html .= "<div class='discussion-header'>
-            <div class='discussion-header__left'>
-                <div class='discussion-header__icon-box' aria-hidden='true'>
-                    <i class='fa-solid fa-comments'></i>
-                </div>
-                <h1 class='discussion-header__title'>{$pageTitle}</h1>
-                <span class='badge badge--secondary discussion-header__count'>{$topicsCountText}</span>
-            </div>
-            <div class='discussion-header__right'>
-                <a href='{$createUrl}' class='btn btn--primary btn--md discussion-header__btn'>
-                    <i class='fa-solid fa-plus mr-1'></i><span>{$newTopicText}</span>
-                </a>
-            </div>
-        </div>";
-
-        $html .= $toolbarHtml;
-
-        $html .= "<div class='discussion-panel' id='{$discussionBodyId}'>
-            <div class='discussion-list threads-panel--single' data-threads-list>";
-
-        if (empty($threads)) {
-            $noThreadsFound = (string)__('messages.no_threads_found');
-            $createFirst = (string)__('theme.empty.create_first_thread');
-            $html .= "<div class='p-4'>";
-            $html .= render_status_card([
+        $isEmpty = empty($threads);
+        $emptyCardHtml = '';
+        $rowsHtml = '';
+        if ($isEmpty) {
+            $emptyCardHtml = render_status_card([
                 'variant' => 'info',
                 'icon' => 'fa-solid fa-folder-open',
-                'title' => $noThreadsFound,
-                'message' => $createFirst,
+                'title' => (string)__('messages.no_threads_found'),
+                'message' => (string)__('theme.empty.create_first_thread'),
                 'actions' => [
                     [
                         'label' => $newTopicText,
@@ -138,22 +114,24 @@ class DiscussionIndexRenderer
                     ]
                 ]
             ]);
-            $html .= "</div>";
         } else {
             $rowRenderer = new DiscussionRowRenderer();
             foreach ($threads as $thread) {
-                $html .= $rowRenderer->renderRow($thread);
+                $rowsHtml .= $rowRenderer->renderRow($thread);
             }
         }
-
-        $html .= "</div></div>";
 
         $totalPages = $result->totalPages;
         $curPage = $result->page;
         $perPage = $result->perPage;
         $offset = $result->offset;
+        $hasPagination = $totalPages > 1;
+        $rangeText = '';
+        $prevUrl = '';
+        $nextUrl = '';
+        $pageItems = [];
 
-        if ($totalPages > 1) {
+        if ($hasPagination) {
             $from = $totalCount > 0 ? $offset + 1 : 0;
             $to = min($totalCount, $offset + $perPage);
 
@@ -169,46 +147,48 @@ class DiscussionIndexRenderer
                 return TextPresenter::safeText($baseUrl . (str_contains($baseUrl, '?') ? '&' : '?') . $query);
             };
 
-            $navLabel = $this->sanitize((string)__('theme.pagination.page'));
-            $prevLabel = $this->sanitize((string)__('theme.pagination.previous'));
-            $nextLabel = $this->sanitize((string)__('theme.pagination.next'));
-
-            $html .= "<div class='discussion-pagination'>
-                <div class='discussion-pagination__range'>{$rangeText}</div>
-                <nav class='pagination-nav' aria-label='{$navLabel}'>
-                    <ul class='pagination'>";
-
             if ($curPage > 1) {
                 $prevUrl = $buildPageUrl($curPage - 1);
-                $html .= "<li class='page-item'><a href='{$prevUrl}' class='page-link' rel='prev' aria-label='{$prevLabel}' hx-get='{$prevUrl}' hx-target='#thread-list-region' hx-swap='outerHTML' hx-push-url='true' data-pagination-nav='true'><i class='fa-solid fa-chevron-left'></i></a></li>";
-            } else {
-                $html .= "<li class='page-item page-item--disabled' aria-disabled='true'><span class='page-link'><i class='fa-solid fa-chevron-left'></i></span></li>";
+            }
+            if ($curPage < $totalPages) {
+                $nextUrl = $buildPageUrl($curPage + 1);
             }
 
             for ($pNum = 1; $pNum <= $totalPages; $pNum++) {
                 if ($pNum === 1 || $pNum === $totalPages || abs($pNum - $curPage) <= 2) {
-                    $isActive = $pNum === $curPage;
-                    $pUrl = $buildPageUrl($pNum);
-                    $activeClass = $isActive ? " page-item--active' aria-current='page'" : "'";
-                    $html .= "<li class='page-item{$activeClass}><a href='{$pUrl}' class='page-link' hx-get='{$pUrl}' hx-target='#thread-list-region' hx-swap='outerHTML' hx-push-url='true' data-pagination-nav='true'>{$pNum}</a></li>";
+                    $pageItems[] = [
+                        'ellipsis' => false,
+                        'num' => $pNum,
+                        'isActive' => $pNum === $curPage,
+                        'url' => $buildPageUrl($pNum),
+                    ];
                 } elseif (abs($pNum - $curPage) === 3) {
-                    $html .= "<li class='page-item page-item--disabled' aria-disabled='true'><span class='page-link'>&hellip;</span></li>";
+                    $pageItems[] = [
+                        'ellipsis' => true,
+                    ];
                 }
             }
-
-            if ($curPage < $totalPages) {
-                $nextUrl = $buildPageUrl($curPage + 1);
-                $html .= "<li class='page-item'><a href='{$nextUrl}' class='page-link' rel='next' aria-label='{$nextLabel}' hx-get='{$nextUrl}' hx-target='#thread-list-region' hx-swap='outerHTML' hx-push-url='true' data-pagination-nav='true'><i class='fa-solid fa-chevron-right'></i></a></li>";
-            } else {
-                $html .= "<li class='page-item page-item--disabled' aria-disabled='true'><span class='page-link'><i class='fa-solid fa-chevron-right'></i></span></li>";
-            }
-
-            $html .= "</ul></nav></div>";
         }
 
-        $html .= "</section>";
-        $html .= "</div>";
-
-        return $html;
+        return FileLoader::capture('theme.default.block.forum.discussion_index', [
+            'widgetId' => $widgetId,
+            'pageTitle' => $pageTitle,
+            'topicsCountText' => $topicsCountText,
+            'createUrl' => $createUrl,
+            'newTopicText' => $newTopicText,
+            'toolbarHtml' => $toolbarHtml,
+            'discussionBodyId' => $discussionBodyId,
+            'isEmpty' => $isEmpty,
+            'emptyCardHtml' => $emptyCardHtml,
+            'rowsHtml' => $rowsHtml,
+            'hasPagination' => $hasPagination,
+            'rangeText' => $rangeText,
+            'navLabel' => $this->sanitize((string)__('theme.pagination.page')),
+            'prevLabel' => $this->sanitize((string)__('theme.pagination.previous')),
+            'nextLabel' => $this->sanitize((string)__('theme.pagination.next')),
+            'prevUrl' => $prevUrl,
+            'nextUrl' => $nextUrl,
+            'pageItems' => $pageItems,
+        ]);
     }
 }

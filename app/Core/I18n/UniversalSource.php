@@ -40,8 +40,13 @@ final class UniversalSource
 
     public function getData(): array
     {
-        if (empty($this->data) && is_string($this->path)) {
-            $this->data = (array)\App\Core\ConfigLoader::loadFile($this->path);
+        if (empty($this->data) && is_string($this->path) && is_file($this->path)) {
+            if (str_ends_with(strtolower($this->path), '.json')) {
+                $decoded = json_decode((string)file_get_contents($this->path), true);
+                $this->data = is_array($decoded) ? $decoded : [];
+            } else {
+                $this->data = (array)\App\Core\ConfigLoader::loadFile($this->path);
+            }
         }
 
         return $this->data;

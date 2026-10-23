@@ -93,6 +93,9 @@ final class RememberLoginService
         $providedHash = hash('sha256', $secret);
         if (!hash_equals((string)$record['secret_hash'], $providedHash)) {
             $this->repository->deleteBySelector($selector);
+            if (!empty($record['user_id'])) {
+                $this->repository->deleteByUserId((int)$record['user_id']);
+            }
             $this->clearCookie();
             return null;
         }

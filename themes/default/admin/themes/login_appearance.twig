@@ -43,6 +43,9 @@
                   data-delete-url="{{ route('admin.login_appearance.delete_poster') }}"
                   data-msg-max-posters="{{ sanitize(__('admin.login_appearance.max_posters_reached')) }}"
                   data-msg-confirm-delete="{{ sanitize(__('admin.login_appearance.poster_delete_confirm')) }}"
+                  data-label-user="{{ sanitize(__('admin.login_appearance.poster_user_badge')) }}"
+                  data-label-active="{{ sanitize(__('admin.login_appearance.poster_active')) }}"
+                  data-msg-error="{{ sanitize(__('messages.error_occurred')) }}"
                   class="space-y-6">
                 {{ csrf_field() }}
 

@@ -49,6 +49,8 @@ class Category
     public ?string $last_post_at = null;
     public ?int $last_post_user_id = null;
     public ?string $last_post_username = null;
+    public ?string $last_post_author = null;
+    public bool $has_checked_last_thread = false;
     public string $created_at = '';
     public string $updated_at = '';
     public ?string $deleted_at = null;

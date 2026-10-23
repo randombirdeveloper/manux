@@ -11,81 +11,145 @@
     ? (true ? route('media.lists.mine') : '/lists/mine')
     : (true ? route('media.lists.index', {'kind': 'collection'}) : '/lists?kind=collection') %}
 {% set backLabel = backToMine ? __('media.discovery.back_to_mine') : __('media.discovery.back_to_discovery') %}
-{% set coverImage = list.getCoverImagePath() ?? card.getCoverImagePath() %}
+{% set customBanner = list != null ? list.getCoverImagePath() : null %}
+{% set hasCustomBanner = (customBanner is not empty) %}
 {% set likeCount = card != null ? card.getLikeCount() : 0 %}
 {% set isLiked = card != null ? card.isLikedByViewer() : false %}
 {% set loginUrl = true ? route('login', {'return_to': server_get('REQUEST_URI') ?? '/lists'}) : '/login' %}
+{% set authorId = author != null ? (author.id ?? 0) : 0 %}
 {% set authorUsername = author != null ? author.username : '' %}
-{% set authorAvatar = author != null and (author.avatar is not empty) ? author.avatar : (true ? current_user_avatar() : '/themes/default/assets/images/default-avatar.png') %}
+{% set authorAvatar = author != null and (author.avatar is not empty) ? author.avatar : '' %}
 {% set authorProfileUrl = true and authorUsername != '' ? route('user.profile', {'username': authorUsername}) : '#' %}
-<div class="media-page" data-media-config data-collections-url="{{ sanitize(route('api.v1.collections.index')) }}" data-collections-redirect="{{ sanitize(route('media.lists.mine')) }}">
-    <div class="media-header">
-        <div>
-            <a href="{{ sanitize(backUrl) }}" class="media-btn media-btn--secondary media-btn--sm media-btn--mb">
-                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ sanitize(backLabel) }}
-            </a>
-            <h1 class="media-header__title">
-                {{ sanitize(list ? list.getTitle() : '') }}
-                <span class="media-card__badge media-card__badge--static-sm">
-                    {{ sanitize(list ? list.getVisibility().label() : '') }}
-                </span>
-            </h1>
-            {% if authorUsername != '' %}
-                <div class="media-card-author media-card-author--show">
-                    <a href="{{ sanitize(authorProfileUrl) }}" class="media-card-author">
-                        <img src="{{ sanitize(authorAvatar) }}" alt="{{ sanitize(authorUsername) }}" class="media-card-author-avatar" loading="lazy" width="28" height="28" />
-                        <span class="media-card-author-name">{{ sanitize(authorUsername) }}</span>
-                    </a>
-                </div>
-            {% endif %}
-            {% if list and list.getDescription() %}
-                <p class="media-card__desc--wide">
-                    {{ sanitize(list.getDescription()) }}
-                </p>
-            {% endif %}
-        </div>
-        <div class="media-header__actions">
-            {% if list != null %}
-                <button type="button"
-                    class="media-like-btn {{ isLiked ? 'is-liked' : '' }}"
-                    data-action="toggle-list-like"
-                    data-kind="collection"
-                    data-id="{{ list.getId() }}"
-                    data-is-liked="{{ isLiked ? '1' : '0' }}"
-                    data-like-count="{{ likeCount }}"
-                    data-guest="{{ isLoggedIn ? '0' : '1' }}"
-                    data-login-url="{{ sanitize(loginUrl) }}"
-                    data-swal-login-title="{{ sanitize(__('media.discovery.like')) }}"
-                    data-swal-login-text="{{ sanitize(__('media.discovery.login_to_like')) }}"
-                    data-swal-error-title="{{ sanitize(__('media.discovery.error_title')) }}"
-                    data-swal-error-text="{{ sanitize(__('media.discovery.like_error')) }}"
-                    aria-label="{{ sanitize(__('media.discovery.likes_count', {'count': likeCount})) }}">
-                    <i class="{{ isLiked ? 'fa-solid' : 'fa-regular' }} fa-heart" aria-hidden="true"></i>
-                    <span class="media-like-count">{{ likeCount }}</span>
-                </button>
-            {% endif %}
-
-            {% if isOwner and list != null %}
-                <button type="button" class="media-btn media-btn--primary" data-action="open-search-modal">
-                    <i class="fa-solid fa-plus" aria-hidden="true"></i> {{ sanitize(__('media.tier_editor.search_and_add')) }}
-                </button>
-                <button type="button" class="media-btn media-btn--danger media-btn--sm" data-action="delete-collection" data-list-id="{{ list.getId() }}">
-                    <i class="fa-solid fa-trash" aria-hidden="true"></i> {{ sanitize(__('media.common.delete')) }}
-                </button>
-            {% endif %}
-            {% if list != null %}
-                <button type="button" class="media-btn media-btn--secondary media-btn--sm" data-action="duplicate-collection" data-list-id="{{ list.getId() }}">
-                    <i class="fa-solid fa-copy" aria-hidden="true"></i> {{ sanitize(__('media.common.duplicate')) }}
-                </button>
-            {% endif %}
-        </div>
+<div class="media-page" data-media-config data-data-saver-region data-collections-url="{{ sanitize(route('api.v1.collections.index')) }}" data-collections-redirect="{{ sanitize(route('media.lists.mine')) }}">
+    <div class="media-back-nav">
+        <a href="{{ sanitize(backUrl) }}" class="media-btn media-btn--secondary media-btn--sm">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ sanitize(backLabel) }}
+        </a>
     </div>
 
-    {% if (coverImage is not empty) %}
-        <div class="media-show-cover-banner">
-            <img src="{{ sanitize(coverImage) }}" alt="{{ sanitize(list ? list.getTitle() : '') }}" class="media-show-cover-img" loading="lazy" />
+    <section class="media-list-hero">
+        <div class="media-list-hero__banner {{ hasCustomBanner ? 'media-list-hero__banner--custom' : 'media-list-hero__banner--collage' }}">
+            {% if hasCustomBanner %}
+                <img src="{{ sanitize(customBanner) }}" alt="{{ sanitize(list ? list.getTitle() : '') }}" class="media-list-hero__banner-img" loading="lazy" decoding="async" />
+            {% elseif (items is not empty) %}
+                <div class="media-banner-collage" aria-label="{{ sanitize(__('media.meta.collage_banner')) }}">
+                    {% for item in items|slice(0, 10) %}
+                        {% set bMedia = item.getMediaItem() %}
+                        {% if bMedia != null and (bMedia.getCoverImage() is not empty) %}
+                            <a href="{{ sanitize(route('media.catalog.show', {'id': bMedia.getId()})) }}" class="media-banner-collage__item" title="{{ sanitize(bMedia.getTitleRomaji()) }}">
+                                <img src="{{ sanitize(bMedia.getCoverImage()) }}" alt="{{ sanitize(bMedia.getTitleRomaji()) }}" class="media-banner-collage__img" loading="lazy" decoding="async" />
+                            </a>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="media-banner-empty" aria-hidden="true">
+                    <i class="fa-solid fa-list-check"></i>
+                </div>
+            {% endif %}
+            <div class="media-list-hero__banner-overlay" aria-hidden="true"></div>
+            <div class="media-list-hero__banner-badges">
+                <span class="media-card-badge media-card-badge--collection">
+                    <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+                    {{ sanitize(__('media.discovery.kind_collection')) }}
+                </span>
+                {% if list != null %}
+                    <span class="media-card-badge media-card-badge--glass">
+                        <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                        {{ sanitize(list.getVisibility().label()) }}
+                    </span>
+                    {% if list.isRanked() %}
+                        <span class="media-card-badge media-card-badge--ranked">
+                            <i class="fa-solid fa-trophy" aria-hidden="true"></i>
+                            {{ sanitize(__('media.meta.ranked_list')) }}
+                        </span>
+                    {% endif %}
+                {% endif %}
+                <span class="media-card-badge media-card-badge--glass">
+                    <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                    {{ sanitize(__('media.discovery.items_count', {'count': items|length})) }}
+                </span>
+            </div>
+            <div class="media-list-hero__banner-mode">
+                <span class="media-banner-mode-pill">
+                    <i class="fa-solid {{ hasCustomBanner ? 'fa-panorama' : 'fa-table-cells' }}" aria-hidden="true"></i>
+                    {{ sanitize(hasCustomBanner ? __('media.meta.custom_banner') : __('media.meta.collage_banner')) }}
+                </span>
+            </div>
         </div>
-    {% endif %}
+
+        <div class="media-list-hero__body">
+            <div class="media-list-hero__info">
+                <h1 class="media-list-hero__title">
+                    {{ sanitize(list ? list.getTitle() : '') }}
+                </h1>
+                {% if list and list.getDescription() %}
+                    <p class="media-list-hero__desc">
+                        {{ sanitize(list.getDescription()) }}
+                    </p>
+                {% endif %}
+                {% if authorUsername != '' %}
+                    <div class="media-list-hero__meta">
+                        <a href="{{ sanitize(authorProfileUrl) }}" class="media-card-author">
+                            {{ render_partial('avatar', {'username': authorUsername, 'userId': authorId, 'avatarUrl': authorAvatar, 'size': 32, 'shape': 'circle', 'loading': 'lazy', 'class': 'media-card-author-avatar rounded-full inline-flex'})|raw }}
+                            <span class="media-card-author-name">{{ sanitize(authorUsername) }}</span>
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="media-list-hero__actions">
+                {% if list != null %}
+                    <button type="button"
+                        class="media-like-btn {{ isLiked ? 'is-liked' : '' }}"
+                        data-action="toggle-list-like"
+                        data-kind="collection"
+                        data-id="{{ list.getId() }}"
+                        data-is-liked="{{ isLiked ? '1' : '0' }}"
+                        data-like-count="{{ likeCount }}"
+                        data-guest="{{ isLoggedIn ? '0' : '1' }}"
+                        data-login-url="{{ sanitize(loginUrl) }}"
+                        data-swal-login-title="{{ sanitize(__('media.discovery.like')) }}"
+                        data-swal-login-text="{{ sanitize(__('media.discovery.login_to_like')) }}"
+                        data-swal-error-title="{{ sanitize(__('media.discovery.error_title')) }}"
+                        data-swal-error-text="{{ sanitize(__('media.discovery.like_error')) }}"
+                        aria-label="{{ sanitize(__('media.discovery.likes_count', {'count': likeCount})) }}">
+                        <i class="{{ isLiked ? 'fa-solid' : 'fa-regular' }} fa-heart" aria-hidden="true"></i>
+                        <span class="media-like-count">{{ likeCount }}</span>
+                    </button>
+                {% endif %}
+
+                {% if isOwner and list != null %}
+                    <button type="button" class="media-btn media-btn--primary" data-action="open-search-modal">
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i> {{ sanitize(__('media.tier_editor.search_and_add')) }}
+                    </button>
+                    <button type="button"
+                        class="media-btn media-btn--danger media-btn--sm"
+                        data-action="delete-collection"
+                        data-list-id="{{ list.getId() }}"
+                        data-swal-error-title="{{ sanitize(__('media.discovery.error_title')) }}"
+                        data-swal-error-text="{{ sanitize(__('media.errors.unauthorized_action')) }}">
+                        <i class="fa-solid fa-trash" aria-hidden="true"></i> {{ sanitize(__('media.common.delete')) }}
+                    </button>
+                {% endif %}
+
+                {% if list != null %}
+                    <button type="button"
+                        class="media-btn media-btn--secondary media-btn--sm"
+                        data-action="duplicate-collection"
+                        data-list-id="{{ list.getId() }}"
+                        data-guest="{{ isLoggedIn ? '0' : '1' }}"
+                        data-login-url="{{ sanitize(loginUrl) }}"
+                        data-swal-login-title="{{ sanitize(__('media.common.duplicate')) }}"
+                        data-swal-login-text="{{ sanitize(__('media.discovery.login_to_duplicate')) }}"
+                        data-swal-error-title="{{ sanitize(__('media.discovery.error_title')) }}"
+                        data-swal-error-text="{{ sanitize(__('media.discovery.duplicate_error')) }}">
+                        <i class="fa-solid fa-copy" aria-hidden="true"></i> {{ sanitize(__('media.common.duplicate')) }}
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+    </section>
 
     {% if (items is empty) %}
         {{ render_status_card(
@@ -94,25 +158,100 @@
             __('media.errors.not_found')
         ) }}
     {% else %}
-        <div class="media-grid">
+        <div class="media-grid media-grid--rich">
             {% for item in items %}
                 {% set media = item.getMediaItem() %}
-                <div class="media-card">
-                    <div class="media-card__cover-wrap">
-                        <img src="{{ sanitize(media.getCoverImage() ?? '/themes/default/assets/images/placeholder-cover.jpg') }}" alt="{{ sanitize(media.getTitleRomaji() ?? '') }}" class="media-card__cover" loading="lazy" />
-                        {% if isOwner and list != null %}
-                            <button type="button" class="tier-item__remove" data-action="remove-collection-item" data-list-id="{{ list.getId() }}" data-item-id="{{ item.getMediaItemId() }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-                        {% endif %}
-                    </div>
-                    <div class="media-card__content">
-                        <h3 class="media-card__title">
-                            {{ sanitize(media.getTitleRomaji() ?? '') }}
-                        </h3>
-                        <div class="media-card__subtitle">
-                            {{ sanitize(media.getFormat().label() ?? '') }}
+                {% if media != null %}
+                    {% set detailUrl = true ? route('media.catalog.show', {'id': media.getId()}) : '/media/catalog/' ~ media.getId() %}
+                    {% set releaseYear = media.getReleaseYear() %}
+                    {% set originCode = media.getCountryOfOrigin() %}
+                    {% set originLabel = media.getCountryLabel() %}
+                    {% set malScore = media.getMalScore() %}
+                    {% set imdbScore = media.getImdbScore() %}
+                    {% set avgScore = media.getAverageScore() %}
+                    {% set genres = media.getGenres() %}
+                    <article class="media-card media-card--rich">
+                        <div class="media-card__cover-wrap">
+                            <a href="{{ sanitize(detailUrl) }}" class="media-card__cover-link" aria-label="{{ sanitize(media.getTitleRomaji() ?? '') }}">
+                                <img src="{{ sanitize(media.getCoverImage() ?? '/themes/default/assets/images/placeholder-cover.jpg') }}" alt="{{ sanitize(media.getTitleRomaji() ?? '') }}" class="media-card__cover" loading="lazy" decoding="async" />
+                            </a>
+                            <div class="media-card__top-badges">
+                                {% if list and list.isRanked() %}
+                                    <span class="media-rank-badge">#{{ loop.index }}</span>
+                                {% endif %}
+                                <span class="media-type-pill">{{ sanitize(media.getType().label()) }}</span>
+                            </div>
+                            <div class="media-card__origin-top">
+                                <span class="media-origin-chip" title="{{ sanitize(__('media.meta.origin')) }}: {{ sanitize(originLabel) }}">
+                                    {{ sanitize(originCode) }}{% if releaseYear != null %} &bull; {{ releaseYear }}{% endif %}
+                                </span>
+                            </div>
+                            <div class="media-card__ratings-bar">
+                                {% if malScore != null %}
+                                    <span class="media-rating-pill media-rating-pill--mal" title="{{ sanitize(__('media.meta.mal_score')) }}">
+                                        <strong>{{ sanitize(__('media.meta.mal_short')) }}</strong> {{ number_format(malScore, 2) }}
+                                    </span>
+                                {% endif %}
+                                {% if imdbScore != null %}
+                                    <span class="media-rating-pill media-rating-pill--imdb" title="{{ sanitize(__('media.meta.imdb_score')) }}">
+                                        <strong>{{ sanitize(__('media.meta.imdb_short')) }}</strong> {{ number_format(imdbScore, 1) }}
+                                    </span>
+                                {% elseif avgScore != null %}
+                                    <span class="media-rating-pill media-rating-pill--community" title="{{ sanitize(__('media.meta.community_score')) }}">
+                                        <i class="fa-solid fa-star" aria-hidden="true"></i> {{ number_format(avgScore, 1) }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                            {% if isOwner and list != null %}
+                                <button type="button"
+                                    class="tier-item__remove"
+                                    data-action="remove-collection-item"
+                                    data-list-id="{{ list.getId() }}"
+                                    data-item-id="{{ item.getMediaItemId() }}"
+                                    aria-label="{{ sanitize(__('media.common.delete')) }}">
+                                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                </button>
+                            {% endif %}
                         </div>
-                    </div>
-                </div>
+                        <div class="media-card__content">
+                            <a href="{{ sanitize(detailUrl) }}" class="media-card__title-link">
+                                <h3 class="media-card__title" title="{{ sanitize(media.getTitleRomaji() ?? '') }}">
+                                    {{ sanitize(media.getTitleRomaji() ?? '') }}
+                                </h3>
+                            </a>
+                            <div class="media-card__meta-row">
+                                <span class="media-origin-badge">
+                                    <i class="fa-solid fa-earth-asia" aria-hidden="true"></i>
+                                    {{ sanitize(originLabel) }}
+                                </span>
+                                {% if releaseYear != null %}
+                                    <span class="media-year-badge">
+                                        <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                                        {{ releaseYear }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                            <div class="media-card__subtitle">
+                                {{ sanitize(media.getFormat().label() ?? '') }} &bull;
+                                {% if media.getType().value == 'anime' %}
+                                    {{ media.getEpisodes() != null ? media.getEpisodes() ~ ' ' ~ sanitize(__('media.common.episodes')) : sanitize(media.getStatus().label()) }}
+                                {% else %}
+                                    {{ media.getChapters() != null ? media.getChapters() ~ ' ' ~ sanitize(__('media.common.chapters')) : sanitize(media.getStatus().label()) }}
+                                {% endif %}
+                            </div>
+                            {% if (genres is not empty) %}
+                                <div class="media-card__genres">
+                                    {% for genre in genres|slice(0, 2) %}
+                                        <span class="media-genre-tag">{{ sanitize(genre) }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            {% if (item.getCustomNote() is not empty) %}
+                                <p class="media-card__note">{{ sanitize(item.getCustomNote()) }}</p>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% endif %}
             {% endfor %}
         </div>
     {% endif %}

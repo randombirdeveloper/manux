@@ -44,7 +44,6 @@ class ProgressComponent extends AbstractComponent
     public function render(array $props = [], array $slots = []): string
     {
         $p = $this->mergeProps($props);
-        $label = $this->sanitize((string)($p['label'] ?? ''));
         $percent = max(0, min(100, (int)($p['percent'] ?? 0)));
         $variant = (string)($p['variant'] ?? 'primary');
 
@@ -55,14 +54,10 @@ class ProgressComponent extends AbstractComponent
             default => 'bg-primary',
         };
 
-        return "<div class='card p-4 mb-4 rounded-xl border border-border bg-surface'>"
-            . "<div class='flex justify-between items-center text-xs font-semibold mb-2'>"
-            . "<span>{$label}</span>"
-            . "<span>{$percent}%</span>"
-            . "</div>"
-            . "<div class='w-full h-3 rounded-full bg-surface-elevated overflow-hidden'>"
-            . "<div class='h-full {$barClass} rounded-full transition-all duration-500' style='width: {$percent}%;'></div>"
-            . "</div>"
-            . "</div>";
+        return $this->renderView('theme.default.block.custom.progress', [
+            'label' => $this->sanitize((string)($p['label'] ?? '')),
+            'percent' => $percent,
+            'barClass' => $barClass,
+        ]);
     }
 }

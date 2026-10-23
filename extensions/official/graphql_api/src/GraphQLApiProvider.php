@@ -22,16 +22,13 @@ final class GraphQLApiProvider implements
 {
     public function register(RegistrationContext $context): void
     {
-        $container = $context->getContainer();
-        if (method_exists($container, 'singleton')) {
-            $container->singleton(GraphQLExecutorInterface::class, SchemaGraphQLExecutor::class);
-            $container->singleton(GraphQLController::class, function () use ($container) {
-                $executor = $container->has(GraphQLExecutorInterface::class)
-                    ? $container->get(GraphQLExecutorInterface::class)
-                    : null;
-                return new GraphQLController($executor);
-            });
-        }
+        $context->singleton(GraphQLExecutorInterface::class, SchemaGraphQLExecutor::class);
+        $context->singleton(GraphQLController::class, function () use ($context) {
+            $executor = $context->has(GraphQLExecutorInterface::class)
+                ? $context->get(GraphQLExecutorInterface::class)
+                : null;
+            return new GraphQLController($executor);
+        });
     }
 
     public function boot(RuntimeContext $context): void
@@ -42,8 +39,9 @@ final class GraphQLApiProvider implements
     {
         return [
             new RouteContribution(
-                'graphql',
-                'POST',
+                'graphql_api',
+                'graphql.endpoint',
+                ['POST'],
                 '/graphql',
                 [GraphQLController::class, 'handle']
             ),

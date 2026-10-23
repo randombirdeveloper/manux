@@ -26,6 +26,7 @@
                     data-reaction-type="{{ sanitize(typeKey) }}"
                     data-active="{{ isActive ? 'true' : 'false' }}"
                     data-csrf="{{ sanitize(csrf_token()) }}"
+                    {% if isGuest %}data-guest="true" data-login-url="{{ sanitize(loginUrl) }}"{% endif %}
                     title="{{ sanitize(typeItem['label']) }}"
                     aria-label="{{ sanitize(typeItem['label']) }}">
                     <span class="reaction-btn__icon {{ typeItem['color'] }}" aria-hidden="true">

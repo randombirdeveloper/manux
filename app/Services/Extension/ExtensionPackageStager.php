@@ -164,10 +164,11 @@ final class ExtensionPackageStager
         );
 
         foreach ($iterator as $item) {
-            if ($item->isDir()) {
-                @rmdir($item->getRealPath());
+            $path = $item->getPathname();
+            if ($item->isDir() && !$item->isLink()) {
+                @rmdir($path);
             } else {
-                @unlink($item->getRealPath());
+                @unlink($path);
             }
         }
 

@@ -162,6 +162,7 @@ final class StyleLoaderTest extends TestCase
         $this->assertStringContainsString('id="script-theme_mobile_bar_js"', $footerScripts);
         $this->assertStringContainsString('defer="defer"', $footerScripts);
         $this->assertMatchesRegularExpression('/<script id="script-theme_header_js"[^>]*type="module"/', $footerScripts);
+        $this->assertMatchesRegularExpression('/<script id="script-theme_sidebar_nav_js"[^>]*type="module"/', $footerScripts);
         $this->assertMatchesRegularExpression('/<script id="script-theme_app_js"[^>]*type="module"/', $footerScripts);
         $this->assertMatchesRegularExpression('/<script id="script-theme_mobile_bar_js"[^>]*defer="defer"/', $footerScripts);
         $this->loader->enqueueLeaderboard();

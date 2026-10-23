@@ -149,21 +149,26 @@ final class ThemeV5LifecycleTest extends TestCase
         }
     }
 
-    public function testZenithReferenceThemeProvidesTwigOverridesAndPassesDevAndContractsCommands(): void
+    public function testReferenceThemeProvidesTwigOverridesAndPassesDevAndContractsCommands(): void
     {
-        $manager = new ThemeManager('zenith');
+        mkdir($this->root . '/child/templates/errors', 0755, true);
+        mkdir($this->root . '/child/templates/components/cards', 0755, true);
+        file_put_contents($this->root . '/child/templates/errors/content-missing.twig', 'Missing');
+        file_put_contents($this->root . '/child/templates/components/cards/content-card.twig', 'Card');
+
+        $manager = new ThemeManager('child', $this->root);
         self::assertStringEndsWith(
-            'themes/zenith/templates/errors/content-missing.twig',
+            '/child/templates/errors/content-missing.twig',
             (string)$manager->resolveTemplate('errors/content-missing')
         );
         self::assertStringEndsWith(
-            'themes/zenith/templates/components/cards/content-card.twig',
+            '/child/templates/components/cards/content-card.twig',
             (string)$manager->resolveTemplate('components/cards/content-card')
         );
 
         $translator = new Translator('en', 'en');
         ob_start();
-        $devExit = (new ThemeDevCommand($translator))->execute(['zenith']);
+        $devExit = (new ThemeDevCommand($translator))->execute(['default']);
         $devOutput = (string)ob_get_clean();
         self::assertSame(0, $devExit);
         self::assertStringContainsString('/?theme_preview=', $devOutput);

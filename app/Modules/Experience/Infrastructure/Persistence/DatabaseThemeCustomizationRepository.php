@@ -14,6 +14,7 @@ use App\Modules\Experience\Domain\Repository\ThemeCustomizationRepositoryInterfa
 class DatabaseThemeCustomizationRepository implements ThemeCustomizationRepositoryInterface, ApplicationThemeCustomizationRepositoryInterface
 {
     private EntityStoreInterface $entityStore;
+    private static ?\WeakMap $cache = null;
 
     public function __construct(EntityStoreInterface|Connection|null $entityStoreOrConnection = null)
     {
@@ -30,6 +31,13 @@ class DatabaseThemeCustomizationRepository implements ThemeCustomizationReposito
 
     public function getCustomizations(string $themeName, string $tenantId = 'default', ?string $scope = null): array
     {
+        self::$cache ??= new \WeakMap();
+        $cacheKey = "{$themeName}:{$tenantId}:" . ($scope ?? '*');
+        $storeCache = self::$cache[$this->entityStore] ?? [];
+        if (array_key_exists($cacheKey, $storeCache)) {
+            return $storeCache[$cacheKey];
+        }
+
         $criteria = [
             'theme_name' => $themeName,
             'tenant_id' => $tenantId,
@@ -48,6 +56,9 @@ class DatabaseThemeCustomizationRepository implements ThemeCustomizationReposito
         foreach ($records as $row) {
             $customizations[$row->section][$row->key_name] = $row->value_text;
         }
+
+        $storeCache[$cacheKey] = $customizations;
+        self::$cache[$this->entityStore] = $storeCache;
 
         return $customizations;
     }
@@ -75,6 +86,7 @@ class DatabaseThemeCustomizationRepository implements ThemeCustomizationReposito
         $existing->scope = $scope;
         $existing->updated_at = date('Y-m-d H:i:s');
         $this->entityStore->save($existing);
+        self::$cache = new \WeakMap();
 
         return true;
     }
@@ -132,6 +144,7 @@ class DatabaseThemeCustomizationRepository implements ThemeCustomizationReposito
         }
 
         $this->entityStore->deleteWhere(ThemeCustomization::class, $criteria);
+        self::$cache = new \WeakMap();
         return true;
     }
 }

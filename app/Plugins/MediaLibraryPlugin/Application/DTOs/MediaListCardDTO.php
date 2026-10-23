@@ -29,7 +29,9 @@ final class MediaListCardDTO implements JsonSerializable
         private readonly array $owner,
         private readonly string $detailUrl,
         private readonly string $createdAt,
-        private readonly string $updatedAt
+        private readonly string $updatedAt,
+        private readonly array $previewPosters = [],
+        private readonly bool $hasCustomBanner = false
     ) {
     }
 
@@ -123,6 +125,16 @@ final class MediaListCardDTO implements JsonSerializable
         return $this->updatedAt;
     }
 
+    public function getPreviewPosters(): array
+    {
+        return $this->previewPosters;
+    }
+
+    public function hasCustomBanner(): bool
+    {
+        return $this->hasCustomBanner;
+    }
+
     public function toArray(): array
     {
         return [
@@ -144,6 +156,8 @@ final class MediaListCardDTO implements JsonSerializable
             'detail_url' => $this->detailUrl,
             'created_at' => $this->createdAt,
             'updated_at' => $this->updatedAt,
+            'preview_posters' => $this->previewPosters,
+            'has_custom_banner' => $this->hasCustomBanner,
         ];
     }
 

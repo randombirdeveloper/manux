@@ -19,7 +19,7 @@ class PathSanitizer
 
         $path = str_replace('\\', '/', $path);
 
-        if (str_contains($path, '../') || str_contains($path, '..\\') || $path === '..') {
+        if (str_contains($path, '../') || str_ends_with($path, '/..') || str_contains($path, '..')) {
 
             $parts = explode('/', $path);
             $safeParts = [];
@@ -27,7 +27,12 @@ class PathSanitizer
                 if ($part === '' || $part === '.' || $part === '..') {
                     continue;
                 }
-                $safeParts[] = preg_replace('/[^a-zA-Z0-9_\-\.]/', '', $part);
+                $cleanedPart = (string)preg_replace('/[^a-zA-Z0-9_\-\.]/', '', $part);
+                $cleanedPart = trim($cleanedPart, '.');
+                if ($cleanedPart === '') {
+                    continue;
+                }
+                $safeParts[] = $cleanedPart;
             }
             $path = implode('/', $safeParts);
         }
@@ -39,9 +44,17 @@ class PathSanitizer
             $realBase = realpath($baseDir);
             $realPath = realpath($fullPath);
 
-            if ($realBase !== false && $realPath !== false) {
-                if (!str_starts_with($realPath, $realBase)) {
-                    throw new InvalidArgumentException("Path traversal attempt detected: {$path}");
+            if ($realBase !== false) {
+                $realBasePrefix = rtrim($realBase, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+                if ($realPath !== false) {
+                    if ($realPath !== $realBase && !str_starts_with($realPath, $realBasePrefix)) {
+                        throw new InvalidArgumentException("Path traversal attempt detected: {$path}");
+                    }
+                } else {
+                    $parentReal = realpath(dirname($fullPath));
+                    if ($parentReal !== false && $parentReal !== $realBase && !str_starts_with($parentReal . DIRECTORY_SEPARATOR, $realBasePrefix)) {
+                        throw new InvalidArgumentException("Path traversal attempt detected: {$path}");
+                    }
                 }
             }
         }

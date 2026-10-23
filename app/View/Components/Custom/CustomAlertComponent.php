@@ -45,9 +45,6 @@ class CustomAlertComponent extends AbstractComponent
     {
         $p = $this->mergeProps($props);
 
-        $title = $this->sanitize((string)($p['title'] ?? ''));
-        $message = $this->sanitize((string)($p['message'] ?? ''));
-
         $variant = (string)($p['variant'] ?? 'info');
         $colorConfig = match ($variant) {
             'success' => [
@@ -68,11 +65,11 @@ class CustomAlertComponent extends AbstractComponent
             ],
         };
 
-        $titleHtml = $title !== '' ? "<h4 class='font-bold text-sm mb-1'>{$title}</h4>" : '';
-
-        return "<div class='flex items-start gap-3 p-4 mb-3 rounded-xl border {$colorConfig['bg']} shadow-sm' role='alert'>"
-            . "<i class='fa-solid {$colorConfig['icon']} text-base mt-0.5 flex-shrink-0'></i>"
-            . "<div class='min-w-0 flex-1 text-sm leading-relaxed'>{$titleHtml}<p class='mb-0'>{$message}</p></div>"
-            . "</div>";
+        return $this->renderView('theme.default.block.custom.alert', [
+            'title' => $this->sanitize((string)($p['title'] ?? '')),
+            'message' => $this->sanitize((string)($p['message'] ?? '')),
+            'bgClass' => $colorConfig['bg'],
+            'iconClass' => $colorConfig['icon'],
+        ]);
     }
 }

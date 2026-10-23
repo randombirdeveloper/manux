@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Web\Forum;
 
-use App\Domain\Entities\Thread;
 use App\Domain\Enums\UserRole;
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Domain\Entities\Thread;
 use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\Services\PostPageResolver;
 use App\Services\PostbitAuthorStatsEnricher;
 use App\Settings\SettingsSchemaManager;
@@ -59,11 +59,13 @@ final class ThreadPostViewAssembler
             $authorAvatar = \App\Core\UploadPathConfig::getAvatarUrl($rawAuthorAvatar);
             $roleName = $u !== null ? (string)($u->role ?? '') : (string)($post->role_name ?? '');
             $customTitle = $u !== null ? (string)($u->custom_title ?? '') : (string)($post->custom_title ?? '');
-            $authorPostsCount = $u !== null ? (int)($u->post_count ?? 1) : (int)($post->author_posts_count ?? 1);
+            $authorStats = $statsMap[$uid] ?? [];
+            $authorPostsCount = (int)($authorStats['posts_count'] ?? 0) > 0
+                ? (int)$authorStats['posts_count']
+                : ($u !== null ? (int)($u->post_count ?? 1) : (int)($post->author_posts_count ?? 1));
             $authorJoined = $u !== null ? (string)($u->created_at ?? '') : (string)($post->author_joined ?? '');
             $authorReputation = $u !== null ? (int)($u->reputation ?? 0) : (int)($post->author_reputation ?? 0);
             $isOnline = $u !== null ? !empty($u->is_online) : false;
-            $authorStats = $statsMap[$uid] ?? [];
 
             $postViews[] = new PostViewItem(
                 id: (int)$post->id,
@@ -131,5 +133,47 @@ final class ThreadPostViewAssembler
         ];
 
         return [$solutionPost, $solutionJumpUrl];
+    }
+
+    public function enrichThreadAuthor(Thread $thread, array $authorsMap): void
+    {
+        $threadAuthorObj = $authorsMap[(int)$thread->user_id] ?? null;
+        if ($threadAuthorObj !== null) {
+            $thread->author_name = (string)$threadAuthorObj->username;
+            $thread->author_avatar = (string)($threadAuthorObj->avatar ?? '');
+            $thread->role_name = (string)($threadAuthorObj->role ?? '');
+        }
+    }
+
+    public function resolveJumpToUnreadUrl(
+        ?PostRepositoryInterface $posts,
+        ?SettingsSchemaManager $settings,
+        ?int $userId,
+        bool $hasReadPositions,
+        int $threadId,
+        ?int $lastReadPostId,
+        int $totalPosts,
+        int $perPage,
+        string $threadUrl
+    ): ?string {
+        if ($userId === null || $userId <= 0 || !$hasReadPositions || $lastReadPostId === null || $lastReadPostId <= 0 || $totalPosts <= 0) {
+            return null;
+        }
+
+        $firstUnreadPosts = $posts?->findBy(
+            ['thread_id' => $threadId, 'id' => ['>' => $lastReadPostId]],
+            ['id' => 'ASC'],
+            1
+        ) ?? [];
+
+        if (!empty($firstUnreadPosts)) {
+            $firstUnreadPostId = (int)($firstUnreadPosts[0]->id ?? 0);
+            if ($firstUnreadPostId > 0) {
+                $unreadPage = PostPageResolver::resolvePageForPost($threadId, $firstUnreadPostId, $posts, $settings, $perPage);
+                return $threadUrl . '?page=' . $unreadPage . '#post-' . $firstUnreadPostId;
+            }
+        }
+
+        return null;
     }
 }

@@ -6,100 +6,82 @@ namespace App\Plugins\MediaLibraryPlugin\Infrastructure\Persistence;
 
 use App\Database\Connection;
 use App\Database\MemoryPdo;
+use App\Database\Query\QueryBuilder;
 use App\Plugins\MediaLibraryPlugin\Domain\Repositories\MediaListLikeRepositoryInterface;
 use PDO;
 
 class PdoMediaListLikeRepository implements MediaListLikeRepositoryInterface
 {
-    private PDO|MemoryPdo $pdo;
+    private Connection $connection;
 
     public function __construct(?Connection $connection = null, PDO|MemoryPdo|null $pdo = null)
     {
-        if ($pdo !== null) {
-            $this->pdo = $pdo;
-        } elseif ($connection !== null) {
-            $this->pdo = $connection->getPdo();
+        if ($connection !== null) {
+            $this->connection = $connection;
+        } elseif ($pdo !== null) {
+            $this->connection = new Connection($pdo);
         } else {
-            $this->pdo = (new Connection())->getPdo();
+            $this->connection = function_exists('app') && app()->has(Connection::class) ? app(Connection::class) : new Connection();
         }
     }
 
     public function addLike(string $kind, int $id, int $userId, string $tenantId = 'default'): int
     {
         $now = date('Y-m-d H:i:s');
-        if ($this->isSqlite()) {
-            $stmt = $this->pdo->prepare("
-                INSERT OR IGNORE INTO media_list_likes (tenant_id, list_kind, list_id, user_id, created_at)
-                VALUES (:tenant_id, :kind, :id, :user_id, :created_at)
-            ");
-        } else {
-            $stmt = $this->pdo->prepare("
-                INSERT IGNORE INTO media_list_likes (tenant_id, list_kind, list_id, user_id, created_at)
-                VALUES (:tenant_id, :kind, :id, :user_id, :created_at)
-            ");
-        }
+        (new QueryBuilder($this->connection))
+            ->table('media_list_likes')
+            ->upsert([
+                'tenant_id' => $tenantId,
+                'list_kind' => $kind,
+                'list_id' => $id,
+                'user_id' => $userId,
+                'created_at' => $now,
+            ], ['tenant_id', 'list_kind', 'list_id', 'user_id'], []);
 
-        $stmt->execute([
-            'tenant_id' => $tenantId,
-            'kind' => $kind,
-            'id' => $id,
-            'user_id' => $userId,
-            'created_at' => $now,
-        ]);
+        $likeCount = (new QueryBuilder($this->connection))
+            ->table('media_list_likes')
+            ->where('tenant_id', '=', $tenantId)
+            ->where('list_kind', '=', $kind)
+            ->where('list_id', '=', $id)
+            ->count();
 
-        $countStmt = $this->pdo->prepare("
-            SELECT COUNT(*) FROM media_list_likes
-            WHERE tenant_id = :tenant_id AND list_kind = :kind AND list_id = :id
-        ");
-        $countStmt->execute(['tenant_id' => $tenantId, 'kind' => $kind, 'id' => $id]);
-        $likeCount = (int)$countStmt->fetchColumn();
-
-        $updateStmt = $this->pdo->prepare("
-            UPDATE media_list_discovery_index
-            SET like_count = :like_count
-            WHERE tenant_id = :tenant_id AND list_kind = :kind AND list_id = :id
-        ");
-        $updateStmt->execute([
-            'like_count' => $likeCount,
-            'tenant_id' => $tenantId,
-            'kind' => $kind,
-            'id' => $id,
-        ]);
+        (new QueryBuilder($this->connection))
+            ->table('media_list_discovery_index')
+            ->where('tenant_id', '=', $tenantId)
+            ->where('list_kind', '=', $kind)
+            ->where('list_id', '=', $id)
+            ->update([
+                'like_count' => $likeCount,
+            ]);
 
         return $likeCount;
     }
 
     public function removeLike(string $kind, int $id, int $userId, string $tenantId = 'default'): int
     {
-        $stmt = $this->pdo->prepare("
-            DELETE FROM media_list_likes
-            WHERE tenant_id = :tenant_id AND list_kind = :kind AND list_id = :id AND user_id = :user_id
-        ");
-        $stmt->execute([
-            'tenant_id' => $tenantId,
-            'kind' => $kind,
-            'id' => $id,
-            'user_id' => $userId,
-        ]);
+        (new QueryBuilder($this->connection))
+            ->table('media_list_likes')
+            ->where('tenant_id', '=', $tenantId)
+            ->where('list_kind', '=', $kind)
+            ->where('list_id', '=', $id)
+            ->where('user_id', '=', $userId)
+            ->delete();
 
-        $countStmt = $this->pdo->prepare("
-            SELECT COUNT(*) FROM media_list_likes
-            WHERE tenant_id = :tenant_id AND list_kind = :kind AND list_id = :id
-        ");
-        $countStmt->execute(['tenant_id' => $tenantId, 'kind' => $kind, 'id' => $id]);
-        $likeCount = (int)$countStmt->fetchColumn();
+        $likeCount = (new QueryBuilder($this->connection))
+            ->table('media_list_likes')
+            ->where('tenant_id', '=', $tenantId)
+            ->where('list_kind', '=', $kind)
+            ->where('list_id', '=', $id)
+            ->count();
 
-        $updateStmt = $this->pdo->prepare("
-            UPDATE media_list_discovery_index
-            SET like_count = :like_count
-            WHERE tenant_id = :tenant_id AND list_kind = :kind AND list_id = :id
-        ");
-        $updateStmt->execute([
-            'like_count' => $likeCount,
-            'tenant_id' => $tenantId,
-            'kind' => $kind,
-            'id' => $id,
-        ]);
+        (new QueryBuilder($this->connection))
+            ->table('media_list_discovery_index')
+            ->where('tenant_id', '=', $tenantId)
+            ->where('list_kind', '=', $kind)
+            ->where('list_id', '=', $id)
+            ->update([
+                'like_count' => $likeCount,
+            ]);
 
         return $likeCount;
     }
@@ -110,45 +92,23 @@ class PdoMediaListLikeRepository implements MediaListLikeRepositoryInterface
             return false;
         }
 
-        $stmt = $this->pdo->prepare("
-            SELECT COUNT(*) FROM media_list_likes
-            WHERE tenant_id = :tenant_id AND list_kind = :kind AND list_id = :id AND user_id = :user_id
-        ");
-        $stmt->execute([
-            'tenant_id' => $tenantId,
-            'kind' => $kind,
-            'id' => $id,
-            'user_id' => $userId,
-        ]);
-
-        return (int)$stmt->fetchColumn() > 0;
+        return (new QueryBuilder($this->connection))
+            ->table('media_list_likes')
+            ->where('tenant_id', '=', $tenantId)
+            ->where('list_kind', '=', $kind)
+            ->where('list_id', '=', $id)
+            ->where('user_id', '=', $userId)
+            ->exists();
     }
 
     public function getLikeCount(string $kind, int $id, string $tenantId = 'default'): int
     {
-        $stmt = $this->pdo->prepare("
-            SELECT COUNT(*) FROM media_list_likes
-            WHERE tenant_id = :tenant_id AND list_kind = :kind AND list_id = :id
-        ");
-        $stmt->execute([
-            'tenant_id' => $tenantId,
-            'kind' => $kind,
-            'id' => $id,
-        ]);
-
-        return (int)$stmt->fetchColumn();
-    }
-
-    private function isSqlite(): bool
-    {
-        if ($this->pdo instanceof MemoryPdo) {
-            return true;
-        }
-
-        if (method_exists($this->pdo, 'getAttribute')) {
-            return (string)$this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite';
-        }
-
-        return true;
+        return (new QueryBuilder($this->connection))
+            ->table('media_list_likes')
+            ->where('tenant_id', '=', $tenantId)
+            ->where('list_kind', '=', $kind)
+            ->where('list_id', '=', $id)
+            ->count();
     }
 }
+

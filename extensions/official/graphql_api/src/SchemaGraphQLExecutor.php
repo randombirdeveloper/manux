@@ -10,6 +10,7 @@ use App\Domain\Repositories\PostRepositoryInterface;
 use App\Domain\Repositories\ThreadRepositoryInterface;
 use App\Domain\Repositories\UserRepositoryInterface;
 use App\I18n\Translator;
+use App\Shared\Application\Bus\CommandBusInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
 final class SchemaGraphQLExecutor implements GraphQLExecutorInterface
@@ -24,10 +25,11 @@ final class SchemaGraphQLExecutor implements GraphQLExecutorInterface
         ?UserRepositoryInterface $users = null,
         ?Translator $translator = null,
         ?GraphQLQueryResolver $queryResolver = null,
-        ?GraphQLMutationResolver $mutationResolver = null
+        ?GraphQLMutationResolver $mutationResolver = null,
+        ?CommandBusInterface $commands = null
     ) {
         $this->queryResolver = $queryResolver ?? new GraphQLQueryResolver($threads, $posts, $categories, $users);
-        $this->mutationResolver = $mutationResolver ?? new GraphQLMutationResolver($threads, $posts, $translator);
+        $this->mutationResolver = $mutationResolver ?? new GraphQLMutationResolver($threads, $posts, $translator, $commands);
     }
 
     public function execute(string $query, array $variables, ServerRequestInterface $request): array
@@ -86,10 +88,10 @@ final class SchemaGraphQLExecutor implements GraphQLExecutorInterface
             $data['createPost'] = $this->mutationResolver->createPost($this->parseArguments($m[1], $variables), $currentUserId, $tenantId);
         }
         if (preg_match('/updateThreadSubscription\s*\(([^)]+)\)/s', $query, $m)) {
-            $data['updateThreadSubscription'] = $this->mutationResolver->updateThreadSubscription($this->parseArguments($m[1], $variables));
+            $data['updateThreadSubscription'] = $this->mutationResolver->updateThreadSubscription($this->parseArguments($m[1], $variables), $currentUserId);
         }
         if (preg_match('/rateThread\s*\(([^)]+)\)/s', $query, $m)) {
-            $data['rateThread'] = $this->mutationResolver->rateThread($this->parseArguments($m[1], $variables));
+            $data['rateThread'] = $this->mutationResolver->rateThread($this->parseArguments($m[1], $variables), $currentUserId, $tenantId);
         }
         return $data;
     }

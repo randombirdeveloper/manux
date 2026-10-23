@@ -51,8 +51,6 @@ test.describe('Content Missing View Design', () => {
         await expect(title).toBeVisible();
         await expect(title).toContainText('Konu');
 
-        await page.screenshot({ path: '/home/syrox/.gemini/antigravity/brain/356bad4b-dfda-424c-a429-34f9b74ad2dd/scratch/content_missing_screenshot_tr.png', fullPage: true });
-
         const criticalErrors = consoleErrors.filter(err =>
             !err.includes('favicon.ico') &&
             !err.includes('Failed to load resource: the server responded with a status of 404')

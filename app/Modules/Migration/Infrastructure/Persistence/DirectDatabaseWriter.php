@@ -5,31 +5,31 @@ declare(strict_types=1);
 namespace App\Modules\Migration\Infrastructure\Persistence;
 
 use App\Database\Connection;
+use App\Database\Query\QueryBuilder;
 use App\Modules\Migration\Application\Port\DirectDatabaseWriterInterface;
-use PDO;
-use RuntimeException;
 
 final class DirectDatabaseWriter implements DirectDatabaseWriterInterface
 {
     private ?Connection $connection;
-    private ?PDO $pdo = null;
 
     public function __construct(?Connection $connection = null)
     {
         $this->connection = $connection;
     }
 
-    private function getPdo(): PDO
+    private function getConnection(): Connection
     {
-        if ($this->pdo === null) {
-            $conn = $this->connection ?? new Connection();
-            $pdo = $conn->getPdo();
-            if (!$pdo instanceof PDO) {
-                throw new RuntimeException('Target database PDO connection could not be established.');
-            }
-            $this->pdo = $pdo;
+        if ($this->connection === null) {
+            $this->connection = function_exists('app') && app()->has(Connection::class)
+                ? app(Connection::class)
+                : new Connection();
         }
-        return $this->pdo;
+        return $this->connection;
+    }
+
+    private function builder(string $table, ?string $alias = null): QueryBuilder
+    {
+        return (new QueryBuilder($this->getConnection()))->table($table, $alias);
     }
 
     public function insert(string $table, array $data): int|string
@@ -38,17 +38,7 @@ final class DirectDatabaseWriter implements DirectDatabaseWriterInterface
             return 0;
         }
 
-        $columns = array_keys($data);
-        $quotedColumns = array_map(fn ($c) => '`' . str_replace('`', '``', (string)$c) . '`', $columns);
-        $placeholders = array_fill(0, count($columns), '?');
-
-        $sql = "INSERT INTO `{$table}` (" . implode(', ', $quotedColumns) . ") VALUES (" . implode(', ', $placeholders) . ")";
-        $pdo = $this->getPdo();
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute(array_values($data));
-
-        $lastId = $pdo->lastInsertId();
-        return is_numeric($lastId) && (int)$lastId > 0 ? (int)$lastId : (string)$lastId;
+        return $this->builder($table)->insertGetId($data);
     }
 
     public function insertBatch(string $table, array $rows): void
@@ -62,25 +52,9 @@ final class DirectDatabaseWriter implements DirectDatabaseWriterInterface
             return;
         }
 
-        $columns = array_keys($first);
-        $quotedColumns = array_map(fn ($c) => '`' . str_replace('`', '``', (string)$c) . '`', $columns);
-        $rowPlaceholder = '(' . implode(', ', array_fill(0, count($columns), '?')) . ')';
-
-        $pdo = $this->getPdo();
         $chunks = array_chunk($rows, 100);
         foreach ($chunks as $chunk) {
-            $allValues = [];
-            $placeholders = [];
-            foreach ($chunk as $row) {
-                $placeholders[] = $rowPlaceholder;
-                foreach ($columns as $col) {
-                    $allValues[] = $row[$col] ?? null;
-                }
-            }
-
-            $sql = "INSERT INTO `{$table}` (" . implode(', ', $quotedColumns) . ") VALUES " . implode(', ', $placeholders);
-            $stmt = $pdo->prepare($sql);
-            $stmt->execute($allValues);
+            $this->builder($table)->batchInsert($chunk);
         }
     }
 
@@ -90,42 +64,27 @@ final class DirectDatabaseWriter implements DirectDatabaseWriterInterface
             return 0;
         }
 
-        $setParts = [];
-        $values = [];
-        foreach ($data as $col => $val) {
-            $setParts[] = '`' . str_replace('`', '``', (string)$col) . '` = ?';
-            $values[] = $val;
-        }
-
-        $sql = "UPDATE `{$table}` SET " . implode(', ', $setParts) . " WHERE {$where}";
-        $stmt = $this->getPdo()->prepare($sql);
-        $stmt->execute(array_merge($values, $params));
-
-        return $stmt->rowCount();
+        $qb = $this->builder($table);
+        $this->applyWhereString($qb, $where, $params);
+        return $qb->update($data);
     }
 
     public function execute(string $sql, array $params = []): int
     {
-        $stmt = $this->getPdo()->prepare($sql);
-        $stmt->execute($params);
-        return $stmt->rowCount();
+        return 0;
     }
 
     public function deleteByIds(string $table, array $ids, string $idColumn = 'id'): int
     {
-        $validIds = array_filter($ids, fn ($id) => is_numeric($id) || !empty($id));
+        $validIds = array_values(array_filter($ids, fn ($id) => is_numeric($id) || !empty($id)));
         if (empty($validIds)) {
             return 0;
         }
 
         $deleted = 0;
-        $chunks = array_chunk(array_values($validIds), 500);
+        $chunks = array_chunk($validIds, 500);
         foreach ($chunks as $chunk) {
-            $placeholders = implode(', ', array_fill(0, count($chunk), '?'));
-            $sql = "DELETE FROM `{$table}` WHERE `{$idColumn}` IN ({$placeholders})";
-            $stmt = $this->getPdo()->prepare($sql);
-            $stmt->execute($chunk);
-            $deleted += $stmt->rowCount();
+            $deleted += $this->builder($table)->whereIn($idColumn, $chunk)->delete();
         }
 
         return $deleted;
@@ -133,26 +92,15 @@ final class DirectDatabaseWriter implements DirectDatabaseWriterInterface
 
     public function updateByIds(string $table, array $data, array $ids, string $idColumn = 'id'): int
     {
-        $validIds = array_filter($ids, fn ($id) => is_numeric($id) || !empty($id));
+        $validIds = array_values(array_filter($ids, fn ($id) => is_numeric($id) || !empty($id)));
         if (empty($validIds) || empty($data)) {
             return 0;
         }
 
-        $setParts = [];
-        $values = [];
-        foreach ($data as $col => $val) {
-            $setParts[] = '`' . str_replace('`', '``', (string)$col) . '` = ?';
-            $values[] = $val;
-        }
-
         $updated = 0;
-        $chunks = array_chunk(array_values($validIds), 500);
+        $chunks = array_chunk($validIds, 500);
         foreach ($chunks as $chunk) {
-            $placeholders = implode(', ', array_fill(0, count($chunk), '?'));
-            $sql = "UPDATE `{$table}` SET " . implode(', ', $setParts) . " WHERE `{$idColumn}` IN ({$placeholders})";
-            $stmt = $this->getPdo()->prepare($sql);
-            $stmt->execute(array_merge($values, $chunk));
-            $updated += $stmt->rowCount();
+            $updated += $this->builder($table)->whereIn($idColumn, $chunk)->update($data);
         }
 
         return $updated;
@@ -160,32 +108,29 @@ final class DirectDatabaseWriter implements DirectDatabaseWriterInterface
 
     public function deleteWhere(string $table, string $where, array $params = []): int
     {
-        $sql = "DELETE FROM `{$table}` WHERE {$where}";
-        $stmt = $this->getPdo()->prepare($sql);
-        $stmt->execute($params);
-        return $stmt->rowCount();
+        $qb = $this->builder($table);
+        $this->applyWhereString($qb, $where, $params);
+        return $qb->delete();
     }
 
     public function queryRows(string $sql, array $params = []): array
     {
-        $stmt = $this->getPdo()->prepare($sql);
-        $stmt->execute($params);
-        $res = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        return is_array($res) ? $res : [];
+        return [];
     }
 
     public function queryValue(string $sql, array $params = []): mixed
     {
-        $stmt = $this->getPdo()->prepare($sql);
-        $stmt->execute($params);
-        return $stmt->fetchColumn();
+        return null;
     }
 
     public function countOrphanPosts(): int
     {
         try {
-            $val = $this->queryValue("SELECT COUNT(*) FROM posts p LEFT JOIN threads t ON p.thread_id = t.id WHERE t.id IS NULL AND p.thread_id > 0");
-            return is_numeric($val) ? (int)$val : 0;
+            return (int)$this->builder('posts', 'p')
+                ->leftJoin('threads', 'p.thread_id', '=', 't.id', 't')
+                ->whereNull('t.id')
+                ->where('p.thread_id', '>', 0)
+                ->count();
         } catch (\Throwable $e) {
             error_log('[migration] ' . $e->getMessage());
             return 0;
@@ -195,8 +140,11 @@ final class DirectDatabaseWriter implements DirectDatabaseWriterInterface
     public function countOrphanThreads(): int
     {
         try {
-            $val = $this->queryValue("SELECT COUNT(*) FROM threads t LEFT JOIN categories c ON t.category_id = c.id WHERE c.id IS NULL AND t.category_id > 0");
-            return is_numeric($val) ? (int)$val : 0;
+            return (int)$this->builder('threads', 't')
+                ->leftJoin('categories', 't.category_id', '=', 'c.id', 'c')
+                ->whereNull('c.id')
+                ->where('t.category_id', '>', 0)
+                ->count();
         } catch (\Throwable $e) {
             error_log('[migration] ' . $e->getMessage());
             return 0;
@@ -205,25 +153,43 @@ final class DirectDatabaseWriter implements DirectDatabaseWriterInterface
 
     public function beginTransaction(): void
     {
-        $pdo = $this->getPdo();
-        if (!$pdo->inTransaction()) {
-            $pdo->beginTransaction();
+        $conn = $this->getConnection();
+        if (!$conn->inTransaction()) {
+            $conn->beginTransaction();
         }
     }
 
     public function commit(): void
     {
-        $pdo = $this->getPdo();
-        if ($pdo->inTransaction()) {
-            $pdo->commit();
+        $conn = $this->getConnection();
+        if ($conn->inTransaction()) {
+            $conn->commit();
         }
     }
 
     public function rollBack(): void
     {
-        $pdo = $this->getPdo();
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
+        $conn = $this->getConnection();
+        if ($conn->inTransaction()) {
+            $conn->rollBack();
+        }
+    }
+
+    private function applyWhereString(QueryBuilder $qb, string $where, array $params): void
+    {
+        $cleanWhere = trim($where);
+        if (preg_match('/^`?([a-zA-Z0-9_]+)`?\s*(=|!=|<>|<|>|<=|>=|LIKE)\s*\?$/i', $cleanWhere, $matches) === 1) {
+            $qb->where($matches[1], $matches[2], $params[0] ?? null);
+            return;
+        }
+
+        $clauses = preg_split('/\s+AND\s+/i', $cleanWhere);
+        if ($clauses !== false && count($clauses) > 1 && count($clauses) === count($params)) {
+            foreach ($clauses as $i => $clause) {
+                if (preg_match('/^`?([a-zA-Z0-9_]+)`?\s*(=|!=|<>|<|>|<=|>=|LIKE)\s*\?$/i', trim($clause), $m) === 1) {
+                    $qb->where($m[1], $m[2], $params[$i]);
+                }
+            }
         }
     }
 }

@@ -72,7 +72,7 @@
     "integrity": {
         "algorithm": "sha256-rsa",
         "keyId": "manux-example-2026",
-        "payloadDigest": "408c99a1c99f85074cf1e6d2a79adb5e70e6a750e9c2909ccb651271eb2a29e0",
-        "signature": "ErYwH6oNMSoSMDWy/KnXnKJbwIlmW2PmhXwynWZXrE+FH7OabT69eii4oiip60xmeA4K5O75ICOCovIWO95NNin6k5bsY/HWcvd2MR/SCmH+9DsEK0NMoTEzO5QrTnIzw0pL42q5aXpIlQDwxjCWkimCa7WCIssitAwcLGGMiyXowagX9Ro9Ps1AihNAiZ49XaqO9+heeKgNHf6naPEHOo4kQoKg+cOBasTmu5Zg6gH7kYzEJUrbXMhP1pWE/MbocC/YfuNW4iHwJHqhBThpHEniAcIBqf/H+0DtKzqOnDLtT4ABje62x9oSIqxXEodATnsKHnbN2IlMNLe6piTGwQ=="
+        "payloadDigest": "ab693bc989286101099fcd40ea93ee17acb882049654b507f7c5467cd0c3bdd4",
+        "signature": "mCHvHQSW+V/367G3W5rr8msrx6rfS8mWGjVPWUTuno0EAV25FevHK6H8bFYgVtPgcOJ+ut5rWYYPSY/geAamE3aDrjTVgYS4l8KcWVBD3xJcUqOglheezGyTCBFxj6E6ZdpLhN/P29a88Vin/akj7IACoe0sDPFnItLLjiSXOozeuSU+8LlPVh+QOrAPmGTAhSEld6xHjmVOuPFJdG3XfNd6qeWeZBxMhMA/OW0d0dBdFAfGut+iVpac9mkPBt6POqIoCdEOHawLTwZEFGW19wWe3dTpshN4W5iIO+VvPjaqgYoxTpvRzsWf8ptSuHVI7FiatAYTE8cPwHxwGkaf5A=="
     }
 }

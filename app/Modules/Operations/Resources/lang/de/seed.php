@@ -85,6 +85,24 @@ return  [
     'thread_pin' => 'Themen anheften',
     'thread_view' => 'Themen anzeigen',
   ],
+  'quests' =>
+   [
+    'reply' =>
+     [
+      'description' => 'Schreibe heute 3 Antworten in Diskussionen',
+      'name' => '3 Antworten schreiben',
+    ],
+    'thread' =>
+     [
+      'description' => 'Starte heute ein neues Diskussionsthema',
+      'name' => 'Thema erstellen',
+    ],
+    'vote' =>
+     [
+      'description' => 'Gib 5 Bewertungen für Community-Inhalte ab',
+      'name' => '5 Stimmen abgeben',
+    ],
+  ],
   'roles' =>
    [
     'administrator' =>
@@ -116,6 +134,11 @@ return  [
      [
       'description' => 'Uneingeschränkte Systemverwaltung',
       'name' => 'Superadministrator',
+    ],
+    'vip' =>
+     [
+      'description' => 'Unterstützermitgliedschaft mit besonderen Privilegien',
+      'name' => 'VIP-Mitglied',
     ],
   ],
   'shop' =>

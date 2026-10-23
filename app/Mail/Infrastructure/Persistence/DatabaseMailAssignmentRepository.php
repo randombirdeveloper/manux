@@ -37,14 +37,14 @@ class DatabaseMailAssignmentRepository implements MailAssignmentRepositoryInterf
         }
     }
 
-    private function query(): QueryBuilder
+    private function assignmentQuery(): QueryBuilder
     {
         return (new QueryBuilder($this->connection))->table('mail_template_assignments');
     }
 
     public function getAssignment(string $purpose, string $tenantId = 'default'): ?MailTemplateAssignment
     {
-        $row = $this->query()
+        $row = $this->assignmentQuery()
             ->where('purpose', $purpose)
             ->where('tenant_id', $tenantId)
             ->first();
@@ -54,7 +54,7 @@ class DatabaseMailAssignmentRepository implements MailAssignmentRepositoryInterf
 
     public function getAllAssignments(string $tenantId = 'default'): array
     {
-        $rows = $this->query()
+        $rows = $this->assignmentQuery()
             ->where('tenant_id', $tenantId)
             ->get();
 
@@ -73,14 +73,14 @@ class DatabaseMailAssignmentRepository implements MailAssignmentRepositoryInterf
         $existing = $this->getAssignment($purpose, $tenantId);
 
         if ($existing !== null) {
-            $this->query()->where('id', $existing->id)->update([
+            $this->assignmentQuery()->where('id', $existing->id)->update([
                 'template_id' => $templateId,
                 'updated_at' => $now,
             ]);
             return;
         }
 
-        $this->query()->insert([
+        $this->assignmentQuery()->insert([
             'tenant_id' => $tenantId,
             'purpose' => $purpose,
             'template_id' => $templateId,
@@ -90,7 +90,7 @@ class DatabaseMailAssignmentRepository implements MailAssignmentRepositoryInterf
 
     public function isTemplateAssigned(int $templateId, string $tenantId = 'default'): bool
     {
-        return $this->query()
+        return $this->assignmentQuery()
             ->where('template_id', $templateId)
             ->where('tenant_id', $tenantId)
             ->exists();
@@ -98,7 +98,7 @@ class DatabaseMailAssignmentRepository implements MailAssignmentRepositoryInterf
 
     public function removeAssignment(string $purpose, string $tenantId = 'default'): void
     {
-        $this->query()
+        $this->assignmentQuery()
             ->where('purpose', $purpose)
             ->where('tenant_id', $tenantId)
             ->delete();

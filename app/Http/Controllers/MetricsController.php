@@ -23,13 +23,22 @@ final class MetricsController
 
     public function index(?ServerRequestInterface $request = null): ResponseInterface
     {
-        $requiredToken = (string)Config::get('telemetry.metrics_auth_token', '');
+        $requiredToken = (string)Config::get('telemetry.metrics_auth_token', $_ENV['METRICS_AUTH_TOKEN'] ?? '');
+        $isProduction = strtolower((string)($_ENV['APP_ENV'] ?? 'local')) === 'production';
+
+        if ($isProduction && $requiredToken === '') {
+            return new Psr7Response(401, ['Content-Type' => 'text/plain'], 'Unauthorized');
+        }
+
         if ($requiredToken !== '' && $request !== null) {
             $authHeader = $request->getHeaderLine('Authorization');
             $expectedBearer = 'Bearer ' . $requiredToken;
-            $queryToken = $request->getQueryParams()['token'] ?? null;
+            $queryToken = (string)($request->getQueryParams()['token'] ?? '');
 
-            if ($authHeader !== $expectedBearer && $queryToken !== $requiredToken) {
+            $validBearer = $authHeader !== '' && hash_equals($expectedBearer, $authHeader);
+            $validQuery = $queryToken !== '' && hash_equals($requiredToken, $queryToken);
+
+            if (!$validBearer && !$validQuery) {
                 return new Psr7Response(401, ['Content-Type' => 'text/plain'], 'Unauthorized');
             }
         }

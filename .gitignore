@@ -43,3 +43,6 @@ playwright-report/
 scratch/
 tests/artifacts/
 .php-cs-fixer.cache
+graphify-out/
+/storage/*.json
+*.bak

@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Commands\Conversation;
 
+use App\Core\Container;
 use App\Cqrs\CommandHandlerInterface;
 use App\Domain\Entities\Conversation;
 use App\Domain\Entities\ConversationMessage;
-use App\Domain\Repositories\ConversationRepositoryInterface;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
 use App\Modules\Messaging\Domain\Repository\ConversationMessageRepositoryInterface;
+use App\Modules\Messaging\Domain\Repository\ConversationRepositoryInterface;
 use App\Validation\Validator;
 
 class SendMessageHandler implements CommandHandlerInterface
@@ -24,8 +25,9 @@ class SendMessageHandler implements CommandHandlerInterface
         ?ConversationMessageRepositoryInterface $messages = null,
         ?Validator $validator = null
     ) {
-        $this->conversations = $conversations ?? app(ConversationRepositoryInterface::class);
-        $this->messages = $messages ?? app(ConversationMessageRepositoryInterface::class);
+        $container = Container::getInstance();
+        $this->conversations = $conversations ?? $container->get(ConversationRepositoryInterface::class);
+        $this->messages = $messages ?? $container->get(ConversationMessageRepositoryInterface::class);
         $this->validator = $validator ?? new Validator();
     }
 

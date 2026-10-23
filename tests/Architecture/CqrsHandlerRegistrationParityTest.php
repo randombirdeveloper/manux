@@ -71,6 +71,10 @@ final class CqrsHandlerRegistrationParityTest extends TestCase
         $queriesDir = $appPath . '/app/Cqrs/Queries';
 
         $queries = $this->resolveAllCqrsClasses($queriesDir, 'Query.php');
+        foreach (glob($appPath . '/app/Modules/*/Application/Query', GLOB_ONLYDIR) ?: [] as $modQueryDir) {
+            $queries = array_merge($queries, $this->resolveAllCqrsClasses($modQueryDir, 'Query.php'));
+        }
+        sort($queries);
         $this->assertNotEmpty($queries);
 
         $container = Container::getInstance();

@@ -34,6 +34,7 @@ class MybbHeaderBuilder
     {
         $dashboardRoute = route('admin.dashboard');
         $messagesRoute = route('admin.private_messages');
+        $notificationsRoute = route('notifications.index');
         $settingsRoute = route('admin.settings');
         $rolesRoute = route('admin.roles');
         $logoutRoute = route('admin.logout');
@@ -170,7 +171,7 @@ ITEM;
                     </div>
                     <div id="mybb-notifications-list" class="divide-y border-dark-border max-h-80 overflow-y-auto"></div>
                     <div class="p-2.5 bg-black/30 border-t border-dark-border text-center">
-                        <a href="{$messagesRoute}" class="block w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-dark-bg hover:bg-dark-hover border border-dark-border text-center transition-all no-underline">
+                        <a href="{$notificationsRoute}" class="block w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-dark-bg hover:bg-dark-hover border border-dark-border text-center transition-all no-underline">
                             {$viewAllNotificationsText} <i class="fa-solid fa-arrow-right text-[10px] ml-1 text-dark-muted"></i>
                         </a>
                     </div>

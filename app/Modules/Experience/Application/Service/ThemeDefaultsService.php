@@ -17,14 +17,15 @@ class ThemeDefaultsService
     public const SECTION = 'defaults';
     public const KEY_CONFIG = 'config';
 
-    public const VALID_MODES = ['midnight', 'light', 'dark', 'ocean'];
-    public const VALID_ACCENTS = ['crimson', 'emerald', 'indigo', 'amber', 'cyan'];
+    public const VALID_MODES = ['midnight', 'light', 'dark', 'ocean', 'clean-daylight', 'warm-paper', 'cool-frost', 'zenith-dark', 'slate-dark', 'obsidian', 'daylight'];
+    public const VALID_ACCENTS = ['crimson', 'emerald', 'indigo', 'amber', 'cyan', 'blue', 'sky', 'violet', 'teal', 'slate'];
     public const VALID_DENSITIES = ['compact', 'comfortable', 'spacious', 'normal'];
     public const VALID_FONT_SCALES = ['sm', 'md', 'lg', 'small', 'medium', 'large'];
     public const VALID_OPTIMIZATIONS = ['off', 'low', 'medium', 'high', 'auto'];
 
     private EntityStoreInterface $entityStore;
     private \App\View\Theme\ThemeSettingsSchema $settingsSchema;
+    private static ?\WeakMap $cache = null;
 
     public function __construct(EntityStoreInterface|Connection|null $entityStoreOrConnection = null)
     {
@@ -45,6 +46,13 @@ class ThemeDefaultsService
 
     public function getDefaults(string $themeName = 'default', string $tenantId = 'default'): array
     {
+        self::$cache ??= new \WeakMap();
+        $cacheKey = "{$themeName}:{$tenantId}";
+        $storeCache = self::$cache[$this->entityStore] ?? [];
+        if (array_key_exists($cacheKey, $storeCache)) {
+            return $storeCache[$cacheKey];
+        }
+
         $record = $this->entityStore->findOneBy(ThemeCustomization::class, [
             'theme_name' => $themeName,
             'tenant_id' => $tenantId,
@@ -62,6 +70,9 @@ class ThemeDefaultsService
             }
             $defaults['version'] = $record->version;
         }
+
+        $storeCache[$cacheKey] = $defaults;
+        self::$cache[$this->entityStore] = $storeCache;
 
         return $defaults;
     }
@@ -102,6 +113,7 @@ class ThemeDefaultsService
         $record->updated_at = date('Y-m-d H:i:s');
 
         $this->entityStore->save($record);
+        self::$cache = new \WeakMap();
 
         return $nextVersion;
     }
@@ -122,6 +134,10 @@ class ThemeDefaultsService
 
         if (array_key_exists('accent', $payload)) {
             $accent = strtolower(trim((string)$payload['accent']));
+            if ($accent === 'custom' && !empty($payload['custom_accent_hex'])) {
+                $accent = strtolower(trim((string)$payload['custom_accent_hex']));
+                $payload['accent'] = $accent;
+            }
             if (!in_array($accent, self::VALID_ACCENTS, true) && !preg_match('/^#[0-9a-fA-F]{6}$/', $accent)) {
                 $errors['accent'] = [__('validation.in', ['field' => 'accent'])];
             } else {

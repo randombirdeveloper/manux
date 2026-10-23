@@ -23,39 +23,43 @@ export class PostbitReplyEditor {
 
     let previewDebounceTimer = null;
 
-    if (replyTextarea && !replyTextarea.dataset.draftBound) {
+    if (replyTextarea && (!replyTextarea.__draftBound || !replyTextarea.dataset.draftBound)) {
+      const alreadyBound = !!replyTextarea.__draftBound;
+      replyTextarea.__draftBound = true;
       replyTextarea.dataset.draftBound = 'true';
       const savedDraft = localStorage.getItem(draftStorageKey);
       if (savedDraft && !replyTextarea.value.trim()) {
         replyTextarea.value = savedDraft;
       }
 
-      replyTextarea.addEventListener('input', () => {
-        const container = document.querySelector('#reply-form-status-container');
-        if (container && replyTextarea.value.trim()) {
-          container.innerHTML = '';
-        }
-        const val = replyTextarea.value;
-        if (val.trim()) {
-          localStorage.setItem(draftStorageKey, val);
-        } else {
-          localStorage.removeItem(draftStorageKey);
-        }
+      if (!alreadyBound) {
+        replyTextarea.addEventListener('input', () => {
+          const container = document.querySelector('#reply-form-status-container');
+          if (container && replyTextarea.value.trim()) {
+            container.innerHTML = '';
+          }
+          const val = replyTextarea.value;
+          if (val.trim()) {
+            localStorage.setItem(draftStorageKey, val);
+          } else {
+            localStorage.removeItem(draftStorageKey);
+          }
 
-        const previewBox = document.querySelector('#reply-preview-box');
-        if (previewBox && !previewBox.classList.contains('hidden') && !previewBox.hidden) {
-          clearTimeout(previewDebounceTimer);
-          previewDebounceTimer = setTimeout(() => {
-            PostbitReplyPreview.renderReplyPreview(previewBox, val.trim());
-          }, 250);
-        }
-      });
+          const previewBox = document.querySelector('#reply-preview-box');
+          if (previewBox && !previewBox.classList.contains('hidden') && !previewBox.hidden) {
+            clearTimeout(previewDebounceTimer);
+            previewDebounceTimer = setTimeout(() => {
+              PostbitReplyPreview.renderReplyPreview(previewBox, val.trim());
+            }, 250);
+          }
+        });
+      }
     }
 
     const attachmentsInput = document.querySelector('#reply-attachments-input') || document.querySelector('#reply-attachments');
     const attachmentsNamesContainer = document.querySelector('#reply-attachments-names');
-    if (attachmentsInput && attachmentsNamesContainer && !attachmentsInput.dataset.bound) {
-      attachmentsInput.dataset.bound = 'true';
+    if (attachmentsInput && attachmentsNamesContainer && !attachmentsInput.__bound) {
+      attachmentsInput.__bound = true;
       attachmentsInput.addEventListener('change', () => {
         attachmentsNamesContainer.innerHTML = '';
         if (!attachmentsInput.files || attachmentsInput.files.length === 0) return;
@@ -74,8 +78,8 @@ export class PostbitReplyEditor {
       });
     }
 
-    if (replyForm && !replyForm.dataset.submitBound) {
-      replyForm.dataset.submitBound = 'true';
+    if (replyForm && !replyForm.__submitBound) {
+      replyForm.__submitBound = true;
       replyForm.addEventListener('submit', (e) => PostbitReplyEditor.handleReplySubmit(e, replyForm, draftStorageKey));
       document.addEventListener('guest:nickname-saved', (evt) => {
         const nick = evt.detail?.nickname;

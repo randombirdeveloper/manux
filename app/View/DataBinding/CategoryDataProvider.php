@@ -146,11 +146,90 @@ class CategoryDataProvider implements DataProviderInterface
 
         try {
             $counts = $this->resolveCategoryCounts()?->countsByCategory() ?? [];
+            $allCats = $this->resolveRepository()?->findBy(['is_active' => 1]) ?? [];
+            $childrenByParent = [];
+            foreach ($allCats as $c) {
+                if (is_object($c)) {
+                    $pid = (int)($c->parent_id ?? 0);
+                    $cid = (int)($c->id ?? 0);
+                    if ($pid > 0 && $cid > 0) {
+                        $childrenByParent[$pid][] = $cid;
+                    }
+                }
+            }
+            $sumCounts = function (int $catId, array &$visited = []) use (&$sumCounts, $counts, $childrenByParent): array {
+                if (isset($visited[$catId])) {
+                    return ['threads' => 0, 'posts' => 0];
+                }
+                $visited[$catId] = true;
+                $t = (int)($counts[$catId]['threads'] ?? 0);
+                $p = (int)($counts[$catId]['posts'] ?? 0);
+                foreach ($childrenByParent[$catId] ?? [] as $childId) {
+                    $sub = $sumCounts($childId, $visited);
+                    $t += $sub['threads'];
+                    $p += $sub['posts'];
+                }
+                return ['threads' => $t, 'posts' => $p];
+            };
+
+            $thRepo = function_exists('app') && app()->has(\App\Domain\Repositories\ThreadRepositoryInterface::class)
+                ? app(\App\Domain\Repositories\ThreadRepositoryInterface::class)
+                : null;
+            $uRepo = function_exists('app') && app()->has(\App\Domain\Repositories\UserRepositoryInterface::class)
+                ? app(\App\Domain\Repositories\UserRepositoryInterface::class)
+                : null;
+
             foreach ($categories as $cat) {
                 if (is_object($cat)) {
                     $id = (int)($cat->id ?? 0);
-                    $cat->threads_count = (int)($counts[$id]['threads'] ?? 0);
-                    $cat->posts_count = (int)($counts[$id]['posts'] ?? 0);
+                    $aggregated = $id > 0 ? $sumCounts($id) : ['threads' => 0, 'posts' => 0];
+                    $cat->threads_count = $aggregated['threads'];
+                    $cat->posts_count = $aggregated['posts'];
+
+                    if ($cat->threads_count === 0) {
+                        $cat->last_thread_id = 0;
+                        $cat->has_checked_last_thread = true;
+                    } elseif ((int)($cat->last_thread_id ?? 0) === 0 && $thRepo !== null && $id > 0) {
+                        try {
+                            $latestTh = method_exists($thRepo, 'findByCategory')
+                                ? $thRepo->findByCategory($id, 1)
+                                : $thRepo->findBy(['category_id' => $id], ['created_at' => 'DESC'], 1);
+                            if (empty($latestTh) && !empty($childrenByParent[$id])) {
+                                foreach ($childrenByParent[$id] as $childId) {
+                                    $subTh = method_exists($thRepo, 'findByCategory')
+                                        ? $thRepo->findByCategory($childId, 1)
+                                        : $thRepo->findBy(['category_id' => $childId], ['created_at' => 'DESC'], 1);
+                                    if (!empty($subTh[0])) {
+                                        if (empty($latestTh[0]) || strcmp((string)($subTh[0]->created_at ?? ''), (string)($latestTh[0]->created_at ?? '')) > 0) {
+                                            $latestTh = $subTh;
+                                        }
+                                    }
+                                }
+                            }
+                            if (!empty($latestTh[0])) {
+                                $tObj = $latestTh[0];
+                                $lastThreadId = (int)($tObj->id ?? 0);
+                                $lastThreadTitle = (string)($tObj->title ?? '');
+                                $lastThreadSlug = (string)($tObj->slug ?? (string)$lastThreadId);
+                                $lastThreadAuthor = trim((string)($tObj->author_name ?? ($tObj->username ?? '')));
+                                $tUserId = (int)($tObj->user_id ?? 0);
+                                if ($lastThreadAuthor === '' && $tUserId > 0 && $uRepo !== null) {
+                                    $uObj = $uRepo->find($tUserId);
+                                    if ($uObj !== null) {
+                                        $lastThreadAuthor = trim((string)($uObj->username ?? ''));
+                                    }
+                                }
+                                $cat->last_thread_id = $lastThreadId;
+                                $cat->last_thread_title = $lastThreadTitle;
+                                $cat->last_thread_slug = $lastThreadSlug;
+                                $cat->last_post_author = $lastThreadAuthor;
+                                $cat->last_post_username = $lastThreadAuthor;
+                            }
+                        } catch (Throwable $e) {
+                            $this->logger?->warning($e->getMessage(), ['provider' => 'category_last_thread']);
+                        }
+                        $cat->has_checked_last_thread = true;
+                    }
                 }
             }
         } catch (Throwable $e) {

@@ -98,11 +98,11 @@ final class ForumOverviewComponent extends AbstractComponent
         }
 
         if (function_exists('app') && app()->has(OverviewDataService::class)) {
-            return app(OverviewDataService::class);
+            return $this->dataService = app(OverviewDataService::class);
         }
 
         if (Container::getInstance()->has(OverviewDataService::class)) {
-            return Container::getInstance()->get(OverviewDataService::class);
+            return $this->dataService = Container::getInstance()->get(OverviewDataService::class);
         }
 
         return null;

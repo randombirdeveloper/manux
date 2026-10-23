@@ -1,0 +1,167 @@
+{% set settings = settings ?? {} %}
+{% set categories = categories ?? {} %}
+{% set thirdPartyProviders = thirdPartyProviders ?? [] %}
+{% set currentConsent = currentConsent ?? null %}
+{% set hasValidConsent = (hasValidConsent is defined and hasValidConsent) %}
+{% set position = settings['banner_position'] ?? 'bottom_bar' %}
+{% set consentMode = settings['consent_mode'] ?? 'advanced' %}
+{% set policyVersion = settings['policy_version'] ?? '1.0' %}
+{% set expiryDays = settings['cookie_expiry_days'] ?? '365' %}
+{% set showFloating = (settings['show_floating_trigger'] ?? '1') == '1' %}
+{% set thirdPartyGate = (settings['third_party_gate_enabled'] ?? '1') == '1' %}
+
+<div id="kvkk-consent-root"
+     class="kvkk-consent-root"
+     data-api-save="{{ sanitize(endpoint_url('api.v1.cookie_consent.save')) }}"
+     data-api-status="{{ sanitize(endpoint_url('api.v1.cookie_consent.status')) }}"
+     data-policy-version="{{ sanitize(policyVersion) }}"
+     data-expiry-days="{{ sanitize(expiryDays) }}"
+     data-consent-mode="{{ sanitize(consentMode) }}"
+     data-third-party-gate="{{ thirdPartyGate ? '1' : '0' }}"
+     data-has-server-consent="{{ hasValidConsent ? '1' : '0' }}"
+     data-toast-saved="{{ sanitize(__('cookie_consent.consent_saved_toast')) }}">
+
+    <aside id="kvkk-notice-bar"
+           class="kvkk-banner kvkk-banner--{{ sanitize(position) }} {{ hasValidConsent ? 'kvkk-hidden' : '' }}"
+           role="region"
+           aria-label="{{ sanitize(__('cookie_consent.banner_title')) }}">
+        <div class="kvkk-banner__inner">
+            <div class="kvkk-banner__content">
+                <span class="kvkk-banner__icon" aria-hidden="true">
+                    <i class="fa-solid fa-cookie-bite"></i>
+                </span>
+                <div class="kvkk-banner__text">
+                    <span class="kvkk-banner__desc">{{ sanitize(__('cookie_consent.banner_description')) }}</span>
+                    <span class="kvkk-banner__links">
+                        <a href="{{ sanitize(route('legal.kvkk')) }}" class="kvkk-banner__link">{{ sanitize(__('cookie_consent.footer_kvkk_link')) }}</a>
+                        <span class="kvkk-banner__sep" aria-hidden="true">&middot;</span>
+                        <a href="{{ sanitize(route('legal.cookies')) }}" class="kvkk-banner__link">{{ sanitize(__('cookie_consent.footer_cookies_link')) }}</a>
+                    </span>
+                </div>
+            </div>
+
+            <div class="kvkk-banner__actions">
+                <button type="button" class="kvkk-btn kvkk-btn--primary" data-kvkk-action="accept_all">
+                    <i class="fa-solid fa-check" aria-hidden="true"></i>
+                    <span>{{ sanitize(__('cookie_consent.btn_accept_all')) }}</span>
+                </button>
+                {% if consentMode == 'advanced' %}
+                <button type="button" class="kvkk-btn kvkk-btn--secondary" data-kvkk-action="reject_optional">
+                    <span>{{ sanitize(__('cookie_consent.btn_reject_optional')) }}</span>
+                </button>
+                {% endif %}
+                <button type="button" class="kvkk-btn kvkk-btn--outline" data-kvkk-open-modal="true" title="{{ sanitize(__('cookie_consent.btn_manage_preferences')) }}" aria-label="{{ sanitize(__('cookie_consent.btn_manage_preferences')) }}">
+                    <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+                    <span>{{ sanitize(__('cookie_consent.btn_manage_preferences')) }}</span>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    {% if showFloating %}
+    <button type="button"
+            id="kvkk-floating-trigger"
+            class="kvkk-floating-trigger {{ hasValidConsent ? '' : 'kvkk-hidden' }}"
+            data-kvkk-open-modal="true"
+            title="{{ sanitize(__('cookie_consent.floating_trigger_label')) }}"
+            aria-label="{{ sanitize(__('cookie_consent.floating_trigger_label')) }}">
+        <i class="fa-solid fa-cookie-bite" aria-hidden="true"></i>
+    </button>
+    {% endif %}
+
+    <div id="kvkk-consent-modal"
+         class="kvkk-modal kvkk-hidden"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="kvkk-modal-title">
+        <div class="kvkk-modal__backdrop" data-kvkk-close-modal="true"></div>
+        <div class="kvkk-modal__dialog">
+            <div class="kvkk-modal__header">
+                <div class="kvkk-modal__title-wrap">
+                    <span class="kvkk-modal__icon">
+                        <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                    </span>
+                    <div>
+                        <h2 id="kvkk-modal-title" class="kvkk-modal__title">{{ sanitize(__('cookie_consent.modal_title')) }}</h2>
+                        <span class="kvkk-modal__version">{{ sanitize(__('cookie_consent.policy_version_label')) }}: v{{ sanitize(policyVersion) }}</span>
+                    </div>
+                </div>
+                <button type="button" class="kvkk-modal__close" data-kvkk-close-modal="true" aria-label="{{ sanitize(__('cookie_consent.btn_close')) }}">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <div class="kvkk-modal__body">
+                <p class="kvkk-modal__subtitle">{{ sanitize(__('cookie_consent.modal_subtitle')) }}</p>
+
+                <div class="kvkk-category-list">
+                    {% for catKey, cat in categories %}
+                    {% set isChecked = cat['required'] ? true : (currentConsent is not null and (currentConsent[catKey] ?? false)) %}
+                    <div class="kvkk-category-card" data-category-card="{{ sanitize(catKey) }}">
+                        <div class="kvkk-category-card__header">
+                            <div class="kvkk-category-card__info">
+                                <i class="fa-solid {{ sanitize(cat['icon']) }} kvkk-category-card__icon" aria-hidden="true"></i>
+                                <h3 class="kvkk-category-card__title">{{ sanitize(__(cat['title_key'])) }}</h3>
+                                {% if cat['required'] %}
+                                    <span class="kvkk-pill kvkk-pill--emerald">{{ sanitize(__('cookie_consent.always_active')) }}</span>
+                                {% else %}
+                                    <span class="kvkk-pill kvkk-pill--muted">{{ sanitize(__('cookie_consent.optional_badge')) }}</span>
+                                {% endif %}
+                            </div>
+                            <label class="kvkk-switch" aria-label="{{ sanitize(__(cat['title_key'])) }}">
+                                <input type="checkbox"
+                                       class="kvkk-switch__input"
+                                       data-kvkk-category="{{ sanitize(catKey) }}"
+                                       {{ isChecked ? 'checked' : '' }}
+                                       {{ cat['required'] ? 'disabled' : '' }}>
+                                <span class="kvkk-switch__slider"></span>
+                            </label>
+                        </div>
+                        <p class="kvkk-category-card__desc">{{ sanitize(__(cat['desc_key'])) }}</p>
+                        <div class="kvkk-category-card__basis">
+                            <strong>{{ sanitize(__('cookie_consent.legal_basis_prefix')) }}</strong>
+                            <span>{{ sanitize(__(cat['legal_basis_key'])) }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                {% if thirdPartyProviders is not empty %}
+                <div class="kvkk-third-party-box">
+                    <h4 class="kvkk-third-party-box__title">
+                        <i class="fa-solid fa-photo-film" aria-hidden="true"></i>
+                        <span>{{ sanitize(__('cookie_consent.third_party_section_title')) }}</span>
+                    </h4>
+                    <p class="kvkk-third-party-box__desc">{{ sanitize(__('cookie_consent.third_party_section_desc')) }}</p>
+                    <div class="kvkk-provider-tags">
+                        {% for provider in thirdPartyProviders %}
+                        <span class="kvkk-provider-tag">
+                            <i class="{{ sanitize(provider['icon']) }}" aria-hidden="true"></i>
+                            <span>{{ sanitize(provider['name']) }}</span>
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="kvkk-modal__footer">
+                <div class="kvkk-modal__footer-left">
+                    <button type="button" class="kvkk-btn kvkk-btn--secondary" data-kvkk-action="reject_optional">
+                        {{ sanitize(__('cookie_consent.btn_reject_optional')) }}
+                    </button>
+                </div>
+                <div class="kvkk-modal__footer-right">
+                    <button type="button" class="kvkk-btn kvkk-btn--outline" data-kvkk-action="save_custom">
+                        <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                        <span>{{ sanitize(__('cookie_consent.btn_save_preferences')) }}</span>
+                    </button>
+                    <button type="button" class="kvkk-btn kvkk-btn--primary" data-kvkk-action="accept_all">
+                        <i class="fa-solid fa-check" aria-hidden="true"></i>
+                        <span>{{ sanitize(__('cookie_consent.btn_accept_all')) }}</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

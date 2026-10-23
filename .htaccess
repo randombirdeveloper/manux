@@ -1,7 +1,8 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    RewriteRule ^(\.env|\.git|app|bootstrap|config|database|docs|framework|plugins|storage|tests|vendor|bin|docker|Dockerfile|docker-compose|Makefile|composer\.(json|lock)|package\.(json|lock)|phpunit\.xml) - [F,L,NC]
+    RewriteRule (^|/)\. - [F,L]
+    RewriteRule ^(\.env|\.git|app|bootstrap|config|database|docs|extensions|framework|plugins|resources|routes|services|storage|tests|themes|vendor|bin|docker|Dockerfile|docker-compose|Makefile|manux|server\.php|routes\.manifest\.json|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|phpstan\.neon) - [F,L,NC]
 
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 

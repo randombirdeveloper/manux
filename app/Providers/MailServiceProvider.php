@@ -20,8 +20,10 @@ use App\Mail\Infrastructure\Persistence\DatabaseMailAssignmentRepository;
 use App\Mail\Infrastructure\Persistence\DatabaseMailTemplateRepository;
 use App\Notifications\Drivers\DisabledMailer;
 use App\Notifications\Drivers\LogMailer;
+use App\Notifications\Drivers\NativeMailer;
 use App\Notifications\Drivers\SmtpMailer;
 use App\Notifications\MailerInterface;
+use App\Enums\MailDriver;
 use Psr\Log\LoggerInterface;
 
 final class MailServiceProvider extends ServiceProvider
@@ -33,17 +35,20 @@ final class MailServiceProvider extends ServiceProvider
         }
         $this->container->singleton(MailerInterface::class, function (): MailerInterface {
             $config = (array) \App\Core\Config::get('mail', []);
-            $driver = $config['driver'] ?? 'disabled';
+            $driver = MailDriver::fromConfig((string)($config['driver'] ?? 'disabled'));
             $environment = strtolower((string)($_ENV['APP_ENV'] ?? 'production'));
 
-            if ($driver === 'smtp') {
+            if ($driver === MailDriver::Smtp) {
                 return new SmtpMailer(
                     is_array($config['smtp'] ?? null) ? $config['smtp'] : [],
                     null,
                     $this->container->has(LoggerInterface::class) ? $this->container->get(LoggerInterface::class) : null
                 );
             }
-            if ($driver === 'log' && $environment !== 'production') {
+            if ($driver === MailDriver::Native || $driver === MailDriver::Sendmail) {
+                return new NativeMailer();
+            }
+            if ($driver === MailDriver::Log && $environment !== 'production') {
                 $logger = $this->container->has(\App\Logging\Logger::class)
                     ? $this->container->get(\App\Logging\Logger::class)
                     : new \App\Logging\Logger();

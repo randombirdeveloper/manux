@@ -7,6 +7,7 @@ namespace App\Core;
 final class FileLoader
 {
     private static ?array $registry = null;
+    private static array $requiredValues = [];
 
     public static function load(string $nameOrPath, array $variables = []): mixed
     {
@@ -15,10 +16,15 @@ final class FileLoader
             return [];
         }
 
-        return (static function (string $__path, array $__variables): mixed {
+        $realPath = realpath($resolvedPath) ?: $resolvedPath;
+
+        $result = (static function (string $__path, array $__variables): mixed {
             extract($__variables, EXTR_SKIP);
             return require $__path;
         })($resolvedPath, $variables);
+
+        self::$requiredValues[$realPath] = $result;
+        return $result;
     }
 
     public static function path(string $nameOrPath): string
@@ -84,10 +90,28 @@ final class FileLoader
             return [];
         }
 
-        return (static function (string $__path, array $__variables): mixed {
+        $realPath = realpath($resolvedPath) ?: $resolvedPath;
+        if (array_key_exists($realPath, self::$requiredValues)) {
+            return self::$requiredValues[$realPath];
+        }
+
+        $result = (static function (string $__path, array $__variables): mixed {
             extract($__variables, EXTR_SKIP);
             return require_once $__path;
         })($resolvedPath, $variables);
+
+        if ($result === true) {
+            $content = (string)@file_get_contents($resolvedPath);
+            if (str_contains($content, 'return ') && !preg_match('/\b(class|interface|trait|enum|function)\b/i', $content)) {
+                $result = (static function (string $__path, array $__variables): mixed {
+                    extract($__variables, EXTR_SKIP);
+                    return require $__path;
+                })($resolvedPath, $variables);
+            }
+        }
+
+        self::$requiredValues[$realPath] = $result;
+        return $result;
     }
 
     public static function include(string $nameOrPath, array $data = []): void

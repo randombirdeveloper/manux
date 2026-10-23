@@ -50,10 +50,14 @@ class AdminMemberController extends AbstractAdminController
             ->addStatCard($this->trans('admin.modules.members.stat_banned'), $stats['banned'], 'fa-user-slash', 'rose')
             ->addStatCard($this->trans('admin.modules.members.stat_admins'), $stats['admins'], 'fa-user-shield', 'purple')
             ->addColumn('id', $this->trans('admin.common.id'), null, 'left')
-            ->addColumn('username', $this->trans('admin.modules.members.username'), function ($val) {
+            ->addColumn('username', $this->trans('admin.modules.members.username'), function ($val, $row) {
                 $initials = mb_strtoupper(mb_substr((string)$val, 0, 2, 'UTF-8'), 'UTF-8');
+                $avatarUrl = (string)($row['avatar_url'] ?? '');
+                $avatarHtml = $avatarUrl !== ''
+                    ? "<img src='" . sanitize($avatarUrl) . "' alt='" . sanitize((string)$val) . "' class='w-8 h-8 rounded-full object-cover border border-brand-600/40 flex-shrink-0' loading='lazy'>"
+                    : "<div class='w-8 h-8 rounded-full bg-brand-600/20 border border-brand-600/40 text-brand-400 font-bold text-xs flex items-center justify-center flex-shrink-0'>{$initials}</div>";
                 return "<div class='flex items-center gap-3'>
-                    <div class='w-8 h-8 rounded-full bg-brand-600/20 border border-brand-600/40 text-brand-400 font-bold text-xs flex items-center justify-center flex-shrink-0'>{$initials}</div>
+                    {$avatarHtml}
                     <span class='text-white font-bold'>" . sanitize((string)$val) . "</span>
                 </div>";
             })
@@ -110,9 +114,11 @@ class AdminMemberController extends AbstractAdminController
 
         foreach ($users as $user) {
             if ($user instanceof User) {
+                $avatarUrl = \App\Core\UploadPathConfig::getAvatarUrl($user->avatar);
                 $tableBuilder->addRow([
                     'id' => $user->id,
                     'username' => $user->username,
+                    'avatar_url' => $avatarUrl !== '/assets/avatars/default.png' ? $avatarUrl : '',
                     'email' => $user->email,
                     'role' => $user->role_id,
                     'role_id' => $user->role_id,
@@ -165,6 +171,7 @@ class AdminMemberController extends AbstractAdminController
                 'email' => $email,
                 'password' => $password,
                 'role_id' => $roleId,
+                'actor_id' => $this->getAuthenticatedUserId($request),
             ]);
             $this->flashSuccess($this->trans('admin.common.success'));
         }
@@ -192,6 +199,7 @@ class AdminMemberController extends AbstractAdminController
     public function update(Psr7Request $request, int $id): Psr7Response
     {
         $body = $this->getRequestBody($request);
+        $body['actor_id'] = $this->getAuthenticatedUserId($request);
         $this->commandService->update($id, $body);
         $this->flashSuccess($this->trans('admin.common.success'));
 

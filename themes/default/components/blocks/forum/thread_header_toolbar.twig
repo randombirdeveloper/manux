@@ -1,0 +1,59 @@
+<div class='thread-toolbar'>
+    {% if has_search %}
+        <form action='{{ search_action }}' method='GET' class='thread-toolbar__search' role='search'>
+            <i class='fa-solid fa-magnifying-glass' aria-hidden='true'></i>
+            <input type='search' name='q' class='thread-toolbar__search-input' aria-label='{{ search_placeholder }}' placeholder='{{ search_placeholder }}' autocomplete='off' required />
+            <input type='hidden' name='scope' value='thread' />
+            <input type='hidden' name='thread_id' value='{{ thread_id }}' />
+            <button type='submit' class='btn thread-toolbar__search-button'>
+                {{ search_btn_text }}
+            </button>
+        </form>
+    {% endif %}
+    {% if show_layout_switch %}
+        <div class='postbit-layout-switch thread-toolbar__layout-switch' role='group' aria-label='{{ layout_label }}'>
+            {% for mode in layout_modes %}
+                <button type='button' class='postbit-layout-switch__button thread-toolbar__layout-btn' data-postbit-mode='{{ mode.key }}' aria-controls='thread-posts-flow' aria-pressed='{{ mode.pressed }}' title='{{ mode.description }}'>
+                    <i class='fa-solid fa-{{ mode.icon }}' aria-hidden='true'></i>
+                    <span>{{ mode.name }}</span>
+                </button>
+            {% endfor %}
+        </div>
+    {% endif %}
+    {% if has_actions %}
+        <div class='thread-header-actions'>
+            {% if current_user_id > 0 %}
+                <button type='button' class='btn btn--outline thread-toolbar__action{{ is_subscribed ? ' is-active' : '' }}' data-action='follow-thread' data-thread-id='{{ thread_id }}' data-subscribed='{{ subscribed_attr }}' data-follow-label='{{ follow_text }}' data-unfollow-label='{{ unfollow_text }}' title='{{ follow_label }}' aria-label='{{ follow_label }}' aria-pressed='{{ subscribed_attr }}'>
+                    <i class='{{ follow_icon }} text-xs' aria-hidden='true'></i><span>{{ follow_label }}</span>
+                </button>
+                <button type='button' class='btn btn--outline thread-toolbar__action{{ (is_bookmarked ?? false) ? ' active' : '' }}' data-toggle-bookmark data-thread-id='{{ thread_id }}' title='{{ bookmark_text ?? '' }}' aria-label='{{ bookmark_text ?? '' }}'>
+                    <i class='{{ bookmark_icon ?? 'fa-regular fa-star' }} text-xs' aria-hidden='true'></i>
+                </button>
+            {% endif %}
+            {% if share_plugin_html != '' %}
+                <div class='thread-share-wrap relative inline-block'>
+                    <button type='button' class='btn btn--outline thread-toolbar__action' data-action='toggle-share-menu' data-url='{{ thread_url }}' title='{{ share_text }}' aria-label='{{ share_text }}' aria-expanded='false' aria-haspopup='true'>
+                        <i class='fa-solid fa-share-nodes text-xs' aria-hidden='true'></i><span>{{ share_text }}</span>
+                    </button>
+                    {{ share_plugin_html|raw }}
+                </div>
+            {% else %}
+                <button type='button' class='btn btn--outline thread-toolbar__action' data-action='share' data-url='{{ thread_url }}' title='{{ share_text }}' aria-label='{{ share_text }}'>
+                    <i class='fa-solid fa-share-nodes text-xs' aria-hidden='true'></i><span>{{ share_text }}</span>
+                </button>
+            {% endif %}
+            {% if not is_locked %}
+                {% if can_reply %}
+                    <a href='#reply-editor' class='btn btn--primary thread-toolbar__action'>
+                        <i class='fa-solid fa-reply text-xs' aria-hidden='true'></i><span>{{ reply_text }}</span>
+                    </a>
+                {% elseif is_guest %}
+                    <a href='{{ login_url }}' class='btn btn--primary thread-toolbar__action'>
+                        <i class='fa-solid fa-reply text-xs' aria-hidden='true'></i><span>{{ reply_text }}</span>
+                    </a>
+                {% endif %}
+            {% endif %}
+            {{ slot_actions_html|raw }}
+        </div>
+    {% endif %}
+</div>

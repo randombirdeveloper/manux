@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Discovery\DTO;
 
+use App\Modules\Discovery\Domain\Enums\SearchMode;
+
 final class SearchRequest
 {
     public function __construct(
@@ -21,7 +23,8 @@ final class SearchRequest
         public readonly ?bool $unanswered = null,
         public readonly ?bool $hasAttachments = null,
         public readonly string $view = 'compact',
-        public readonly ?string $validationError = null
+        public readonly ?string $validationError = null,
+        public readonly SearchMode $mode = SearchMode::KEYWORD
     ) {
     }
 
@@ -150,6 +153,9 @@ final class SearchRequest
         $rawView = $params['view'] ?? 'compact';
         $view = in_array($rawView, ['card', 'compact'], true) ? $rawView : 'compact';
 
+        $rawMode = is_string($params['mode'] ?? null) ? strtolower(trim($params['mode'])) : '';
+        $mode = SearchMode::tryFrom($rawMode) ?? SearchMode::KEYWORD;
+
         return new self(
             query: $cleanQuery,
             scope: $scope,
@@ -164,7 +170,9 @@ final class SearchRequest
             hasSolution: $hasSolution,
             unanswered: $unanswered,
             hasAttachments: $hasAttachments,
-            view: $view
+            view: $view,
+            mode: $mode
         );
     }
 }
+

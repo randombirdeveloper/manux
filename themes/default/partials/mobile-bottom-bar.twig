@@ -6,6 +6,7 @@
 {% set pageNavigation = [] %}
 {% endif %}
 {% set isHome = (pageNavigation['home'] is not empty) %}
+{% set isCategories = (pageNavigation['categories'] is not empty) %}
 {% set isSearch = (pageNavigation['search'] is not empty) %}
 {% set isCreate = (pageNavigation['create'] is not empty) %}
 {% set isNotifications = (pageNavigation['notifications'] is not empty) %}
@@ -68,7 +69,7 @@
             {% endif %}
         </a>
     {% else %}
-        <a href="{{ sanitize(route('login')  ~  '?return_to='  ~  urlencode(route('notifications.index'))) }}"
+        <a href="{{ sanitize(route('login') ~ '?return_to=' ~ urlencode(route('notifications.index'))) }}"
            class="mobile-bottom-bar-item {{ isNotifications ? 'active' : '' }}"
            data-nav-target="notifications"
            {{ isNotifications ? 'aria-current="page"' : '' }}

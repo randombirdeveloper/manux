@@ -98,14 +98,23 @@ final class PluginViewComposer
     {
         StyleLoader::getInstance()->enqueue('blog_css')->enqueue('blog_js');
         $post = $data['post'] ?? null;
-        if (is_object($post)) {
-            if (isset($post->content_html) && $post->content_html instanceof SafeHtml) {
-                $renderedContent = $post->content_html->toHtml();
-            } else {
-                $rawContent = (string)(method_exists($post, 'getContent') ? $post->getContent() : ($post->content ?? ''));
-                $renderedContent = (new MarkdownEditorFormatter())->render($rawContent)->toHtml();
+        if (isset($data['renderedContent']) && $data['renderedContent'] instanceof SafeHtml) {
+            $data['renderedContent'] = $data['renderedContent']->toHtml();
+        } elseif (!isset($data['renderedContent']) || trim((string)$data['renderedContent']) === '') {
+            if (is_object($post)) {
+                if (isset($post->content_html) && $post->content_html instanceof SafeHtml) {
+                    $renderedContent = $post->content_html->toHtml();
+                } else {
+                    $revision = $data['revision']
+                        ?? (method_exists($post, 'getLiveRevision') ? $post->getLiveRevision() : null)
+                        ?? (method_exists($post, 'getCurrentRevision') ? $post->getCurrentRevision() : null);
+                    $rawContent = (string)(is_object($revision) && method_exists($revision, 'getContent')
+                        ? $revision->getContent()
+                        : (method_exists($post, 'getContent') ? $post->getContent() : ($post->content ?? '')));
+                    $renderedContent = (new MarkdownEditorFormatter())->renderBlog($rawContent);
+                }
+                $data['renderedContent'] = $renderedContent;
             }
-            $data['renderedContent'] = $renderedContent;
         }
         $commentToolbarHtml = '';
         if (class_exists(Hook::class)) {

@@ -41,6 +41,10 @@ if (is_dir($sourceRoot)) {
                 mkdir($targetDirectory, 0775, true);
             }
             file_put_contents($targetPath, $contents);
+            $unhashedPath = $publicRoot . '/dist/' . $relative;
+            if ($unhashedPath !== $targetPath) {
+                file_put_contents($unhashedPath, $contents);
+            }
         }
 
         $assets[$relative] = [
@@ -155,7 +159,10 @@ if (!$isDryRun) {
     rename($tmpManifest, $manifestFile);
 }
 
-$activeFiles = array_column($assets, 'file');
+$activeFiles = array_merge(
+    array_column($assets, 'file'),
+    array_map(static fn (string $rel): string => 'dist/' . $rel, array_keys($assets))
+);
 if (is_dir($distRoot)) {
     $distIterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($distRoot, FilesystemIterator::SKIP_DOTS));
     foreach ($distIterator as $distFile) {
@@ -200,6 +207,31 @@ if (is_file($viteManifestPath) && is_dir($buildAssetsDir)) {
             if (isset($entry['assets']) && is_array($entry['assets'])) {
                 foreach ($entry['assets'] as $aFile) {
                     $activeViteFiles[] = basename((string)$aFile);
+                }
+            }
+        }
+    }
+
+    $scannedQueue = array_values(array_unique($activeViteFiles));
+    $scannedIndex = 0;
+    while ($scannedIndex < count($scannedQueue)) {
+        $currentFile = $scannedQueue[$scannedIndex];
+        $scannedIndex++;
+        if (!str_ends_with($currentFile, '.js')) {
+            continue;
+        }
+        $candidatePath = $buildAssetsDir . '/' . $currentFile;
+        if (!is_file($candidatePath)) {
+            continue;
+        }
+        $jsSource = (string)file_get_contents($candidatePath);
+        $chunkMatches = [];
+        if (preg_match_all('/(?:from|import)\s*\(?\s*[\'\"]\.\/([^\'\"]+\.js)[\'\"]/', $jsSource, $chunkMatches)) {
+            foreach ($chunkMatches[1] as $depChunk) {
+                $depBase = basename((string)$depChunk);
+                if (!in_array($depBase, $activeViteFiles, true)) {
+                    $activeViteFiles[] = $depBase;
+                    $scannedQueue[] = $depBase;
                 }
             }
         }

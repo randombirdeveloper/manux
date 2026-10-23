@@ -49,11 +49,7 @@ class CustomButtonComponent extends AbstractComponent
     {
         $p = $this->mergeProps($props);
 
-        $label = $this->sanitize((string)($p['label'] ?? ''));
-        $url = $this->sanitize((string)($p['url'] ?? '#'));
         $icon = (string)($p['icon'] ?? '');
-        $target = ($p['target'] ?? 'self') === 'blank' ? " target='_blank' rel='noopener noreferrer'" : '';
-
         $variantClass = match ($p['variant'] ?? 'primary') {
             'secondary' => 'btn btn--secondary',
             'outline' => 'btn btn--outline',
@@ -61,8 +57,12 @@ class CustomButtonComponent extends AbstractComponent
             default => 'btn btn--primary',
         };
 
-        $iconHtml = $icon !== '' ? "<i class='fa-solid {$this->sanitize($icon)} mr-2 text-xs'></i>" : '';
-
-        return "<div class='my-3 inline-block'><a href='{$url}' class='{$variantClass}'{$target}>{$iconHtml}<span>{$label}</span></a></div>";
+        return $this->renderView('theme.default.block.custom.button', [
+            'label' => $this->sanitize((string)($p['label'] ?? '')),
+            'url' => $this->sanitizeUrl((string)($p['url'] ?? '#')),
+            'icon' => $icon !== '' ? $this->sanitize($icon) : '',
+            'isBlank' => ($p['target'] ?? 'self') === 'blank',
+            'variantClass' => $variantClass,
+        ]);
     }
 }

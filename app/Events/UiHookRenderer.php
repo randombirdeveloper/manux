@@ -15,9 +15,15 @@ class UiHookRenderer
 
     public function render(string $hookName, mixed ...$args): string
     {
+        $obLevel = ob_get_level();
         ob_start();
-        $this->hookBus->doAction('ui.' . $hookName, ...$args);
-        $content = ob_get_clean();
+        try {
+            $this->hookBus->doAction('ui.' . $hookName, ...$args);
+            $content = ob_get_clean();
+        } catch (\Throwable $e) {
+            \App\Core\Isolation\PluginExecutionSandbox::restoreOutputBuffers($obLevel);
+            $content = '';
+        }
 
         $filteredContent = $this->hookBus->applyFilters('ui.filter.' . $hookName, is_string($content) ? $content : '', ...$args);
         return is_string($filteredContent) ? $filteredContent : '';

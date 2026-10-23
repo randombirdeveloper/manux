@@ -36,7 +36,7 @@ class DatabaseEmailVerificationTokenRepository implements EmailVerificationToken
         }
     }
 
-    private function query(): QueryBuilder
+    private function tokenQuery(): QueryBuilder
     {
         return (new QueryBuilder($this->connection))->table('email_verification_tokens');
     }
@@ -48,7 +48,7 @@ class DatabaseEmailVerificationTokenRepository implements EmailVerificationToken
         $now = date('Y-m-d H:i:s');
         $expiresAt = date('Y-m-d H:i:s', time() + $ttlSeconds);
 
-        $this->query()->insert([
+        $this->tokenQuery()->insert([
             'user_id' => $userId,
             'token_hash' => $tokenHash,
             'expires_at' => $expiresAt,
@@ -59,7 +59,7 @@ class DatabaseEmailVerificationTokenRepository implements EmailVerificationToken
 
     public function findByTokenHash(string $tokenHash): ?array
     {
-        $row = $this->query()->where('token_hash', $tokenHash)->first();
+        $row = $this->tokenQuery()->where('token_hash', $tokenHash)->first();
 
         return is_array($row) ? $row : null;
     }
@@ -67,7 +67,7 @@ class DatabaseEmailVerificationTokenRepository implements EmailVerificationToken
     public function markAsUsed(int $id): void
     {
         $now = date('Y-m-d H:i:s');
-        $this->query()->where('id', $id)->update([
+        $this->tokenQuery()->where('id', $id)->update([
             'used_at' => $now,
         ]);
     }
@@ -75,7 +75,7 @@ class DatabaseEmailVerificationTokenRepository implements EmailVerificationToken
     public function invalidateUnusedForUser(int $userId): void
     {
         $now = date('Y-m-d H:i:s');
-        $this->query()->where('user_id', $userId)->whereNull('used_at')->update([
+        $this->tokenQuery()->where('user_id', $userId)->whereNull('used_at')->update([
             'used_at' => $now,
         ]);
     }

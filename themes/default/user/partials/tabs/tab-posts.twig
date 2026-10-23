@@ -17,9 +17,12 @@
 {% set itemPAvatar = (rawPAvatar is not empty) ? avatar_url(rawPAvatar) : (uAvatar != '' ? avatar_url(uAvatar) : '') %}
 {% set pAuthorName = (pObj ? (p.username ?? (p.author_username ?? uName)) : (p['username'] ?? (p['author_username'] ?? uName))) %}
 {% set pAuthorInitials = mb_strtoupper(mb_substr(pAuthorName != '' ? pAuthorName : 'U', 0, 2, 'UTF-8'), 'UTF-8') %}
+{% set pThreadTitle = localized_value(pObj ? (p.thread_title ?? '') : (p['thread_title'] ?? '')) %}
+{% set pThreadSlug = (pObj ? (p.thread_slug ?? '') : (p['thread_slug'] ?? '')) %}
 {% set localizedContent = true ? localized_value(pContent) : pContent %}
-{% set snippet = mb_substr(trim(strip_tags(html_entity_decode(localizedContent))), 0, 140, 'UTF-8') %}
-{% set pUrl = thread_url(pThreadId, [], 'post-'  ~  pId) %}
+{% set cleanContent = trim(strip_tags(html_entity_decode(localizedContent))) %}
+{% set snippet = mb_strlen(cleanContent, 'UTF-8') > 140 ? (mb_substr(cleanContent, 0, 140, 'UTF-8')|split(' ')|slice(0, -1)|join(' ') ~ '...') : cleanContent %}
+{% set pUrl = pThreadSlug != '' ? thread_url({'id': pThreadId, 'slug': pThreadSlug}, [], 'post-' ~ pId) : thread_url(pThreadId, [], 'post-'  ~  pId) %}
             <a href="{{ sanitize(pUrl) }}" class="profile-thread-item">
                 <div class="profile-thread-item__avatar user-avatar-wrap relative overflow-hidden inline-flex items-center justify-center">
                     <div class="avatar-fallback profile-item-avatar absolute inset-0 flex items-center justify-center font-bold" data-avatar-fallback aria-hidden="true">{{ sanitize(pAuthorInitials) }}</div>
@@ -28,7 +31,12 @@
                     {% endif %}
                 </div>
                 <div class="profile-thread-item__main">
-                    <span class="profile-thread-item__title text-sm">
+                    {% if pThreadTitle != '' %}
+                        <span class="profile-thread-item__title">
+                            {{ normalize_title(pThreadTitle) }}
+                        </span>
+                    {% endif %}
+                    <span class="{{ pThreadTitle != '' ? 'text-xs text-muted' : 'profile-thread-item__title text-sm' }}">
                         {{ sanitize(snippet != '' ? snippet : '...') }}
                     </span>
                     <span class="profile-thread-item__date">{{ sanitize(true ? format_localized_date(pDate) : substr(pDate, 0, 10)) }}</span>

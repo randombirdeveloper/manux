@@ -7,7 +7,7 @@
             {{ render_partial('profile-sidebar') }}
         </div>
         <div class="lg:col-span-3 min-w-0 profile-main-content">
-            {{ render_content() }}
+            {{ (content is defined and content is not empty) ? content : render_content() }}
         </div>
     </div>
 </div>

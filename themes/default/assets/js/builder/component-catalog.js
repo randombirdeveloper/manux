@@ -14,7 +14,8 @@ export class ComponentCatalog {
     const searchInput = document.createElement('input');
     searchInput.type = 'text';
     searchInput.className = 'input input--search';
-    searchInput.placeholder = 'Search components...';
+    const lang = (document.documentElement.lang || 'tr').toLowerCase().slice(0, 2);
+    searchInput.placeholder = this.container.dataset.searchPlaceholder || (lang === 'tr' ? 'Bileşen ara...' : (lang === 'de' ? 'Komponenten suchen...' : 'Search components...'));
     searchInput.id = 'catalog-search';
     headerDiv.appendChild(searchInput);
 

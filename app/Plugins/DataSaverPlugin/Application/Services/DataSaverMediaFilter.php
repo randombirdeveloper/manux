@@ -18,14 +18,30 @@ final class DataSaverMediaFilter
             return $html;
         }
 
-        $html = self::filterImages($html);
-        $html = self::filterPictureSources($html);
-        $html = self::filterSvgImages($html);
-        $html = self::filterImageInputs($html);
-        $html = self::filterVideos($html);
-        $html = self::filterAudios($html);
-        $html = self::filterIframes($html);
-        $html = self::filterBackgroundImages($html);
+        if (stripos($html, '<img') !== false) {
+            $html = self::filterImages($html);
+        }
+        if (stripos($html, '<source') !== false) {
+            $html = self::filterPictureSources($html);
+        }
+        if (stripos($html, '<image') !== false) {
+            $html = self::filterSvgImages($html);
+        }
+        if (stripos($html, '<input') !== false) {
+            $html = self::filterImageInputs($html);
+        }
+        if (stripos($html, '<video') !== false) {
+            $html = self::filterVideos($html);
+        }
+        if (stripos($html, '<audio') !== false) {
+            $html = self::filterAudios($html);
+        }
+        if (stripos($html, '<iframe') !== false) {
+            $html = self::filterIframes($html);
+        }
+        if (stripos($html, 'url(') !== false) {
+            $html = self::filterBackgroundImages($html);
+        }
 
         return $html;
     }
@@ -41,7 +57,10 @@ final class DataSaverMediaFilter
 
     private static function filterImages(string $html): string
     {
-        return (string)preg_replace_callback('/<img\b([^>]*?)(?:\/)?>/i', function (array $matches): string {
+        return (string)preg_replace_callback('/<noscript\b[^>]*>.*?<\/noscript>|<img\b([^>]*?)(?:\/)?>/is', function (array $matches): string {
+            if (!isset($matches[1])) {
+                return $matches[0];
+            }
             $tag = $matches[0];
             $attrs = $matches[1];
 

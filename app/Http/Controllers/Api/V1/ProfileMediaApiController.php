@@ -25,9 +25,9 @@ class ProfileMediaApiController extends ApiController
         ?RbacEngine $rbac = null
     ) {
         parent::__construct();
-        $this->users = $users ?? app(UserRepositoryInterface::class);
-        $this->translator = $translator ?? app(Translator::class);
-        $this->rbac = $rbac ?? app(RbacEngine::class);
+        $this->users = $users ?? $this->resolveService(UserRepositoryInterface::class);
+        $this->translator = $translator ?? $this->resolveService(Translator::class);
+        $this->rbac = $rbac ?? $this->resolveService(RbacEngine::class);
     }
 
     public function updateCover(ServerRequestInterface $request): Psr7Response

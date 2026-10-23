@@ -14,7 +14,7 @@ class SqlCompiler
         if (preg_match('/^[a-zA-Z0-9_]+$/', $clean) === 1) {
             return "`{$clean}`";
         }
-        return $id;
+        throw new \InvalidArgumentException("Invalid SQL identifier: {$id}");
     }
 
     public static function escapeTableWithAlias(string $table): string
@@ -26,13 +26,25 @@ class SqlCompiler
             }
             return $t;
         }
-        return $table;
+        throw new \InvalidArgumentException("Invalid SQL table identifier: {$table}");
     }
 
     public static function escapeColumn(string $col): string
     {
         $col = trim($col);
-        if ($col === '*' || str_contains($col, '(') || str_contains($col, ' ')) {
+        if ($col === '*') {
+            return '*';
+        }
+
+        if (preg_match('/[;\'"\\\\]|--|\/\*|\*\/|\b(?:union|select|insert|update|delete|drop|alter|sleep|benchmark)\b/i', $col) === 1) {
+            throw new \InvalidArgumentException("Invalid SQL column expression: {$col}");
+        }
+
+        if (preg_match('/^(.+?)\s+AS\s+([a-zA-Z0-9_]+)$/i', $col, $aliasMatches) === 1) {
+            return self::escapeColumn(trim($aliasMatches[1])) . ' AS ' . self::escapeIdentifier($aliasMatches[2]);
+        }
+
+        if (preg_match('/^(COUNT|SUM|AVG|MIN|MAX|COALESCE|LOWER|UPPER)\s*\(\s*(DISTINCT\s+)?([a-zA-Z0-9_.*,\s`]+)\s*\)$/i', $col) === 1) {
             return $col;
         }
 
@@ -74,9 +86,17 @@ class SqlCompiler
         $joins = '';
         foreach ($builder->getJoins() as $j) {
             if ($j instanceof JoinClause) {
-                $tbl = self::escapeTableWithAlias($j->getTable());
-                if ($j->getAlias() !== null) {
-                    $tbl = self::escapeIdentifier($j->getTable()) . ' AS ' . self::escapeIdentifier($j->getAlias());
+                $table = $j->getTable();
+                if (str_starts_with(trim($table), '(')) {
+                    $tbl = trim($table);
+                    if ($j->getAlias() !== null) {
+                        $tbl .= ' AS ' . self::escapeIdentifier($j->getAlias());
+                    }
+                } else {
+                    $tbl = self::escapeTableWithAlias($table);
+                    if ($j->getAlias() !== null) {
+                        $tbl = self::escapeIdentifier($table) . ' AS ' . self::escapeIdentifier($j->getAlias());
+                    }
                 }
                 $onParts = [];
                 foreach ($j->getClauses() as $idx => $clause) {
@@ -94,9 +114,17 @@ class SqlCompiler
                 }
                 $joins .= ' ' . $j->getType() . ' JOIN ' . $tbl . (!empty($onParts) ? ' ON ' . implode(' ', $onParts) : '');
             } else {
-                $tbl = self::escapeTableWithAlias($j['table']);
-                if (!empty($j['alias'])) {
-                    $tbl = self::escapeIdentifier($j['table']) . ' AS ' . self::escapeIdentifier($j['alias']);
+                $table = $j['table'];
+                if (str_starts_with(trim($table), '(')) {
+                    $tbl = trim($table);
+                    if (!empty($j['alias'])) {
+                        $tbl .= ' AS ' . self::escapeIdentifier($j['alias']);
+                    }
+                } else {
+                    $tbl = self::escapeTableWithAlias($table);
+                    if (!empty($j['alias'])) {
+                        $tbl = self::escapeIdentifier($table) . ' AS ' . self::escapeIdentifier($j['alias']);
+                    }
                 }
                 $joins .= ' ' . $j['type'] . ' JOIN ' . $tbl . ' ON ' . self::escapeColumn($j['first']) . ' ' . $j['operator'] . ' ' . self::escapeColumn($j['second']);
             }

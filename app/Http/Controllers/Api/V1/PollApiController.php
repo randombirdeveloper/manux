@@ -46,15 +46,15 @@ class PollApiController extends ApiController
     ) {
         parent::__construct();
 
-        $this->polls = $polls ?? (function_exists('app') && app()->has(PollRepositoryInterface::class) ? app(PollRepositoryInterface::class) : new \App\Modules\Forum\Infrastructure\Persistence\EntityManagerPollRepository());
-        $this->options = $options ?? (function_exists('app') && app()->has(PollOptionRepositoryInterface::class) ? app(PollOptionRepositoryInterface::class) : new \App\Modules\Forum\Infrastructure\Persistence\EntityManagerPollOptionRepository());
-        $this->votes = $votes ?? (function_exists('app') && app()->has(VoteRepositoryInterface::class) ? app(VoteRepositoryInterface::class) : new \App\Modules\Engagement\Infrastructure\Persistence\DatabaseVoteRepository());
+        $this->polls = $polls ?? ($this->resolveOptionalService(PollRepositoryInterface::class) ?: new \App\Modules\Forum\Infrastructure\Persistence\EntityManagerPollRepository());
+        $this->options = $options ?? ($this->resolveOptionalService(PollOptionRepositoryInterface::class) ?: new \App\Modules\Forum\Infrastructure\Persistence\EntityManagerPollOptionRepository());
+        $this->votes = $votes ?? ($this->resolveOptionalService(VoteRepositoryInterface::class) ?: new \App\Modules\Engagement\Infrastructure\Persistence\DatabaseVoteRepository());
 
-        $this->translator = $translator ?? (function_exists('app') && app()->has(Translator::class) ? app(Translator::class) : new Translator());
-        $this->streamProvider = $streamProvider ?? (function_exists('app') && app()->has(RealtimeStreamProviderInterface::class) ? app(RealtimeStreamProviderInterface::class) : null);
+        $this->translator = $translator ?? ($this->resolveOptionalService(Translator::class) ?: new Translator());
+        $this->streamProvider = $streamProvider ?? $this->resolveOptionalService(RealtimeStreamProviderInterface::class);
         $this->commandService = $commandService;
-        $this->threads = $threads ?? (function_exists('app') && app()->has(ThreadRepositoryInterface::class) ? app(ThreadRepositoryInterface::class) : null);
-        $this->authorization = $authorization ?? (function_exists('app') && app()->has(PrincipalAuthorizationInterface::class) ? app(PrincipalAuthorizationInterface::class) : null);
+        $this->threads = $threads ?? $this->resolveOptionalService(ThreadRepositoryInterface::class);
+        $this->authorization = $authorization ?? $this->resolveOptionalService(PrincipalAuthorizationInterface::class);
 
         $this->presenter = new PollApiPresenter(
             $this->options,
@@ -251,8 +251,9 @@ class PollApiController extends ApiController
             return $this->commandService;
         }
 
-        if (function_exists('app') && app()->has(PollCommandService::class)) {
-            return app(PollCommandService::class);
+        $resolved = $this->resolveOptionalService(PollCommandService::class);
+        if ($resolved instanceof PollCommandService) {
+            return $resolved;
         }
 
         return new PollCommandService(

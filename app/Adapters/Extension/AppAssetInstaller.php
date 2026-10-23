@@ -29,8 +29,13 @@ final class AppAssetInstaller implements ContributionInstallerInterface
             if ($source === null) {
                 continue;
             }
-            $type = in_array($contribution->getType(), ['style', 'css'], true) ? 'css' : 'js';
+            $isStyle = in_array($contribution->getType(), ['style', 'css'], true)
+                || str_ends_with(strtolower($contribution->getPath()), '.css');
+            $type = $isStyle ? 'css' : 'js';
             $attributes = $contribution->getAttributes();
+            if ($type === 'js' && str_starts_with($source, '/build/') && !isset($attributes['type'])) {
+                $attributes['type'] = 'module';
+            }
             $inFooter = ($attributes['in_footer'] ?? true) !== false;
             unset($attributes['in_footer']);
             $this->loader->register($handle, $source, $type, $attributes, $inFooter);

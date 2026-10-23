@@ -9,10 +9,16 @@ use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 
 final class RichContentSanitizer
 {
-    private HtmlSanitizer $sanitizer;
+    private ?HtmlSanitizer $sanitizer = null;
+    private ?\App\Security\NativeDomHtmlSanitizer $nativeSanitizer = null;
 
     public function __construct()
     {
+        if (!class_exists(HtmlSanitizer::class)) {
+            $this->nativeSanitizer = new \App\Security\NativeDomHtmlSanitizer();
+            return;
+        }
+
         $config = (new HtmlSanitizerConfig())
             ->allowSafeElements()
             ->allowRelativeMedias()
@@ -64,7 +70,9 @@ final class RichContentSanitizer
             return '';
         }
 
-        $cleaned = $this->sanitizer->sanitize($html);
+        $cleaned = $this->sanitizer !== null
+            ? $this->sanitizer->sanitize($html)
+            : ($this->nativeSanitizer ?? new \App\Security\NativeDomHtmlSanitizer())->sanitize($html);
         $cleaned = (string)preg_replace('/on[a-z]+(?:\s*=\s*|\s*&#61;\s*)(?:"[^"]*"|\'[^\']*\'|&#34;[^&#]*&#34;|&#039;[^&#]*&#039;|[^\s>]+)/i', '', $cleaned);
         return str_replace('&#64;', '@', $cleaned);
     }

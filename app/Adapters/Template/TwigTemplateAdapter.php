@@ -17,6 +17,10 @@ final class TwigTemplateAdapter implements TemplateRendererInterface
     private FilesystemLoader $loader;
     private Environment $twig;
     private array $customMainPaths = [];
+    private ?string $lastSyncedSignature = null;
+    private array $lastValidSearchPaths = [];
+    private array $registeredDirNamespaces = [];
+    private array $resolvedFileTemplateCache = [];
 
     public function __construct(
         ?FilesystemLoader $loader = null,
@@ -27,8 +31,24 @@ final class TwigTemplateAdapter implements TemplateRendererInterface
     ) {
         $this->loader = $loader ?? new FilesystemLoader();
         $this->customMainPaths = $this->loader->getPaths();
+
+        $resolvedCache = $cachePath;
+        if ($resolvedCache === null && (string)($_ENV['APP_ENV'] ?? getenv('APP_ENV') ?: 'production') !== 'testing' && class_exists(\App\Core\Path::class)) {
+            $defaultCacheDir = \App\Core\Path::storage('framework/views/twig');
+            if ((is_dir($defaultCacheDir) || @mkdir($defaultCacheDir, 0777, true)) && is_writable($defaultCacheDir)) {
+                $resolvedCache = $defaultCacheDir;
+            } else {
+                $uid = function_exists('posix_geteuid') ? (string)posix_geteuid() : (string)getmyuid();
+                $fallbackCacheDir = \App\Core\Path::storage('framework/twig_' . $uid);
+                if ((is_dir($fallbackCacheDir) || @mkdir($fallbackCacheDir, 0777, true)) && is_writable($fallbackCacheDir)) {
+                    @chmod($fallbackCacheDir, 0777);
+                    $resolvedCache = $fallbackCacheDir;
+                }
+            }
+        }
+
         $this->twig = $twig ?? new Environment($this->loader, [
-            'cache' => $cachePath ?? false,
+            'cache' => ($resolvedCache !== null && $resolvedCache !== '') ? $resolvedCache : false,
             'debug' => $debug,
             'autoescape' => false,
             'strict_variables' => false,
@@ -87,6 +107,8 @@ final class TwigTemplateAdapter implements TemplateRendererInterface
         }
 
         $real = realpath($path) ?: $path;
+        $this->lastSyncedSignature = null;
+        $this->resolvedFileTemplateCache = [];
         if ($namespace !== null && $namespace !== '') {
             $cleanedNamespace = ltrim($namespace, '@');
             $this->loader->addPath($real, $cleanedNamespace);
@@ -105,6 +127,8 @@ final class TwigTemplateAdapter implements TemplateRendererInterface
         }
 
         $real = realpath($path) ?: $path;
+        $this->lastSyncedSignature = null;
+        $this->resolvedFileTemplateCache = [];
         if ($namespace !== null && $namespace !== '') {
             $cleanedNamespace = ltrim($namespace, '@');
             $this->loader->prependPath($real, $cleanedNamespace);
@@ -117,6 +141,11 @@ final class TwigTemplateAdapter implements TemplateRendererInterface
 
     private function syncSearchPaths(array $searchPaths): array
     {
+        $signature = implode("\0", $searchPaths) . "\0|\0" . implode("\0", $this->customMainPaths);
+        if ($this->lastSyncedSignature === $signature) {
+            return $this->lastValidSearchPaths;
+        }
+
         $validSearch = [];
         $basePaths = [];
         $activePaths = [];
@@ -158,28 +187,39 @@ final class TwigTemplateAdapter implements TemplateRendererInterface
             $this->loader->setPaths($basePaths, 'parent');
         }
 
+        $this->lastSyncedSignature = $signature;
+        $this->lastValidSearchPaths = $validSearch;
+
         return $validSearch;
     }
 
     private function resolveFileTemplateName(string $realPath, array $validSearchPaths): string
     {
+        $cacheKey = ($this->lastSyncedSignature ?? '') . "\0" . $realPath;
+        if (isset($this->resolvedFileTemplateCache[$cacheKey])) {
+            return $this->resolvedFileTemplateCache[$cacheKey];
+        }
+
         foreach ($validSearchPaths as $searchRoot) {
             $prefix = rtrim($searchRoot, '/\\') . DIRECTORY_SEPARATOR;
             if (str_starts_with($realPath, $prefix)) {
                 $relative = str_replace('\\', '/', substr($realPath, strlen($prefix)));
-                if ($this->loader->exists($relative)) {
-                    $resolvedSource = realpath($this->loader->getSourceContext($relative)->getPath());
-                    if ($resolvedSource === $realPath) {
-                        return $relative;
-                    }
+                $rootNs = '__root_' . substr(sha1($searchRoot), 0, 12);
+                if (($this->registeredDirNamespaces[$rootNs] ?? null) !== $searchRoot) {
+                    $this->loader->setPaths([$searchRoot], $rootNs);
+                    $this->registeredDirNamespaces[$rootNs] = $searchRoot;
                 }
+                return $this->resolvedFileTemplateCache[$cacheKey] = '@' . $rootNs . '/' . $relative;
             }
         }
 
         $dir = dirname($realPath);
         $namespace = '__dir_' . substr(sha1($dir), 0, 12);
-        $this->loader->setPaths([$dir], $namespace);
-        return '@' . $namespace . '/' . basename($realPath);
+        if (($this->registeredDirNamespaces[$namespace] ?? null) !== $dir) {
+            $this->loader->setPaths([$dir], $namespace);
+            $this->registeredDirNamespaces[$namespace] = $dir;
+        }
+        return $this->resolvedFileTemplateCache[$cacheKey] = '@' . $namespace . '/' . basename($realPath);
     }
 
     public function addGlobal(string $key, mixed $value): void

@@ -3,13 +3,15 @@
 {% set resolvedSubtitle = (pageContent ?? (message ?? __('errors.not_found_404_subtitle'))) %}
 <!DOCTYPE html>
 <html lang="{{ sanitize(currentLocale) }}" data-theme="{{ sanitize(mode) }}" data-theme-accent="{{ sanitize(accent) }}" data-preview="false" data-anim-speed="{{ sanitize(animSpeed) }}" data-overlay-opacity="{{ overlayOpacity }}" class="mode-{{ sanitize(mode) }} {{ mode == 'light' ? 'light' : 'dark' }} accent-{{ sanitize(accent) }}">
-<head>
+<head hx-head="merge">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow, noarchive">
     <title>{{ sanitize(resolvedTitle  ~  ' — '  ~  siteName) }}</title>
-        {{ style_loader().renderStyles() }}
+    {% do style_loader().clear().setScope('forum').load(['outfit', 'fontawesome', 'error_page_css', 'admin_theme_bootstrap_js', 'error_page_js']) %}
+    {{ style_loader().renderStyles() }}
     {{ style_loader().renderScripts(false) }}
+    {{ style_loader().renderNavigationManifest() }}
 </head>
 <body class="maintenance-body error-404-body mode-{{ sanitize(mode) }} {{ mode == 'light' ? 'light' : 'dark' }}">
     <div class="anime-bg-wall" id="anime-bg-wall" aria-hidden="true">
@@ -129,7 +131,7 @@
     <div id="appearance-drawer" class="appearance-drawer-backdrop hidden" aria-hidden="true" data-theme-customizer-panel>
         <div class="appearance-drawer-modal">
             <div class="appearance-drawer-header">
-                <h3 class="appearance-drawer-title">{{ sanitize(__('maintenance.customizer_title')) }}</h3>
+                <h3 class="appearance-drawer-title">{{ sanitize(__('theme.customizer.title')) }}</h3>
                 <button type="button" id="btn-close-customizer" class="appearance-drawer-close" aria-label="{{ sanitize(__('maintenance.close')) }}" data-theme-customizer-close>✕</button>
             </div>
             <div class="appearance-section">

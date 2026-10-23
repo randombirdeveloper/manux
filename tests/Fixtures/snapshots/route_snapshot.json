@@ -2632,6 +2632,93 @@
         "permission": "plugin.manage",
         "plugin": "content_shield"
     },
+    "admin.cookie_consent.index": {
+        "name": "admin.cookie_consent.index",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Plugins\\CookieConsentPlugin\\Controllers\\AdminCookieConsentController",
+            "index"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "",
+        "prefix_href": "",
+        "slug": "/admin/cookie-consent",
+        "prefix_slug": "",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "plugin.manage",
+        "plugin": "cookie_consent"
+    },
+    "admin.cookie_consent.logs.delete": {
+        "name": "admin.cookie_consent.logs.delete",
+        "scope": "web",
+        "methods": [
+            "DELETE"
+        ],
+        "callback": [
+            "App\\Plugins\\CookieConsentPlugin\\Controllers\\AdminCookieConsentController",
+            "purgeLogs"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "",
+        "prefix_href": "",
+        "slug": "/admin/cookie-consent/logs/delete",
+        "prefix_slug": "",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "plugin.manage",
+        "plugin": "cookie_consent"
+    },
+    "admin.cookie_consent.settings.update": {
+        "name": "admin.cookie_consent.settings.update",
+        "scope": "web",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Plugins\\CookieConsentPlugin\\Controllers\\AdminCookieConsentController",
+            "updateSettings"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "",
+        "prefix_href": "",
+        "slug": "/admin/cookie-consent/settings",
+        "prefix_slug": "",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "plugin.manage",
+        "plugin": "cookie_consent"
+    },
     "admin.custom_pages": {
         "name": "admin.custom_pages",
         "scope": "web",
@@ -9839,6 +9926,74 @@
             ]
         }
     },
+    "api.v1.cookie_consent.save": {
+        "name": "api.v1.cookie_consent.save",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Plugins\\CookieConsentPlugin\\Controllers\\CookieConsentApiController",
+            "save"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/kvkk-compliance/save",
+        "authenticated": false,
+        "permission": null,
+        "plugin": "cookie_consent",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                404,
+                422
+            ]
+        }
+    },
+    "api.v1.cookie_consent.status": {
+        "name": "api.v1.cookie_consent.status",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Plugins\\CookieConsentPlugin\\Controllers\\CookieConsentApiController",
+            "status"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/kvkk-compliance/status",
+        "authenticated": false,
+        "permission": null,
+        "plugin": "cookie_consent",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                404,
+                422
+            ]
+        }
+    },
     "api.v1.csrf_token": {
         "name": "api.v1.csrf_token",
         "scope": "api",
@@ -12839,6 +12994,40 @@
                 400,
                 401,
                 403
+            ]
+        }
+    },
+    "api.v1.get.user.external_lists": {
+        "name": "api.v1.get.user.external_lists",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\ExternalMediaAccountApiController",
+            "userLists"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/user/{id}/external-lists",
+        "authenticated": false,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                403,
+                404,
+                422
             ]
         }
     },
@@ -17604,6 +17793,108 @@
             ]
         }
     },
+    "api.v1.post.user.external_lists.link": {
+        "name": "api.v1.post.user.external_lists.link",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\ExternalMediaAccountApiController",
+            "link"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/user/external-lists/link",
+        "authenticated": true,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                422
+            ]
+        }
+    },
+    "api.v1.post.user.external_lists.sync": {
+        "name": "api.v1.post.user.external_lists.sync",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\ExternalMediaAccountApiController",
+            "sync"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/user/external-lists/sync",
+        "authenticated": true,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                422
+            ]
+        }
+    },
+    "api.v1.post.user.external_lists.unlink": {
+        "name": "api.v1.post.user.external_lists.unlink",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\ExternalMediaAccountApiController",
+            "unlink"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/user/external-lists/unlink",
+        "authenticated": true,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                422
+            ]
+        }
+    },
     "api.v1.post.user.feed-preferences.reset-learning": {
         "name": "api.v1.post.user.feed-preferences.reset-learning",
         "scope": "api",
@@ -18964,6 +19255,171 @@
             ]
         }
     },
+    "api.v3.get.bootstrap": {
+        "name": "api.v3.get.bootstrap",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V3\\V3ForumBootstrapApiController",
+            "bootstrap"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v3/bootstrap",
+        "authenticated": false,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                404
+            ]
+        }
+    },
+    "api.v3.get.categories": {
+        "name": "api.v3.get.categories",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V3\\V3ForumBootstrapApiController",
+            "categories"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v3/categories",
+        "authenticated": false,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                404
+            ]
+        }
+    },
+    "api.v3.get.categories.id": {
+        "name": "api.v3.get.categories.id",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V3\\V3ForumBootstrapApiController",
+            "showCategory"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v3/categories/{id}",
+        "authenticated": false,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                404
+            ]
+        }
+    },
+    "api.v3.get.threads": {
+        "name": "api.v3.get.threads",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V3\\V3ThreadApiController",
+            "index"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v3/threads",
+        "authenticated": false,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                404
+            ]
+        }
+    },
+    "api.v3.get.threads.id": {
+        "name": "api.v3.get.threads.id",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V3\\V3ThreadApiController",
+            "show"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v3/threads/{id}",
+        "authenticated": false,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                404
+            ]
+        }
+    },
     "attachments.image": {
         "name": "attachments.image",
         "scope": "web",
@@ -19863,6 +20319,114 @@
         "permission": null,
         "plugin": null
     },
+    "legal.cookies": {
+        "name": "legal.cookies",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Plugins\\CookieConsentPlugin\\Controllers\\CookieConsentPublicController",
+            "cookies"
+        ],
+        "policy_type": "localized_public",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "",
+        "prefix_href": "",
+        "slug": "/legal/cookies",
+        "prefix_slug": "",
+        "middlewares": [],
+        "permission": null,
+        "plugin": "cookie_consent"
+    },
+    "legal.kvkk": {
+        "name": "legal.kvkk",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Plugins\\CookieConsentPlugin\\Controllers\\CookieConsentPublicController",
+            "kvkk"
+        ],
+        "policy_type": "localized_public",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "",
+        "prefix_href": "",
+        "slug": "/legal/kvkk",
+        "prefix_slug": "",
+        "middlewares": [],
+        "permission": null,
+        "plugin": "cookie_consent"
+    },
+    "legal.privacy": {
+        "name": "legal.privacy",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Plugins\\CookieConsentPlugin\\Controllers\\CookieConsentPublicController",
+            "privacy"
+        ],
+        "policy_type": "localized_public",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "",
+        "prefix_href": "",
+        "slug": "/legal/privacy",
+        "prefix_slug": "",
+        "middlewares": [],
+        "permission": null,
+        "plugin": "cookie_consent"
+    },
+    "legal.terms": {
+        "name": "legal.terms",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Plugins\\CookieConsentPlugin\\Controllers\\CookieConsentPublicController",
+            "terms"
+        ],
+        "policy_type": "localized_public",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "",
+        "prefix_href": "",
+        "slug": "/legal/terms",
+        "prefix_slug": "",
+        "middlewares": [],
+        "permission": null,
+        "plugin": "cookie_consent"
+    },
     "login": {
         "name": "login",
         "scope": "web",
@@ -19967,6 +20531,33 @@
         "href": "",
         "prefix_href": "",
         "slug": "/media/catalog",
+        "prefix_slug": "",
+        "middlewares": [],
+        "permission": null,
+        "plugin": "media-library"
+    },
+    "media.catalog.show": {
+        "name": "media.catalog.show",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Plugins\\MediaLibraryPlugin\\HTTP\\Controllers\\Web\\MediaLibraryWebController",
+            "itemDetail"
+        ],
+        "policy_type": "localized_public",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "",
+        "prefix_href": "",
+        "slug": "/media/catalog/{id}",
         "prefix_slug": "",
         "middlewares": [],
         "permission": null,
@@ -21699,6 +22290,74 @@
         "middlewares": [],
         "permission": null,
         "plugin": null
+    },
+    "system.cron": {
+        "name": "system.cron",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\System\\SystemCronController",
+            "run"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/system/cron",
+        "authenticated": false,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                404,
+                422
+            ]
+        }
+    },
+    "system.realtime.poll": {
+        "name": "system.realtime.poll",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\System\\RealtimePollController",
+            "poll"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/system/realtime/poll",
+        "authenticated": false,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                404,
+                422
+            ]
+        }
     },
     "threads.create": {
         "name": "threads.create",

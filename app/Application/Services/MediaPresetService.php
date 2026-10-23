@@ -211,11 +211,18 @@ final class MediaPresetService
 
     private function processAndSaveImage(string $sourcePath, string $targetPath, int $width, int $height): void
     {
-        if (is_file($sourcePath)) {
-            $converted = $this->imageProcessor->convertToWebp($sourcePath, $targetPath, 88);
-            if (!$converted) {
-                copy($sourcePath, $targetPath);
-            }
+        if (!is_file($sourcePath)) {
+            throw new InvalidArgumentException(__('validation.invalid_image'));
+        }
+
+        $raw = (string)file_get_contents($sourcePath);
+        if ($raw === '' || !\App\Security\FileUploadSanitizer::inspectBinaryContent($raw) || @getimagesize($sourcePath) === false) {
+            throw new InvalidArgumentException(__('validation.invalid_image'));
+        }
+
+        $converted = $this->imageProcessor->convertToWebp($sourcePath, $targetPath, 88);
+        if (!$converted) {
+            throw new InvalidArgumentException(__('validation.invalid_image'));
         }
     }
 }

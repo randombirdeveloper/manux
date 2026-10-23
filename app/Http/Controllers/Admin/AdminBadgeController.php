@@ -76,8 +76,8 @@ class AdminBadgeController extends AbstractAdminController
         foreach ($badges as $b) {
             $tableBuilder->addRow([
                 'id' => $b->id,
-                'name' => $b->name,
-                'description' => $b->description,
+                'name' => $this->trans((string)$b->name),
+                'description' => !empty($b->description) ? $this->trans((string)$b->description) : '',
                 'min_reputation' => $b->min_reputation ?? 0,
                 'status' => !empty($b->is_active),
             ]);
@@ -115,7 +115,7 @@ class AdminBadgeController extends AbstractAdminController
         }
 
         return $this->render('admin/badges/edit', [
-            'pageTitle' => $this->trans('admin.modules.badges.edit_badge') . ': ' . sanitize($badge->name),
+            'pageTitle' => $this->trans('admin.modules.badges.edit_badge') . ': ' . sanitize($this->trans((string)$badge->name)),
             'activeRoute' => 'badges',
             'badge' => $badge,
         ]);

@@ -54,11 +54,9 @@ final class PostListComponent extends AbstractComponent
         $config = (array)($slots['postbitConfig'] ?? []);
         $allowOverride = !isset($config['user_override_allowed']) || in_array($config['user_override_allowed'], [true, 1, '1'], true);
         $allowOverrideAttr = $allowOverride ? 'true' : 'false';
-        $preferenceKey = sanitize((string)($slots['postbitPreferenceKey'] ?? ''));
-        $html = "<div class='thread-posts-flow' id='thread-posts-flow' data-postbit-list data-orientation='{$orientation}' data-preference-key='{$preferenceKey}' data-user-override-allowed='{$allowOverrideAttr}'>";
+        $preferenceKey = (string)($slots['postbitPreferenceKey'] ?? '');
 
-        $alertComp = new \App\View\Components\AlertComponent();
-
+        $solutionAlertHtml = '';
         if (!empty($slots['solutionPost']) && !empty($slots['solutionJumpUrl'])) {
             $sol = $slots['solutionPost'];
             $rawAuthor = (string)($sol->author_name ?? '');
@@ -71,24 +69,20 @@ final class PostListComponent extends AbstractComponent
             $cleanText = trim((string)preg_replace('/\s+/', ' ', $cleanText));
 
             $limit = 200;
-            if (mb_strlen($cleanText, 'UTF-8') > $limit) {
-                $solSnippet = mb_substr($cleanText, 0, $limit, 'UTF-8') . '…';
-            } else {
-                $solSnippet = $cleanText;
-            }
+            $solSnippet = mb_strlen($cleanText, 'UTF-8') > $limit
+                ? mb_substr($cleanText, 0, $limit, 'UTF-8') . '…'
+                : $cleanText;
 
-            $jumpText = (string)__('threads.jump_to_solution');
-            $solvedTitle = (string)__('threads.solved_notice_title');
-
-            $html .= "<div class='mb-2'>" . $alertComp->render([
+            $alertComp = new \App\View\Components\AlertComponent();
+            $solutionAlertHtml = $alertComp->render([
                 'variant' => 'success',
                 'icon' => 'fa-solid fa-circle-check',
-                'title' => $solvedTitle,
+                'title' => (string)__('threads.solved_notice_title'),
                 'message' => $solSnippet,
                 'secondaryText' => $rawAuthor !== '' ? $rawAuthor : null,
                 'actions' => [
                     [
-                        'label' => $jumpText,
+                        'label' => (string)__('threads.jump_to_solution'),
                         'url' => $solUrl,
                         'class' => 'btn btn--sm btn--outline text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20',
                         'icon' => 'fa-solid fa-arrow-right',
@@ -96,20 +90,14 @@ final class PostListComponent extends AbstractComponent
                 ],
                 'motion' => true,
                 'dismissible' => false,
-            ]) . "</div>";
+            ]);
         }
 
-        if (!empty($slots['jumpToUnreadUrl'])) {
-            $jumpUnreadText = sanitize((string)__('theme.read_position.jump_to_unread'));
-            $unreadUrl = sanitize((string)$slots['jumpToUnreadUrl']);
-            $html .= "<div class='mb-3 flex justify-end'><a href='{$unreadUrl}' class='btn btn--outline btn--sm text-brand-400 border-brand-500/30 hover:bg-brand-500/10'><i class='fa-solid fa-arrow-down mr-1.5' aria-hidden='true'></i>{$jumpUnreadText}</a></div>";
-        }
-
-        $postIndex = 1;
         $page = max(1, (int)($slots['pagination']['page'] ?? 1));
         $perPage = max(1, (int)($slots['pagination']['perPage'] ?? 20));
         $startIndex = (($page - 1) * $perPage) + 1;
 
+        $postItemsHtml = [];
         foreach ($posts as $idx => $post) {
             $currentPostIndex = $startIndex + $idx;
             $postData = array_merge($slots, [
@@ -119,45 +107,51 @@ final class PostListComponent extends AbstractComponent
                 'postbitConfig' => (array)($slots['postbitConfig'] ?? []),
             ]);
 
-            ob_start();
-            if (function_exists('load_partial')) {
-                load_partial('postbit', $postData);
+            if (function_exists('render_partial')) {
+                $postItemsHtml[] = render_partial('postbit', $postData);
             }
-            $html .= (string)ob_get_clean();
         }
-        $html .= "</div>";
 
+        $pagination = null;
         if (isset($slots['pagination']) && (int)($slots['pagination']['totalPages'] ?? 1) > 1) {
             $curPage = (int)$slots['pagination']['page'];
             $totalPages = (int)$slots['pagination']['totalPages'];
             $tId = is_object($thread) ? (int)($thread->id ?? 0) : (int)($thread['id'] ?? 0);
             $baseUrl = (string)($slots['threadUrl'] ?? (function_exists('thread_url') ? thread_url($thread) : route('threads.show', ['id' => $tId])));
 
-            $html .= "<nav class='flex items-center justify-center gap-2 py-4' aria-label='" . sanitize((string)__('admin.nav.topics')) . "'>";
-            if ($curPage > 1) {
-                $prevUrl = sanitize("{$baseUrl}?page=" . ($curPage - 1));
-                $html .= "<a href='{$prevUrl}' class='btn btn--sm btn--outline'>
-                    <i class='fa-solid fa-chevron-left mr-1'></i>" . sanitize((string)__('messages.previous')) . "
-                </a>";
-            }
+            $items = [];
             for ($pNum = 1; $pNum <= $totalPages; $pNum++) {
                 if ($pNum === 1 || $pNum === $totalPages || abs($pNum - $curPage) <= 2) {
-                    $pUrl = sanitize("{$baseUrl}?page={$pNum}");
-                    $activeClass = $pNum === $curPage ? 'btn--primary' : 'btn--outline';
-                    $html .= "<a href='{$pUrl}' class='btn btn--sm {$activeClass}'>{$pNum}</a>";
+                    $items[] = [
+                        'type' => 'page',
+                        'page' => $pNum,
+                        'url' => "{$baseUrl}?page={$pNum}",
+                        'active_class' => $pNum === $curPage ? 'btn--primary' : 'btn--outline',
+                    ];
                 } elseif (abs($pNum - $curPage) === 3) {
-                    $html .= "<span class='text-xs text-dark-muted px-1'>&hellip;</span>";
+                    $items[] = ['type' => 'ellipsis'];
                 }
             }
-            if ($curPage < $totalPages) {
-                $nextUrl = sanitize("{$baseUrl}?page=" . ($curPage + 1));
-                $html .= "<a href='{$nextUrl}' class='btn btn--sm btn--outline'>
-                    " . sanitize((string)__('messages.next')) . "<i class='fa-solid fa-chevron-right ml-1'></i>
-                </a>";
-            }
-            $html .= "</nav>";
+
+            $pagination = [
+                'nav_label' => (string)__('admin.nav.topics'),
+                'prev_url' => $curPage > 1 ? "{$baseUrl}?page=" . ($curPage - 1) : '',
+                'prev_label' => (string)__('messages.previous'),
+                'next_url' => $curPage < $totalPages ? "{$baseUrl}?page=" . ($curPage + 1) : '',
+                'next_label' => (string)__('messages.next'),
+                'items' => $items,
+            ];
         }
 
-        return $html;
+        return $this->renderView('theme.default.block.forum.post_list', [
+            'orientation' => $orientation,
+            'preference_key' => $preferenceKey,
+            'allow_override_attr' => $allowOverrideAttr,
+            'solution_alert_html' => $solutionAlertHtml,
+            'jump_to_unread_url' => !empty($slots['jumpToUnreadUrl']) ? (string)$slots['jumpToUnreadUrl'] : '',
+            'jump_unread_text' => (string)__('theme.read_position.jump_to_unread'),
+            'post_items_html' => $postItemsHtml,
+            'pagination' => $pagination,
+        ]);
     }
 }

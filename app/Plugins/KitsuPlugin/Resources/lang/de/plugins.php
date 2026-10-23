@@ -10,5 +10,8 @@ return [
         'sync_now' => 'Aus Kitsu importieren',
         'sync_success' => 'Liste wurde erfolgreich aus Kitsu importiert.',
         'username_placeholder' => 'Kitsu-Benutzername',
+        'provider_name' => 'Kitsu',
+        'invalid_username' => 'Ungültiger Kitsu-Benutzername.',
+        'item_fallback' => 'Kitsu #:id',
     ],
 ];

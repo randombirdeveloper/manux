@@ -26,15 +26,23 @@
     }
 
     function getAdminBasePath() {
-        const meta = document.querySelector('meta[name="admin-base-url"]');
-        if (meta && meta.content) {
+        const candidates = [
+            document.querySelector('meta[name="admin-dashboard-url"]')?.content,
+            document.querySelector('meta[name="admin-base-url"]')?.content,
+            document.body?.dataset?.adminBase || document.querySelector('[data-admin-base]')?.dataset?.adminBase
+        ].filter(Boolean);
+        const currentPath = window.location?.pathname || '';
+        let firstValid = '';
+        for (const raw of candidates) {
             try {
-                const u = new URL(meta.content, window.location.origin);
-                return u.pathname.replace(/\/+$/, '');
+                const pathname = new URL(raw, window.location.origin).pathname.replace(/\/+$/, '');
+                if (!firstValid && pathname) firstValid = pathname;
+                if (pathname && (currentPath === pathname || currentPath.startsWith(pathname + '/'))) {
+                    return pathname;
+                }
             } catch {}
         }
-        const bodyBase = document.body?.dataset?.adminBase || document.querySelector('[data-admin-base]')?.dataset?.adminBase || '';
-        if (bodyBase) return bodyBase.replace(/\/+$/, '');
+        if (firstValid) return firstValid;
         return window.__appConfig?.routes?.admin || ('/' + 'admin');
     }
 

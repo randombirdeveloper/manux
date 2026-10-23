@@ -19,7 +19,7 @@ class PageBuilderRenderer
     ) {
         $this->builderEngine = $builderEngine ?? new PageBuilderEngine();
         $this->layoutManager = $layoutManager ?? new LayoutManager();
-        $this->templateEngine = $templateEngine ?? new TemplateEngine();
+        $this->templateEngine = $templateEngine ?? (function_exists('app') && app()->has(TemplateEngine::class) ? app(TemplateEngine::class) : new TemplateEngine());
     }
 
     public function render(array $layoutData, string $slug = 'home', array $contextData = []): string
@@ -77,9 +77,17 @@ class PageBuilderRenderer
                         $span = (int)($column['settings']['span'] ?? 12);
                         if (str_contains($colId, 'sidebar') || $span <= 6) {
                             $key = isset($column['widgets']) ? 'widgets' : 'components';
+                            $hasForumSidebar = false;
+                            foreach ($column[$key] ?? [] as $wItem) {
+                                if (($wItem['component'] ?? $wItem['name'] ?? '') === 'forum-sidebar') {
+                                    $hasForumSidebar = true;
+                                    break;
+                                }
+                            }
                             $column[$key] = array_values(array_filter(
                                 $column[$key] ?? [],
                                 static fn (array $widget): bool => ($widget['component'] ?? $widget['name'] ?? '') !== 'forum-stats'
+                                    && (!$hasForumSidebar || ($widget['component'] ?? $widget['name'] ?? '') !== 'active-members')
                             ));
                         }
 
@@ -137,9 +145,19 @@ class PageBuilderRenderer
                     foreach ($row['columns'] as &$column) {
                         $wKey = isset($column['widgets']) ? 'widgets' : (isset($column['components']) ? 'components' : null);
                         if ($wKey !== null && !empty($column[$wKey])) {
+                            $hasForumSidebar = false;
+                            foreach ($column[$wKey] as $wItem) {
+                                if (($wItem['component'] ?? $wItem['name'] ?? '') === 'forum-sidebar') {
+                                    $hasForumSidebar = true;
+                                    break;
+                                }
+                            }
                             $deduped = [];
                             foreach ($column[$wKey] as $w) {
                                 $wName = (string)($w['component'] ?? ($w['name'] ?? ''));
+                                if ($hasForumSidebar && $wName === 'active-members') {
+                                    continue;
+                                }
                                 if ($this->builderEngine->getRegistry()->isSingleton($wName)) {
                                     if (isset($renderedSingletons[$wName])) {
                                         continue;
@@ -192,7 +210,7 @@ class PageBuilderRenderer
             return $contentHtml;
         }
 
-        return $this->templateEngine->render('page-builder/page', array_merge($contextData, ['content' => $contentHtml]), $layout);
+        return $this->templateEngine->render('page-builder/page', array_merge($contextData, ['content' => $contentHtml, 'builder_page_slug' => $slug]), $layout);
     }
 
     public function renderLayout(string $slug, array $contextData = [], ?string $layout = 'main'): string

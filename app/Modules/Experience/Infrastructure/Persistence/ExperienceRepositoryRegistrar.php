@@ -85,5 +85,11 @@ final class ExperienceRepositoryRegistrar
                 $context->has(EntityStoreInterface::class) ? $context->get(EntityStoreInterface::class) : null
             );
         });
+
+        $context->singleton(\App\Domain\Repositories\ForumLayoutRevisionRepositoryInterface::class, function () use ($context) {
+            return new \App\Infrastructure\Persistence\PdoForumLayoutRevisionRepository(
+                $context->has(EntityStoreInterface::class) ? $context->get(EntityStoreInterface::class) : null
+            );
+        });
     }
 }

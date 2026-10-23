@@ -190,10 +190,6 @@ export const setupPaginationNavigation = () => {
     if (hadActivePagination) {
       hideCenterLoader();
     }
-    scrollToDocumentTop();
-    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
-      window.requestAnimationFrame(() => window.requestAnimationFrame(scrollToDocumentTop));
-    }
   };
 
   document.addEventListener('htmx:beforeHistorySave', resetAll);

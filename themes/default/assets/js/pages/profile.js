@@ -39,8 +39,8 @@ export function initProfileVisitorsView(root = document) {
   var container = root || document;
   var switchers = container.querySelectorAll('.profile-visitors-view-switcher, [data-visitors-switcher]');
   switchers.forEach(function(switcher) {
-    if (switcher.dataset.bound === '1') return;
-    switcher.dataset.bound = '1';
+    if (switcher.__visitorsBound) return;
+    switcher.__visitorsBound = true;
 
     var targetId = switcher.dataset.target || 'profile-visitors-container';
     var gridContainer = container.querySelector('#' + targetId) || container.querySelector('.profile-visitors-container');
@@ -195,8 +195,8 @@ export function initProfilePage(root = document) {
 
   var tabLinks = container.querySelectorAll('.tab-link[data-tab]');
   tabLinks.forEach(function(link) {
-    if (link.dataset.profileTabBound === '1') return;
-    link.dataset.profileTabBound = '1';
+    if (link.__profileTabBound) return;
+    link.__profileTabBound = true;
 
     link.addEventListener('click', function(e) {
       e.preventDefault();
@@ -238,5 +238,9 @@ if (typeof document !== 'undefined') {
 
   document.addEventListener('htmx:afterSwap', function(e) {
     initProfilePage(e.target instanceof Element ? e.target : document);
+  });
+
+  document.addEventListener('htmx:historyRestore', function() {
+    initProfilePage(document);
   });
 }

@@ -47,10 +47,8 @@ final class FooterComponent extends AbstractComponent
             'show_quick_links' => (bool)($p['show_quick_links'] ?? true),
         ]);
 
-        ob_start();
-        if (function_exists('load_partial')) {
-            load_partial('footer-content', $renderData);
-        }
-        return (string)ob_get_clean();
+        return function_exists('render_partial')
+            ? render_partial('footer-content', $renderData)
+            : '';
     }
 }

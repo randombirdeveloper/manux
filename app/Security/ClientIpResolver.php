@@ -22,7 +22,6 @@ final class ClientIpResolver implements ClientIpResolverInterface
             '192.168.0.0/16',
         ]);
         $this->trustedHeaders = $trustedHeaders ?? (array)Config::get('security.trusted_headers', [
-            'cf-connecting-ip',
             'x-forwarded-for',
             'x-real-ip',
         ]);
@@ -45,10 +44,18 @@ final class ClientIpResolver implements ClientIpResolverInterface
 
             if (strtolower($header) === 'x-forwarded-for') {
                 $ips = array_map('trim', explode(',', $headerValue));
-                foreach ($ips as $candidate) {
-                    if ($this->isValidIp($candidate)) {
+                $firstValid = null;
+                foreach (array_reverse($ips) as $candidate) {
+                    if (!$this->isValidIp($candidate)) {
+                        continue;
+                    }
+                    $firstValid ??= $candidate;
+                    if (!$this->isTrustedProxy($candidate)) {
                         return $candidate;
                     }
+                }
+                if ($firstValid !== null) {
+                    return $firstValid;
                 }
             } elseif ($this->isValidIp($headerValue)) {
                 return $headerValue;

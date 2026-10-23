@@ -1,0 +1,2271 @@
+# 13. Test Paketi Envanteri (`tests/` — Tüm Test Dosyaları ve Neyi Test Ettikleri)
+
+
+- **`tests/bootstrap.php`**
+  - **Ne İşe Yarar**: **bootstrap Test Altyapı/Yardımcı Sınıfı** (218 satır); test paketleri için ortak kurulum, sahte nesne (fixture/fake) veya doğrulama yardımcıları sağlar.
+- **`tests/parallel-runner.php`**
+  - **Ne İşe Yarar**: **parallel runner Test Altyapı/Yardımcı Sınıfı** (211 satır); test paketleri için ortak kurulum, sahte nesne (fixture/fake) veya doğrulama yardımcıları sağlar.
+- **`tests/prepare-database.php`**
+  - **Ne İşe Yarar**: **prepare database Test Altyapı/Yardımcı Sınıfı** (71 satır); test paketleri için ortak kurulum, sahte nesne (fixture/fake) veya doğrulama yardımcıları sağlar.
+- **`tests/runner.php`**
+  - **Ne İşe Yarar**: **runner Test Altyapı/Yardımcı Sınıfı** (29 satır); test paketleri için ortak kurulum, sahte nesne (fixture/fake) veya doğrulama yardımcıları sağlar.
+
+### `tests/Architecture/` (68 dosya)
+- **`tests/Architecture/AdminControllerBoundaryTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Controller Boundary Mimari Kural Testi** (433 satır, 22 test); kod tabanında Yönetim Paneli Controller Boundary mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testAdminControllersDoNotAccessSuperglobalsDirectly`, `testCategoryControllerDelegatesEntityWritesToApplicationService`, `testCategoryControllerUsesStrictConstructorInjection`, `testBadgeControllerDelegatesReadsAndMutations`, `testSearchControllerUsesStrictConstructorInjection`, ....
+- **`tests/Architecture/AdminCsrfFormContractTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli CSRF Güvenlik Form Contract Mimari Kural Testi** (41 satır, 1 test); kod tabanında Yönetim Paneli CSRF Güvenlik Form Contract mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testAllAdminMutationFormsContainCsrfField`.
+- **`tests/Architecture/AdminDomXssProtectionTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Dom Xss Protection Mimari Kural Testi** (130 satır, 8 test); kod tabanında Yönetim Paneli Dom Xss Protection mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testJavaScriptFilesContainNoEvalOrDocumentWrite`, `testJavaScriptCategoryPreviewDoesNotAssignUnsanitizedInnerHtml`, `testBadgeDesignerSanitizesCustomMarkupBeforeRendering`, `testAdminRuntimeStylesAvoidInlineDomStyleAssignments`, `testAdminSearchRendersApiDataWithoutHtmlInjectionSinks`, ....
+- **`tests/Architecture/AdminNavigationContractTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Navigasyon Contract Mimari Kural Testi** (45 satır, 1 test); kod tabanında Yönetim Paneli Navigasyon Contract mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testEveryNavigationTargetIsCanonicalReadableAndPermissionProtected`.
+- **`tests/Architecture/AdminRoutePermissionCoverageTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Route İzin Coverage Mimari Kural Testi** (32 satır, 1 test); kod tabanında Yönetim Paneli Route İzin Coverage mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testEveryProtectedAdminRouteHasResourcePermissionMetadata`.
+- **`tests/Architecture/AdminSystemControllerBoundaryTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli System Controller Boundary Mimari Kural Testi** (386 satır, 19 test); kod tabanında Yönetim Paneli System Controller Boundary mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testAuditControllerUsesStrictConstructorInjectionAndExtendsAbstractAdminController`, `testWebhookDeliveryControllerUsesStrictConstructorInjectionAndExtendsAbstractAdminController`, `testSocialControllerUsesStrictConstructorInjectionAndExtendsAbstractAdminController`, `testContactControllerUsesStrictConstructorInjectionAndExtendsAbstractAdminController`, `testLogControllerUsesStrictConstructorInjectionAndExtendsAbstractAdminController`, ....
+- **`tests/Architecture/ArchitectureBoundaryPolicyTest.php`**
+  - **Ne İşe Yarar**: **Architecture Boundary Policy Mimari Kural Testi** (103 satır, 2 test); kod tabanında Architecture Boundary Policy mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testServicesAndControllersDoNotDependOnPersistenceInfrastructure`, `testDomainLayerDoesNotUseServiceLocator`.
+- **`tests/Architecture/AssetManifestAndCspTest.php`**
+  - **Ne İşe Yarar**: **Asset Manifesto And Csp Mimari Kural Testi** (95 satır, 5 test); kod tabanında Asset Manifesto And Csp mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testManifestFilesMatchSourceHashesAndIntegrity`, `testAssetHelperResolvesHashedManifestEntry`, `testThemeProxyAliasesDoNotReplaceViteEntries`, `testTemplatesDoNotBypassManifestOrRegisterDuplicateAdminAssets`, `testScriptCspDisallowsInlineAndEvalExecution`.
+- **`tests/Architecture/AssetScopeContractTest.php`**
+  - **Ne İşe Yarar**: **Asset Scope Contract Mimari Kural Testi** (52 satır, 2 test); kod tabanında Asset Scope Contract mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testAllJsHandlesHaveDeferOrModule`, `testAdminOnlyScriptsAreNotEnqueuedInForumScope`.
+- **`tests/Architecture/ContainerLifecycleArchitectureTest.php`**
+  - **Ne İşe Yarar**: **Container Lifecycle Architecture Mimari Kural Testi** (65 satır, 2 test); kod tabanında Container Lifecycle Architecture mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testCircularDependencyThrowsException`, `testScopedInstancesAreClearedOnForgetScoped`.
+- **`tests/Architecture/ControllerPersistenceBoundaryTest.php`**
+  - **Ne İşe Yarar**: **Controller Persistence Boundary Mimari Kural Testi** (33 satır, 1 test); kod tabanında Controller Persistence Boundary mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testControllersDependOnPortsInsteadOfPersistenceDetails`.
+- **`tests/Architecture/CoreIsolationBoundaryTest.php`**
+  - **Ne İşe Yarar**: **Core Isolation Boundary Mimari Kural Testi** (180 satır, 4 test); kod tabanında Core Isolation Boundary mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testCoreDirectoriesContainNoPluginDependencies`, `testCoreDirectoriesContainNoConcreteModuleDependencies`, `testAppCoreContainsNoDomainDependencies`, `testBootstrapAppContainsNoModuleOrPluginDependencies`.
+- **`tests/Architecture/CqrsHandlerRegistrationParityTest.php`**
+  - **Ne İşe Yarar**: **Cqrs Handler Registration Parity Mimari Kural Testi** (101 satır, 2 test); kod tabanında Cqrs Handler Registration Parity mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testAllCommandHandlersAreRegisteredInCommandBus`, `testAllQueryHandlersAreRegisteredInQueryBus`.
+- **`tests/Architecture/DestructiveRouteMethodContractTest.php`**
+  - **Ne İşe Yarar**: **Destructive Route Method Contract Mimari Kural Testi** (31 satır, 1 test); kod tabanında Destructive Route Method Contract mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testDestructiveAdminRoutesUseDeleteSemantics`.
+- **`tests/Architecture/DuplicateAssetEntryTest.php`**
+  - **Ne İşe Yarar**: **Duplicate Asset Entry Mimari Kural Testi** (54 satır, 2 test); kod tabanında Duplicate Asset Entry mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testAssetManifestHasUniqueAndValidEntries`, `testViteManifestHasValidEntryPoints`.
+- **`tests/Architecture/EntityMagicMethodPolicyTest.php`**
+  - **Ne İşe Yarar**: **Varlık (Entity) Magic Method Policy Mimari Kural Testi** (38 satır, 1 test); kod tabanında Varlık (Entity) Magic Method Policy mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testEntitiesDoNotUseGetOrSetMagicMethods`.
+- **`tests/Architecture/EnumUsageArchitectureTest.php`**
+  - **Ne İşe Yarar**: **Enum Usage Architecture Mimari Kural Testi** (49 satır, 2 test); kod tabanında Enum Usage Architecture mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testAllDomainEnumsAreBacked`, `testAllDomainEnumsImplementFromValue`.
+- **`tests/Architecture/EscapedTranslationRenderingTest.php`**
+  - **Ne İşe Yarar**: **Escaped Çeviri Rendering Mimari Kural Testi** (31 satır, 1 test); kod tabanında Escaped Çeviri Rendering mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testTemplateTranslationOutputIsEscaped`.
+- **`tests/Architecture/FeatureFlagArchitectureTest.php`**
+  - **Ne İşe Yarar**: **Feature Flag Architecture Mimari Kural Testi** (40 satır, 2 test); kod tabanında Feature Flag Architecture mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testFeaturesConfigContainsAllRequiredKeysAndContracts`, `testProductionConfigDoesNotContainFakeOrStubDrivers`.
+- **`tests/Architecture/FeatureSnapshotParityTest.php`**
+  - **Ne İşe Yarar**: **Feature Snapshot Parity Mimari Kural Testi** (83 satır, 3 test); kod tabanında Feature Snapshot Parity mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testRouteCatalogMatchesSnapshot`, `testResolvedUrlsMatchSnapshot`, `testTranslationCatalogsMatchSnapshot`.
+- **`tests/Architecture/FileSizeLimitTest.php`**
+  - **Ne İşe Yarar**: **File Size Limit Mimari Kural Testi** (108 satır, 2 test); kod tabanında File Size Limit mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testFirstPartySourceFilesDoNotExceedLineLimit`, `testAllowlistEntriesStillExceedLimit`.
+- **`tests/Architecture/FrameworkProductIndependenceTest.php`**
+  - **Ne İşe Yarar**: **Framework Product Independence Mimari Kural Testi** (61 satır, 2 test); kod tabanında Framework Product Independence mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testFrameworkLayerHasZeroGlobalAppCalls`, `testFrameworkEngineHasNoSingletonContainerUsage`.
+- **`tests/Architecture/FrontendBehaviorPolicyTest.php`**
+  - **Ne İşe Yarar**: **Frontend Behavior Policy Mimari Kural Testi** (170 satır, 10 test); kod tabanında Frontend Behavior Policy mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testTemplatesAndAdminRenderersContainNoInlineStylesOrEventHandlers`, `testJavaScriptContainsNoNativeDialogs`, `testAdminTemplatesContainNoHtmlComments`, `testAdminMutationFormsContainCsrfFields`, `testCategoryPreviewDoesNotBuildMarkupWithInnerHtml`, ....
+- **`tests/Architecture/FrontendBundleSizeContractTest.php`**
+  - **Ne İşe Yarar**: **Frontend Bundle Size Contract Mimari Kural Testi** (82 satır, 3 test); kod tabanında Frontend Bundle Size Contract mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testViteConfigurationEnforcesVendorChunkSplitting`, `testCoreJavaScriptSourceFilesStayWithinModularityBudgets`, `testCompiledManifestIntegrityIfPresent`.
+- **`tests/Architecture/ImageDimensionContractTest.php`**
+  - **Ne İşe Yarar**: **Görsel Dimension Contract Mimari Kural Testi** (53 satır, 1 test); kod tabanında Görsel Dimension Contract mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testThemeImgTagsHaveAltAttributes`.
+- **`tests/Architecture/LayerDependencyAndExceptionPolicyTest.php`**
+  - **Ne İşe Yarar**: **Layer Dependency And Exception Policy Mimari Kural Testi** (82 satır, 3 test); kod tabanında Layer Dependency And Exception Policy mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testDomainHasNoOuterLayerDependency`, `testApplicationSourceContainsNoSilentCatch`, `testProductionPhpFilesDeclareAtMostOneNamedType`.
+- **`tests/Architecture/LegacyDomainRepositoryInventoryTest.php`**
+  - **Ne İşe Yarar**: **Legacy Domain Repository Inventory Mimari Kural Testi** (52 satır, 2 test); kod tabanında Legacy Domain Repository Inventory mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testLegacyRepositoryMappingsAllExist`, `testLegacyDomainDirectoryHasExpectedStructure`.
+- **`tests/Architecture/LiveDesignerMonolithTest.php`**
+  - **Ne İşe Yarar**: **Live Designer Monolith Mimari Kural Testi** (47 satır, 2 test); kod tabanında Live Designer Monolith mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testBuildTokensScriptExistsAndProducesValidTokens`, `testLiveDesignerAssetsExist`.
+- **`tests/Architecture/MailTemplateSystemArchitectureTest.php`**
+  - **Ne İşe Yarar**: **E-Posta Şablon System Architecture Mimari Kural Testi** (98 satır, 2 test); kod tabanında E-Posta Şablon System Architecture mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testAllMailSystemFilesHaveStrictTypesAndNoComments`, `testMailTemplateTranslationsParityAcrossLocales`.
+- **`tests/Architecture/MigrationHistoryImmutabilityTest.php`**
+  - **Ne İşe Yarar**: **Veritabanı/Platform Göçü History Immutability Mimari Kural Testi** (58 satır, 2 test); kod tabanında Veritabanı/Platform Göçü History Immutability mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testReleasedMigrationChecksumsMatchManifest`, `testAllMigrationFilesAreCoveredInManifest`.
+- **`tests/Architecture/MigrationPrefixUniquenessTest.php`**
+  - **Ne İşe Yarar**: **Veritabanı/Platform Göçü Konu Öneki Uniqueness Mimari Kural Testi** (47 satır, 1 test); kod tabanında Veritabanı/Platform Göçü Konu Öneki Uniqueness mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testNewMigrationsDoNotIntroduceDuplicatePrefixes`.
+- **`tests/Architecture/ModuleAutonomyArchitectureTest.php`**
+  - **Ne İşe Yarar**: **Module Autonomy Architecture Mimari Kural Testi** (73 satır, 2 test); kod tabanında Module Autonomy Architecture mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testEveryModuleDirectoryHasAValidServiceProvider`, `testDatabaseServiceProviderDoesNotDirectlyInstantiateModuleProviders`.
+- **`tests/Architecture/ModuleIsolationTest.php`**
+  - **Ne İşe Yarar**: **Module Isolation Mimari Kural Testi** (89 satır, 2 test); kod tabanında Module Isolation mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testModuleDomainLayersDoNotImportOtherModuleInfrastructure`, `testModuleDomainLayersDoNotDependOnFrameworkHttpDirectly`.
+- **`tests/Architecture/MonitoringArchitectureTest.php`**
+  - **Ne İşe Yarar**: **Monitoring Architecture Mimari Kural Testi** (40 satır, 2 test); kod tabanında Monitoring Architecture mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testMonitoringArchitectureComponentsExist`, `testPrometheusExporterOutputsValidMetrics`.
+- **`tests/Architecture/NoDynamicStyleTest.php`**
+  - **Ne İşe Yarar**: **No Dynamic Style Mimari Kural Testi** (90 satır, 2 test); kod tabanında No Dynamic Style mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testFirstPartyJsDoesNotUseEvalOrUnsafeScriptInjection`, `testViewTemplatesDoNotContainRawInlineScriptTagsWithoutSafeContext`.
+- **`tests/Architecture/NoFirstPartyCommentsTest.php`**
+  - **Ne İşe Yarar**: **No First Party Comments Mimari Kural Testi** (89 satır, 2 test); kod tabanında No First Party Comments mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testFirstPartyPhpContainsNoCommentTokens`, `testFrontendAndShellSourcesContainNoComments`.
+- **`tests/Architecture/NoHardcodedPathsTest.php`**
+  - **Ne İşe Yarar**: **No Hardcoded Paths Mimari Kural Testi** (75 satır, 2 test); kod tabanında No Hardcoded Paths mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testNoDirnameTraversalInAppDirectory`, `testNoDirnameTraversalInConfigDirectory`.
+- **`tests/Architecture/NoHardcodedPluginConditionTest.php`**
+  - **Ne İşe Yarar**: **No Hardcoded Eklenti Condition Mimari Kural Testi** (94 satır, 4 test); kod tabanında No Hardcoded Eklenti Condition mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testThemesContainNoPluginConditionalChecks`, `testApplicationServicesContainNoPluginConditionalChecks`, `testInfrastructureServicesContainNoPluginConditionalChecks`, `testControllersContainNoPluginConditionalChecks`.
+- **`tests/Architecture/NoOffsetPaginationTest.php`**
+  - **Ne İşe Yarar**: **No Offset Sayfalama Mimari Kural Testi** (76 satır, 1 test); kod tabanında No Offset Sayfalama mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testCriticalTablesDoNotUseOffsetPaginationInQueries`.
+- **`tests/Architecture/NoRequireStatementTest.php`**
+  - **Ne İşe Yarar**: **No Require Statement Mimari Kural Testi** (115 satır, 5 test); kod tabanında No Require Statement mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testNoDirectRequireOrIncludeInAppDirectory`, `testNoDirectRequireOrIncludeInThemesDirectory`, `testNoDirectRequireOrIncludeInConfigDirectory`, `testNoDirectRequireOrIncludeInRoutesDirectory`, `testNoDirectRequireOrIncludeInTestsDirectory`.
+- **`tests/Architecture/NoUserVisibleHardcodedTextTest.php`**
+  - **Ne İşe Yarar**: **No Kullanıcı Visible Hardcoded Text Mimari Kural Testi** (106 satır, 3 test); kod tabanında No Kullanıcı Visible Hardcoded Text mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testTemplatesContainNoLiteralVisibleTextOrAccessibilityLabels`, `testLogsAndCliOutputDoNotStartWithLiteralProse`, `testFormLabelsAndPlaceholdersUseTranslations`.
+- **`tests/Architecture/PageTransitionLoaderContractTest.php`**
+  - **Ne İşe Yarar**: **Page Transition Loader Contract Mimari Kural Testi** (58 satır, 3 test); kod tabanında Page Transition Loader Contract mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testLoaderUsesDedicatedLocalizedStatusText`, `testLoaderBackdropFollowsActiveThemeTokens`, `testAutomaticLightModeDoesNotOverrideExplicitDarkThemeVariants`.
+- **`tests/Architecture/PerformanceQueryCountTest.php`**
+  - **Ne İşe Yarar**: **Performance Sorgu Count Mimari Kural Testi** (226 satır, 3 test); kod tabanında Performance Sorgu Count mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testCategoryAndThreadBatchRetrievalHasBoundedQueries`, `testThreadDetailPostBatchHasBoundedAuthorLookup`, `testThreadListReplyAndLastPostBatchResolutionHasStrictQueryBounds`.
+- **`tests/Architecture/PermissionEnumUsageArchitectureTest.php`**
+  - **Ne İşe Yarar**: **İzin Enum Usage Architecture Mimari Kural Testi** (63 satır, 1 test); kod tabanında İzin Enum Usage Architecture mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testNoRawPermissionStringsInFirstPartyAuthorizationCalls`.
+- **`tests/Architecture/PluginCapabilityModelTest.php`**
+  - **Ne İşe Yarar**: **Eklenti Capability Model Mimari Kural Testi** (41 satır, 2 test); kod tabanında Eklenti Capability Model mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testPluginCapabilityArchitectureComponentsExist`, `testPluginExtensionManifestsDeclareValidCapabilities`.
+- **`tests/Architecture/PluginViewOwnershipTest.php`**
+  - **Ne İşe Yarar**: **Eklenti View Ownership Mimari Kural Testi** (111 satır, 3 test); kod tabanında Eklenti View Ownership mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testNoCanonicalPluginViewsInThemesDefaultAdmin`, `testNoLargeInlineHtmlBlocksInPluginClasses`, `testUIPluginsHaveViewsInResourcesViews`.
+- **`tests/Architecture/PrivacyArchitectureTest.php`**
+  - **Ne İşe Yarar**: **Gizlilik Architecture Mimari Kural Testi** (56 satır, 2 test); kod tabanında Gizlilik Architecture mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testPrivacyClassesExistAndAreFinal`, `testPrivacyTranslationKeysExistInAllLocales`.
+- **`tests/Architecture/ProductDependencyBoundaryTest.php`**
+  - **Ne İşe Yarar**: **Product Dependency Boundary Mimari Kural Testi** (120 satır, 4 test); kod tabanında Product Dependency Boundary mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testFrameworkLayerHasZeroProductDependencies`, `testFrameworkLayerHasZeroCommentTokens`, `testEveryFrameworkFileDeclaresStrictTypes`, `testAllDiscoveredExtensionsPassManifestValidation`.
+- **`tests/Architecture/ProductionAdapterPolicyTest.php`**
+  - **Ne İşe Yarar**: **Production Adapter Policy Mimari Kural Testi** (69 satır, 4 test); kod tabanında Production Adapter Policy mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testGraphQLDoesNotUsePseudoParsing`, `testMarketplaceAndLicensingDoNotReturnSyntheticSuccess`, `testQueueDeserializationUsesAnExplicitAllowlist`, `testControllersDoNotConstructFallbackServices`.
+- **`tests/Architecture/RawSqlAllowlistTest.php`**
+  - **Ne İşe Yarar**: **Raw Sql Allowlist Mimari Kural Testi** (40 satır, 1 test); kod tabanında Raw Sql Allowlist mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testOnlyAllowlistedInfrastructureAdaptersExecuteRawSql`.
+- **`tests/Architecture/RepositoryBindingCoverageTest.php`**
+  - **Ne İşe Yarar**: **Repository Binding Coverage Mimari Kural Testi** (85 satır, 1 test); kod tabanında Repository Binding Coverage mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testAllCanonicalModuleRepositoriesHaveActiveSingletonBindings`.
+- **`tests/Architecture/ResponsiveLayoutContainmentTest.php`**
+  - **Ne İşe Yarar**: **Responsive Sayfa Düzeni (Layout) Containment Mimari Kural Testi** (57 satır, 4 test); kod tabanında Responsive Sayfa Düzeni (Layout) Containment mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testMobilePaginationContainsWideTouchTargets`, `testThreadComposerAllowsChildrenToShrink`, `testBuilderAndBlogGridsUseShrinkableTracks`, `testThemeCustomizerTriggerRemainsVisibleAcrossResponsiveLayouts`.
+- **`tests/Architecture/RichEditorThemeIntegrityTest.php`**
+  - **Ne İşe Yarar**: **Rich Editor Tema Integrity Mimari Kural Testi** (160 satır, 10 test); kod tabanında Rich Editor Tema Integrity mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testCssHasZeroHardcodedHexColors`, `testCssHasZeroRawBlackWhiteRgba`, `testCssUsesContainerQueries`, `testEditorGeometryStaysInsideItsContainer`, `testCssHasZeroGlobalButtonOrBadgeClasses`, ....
+- **`tests/Architecture/RouteCatalogDriftTest.php`**
+  - **Ne İşe Yarar**: **Route Catalog Drift Mimari Kural Testi** (78 satır, 4 test); kod tabanında Route Catalog Drift mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testRoutesManifestParityWithRouteCatalog`, `testOpenApiYamlParityWithRouteCatalog`, `testPermissionMatrixParityWithRouteCatalog`, `testRoutesVerifyCommandReportsSuccess`.
+- **`tests/Architecture/RouteReferenceIntegrityTest.php`**
+  - **Ne İşe Yarar**: **Route Reference Integrity Mimari Kural Testi** (61 satır, 2 test); kod tabanında Route Reference Integrity mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testCriticalUiAndPluginRoutesExistInCatalog`, `testCriticalApiEndpointAliasesResolveToRegisteredPaths`.
+- **`tests/Architecture/RouteRegistryContractTest.php`**
+  - **Ne İşe Yarar**: **Route Registry Contract Mimari Kural Testi** (56 satır, 3 test); kod tabanında Route Registry Contract mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testNamesCallbacksMethodsAndReverseRoutingAreCanonical`, `testLocalizedMethodAndPathPairsDoNotCollide`, `testUnknownNamedRouteFailsExplicitly`.
+- **`tests/Architecture/ServiceLocatorBudgetTest.php`**
+  - **Ne İşe Yarar**: **Service Locator Budget Mimari Kural Testi** (70 satır, 2 test); kod tabanında Service Locator Budget mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testDomainLayersHaveZeroServiceLocatorCalls`, `testTotalServiceLocatorCallsWithinBudget`.
+- **`tests/Architecture/SilentCatchPolicyTest.php`**
+  - **Ne İşe Yarar**: **Silent Catch Policy Mimari Kural Testi** (60 satır, 2 test); kod tabanında Silent Catch Policy mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testNoEmptyCatchBlocksInApp`, `testCatchBlocksContainMeaningfulHandling`.
+- **`tests/Architecture/StrictTypesCoverageTest.php`**
+  - **Ne İşe Yarar**: **Strict Types Coverage Mimari Kural Testi** (33 satır, 1 test); kod tabanında Strict Types Coverage mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testEveryFirstPartyPhpFileDeclaresStrictTypes`.
+- **`tests/Architecture/SweetAlertDatasetContractTest.php`**
+  - **Ne İşe Yarar**: **Sweet Alert Dataset Contract Mimari Kural Testi** (61 satır, 3 test); kod tabanında Sweet Alert Dataset Contract mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testEveryConfirmationFormProvidesTheDatasetContract`, `testConfirmationDatasetEscapesAndCompletesAttributes`, `testAdminJavascriptConsumesDatasetAndInjectsCsrfField`.
+- **`tests/Architecture/TenantIsolationArchitectureTest.php`**
+  - **Ne İşe Yarar**: **Kiracı (Multi-Tenant) Isolation Architecture Mimari Kural Testi** (41 satır, 2 test); kod tabanında Kiracı (Multi-Tenant) Isolation Architecture mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testTenantIsolationContractsExistAndAreBound`, `testTenantContextProvidesThreadSafeIsolation`.
+- **`tests/Architecture/ThemeV5BoundaryTest.php`**
+  - **Ne İşe Yarar**: **Tema V5 Boundary Mimari Kural Testi** (38 satır, 1 test); kod tabanında Tema V5 Boundary mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testInstalledThemesFollowTheV5Contract`.
+- **`tests/Architecture/TranslationCatalogParityTest.php`**
+  - **Ne İşe Yarar**: **Çeviri Catalog Parity Mimari Kural Testi** (73 satır, 3 test); kod tabanında Çeviri Catalog Parity mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testCoreLocaleCatalogsContainTheSameKeys`, `testModuleLocaleCatalogsContainTheSameKeys`, `testPluginLocaleCatalogsContainTheSameKeys`.
+- **`tests/Architecture/TranslationPlaceholderParityTest.php`**
+  - **Ne İşe Yarar**: **Çeviri Placeholder Parity Mimari Kural Testi** (65 satır, 1 test); kod tabanında Çeviri Placeholder Parity mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testTranslationPlaceholdersMatchAcrossLocales`.
+- **`tests/Architecture/TranslationUsageExistsTest.php`**
+  - **Ne İşe Yarar**: **Çeviri Usage Exists Mimari Kural Testi** (51 satır, 1 test); kod tabanında Çeviri Usage Exists mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testEveryLiteralTranslationKeyExistsInAllLocales`.
+- **`tests/Architecture/UnitTestIsolationTest.php`**
+  - **Ne İşe Yarar**: **Unit Test Isolation Mimari Kural Testi** (33 satır, 1 test); kod tabanında Unit Test Isolation mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testUnitTestsDoNotAccessExternalAdaptersDirectly`.
+- **`tests/Architecture/ViewLayerIsolationTest.php`**
+  - **Ne İşe Yarar**: **View Layer Isolation Mimari Kural Testi** (46 satır, 1 test); kod tabanında View Layer Isolation mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testTemplatesDoNotContainDirectRepositoryOrDatabaseQueries`.
+- **`tests/Architecture/WebCqrsBoundaryTest.php`**
+  - **Ne İşe Yarar**: **Web Cqrs Boundary Mimari Kural Testi** (36 satır, 2 test); kod tabanında Web Cqrs Boundary mimari sınırlarının ve kalite kurallarının ihlal edilmediğini doğrular. Test senaryoları: `testThreadWebControllerUsesStrictDependenciesAndCommandsForWrites`, `testAuthWebControllerUsesCommandsAndSessionPort`.
+
+### `tests/Unit/` (376 dosya)
+- **`tests/Unit/.gitkeep`**
+  - **Ne İşe Yarar**: **.gitkeep Test Snapshot/Fixture Veri Dosyası** (1 satır); mimari ve parite testlerinde karşılaştırma referansı olarak kullanılır.
+- **`tests/Unit/ActiveMembersComponentTest.php`**
+  - **Ne İşe Yarar**: **Active Üyeler Component Birim (Unit) Testi** (100 satır, 5 test); Active Üyeler Component sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testActiveMembersComponentMetadataAndDefaults`, `testActiveMembersComponentRendersWithCustomBadge`, `testActiveMembersComponentRendersPanelActions`, `testActiveMembersComponentRendersMembersAndAvatars`, `testActiveMembersComponentRendersShowAllToggleWhenMoreThanSixMembers`.
+- **`tests/Unit/Adapters/AppBootCoordinatorTest.php`**
+  - **Ne İşe Yarar**: **App Boot Coordinator Birim (Unit) Testi** (32 satır, 2 test); App Boot Coordinator sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testInstantiatesCoordinatorWithCustomDirectories`, `testBootReturnsExtensionSnapshot`.
+- **`tests/Unit/Admin/PluginAdminServiceStatusTest.php`**
+  - **Ne İşe Yarar**: **Eklenti Yönetim Paneli Service Status Birim (Unit) Testi** (89 satır, 3 test); Eklenti Yönetim Paneli Service Status sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testGetPluginsResolvesDefaultAndCustomState`, `testDisableAndEnablePluginMutatesStateStore`, `testTogglePluginFlipsState`.
+- **`tests/Unit/AdminAuthAndLayoutTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Kimlik Doğrulama And Sayfa Düzeni (Layout) Birim (Unit) Testi** (145 satır, 6 test); Yönetim Paneli Kimlik Doğrulama And Sayfa Düzeni (Layout) sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testAdminAuthFormRendering`, `testAdminAuthInvalidCredentials`, `testAdminAuthInvalidCredentialsAjax`, `testAdminAuthEmptyCredentialsAjax`, `testAdminAuthValidCredentialsAjax`, ....
+- **`tests/Unit/AdminAuthMiddlewareTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Kimlik Doğrulama Middleware Birim (Unit) Testi** (93 satır, 3 test); Yönetim Paneli Kimlik Doğrulama Middleware sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testUnauthenticatedAdminRequestRedirectsToLogin`, `testLoginRoutePassesThroughWithoutAuth`, `testAuthenticatedAdminRequestPassesThrough`.
+- **`tests/Unit/AdminBadgeCommandAndQueryServiceTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Rozet Command And Sorgu Service Birim (Unit) Testi** (249 satır, 12 test); Yönetim Paneli Rozet Command And Sorgu Service sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testCreateBadgeSuccess`, `testCreateBadgeValidationFailureThrowsException`, `testUpdateBadgeSuccess`, `testUpdateBadgeNotFoundReturnsNull`, `testUpdateBadgeValidationFailureThrowsException`, ....
+- **`tests/Unit/AdminCategoryCommandServiceTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Kategori Command Service Birim (Unit) Testi** (420 satır, 4 test); Yönetim Paneli Kategori Command Service sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testCreateAndUpdateOwnCategoryWriteRules`, `testParentCycleIsRejected`, `testReorderAndReassignDeleteAreTransactionalUseCases`, `testPopularCategoryFlagCanBeCreatedUpdatedAndBulkToggled`.
+- **`tests/Unit/AdminLoginAppearanceServiceTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Giriş Appearance Service Birim (Unit) Testi** (101 satır, 4 test); Yönetim Paneli Giriş Appearance Service sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testGetConfigReturnsValidDefaults`, `testUpdateConfigNormalizesValues`, `testResetToDefaultsRestoresInitialState`, `testGetPresentationDataProvidesTracks`.
+- **`tests/Unit/AdminRoleManagementTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Rol Management Birim (Unit) Testi** (127 satır, 11 test); Yönetim Paneli Rol Management sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testIndexRendersRolesTableAndCreateModalButton`, `testCreateRoleWithValidInput`, `testCreateRoleWithEmptyNameShowsValidationError`, `testUpdateRoleSuccessfully`, `testUpdateRoleWithInvalidData`, ....
+- **`tests/Unit/AdminSessionFlagCannotBypassPermissionTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Oturum Flag Cannot Bypass İzin Birim (Unit) Testi** (34 satır, 1 test); Yönetim Paneli Oturum Flag Cannot Bypass İzin sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testLegacySessionFlagWithoutPrincipalCannotEnterAdmin`.
+- **`tests/Unit/AlertManagerTest.php`**
+  - **Ne İşe Yarar**: **Alert Manager Birim (Unit) Testi** (157 satır, 4 test); Alert Manager sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testAddAndRetrieveRules`, `testFiringAndResolutionLifecycle`, `testDefaultAlertRulesTriggerOnMetrics`, `testAlertHistoryAndWebhookChannel`.
+- **`tests/Unit/ApiPrincipalAndScopeSecurityTest.php`**
+  - **Ne İşe Yarar**: **Api Principal And Scope Güvenlik Birim (Unit) Testi** (74 satır, 3 test); Api Principal And Scope Güvenlik sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testValidSignatureForMissingPrincipalIsRejected`, `testPersonalAccessTokenScopeMustCoverRoutePermission`, `testPersonalAccessTokenWildcardScopeAllowsCoveredRoutePermission`.
+- **`tests/Unit/ApiResourcesAndPoliciesExhaustiveTest.php`**
+  - **Ne İşe Yarar**: **Api Resources And Policies Exhaustive Birim (Unit) Testi** (208 satır, 7 test); Api Resources And Policies Exhaustive sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testCategoryResourceFormatting`, `testPostResourceFormatting`, `testThreadResourceFormatting`, `testUserResourceFormatting`, `testCategoryPolicyPermissions`, ....
+- **`tests/Unit/ApiVersioningAndRoutingTest.php`**
+  - **Ne İşe Yarar**: **Api Versioning And Routing Birim (Unit) Testi** (26 satır, 1 test); Api Versioning And Routing sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testApiV2VersioningRouteResolution`.
+- **`tests/Unit/AppTest.php`**
+  - **Ne İşe Yarar**: **App Birim (Unit) Testi** (50 satır, 3 test); App sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testAppInitializationAndContainerAccess`, `testAppHandlesRequestAndReturnsLocalizedResponseInEnglish`, `testAppHandlesRequestAndReturnsLocalizedResponseInTurkish`.
+- **`tests/Unit/ApplicationBootstrapTest.php`**
+  - **Ne İşe Yarar**: **Application Bootstrap Birim (Unit) Testi** (40 satır, 2 test); Application Bootstrap sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testCreateHttpAppReturnsConfiguredAppInstance`, `testCreateConsoleKernelReturnsConfiguredKernelInstance`.
+- **`tests/Unit/AtomicHeaderFooterRegistryTest.php`**
+  - **Ne İşe Yarar**: **Atomic Üstbilgi (Header) Altbilgi (Footer) Registry Birim (Unit) Testi** (68 satır, 1 test); Atomic Üstbilgi (Header) Altbilgi (Footer) Registry sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testDefaultContractsIncludeAtomicHeaderAndFooterComponents`.
+- **`tests/Unit/AuditLoggerTest.php`**
+  - **Ne İşe Yarar**: **Denetim Kaydı (Audit) Logger Birim (Unit) Testi** (30 satır, 1 test); Denetim Kaydı (Audit) Logger sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testAuditLogCreation`.
+- **`tests/Unit/Auth/AuthHelperTest.php`**
+  - **Ne İşe Yarar**: **Kimlik Doğrulama Helper Birim (Unit) Testi** (86 satır, 10 test); Kimlik Doğrulama Helper sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testSanitizeReturnToWithValidRelativePath`, `testSanitizeReturnToWithQueryAndFragment`, `testSanitizeReturnToWithFullHttpUrl`, `testSanitizeReturnToWithFullHttpsUrl`, `testSanitizeReturnToRejectsProtocolRelativeUrl`, ....
+- **`tests/Unit/Auth/DefaultTotpGatewayTest.php`**
+  - **Ne İşe Yarar**: **Default Totp Gateway Birim (Unit) Testi** (49 satır, 4 test); Default Totp Gateway sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testImplementsTwoFactorTotpGateway`, `testSecretGeneration`, `testRecoveryCodesGeneration`, `testVerifyCodeRejectsInvalidCodeFormat`.
+- **`tests/Unit/Auth/EmailChangeServiceTest.php`**
+  - **Ne İşe Yarar**: **E-Posta Change Service Birim (Unit) Testi** (240 satır, 7 test); E-Posta Change Service sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testRequestFailsWithWrongPassword`, `testRequestFailsWithSameEmail`, `testRequestFailsWithAlreadyUsedEmail`, `testImmediateUpdateWhenVerificationNotRequired`, `testVerificationFlowWhenRequired`, ....
+- **`tests/Unit/Auth/EmailVerificationServiceTest.php`**
+  - **Ne İşe Yarar**: **E-Posta Verification Service Birim (Unit) Testi** (118 satır, 3 test); E-Posta Verification Service sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testGenerateTokenAndValidate`, `testInvalidTokenReturnsStatus`, `testCooldownEnforcement`.
+- **`tests/Unit/Auth/GuestIdentityServiceTest.php`**
+  - **Ne İşe Yarar**: **Guest Identity Service Birim (Unit) Testi** (143 satır, 7 test); Guest Identity Service sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testTooShortNicknameIsInvalid`, `testTooLongNicknameIsInvalid`, `testInvalidCharactersAreRejected`, `testExistingUsernameIsRejected`, `testValidNicknamePasses`, ....
+- **`tests/Unit/Auth/OAuthFailureTest.php`**
+  - **Ne İşe Yarar**: **O Kimlik Doğrulama Failure Birim (Unit) Testi** (81 satır, 4 test); O Kimlik Doğrulama Failure sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testOAuthProviderFailsWhenTokenEndpointReturnsNon200`, `testOAuthProviderFailsWhenTokenDataHasNoAccessToken`, `testOAuthProviderFailsWhenUserInfoReturnsNon200`, `testOAuthProviderFailsWhenUserInfoIsNotArray`.
+- **`tests/Unit/Auth/PasswordPolicyServiceTest.php`**
+  - **Ne İşe Yarar**: **Şifre Policy Service Birim (Unit) Testi** (43 satır, 3 test); Şifre Policy Service sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testValidPassword`, `testPasswordTooShort`, `testPasswordConfirmationMismatch`.
+- **`tests/Unit/Auth/RegistrationFlowServiceTest.php`**
+  - **Ne İşe Yarar**: **Registration Flow Service Birim (Unit) Testi** (106 satır, 5 test); Registration Flow Service sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testInitiateFlowGeneratesUniqueId`, `testSaveStep1ValidData`, `testSaveStep1InvalidEmailThrowsValidationException`, `testCompleteRegistrationFailsWithoutStep1`, `testCompleteRegistrationFailsOnPasswordMismatch`.
+- **`tests/Unit/Auth/RememberLoginServiceTest.php`**
+  - **Ne İşe Yarar**: **Remember Giriş Service Birim (Unit) Testi** (127 satır, 4 test); Remember Giriş Service sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testCreateRememberToken`, `testRestoreFromValidTokenRotatesSecret`, `testRestoreFromInvalidSecretFails`, `testRevokeUserTokens`.
+- **`tests/Unit/Auth/TotpServiceTest.php`**
+  - **Ne İşe Yarar**: **Totp Service Birim (Unit) Testi** (67 satır, 3 test); Totp Service sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testSecretGenerationAndQrCodeUrl`, `testTwoFactorMiddlewareRejectsUnverifiedUser`, `testTwoFactorMiddlewarePassesVerifiedUser`.
+- **`tests/Unit/BackupCommandTest.php`**
+  - **Ne İşe Yarar**: **Yedekleme Command Birim (Unit) Testi** (26 satır, 1 test); Yedekleme Command sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testBackupCommandExecutionCreatesArchiveFile`.
+- **`tests/Unit/Cache/ProbabilisticExpirationManagerTest.php`**
+  - **Ne İşe Yarar**: **Probabilistic Expiration Manager Birim (Unit) Testi** (63 satır, 2 test); Probabilistic Expiration Manager sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testComputesAndStoresValueWhenCacheEmpty`, `testServesCachedValueWithoutRecomputingWhenFresh`.
+- **`tests/Unit/Cache/Psr6AndMemcachedCacheTest.php`**
+  - **Ne İşe Yarar**: **Psr6 And Memcached Önbellek Birim (Unit) Testi** (69 satır, 3 test); Psr6 And Memcached Önbellek sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMemcachedCacheDriverFallbackWhenNotAvailable`, `testPsr6CachePoolBasicOperations`, `testPsr6DeferredCommit`.
+- **`tests/Unit/Cache/TenantCacheIsolationTest.php`**
+  - **Ne İşe Yarar**: **Kiracı (Multi-Tenant) Önbellek Isolation Birim (Unit) Testi** (48 satır, 4 test); Kiracı (Multi-Tenant) Önbellek Isolation sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testDifferentTenantsProduceDistinctKeys`, `testCategoryTreeKeysIncludeTenantScope`, `testSanitizationHandlesSpecialCharacters`, `testTagsIncludeTenantAndDomainScopes`.
+- **`tests/Unit/CategoryHeaderComponentTest.php`**
+  - **Ne İşe Yarar**: **Kategori Üstbilgi (Header) Component Birim (Unit) Testi** (51 satır, 2 test); Kategori Üstbilgi (Header) Component sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testBannerAndThumbnailRenderAsSeparateImages`, `testHeaderKeepsCompactLayoutWithoutBanner`.
+- **`tests/Unit/CategoryListComponentTest.php`**
+  - **Ne İşe Yarar**: **Kategori Listeleme Component Birim (Unit) Testi** (332 satır, 11 test); Kategori Listeleme Component sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMetadataAndDefaultProps`, `testRenderCardStructureAndUxElements`, `testRenderSubcategoriesAndPills`, `testRenderCompactModifier`, `testRenderGridAndListLayoutClasses`, ....
+- **`tests/Unit/CategoryPaginationNavigationContractTest.php`**
+  - **Ne İşe Yarar**: **Kategori Sayfalama Navigasyon Contract Birim (Unit) Testi** (98 satır, 3 test); Kategori Sayfalama Navigasyon Contract sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testThreadListComponentRendersPaginationWithNavigationAttributesAndControlledScroll`, `testDiscussionIndexPresentationRendersPaginationWithNavigationAttributesAndControlledScroll`, `testToolbarFiltersDoNotContainPaginationNavAttributeOrWindowTopSwap`.
+- **`tests/Unit/CategorySeoFormRenderingTest.php`**
+  - **Ne İşe Yarar**: **Kategori SEO Form Rendering Birim (Unit) Testi** (24 satır, 1 test); Kategori SEO Form Rendering sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testFormRenderingUsesExternalBehaviorAndLocalizedContent`.
+- **`tests/Unit/CategoryTableFactoryVisualTest.php`**
+  - **Ne İşe Yarar**: **Kategori Table Factory Visual Birim (Unit) Testi** (151 satır, 4 test); Kategori Table Factory Visual sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testRootCategoryDoesNotRenderRootBadge`, `testSubcategoryRendersIndentationAndConnector`, `testLayoutBadgeUsesShortLabelWithLongDescriptionInAccessibleAttributes`, `testCategoryTableSemanticClassesAndActionButtons`.
+- **`tests/Unit/CommandPaletteTest.php`**
+  - **Ne İşe Yarar**: **Command Palette Birim (Unit) Testi** (40 satır, 2 test); Command Palette sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testRegisterAndGetCommands`, `testSearchCommands`.
+- **`tests/Unit/ComponentRegistryTest.php`**
+  - **Ne İşe Yarar**: **Component Registry Birim (Unit) Testi** (93 satır, 5 test); Component Registry sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testComponentRegistrationAndRetrieval`, `testCategoryFiltering`, `testCatalogGeneration`, `testComponentRendering`, `testThreadListEmptyStateRendersStatusCard`.
+- **`tests/Unit/Components/CommandPaletteComponentTest.php`**
+  - **Ne İşe Yarar**: **Command Palette Component Birim (Unit) Testi** (40 satır, 2 test); Command Palette Component sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testCommandListGenerationForMember`, `testCommandListGenerationForAdmin`.
+- **`tests/Unit/Components/FloatingComposerComponentTest.php`**
+  - **Ne İşe Yarar**: **Floating Composer Component Birim (Unit) Testi** (45 satır, 3 test); Floating Composer Component sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMetadataAndDefaults`, `testRenderOutputsDockAndAttributes`, `testRenderReturnsEmptyWhenLockedOrCannotReply`.
+- **`tests/Unit/Components/LeaderboardComponentTest.php`**
+  - **Ne İşe Yarar**: **Liderlik Tablosu Component Birim (Unit) Testi** (92 satır, 3 test); Liderlik Tablosu Component sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMetadata`, `testRenderEmptyState`, `testRenderWithData`.
+- **`tests/Unit/Components/MobileBottomNavComponentTest.php`**
+  - **Ne İşe Yarar**: **Mobile Bottom Nav Component Birim (Unit) Testi** (37 satır, 2 test); Mobile Bottom Nav Component sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMetadataAndDefaults`, `testRenderOutputsNavigationItems`.
+- **`tests/Unit/Components/RichEditorComponentTest.php`**
+  - **Ne İşe Yarar**: **Rich Editor Component Birim (Unit) Testi** (106 satır, 4 test); Rich Editor Component sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testComponentMetadata`, `testRenderOutputsRequiredDataAttributes`, `testToolbarButtonsToggleAccordingToProps`, `testSemanticClassesAndZeroTailwindDependencies`.
+- **`tests/Unit/ConfigSystemTest.php`**
+  - **Ne İşe Yarar**: **Config System Birim (Unit) Testi** (28 satır, 1 test); Config System sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testConfigLoadAndDotNotationAccess`.
+- **`tests/Unit/Console/ArchitectureAuditCommandTest.php`**
+  - **Ne İşe Yarar**: **Architecture Denetim Kaydı (Audit) Command Birim (Unit) Testi** (35 satır, 2 test); Architecture Denetim Kaydı (Audit) Command sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testCommandMetadata`, `testExecuteRunsAudits`.
+- **`tests/Unit/Console/InventoryCodeMetricsCommandTest.php`**
+  - **Ne İşe Yarar**: **Inventory Code Performans Metrikleri Command Birim (Unit) Testi** (31 satır, 1 test); Inventory Code Performans Metrikleri Command sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testExecuteReturnsZeroAndOutputsBacklogFiles`.
+- **`tests/Unit/Console/InventoryPluginsCommandTest.php`**
+  - **Ne İşe Yarar**: **Inventory Eklentiler Command Birim (Unit) Testi** (31 satır, 1 test); Inventory Eklentiler Command sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testExecuteReturnsZeroAndOutputsTotalPlugins`.
+- **`tests/Unit/Console/InventoryRoutesCommandTest.php`**
+  - **Ne İşe Yarar**: **Inventory Routes Command Birim (Unit) Testi** (31 satır, 1 test); Inventory Routes Command sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testExecuteReturnsZeroAndOutputsTotalRoutes`.
+- **`tests/Unit/Console/PerformanceBudgetCheckCommandTest.php`**
+  - **Ne İşe Yarar**: **Performance Budget Check Command Birim (Unit) Testi** (31 satır, 1 test); Performance Budget Check Command sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testExecuteReturnsZeroWhenBudgetsPass`.
+- **`tests/Unit/ConsoleCliPaletteTest.php`**
+  - **Ne İşe Yarar**: **Console Cli Palette Birim (Unit) Testi** (30 satır, 1 test); Console Cli Palette sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testDbSchemaInspectCommandExecution`.
+- **`tests/Unit/ContainerTest.php`**
+  - **Ne İşe Yarar**: **Container Birim (Unit) Testi** (173 satır, 11 test); Container sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testCanBindAndResolveClass`, `testCanBindInterfaceToImplementation`, `testAutowiringResolvesNestedDependencies`, `testClosureBindingResolution`, `testNonInstantiableClassThrowsException`, ....
+- **`tests/Unit/Controllers/DynamicOgImageControllerTest.php`**
+  - **Ne İşe Yarar**: **Dynamic Og Görsel Controller Birim (Unit) Testi** (60 satır, 1 test); Dynamic Og Görsel Controller sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testRendersOgImageForThread`.
+- **`tests/Unit/Controllers/RichEditorUploadApiTest.php`**
+  - **Ne İşe Yarar**: **Rich Editor Dosya Yükleme Api Birim (Unit) Testi** (57 satır, 2 test); Rich Editor Dosya Yükleme Api sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testUploadApiValidationWithInvalidExtension`, `testUploadApiSuccessfulImageUpload`.
+- **`tests/Unit/Controllers/SwaggerUiControllerTest.php`**
+  - **Ne İşe Yarar**: **Swagger Ui Controller Birim (Unit) Testi** (32 satır, 1 test); Swagger Ui Controller sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testSwaggerUiIndexAndSpecResponse`.
+- **`tests/Unit/ConvertedAssertionScopeTest.php`**
+  - **Ne İşe Yarar**: **Converted Assertion Scope Birim (Unit) Testi** (31 satır, 2 test); Converted Assertion Scope sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testClosureAssertionsRemainInTestCaseScope`, `testAnonymousCollaboratorReturnsValueForOuterAssertion`.
+- **`tests/Unit/Core/FeatureDiscovererTest.php`**
+  - **Ne İşe Yarar**: **Feature Discoverer Birim (Unit) Testi** (46 satır, 2 test); Feature Discoverer sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testFeatureDiscovererDiscoversModulesAndPlugins`, `testFeatureRegistryAutoDiscoversWhenManifestsRequested`.
+- **`tests/Unit/Core/FeatureFlagManagerTest.php`**
+  - **Ne İşe Yarar**: **Feature Flag Manager Birim (Unit) Testi** (172 satır, 9 test); Feature Flag Manager sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testDefaultFlagsRegistered`, `testUnknownFlagReturnsFalse`, `testSetFlagBooleanOverride`, `testSetFlagCallableOverride`, `testFeatureFlagDefinitionTargetingUsers`, ....
+- **`tests/Unit/Core/PipelineFactoryTest.php`**
+  - **Ne İşe Yarar**: **Pipeline Factory Birim (Unit) Testi** (77 satır, 3 test); Pipeline Factory sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testPipelineFactoryCreatesDefaultPipeline`, `testPipelineFactoryResolvesCustomMiddlewareStack`, `testPipelineFactoryDefersMiddlewareInstantiation`.
+- **`tests/Unit/Core/RouteDefinitionNavigationTest.php`**
+  - **Ne İşe Yarar**: **Route Definition Navigasyon Birim (Unit) Testi** (98 satır, 4 test); Route Definition Navigasyon sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testRouteDefinitionWithValidNavigationTarget`, `testRouteDefinitionWithHomeAndThreadNavigation`, `testRouteDefinitionRejectsMultipleActiveNavigationTargets`, `testRouteDefinitionSerializationAndDeserializationRoundtrip`.
+- **`tests/Unit/Core/UploadPathConfigTest.php`**
+  - **Ne İşe Yarar**: **Dosya Yükleme Path Config Birim (Unit) Testi** (45 satır, 4 test); Dosya Yükleme Path Config sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testAvatarUrlGeneration`, `testCoverUrlGeneration`, `testFooterUrlGeneration`, `testDiskPaths`.
+- **`tests/Unit/CoreHelpersAndPsr7Test.php`**
+  - **Ne İşe Yarar**: **Core Helpers And Psr7 Birim (Unit) Testi** (94 satır, 5 test); Core Helpers And Psr7 sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testAppHelper`, `testTranslationHelpers`, `testUrlAndAssetHelpers`, `testPsr7UriMethods`, `testCustomExceptions`.
+- **`tests/Unit/CorePipelineSecurityTest.php`**
+  - **Ne İşe Yarar**: **Core Pipeline Güvenlik Birim (Unit) Testi** (146 satır, 6 test); Core Pipeline Güvenlik sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testHookActionAndFilter`, `testEventDispatcher`, `testCacheTagAndStampedeRemember`, `testPipelineAndMiddlewares`, `testRateLimiterWithI18nResponse`, ....
+- **`tests/Unit/Cqrs/AcceptSolutionHandlerTest.php`**
+  - **Ne İşe Yarar**: **Accept Solution Handler Birim (Unit) Testi** (231 satır, 7 test); Accept Solution Handler sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMissingThreadOrPostThrowsNotFoundException`, `testPostBelongingToDifferentThreadThrowsNotFoundException`, `testNonOwnerCannotAcceptSolution`, `testAcceptSolutionRemovesPreviousSolutionAndAwardsReputation`, `testIdempotencyWhenAlreadySolutionDoesNotDuplicateReputation`, ....
+- **`tests/Unit/Cqrs/AcceptSolutionPointsTest.php`**
+  - **Ne İşe Yarar**: **Accept Solution Points Birim (Unit) Testi** (92 satır, 3 test); Accept Solution Points sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testAcceptSolutionAwards15PointsToSolverAnd2PointsToSelector`, `testNonOwnerAndNonModeratorCannotAcceptSolution`, `testModeratorCanAcceptSolution`.
+- **`tests/Unit/Cqrs/CommandBusTest.php`**
+  - **Ne İşe Yarar**: **Command Bus Birim (Unit) Testi** (163 satır, 6 test); Command Bus sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testDispatchExecutesCallableHandler`, `testDispatchExecutesObjectHandlerInstance`, `testDispatchResolvesContainerHandlerClass`, `testHandlerExceptionRollsBackTransaction`, `testUnregisteredCommandWithoutMatchingConventionThrowsException`, ....
+- **`tests/Unit/Cqrs/CommandValidatorTest.php`**
+  - **Ne İşe Yarar**: **Command Validator Birim (Unit) Testi** (48 satır, 2 test); Command Validator sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testValidCommandPassesValidation`, `testInvalidCommandThrowsValidationException`.
+- **`tests/Unit/Cqrs/DeleteThreadHandlerTest.php`**
+  - **Ne İşe Yarar**: **Silme Konu Handler Birim (Unit) Testi** (116 satır, 4 test); Silme Konu Handler sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testNonExistentThreadThrowsNotFoundException`, `testUnauthorizedUserCannotDeleteThread`, `testOwnerCanDeleteThreadAndDispatchesOutboxEvent`, `testModeratorWithPermissionCanDeleteAnyThread`.
+- **`tests/Unit/Cqrs/ReactToPostHandlerTest.php`**
+  - **Ne İşe Yarar**: **React To Gönderi Handler Birim (Unit) Testi** (118 satır, 3 test); React To Gönderi Handler sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testReactToPostSuccessfullyDispatchesEvent`, `testInvalidReactionTypeThrowsValidationException`, `testMissingPostThrowsNotFoundException`.
+- **`tests/Unit/Cqrs/RecordThreadViewHandlerTest.php`**
+  - **Ne İşe Yarar**: **Record Konu View Handler Birim (Unit) Testi** (57 satır, 2 test); Record Konu View Handler sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMissingThreadThrowsNotFoundException`, `testExistingThreadIncrementsViewCountAtomically`.
+- **`tests/Unit/Cqrs/UpdateThreadHandlerTest.php`**
+  - **Ne İşe Yarar**: **Güncelleme Konu Handler Birim (Unit) Testi** (172 satır, 6 test); Güncelleme Konu Handler sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testValidationThrowsExceptionForShortTitle`, `testValidationThrowsExceptionForShortContent`, `testThreadNotFoundThrowsNotFoundException`, `testUnauthorizedUserCannotEditThread`, `testAuthorizedUserCanEditOtherUserThreadWithPermission`, ....
+- **`tests/Unit/Cqrs/UserRegistrationAndLoginHandlerTest.php`**
+  - **Ne İşe Yarar**: **Kullanıcı Registration And Giriş Handler Birim (Unit) Testi** (157 satır, 6 test); Kullanıcı Registration And Giriş Handler sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testRegisterValidationThrowsForInvalidInputs`, `testRegisterThrowsForDuplicateEmail`, `testRegisterCreatesUserWithArgon2idDefaultRoleAndSession`, `testLoginReturnsNullForInvalidCredentials`, `testLoginSucceedsWithValidCredentialsAndSetsSession`, ....
+- **`tests/Unit/CqrsBadgeCommandHandlerTest.php`**
+  - **Ne İşe Yarar**: **Cqrs Rozet Command Handler Birim (Unit) Testi** (131 satır, 5 test); Cqrs Rozet Command Handler sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testCreateBadgeSuccessfully`, `testCreateBadgeInvalidDataThrowsValidation`, `testUpdateBadgeSuccessfully`, `testUpdateNonExistentBadgeThrowsNotFound`, `testDeleteBadgeSuccessfully`.
+- **`tests/Unit/CqrsCategoryCommandHandlerTest.php`**
+  - **Ne İşe Yarar**: **Cqrs Kategori Command Handler Birim (Unit) Testi** (128 satır, 5 test); Cqrs Kategori Command Handler sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testCreateCategorySuccessfully`, `testCreateDuplicateCategoryThrowsValidation`, `testUpdateCategorySuccessfully`, `testUpdateNonExistentCategoryThrowsNotFound`, `testDeleteCategorySuccessfully`.
+- **`tests/Unit/CqrsConversationCommandHandlerTest.php`**
+  - **Ne İşe Yarar**: **Cqrs Özel Konuşma Command Handler Birim (Unit) Testi** (228 satır, 4 test); Cqrs Özel Konuşma Command Handler sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testStartConversationSuccessfully`, `testStartConversationRecipientNotFound`, `testSendMessageSuccessfully`, `testSendMessageValidationFailure`.
+- **`tests/Unit/CqrsNotificationCommandHandlerTest.php`**
+  - **Ne İşe Yarar**: **Cqrs Bildirim Command Handler Birim (Unit) Testi** (152 satır, 4 test); Cqrs Bildirim Command Handler sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMarkSingleNotificationRead`, `testMarkSingleNotificationNotFound`, `testMarkSingleNotificationForbidden`, `testMarkAllNotificationsRead`.
+- **`tests/Unit/CqrsQueriesTest.php`**
+  - **Ne İşe Yarar**: **Cqrs Queries Birim (Unit) Testi** (122 satır, 6 test); Cqrs Queries sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testGetCategoryListQuery`, `testGetUserConversationsQuery`, `testGetConversationMessagesQuery`, `testGetUserNotificationsQuery`, `testGetPopularTagsQuery`, ....
+- **`tests/Unit/CqrsRoleCommandHandlerTest.php`**
+  - **Ne İşe Yarar**: **Cqrs Rol Command Handler Birim (Unit) Testi** (169 satır, 7 test); Cqrs Rol Command Handler sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testCreateRoleSuccessfully`, `testCreateRoleDuplicateCodeThrowsValidationException`, `testCreateRoleShortNameThrowsValidationException`, `testUpdateRoleSuccessfully`, `testUpdateNonExistentRoleThrowsNotFound`, ....
+- **`tests/Unit/CqrsSettingsCommandHandlerTest.php`**
+  - **Ne İşe Yarar**: **Cqrs Ayarlar Command Handler Birim (Unit) Testi** (105 satır, 2 test); Cqrs Ayarlar Command Handler sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testUpdateSettingsSuccessfully`, `testUpdateSettingsEmptyKeyThrowsValidation`.
+- **`tests/Unit/CqrsTagCommandHandlerTest.php`**
+  - **Ne İşe Yarar**: **Cqrs Etiket Command Handler Birim (Unit) Testi** (139 satır, 5 test); Cqrs Etiket Command Handler sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testCreateTagSuccessfully`, `testCreateDuplicateTagThrowsValidationException`, `testUpdateTagSuccessfully`, `testUpdateNonExistentTagThrowsNotFound`, `testDeleteTagSuccessfully`.
+- **`tests/Unit/CqrsTokenCommandHandlerTest.php`**
+  - **Ne İşe Yarar**: **Cqrs Token Command Handler Birim (Unit) Testi** (135 satır, 4 test); Cqrs Token Command Handler sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testCreateTokenSuccessfully`, `testCreateTokenValidationFailure`, `testRevokeTokenSuccessfully`, `testRevokeNonExistentTokenThrowsNotFound`.
+- **`tests/Unit/CqrsVoteBookmarkSubscriptionCommandHandlerTest.php`**
+  - **Ne İşe Yarar**: **Cqrs Oy Yer İmi Abonelik Command Handler Birim (Unit) Testi** (251 satır, 4 test); Cqrs Oy Yer İmi Abonelik Command Handler sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testCastVoteSuccessfullyAndToggle`, `testCastVoteInvalidValueThrowsValidation`, `testToggleBookmark`, `testToggleSubscription`.
+- **`tests/Unit/CsrfBearerAuthenticationTest.php`**
+  - **Ne İşe Yarar**: **CSRF Güvenlik Bearer Kimlik Doğrulama Birim (Unit) Testi** (65 satır, 3 test); CSRF Güvenlik Bearer Kimlik Doğrulama sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testValidBearerBypassesSessionCsrf`, `testInvalidBearerDoesNotBypassCsrf`, `testTelemetryWebVitalsBypassesCsrf`.
+- **`tests/Unit/DefaultMaintenanceManagerTest.php`**
+  - **Ne İşe Yarar**: **Default Bakım Modu Manager Birim (Unit) Testi** (128 satır, 9 test); Default Bakım Modu Manager sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMaintenanceStatusWhenDisabled`, `testMaintenanceStatusWhenScheduledInFuture`, `testMaintenanceStatusWhenActiveImmediately`, `testMaintenanceStatusWhenStartAtInPast`, `testMaintenanceRemainsActiveWhenEstimatedEndPassed`, ....
+- **`tests/Unit/DefaultRoleMappingTest.php`**
+  - **Ne İşe Yarar**: **Default Rol Mapping Birim (Unit) Testi** (33 satır, 2 test); Default Rol Mapping sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testUserEntityDefaultRoleIdIsMember`, `testSettingsSchemaDefaultsForRoles`.
+- **`tests/Unit/Discovery/FeedExcerptSecurityTest.php`**
+  - **Ne İşe Yarar**: **Akış (Feed) Excerpt Güvenlik Birim (Unit) Testi** (91 satır, 6 test); Akış (Feed) Excerpt Güvenlik sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testStripsScriptAndStyleTagsCompletely`, `testStripsSpoilerAndHiddenContentCompletely`, `testStripsQuotesAndBlockquotes`, `testStripsCodeAndMediaTags`, `testUnicodeWordBoundaryTruncationTurkishAndGerman`, ....
+- **`tests/Unit/Discovery/FeedIndexingEventSubscriberTest.php`**
+  - **Ne İşe Yarar**: **Akış (Feed) Indexing Event Subscriber Birim (Unit) Testi** (84 satır, 4 test); Akış (Feed) Indexing Event Subscriber sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testSubscribesToExpectedEvents`, `testOnThreadCreatedCallsIndexerWithTenantId`, `testOnThreadCreatedWithoutThreadIdCallsEnsureTopicFeatures`, `testOnBlogPostPublishedCallsIndexer`.
+- **`tests/Unit/Discovery/FeedScoringEngineTest.php`**
+  - **Ne İşe Yarar**: **Akış (Feed) Scoring Engine Birim (Unit) Testi** (127 satır, 3 test); Akış (Feed) Scoring Engine sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testExplicitCategoryPreferenceBoostsScore`, `testBehaviorLearningDisabledExcludesBehaviorWeight`, `testRecencyDecay`.
+- **`tests/Unit/Domain/DomainSpecificationsAndEventsTest.php`**
+  - **Ne İşe Yarar**: **Domain Specifications And Events Birim (Unit) Testi** (135 satır, 4 test); Domain Specifications And Events sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testNotSpecificationInvertsInnerSpecification`, `testOrSpecificationCombinesMultipleSpecifications`, `testAndOrNotChainedComposition`, `testDomainEventsPayloadsAndStructure`.
+- **`tests/Unit/Domain/Enums/NewDomainEnumsTest.php`**
+  - **Ne İşe Yarar**: **New Domain Enums Birim (Unit) Testi** (89 satır, 5 test); New Domain Enums sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testUserRoleEnumCasesAndMethods`, `testStatusCardVariantEnumCasesAndMethods`, `testDateTimeFormatRoleEnumCasesAndMethods`, `testReportTargetTypeEnumCasesAndMethods`, `testBlogSortEnumCasesAndMethods`.
+- **`tests/Unit/Domain/LetterAvatarGeneratorTest.php`**
+  - **Ne İşe Yarar**: **Letter Avatar Generator Birim (Unit) Testi** (75 satır, 5 test); Letter Avatar Generator sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testExtractInitialsWithTurkishCharacters`, `testExtractInitialsSingleAndMultiWord`, `testGetColorForNameDeterministic`, `testGenerateSvg`, `testGenerateHtml`.
+- **`tests/Unit/Domain/UserPrivacySettingTest.php`**
+  - **Ne İşe Yarar**: **Kullanıcı Gizlilik Ayar Birim (Unit) Testi** (101 satır, 5 test); Kullanıcı Gizlilik Ayar sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testDefaultValues`, `testCanSendDmRules`, `testCanViewBirthdayRules`, `testCanViewFriendsRules`, `testCanViewProfileRules`.
+- **`tests/Unit/DomainEventsTest.php`**
+  - **Ne İşe Yarar**: **Domain Events Birim (Unit) Testi** (46 satır, 1 test); Domain Events sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testDomainEventDispatchingAndSubscribers`.
+- **`tests/Unit/DynamicAdminPrefixTest.php`**
+  - **Ne İşe Yarar**: **Dynamic Yönetim Paneli Konu Öneki Birim (Unit) Testi** (77 satır, 3 test); Dynamic Yönetim Paneli Konu Öneki sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testAdminPrefixDefaultsToAdmin`, `testChangingAdminPrefixInSettingsUpdatesRoutesAndUrls`, `testAdminAuthMiddlewareEnforcesCustomPrefix`.
+- **`tests/Unit/Entities/ContentFormatEntityTest.php`**
+  - **Ne İşe Yarar**: **Content Format Varlık (Entity) Birim (Unit) Testi** (30 satır, 1 test); Content Format Varlık (Entity) sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testEntitiesDefaultToLegacyAuto`.
+- **`tests/Unit/EnvReaderTest.php`**
+  - **Ne İşe Yarar**: **Env Reader Birim (Unit) Testi** (59 satır, 2 test); Env Reader sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testBooleanEvaluation`, `testRequiredVariablesThrowWhenMissing`.
+- **`tests/Unit/EnvironmentGuardTest.php`**
+  - **Ne İşe Yarar**: **Environment Guard Birim (Unit) Testi** (88 satır, 4 test); Environment Guard sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testLocalEnvironmentDoesNotEnforceProductionSecrets`, `testProductionEnvironmentThrowsOnMissingAppKey`, `testProductionEnvironmentThrowsOnWildcardCors`, `testProductionEnvironmentPassesWithValidConfiguration`.
+- **`tests/Unit/ErrorHandlerAndRequestLoggerTest.php`**
+  - **Ne İşe Yarar**: **Error Handler And Request Logger Birim (Unit) Testi** (48 satır, 2 test); Error Handler And Request Logger sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testRequestLoggerMiddlewareAppendsCorrelationHeader`, `testExceptionHandlerRfc7807ProblemDetails`.
+- **`tests/Unit/Events/HookBusAndUiRendererTest.php`**
+  - **Ne İşe Yarar**: **Hook Bus And Ui Renderer Birim (Unit) Testi** (57 satır, 2 test); Hook Bus And Ui Renderer sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testActionAndFilterPriorityOrder`, `testUiHookRendererExecution`.
+- **`tests/Unit/ExpandedPoliciesTest.php`**
+  - **Ne İşe Yarar**: **Expanded Policies Birim (Unit) Testi** (88 satır, 2 test); Expanded Policies sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testPostPolicyRules`, `testCategoryAndUserPolicies`.
+- **`tests/Unit/ExtendedEntitiesTest.php`**
+  - **Ne İşe Yarar**: **Extended Entities Birim (Unit) Testi** (73 satır, 3 test); Extended Entities sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testTagEntityInitialization`, `testBadgeAndPollEntities`, `testPostRevisionAndConversationEntities`.
+- **`tests/Unit/Extension/ExtensionCompatibilityResolverTest.php`**
+  - **Ne İşe Yarar**: **Uzantı/Eklenti Compatibility Resolver Birim (Unit) Testi** (104 satır, 5 test); Uzantı/Eklenti Compatibility Resolver sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testEvaluateCompatibilitySuccess`, `testMissingDependencyDetected`, `testMissingContractVersionIsRejected`, `testCapabilityDiffCalculation`, `testTopologicalDependencyOrdering`.
+- **`tests/Unit/ExtensionPlatform/XenForoPhaseThreeExtensionPlatformTest.php`**
+  - **Ne İşe Yarar**: **Xen Foro Phase Three Uzantı/Eklenti Platform Birim (Unit) Testi** (199 satır, 5 test); Xen Foro Phase Three Uzantı/Eklenti Platform sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMultipleExtensionsCanContributeToSameSlotWithPriorityOrder`, `testTemplateModificationCompilerAppliesRulesInPriorityOrder`, `testDeclarativeSettingsRendererValidatesAndRendersHtml`, `testClassExtensionChainResolverWrapsDecoratorsInPriorityOrder`, `testExtensionSafeModeManagerBypassesPluginsAndFaultedExtensions`.
+- **`tests/Unit/FooterConfigTest.php`**
+  - **Ne İşe Yarar**: **Altbilgi (Footer) Config Birim (Unit) Testi** (79 satır, 4 test); Altbilgi (Footer) Config sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testSingletonInstanceReturnsSameObject`, `testGetNavigationSectionsReturnsSectionsWithExpectedStructure`, `testRenderLinkProducesValidAnchorMarkup`, `testFooterConfigHelperReturnsInstance`.
+- **`tests/Unit/FooterSocialLinksComponentTest.php`**
+  - **Ne İşe Yarar**: **Altbilgi (Footer) Social Links Component Birim (Unit) Testi** (89 satır, 5 test); Altbilgi (Footer) Social Links Component sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMetadataAndProps`, `testRenderActiveLinks`, `testRenderRespectsCustomOrder`, `testRenderHiddenWhenShowIconsFalse`, `testRenderIconSizes`.
+- **`tests/Unit/FormAndSeoComponentsTest.php`**
+  - **Ne İşe Yarar**: **Form And SEO Components Birim (Unit) Testi** (57 satır, 2 test); Form And SEO Components sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testSeoMetaComponentRendering`, `testFormComponentsRegistrationAndRendering`.
+- **`tests/Unit/FormBuilderTest.php`**
+  - **Ne İşe Yarar**: **Form Builder Birim (Unit) Testi** (177 satır, 9 test); Form Builder sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testCustomSelectDoesNotRenderRawOptionMarkup`, `testFormFieldContractCanBeAddedToBuilder`, `testFormBuilderFluentApiAndRendering`, `testAutomaticIconResolutionAndOverrideAndDisable`, `testFieldGroupLabelAndRequiredAsterisk`, ....
+- **`tests/Unit/FormComponentsTest.php`**
+  - **Ne İşe Yarar**: **Form Components Birim (Unit) Testi** (220 satır, 13 test); Form Components sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testRenderFormInputBasic`, `testRenderFormInputWithLeadingIcon`, `testRenderFormInputWithShorthandIcon`, `testRenderFormInputWithSvgIcon`, `testRenderFormInputWithTrailingIcon`, ....
+- **`tests/Unit/FormIconResolverTest.php`**
+  - **Ne İşe Yarar**: **Form Icon Resolver Birim (Unit) Testi** (77 satır, 6 test); Form Icon Resolver sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testAutoResolutionByType`, `testAutoResolutionByNameSemantics`, `testExplicitIconOverridesAutoResolution`, `testExplicitFalseDisablesIcon`, `testExcludedControlTypesReturnNull`, ....
+- **`tests/Unit/Forum/XenForoPhaseOneOptimizationTest.php`**
+  - **Ne İşe Yarar**: **Xen Foro Phase One Optimization Birim (Unit) Testi** (259 satır, 7 test); Xen Foro Phase One Optimization sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testReadMarkingServiceHandlesCutoffThreadAndCategoryReadState`, `testResolveFirstUnreadPostIdReturnsNextUnreadOrLastPost`, `testThreadViewBufferRecordsAndFlushesViewsIntoThreads`, `testThreadDenormalizationAndPositionPagination`, `testThreadListEnricherSkipsPostQueriesWhenDenormalized`, ....
+- **`tests/Unit/ForumLayoutModeTest.php`**
+  - **Ne İşe Yarar**: **Forum Sayfa Düzeni (Layout) Mode Birim (Unit) Testi** (53 satır, 2 test); Forum Sayfa Düzeni (Layout) Mode sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testForumLayoutModeEnumBehaviors`, `testForumLayoutContextImmutability`.
+- **`tests/Unit/ForumNewWidgetsAndCategoryStatsTest.php`**
+  - **Ne İşe Yarar**: **Forum New Widgets And Kategori Stats Birim (Unit) Testi** (307 satır, 13 test); Forum New Widgets And Kategori Stats sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testLatestMembersStripWidgetRendersWithMembers`, `testLatestMembersStripWidgetRendersEmptyState`, `testSidebarNewMembersWidgetRenders`, `testSidebarNewMembersWidgetEmptyState`, `testSidebarTrendingWidgetRenders`, ....
+- **`tests/Unit/Framework/ExtensionCapabilityEnforcementTest.php`**
+  - **Ne İşe Yarar**: **Uzantı/Eklenti Capability Enforcement Birim (Unit) Testi** (46 satır, 3 test); Uzantı/Eklenti Capability Enforcement sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testAllowsDeclaredCapability`, `testThrowsWhenRequiredCapabilityMissing`, `testAllowsAnyCapabilityWhenCapabilitiesNullForBackwardCompatibility`.
+- **`tests/Unit/Gamification/LevelEngineTest.php`**
+  - **Ne İşe Yarar**: **Level Engine Birim (Unit) Testi** (71 satır, 3 test); Level Engine sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testLevelCalculationFollowsThresholds`, `testProgressCalculation`, `testBadgeEngineProgress`.
+- **`tests/Unit/GlobalErrorHandlerRefactorTest.php`**
+  - **Ne İşe Yarar**: **Global Error Handler Refactor Birim (Unit) Testi** (137 satır, 7 test); Global Error Handler Refactor sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testDomainExceptionHierarchy`, `testExceptionHandlerJsonResponseForApiRequest`, `testExceptionHandlerValidationExceptionPayload`, `testExceptionHandlerHtmlResponseForWebRequest`, `testErrorHandlingMiddlewareCatchesExceptions`, ....
+- **`tests/Unit/GlobalErrorHandlerTest.php`**
+  - **Ne İşe Yarar**: **Global Error Handler Birim (Unit) Testi** (25 satır, 2 test); Global Error Handler sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testRegisterDisablesDisplayErrors`, `testHandleErrorThrowsErrorException`.
+- **`tests/Unit/GraphQL/GraphQLCrossTenantPostTest.php`**
+  - **Ne İşe Yarar**: **Graph Q L Cross Kiracı (Multi-Tenant) Gönderi Birim (Unit) Testi** (73 satır, 3 test); Graph Q L Cross Kiracı (Multi-Tenant) Gönderi sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testCreatePostThrowsValidationExceptionWhenThreadDoesNotExist`, `testCreatePostThrowsValidationExceptionWhenThreadBelongsToDifferentTenant`, `testCreatePostSucceedsWhenThreadExistsAndTenantMatches`.
+- **`tests/Unit/GraphQL/SchemaGraphQLExecutorTest.php`**
+  - **Ne İşe Yarar**: **Schema Graph Q L Executor Birim (Unit) Testi** (160 satır, 5 test); Schema Graph Q L Executor sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testResolvesThreadsQuery`, `testResolvesSingleThreadQuery`, `testResolvesCategoriesQuery`, `testResolvesMeQuery`, `testExecutesCreateThreadMutation`.
+- **`tests/Unit/HeaderAvatarResolutionTest.php`**
+  - **Ne İşe Yarar**: **Üstbilgi (Header) Avatar Resolution Birim (Unit) Testi** (168 satır, 7 test); Üstbilgi (Header) Avatar Resolution sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testPhpSessionAuthenticatorSetsAndClearsAvatarInSession`, `testHeaderComponentRendersAvatarImageWhenPresentInSession`, `testHeaderComponentFallsBackToInitialsWhenNoAvatar`, `testHeaderComponentLazilyResolvesAvatarFromUserRepositoryWhenMissingFromSession`, `testWebAuthHelperGetUserAvatarAndHelperFunction`, ....
+- **`tests/Unit/HeaderConfigTest.php`**
+  - **Ne İşe Yarar**: **Üstbilgi (Header) Config Birim (Unit) Testi** (71 satır, 3 test); Üstbilgi (Header) Config sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testDefaultConfigurationStructure`, `testDotNotationRetrieval`, `testPopularCategoriesFiltering`.
+- **`tests/Unit/HeaderViewComposerTest.php`**
+  - **Ne İşe Yarar**: **Üstbilgi (Header) View Composer Birim (Unit) Testi** (79 satır, 4 test); Üstbilgi (Header) View Composer sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testGetUnreadNotificationsCountReturnsZeroForGuest`, `testGetUnreadNotificationsCountQueriesRepositoryWhenBound`, `testComposePopulatesUnreadNotificationsCount`, `testUnreadNotificationsCountHelper`.
+- **`tests/Unit/HealthControllerAndLoggerTest.php`**
+  - **Ne İşe Yarar**: **Sistem Sağlığı Controller And Logger Birim (Unit) Testi** (44 satır, 3 test); Sistem Sağlığı Controller And Logger sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testHealthzLivenessEndpoint`, `testReadyzReadinessEndpoint`, `testLoggerCorrelationContext`.
+- **`tests/Unit/HoneypotCaptchaAndAuditTest.php`**
+  - **Ne İşe Yarar**: **Honeypot Bot Tuzağı Captcha And Denetim Kaydı (Audit) Birim (Unit) Testi** (52 satır, 3 test); Honeypot Bot Tuzağı Captcha And Denetim Kaydı (Audit) sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testHoneypotProtection`, `testCaptchaVerifier`, `testAuditLogger`.
+- **`tests/Unit/HookBusTest.php`**
+  - **Ne İşe Yarar**: **Hook Bus Birim (Unit) Testi** (65 satır, 3 test); Hook Bus sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testActionHooksExecutionOrder`, `testFilterHooksModification`, `testClearHooksResetsAll`.
+- **`tests/Unit/HookCircuitBreakerTest.php`**
+  - **Ne İşe Yarar**: **Hook Circuit Breaker Birim (Unit) Testi** (79 satır, 3 test); Hook Circuit Breaker sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testHookActionCatchesAndIsolatesException`, `testHookFilterPreservesValueOnException`, `testPluginHookDispatcherIsolatesExceptions`.
+- **`tests/Unit/Http/Middlewares/ApiDeprecationMiddlewareTest.php`**
+  - **Ne İşe Yarar**: **Api Deprecation Middleware Birim (Unit) Testi** (93 satır, 4 test); Api Deprecation Middleware sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testAttachesDeprecationHeadersToV1`, `testAttachesDeprecationHeadersToV2`, `testDoesNotAttachDeprecationHeadersToV3`, `testIgnoresNonApiRoutes`.
+- **`tests/Unit/Http/Middlewares/HtmxMiddlewareTest.php`**
+  - **Ne İşe Yarar**: **Htmx Middleware Birim (Unit) Testi** (180 satır, 7 test); Htmx Middleware sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testNonHtmxRequestPassesThroughWithoutPushUrlHeader`, `testHtmxRequestCaseInsensitiveSetsAttributeAndPushUrlHeader`, `testEmptyPushUrlDoesNotAddHeader`, `testPushUrlIgnoredWhenNotHtmxRequest`, `testHtmxBoostedRequestSetsIsBoostedAttribute`, ....
+- **`tests/Unit/Http/Middlewares/SignedUrlMiddlewareTest.php`**
+  - **Ne İşe Yarar**: **Signed Url Middleware Birim (Unit) Testi** (129 satır, 5 test); Signed Url Middleware sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testValidSignedUrlPassesToDownstreamHandler`, `testExpiredSignedUrlReturns403Forbidden`, `testTamperedPathReturns403Forbidden`, `testCorruptedSignatureReturns403Forbidden`, `testMissingQueryParamsReturns403Forbidden`.
+- **`tests/Unit/Http/Middlewares/TenantContextMiddlewareTest.php`**
+  - **Ne İşe Yarar**: **Kiracı (Multi-Tenant) Context Middleware Birim (Unit) Testi** (101 satır, 4 test); Kiracı (Multi-Tenant) Context Middleware sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testDefaultTenantResolvedWhenNoHeaderOrSubdomainPresent`, `testHeaderResolvesTenantContext`, `testJwtClaimOverridesHeaderToPreventSpoofing`, `testSubdomainResolvesTenantWhenHeaderAbsent`.
+- **`tests/Unit/Http/WebAuthHelperTest.php`**
+  - **Ne İşe Yarar**: **Web Kimlik Doğrulama Helper Birim (Unit) Testi** (72 satır, 7 test); Web Kimlik Doğrulama Helper sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testResolvesIntegerUserIdFromSession`, `testResolvesNumericStringUserIdFromSession`, `testMissingUserIdThrowsUnauthorizedException`, `testNonNumericStringUserIdThrowsUnauthorizedException`, `testZeroUserIdThrowsUnauthorizedException`, ....
+- **`tests/Unit/Http/WebResponderTest.php`**
+  - **Ne İşe Yarar**: **Web Responder Birim (Unit) Testi** (61 satır, 4 test); Web Responder sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testRendersHtmlResponse`, `testRendersFragmentResponse`, `testRendersJsonResponse`, `testRedirectsCorrectly`.
+- **`tests/Unit/Http/WebVitalsControllerTest.php`**
+  - **Ne İşe Yarar**: **Web Vitals Controller Birim (Unit) Testi** (86 satır, 4 test); Web Vitals Controller sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testCollectValidMetric`, `testCollectValidFcpMetric`, `testCollectInvalidMetricReturns422`, `testCollectInvalidValueReturns422`.
+- **`tests/Unit/HttpCacheMiddlewareTest.php`**
+  - **Ne İşe Yarar**: **Http Önbellek Middleware Birim (Unit) Testi** (232 satır, 14 test); Http Önbellek Middleware sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testGetGeneratesEtagAndCacheControl`, `testMatchingIfNoneMatchReturns304`, `testNonMatchingIfNoneMatchReturns200`, `testPostRequestsBypassCacheControl`, `testAuthenticatedUserGetsPrivateNoCache`, ....
+- **`tests/Unit/HttpMethodOverrideTest.php`**
+  - **Ne İşe Yarar**: **Http Method Override Birim (Unit) Testi** (36 satır, 2 test); Http Method Override sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testPostFormCanExplicitlyOverrideToDelete`, `testUnsupportedOverrideDoesNotChangeRequestMethod`.
+- **`tests/Unit/HttpPreloadMiddlewareTest.php`**
+  - **Ne İşe Yarar**: **Http Preload Middleware Birim (Unit) Testi** (123 satır, 5 test); Http Preload Middleware sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testAttachesPreloadHeadersToHtmlGetRequest`, `testDoesNotAttachPreloadForPostRequests`, `testDoesNotAttachPreloadForJsonResponses`, `testAppendsToExistingLinkHeaderAndIncludesCustomPreloads`, `testInvokesEarlyHintsEmitterOnGetRequest`.
+- **`tests/Unit/HybridCacheManagerTest.php`**
+  - **Ne İşe Yarar**: **Hybrid Önbellek Manager Birim (Unit) Testi** (168 satır, 10 test); Hybrid Önbellek Manager sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testLruEvictionEnforcesMaxL1Limit`, `testHitAndMissStatisticsAreAccurate`, `testRememberCachesValueAndAvoidsRedundantCallback`, `testNegativeCachePreventsStampedeWhenNullReturned`, `testTagAwareInvalidationOnlyFlushesTaggedKeys`, ....
+- **`tests/Unit/HybridCacheTagVersioningTest.php`**
+  - **Ne İşe Yarar**: **Hybrid Önbellek Etiket Versioning Birim (Unit) Testi** (58 satır, 3 test); Hybrid Önbellek Etiket Versioning sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testO1TagVersioningInvalidatesOnlyTargetedTag`, `testMultiTenantTagIsolation`, `testCompoundTagInvalidationOnAnyTagBump`.
+- **`tests/Unit/I18nMultilingualExpandedTest.php`**
+  - **Ne İşe Yarar**: **I18n Multilingual Expanded Birim (Unit) Testi** (75 satır, 5 test); I18n Multilingual Expanded sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testEnglishTranslationsMatrix`, `testTurkishTranslationsMatrix`, `testGermanTranslationsMatrix`, `testFallbackLocaleResolution`, `testPluralizationInAllLocales`.
+- **`tests/Unit/IdempotencyAndCorsTest.php`**
+  - **Ne İşe Yarar**: **Idempotency And CORS Politikası Birim (Unit) Testi** (86 satır, 3 test); Idempotency And CORS Politikası sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testIdempotencyMiddlewareCachesResponse`, `testCorsMiddlewareHeaders`, `testCorsMiddlewareSupportsCredentialsWithOriginReflection`.
+- **`tests/Unit/IdentityAccess/XenForoPhaseTwoIdentityAndNodesTest.php`**
+  - **Ne İşe Yarar**: **Xen Foro Phase Two Identity And Nodes Birim (Unit) Testi** (156 satır, 5 test); Xen Foro Phase Two Identity And Nodes sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testUserSecondaryRolesAndEffectiveRoleIds`, `testNodePermissionQuotasAndCompiledPermissionCombinations`, `testSecondaryUserGroupPromotionAndAutomaticDemotion`, `testCustomThreadFieldRegexValidationAndFiltering`, `testForumNodeTypeBehaviorAndThreadDefaults`.
+- **`tests/Unit/IntlDateTimeFormatterTest.php`**
+  - **Ne İşe Yarar**: **Intl Date Time Formatter Birim (Unit) Testi** (122 satır, 7 test); Intl Date Time Formatter sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testFormatsDatesAcrossLocalesInLongStyle`, `testFormatsNumericPattern`, `testEnglishOrdinalFormatting`, `testSemanticHtmlOutput`, `testEmptyOrInvalidDatesReturnBlank`, ....
+- **`tests/Unit/IsActiveEntitiesTest.php`**
+  - **Ne İşe Yarar**: **Is Active Entities Birim (Unit) Testi** (80 satır, 7 test); Is Active Entities sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testTagHasIsActivePropertyByDefault`, `testBadgeHasIsActivePropertyByDefault`, `testCategoryHasIsActivePropertyByDefault`, `testTagCanBeDeactivated`, `testBadgeCanBeDeactivated`, ....
+- **`tests/Unit/JwtAndApiAuthTest.php`**
+  - **Ne İşe Yarar**: **JWT Token And Api Kimlik Doğrulama Birim (Unit) Testi** (62 satır, 3 test); JWT Token And Api Kimlik Doğrulama sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testJwtTokenGenerationAndValidation`, `testApiAuthMiddlewareRejectsMissingToken`, `testApiAuthMiddlewareAcceptsValidJwt`.
+- **`tests/Unit/KernelTest.php`**
+  - **Ne İşe Yarar**: **Kernel Birim (Unit) Testi** (41 satır, 2 test); Kernel sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testKernelHandlesCommandWithEnglishOutput`, `testKernelHandlesCommandWithTurkishOutput`.
+- **`tests/Unit/KeysetCursorTest.php`**
+  - **Ne İşe Yarar**: **Keyset Cursor Birim (Unit) Testi** (34 satır, 2 test); Keyset Cursor sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testEncodeAndDecodeKeysetCursor`, `testInvalidCursorReturnsNull`.
+- **`tests/Unit/LanguageManagerTest.php`**
+  - **Ne İşe Yarar**: **Dil Manager Birim (Unit) Testi** (117 satır, 8 test); Dil Manager sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testGetLanguagesReturnsRegisteredLanguages`, `testGetSupportedLocales`, `testDynamicLanguageRegistration`, `testGlobalHelpers`, `testSwitchUrlFallsBackWhenRouteParametersAreMissing`, ....
+- **`tests/Unit/LastTopicsComponentTest.php`**
+  - **Ne İşe Yarar**: **Last Konular Component Birim (Unit) Testi** (144 satır, 4 test); Last Konular Component sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testComponentMetadata`, `testRenderEmptyState`, `testRenderWithThreads`, `testRenderRespectsLimitProp`.
+- **`tests/Unit/LayoutDocumentV3AtomicMoveTest.php`**
+  - **Ne İşe Yarar**: **Sayfa Düzeni (Layout) Document V3 Atomic Move Birim (Unit) Testi** (88 satır, 3 test); Sayfa Düzeni (Layout) Document V3 Atomic Move sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMoveNodeToInvalidParentDoesNotDeleteNode`, `testMoveNodeToSelfReturnsFalseAndPreservesTree`, `testMoveNodeToValidParentSucceeds`.
+- **`tests/Unit/LayoutDocumentV3NodesToSectionsTest.php`**
+  - **Ne İşe Yarar**: **Sayfa Düzeni (Layout) Document V3 Nodes To Sections Birim (Unit) Testi** (144 satır, 4 test); Sayfa Düzeni (Layout) Document V3 Nodes To Sections sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testConvertNodesToSectionsConvertsHierarchyCorrectly`, `testConvertNodesToSectionsExtractsNestedSectionsFromPreset`, `testPageBuilderEngineWrapsWidgetsWithBuilderWidgetWrapper`, `testPageBuilderRendererRendersNodesStructureCorrectly`.
+- **`tests/Unit/LayoutDocumentV3ResponsiveAndMoveTest.php`**
+  - **Ne İşe Yarar**: **Sayfa Düzeni (Layout) Document V3 Responsive And Move Birim (Unit) Testi** (121 satır, 4 test); Sayfa Düzeni (Layout) Document V3 Responsive And Move sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testIsDescendantOfIdentifiesParentChildChains`, `testMoveNodeRejectsCyclicAndSelfMoves`, `testMoveNodeSuccessfullyMovesAcrossContainers`, `testResponsiveOverridesStorageAndResolution`.
+- **`tests/Unit/LeaderboardControllerResponseFormatTest.php`**
+  - **Ne İşe Yarar**: **Liderlik Tablosu Controller Response Format Birim (Unit) Testi** (83 satır, 4 test); Liderlik Tablosu Controller Response Format sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testBrowserNavigationReturnsHtmlWithPageHeader`, `testXmlHttpRequestWithoutAcceptJsonReturnsHtml`, `testAcceptJsonReturnsJsonWithDataHeader`, `testExplicitAjaxQueryParamReturnsJson`.
+- **`tests/Unit/LiveDesignerAuthorizationAndRenderingTest.php`**
+  - **Ne İşe Yarar**: **Live Designer Yetkilendirme And Rendering Birim (Unit) Testi** (153 satır, 8 test); Live Designer Yetkilendirme And Rendering sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testGuestCannotCustomize`, `testAdminCanCustomizeThroughSessionFlags`, `testAdminCanCustomizeThroughRoleAdminString`, `testAdminCanCustomizeThroughRoleIdOne`, `testPartialDoesNotRenderForUnauthorizedGuest`, ....
+- **`tests/Unit/LiveDesignerPreviewTokenAndShellResolutionTest.php`**
+  - **Ne İşe Yarar**: **Live Designer Preview Token And Shell Resolution Birim (Unit) Testi** (119 satır, 7 test); Live Designer Preview Token And Shell Resolution sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testGenerateAndValidatePreviewTokenSuccess`, `testValidatePreviewTokenFailsOnTamperedHash`, `testValidatePreviewTokenFailsOnExpiredTimestamp`, `testValidatePreviewTokenFailsOnInvalidBase64OrFormat`, `testForumShellGetPreviewTokenDataExtractsValidToken`, ....
+- **`tests/Unit/LocaleMiddlewareTest.php`**
+  - **Ne İşe Yarar**: **Dil/Yerel Ayar Middleware Birim (Unit) Testi** (162 satır, 8 test); Dil/Yerel Ayar Middleware sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testDetectsLocaleFromQueryParam`, `testDetectsLocaleFromAcceptLanguageHeader`, `testDetectsLocaleFromCookie`, `testExplicitQueryParamSetsCookieHeader`, `testDetectsLocaleFromSession`, ....
+- **`tests/Unit/LocalizedApiAndCliTest.php`**
+  - **Ne İşe Yarar**: **Localized Api And Cli Birim (Unit) Testi** (60 satır, 2 test); Localized Api And Cli sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testLocalizedApiResponseHeadersAndMessage`, `testCliKernelHandlesLangFlagInGerman`.
+- **`tests/Unit/Mail/MailLayoutsAndBlocksTest.php`**
+  - **Ne İşe Yarar**: **E-Posta Layouts And Blocks Birim (Unit) Testi** (191 satır, 11 test); E-Posta Layouts And Blocks sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMinimalLayoutRendersHtml`, `testCorporateLayoutRendersBrandElements`, `testCardLayoutRendersContainerBox`, `testAnnouncementLayoutRendersHeaderBanner`, `testNewsletterLayoutRendersMultiSectionShell`, ....
+- **`tests/Unit/Mail/MailRegistryAndAutoDiscovererTest.php`**
+  - **Ne İşe Yarar**: **E-Posta Registry And Auto Discoverer Birim (Unit) Testi** (112 satır, 5 test); E-Posta Registry And Auto Discoverer sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testRegistryStoresAndRetrievesLayouts`, `testRegistryStoresAndRetrievesBlocks`, `testRegistryStoresAndRetrievesPurposes`, `testAutoDiscovererPopulatesCoreComponents`, `testAutoDiscovererIgnoresDisabledPluginComponents`.
+- **`tests/Unit/Mail/MailRendererAndPurposesTest.php`**
+  - **Ne İşe Yarar**: **E-Posta Renderer And Purposes Birim (Unit) Testi** (121 satır, 3 test); E-Posta Renderer And Purposes sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testRendererInterpolatesVariablesInSubjectAndDocument`, `testRendererFallsBackToMinimalLayoutWhenUnknown`, `testRendererRendersAllSevenPurposesInMultipleLocales`.
+- **`tests/Unit/Markdown/HtmlToMarkdownConverterTest.php`**
+  - **Ne İşe Yarar**: **Html To Markdown Converter Birim (Unit) Testi** (80 satır, 8 test); Html To Markdown Converter sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testReturnsPlainTextAsIs`, `testConvertsInlineFormatting`, `testConvertsHeadings`, `testConvertsCodeAndPreBlocks`, `testConvertsBlockquotesAndLists`, ....
+- **`tests/Unit/MarkdownEditorFormatterTest.php`**
+  - **Ne İşe Yarar**: **Markdown Editor Formatter Birim (Unit) Testi** (108 satır, 12 test); Markdown Editor Formatter sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testEmptyContentReturnsEmptyString`, `testPlainTextPreservesAmpersandAndSqlTokensSafely`, `testHtmlTagsInPlainTextAreEscaped`, `testBoldAndItalicFormatting`, `testSafeMarkdownLinksAreRendered`, ....
+- **`tests/Unit/MemberRoleCannotAccessAdminTest.php`**
+  - **Ne İşe Yarar**: **Üye Rol Cannot Access Yönetim Paneli Birim (Unit) Testi** (37 satır, 1 test); Üye Rol Cannot Access Yönetim Paneli sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testAuthenticatedMemberWithoutAdminPermissionIsForbidden`.
+- **`tests/Unit/MentionNotificationServiceTest.php`**
+  - **Ne İşe Yarar**: **Mention Bildirim Service Birim (Unit) Testi** (55 satır, 2 test); Mention Bildirim Service sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testRenderMentionsWithExistingUserProducesProfileLink`, `testRenderMentionsWithMissingOrGuestUserProducesUnlinkedSpan`.
+- **`tests/Unit/MetricsCollectorRedisTest.php`**
+  - **Ne İşe Yarar**: **Performans Metrikleri Collector Redis Birim (Unit) Testi** (137 satır, 7 test); Performans Metrikleri Collector Redis sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testDefaultCountersAndGauges`, `testIncrementCounterWithAndWithoutLabels`, `testSetGaugeWithLabels`, `testHistogramQuantilesAndSummary`, `testTimerHelperMeasuresDuration`, ....
+- **`tests/Unit/Middleware/GuestIdentityMiddlewareTest.php`**
+  - **Ne İşe Yarar**: **Guest Identity Middleware Birim (Unit) Testi** (247 satır, 7 test); Guest Identity Middleware sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testAuthenticatedUserBypassesGuestCheck`, `testGuestWithoutPermissionRedirectedToLogin`, `testGuestWithPermissionOnGetPassesThrough`, `testGuestMutationWithoutNicknameReturns422`, `testGuestMutationWithoutNicknamePreservesOldInputAndFlashesError`, ....
+- **`tests/Unit/Middleware/WebAuthMiddlewareTest.php`**
+  - **Ne İşe Yarar**: **Web Kimlik Doğrulama Middleware Birim (Unit) Testi** (112 satır, 4 test); Web Kimlik Doğrulama Middleware sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testUnauthenticatedUserRedirectedToLogin`, `testAuthenticatedUserPassesThrough`, `testHtmxRequestReceivesHxRedirect`, `testJsonRequestReceivesUnauthorizedResponse`.
+- **`tests/Unit/Middleware/WebPermissionEnforcerMiddlewareTest.php`**
+  - **Ne İşe Yarar**: **Web İzin Enforcer Middleware Birim (Unit) Testi** (204 satır, 5 test); Web İzin Enforcer Middleware sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testRequestWithoutPermissionPassesThrough`, `testAuthorizedUserPassesThrough`, `testUnauthorizedUserReceivesForbidden`, `testGuestWithPermissionPassesThrough`, `testGuestWithoutPermissionReceivesForbidden`.
+- **`tests/Unit/MiddlewareRegistryTest.php`**
+  - **Ne İşe Yarar**: **Middleware Registry Birim (Unit) Testi** (68 satır, 4 test); Middleware Registry sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testAutoLoadsFeatureMiddlewares`, `testRegisterAndResolveInstance`, `testDuplicateAliasThrowsException`, `testUnresolvableThrowsException`.
+- **`tests/Unit/Migration/ContentAstConverterTest.php`**
+  - **Ne İşe Yarar**: **Content Ast Converter Birim (Unit) Testi** (58 satır, 4 test); Content Ast Converter sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testFormattingConversion`, `testQuoteAndCodeConversion`, `testAttachmentConversion`, `testUnknownTagsLogged`.
+- **`tests/Unit/Migration/LegacyRedirectResolverTest.php`**
+  - **Ne İşe Yarar**: **Legacy Redirect Resolver Birim (Unit) Testi** (55 satır, 3 test); Legacy Redirect Resolver sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMyBbRedirects`, `testXenForoRedirects`, `testVBulletinRedirects`.
+- **`tests/Unit/Migration/OneOffAndDeltaPipelineTest.php`**
+  - **Ne İşe Yarar**: **One Off And Delta Pipeline Birim (Unit) Testi** (129 satır, 2 test); One Off And Delta Pipeline sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testOneOffPipelineExecutesStep`, `testLowDowntimeDeltaPipelinePasses`.
+- **`tests/Unit/Migration/PasswordSchemeVerifiersTest.php`**
+  - **Ne İşe Yarar**: **Şifre Scheme Verifiers Birim (Unit) Testi** (71 satır, 4 test); Şifre Scheme Verifiers sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMyBbPasswordVerifier`, `testVBulletin34PasswordVerifier`, `testVBulletin56PasswordVerifier`, `testXenForoPasswordVerifier`.
+- **`tests/Unit/Migration/PluginMatcherAndQuarantineTest.php`**
+  - **Ne İşe Yarar**: **Eklenti Matcher And Quarantine Birim (Unit) Testi** (65 satır, 2 test); Eklenti Matcher And Quarantine sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testPluginMatching`, `testPluginQuarantineSummary`.
+- **`tests/Unit/Migration/RollbackServiceTest.php`**
+  - **Ne İşe Yarar**: **Rollback Service Birim (Unit) Testi** (66 satır, 2 test); Rollback Service sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testRollbackNonExistentRunReturnsFalse`, `testRollbackSuccessfullyExecutes`.
+- **`tests/Unit/Migration/SourceAdaptersTest.php`**
+  - **Ne İşe Yarar**: **Source Adapters Birim (Unit) Testi** (90 satır, 4 test); Source Adapters sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMyBbSourceAdapter`, `testXenForoSourceAdapter`, `testVBulletin34SourceAdapter`, `testVBulletin56SourceAdapter`.
+- **`tests/Unit/Migration/ValidationGateAndReconciliationTest.php`**
+  - **Ne İşe Yarar**: **Validation Gate And Reconciliation Birim (Unit) Testi** (111 satır, 3 test); Validation Gate And Reconciliation sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testValidateRunSuccess`, `testValidateRunDiscrepancyFails`, `testCheckCutoverReadinessWithVerifiedBackup`.
+- **`tests/Unit/Moderation/BanEnforcementServiceTest.php`**
+  - **Ne İşe Yarar**: **Yasaklama Enforcement Service Birim (Unit) Testi** (229 satır, 10 test); Yasaklama Enforcement Service sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testIsSiteBannedReturnsFalseForGuestOrNonBanned`, `testIsSiteBannedReturnsTrueForActiveBan`, `testIsCategoryBannedInheritsSiteBan`, `testIsCategoryBannedForSpecificCategory`, `testBanUserThrowsExceptionWhenUnauthorized`, ....
+- **`tests/Unit/Moderation/ExplainableModerationTest.php`**
+  - **Ne İşe Yarar**: **Explainable Moderasyon Birim (Unit) Testi** (63 satır, 4 test); Explainable Moderasyon sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testDataMaskerMasksPiiPatterns`, `testRuleBasedModeratorEnglishCleanAndToxic`, `testRuleBasedModeratorTurkishAndLeetspeak`, `testRuleBasedModeratorGerman`.
+- **`tests/Unit/Moderation/ModerationPermissionServiceTest.php`**
+  - **Ne İşe Yarar**: **Moderasyon İzin Service Birim (Unit) Testi** (240 satır, 10 test); Moderasyon İzin Service sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testSuperAdminBypassesChecks`, `testPanelAccessDeniedWithoutPermission`, `testPanelAccessGrantedWithPermission`, `testGlobalModeratorCanModerateAnyCategory`, `testCategoryModeratorDirectAssignment`, ....
+- **`tests/Unit/Moderation/ProfileModerationApiControllerTest.php`**
+  - **Ne İşe Yarar**: **Profil Moderasyon Api Controller Birim (Unit) Testi** (318 satır, 12 test); Profil Moderasyon Api Controller sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testInfoDeniesAccessWhenCannotAccessPanel`, `testInfoReturnsNotFoundWhenUserDoesNotExist`, `testInfoReturnsDataForValidUser`, `testWarnRequiresValidReason`, `testWarnIssuesWarningSuccessfully`, ....
+- **`tests/Unit/Moderation/XenForoPhaseFiveModerationAndCommunityTest.php`**
+  - **Ne İşe Yarar**: **Xen Foro Phase Five Moderasyon And Community Birim (Unit) Testi** (163 satır, 5 test); Xen Foro Phase Five Moderasyon And Community sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testSpamCleanerBansUserDeletesContentAndSupportsAtomicUndo`, `testGraduatedWarningActionsEnforceThresholdsInOrder`, `testUserCriteriaEvaluatorFiltersTargetedNoticesAndTrophies`, `testUrlUnfurlServiceBlocksSsrfAndRendersOpenGraphCard`, `testUserUpgradeServiceGrantsSecondaryRoleAndAutoDowngradesOnExpiry`.
+- **`tests/Unit/ModerationAndGamificationTest.php`**
+  - **Ne İşe Yarar**: **Moderasyon And Oyunlaştırma Birim (Unit) Testi** (48 satır, 2 test); Moderasyon And Oyunlaştırma sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMentionParserExtractsAndRendersLinks`, `testReputationEnginePointsAndRankCalculation`.
+- **`tests/Unit/Monitoring/OpenTelemetryTracingTest.php`**
+  - **Ne İşe Yarar**: **Open Telemetri ve Metrik Tracing Birim (Unit) Testi** (104 satır, 4 test); Open Telemetri ve Metrik Tracing sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testPiiScrubberSanitizesSensitiveFields`, `testSpanCreationAndHierarchy`, `testTraceparentExtractionAndInjection`, `testOtlpPayloadFormatting`.
+- **`tests/Unit/Monitoring/SloCheckerTest.php`**
+  - **Ne İşe Yarar**: **Slo Checker Birim (Unit) Testi** (78 satır, 3 test); Slo Checker sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testSloEvaluationCompliantUnderNormalConditions`, `testSloEvaluationDetectsViolations`, `testTelemetryRecordingAndMetrics`.
+- **`tests/Unit/Monitoring/TelemetryMiddlewareTest.php`**
+  - **Ne İşe Yarar**: **Telemetri ve Metrik Middleware Birim (Unit) Testi** (55 satır, 1 test); Telemetri ve Metrik Middleware sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMiddlewareAttachesHeadersAndRecordsTelemetry`.
+- **`tests/Unit/Monitoring/TelemetryStoreTest.php`**
+  - **Ne İşe Yarar**: **Telemetri ve Metrik Store Birim (Unit) Testi** (84 satır, 3 test); Telemetri ve Metrik Store sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testInMemoryTelemetryStoreCountersAndGauges`, `testRedisTelemetryStoreFallbackWithoutRedis`, `testMetricsCollectorIntegratesWithStore`.
+- **`tests/Unit/Monitoring/TraceContextTest.php`**
+  - **Ne İşe Yarar**: **Trace Context Birim (Unit) Testi** (69 satır, 2 test); Trace Context sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testTraceAndRequestIdLifecycle`, `testSanitizeForLoggingRedactsSensitiveKeys`.
+- **`tests/Unit/MybbHeaderBuilderTest.php`**
+  - **Ne İşe Yarar**: **Mybb Üstbilgi (Header) Builder Birim (Unit) Testi** (53 satır, 3 test); Mybb Üstbilgi (Header) Builder sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMybbHeaderConfigDefaultTabs`, `testMybbHeaderBuilderRendering`, `testMybbHeaderConfigCustomTabAndSubItem`.
+- **`tests/Unit/Navigation/MybbHeaderTabsRendererTest.php`**
+  - **Ne İşe Yarar**: **Mybb Üstbilgi (Header) Tabs Renderer Birim (Unit) Testi** (55 satır, 2 test); Mybb Üstbilgi (Header) Tabs Renderer sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testRendersSimpleTab`, `testRendersDropdownTabWithChildren`.
+- **`tests/Unit/NotFoundPagesTest.php`**
+  - **Ne İşe Yarar**: **Not Found Pages Birim (Unit) Testi** (48 satır, 3 test); Not Found Pages sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testPublicNotFoundPageRendersStyledView`, `testAdminNotFoundPageRendersDedicatedAdminView`, `testRouterReturnsAdminNotFoundPageForAdminRoutes`.
+- **`tests/Unit/NotificationPreferencesAndBroadcastChannelTest.php`**
+  - **Ne İşe Yarar**: **Bildirim Preferences And Broadcast Channel Birim (Unit) Testi** (98 satır, 3 test); Bildirim Preferences And Broadcast Channel sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testNotificationPreferenceDefaultsAndMutation`, `testBroadcastChannelSend`, `testNotificationManagerRespectsPreferences`.
+- **`tests/Unit/Notifications/DigestContentTest.php`**
+  - **Ne İşe Yarar**: **Topluluk Özeti Content Birim (Unit) Testi** (56 satır, 3 test); Topluluk Özeti Content sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testDigestNotificationGeneratesSubjectAndHtmlContent`, `testQuietHoursSpanAcrossMidnight`, `testQuietHoursSameDay`.
+- **`tests/Unit/OpenApiGeneratorTest.php`**
+  - **Ne İşe Yarar**: **Open Api Generator Birim (Unit) Testi** (39 satır, 2 test); Open Api Generator sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testSpecArrayStructure`, `testJsonGeneration`.
+- **`tests/Unit/Operations/ProductFunnelTelemetryTest.php`**
+  - **Ne İşe Yarar**: **Product Funnel Telemetri ve Metrik Birim (Unit) Testi** (56 satır, 1 test); Product Funnel Telemetri ve Metrik sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testConversionRatesAndCommunityHealth`.
+- **`tests/Unit/Operations/XenForoPhaseFourAdminOpsTest.php`**
+  - **Ne İşe Yarar**: **Xen Foro Phase Four Yönetim Paneli Ops Birim (Unit) Testi** (176 satır, 4 test); Xen Foro Phase Four Yönetim Paneli Ops sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testAdminDeepSearchIndexesSystemAndExtensionSettingsWithFocusSelectors`, `testVisualPermissionMatrixUpdatesRulesAndRendersPills`, `testAdminBatchUpdateThreadsAndUsers`, `testSystemRebuildCountersAndFileHealthCheck`.
+- **`tests/Unit/Outbox/OutboxEnvelopeTest.php`**
+  - **Ne İşe Yarar**: **Outbox Olay Kuyruğu Envelope Birim (Unit) Testi** (95 satır, 3 test); Outbox Olay Kuyruğu Envelope sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testEnvelopeCreationAndSerialization`, `testEventRegistryResolutionAndHydration`, `testOutboxStatusEnumValuesAndLabels`.
+- **`tests/Unit/PageBuilderActiveThemeAndEditableComponentsTest.php`**
+  - **Ne İşe Yarar**: **Page Builder Active Tema And Editable Components Birim (Unit) Testi** (237 satır, 5 test); Page Builder Active Tema And Editable Components sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testPageBuilderEngineUsesActiveThemeTwigComponentOverride`, `testPageBuilderEngineHonorsVisibilityFlagsAcrossSectionsColumnsAndWidgets`, `testHeroComponentHonorsCustomTextsInLoggedInMode`, `testCategoryListForumStatsLeaderboardAndSearchBoxHonorEditableTextProps`, `testCustomPageRendererSupportsSectionsAndBlocksWithVisibilityToggles`.
+- **`tests/Unit/PageBuilderRendererCommunityPositionTest.php`**
+  - **Ne İşe Yarar**: **Page Builder Renderer Community Position Birim (Unit) Testi** (94 satır, 6 test); Page Builder Renderer Community Position sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testFallbackReturnsSideWhenNothingIsConfigured`, `testLayoutSettingsCommunityPositionIsRespected`, `testLayoutSettingsCommunityLayoutPositionAlternativeKeyIsRespected`, `testContextDataOverridesLayoutSettings`, `testCookieOverridesBothContextAndLayoutSettings`, ....
+- **`tests/Unit/PageTitleAndBreadcrumbsTest.php`**
+  - **Ne İşe Yarar**: **Page Title And Breadcrumbs Birim (Unit) Testi** (95 satır, 3 test); Page Title And Breadcrumbs sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testBreadcrumbComponentRendersHomeAndActiveItem`, `testBreadcrumbComponentRendersThreadHierarchy`, `testTitleFormattingLogic`.
+- **`tests/Unit/PaginatorAndResourceTest.php`**
+  - **Ne İşe Yarar**: **Sayfalayıcı And Resource Birim (Unit) Testi** (46 satır, 2 test); Sayfalayıcı And Resource sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testPaginatorStructureAndMetaLinks`, `testThreadResourceTransformation`.
+- **`tests/Unit/PathTest.php`**
+  - **Ne İşe Yarar**: **Path Birim (Unit) Testi** (43 satır, 1 test); Path sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testBasePathsResolveCorrectly`.
+- **`tests/Unit/PerformanceBudgetTest.php`**
+  - **Ne İşe Yarar**: **Performance Budget Birim (Unit) Testi** (70 satır, 3 test); Performance Budget sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMatchesPrefixAndEnforcesBudget`, `testExceededBudgetTriggersCounterAndRecordsViolation`, `testCustomBudgetOverrides`.
+- **`tests/Unit/PerformanceRunnerTest.php`**
+  - **Ne İşe Yarar**: **Performance Runner Birim (Unit) Testi** (92 satır, 3 test); Performance Runner sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testLighthouseRunnerComputesMedianAndValidates`, `testSeoAuditRunnerPassesValidHtml`, `testSeoAuditRunnerCatchesDuplicateTagsAndInvalidStatus`.
+- **`tests/Unit/PersistentCircuitBreakerTest.php`**
+  - **Ne İşe Yarar**: **Persistent Circuit Breaker Birim (Unit) Testi** (109 satır, 3 test); Persistent Circuit Breaker sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testCircuitBreakerPersistsStateInCache`, `testHalfOpenRequiresConfiguredSuccessfulAttemptsBeforeClosing`, `testFallbackChainExecutesNextWhenFirstFails`.
+- **`tests/Unit/Plugins/AdultContentPluginTest.php`**
+  - **Ne İşe Yarar**: **Adult Content Eklenti Birim (Unit) Testi** (205 satır, 9 test); Adult Content Eklenti sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testNonAdultThreadAllowsAnyUser`, `testGuestAccessDeniedOnAdultThread`, `testMissingOrEmptyBirthdayDenied`, `testFutureOrMalformedBirthdayDenied`, `testExactEighteenthBirthdayCalculation`, ....
+- **`tests/Unit/Plugins/AiAssistant/AiProvidersTest.php`**
+  - **Ne İşe Yarar**: **Ai Providers Birim (Unit) Testi** (130 satır, 6 test); Ai Providers sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testOpenAiProviderFormatsPayloadAndParsesResponse`, `testOpenAiThrowsExceptionWhenApiKeyMissing`, `testOpenAiThrowsExceptionOnNon200Response`, `testClaudeProviderFormatsPayloadAndParsesResponse`, `testOllamaProviderFormatsPayloadAndParsesResponse`, ....
+- **`tests/Unit/Plugins/AiAssistant/SummarizeThreadHandlerTest.php`**
+  - **Ne İşe Yarar**: **Summarize Konu Handler Birim (Unit) Testi** (83 satır, 2 test); Summarize Konu Handler sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMissingThreadThrowsNotFoundException`, `testSummarizeAggregatesPostsAndLimitsTo60000Characters`.
+- **`tests/Unit/Plugins/AnimeEmotesPluginTest.php`**
+  - **Ne İşe Yarar**: **Anime Emotes Eklenti Birim (Unit) Testi** (252 satır, 9 test); Anime Emotes Eklenti sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testEmoteParserConvertsInlineEmoji`, `testEmoteParserConvertsReactionGif`, `testEmoteParserLeavesUnknownShortcodesIntact`, `testEmoteParserStripShortcodes`, `testGracefulFallbackWhenPluginDetached`, ....
+- **`tests/Unit/Plugins/AnimePluginsDiscoveryAndLifecycleTest.php`**
+  - **Ne İşe Yarar**: **Anime Eklentiler Keşif And Lifecycle Birim (Unit) Testi** (168 satır, 6 test); Anime Eklentiler Keşif And Lifecycle sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testManifestDiscoveryFindsAllAnimeAndMangaPlugins`, `testCronExpressionEvaluatorMatchesDueTimes`, `testScheduledTaskRegistryExecutionAndLocking`, `testContentBlockRegistryRendersPlaceholderWhenPluginUnavailable`, `testContentBlockRegistryIgnoresCodeBlocks`, ....
+- **`tests/Unit/Plugins/AnimePluginsSuiteTest.php`**
+  - **Ne İşe Yarar**: **Anime Eklentiler Suite Birim (Unit) Testi** (368 satır, 10 test); Anime Eklentiler Suite sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testAniListPluginBasicsAndApiClient`, `testKitsuPluginBasicsAndApiClient`, `testTierListPluginRendering`, `testMiniReviewPluginRendering`, `testEpisodeDiscussionPlugin`, ....
+- **`tests/Unit/Plugins/BadgesAndProfileDecorationTest.php`**
+  - **Ne İşe Yarar**: **Rozetler And Profil Decoration Birim (Unit) Testi** (257 satır, 5 test); Rozetler And Profil Decoration sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testBadgeRuleValidationAndSerialization`, `testBadgeRuleNegativeThresholdThrows`, `testBadgeRuleEvaluatorWithPortAndContext`, `testBadgeRecalculationServiceAwardsAndLogs`, `testDecorationServiceFrameAuthorizationAndThemeEquipping`.
+- **`tests/Unit/Plugins/BlogPlugin/BlogCategoryServiceTest.php`**
+  - **Ne İşe Yarar**: **Blog Kategori Service Birim (Unit) Testi** (102 satır, 6 test); Blog Kategori Service sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testCreateCategoryRequiresName`, `testCreateCategoryValidatesParentExists`, `testCreateCategorySuccess`, `testUpdateCategoryCannotBeOwnParent`, `testUpdateCategoryPreventsCycles`, ....
+- **`tests/Unit/Plugins/BlogPlugin/BlogCommentServiceTest.php`**
+  - **Ne İşe Yarar**: **Blog Comment Service Birim (Unit) Testi** (148 satır, 9 test); Blog Comment Service sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testAddCommentRejectsHoneypotSpam`, `testAddCommentRejectsWhenCommentsClosed`, `testAddCommentValidatesGuestEmail`, `testAddCommentSuccess`, `testGetTreeMasksGuestEmailsForNonModerators`, ....
+- **`tests/Unit/Plugins/BlogPlugin/BlogComponentsTest.php`**
+  - **Ne İşe Yarar**: **Blog Components Birim (Unit) Testi** (236 satır, 7 test); Blog Components sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testBlogSearchComponentMetadataAndRendering`, `testBlogCategoriesComponentMetadataAndRendering`, `testBlogTagsComponentMetadataAndRendering`, `testBlogPopularPostsComponentMetadataAndRendering`, `testBlogComponentsRegisteredInRegistry`, ....
+- **`tests/Unit/Plugins/BlogPlugin/BlogPostDetailPresenterTest.php`**
+  - **Ne İşe Yarar**: **Blog Gönderi Detail Presenter Birim (Unit) Testi** (124 satır, 3 test); Blog Gönderi Detail Presenter sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testCountCommentsIncludesNestedRepliesRecursively`, `testShowReturns404WhenSlugIsEmpty`, `testShowReturns301RedirectWhenSlugRedirectFound`.
+- **`tests/Unit/Plugins/BlogPlugin/BlogPostServiceTest.php`**
+  - **Ne İşe Yarar**: **Blog Gönderi Service Birim (Unit) Testi** (231 satır, 12 test); Blog Gönderi Service sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testCalculateReadingTime`, `testCreatePostRequiresTitle`, `testCreatePostSuccess`, `testUpdateDraftThrowsOptimisticLockExceptionOnVersionMismatch`, `testUpdateDraftOnDraftUpdatesExistingRevision`, ....
+- **`tests/Unit/Plugins/BlogPlugin/BlogPublicControllerFilterTest.php`**
+  - **Ne İşe Yarar**: **Blog Public Controller Filter Birim (Unit) Testi** (104 satır, 3 test); Blog Public Controller Filter sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testExtractFilterParamsPreservesValidDateRange`, `testExtractFilterParamsResetsDateToWhenDateFromIsGreater`, `testExtractFilterParamsMapsDateSortToNewestAndEnsuresMinPage`.
+- **`tests/Unit/Plugins/BlogPlugin/BlogSearchScopeTest.php`**
+  - **Ne İşe Yarar**: **Blog Arama Scope Birim (Unit) Testi** (43 satır, 3 test); Blog Arama Scope sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testEnumValues`, `testFromOrDefault`, `testOptionsStructure`.
+- **`tests/Unit/Plugins/BlogPlugin/BlogSeoServiceTest.php`**
+  - **Ne İşe Yarar**: **Blog SEO Service Birim (Unit) Testi** (121 satır, 2 test); Blog SEO Service sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testGenerateJsonLdWithLiveRevision`, `testGenerateOpenGraphMetadata`.
+- **`tests/Unit/Plugins/BlogPlugin/BlogSettingsServiceTest.php`**
+  - **Ne İşe Yarar**: **Blog Ayarlar Service Birim (Unit) Testi** (75 satır, 5 test); Blog Ayarlar Service sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testGetReturnsDefaultWhenNotStored`, `testGetReturnsStoredValueWhenPresent`, `testAllMergesDefaultsWithStoredSettings`, `testSetCallsRepository`, `testSaveCallsSetMultiple`.
+- **`tests/Unit/Plugins/BlogPlugin/BlogSlugServiceTest.php`**
+  - **Ne İşe Yarar**: **Blog Slug Service Birim (Unit) Testi** (131 satır, 6 test); Blog Slug Service sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testSlugifyTransformsTurkishCharactersAndPunctuation`, `testGenerateUniqueSlugReturnsBaseWhenNoCollision`, `testGenerateUniqueSlugAppendsCounterOnCollision`, `testGenerateUniqueSlugAllowsSameSlugWhenIgnoringOwnPostId`, `testFindRedirectReturnsNewSlugWhenFound`, ....
+- **`tests/Unit/Plugins/BlogPlugin/BlogStatsServiceTest.php`**
+  - **Ne İşe Yarar**: **Blog Stats Service Birim (Unit) Testi** (64 satır, 3 test); Blog Stats Service sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testRecordPostViewDelegatesToRepo`, `testGetPopularPostsHydratesRevisions`, `testGetTotalViewsDelegatesToRepo`.
+- **`tests/Unit/Plugins/BlogPlugin/BlogTagServiceTest.php`**
+  - **Ne İşe Yarar**: **Blog Etiket Service Birim (Unit) Testi** (72 satır, 4 test); Blog Etiket Service sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testCreateTagRequiresName`, `testCreateTagSuccess`, `testUpdateTagThrowsWhenNotFound`, `testParseAndSyncDelegatesToRepo`.
+- **`tests/Unit/Plugins/BlogPlugin/BlogViewModeTest.php`**
+  - **Ne İşe Yarar**: **Blog View Mode Birim (Unit) Testi** (73 satır, 4 test); Blog View Mode sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testDefaultLayoutModeIsTopWhenCookieNotSet`, `testLayoutModeIsSidebarWhenCookieIsSidebar`, `testLayoutModeFallsBackToTopOnInvalidCookie`, `testEnumValuesAndOptions`.
+- **`tests/Unit/Plugins/ContentBlockRegistryTest.php`**
+  - **Ne İşe Yarar**: **Content Engelleme Registry Birim (Unit) Testi** (54 satır, 2 test); Content Engelleme Registry sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testRegisterAndRenderBlock`, `testRenderUnregisteredBlockReturnsDefaultPlaceholder`.
+- **`tests/Unit/Plugins/ContentShieldPluginTest.php`**
+  - **Ne İşe Yarar**: **Content Shield Eklenti Birim (Unit) Testi** (267 satır, 9 test); Content Shield Eklenti sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testNormalizerLeetSpeak`, `testNormalizerSeparators`, `testNormalizerDeduplication`, `testNormalizerTurkishCharacters`, `testNormalizerHomoglyphs`, ....
+- **`tests/Unit/Plugins/DataSaverPluginTest.php`**
+  - **Ne İşe Yarar**: **Data Saver Eklenti Birim (Unit) Testi** (83 satır, 3 test); Data Saver Eklenti sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMetadata`, `testPluginLifecycleAndHooks`, `testThreadActionsOfflineHookWithInvalidThread`.
+- **`tests/Unit/Plugins/DeepSeekAiProviderTest.php`**
+  - **Ne İşe Yarar**: **Deep Seek Ai Provider Birim (Unit) Testi** (50 satır, 1 test); Deep Seek Ai Provider sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testSummarizeCallsDeepSeekApiWithCorrectPayload`.
+- **`tests/Unit/Plugins/DiscoverySceneAndLoreTest.php`**
+  - **Ne İşe Yarar**: **Keşif Scene And Lore Birim (Unit) Testi** (272 satır, 3 test); Keşif Scene And Lore sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testTraceMoeClientParsesResultsAndHandlesRateLimits`, `testTagRecommendationEngineFiltersAndScoresMatches`, `testLoreArchiveServiceWorkflowAndCardRendering`.
+- **`tests/Unit/Plugins/EpisodeDiscussionAutomationTest.php`**
+  - **Ne İşe Yarar**: **Episode Discussion Automation Birim (Unit) Testi** (205 satır, 2 test); Episode Discussion Automation sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testAniListAiringSourceNormalizesGraphQLReleases`, `testAutomationServicePollsAndProcessesDueReleasesIdempotently`.
+- **`tests/Unit/Plugins/ExternalListsAndTieredSpoilerTest.php`**
+  - **Ne İşe Yarar**: **External Lists And Tiered Spoiler Gizleyici Birim (Unit) Testi** (180 satır, 4 test); External Lists And Tiered Spoiler Gizleyici sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMalApiClientCalculatesStatsAndPreservesOnFailure`, `testAniListApiClientParsesRateLimitHeaders`, `testKitsuApiClientSendsCorrectHeadersAndParsesResponse`, `testTieredSpoilerProgressAccessVerification`.
+- **`tests/Unit/Plugins/ForumOverview/OverviewAvatarProviderTest.php`**
+  - **Ne İşe Yarar**: **Overview Avatar Provider Birim (Unit) Testi** (139 satır, 8 test); Overview Avatar Provider sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testInitialsAvatarGeneratedWhenNoPhoto`, `testPhotoUrlRendersImageTag`, `testDifferentSizes`, `testUnicodeAndSingleWordInitials`, `testEmptyNameUsesTranslatedFallback`, ....
+- **`tests/Unit/Plugins/ForumOverview/OverviewComponentTest.php`**
+  - **Ne İşe Yarar**: **Overview Component Birim (Unit) Testi** (177 satır, 4 test); Overview Component sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testComponentMetadataAndProperties`, `testComponentRegistryOwnerLifecycle`, `testComponentRendersViaOverviewDataService`, `testComponentRendersLocalizedTitleAndTabs`.
+- **`tests/Unit/Plugins/ForumOverview/OverviewSettingsTest.php`**
+  - **Ne İşe Yarar**: **Overview Ayarlar Birim (Unit) Testi** (228 satır, 9 test); Overview Ayarlar sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testDefaultSettingsHaveExpectedValues`, `testJsonSerializationAndDeserializationRoundtrip`, `testLimitsAreClampedBetween1And20`, `testDisjointColumnsValidationThrowsWhenBlockShared`, `testAtLeastOneColumnBlockRequired`, ....
+- **`tests/Unit/Plugins/LiveInteractions/LiveInteractionsTest.php`**
+  - **Ne İşe Yarar**: **Live Interactions Birim (Unit) Testi** (114 satır, 4 test); Live Interactions sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMercureTopicRegistryFormatsThreadAndUserTopics`, `testTypingEndpointPublishesEventToTopic`, `testPresenceAndLeaveEndpointsTrackMembersAndPublish`, `testVoteEndpointPublishesScoreUpdate`.
+- **`tests/Unit/Plugins/MediaLibraryPlugin/MediaEntitiesAndEnumsTest.php`**
+  - **Ne İşe Yarar**: **Medya Entities And Enums Birim (Unit) Testi** (295 satır, 6 test); Medya Entities And Enums sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testEnumsValues`, `testMediaItemEntity`, `testMediaEntryEntity`, `testMediaCustomListAndItems`, `testMediaTierTemplateAndTierList`, ....
+- **`tests/Unit/Plugins/MediaLibraryPlugin/MediaPolicyServiceTest.php`**
+  - **Ne İşe Yarar**: **Medya Policy Service Birim (Unit) Testi** (182 satır, 8 test); Medya Policy Service sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testCanViewEntryPublicAndPrivate`, `testCanManageEntry`, `testCanViewCustomListVisibility`, `testCanManageCustomList`, `testCanViewAndManageTierList`, ....
+- **`tests/Unit/Plugins/MediaLibraryPlugin/MediaProviderAdaptersTest.php`**
+  - **Ne İşe Yarar**: **Medya Provider Adapters Birim (Unit) Testi** (267 satır, 6 test); Medya Provider Adapters sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testJikanProviderSearchAndDetails`, `testMalProviderAvailabilityAndSearch`, `testKitsuProviderSearch`, `testMangaDexMangaOnlySearch`, `testMangaUpdatesProviderSearch`, ....
+- **`tests/Unit/Plugins/MultiLanguageContentPluginTest.php`**
+  - **Ne İşe Yarar**: **Multi Dil Content Eklenti Birim (Unit) Testi** (176 satır, 8 test); Multi Dil Content Eklenti sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testEncodeTranslationsProducesValidJson`, `testEncodeTranslationsSkipsEmptyValues`, `testDecodeTranslationsHandlesJsonAndPlainString`, `testResolveReturnsTargetLocaleOrFallback`, `testLocalizedValueHelper`, ....
+- **`tests/Unit/Plugins/PluginCapabilityTrustTest.php`**
+  - **Ne İşe Yarar**: **Eklenti Capability Trust Birim (Unit) Testi** (83 satır, 4 test); Eklenti Capability Trust sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testPluginCapabilityEnumLabelsAndBadges`, `testExtensionManifestCapabilities`, `testCapabilityEnforcerAllowsDeclaredCapabilities`, `testCapabilityEnforcerThrowsExceptionOnMissingCapability`.
+- **`tests/Unit/Plugins/PluginRedesignTest.php`**
+  - **Ne İşe Yarar**: **Eklenti Redesign Birim (Unit) Testi** (86 satır, 4 test); Eklenti Redesign sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testLegacyPluginContractsAreRemoved`, `testExtensionProviderBaseClassProvidesSensibleDefaults`, `testExtensionProviderLifecycleAndBoot`, `testStarterWelcomeBannerDiscoveredAndLoaded`.
+- **`tests/Unit/Plugins/ProfileVisitorsPluginTest.php`**
+  - **Ne İşe Yarar**: **Profil Visitors Eklenti Birim (Unit) Testi** (141 satır, 8 test); Profil Visitors Eklenti sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testDefaultLimitIsTwenty`, `testLimitClampedBetweenOneAndOneHundred`, `testRecordVisitSkippedWhenAccessDenied`, `testRecordVisitSkippedForSelfOrGuest`, `testRecordVisitSkippedWhenUserDisabledVisitorTracking`, ....
+- **`tests/Unit/Plugins/Pwa/PwaPluginTest.php`**
+  - **Ne İşe Yarar**: **Pwa Eklenti Birim (Unit) Testi** (61 satır, 4 test); Pwa Eklenti sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testManifestProviderImplementsExtensionProviderInterface`, `testPluginMetadata`, `testPluginLifecycleAndAttachedState`, `testPluginRegisterAndMigrationsSafety`.
+- **`tests/Unit/Plugins/PwaModeConfigTest.php`**
+  - **Ne İşe Yarar**: **Pwa Mode Config Birim (Unit) Testi** (48 satır, 2 test); Pwa Mode Config sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testInstallOnlyModeGeneratesLightweightServiceWorkerWithoutFetchInterception`, `testOfflineModeGeneratesFullOfflineServiceWorkerWithCache`.
+- **`tests/Unit/Plugins/ReputationStore/ReputationStoreTest.php`**
+  - **Ne İşe Yarar**: **İtibar Puanı Store Birim (Unit) Testi** (332 satır, 10 test); İtibar Puanı Store sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testDashboardReturnsUserDataAndQuests`, `testDashboardThrowsNotFoundExceptionForMissingUser`, `testRecordProgressClaimsRewardWhenTargetReached`, `testPurchaseItemDeductsReputationAndGrantsBadge`, `testPurchaseWithInsufficientPointsThrowsValidationException`, ....
+- **`tests/Unit/Plugins/ScheduledTaskRegistryTest.php`**
+  - **Ne İşe Yarar**: **Scheduled Task Registry Birim (Unit) Testi** (64 satır, 2 test); Scheduled Task Registry sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testRegisterAndRunActiveTasks`, `testCollectFromPlugins`.
+- **`tests/Unit/Plugins/SocialSharePluginTest.php`**
+  - **Ne İşe Yarar**: **Social Share Eklenti Birim (Unit) Testi** (174 satır, 7 test); Social Share Eklenti sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testPluginMetadata`, `testAttachAndDetachLifecycle`, `testContainerRegistrationAndBoot`, `testPlatformUrlGeneration`, `testConfigurablePlatformsFilter`, ....
+- **`tests/Unit/Plugins/SpoilerPluginTest.php`**
+  - **Ne İşe Yarar**: **Spoiler Gizleyici Eklenti Birim (Unit) Testi** (169 satır, 10 test); Spoiler Gizleyici Eklenti sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testParseCollapseSpoilerWithoutTitle`, `testParseCollapseSpoilerWithCustomTitle`, `testParseBlurSpoiler`, `testParseBlurSpoilerWithCustomTitle`, `testXssSanitizationInTitle`, ....
+- **`tests/Unit/Plugins/VersusTierListMiniReviewTest.php`**
+  - **Ne İşe Yarar**: **Versus Tier Listeleme Mini Review Birim (Unit) Testi** (382 satır, 3 test); Versus Tier Listeleme Mini Review sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testVersusMatchServiceHandlesVotingAndCardRendering`, `testTierListPluginRendersRowsAndProtectsPrivateLists`, `testMiniReviewServiceAndPluginHandlesScoresAndSpoilers`.
+- **`tests/Unit/Plugins/WebPushNotificationTest.php`**
+  - **Ne İşe Yarar**: **Web Push Bildirim Birim (Unit) Testi** (51 satır, 2 test); Web Push Bildirim sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testManifestAndServiceWorkerEndpoints`, `testKeyAndSubscriptionEndpointsWhenEnabled`.
+- **`tests/Unit/Policies/ContentVisibilityPolicyTest.php`**
+  - **Ne İşe Yarar**: **Content Visibility Policy Birim (Unit) Testi** (70 satır, 6 test); Content Visibility Policy sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testBannedUserCannotViewAnything`, `testTenantIsolation`, `testDeletedContentRequiresModerationRole`, `testDraftContentOnlyVisibleToAuthorOrMod`, `testBlockedUserContentHidden`, ....
+- **`tests/Unit/Polls/PollResultsVisibilityTest.php`**
+  - **Ne İşe Yarar**: **Anket Results Visibility Birim (Unit) Testi** (118 satır, 3 test); Anket Results Visibility sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testAlwaysVisibilityShowsVoteCountsImmediately`, `testAfterVoteVisibilityHidesResultsUntilUserVotes`, `testAfterEndVisibilityHidesResultsUntilPollExpires`.
+- **`tests/Unit/Polls/PollValidationTest.php`**
+  - **Ne İşe Yarar**: **Anket Validation Birim (Unit) Testi** (192 satır, 11 test); Anket Validation sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testQuestionTooShortThrows422`, `testQuestionTooLongThrows422`, `testFewerThanTwoOptionsThrows422`, `testMoreThanTenOptionsThrows422`, `testDuplicateOptionsCaseInsensitiveThrows422`, ....
+- **`tests/Unit/PostPageResolverTest.php`**
+  - **Ne İşe Yarar**: **Gönderi Page Resolver Birim (Unit) Testi** (89 satır, 5 test); Gönderi Page Resolver sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testCalculatePageFromSequenceDefaultPerPage`, `testCalculatePageFromSequenceCustomPerPage`, `testEdgeCasesSequenceAndPerPage`, `testResolvePerPageFromSettings`, `testResolvePageForPostWithMockRepository`.
+- **`tests/Unit/PostbitAuthorStatsEnricherTest.php`**
+  - **Ne İşe Yarar**: **Postbit Author Stats Enricher Birim (Unit) Testi** (33 satır, 1 test); Postbit Author Stats Enricher sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testEnrichBatchDelegatesToRepository`.
+- **`tests/Unit/Privacy/AnonymizationServiceTest.php`**
+  - **Ne İşe Yarar**: **Anonymization Service Birim (Unit) Testi** (77 satır, 6 test); Anonymization Service sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMaskIpv4`, `testMaskIpv6`, `testMaskEmail`, `testGenerateAnonymizedIdentifiers`, `testRedactContent`, ....
+- **`tests/Unit/Privacy/ProfilePrivacyTest.php`**
+  - **Ne İşe Yarar**: **Profil Gizlilik Birim (Unit) Testi** (72 satır, 5 test); Profil Gizlilik sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testEveryoneAllowsAllVisitors`, `testFriendsVisibilityRequiresMutualAcceptedFriendship`, `testNobodyVisibilityBlocksNonOwners`, `testBypassPermissionOverridesFriendsAndNobody`, `testSocialRelationsDisabledFallsBackSafely`.
+- **`tests/Unit/ProblemDetailsResponderTest.php`**
+  - **Ne İşe Yarar**: **Problem Details Responder Birim (Unit) Testi** (33 satır, 1 test); Problem Details Responder sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testProblemDetailsStructure`.
+- **`tests/Unit/ProfileTabServicePartialDetectionTest.php`**
+  - **Ne İşe Yarar**: **Profil Tab Service Partial Detection Birim (Unit) Testi** (57 satır, 6 test); Profil Tab Service Partial Detection sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testExplicitTabPartialQueryParameterTakesPrecedence`, `testLegacyPartialQueryParameterWorks`, `testBoostedNavigationWithHxRequestReturnsFalse`, `testUnboostedHxRequestReturnsTrueForPartialTab`, `testXmlHttpRequestReturnsTrueForPartialTab`, ....
+- **`tests/Unit/ProfileTabServiceTest.php`**
+  - **Ne İşe Yarar**: **Profil Tab Service Birim (Unit) Testi** (67 satır, 7 test); Profil Tab Service sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testNormalizeTabValidValues`, `testNormalizeTabInvalidOrNullFallsBackToThreads`, `testIsPartialRequestWithTabPartialQueryParam`, `testIsPartialRequestWithPartialQueryParam`, `testIsPartialRequestReturnsFalseOnBoostedNavigationEvenWithHxRequest`, ....
+- **`tests/Unit/Psr7RequestTest.php`**
+  - **Ne İşe Yarar**: **Psr7 Request Birim (Unit) Testi** (44 satır, 3 test); Psr7 Request sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testFromGlobalsAndMethodAccessors`, `testImmutableMethodAndQueryMutators`, `testHeaderManagement`.
+- **`tests/Unit/Psr7ResponseTest.php`**
+  - **Ne İşe Yarar**: **Psr7 Response Birim (Unit) Testi** (45 satır, 4 test); Psr7 Response sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testDefaultStatusCodeAndBody`, `testStatusMutation`, `testBodyStreamWritingAndReading`, `testHeaderHandling`.
+- **`tests/Unit/Queue/RedisLuaScriptsTest.php`**
+  - **Ne İşe Yarar**: **Redis Lua Scripts Birim (Unit) Testi** (71 satır, 4 test); Redis Lua Scripts sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testPopLuaScriptStructure`, `testAckLuaScriptStructure`, `testNackLuaScriptStructure`, `testPushJobPayloadFormatWithoutConnection`.
+- **`tests/Unit/QueueEnvelopeTest.php`**
+  - **Ne İşe Yarar**: **İş Kuyruğu Envelope Birim (Unit) Testi** (39 satır, 1 test); İş Kuyruğu Envelope sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testEnvelopeCreationAndSerialization`.
+- **`tests/Unit/QueueReliabilityAndWorkerTest.php`**
+  - **Ne İşe Yarar**: **İş Kuyruğu Reliability And Kuyruk İşçisi Birim (Unit) Testi** (154 satır, 3 test); İş Kuyruğu Reliability And Kuyruk İşçisi sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testWorkerProcessesAndAcksJob`, `testWorkerNacksOnRetryableFailure`, `testWorkerAcksAndRecordsFailedOnExhaustedRetries`.
+- **`tests/Unit/ReactionTypeExtensibleTest.php`**
+  - **Ne İşe Yarar**: **Tepki (İfade) Type Extensible Birim (Unit) Testi** (66 satır, 3 test); Tepki (İfade) Type Extensible sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testDefaultReactionTypesAreValid`, `testCustomExpandableReactionTypesAreRecognized`, `testAvailableEndpointReturnsConfiguredReactions`.
+- **`tests/Unit/Realtime/ChannelAuthorizerTest.php`**
+  - **Ne İşe Yarar**: **Channel Authorizer Birim (Unit) Testi** (39 satır, 4 test); Channel Authorizer sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testOwnerCanSubscribeToOwnNotificationTopic`, `testOtherUserCannotSubscribeToPrivateTopic`, `testPublicChannelAllowsAnyUser`, `testUnauthenticatedUserCannotAccessPrivateChannels`.
+- **`tests/Unit/RealtimeAndSearchDriversTest.php`**
+  - **Ne İşe Yarar**: **Realtime And Arama Drivers Birim (Unit) Testi** (48 satır, 2 test); Realtime And Arama Drivers sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMercureDriverConfigurationAndPublish`, `testMeilisearchDriverConfigurationAndMethods`.
+- **`tests/Unit/RealtimeChannelAndPresenceTest.php`**
+  - **Ne İşe Yarar**: **Realtime Channel And Presence Birim (Unit) Testi** (40 satır, 2 test); Realtime Channel And Presence sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testChannelAuthorizer`, `testPresenceTrackerAndBroadcastManager`.
+- **`tests/Unit/RepositoryInterfaceContractTest.php`**
+  - **Ne İşe Yarar**: **Repository Interface Contract Birim (Unit) Testi** (203 satır, 16 test); Repository Interface Contract sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testEveryDomainRepositoryInterfaceHasImplementation`, `testBaseRepositoryMethodsExistOnAllImplementations`, `testRoleRepositoryInterfaceHasDomainMethods`, `testPermissionRepositoryInterfaceHasDomainMethods`, `testTagRepositoryInterfaceHasDomainMethods`, ....
+- **`tests/Unit/ResilienceRedlockTest.php`**
+  - **Ne İşe Yarar**: **Resilience Redlock Birim (Unit) Testi** (30 satır, 1 test); Resilience Redlock sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testRedlockAcquiresAndReleasesLock`.
+- **`tests/Unit/RichEditorTest.php`**
+  - **Ne İşe Yarar**: **Rich Editor Birim (Unit) Testi** (34 satır, 2 test); Rich Editor sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMarkdownFormatting`, `testSanitization`.
+- **`tests/Unit/RoleBadgeDesignCustomHtmlTest.php`**
+  - **Ne İşe Yarar**: **Rol Rozet Design Custom Html Birim (Unit) Testi** (62 satır, 3 test); Rol Rozet Design Custom Html sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testCustomHtmlModeDetectionAndRendering`, `testCustomHtmlSerializationRoundtrip`, `testCustomHtmlRemovesExecutableAndNonAllowlistedMarkup`.
+- **`tests/Unit/RoleBadgeDesignGradientTest.php`**
+  - **Ne İşe Yarar**: **Rol Rozet Design Gradient Birim (Unit) Testi** (66 satır, 3 test); Rol Rozet Design Gradient sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testLinearGradientStyleGeneration`, `testRadialGradientStyleGeneration`, `testSerializationPreservesGradientAndBorder`.
+- **`tests/Unit/RoleBadgeDesignTest.php`**
+  - **Ne İşe Yarar**: **Rol Rozet Design Birim (Unit) Testi** (77 satır, 3 test); Rol Rozet Design sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testDefaultValuesAndStyleGeneration`, `testJsonSerializationRoundtrip`, `testPresetsReturnValidStyles`.
+- **`tests/Unit/RouterOptimizationTest.php`**
+  - **Ne İşe Yarar**: **Router Optimization Birim (Unit) Testi** (162 satır, 7 test); Router Optimization sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testStaticRouteMatchesWithoutRegex`, `testDynamicRouteWithPrecompiledRegexMatches`, `testStaticRouteTakesPrecedenceOverDynamicPattern`, `testStaticRouteMethodNotAllowedReturns405`, `testHandlerReflectionCachePopulatesAndCanBeCleared`, ....
+- **`tests/Unit/RouterProblemDetailsAndBindingTest.php`**
+  - **Ne İşe Yarar**: **Router Problem Details And Binding Birim (Unit) Testi** (70 satır, 5 test); Router Problem Details And Binding sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMethodNotAllowedReturnsProblemDetailsAndAllowHeader`, `testApiNotFoundReturnsProblemDetails`, `testInvalidIntegerRouteParameterReturnsBadRequest`, `testMissingHandlerParameterReturnsBadRequest`, `testBackedEnumRouteParameterIsConverted`.
+- **`tests/Unit/ScheduleRunCommandTest.php`**
+  - **Ne İşe Yarar**: **Zamanlanmış Görev Run Command Birim (Unit) Testi** (106 satır, 4 test); Zamanlanmış Görev Run Command sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testCommandMetadata`, `testExecuteRunsTasksAndCompletes`, `testLockingPreventsConcurrentExecution`, `testDisabledTasksAreSkipped`.
+- **`tests/Unit/SearchIndexerTest.php`**
+  - **Ne İşe Yarar**: **Arama Indexer Birim (Unit) Testi** (44 satır, 2 test); Arama Indexer sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testSqlSearchFallback`, `testSearchManagerHealthCheck`.
+- **`tests/Unit/Security/AdvancedRateLimiterTest.php`**
+  - **Ne İşe Yarar**: **Advanced Rate Limiter Birim (Unit) Testi** (33 satır, 1 test); Advanced Rate Limiter sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testSlidingWindowRateLimiting`.
+- **`tests/Unit/Security/AuditDiffCalculatorTest.php`**
+  - **Ne İşe Yarar**: **Denetim Kaydı (Audit) Diff Calculator Birim (Unit) Testi** (39 satır, 1 test); Denetim Kaydı (Audit) Diff Calculator sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testDiffCalculationBetweenStates`.
+- **`tests/Unit/Security/ClientIpResolverTest.php`**
+  - **Ne İşe Yarar**: **Client Ip Resolver Birim (Unit) Testi** (62 satır, 5 test); Client Ip Resolver sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testUntrustedProxyUsesRemoteAddr`, `testTrustedProxyResolvesXForwardedFor`, `testTrustedProxyResolvesCloudflareHeader`, `testInvalidIpCandidateFallsBackToRemoteAddr`, `testMatchesCidrLogic`.
+- **`tests/Unit/Security/HoneypotProtectionTest.php`**
+  - **Ne İşe Yarar**: **Honeypot Bot Tuzağı Protection Birim (Unit) Testi** (74 satır, 5 test); Honeypot Bot Tuzağı Protection sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testGenerateFormFieldsProducesValidInputs`, `testSpamDetectionWhenHoneyFieldFilled`, `testSpamDetectionWhenSubmittedTooQuickly`, `testSpamDetectionWhenSignatureInvalid`, `testValidSubmissionPasses`.
+- **`tests/Unit/Security/NetworkSecurityAndSecretTest.php`**
+  - **Ne İşe Yarar**: **Network Güvenlik And Secret Birim (Unit) Testi** (93 satır, 6 test); Network Güvenlik And Secret sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testNetworkSecurityPolicyLocalHostDetection`, `testNetworkSecurityPolicyBlockedMetadataDetection`, `testNetworkSecurityPolicyPrivateOrReservedHostDetection`, `testEnvironmentSecretProviderRetrievalAndSummary`, `testDomainEnumsHaveExpectedCases`, ....
+- **`tests/Unit/Security/PermissionRegistryTest.php`**
+  - **Ne İşe Yarar**: **İzin Registry Birim (Unit) Testi** (134 satır, 9 test); İzin Registry sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testRegistryContainsAllSystemCapabilities`, `testRegistryContainsPluginPermissions`, `testNormalizeResolvesEnumAndStrings`, `testNormalizeResolvesLegacyAliases`, `testCircularAliasLoopDetection`, ....
+- **`tests/Unit/Security/RoutePermissionSerializationTest.php`**
+  - **Ne İşe Yarar**: **Route İzin Serialization Birim (Unit) Testi** (79 satır, 3 test); Route İzin Serialization sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testRouteDefinitionSerializesSystemCapabilityToStringInArray`, `testRouteDefinitionSerializesPluginPermissionToStringInArray`, `testLegacyAliasStringIsNormalizedInRouteDefinition`.
+- **`tests/Unit/Security/SanitizerTest.php`**
+  - **Ne İşe Yarar**: **Sanitizer Birim (Unit) Testi** (82 satır, 7 test); Sanitizer sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testSanitizeTextEscapesHtmlCharacters`, `testSanitizeTextDoesNotDoubleEscape`, `testSanitizeAttributeEscapesProperly`, `testSanitizeUrlAllowsSafeSchemes`, `testSanitizeUrlRejectsDangerousSchemes`, ....
+- **`tests/Unit/SecuritySessionMiddlewareTest.php`**
+  - **Ne İşe Yarar**: **Güvenlik Oturum Middleware Birim (Unit) Testi** (135 satır, 4 test); Güvenlik Oturum Middleware sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testActiveSessionPassesThrough`, `testRevokedSessionReturnsHxRedirectForHtmxRequest`, `testRevokedSessionReturns302ForStandardBrowserRequest`, `testRevokedSessionReturns401ForJsonRequest`.
+- **`tests/Unit/Seo/AtomFeedBuilderTest.php`**
+  - **Ne İşe Yarar**: **Atom Akış (Feed) Builder Birim (Unit) Testi** (59 satır, 1 test); Atom Akış (Feed) Builder sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testAtomFeedBuilderProducesWellFormedXmlWithRequiredElements`.
+- **`tests/Unit/Seo/CanonicalAndIndexabilityFixTest.php`**
+  - **Ne İşe Yarar**: **Kanonik URL And Indexability Fix Birim (Unit) Testi** (84 satır, 3 test); Kanonik URL And Indexability Fix sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testCanonicalUrlDoesNotDuplicateQueryParamsFromRequestPath`, `testCanonicalUrlPreservesPageNumberGreaterThanOne`, `testSearchPagesAreMarkedNonIndexable`.
+- **`tests/Unit/Seo/CanonicalUrlBuilderTest.php`**
+  - **Ne İşe Yarar**: **Kanonik URL Url Builder Birim (Unit) Testi** (108 satır, 11 test); Kanonik URL Url Builder sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testDefaultLocaleOmitsPrefix`, `testNonDefaultLocaleAddsPrefix`, `testGermanLocaleAddsPrefix`, `testStripsTrackingParams`, `testPreservesPageParam`, ....
+- **`tests/Unit/Seo/DynamicOgImageControllerTest.php`**
+  - **Ne İşe Yarar**: **Dynamic Og Görsel Controller Birim (Unit) Testi** (72 satır, 2 test); Dynamic Og Görsel Controller sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testRendersSvgCardForValidThread`, `testReturns404WhenThreadNotFound`.
+- **`tests/Unit/Seo/HreflangBuilderTest.php`**
+  - **Ne İşe Yarar**: **Hreflang Builder Birim (Unit) Testi** (94 satır, 3 test); Hreflang Builder sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testBuildGeneratesAllSupportedLocales`, `testXDefaultReturnsDefaultLocaleUrl`, `testRenderHtmlProducesCorrectLinkTags`.
+- **`tests/Unit/Seo/IndexabilityPolicyTest.php`**
+  - **Ne İşe Yarar**: **Indexability Policy Birim (Unit) Testi** (156 satır, 16 test); Indexability Policy sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testPublicThreadIsIndexable`, `testPrivateContentIsNotIndexable`, `testDraftIsNotIndexable`, `testModerationIsNotIndexable`, `testSearchIsNotIndexable`, ....
+- **`tests/Unit/Seo/OpenGraphBuilderTest.php`**
+  - **Ne İşe Yarar**: **Open Graph Builder Birim (Unit) Testi** (52 satır, 2 test); Open Graph Builder sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testBuildTagsBuildsDefaultTags`, `testToHtmlRendersMetaTagsEscaped`.
+- **`tests/Unit/Seo/RelatedTopicsSuggesterTest.php`**
+  - **Ne İşe Yarar**: **Related Konular Suggester Birim (Unit) Testi** (60 satır, 2 test); Related Konular Suggester sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testSuggestFiltersCurrentThreadAndRespectsLimit`, `testSuggestReturnsEmptyOnEmptyTitle`.
+- **`tests/Unit/Seo/RobotsControllerTest.php`**
+  - **Ne İşe Yarar**: **Robots.txt Controller Birim (Unit) Testi** (33 satır, 1 test); Robots.txt Controller sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testIndexReturnsRobotsTxtResponse`.
+- **`tests/Unit/Seo/SeoMetadataRendererTest.php`**
+  - **Ne İşe Yarar**: **SEO Metadata Renderer Birim (Unit) Testi** (178 satır, 14 test); SEO Metadata Renderer sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testRendersTitle`, `testRendersDescription`, `testRendersCanonical`, `testRendersRobots`, `testRendersOpenGraph`, ....
+- **`tests/Unit/Seo/SeoMetadataResolverTest.php`**
+  - **Ne İşe Yarar**: **SEO Metadata Resolver Birim (Unit) Testi** (157 satır, 4 test); SEO Metadata Resolver sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testResolvesDefaultMetadata`, `testContributorsModifyMetadataInPriorityOrder`, `testNonIndexablePageGetsNoindexRobots`, `testPaginatedPageAppendsPageNumberToTitle`.
+- **`tests/Unit/Seo/SiteSeoContributorTest.php`**
+  - **Ne İşe Yarar**: **Site SEO Contributor Birim (Unit) Testi** (51 satır, 2 test); Site SEO Contributor sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testPriorityIsTen`, `testContributesSiteDefaultsWhenEmpty`.
+- **`tests/Unit/Seo/SitemapBuilderTest.php`**
+  - **Ne İşe Yarar**: **Site Haritası Builder Birim (Unit) Testi** (69 satır, 3 test); Site Haritası Builder sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testBuildUrlsetXmlRendersValidXml`, `testBuildUrlsetXmlEscapesSpecialCharacters`, `testBuildIndexXmlRendersValidSitemapIndex`.
+- **`tests/Unit/Seo/StructuredDataAggregateRatingTest.php`**
+  - **Ne İşe Yarar**: **Structured Data Aggregate Rating Birim (Unit) Testi** (52 satır, 2 test); Structured Data Aggregate Rating sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testAggregateRatingIncludedWhenRatingCountIsAtLeastFive`, `testAggregateRatingExcludedWhenRatingCountIsLessThanFive`.
+- **`tests/Unit/Seo/StructuredDataBuilderTest.php`**
+  - **Ne İşe Yarar**: **Structured Data Builder Birim (Unit) Testi** (120 satır, 3 test); Structured Data Builder sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testStructuredDataContainsRequiredDiscussionForumPostingFields`, `testStructuredDataIncludesAcceptedAnswerOnlyWhenSolutionIsPresent`, `testCategoryCollectionStructuredData`.
+- **`tests/Unit/Seo/ThreadSeoContributorTest.php`**
+  - **Ne İşe Yarar**: **Konu SEO Contributor Birim (Unit) Testi** (96 satır, 3 test); Konu SEO Contributor sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testPriorityIsOneHundred`, `testContributesThreadMetadata`, `testContributesCategoryMetadata`.
+- **`tests/Unit/Seo/UgcLinkProcessorTest.php`**
+  - **Ne İşe Yarar**: **Ugc Link Processor Birim (Unit) Testi** (51 satır, 3 test); Ugc Link Processor sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testExternalLinkGetsUgcAndNofollow`, `testInternalLinkRemainsUntouched`, `testExistingRelIsAugmented`.
+- **`tests/Unit/SeoContextFactoryTest.php`**
+  - **Ne İşe Yarar**: **SEO Context Factory Birim (Unit) Testi** (28 satır, 1 test); SEO Context Factory sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testFactoryCreatesValidContextAndResolvesMetadata`.
+- **`tests/Unit/Services/ContentDiffServiceTest.php`**
+  - **Ne İşe Yarar**: **Content Diff Service Birim (Unit) Testi** (40 satır, 2 test); Content Diff Service sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testComputesDiffBetweenTwoTexts`, `testRenderUnifiedDiffHtml`.
+- **`tests/Unit/Services/EmbedProviderRegistryTest.php`**
+  - **Ne İşe Yarar**: **Embed Provider Registry Birim (Unit) Testi** (103 satır, 9 test); Embed Provider Registry sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testYouTubeWatchUrlParsing`, `testYouTubeShortUrlParsing`, `testYouTubeShortsUrlParsing`, `testVimeoUrlParsing`, `testTwitchUrlParsing`, ....
+- **`tests/Unit/Services/ForumStatsPolicyTest.php`**
+  - **Ne İşe Yarar**: **Forum Stats Policy Birim (Unit) Testi** (39 satır, 3 test); Forum Stats Policy sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testAllowsForumIndexAndCategoriesIndex`, `testDisallowsOtherRoutes`, `testAllowedRoutesList`.
+- **`tests/Unit/Services/InstantRunoffTallyServiceTest.php`**
+  - **Ne İşe Yarar**: **Instant Runoff Tally Service Birim (Unit) Testi** (50 satır, 2 test); Instant Runoff Tally Service sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testTallySimpleMajority`, `testTallyInstantRunoffElimination`.
+- **`tests/Unit/Services/ProfileGradientPresetsTest.php`**
+  - **Ne İşe Yarar**: **Profil Gradient Presets Birim (Unit) Testi** (41 satır, 3 test); Profil Gradient Presets sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testPresetsCountAndStructure`, `testHasAndDefaultKey`, `testGetCss`.
+- **`tests/Unit/Services/RichContentRendererTest.php`**
+  - **Ne İşe Yarar**: **Rich Content Renderer Birim (Unit) Testi** (154 satır, 13 test); Rich Content Renderer sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testEmptyContentReturnsEmpty`, `testHeadersAndListsFormatting`, `testGfmTableRendering`, `testTaskListRendering`, `testStrikethroughAndUnderline`, ....
+- **`tests/Unit/Services/ServiceEndpointResolverTest.php`**
+  - **Ne İşe Yarar**: **Service Endpoint Resolver Birim (Unit) Testi** (60 satır, 4 test); Service Endpoint Resolver sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testResolvesUniversalServiceEndpoints`, `testThrowsOnUnknownServiceKey`, `testValidatesUrlSecurityAgainstSsrfAndInsecureHttp`, `testThrowsSecurityExceptionOnInsecureUrlResolution`.
+- **`tests/Unit/Services/ThreadPresenceServiceTest.php`**
+  - **Ne İşe Yarar**: **Konu Presence Service Birim (Unit) Testi** (46 satır, 1 test); Konu Presence Service sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testPingAndGetViewers`.
+- **`tests/Unit/Services/ThreadSlugServiceTest.php`**
+  - **Ne İşe Yarar**: **Konu Slug Service Birim (Unit) Testi** (88 satır, 7 test); Konu Slug Service sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testGenerateTurkishTransliteration`, `testGenerateTurkishCapitalIDottedAndDotless`, `testGeneratePunctuationAndWhitespaceCollapse`, `testGenerateFallbackWhenNoValidCharacters`, `testGenerateMax200CharactersTruncation`, ....
+- **`tests/Unit/Services/ThreadUrlGeneratorTest.php`**
+  - **Ne İşe Yarar**: **Konu Url Generator Birim (Unit) Testi** (118 satır, 10 test); Konu Url Generator sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testUrlWithObject`, `testUrlWithArray`, `testUrlWithMissingSlugGeneratesFromTitle`, `testUrlWithLegacySlugWithoutIdSuffixGeneratesFromTitle`, `testUrlWithMismatchedSlugIdRegeneratesFromTitle`, ....
+- **`tests/Unit/Services/UserProfileDataAssemblerTest.php`**
+  - **Ne İşe Yarar**: **Kullanıcı Profil Data Assembler Birim (Unit) Testi** (72 satır, 2 test); Kullanıcı Profil Data Assembler sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testFormatsBirthdayCorrectly`, `testResolvesAggregates`.
+- **`tests/Unit/Services/UserSlugServiceTest.php`**
+  - **Ne İşe Yarar**: **Kullanıcı Slug Service Birim (Unit) Testi** (79 satır, 6 test); Kullanıcı Slug Service sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testGenerateTurkishTransliteration`, `testGeneratePunctuationAndWhitespaceCollapse`, `testGenerateFallbackWhenEmpty`, `testParseValidUsernameAndId`, `testParsePureIdReturnsNullNull`, ....
+- **`tests/Unit/SidebarBuilderTest.php`**
+  - **Ne İşe Yarar**: **Kenar Çubuğu Builder Birim (Unit) Testi** (129 satır, 9 test); Kenar Çubuğu Builder sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testSidebarConfigDefaultSections`, `testSidebarBuilderRendering`, `testSidebarConfigCustomSectionAndItem`, `testSidebarCollapsibleChildItemsRendering`, `testSidebarSingleItemWrapsInnerDiv`, ....
+- **`tests/Unit/SidebarLayoutAdapterTest.php`**
+  - **Ne İşe Yarar**: **Kenar Çubuğu Sayfa Düzeni (Layout) Adapter Birim (Unit) Testi** (215 satır, 6 test); Kenar Çubuğu Sayfa Düzeni (Layout) Adapter sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testEmptyLayoutReturnsUnchanged`, `testSingleFullWidthColumnUnchanged`, `testSidebarColumnExtractedAndMainExpanded`, `testAdaptWithSideKeepsColumnsInPlace`, `testAdaptWithSideRestoresExtractedBottomSectionToSidebarColumn`, ....
+- **`tests/Unit/SingletonTest.php`**
+  - **Ne İşe Yarar**: **Singleton Birim (Unit) Testi** (47 satır, 2 test); Singleton sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testSingletonTraitBehavior`, `testContainerSingletonResolution`.
+- **`tests/Unit/SiteSeoPluginUnitTest.php`**
+  - **Ne İşe Yarar**: **Site SEO Eklenti Unit Birim (Unit) Testi** (39 satır, 1 test); Site SEO Eklenti Unit sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMetadataAndLifecycle`.
+- **`tests/Unit/SmtpMailerTest.php`**
+  - **Ne İşe Yarar**: **SMTP E-Posta E-Posta Gönderici Birim (Unit) Testi** (52 satır, 2 test); SMTP E-Posta E-Posta Gönderici sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testItBuildsAndDeliversAValidatedSymfonyEmail`, `testItRejectsHeaderInjectionBeforeTransportDelivery`.
+- **`tests/Unit/SocialMediaPluginTest.php`**
+  - **Ne İşe Yarar**: **Social Medya Eklenti Birim (Unit) Testi** (55 satır, 3 test); Social Medya Eklenti sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testSocialMediaPluginMetadata`, `testPluginAttachmentState`, `testFeatureProviderAttachesPluginDuringBoot`.
+- **`tests/Unit/SocialPlatformEnumTest.php`**
+  - **Ne İşe Yarar**: **Social Platform Enum Birim (Unit) Testi** (75 satır, 4 test); Social Platform Enum sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testSocialPlatformCasesAndProperties`, `testSocialPlatformValidation`, `testFromSafeSuccessAndFailure`, `testSocialPlatformOptions`.
+- **`tests/Unit/StateViewModelTest.php`**
+  - **Ne İşe Yarar**: **State View Model Birim (Unit) Testi** (79 satır, 6 test); State View Model sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testInitialFactoryState`, `testLoadingFactoryState`, `testEmptyFactoryState`, `testErrorFactoryState`, `testSuccessFactoryState`, ....
+- **`tests/Unit/StyleLoaderTest.php`**
+  - **Ne İşe Yarar**: **Style Loader Birim (Unit) Testi** (379 satır, 16 test); Style Loader sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testDefaultBundleLoading`, `testParameterDrivenLoading`, `testCustomAssetRegistration`, `testAdminScopeLoadsAdminCssAndDoesNotLoadTailwind`, `testForumScopeDoesNotLoadTailwind`, ....
+- **`tests/Unit/Support/TurkishStringNormalizerTest.php`**
+  - **Ne İşe Yarar**: **Turkish String Normalizer Birim (Unit) Testi** (29 satır, 2 test); Turkish String Normalizer sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testTurkishLowerAndUpper`, `testNormalizeSearchQuery`.
+- **`tests/Unit/TableBuilderBulkAndPaginationTest.php`**
+  - **Ne İşe Yarar**: **Table Builder Bulk And Sayfalama Birim (Unit) Testi** (144 satır, 7 test); Table Builder Bulk And Sayfalama sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testEnableBulkActionsInjectsMasterAndRowCheckboxes`, `testCustomBulkActionOptionsRenderInSelectDropdown`, `testBulkActionRegistryDrivesBulkOptions`, `testEnablePaginationSlicesRowsAndRendersPaginationControls`, `testPaginationFooterContainsShowingEntriesText`, ....
+- **`tests/Unit/TableBuilderTest.php`**
+  - **Ne İşe Yarar**: **Table Builder Birim (Unit) Testi** (91 satır, 4 test); Table Builder sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testTableBuilderRenderingAndResponsiveViews`, `testTableBuilderEmptyState`, `testTableBuilderToolbarWidgetsRendering`, `testTableDefinitionAndColumnObjectsDriveRendering`.
+- **`tests/Unit/TelemetryEventTest.php`**
+  - **Ne İşe Yarar**: **Telemetri ve Metrik Event Birim (Unit) Testi** (48 satır, 2 test); Telemetri ve Metrik Event sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testTelemetrySanitizesSensitiveKeys`, `testLoggingTelemetryAdapterBuffersEvents`.
+- **`tests/Unit/Tenancy/TenantResolverHostResolutionTest.php`**
+  - **Ne İşe Yarar**: **Kiracı (Multi-Tenant) Resolver Host Resolution Birim (Unit) Testi** (95 satır, 7 test); Kiracı (Multi-Tenant) Resolver Host Resolution sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testLocalhostResolvesToDefaultTenant`, `testIpv4AddressesResolveToDefaultTenant`, `testIpv6AddressesResolveToDefaultTenant`, `testSubdomainResolvesToNormalizedTenant`, `testWwwAndApiSubdomainsFallbackToDefaultTenant`, ....
+- **`tests/Unit/TextPresenterTest.php`**
+  - **Ne İşe Yarar**: **Text Presenter Birim (Unit) Testi** (140 satır, 9 test); Text Presenter sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testNormalizeTitleAvoidsDoubleEncoding`, `testNormalizeTitleEscapesMaliciousInput`, `testSafeTextBehavesConsistentlyWithEntities`, `testFormatMetricCount`, `testPluralizeWithTransChoice`, ....
+- **`tests/Unit/Theme/HmacLicenseVerifierTest.php`**
+  - **Ne İşe Yarar**: **Hmac License Verifier Birim (Unit) Testi** (65 satır, 4 test); Hmac License Verifier sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testRejectsEmptyKeys`, `testVerifiesValidHmacSignedLicense`, `testRejectsExpiredHmacLicense`, `testRejectsTamperedSignature`.
+- **`tests/Unit/ThemeInputRendererTest.php`**
+  - **Ne İşe Yarar**: **Tema Input Renderer Birim (Unit) Testi** (112 satır, 4 test); Tema Input Renderer sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testRenderInputTypes`, `testRenderTextareaAndSelect`, `testRenderCheckboxAndGroupAndCard`, `testRenderWithIcons`.
+- **`tests/Unit/ThemePluginWidgetTest.php`**
+  - **Ne İşe Yarar**: **Tema Eklenti Widget Birim (Unit) Testi** (55 satır, 3 test); Tema Eklenti Widget sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testThemeManagerResolutionAndPreview`, `testShortcodeEngineParsing`, `testWidgetRegionRendering`.
+- **`tests/Unit/ThreadHeaderAndLayoutRenovationTest.php`**
+  - **Ne İşe Yarar**: **Konu Üstbilgi (Header) And Sayfa Düzeni (Layout) Renovation Birim (Unit) Testi** (145 satır, 5 test); Konu Üstbilgi (Header) And Sayfa Düzeni (Layout) Renovation sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testThreadHeaderComponentRendersEditorialStructure`, `testPostListComponentDoesNotRenderDuplicateSwitchToolbar`, `testForumStatsComponentSupportsCompactMode`, `testThreadSidebarComponentResponsiveMobileToggle`, `testReplyEditorComponentRendersCleanForm`.
+- **`tests/Unit/ThreadHeaderComponentTest.php`**
+  - **Ne İşe Yarar**: **Konu Üstbilgi (Header) Component Birim (Unit) Testi** (113 satır, 4 test); Konu Üstbilgi (Header) Component sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMetadataAndDefaultProps`, `testReturnsEmptyStringWhenThreadIsNull`, `testRendersFollowButtonForAuthenticatedUser`, `testRendersGuestAuthorWithoutHovercard`.
+- **`tests/Unit/ThreadPrefixIconEnumTest.php`**
+  - **Ne İşe Yarar**: **Konu Konu Öneki Icon Enum Birim (Unit) Testi** (35 satır, 3 test); Konu Konu Öneki Icon Enum sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testEnumHasNoneAndIconCases`, `testLabelReturnsTranslationKey`, `testOptionsReturnsValidSelectMapping`.
+- **`tests/Unit/ThreadSeoPluginUnitTest.php`**
+  - **Ne İşe Yarar**: **Konu SEO Eklenti Unit Birim (Unit) Testi** (39 satır, 1 test); Konu SEO Eklenti Unit sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMetadataAndLifecycle`.
+- **`tests/Unit/ThreadSidebarComponentTest.php`**
+  - **Ne İşe Yarar**: **Konu Kenar Çubuğu Component Birim (Unit) Testi** (203 satır, 8 test); Konu Kenar Çubuğu Component sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMetadataAndDefaultProps`, `testReturnsEmptyStringWhenThreadIsNull`, `testRendersTopicSummaryCard`, `testRendersParticipantsCardWithUniqueUsersAndOpIndicator`, `testRendersTableOfContentsCard`, ....
+- **`tests/Unit/TopicViewModelTest.php`**
+  - **Ne İşe Yarar**: **Konu View Model Birim (Unit) Testi** (40 satır, 1 test); Konu View Model sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testViewModelInstantiationAndSerialization`.
+- **`tests/Unit/TranslatableEntityTest.php`**
+  - **Ne İşe Yarar**: **Translatable Varlık (Entity) Birim (Unit) Testi** (34 satır, 1 test); Translatable Varlık (Entity) sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testCategoryMultilingualTranslations`.
+- **`tests/Unit/TranslatorPluralAndLocaleTest.php`**
+  - **Ne İşe Yarar**: **Çevirmen Plural And Dil/Yerel Ayar Birim (Unit) Testi** (51 satır, 3 test); Çevirmen Plural And Dil/Yerel Ayar sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testPluralizationWithChoice`, `testGermanLanguageSupport`, `testTurkishLanguagePluralization`.
+- **`tests/Unit/TranslatorTest.php`**
+  - **Ne İşe Yarar**: **Çevirmen Birim (Unit) Testi** (73 satır, 7 test); Çevirmen sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testTranslatesEnglishKey`, `testTranslatesTurkishKey`, `testPlaceholderReplacements`, `testNestedDotNotationTranslation`, `testFallbackLocaleWhenKeyMissingInTargetLocale`, ....
+- **`tests/Unit/TwoFactorAuthPluginUnitTest.php`**
+  - **Ne İşe Yarar**: **Two Factor Kimlik Doğrulama Eklenti Unit Birim (Unit) Testi** (39 satır, 1 test); Two Factor Kimlik Doğrulama Eklenti Unit sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMetadataAndLifecycle`.
+- **`tests/Unit/TwoFactorAuthTest.php`**
+  - **Ne İşe Yarar**: **Two Factor Kimlik Doğrulama Birim (Unit) Testi** (43 satır, 3 test); Two Factor Kimlik Doğrulama sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testSecretGeneration`, `testQrCodeUrlGeneration`, `testRecoveryCodesGeneration`.
+- **`tests/Unit/TwoFactorRequiredSettingTest.php`**
+  - **Ne İşe Yarar**: **Two Factor Required Ayar Birim (Unit) Testi** (28 satır, 1 test); Two Factor Required Ayar sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testTwoFactorRequiredSettingSchemaAndToggle`.
+- **`tests/Unit/UnifiedSearchAdapterTest.php`**
+  - **Ne İşe Yarar**: **Unified Arama Adapter Birim (Unit) Testi** (44 satır, 2 test); Unified Arama Adapter sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testEmptyQueryReturnsEmptyResults`, `testMeilisearchResultsAreFilteredByVisibility`.
+- **`tests/Unit/UserStatusEnumTest.php`**
+  - **Ne İşe Yarar**: **Kullanıcı Status Enum Birim (Unit) Testi** (71 satır, 5 test); Kullanıcı Status Enum sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testUserStatusValuesAndLabels`, `testUserStatusFromValueParsing`, `testUserStatusRejectsInvalidValue`, `testUserEntityStatusMethods`, `testPendingStatusPreservationInConstructor`.
+- **`tests/Unit/ValidationExceptionTest.php`**
+  - **Ne İşe Yarar**: **Validation Exception Birim (Unit) Testi** (61 satır, 5 test); Validation Exception sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testDefaultMessageLocalizationTurkish`, `testDefaultMessageLocalizationEnglish`, `testDefaultMessageLocalizationGerman`, `testLegacyMessageOverriddenByLocalization`, `testCustomMessagePreserved`.
+- **`tests/Unit/ValidationRulesAndFormRequestTest.php`**
+  - **Ne İşe Yarar**: **Validation Rules And Form Request Birim (Unit) Testi** (74 satır, 2 test); Validation Rules And Form Request sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testValidationRuleEngine`, `testFormRequestValidationFlow`.
+- **`tests/Unit/ValidationRulesDeepExhaustiveTest.php`**
+  - **Ne İşe Yarar**: **Validation Rules Deep Exhaustive Birim (Unit) Testi** (222 satır, 15 test); Validation Rules Deep Exhaustive sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testAlphaNumericRuleEdgeCases`, `testAlphaRuleEdgeCases`, `testBooleanRuleEdgeCases`, `testConfirmedRuleEdgeCases`, `testDateRuleEdgeCases`, ....
+- **`tests/Unit/ValidationRulesExhaustiveTest.php`**
+  - **Ne İşe Yarar**: **Validation Rules Exhaustive Birim (Unit) Testi** (199 satır, 17 test); Validation Rules Exhaustive sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testAlphaNumericRule`, `testAlphaRule`, `testBooleanRule`, `testConfirmedRule`, `testDateRule`, ....
+- **`tests/Unit/ValueObjectsAndSpecificationsTest.php`**
+  - **Ne İşe Yarar**: **Value Objects And Specifications Birim (Unit) Testi** (86 satır, 5 test); Value Objects And Specifications sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testEmailValueObjectValidAndInvalid`, `testPostContentSanitizationAndLimits`, `testSlugGenerationAndTurkishCharHandling`, `testReputationPointsAdditionAndSubtraction`, `testActiveThreadAndSpamSpecifications`.
+- **`tests/Unit/View/AvatarIdentityResolverTest.php`**
+  - **Ne İşe Yarar**: **Avatar Identity Resolver Birim (Unit) Testi** (65 satır, 7 test); Avatar Identity Resolver sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testResolveInitialsSingleWord`, `testResolveInitialsMultipleWords`, `testResolveInitialsTurkishCharacters`, `testResolveInitialsEmptyAndWhitespace`, `testResolvePaletteIndexDeterministic`, ....
+- **`tests/Unit/View/AvatarPresetRenderingTest.php`**
+  - **Ne İşe Yarar**: **Avatar Preset Rendering Birim (Unit) Testi** (117 satır, 5 test); Avatar Preset Rendering sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testDiscussionRowRendererResolvesPresetAvatar`, `testThreadCardRendererResolvesPresetAvatar`, `testPinnedThreadsComponentResolvesPresetAvatar`, `testLastTopicsComponentResolvesPresetAvatar`, `testActiveMembersComponentResolvesPresetAvatar`.
+- **`tests/Unit/View/Components/Custom/AccordionComponentTest.php`**
+  - **Ne İşe Yarar**: **Accordion Component Birim (Unit) Testi** (61 satır, 3 test); Accordion Component sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMetadata`, `testRenderCollapsedAccordion`, `testRenderExpandedAccordion`.
+- **`tests/Unit/View/Components/Custom/CustomCardComponentTest.php`**
+  - **Ne İşe Yarar**: **Custom Card Component Birim (Unit) Testi** (84 satır, 5 test); Custom Card Component sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testMetadataAndDefaultProps`, `testEditablePropsList`, `testRenderBasicCard`, `testRenderCardWithImageAndLink`, `testSanitizesXssInput`.
+- **`tests/Unit/View/Components/Custom/CustomComponentsRegistrationTest.php`**
+  - **Ne İşe Yarar**: **Custom Components Registration Birim (Unit) Testi** (96 satır, 3 test); Custom Components Registration sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testAllTenCustomComponentsAreRegistered`, `testCatalogIncludesCustomComponentsMetadata`, `testPageBuilderEngineRendersCustomWidgetMarkup`.
+- **`tests/Unit/View/LayoutContextTest.php`**
+  - **Ne İşe Yarar**: **Sayfa Düzeni (Layout) Context Birim (Unit) Testi** (123 satır, 5 test); Sayfa Düzeni (Layout) Context sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testPushPopAndGetContent`, `testDefaultFallbackWhenEmpty`, `testNestedLayoutStackIntegrity`, `testSectionCaptureAndRender`, `testGlobalHelperFunctions`.
+- **`tests/Unit/View/PageTitleResolverTest.php`**
+  - **Ne İşe Yarar**: **Page Title Resolver Birim (Unit) Testi** (66 satır, 5 test); Page Title Resolver sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testFormatTitle`, `testResolveWithExplicitTitle`, `testResolveWithThreadContext`, `testResolveWithCategoryContext`, `testResolveWithUserContext`.
+- **`tests/Unit/View/PostbitLayoutResolutionTest.php`**
+  - **Ne İşe Yarar**: **Postbit Sayfa Düzeni (Layout) Resolution Birim (Unit) Testi** (100 satır, 6 test); Postbit Sayfa Düzeni (Layout) Resolution sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testPostListComponentDefaultsToVertical`, `testThreadHeaderComponentDefaults`, `testPostListComponentRendersOrientationDataset`, `testPostListComponentEnforcesAdminLockInDataset`, `testThreadHeaderComponentRendersLayoutSwitchButtonContract`, ....
+- **`tests/Unit/View/ResponsivePictureTest.php`**
+  - **Ne İşe Yarar**: **Responsive Picture Birim (Unit) Testi** (78 satır, 3 test); Responsive Picture sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testRenderDefaultLazyLoading`, `testRenderEagerWithHighFetchpriorityForLcp`, `testRenderCustomSizes`.
+- **`tests/Unit/View/RichEditorLazyLoadingTest.php`**
+  - **Ne İşe Yarar**: **Rich Editor Lazy Loading Birim (Unit) Testi** (103 satır, 5 test); Rich Editor Lazy Loading sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testRichEditorComponentDefaultsToEager`, `testRichEditorRendersLazyAttributesWhenLazyTrue`, `testRichEditorRendersEagerWhenLazyFalse`, `testReplyEditorComponentEnablesLazyByDefault`, `testGuestPostingNoticeUsesCompactStatusCard`.
+- **`tests/Unit/View/SvgSpriteRegistryTest.php`**
+  - **Ne İşe Yarar**: **Svg Sprite Registry Birim (Unit) Testi** (91 satır, 7 test); Svg Sprite Registry sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testDefaultIconsAreLoaded`, `testNormalizeNameHandlesFontAwesomePrefixes`, `testRenderOutputsSvgMarkupForRegisteredIcon`, `testRenderFallsBackToFontAwesomeForUnregisteredIcon`, `testRegisterAddsNewCustomIcon`, ....
+- **`tests/Unit/ViewComponentsAndTemplatesTest.php`**
+  - **Ne İşe Yarar**: **View Components And Templates Birim (Unit) Testi** (124 satır, 10 test); View Components And Templates sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testFooterComponent`, `testNavbarComponent`, `testRichTextComponent`, `testSidebarComponent`, `testPollWidgetComponent`, ....
+- **`tests/Unit/ViewComponentsDeepRenderingTest.php`**
+  - **Ne İşe Yarar**: **View Components Deep Rendering Birim (Unit) Testi** (269 satır, 12 test); View Components Deep Rendering sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testDataTableComponentRendersEmptyDatasetWithNoRecordsText`, `testDataTableComponentRendersItemsFormatterAndActions`, `testAlertComponentVariants`, `testThreadHeaderComponentRendering`, `testReplyEditorComponentVariants`, ....
+- **`tests/Unit/ViewHelpersTest.php`**
+  - **Ne İşe Yarar**: **View Helpers Birim (Unit) Testi** (77 satır, 6 test); View Helpers sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testNormalizeFaIcon`, `testIsFaIcon`, `testRenderStatCard`, `testRenderStatusCardAndEmptyState`, `testFeedEmptyStateRendersStatusCardNotice`, ....
+- **`tests/Unit/ViteAssetAndThemePreviewTest.php`**
+  - **Ne İşe Yarar**: **Vite Asset And Tema Preview Birim (Unit) Testi** (35 satır, 2 test); Vite Asset And Tema Preview sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testThemePreviewMode`, `testViteAssetResolution`.
+- **`tests/Unit/WebAuthControllerTest.php`**
+  - **Ne İşe Yarar**: **Web Kimlik Doğrulama Controller Birim (Unit) Testi** (26 satır, 1 test); Web Kimlik Doğrulama Controller sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testLoginFormRendering`.
+- **`tests/Unit/WebhookTargetValidatorTest.php`**
+  - **Ne İşe Yarar**: **Webhook Target Validator Birim (Unit) Testi** (50 satır, 3 test); Webhook Target Validator sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testValidatorRejectsUnsafeTargets`, `testValidatorReturnsPinnedPublicAddress`, `testValidatorRejectsPrivateResolvedAddress`.
+- **`tests/Unit/WebhooksModerationSeoTest.php`**
+  - **Ne İşe Yarar**: **Webhooklar Moderasyon SEO Birim (Unit) Testi** (38 satır, 2 test); Webhooklar Moderasyon SEO sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testWebhookSignatureGenerationAndVerification`, `testSeoManagerMetaAndSchemaLd`.
+- **`tests/Unit/XenForoArchitectureCapabilitiesTest.php`**
+  - **Ne İşe Yarar**: **Xen Foro Architecture Capabilities Birim (Unit) Testi** (280 satır, 5 test); Xen Foro Architecture Capabilities sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testThreadTypesBestAnswerSuggestionVotingAndCustomFields`, `testInlineModerationMergeThreadsAndSplitMovePosts`, `testTemplateModificationEngineAndTwigHooks`, `testExtensionArchiveManagerExportInstallAndZipSlipProtection`, `testNodePermissionAnalyzerTriStateAndUserGroupPromotions`.
+- **`tests/Unit/XenForoEnterprisePhasesParityTest.php`**
+  - **Ne İşe Yarar**: **Xen Foro Enterprise Phases Parity Birim (Unit) Testi** (216 satır, 4 test); Xen Foro Enterprise Phases Parity sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testPhaseOnePortContractReadPruningAndHealthCheck`, `testPhaseTwoCompilerTestPreviewSafeModeCircuitBreakerAndChainMetadata`, `testPhaseThreeGroupedSearchBatchPreviewOptimisticLockAndPermissionSimulation`, `testPhaseFourApprovalQueueMultiQuoteWarningRollbackAndUpgradeIdempotency`.
+- **`tests/Unit/XssFilterHardeningTest.php`**
+  - **Ne İşe Yarar**: **Xss Filter Hardening Birim (Unit) Testi** (44 satır, 3 test); Xss Filter Hardening sınıf/bileşenlerinin izole iş mantığını ve sınır durumlarını doğrular. Test senaryoları: `testStripsDangerousTagsAndAttributes`, `testStripsEventHandlers`, `testStripsJavascriptScheme`.
+
+### `tests/Feature/` (48 dosya)
+- **`tests/Feature/.gitkeep`**
+  - **Ne İşe Yarar**: **.gitkeep Test Snapshot/Fixture Veri Dosyası** (1 satır); mimari ve parite testlerinde karşılaştırma referansı olarak kullanılır.
+- **`tests/Feature/AdminLocalizationControllerTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Localization Controller Özellik (Feature) Testi** (197 satır, 6 test); Yönetim Paneli Localization Controller kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testIndexRendersSuccessfully`, `testPreviewReturnsJsonWithSamples`, `testPreviewReturnsValidationErrorsOnInvalidInput`, `testUpdateSuccessfullyIncrementsRevision`, `testUpdateDetectsStaleRevisionAndReturns409Conflict`, ....
+- **`tests/Feature/AdminMigrationWizardTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Veritabanı/Platform Göçü Wizard Özellik (Feature) Testi** (274 satır, 10 test); Yönetim Paneli Veritabanı/Platform Göçü Wizard kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testIndexRendersSuccessfully`, `testWizardRendersSuccessfully`, `testReportRedirectsWhenRunNotFound`, `testReportRendersWhenRunExists`, `testApiNonAdminForbidden`, ....
+- **`tests/Feature/AdminModerationWorkspaceTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Moderasyon Workspace Özellik (Feature) Testi** (188 satır, 4 test); Yönetim Paneli Moderasyon Workspace kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testListReportsFiltersByStatusAndAssignment`, `testAssignReportUpdatesAssigneeAndLogsAction`, `testAddNoteAppendsAuditTrailWithoutModifyingStatus`, `testUpdateStatusEnforcesRevisionConcurrencyAndPreventsStaleOverwrite`.
+- **`tests/Feature/AttachmentEnhancedSystemTest.php`**
+  - **Ne İşe Yarar**: **Dosya Eki Enhanced System Özellik (Feature) Testi** (174 satır, 4 test); Dosya Eki Enhanced System kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testAttachmentEntityEnhancements`, `testPendingUploadAndBatchBindingToThread`, `testCdnAndThumbnailSizesConfiguration`, `testActiveVsPendingRepositoryFiltering`.
+- **`tests/Feature/AuthWebControllerFlowTest.php`**
+  - **Ne İşe Yarar**: **Kimlik Doğrulama Web Controller Flow Özellik (Feature) Testi** (97 satır, 4 test); Kimlik Doğrulama Web Controller Flow kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testLoginRendersStandaloneAuthLayoutWithoutForumShell`, `testRegisterStep1RendersStandaloneAuthLayout`, `testForgotPasswordRendersStandaloneAuthLayout`, `testVerificationNoticeRendersStandaloneAuthLayout`.
+- **`tests/Feature/BookmarkCollectionsAndNotesTest.php`**
+  - **Ne İşe Yarar**: **Yer İmi Collections And Notes Özellik (Feature) Testi** (210 satır, 3 test); Yer İmi Collections And Notes kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testBookmarkCollectionsDisabledByDefaultAndReturns403`, `testBookmarkCollectionCrudAndItems`, `testPrivateNoteConcurrencyAndValidation`.
+- **`tests/Feature/CategoryApiHierarchyUpdateTest.php`**
+  - **Ne İşe Yarar**: **Kategori Api Hierarchy Güncelleme Özellik (Feature) Testi** (96 satır, 2 test); Kategori Api Hierarchy Güncelleme kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testCategoryUpdateSupportsParentIdAndOrderPosition`, `testCategoryCannotBeParentOfItself`.
+- **`tests/Feature/CategoryTreeManagementTest.php`**
+  - **Ne İşe Yarar**: **Kategori Tree Management Özellik (Feature) Testi** (89 satır, 2 test); Kategori Tree Management kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testCategoryReorderingAndReparentingThroughPublish`, `testSelfParentingRejection`.
+- **`tests/Feature/ControllersExhaustiveTest.php`**
+  - **Ne İşe Yarar**: **Controllers Exhaustive Özellik (Feature) Testi** (133 satır, 10 test); Controllers Exhaustive kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testHomeController`, `testThreadController`, `testAssetController`, `testNotificationApiController`, `testVoteApiController`, ....
+- **`tests/Feature/DiscoveryFeedAlgorithmTest.php`**
+  - **Ne İşe Yarar**: **Keşif Akış (Feed) Algorithm Özellik (Feature) Testi** (563 satır, 22 test); Keşif Akış (Feed) Algorithm kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testUnauthorizedRoleCannotAccessFeed`, `testGetFeedReturnsSanitizedCardsAndPagination`, `testCursorTamperingDetection`, `testUserPreferencesAndLearningReset`, `testTelemetryRecordingAndDeduplication`, ....
+- **`tests/Feature/DiscoveryWebControllerFlowTest.php`**
+  - **Ne İşe Yarar**: **Keşif Web Controller Flow Özellik (Feature) Testi** (264 satır, 8 test); Keşif Web Controller Flow kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testAuthenticatedNormalRequestReturnsHttp200`, `testHtmxRequestReturnsPartialWithoutFullLayout`, `testBoostedRequestReturnsHttp200WithLayout`, `testLocalIpAddressThroughMiddlewareResolvesToDefaultAndReturnsHttp200`, `testPreExistingThread441With127LabelDoesNotCrashWebEndpoint`, ....
+- **`tests/Feature/EnterpriseModulesTest.php`**
+  - **Ne İşe Yarar**: **Enterprise Modules Özellik (Feature) Testi** (138 satır, 7 test); Enterprise Modules kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testTenantResolverFromHeaderAndSubdomain`, `testCircuitBreakerStateAndFallback`, `testFeatureFlagsToggle`, `testMetricsCollectorOutput`, `testGraphQLControllerQueryResolution`, ....
+- **`tests/Feature/ErrorPreviewTest.php`**
+  - **Ne İşe Yarar**: **Error Preview Özellik (Feature) Testi** (219 satır, 10 test); Error Preview kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testShow500ThrowsRuntimeExceptionByDefault`, `testShow500DirectParamRenders500HtmlResponse`, `testErrorHandlingMiddlewareCatches500AndRendersErrorPage`, `testShow404ThrowsNotFoundExceptionByDefault`, `testShow404DirectParamRenders404HtmlResponse`, ....
+- **`tests/Feature/ExhaustiveCategoryAndTopicFeaturesTest.php`**
+  - **Ne İşe Yarar**: **Exhaustive Kategori And Konu Features Özellik (Feature) Testi** (453 satır, 14 test); Exhaustive Kategori And Konu Features kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testCategoryStoreWithFontAwesomeIconAndAutoSlug`, `testCategoryStoreWithUrlImage`, `testCategoryStoreAcceptsValidatedPsrUploadedImage`, `testCategoryFileUploadSecurityExtensionFilter`, `testTopicStoreWithCustomAuthorAndPrefix`, ....
+- **`tests/Feature/ExtensionMigrateCommandTest.php`**
+  - **Ne İşe Yarar**: **Uzantı/Eklenti Migrate Command Özellik (Feature) Testi** (34 satır, 1 test); Uzantı/Eklenti Migrate Command kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testExtensionMigrateCommandRunsSuccessfully`.
+- **`tests/Feature/FeedControllerTest.php`**
+  - **Ne İşe Yarar**: **Akış (Feed) Controller Özellik (Feature) Testi** (90 satır, 4 test); Akış (Feed) Controller kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testIndexReturnsAtomFeedWith200AndETag`, `testCategoryFeedReturnsSpecificCategoryThreads`, `testThreadFeedReturnsReplies`, `testRssReturnsRssFeedWith200AndItems`.
+- **`tests/Feature/ForumDesignLiveDesignerTest.php`**
+  - **Ne İşe Yarar**: **Forum Design Live Designer Özellik (Feature) Testi** (136 satır, 5 test); Forum Design Live Designer kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testLayoutDocumentV3ValidationAndTreeManipulation`, `testDraftLifecycleAndConcurrencyConflict`, `testAtomicPublishingAndManifestCreation`, `testPublishConflictWhenBaseVersionIsOutdated`, `testRollbackServiceListsReleasesAndRestoresDraft`.
+- **`tests/Feature/GraphQLDisabledFlagTest.php`**
+  - **Ne İşe Yarar**: **Graph Q L Disabled Flag Özellik (Feature) Testi** (39 satır, 2 test); Graph Q L Disabled Flag kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testGraphQLUnavailableWithoutExecutor`, `testGraphQLRejectsOversizedPayload`.
+- **`tests/Feature/HreflangParityTest.php`**
+  - **Ne İşe Yarar**: **Hreflang Parity Özellik (Feature) Testi** (54 satır, 2 test); Hreflang Parity kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testRouteDictionaryHasParityAcrossAllSupportedLocales`, `testFeedRoutesHaveParityAcrossLocales`.
+- **`tests/Feature/KnowledgeBaseWorkflowTest.php`**
+  - **Ne İşe Yarar**: **Bilgi Bankası Base Workflow Özellik (Feature) Testi** (190 satır, 3 test); Bilgi Bankası Base Workflow kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testKnowledgeBaseDisabledByDefaultAndReturns403`, `testProposeReviewPublishAndPublicConsumption`, `testGuideRejectionWorkflow`.
+- **`tests/Feature/LeaderboardPrivacyTest.php`**
+  - **Ne İşe Yarar**: **Liderlik Tablosu Gizlilik Özellik (Feature) Testi** (75 satır, 2 test); Liderlik Tablosu Gizlilik kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testOptOutUserIsMaskedInLeaderboard`, `testLeaderboardControllerRendersView`.
+- **`tests/Feature/LiveDesignAdminPermissionTest.php`**
+  - **Ne İşe Yarar**: **Live Design Yönetim Paneli İzin Özellik (Feature) Testi** (166 satır, 6 test); Live Design Yönetim Paneli İzin kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testSuperAdminUserId1CanAccessCatalog`, `testSessionAdminCanAccessCatalog`, `testUnauthorizedUserReceivesForbiddenException`, `testUpdateDraftAcceptsDraftVersionInPayloadWithout409`, `testUpdateDraftAcceptsHeaderExpectedVersion`, ....
+- **`tests/Feature/LocalizationMultiTenancyIsolationTest.php`**
+  - **Ne İşe Yarar**: **Localization Multi Çoklu Kiracı Isolation Özellik (Feature) Testi** (105 satır, 1 test); Localization Multi Çoklu Kiracı Isolation kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testTenantIsolationInSameProcessWithoutStateLeak`.
+- **`tests/Feature/MigrateToV2CommandTest.php`**
+  - **Ne İşe Yarar**: **Migrate To V2 Command Özellik (Feature) Testi** (85 satır, 2 test); Migrate To V2 Command kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testDryRunDoesNotModifyDatabase`, `testActualRunMigratesExtensionStateAndLayouts`.
+- **`tests/Feature/MobileBottomBarTest.php`**
+  - **Ne İşe Yarar**: **Mobile Bottom Bar Özellik (Feature) Testi** (169 satır, 10 test); Mobile Bottom Bar kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testMobileBottomBarRendersRequiredNavigationLinks`, `testMobileBottomBarRendersProfileWhenAuthenticated`, `testMobileBottomBarHighlightsActiveHomeRoute`, `testMobileBottomBarHighlightsActiveSearchRoute`, `testMobileBottomBarHighlightsActiveCreateRoute`, ....
+- **`tests/Feature/NotificationCenterTest.php`**
+  - **Ne İşe Yarar**: **Bildirim Center Özellik (Feature) Testi** (108 satır, 4 test); Bildirim Center kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testIndexReturns403WhenUnauthenticated`, `testIndexReturns200WithNotificationsWhenAuthenticated`, `testMarkAllReadMarksAllUnreadNotifications`, `testMarkReadSingleNotification`.
+- **`tests/Feature/PersonalFeedAndPreferencesTest.php`**
+  - **Ne İşe Yarar**: **Personal Akış (Feed) And Preferences Özellik (Feature) Testi** (194 satır, 3 test); Personal Akış (Feed) And Preferences kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testPersonalFeedIsDisabledByDefaultAndReturns403`, `testPersonalFeedReturnsPopulatedItemsWhenFeatureEnabled`, `testUserPreferencesDefaultAndConcurrentUpdate`.
+- **`tests/Feature/PollAdvancedFeaturesTest.php`**
+  - **Ne İşe Yarar**: **Anket Advanced Features Özellik (Feature) Testi** (104 satır, 3 test); Anket Advanced Features kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testExceedingMaxChoicesReturns422`, `testVotingOnExpiredPollReturns422`, `testAnonymousPollHidesUserIdInVote`.
+- **`tests/Feature/PollRevoteTest.php`**
+  - **Ne İşe Yarar**: **Anket Revote Özellik (Feature) Testi** (113 satır, 2 test); Anket Revote kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testRevotingFailsWhenNotAllowed`, `testRevotingSucceedsWhenAllowed`.
+- **`tests/Feature/PostReactionTest.php`**
+  - **Ne İşe Yarar**: **Gönderi Tepki (İfade) Özellik (Feature) Testi** (245 satır, 13 test); Gönderi Tepki (İfade) kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testAddReactionSuccessfully`, `testAddMultipleDifferentReactionsOnSamePost`, `testAddDuplicateReactionIsIdempotent`, `testRemoveReactionReturns204`, `testRemoveReactionIsIdempotentEvenIfNotFound`, ....
+- **`tests/Feature/QaModeCategoryTest.php`**
+  - **Ne İşe Yarar**: **Qa Mode Kategori Özellik (Feature) Testi** (68 satır, 2 test); Qa Mode Kategori kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testCategoryCanBeConfiguredAsQaMode`, `testThreadInQaCategoryDetectsSolvedStatus`.
+- **`tests/Feature/QuestProgressionTest.php`**
+  - **Ne İşe Yarar**: **Görev Progression Özellik (Feature) Testi** (60 satır, 2 test); Görev Progression kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testRecordProgressIncrementsAndCompletesQuest`, `testClaimRewardAwardsPointsAndPreventsDoubleClaim`.
+- **`tests/Feature/RealContainerHttpPipelineTest.php`**
+  - **Ne İşe Yarar**: **Real Container Http Pipeline Özellik (Feature) Testi** (80 satır, 3 test); Real Container Http Pipeline kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testContainerResolvesVisibilityPolicy`, `testPipelineGuestVsMemberVsModeratorVisibility`, `testPipelineTenantIsolationFilter`.
+- **`tests/Feature/RealtimeDisabledFlagTest.php`**
+  - **Ne İşe Yarar**: **Realtime Disabled Flag Özellik (Feature) Testi** (60 satır, 1 test); Realtime Disabled Flag kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testBroadcastChannelIsNoOpWhenRealtimeIsDisabled`.
+- **`tests/Feature/RecoveryCodeLoginTest.php`**
+  - **Ne İşe Yarar**: **Recovery Code Giriş Özellik (Feature) Testi** (42 satır, 1 test); Recovery Code Giriş kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testRecoveryCodeCanAuthenticateUserAndCannotBeReused`.
+- **`tests/Feature/ReputationShopPurchaseTest.php`**
+  - **Ne İşe Yarar**: **İtibar Puanı Puan Mağazası Satın Alma Özellik (Feature) Testi** (81 satır, 2 test); İtibar Puanı Puan Mağazası Satın Alma kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testPurchaseDeductsPointsAndRecordsPurchase`, `testInsufficientPointsReturns422`.
+- **`tests/Feature/RouteAliasMiddlewareTest.php`**
+  - **Ne İşe Yarar**: **Route Alias Middleware Özellik (Feature) Testi** (209 satır, 6 test); Route Alias Middleware kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testGetRequestToLegacyUrlIsRedirected301WithQueryPreserved`, `testHeadRequestIsAlsoRedirected301`, `testPostRequestIsNotRedirectedWith301`, `testSignedUrlBypassesAliasRedirection`, `testLegacyPolicyModeBypassesAliasRedirection`, ....
+- **`tests/Feature/SavedSearchesAndScannerTest.php`**
+  - **Ne İşe Yarar**: **Saved Searches And Scanner Özellik (Feature) Testi** (197 satır, 3 test); Saved Searches And Scanner kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testSavedSearchesDisabledByDefaultAndReturns403`, `testSavedSearchCrudAndRevisionConcurrency`, `testScannerMatchesNewThreadsAndDispatchesNotification`.
+- **`tests/Feature/SeoContextMiddlewareTest.php`**
+  - **Ne İşe Yarar**: **SEO Context Middleware Özellik (Feature) Testi** (148 satır, 4 test); SEO Context Middleware kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testMiddlewareAttachesSeoContextAndMetadataOnGetRequest`, `testMiddlewareIgnoresNonGetRequests`, `testTenantResolutionPreservesExplicitAndCustomTenants`, `testSitemapGeneratorProducesCorrectRouteUrls`.
+- **`tests/Feature/SeoPageSpeedSystemTest.php`**
+  - **Ne İşe Yarar**: **SEO Page Speed System Özellik (Feature) Testi** (130 satır, 5 test); SEO Page Speed System kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testSitemapAndRobotsController`, `testStructuredDataBuilderWebSiteAndBreadcrumbs`, `testSiteSeoServiceRichMetaAndStructuredData`, `testThreadSeoServiceArticleMetaAndCanonical`, `testResponsivePictureDimensionsAndAttributes`.
+- **`tests/Feature/SeoTitleOverrideTest.php`**
+  - **Ne İşe Yarar**: **SEO Title Override Özellik (Feature) Testi** (79 satır, 2 test); SEO Title Override kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testSiteSeoContributorSetsFallbackTitle`, `testThreadSeoContributorSetsThreadTitle`.
+- **`tests/Feature/SitemapRouteResolutionTest.php`**
+  - **Ne İşe Yarar**: **Site Haritası Route Resolution Özellik (Feature) Testi** (52 satır, 1 test); Site Haritası Route Resolution kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testSitemapUrlsMatchValidRoutePatterns`.
+- **`tests/Feature/SitemapShardingTest.php`**
+  - **Ne İşe Yarar**: **Site Haritası Sharding Özellik (Feature) Testi** (58 satır, 1 test); Site Haritası Sharding kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testSitemapShardsCorrectlyWhenThresholdIsExceeded`.
+- **`tests/Feature/TenantIsolationTest.php`**
+  - **Ne İşe Yarar**: **Kiracı (Multi-Tenant) Isolation Özellik (Feature) Testi** (66 satır, 2 test); Kiracı (Multi-Tenant) Isolation kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testReactionsAreIsolatedByTenant`, `testRemovingReactionInOneTenantDoesNotAffectAnother`.
+- **`tests/Feature/ThreadComposerViewTest.php`**
+  - **Ne İşe Yarar**: **Konu Composer View Özellik (Feature) Testi** (248 satır, 6 test); Konu Composer View kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testBreadcrumbComponentRendersCorrectStructureAndAriaCurrent`, `testCreateThreadViewRendersSingleColumnThreadComposerAndElements`, `testCreateThreadViewWithCategoryQueryIncludesCategoryInBreadcrumb`, `testEditThreadViewRendersEditBreadcrumbChain`, `testValidationFailurePreservesOldCategoryAndPrefixSelection`, ....
+- **`tests/Feature/TopicTemplatesAndDraftReliabilityTest.php`**
+  - **Ne İşe Yarar**: **Konu Templates And Draft Reliability Özellik (Feature) Testi** (137 satır, 3 test); Konu Templates And Draft Reliability kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testTopicTemplatesApiControllerValidatesCategoryAndReturnsTemplates`, `testDraftSavingEnforcesRevisionConcurrencyAndReturns409OnStaleRevision`, `testIdempotencyServiceStoresAndRetrievesPayload`.
+- **`tests/Feature/UserSessionManagementTest.php`**
+  - **Ne İşe Yarar**: **Kullanıcı Oturum Management Özellik (Feature) Testi** (86 satır, 3 test); Kullanıcı Oturum Management kullanıcı/API iş akışlarını uçtan uca doğrular. Test senaryoları: `testIndexListsActiveSessions`, `testRevokeSpecificSession`, `testRevokeAllOthersPreservesCurrentSession`.
+
+### `tests/Integration/` (367 dosya)
+- **`tests/Integration/.gitkeep`**
+  - **Ne İşe Yarar**: **.gitkeep Test Snapshot/Fixture Veri Dosyası** (1 satır); mimari ve parite testlerinde karşılaştırma referansı olarak kullanılır.
+- **`tests/Integration/ActivityStreamIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Activity Stream Integration Entegrasyon Testi** (84 satır, 2 test); Activity Stream Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testProjectorCreatesActivities`, `testActivityApiEndpoints`.
+- **`tests/Integration/Admin/AdminMaintenanceControllerTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Bakım Modu Controller Entegrasyon Testi** (125 satır, 6 test); Yönetim Paneli Bakım Modu Controller bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testIndexReturnsConfigData`, `testToggleMaintenanceUpdatesConfig`, `testToggleMaintenanceRejectsInvalidDateRange`, `testClearCacheAndOptimize`, `testPruneData`, ....
+- **`tests/Integration/Admin/AdminMediaPresetManagementTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Medya Preset Management Entegrasyon Testi** (175 satır, 7 test); Yönetim Paneli Medya Preset Management bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testPresetCreationAndListing`, `testPresetToggleActiveStatus`, `testPresetDeletion`, `testAdminControllerIndexRendersView`, `testAdminControllerStoreValidationFailsOnEmptyName`, ....
+- **`tests/Integration/AdminBulkActionsTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Bulk Actions Entegrasyon Testi** (103 satır, 7 test); Yönetim Paneli Bulk Actions bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testTagBulkActionRedirectsSuccessfully`, `testBadgeBulkActionRedirectsSuccessfully`, `testPrefixBulkActionRedirectsSuccessfully`, `testWebhookBulkActionRedirectsSuccessfully`, `testAnnouncementBulkActionRedirectsSuccessfully`, ....
+- **`tests/Integration/AdminControllersTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Controllers Entegrasyon Testi** (158 satır, 5 test); Yönetim Paneli Controllers bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testAdminQueueControllerStats`, `testAdminSearchControllerReindex`, `testAdminSearchControllerLiveSearch`, `testAdminLogControllerLogs`, `testAdminAuditControllerIndex`.
+- **`tests/Integration/AdminCustomPageTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Custom Page Entegrasyon Testi** (43 satır, 1 test); Yönetim Paneli Custom Page bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testCustomPagesRoutesAndLocalization`.
+- **`tests/Integration/AdminEnhancedModulesTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Enhanced Modules Entegrasyon Testi** (328 satır, 10 test); Yönetim Paneli Enhanced Modules bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSystemControllerRendersHtmlAndJson`, `testSpotlightSearchUsesDatabaseFilteringForCategoryDescriptions`, `testSecurityCenterBanAndUnbanFlow`, `testMaintenanceControllerOperations`, `testMediaControllerOperations`, ....
+- **`tests/Integration/AdminForgotPasswordIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Forgot Şifre Integration Entegrasyon Testi** (129 satır, 4 test); Yönetim Paneli Forgot Şifre Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testAdminForgotPasswordPageReturns200AcrossLocales`, `testAdminLoginPageContainsForgotPasswordLink`, `testAdminForgotPasswordValidationFailsOnInvalidEmail`, `testAdminForgotPasswordSuccessCreatesTokenAndReturnsSuccessNotice`.
+- **`tests/Integration/AdminLoginAppearanceControllerTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Giriş Appearance Controller Entegrasyon Testi** (103 satır, 4 test); Yönetim Paneli Giriş Appearance Controller bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testIndexReturnsHtmlResponse`, `testUpdateSavesConfigAndReturnsJsonResponse`, `testResetRestoresDefaultConfig`, `testPreviewRendersLoginView`.
+- **`tests/Integration/AdminLoginPosterStorageTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Giriş Poster Depolama Entegrasyon Testi** (102 satır, 4 test); Yönetim Paneli Giriş Poster Depolama bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testGetSeedPostersReturnsPopulatedArray`, `testValidatePosterFileExists`, `testUploadPosterSucceedsForValidImage`, `testUploadPosterThrowsOnInvalidMime`.
+- **`tests/Integration/AdminLoginPosterWallTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Giriş Poster Wall Entegrasyon Testi** (95 satır, 2 test); Yönetim Paneli Giriş Poster Wall bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testLoginViewRendersPosterWallAndAppearanceElements`, `testAlreadyLoggedInViewRendersPosterWall`.
+- **`tests/Integration/AdminNavigationContractTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Navigasyon Contract Entegrasyon Testi** (66 satır, 5 test); Yönetim Paneli Navigasyon Contract bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testNavigationSidebarAdminLinkContainsStaticFullNavigationAttributes`, `testHeaderNavUserDropdownAdminLinkContainsStaticFullNavigationAttributes`, `testHeaderCompactUserDropdownAdminLinkContainsStaticFullNavigationAttributes`, `testHeaderMobileMenuAdminLinkContainsStaticFullNavigationAttributes`, `testMainLayoutAdminPreviewLinksContainStaticFullNavigationAttributes`.
+- **`tests/Integration/AdminNewModulesTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli New Modules Entegrasyon Testi** (478 satır, 11 test); Yönetim Paneli New Modules bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testAdminPollControllerLifecycle`, `testAdminWebhookControllerLifecycle`, `testAdminNotificationTemplateControllerLifecycle`, `testAdminOutboxControllerLifecycle`, `testAdminPostRevisionControllerLifecycle`, ....
+- **`tests/Integration/AdminPanelComponentsTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Panel Components Entegrasyon Testi** (295 satır, 16 test); Yönetim Paneli Panel Components bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testTableBuilderSortableColumnsHeader`, `testFormBuilderCustomCheckboxStyling`, `testFormBuilderIconInputRendering`, `testFormBuilderCustomSelectRendering`, `testFormBuilderSearchableSelectRendering`, ....
+- **`tests/Integration/AdminPluginControllerTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Eklenti Controller Entegrasyon Testi** (166 satır, 10 test); Yönetim Paneli Eklenti Controller bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testPluginToggleTogglesStatusAndPersists`, `testPluginUpdateFromSettingsForm`, `testPluginBulkAction`, `testEditViewPassesCorrectPluginState`, `testPluginBulkActionWithEmptySelectionFlashesError`, ....
+- **`tests/Integration/AdminPrefixControllerIconTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Konu Öneki Controller Icon Entegrasyon Testi** (28 satır, 1 test); Yönetim Paneli Konu Öneki Controller Icon bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testAddFormRendersIconSelectDropdown`.
+- **`tests/Integration/AdminRoutingAndAuthRedirectionIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Routing And Kimlik Doğrulama Redirection Integration Entegrasyon Testi** (300 satır, 10 test); Yönetim Paneli Routing And Kimlik Doğrulama Redirection Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testAdminDirHelperMatchesAdminPrefix`, `testUnauthenticatedAdminAndAdminSlashRedirectsToLocalizedLoginWhenPrefixIsYonetim`, `testAdminLoginPageReturns200WithoutRedirectLoop`, `testUnauthenticatedHtmxRequestReturnsHxRedirect`, `testUnauthenticatedJsonRequestReturns401`, ....
+- **`tests/Integration/AdminSocialControllerTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Social Controller Entegrasyon Testi** (179 satır, 6 test); Yönetim Paneli Social Controller bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testAdminSocialControllerIndexAndAdd`, `testAdminSocialControllerStoreAndValidation`, `testAdminSocialControllerEditAndUpdate`, `testAdminSocialControllerDestroyAndReorder`, `testSocialLinksGlobalHelper`, ....
+- **`tests/Integration/AdminSpaNavigationContractTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Spa Navigasyon Contract Entegrasyon Testi** (112 satır, 5 test); Yönetim Paneli Spa Navigasyon Contract bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testAdminScopeScriptOrdering`, `testAdminLayoutAttributesContract`, `testSidebarBuilderEmitsRouteMetadata`, `testMybbHeaderTabsRendererEmitsRouteMetadata`, `testDisabledSpaNavigationAdminSetting`.
+- **`tests/Integration/AdminThemeLayoutControllerTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Tema Sayfa Düzeni (Layout) Controller Entegrasyon Testi** (159 satır, 7 test); Yönetim Paneli Tema Sayfa Düzeni (Layout) Controller bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testLayoutGetReturnsHtmlResponse`, `testLayoutUpdateChangesLayoutMode`, `testLayoutUpdateHandlesOptimisticLockConflict`, `testLayoutUpdateRejectsInvalidMode`, `testLayoutPreviewRedirectsToLivePreview`, ....
+- **`tests/Integration/AdvancedPollApiIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Advanced Anket Api Integration Entegrasyon Testi** (144 satır, 3 test); Advanced Anket Api Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testRankedVoteAndResultsEndpoints`, `testPredictionMarketEndpoints`, `testBracketTournamentEndpoints`.
+- **`tests/Integration/AdvancedRateLimiterTest.php`**
+  - **Ne İşe Yarar**: **Advanced Rate Limiter Entegrasyon Testi** (58 satır, 3 test); Advanced Rate Limiter bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testHitAndAttempts`, `testTooManyAttempts`, `testResetAttempts`.
+- **`tests/Integration/AdvancedSecurityHardeningTest.php`**
+  - **Ne İşe Yarar**: **Advanced Güvenlik Hardening Entegrasyon Testi** (146 satır, 6 test); Advanced Güvenlik Hardening bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSqlInjectionGuardBlocksCommentAndUnionEvasion`, `testPathSanitizerBlocksStreamWrappersAndRfi`, `testFileUploadSanitizerDetectsPolyglotPhpInImages`, `testIdorGuardEnforcesResourceOwnershipAndRoleAccess`, `testIntrusionDetectionSystemDetectsThreatPayloads`, ....
+- **`tests/Integration/AiModeratorApiIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Ai Moderatör Api Integration Entegrasyon Testi** (109 satır, 3 test); Ai Moderatör Api Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testCheckEndpointWithPiiMasking`, `testQuarantineListingAndResolution`, `testFeedbackEndpoint`.
+- **`tests/Integration/ApiMutationAuthenticationTest.php`**
+  - **Ne İşe Yarar**: **Api Mutation Kimlik Doğrulama Entegrasyon Testi** (86 satır, 3 test); Api Mutation Kimlik Doğrulama bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testMutationWithoutBearerIsRejected`, `testActorComesFromVerifiedToken`, `testEveryNonPublicMutationUsesApiAuthentication`.
+- **`tests/Integration/AppealServiceIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Appeal Service Integration Entegrasyon Testi** (63 satır, 2 test); Appeal Service Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testCreateAppealAndRetrieveUserAppeals`, `testReviewAppealDecision`.
+- **`tests/Integration/ArchiveExtractorSecurityTest.php`**
+  - **Ne İşe Yarar**: **Archive Extractor Güvenlik Entegrasyon Testi** (72 satır, 2 test); Archive Extractor Güvenlik bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testExtractsNestedZipEntryWithinScratchDirectory`, `testRejectsZipTraversalEntry`.
+- **`tests/Integration/ArrayMultilingualRouteTest.php`**
+  - **Ne İşe Yarar**: **Array Multilingual Route Entegrasyon Testi** (62 satır, 3 test); Array Multilingual Route bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testRouteRegistryStructureAndTypes`, `testRouteHelperGeneratesLocalizedUrls`, `testWebRoutesRegisterInRouter`.
+- **`tests/Integration/AssetOutputCleanerTest.php`**
+  - **Ne İşe Yarar**: **Asset Output Cleaner Entegrasyon Testi** (88 satır, 2 test); Asset Output Cleaner bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testPreviewOnlyReturnsAllowlistedManifestOrphans`, `testQuarantineCanBeRestoredWithoutOverwriting`.
+- **`tests/Integration/Auth/ImpersonationManagerIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Impersonation Manager Integration Entegrasyon Testi** (66 satır, 2 test); Impersonation Manager Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testStartAndStopImpersonation`, `testCannotImpersonateSelfOrInvalidId`.
+- **`tests/Integration/Auth/SessionAndPermissionFlowTest.php`**
+  - **Ne İşe Yarar**: **Oturum And İzin Flow Entegrasyon Testi** (133 satır, 4 test); Oturum And İzin Flow bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testGuestNicknameApiStoresValidNickname`, `testGuestNicknameApiRejectsInvalidNickname`, `testUnauthenticatedEditRedirectsToLogin`, `testApiCreateThreadWithoutPermissionIsForbidden`.
+- **`tests/Integration/AuthFlowTest.php`**
+  - **Ne İşe Yarar**: **Kimlik Doğrulama Flow Entegrasyon Testi** (146 satır, 3 test); Kimlik Doğrulama Flow bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testRegistrationLoginPasswordResetFlow`, `testForgotPasswordDoesNotRevealWhetherAccountExists`, `testEmailVerificationManager`.
+- **`tests/Integration/AuthRbacPolicyTest.php`**
+  - **Ne İşe Yarar**: **Kimlik Doğrulama Rol Tabanlı Erişim Kontrolü (RBAC) Policy Entegrasyon Testi** (110 satır, 4 test); Kimlik Doğrulama Rol Tabanlı Erişim Kontrolü (RBAC) Policy bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testRbacEnginePermissions`, `testGatePolicyAuthorization`, `testTwoFactorTotpVerification`, `testPersonalAccessToken`.
+- **`tests/Integration/AutoCloseInactiveThreadsTest.php`**
+  - **Ne İşe Yarar**: **Auto Close Inactive Konular Entegrasyon Testi** (160 satır, 3 test); Auto Close Inactive Konular bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testAutoCloseLocksOldThreadsInConfiguredCategory`, `testPinnedAndAlreadyLockedThreadsAreExemptFromAutoClose`, `testCategoryWithZeroAutoCloseDaysDoesNotCloseThreads`.
+- **`tests/Integration/Cache/CacheSerializationSecurityTest.php`**
+  - **Ne İşe Yarar**: **Önbellek Serialization Güvenlik Entegrasyon Testi** (71 satır, 2 test); Önbellek Serialization Güvenlik bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testFileCacheDoesNotInstantiateArbitraryObjectsOnDeserialization`, `testRedisSerializerDoesNotInstantiateArbitraryObjects`.
+- **`tests/Integration/Cache/CounterCacheManagerIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Counter Önbellek Manager Integration Entegrasyon Testi** (91 satır, 4 test); Counter Önbellek Manager Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testIncrementAndAccumulation`, `testResetAndClear`, `testFlushWithCustomPersister`, `testFlushToDatabase`.
+- **`tests/Integration/CacheSystemTest.php`**
+  - **Ne İşe Yarar**: **Önbellek System Entegrasyon Testi** (80 satır, 5 test); Önbellek System bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSetAndGetCache`, `testCacheExpiration`, `testTaggedCacheFlush`, `testRememberClosure`, `testDefaultCacheUsesIsolatedTestDirectory`.
+- **`tests/Integration/CategorySlugAliasRedirectTest.php`**
+  - **Ne İşe Yarar**: **Kategori Slug Alias Redirect Entegrasyon Testi** (134 satır, 6 test); Kategori Slug Alias Redirect bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSlugifyNormalizesTurkishCharacters`, `testGenerateUniqueSlugAvoidsCollisions`, `testOldSlugRedirectsToCurrentSlugWith301`, `testQueryParamsPreservedInRedirect`, `testMultiHopAliasResolvesDirectlyWithoutChain`, ....
+- **`tests/Integration/CategorySystemAndRbacInheritanceTest.php`**
+  - **Ne İşe Yarar**: **Kategori System And Rol Tabanlı Erişim Kontrolü (RBAC) Inheritance Entegrasyon Testi** (87 satır, 4 test); Kategori System And Rol Tabanlı Erişim Kontrolü (RBAC) Inheritance bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testCategoryEntityStructureAndFields`, `testCategoryListComponentRendersSubcategoriesAndIcons`, `testRbacEngineRoleInheritanceAndI18nKeyTranslation`, `testAdminCategoryControllerIndexResponse`.
+- **`tests/Integration/CategoryTableFactoryPopularTest.php`**
+  - **Ne İşe Yarar**: **Kategori Table Factory Popular Entegrasyon Testi** (42 satır, 1 test); Kategori Table Factory Popular bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testCategoryTableRendersPopularBadgeWithoutStaticContextError`.
+- **`tests/Integration/CategoryWebControllerTest.php`**
+  - **Ne İşe Yarar**: **Kategori Web Controller Entegrasyon Testi** (184 satır, 5 test); Kategori Web Controller bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testShowReturns404ForNonexistentCategory`, `testShowRendersCategoryWithPaginationAndPrefixFilter`, `testShowInactiveCategoryReturns403ForGuest`, `testShowInactiveCategoryReturns403ForNonManager`, `testShowInactiveCategoryReturns200ForManager`.
+- **`tests/Integration/Commands/BackfillThreadSlugsCommandTest.php`**
+  - **Ne İşe Yarar**: **Backfill Konu Slugs Command Entegrasyon Testi** (130 satır, 2 test); Backfill Konu Slugs Command bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testDryRunDoesNotModifyDatabase`, `testBackfillUpdatesSlugsAndRollbackRestoresThem`.
+- **`tests/Integration/CommunityServiceIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Community Service Integration Entegrasyon Testi** (93 satır, 3 test); Community Service Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testCreateCommunityAndAddLeader`, `testJoinAndLeaveCommunity`, `testAwardReputationAndLeaderboard`.
+- **`tests/Integration/CommunityTaxonomySeedTest.php`**
+  - **Ne İşe Yarar**: **Community Taxonomy Seed Entegrasyon Testi** (63 satır, 3 test); Community Taxonomy Seed bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testFlatLocalizedTaxonomyIsSeeded`, `testAnimeImagesAndLocalizedSlugsAreComplete`, `testResearchPostsHaveCategoriesAndTags`.
+- **`tests/Integration/ConfigValidateCommandTest.php`**
+  - **Ne İşe Yarar**: **Config Validate Command Entegrasyon Testi** (28 satır, 1 test); Config Validate Command bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testConfigValidateCommandExecutesSuccessfully`.
+- **`tests/Integration/ConfigurationFilesTest.php`**
+  - **Ne İşe Yarar**: **Configuration Files Entegrasyon Testi** (42 satır, 2 test); Configuration Files bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testConfigFilesReturnValidArrays`, `testDotEnvExampleExists`.
+- **`tests/Integration/Console/Audit/StringLiteralAuditorTest.php`**
+  - **Ne İşe Yarar**: **String Literal Auditor Entegrasyon Testi** (184 satır, 6 test); String Literal Auditor bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testAuditorCategorizesStandardCategories`, `testAuditorCatchesHardcodedInternalRoutes`, `testAuditorCatchesDirectRoleChecks`, `testAuditorMasksSecretsInOutput`, `testAuditorGeneratesValidSarifOutput`, ....
+- **`tests/Integration/Console/ExtensionTestProfileCommandTest.php`**
+  - **Ne İşe Yarar**: **Uzantı/Eklenti Test Profil Command Entegrasyon Testi** (153 satır, 5 test); Uzantı/Eklenti Test Profil Command bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testStatusActionOutputsCorrectCounters`, `testEnableActionDryRunDoesNotMutate`, `testEnableAndRestoreLifecycle`, `testProductionEnvironmentRejectsExecution`, `testUnknownActionReturnsError`.
+- **`tests/Integration/Console/HostingCronCommandTest.php`**
+  - **Ne İşe Yarar**: **Hosting Cron Command Entegrasyon Testi** (80 satır, 2 test); Hosting Cron Command bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testCommandMetadata`, `testCommandExecutesAndProcessesQueuedJobs`.
+- **`tests/Integration/ConsoleCommandsExhaustiveTest.php`**
+  - **Ne İşe Yarar**: **Console Commands Exhaustive Entegrasyon Testi** (146 satır, 7 test); Console Commands Exhaustive bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testMakeControllerCommandValidationAndExecution`, `testMakeEntityCommandValidationAndExecution`, `testMakeMigrationCommandValidationAndExecution`, `testExtensionPointsCommand`, `testQueueWorkCommand`, ....
+- **`tests/Integration/ContentFormatMigrationIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Content Format Veritabanı/Platform Göçü Integration Entegrasyon Testi** (44 satır, 1 test); Content Format Veritabanı/Platform Göçü Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testMigrationAppliesColumnsSuccessfully`.
+- **`tests/Integration/ControllersDoubleStitchTest.php`**
+  - **Ne İşe Yarar**: **Controllers Double Stitch Entegrasyon Testi** (287 satır, 21 test); Controllers Double Stitch bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testAdminDashboardControllerStats`, `testAdminMemberControllerRender`, `testAdminTopicControllerRender`, `testAdminCategoryControllerRender`, `testAdminRoleControllerRender`, ....
+- **`tests/Integration/CqrsAndOutboxDeepPipelineTest.php`**
+  - **Ne İşe Yarar**: **Cqrs And Outbox Olay Kuyruğu Deep Pipeline Entegrasyon Testi** (163 satır, 7 test); Cqrs And Outbox Olay Kuyruğu Deep Pipeline bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testCommandBusCallableHandlerDispatch`, `testCommandBusInterfaceHandlerDispatch`, `testCommandBusUnregisteredHandlerThrowsException`, `testQueryBusRegistrationAndDispatch`, `testQueryBusUnregisteredQueryThrowsException`, ....
+- **`tests/Integration/CqrsAndOutboxExpandedTest.php`**
+  - **Ne İşe Yarar**: **Cqrs And Outbox Olay Kuyruğu Expanded Entegrasyon Testi** (105 satır, 5 test); Cqrs And Outbox Olay Kuyruğu Expanded bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testCommandBusExecution`, `testQueryBusExecution`, `testOutboxMessageCreationAndProcessing`, `testOutboxProcessorEmptyQueue`, `testMultipleOutboxMessagesBatching`.
+- **`tests/Integration/CqrsExpandedTest.php`**
+  - **Ne İşe Yarar**: **Cqrs Expanded Entegrasyon Testi** (115 satır, 1 test); Cqrs Expanded bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testCqrsCommandsAndQueries`.
+- **`tests/Integration/CqrsOutboxValidationTest.php`**
+  - **Ne İşe Yarar**: **Cqrs Outbox Olay Kuyruğu Validation Entegrasyon Testi** (51 satır, 1 test); Cqrs Outbox Olay Kuyruğu Validation bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testCreateThreadCommandViaCommandBusAndOutbox`.
+- **`tests/Integration/CrossTenantIdorMatrixTest.php`**
+  - **Ne İşe Yarar**: **Cross Kiracı (Multi-Tenant) Idor Matrix Entegrasyon Testi** (51 satır, 2 test); Cross Kiracı (Multi-Tenant) Idor Matrix bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testLayoutsAreIsolatedByTenantAcrossReadListUpdateAndDelete`, `testThemeCustomizationsAreIsolatedByTenantAcrossReadUpdateAndReset`.
+- **`tests/Integration/CspSecurityHeaderTest.php`**
+  - **Ne İşe Yarar**: **Csp Güvenlik Üstbilgi (Header) Entegrasyon Testi** (120 satır, 4 test); Csp Güvenlik Üstbilgi (Header) bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSecurityHeadersMiddlewareDisallowsUnsafeInlineAndEval`, `testDebugModeAllowsInlineStyles`, `testCspInjectsNonceAndHashesDynamically`, `testRichContentSanitizerAndLegacyProcessorStripInlineStyles`.
+- **`tests/Integration/Database/BackupVerificationStrictTest.php`**
+  - **Ne İşe Yarar**: **Yedekleme Verification Strict Entegrasyon Testi** (66 satır, 2 test); Yedekleme Verification Strict bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testVerificationFailsWhenSqlIsCorrupt`, `testVerificationDetectsMissingTableInRestore`.
+- **`tests/Integration/Database/BackupVerifyTest.php`**
+  - **Ne İşe Yarar**: **Yedekleme Doğrulama Entegrasyon Testi** (63 satır, 2 test); Yedekleme Doğrulama bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testBackupVerificationServicePassesWithMatchingTables`, `testBackupVerifyCommandReportsSuccess`.
+- **`tests/Integration/Database/ConnectionFallbackTest.php`**
+  - **Ne İşe Yarar**: **Connection Fallback Entegrasyon Testi** (81 satır, 4 test); Connection Fallback bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testConnectionDoesNotFallbackToSqliteOnInvalidCredentials`, `testConnectionDoesNotFallbackToSqliteOnUnreachableHost`, `testDeprecatedFallbackEnvThrowsConfigurationException`, `testExplicitSqliteConfigurationWorksWhenSelected`.
+- **`tests/Integration/Database/DatabaseConnectionManagerIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Veritabanı Connection Manager Integration Entegrasyon Testi** (47 satır, 2 test); Veritabanı Connection Manager Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testReturnsWriteAndReadConnections`, `testPinningForcesReadToMaster`.
+- **`tests/Integration/Database/DatabasePostbitAuthorStatsRepositoryTest.php`**
+  - **Ne İşe Yarar**: **Veritabanı Postbit Author Stats Repository Entegrasyon Testi** (155 satır, 5 test); Veritabanı Postbit Author Stats Repository bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testEnrichBatchWithEmptyAuthorIdsReturnsEmpty`, `testEnrichBatchDefaultPublicStats`, `testEnrichBatchRespectsPrivateProfileVisibility`, `testEnrichBatchRespectsFriendsOnlyVisibility`, `testEnrichBatchFiltersPrivateCustomListsForStrangers`.
+- **`tests/Integration/Database/DatabaseTransferTest.php`**
+  - **Ne İşe Yarar**: **Veritabanı Transfer Entegrasyon Testi** (107 satır, 3 test); Veritabanı Transfer bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testDatabaseTransferDryRunReportsCounts`, `testDatabaseTransferReplicatesDataAndVerifiesParity`, `testDatabaseTransferIdenticalDriversFails`.
+- **`tests/Integration/Database/DbImportSqliteCommandTest.php`**
+  - **Ne İşe Yarar**: **Db İçe Aktarma Sqlite Command Entegrasyon Testi** (203 satır, 5 test); Db İçe Aktarma Sqlite Command bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testFailsWhenSourceNotProvided`, `testFailsWhenSourceDoesNotExist`, `testDryRunDoesNotMutateTarget`, `testFailsWhenTargetHasExistingBusinessData`, `testExecuteImportsDataSuccessfullyIntoEmptyTarget`.
+- **`tests/Integration/Database/DisasterRecoveryBackupRestoreTest.php`**
+  - **Ne İşe Yarar**: **Disaster Recovery Yedekleme Geri Yükleme Entegrasyon Testi** (98 satır, 1 test); Disaster Recovery Yedekleme Geri Yükleme bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testDatabaseDumpDropRestoreAndVerifyIdentical`.
+- **`tests/Integration/Database/DiscoveryFeedMariaDbTest.php`**
+  - **Ne İşe Yarar**: **Keşif Akış (Feed) Maria Db Entegrasyon Testi** (157 satır, 1 test); Keşif Akış (Feed) Maria Db bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testAtomicUpsertAndTenantIsolationOnMariaDb`.
+- **`tests/Integration/Database/DomainRepositoryIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Domain Repository Integration Entegrasyon Testi** (275 satır, 11 test); Domain Repository Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testRoleRepositoryCrudAndDomainMethods`, `testTagRepositoryCrudAndPopular`, `testBadgeRepositoryCrudAndMinReputation`, `testVoteRepositoryPolymorphicAndSum`, `testBookmarkRepositoryCrudAndExistence`, ....
+- **`tests/Integration/Database/EntityManagerNewOrmMethodsTest.php`**
+  - **Ne İşe Yarar**: **Varlık (Entity) Manager New Orm Methods Entegrasyon Testi** (126 satır, 5 test); Varlık (Entity) Manager New Orm Methods bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testCountGroupedBy`, `testPluck`, `testIncrementAndDecrement`, `testPivotTableMethods`, `testTableOperations`.
+- **`tests/Integration/Database/EntityManagerTableInspectionTest.php`**
+  - **Ne İşe Yarar**: **Varlık (Entity) Manager Table Inspection Entegrasyon Testi** (77 satır, 3 test); Varlık (Entity) Manager Table Inspection bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSqliteHasTableReturnsTrueForEmptyAndPopulatedTables`, `testMemoryPdoHasTableReturnsTrueForEmptyTables`, `testMariadbInformationSchemaQueryExecution`.
+- **`tests/Integration/Database/KeysetPaginatorTest.php`**
+  - **Ne İşe Yarar**: **Keyset Sayfalayıcı Entegrasyon Testi** (80 satır, 5 test); Keyset Sayfalayıcı bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testCursorEncodingAndDecodingRoundtrip`, `testDecodeInvalidCursorReturnsNull`, `testBuildWhereClauseDescending`, `testBuildWhereClauseAscending`, `testPaginateItemsProducesCursorWhenMoreItemsAvailable`.
+- **`tests/Integration/Database/LifecycleStatusEnumMigrationTest.php`**
+  - **Ne İşe Yarar**: **Lifecycle Status Enum Veritabanı/Platform Göçü Entegrasyon Testi** (392 satır, 5 test); Lifecycle Status Enum Veritabanı/Platform Göçü bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testPreValidationAbortsWhenUnrecognizedStatusPresent`, `testPreValidationRejectsNullStatus`, `testDistinctSavedAndActiveStatusesPreservedInTopicDrafts`, `testUpgradeAndRollbackPreservesAllStatusesAcrossAllTables`, `testMariaDbMigrationUpAndDownIfAvailable`.
+- **`tests/Integration/Database/MariaDbRepositoryContractTest.php`**
+  - **Ne İşe Yarar**: **Maria Db Repository Contract Entegrasyon Testi** (267 satır, 4 test); Maria Db Repository Contract bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testUserRepositoryPersistsAndFindsCanonicalUser`, `testLegacySnapshotUpgradePreservesConversationAndTokenData`, `testFreshMigrationSeedRollbackAndReapplyContracts`, `testBoundedContextRepositoryContracts`.
+- **`tests/Integration/Database/MemoryPdoTest.php`**
+  - **Ne İşe Yarar**: **Memory Pdo Entegrasyon Testi** (81 satır, 4 test); Memory Pdo bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testExecCreatesAndDropsTable`, `testInsertSelectUpdateDeleteWorkflow`, `testTransactionMethods`, `testDriverAttributeAndQuote`.
+- **`tests/Integration/Database/MigrationContractLifecycleTest.php`**
+  - **Ne İşe Yarar**: **Veritabanı/Platform Göçü Contract Lifecycle Entegrasyon Testi** (84 satır, 4 test); Veritabanı/Platform Göçü Contract Lifecycle bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testFreshUpSecondUpRollbackAndReUpAreDeterministic`, `testConversationExpandContractPreservesLegacyAndCanonicalData`, `testCanonicalIndexesExistAfterFreshMigration`, `testSeedEntrypointDoesNotRunMigrations`.
+- **`tests/Integration/Database/ModularSeedersTest.php`**
+  - **Ne İşe Yarar**: **Modular Seeders Entegrasyon Testi** (171 satır, 7 test); Modular Seeders bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testRolePermissionSeederPopulatesRolesAndPermissions`, `testUserSeederCreatesAdminAndTestUsers`, `testCategorySeederCreatesDefaultCategories`, `testGamificationSeederPopulatesBadgesTagsAndShop`, `testThreadPostSeederCreatesInitialThreadsAndPosts`, ....
+- **`tests/Integration/Database/OrmCoreCapabilitiesTest.php`**
+  - **Ne İşe Yarar**: **Orm Core Capabilities Entegrasyon Testi** (294 satır, 13 test); Orm Core Capabilities bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testNullAndNotNullSemantics`, `testInSemanticsAndEmptyArray`, `testComparisonAndLikeOperators`, `testOrGroupCriteria`, `testUnmappedFieldRejection`, ....
+- **`tests/Integration/Database/ProductionParityBackupRestoreTest.php`**
+  - **Ne İşe Yarar**: **Production Parity Yedekleme Geri Yükleme Entegrasyon Testi** (50 satır, 1 test); Production Parity Yedekleme Geri Yükleme bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testDatabaseBackupAndVerificationDrill`.
+- **`tests/Integration/Database/QueryBuilderAdvancedCapabilitiesTest.php`**
+  - **Ne İşe Yarar**: **Sorgu Builder Advanced Capabilities Entegrasyon Testi** (107 satır, 5 test); Sorgu Builder Advanced Capabilities bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testWhereInSubqueryWithClosure`, `testWhereInWithDirectClosure`, `testRawExpressionInSelect`, `testLockingClausesIgnoredInSqlite`, `testCursorPagination`.
+- **`tests/Integration/Database/SQLiteRepositoryContractTest.php`**
+  - **Ne İşe Yarar**: **S Q Lite Repository Contract Entegrasyon Testi** (71 satır, 2 test); S Q Lite Repository Contract bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testUserRepositoryPersistsAndFindsCanonicalUser`, `testBoundedContextRepositoryContracts`.
+- **`tests/Integration/Database/SeedIdempotencyTest.php`**
+  - **Ne İşe Yarar**: **Seed Idempotency Entegrasyon Testi** (55 satır, 1 test); Seed Idempotency bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSeedIsIdempotentOnCleanDatabase`.
+- **`tests/Integration/Database/SqlAuditScannerTest.php`**
+  - **Ne İşe Yarar**: **Sql Denetim Kaydı (Audit) Scanner Entegrasyon Testi** (182 satır, 6 test); Sql Denetim Kaydı (Audit) Scanner bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testMultilineSqlDetection`, `testDynamicQueryCandidateDetection`, `testFalsePositiveFilteringForMethodsAndHtml`, `testExcludedDirectoriesAndExtensions`, `testCiViolationExitCodeWhenApplicationQueryFound`, ....
+- **`tests/Integration/DatabaseBackupServiceTest.php`**
+  - **Ne İşe Yarar**: **Veritabanı Yedekleme Service Entegrasyon Testi** (113 satır, 4 test); Veritabanı Yedekleme Service bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSplitSqlStatementsHandlesComplexCases`, `testRestoreThrowsExceptionOnInvalidFile`, `testRestoreThrowsExceptionOnBadSqlAndDoesNotSwallow`, `testExportAndRestoreSqliteDatabase`.
+- **`tests/Integration/DatabaseConfigResolverTest.php`**
+  - **Ne İşe Yarar**: **Veritabanı Config Resolver Entegrasyon Testi** (108 satır, 5 test); Veritabanı Config Resolver bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testNormalizeDriverFamily`, `testResolveDefaultDriver`, `testDriverMismatchThrowsConfigurationException`, `testFallbackSqliteThrowsConfigurationException`, `testResolveReturnsStructuredArray`.
+- **`tests/Integration/DatabaseCrudIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Veritabanı Crud Integration Entegrasyon Testi** (57 satır, 1 test); Veritabanı Crud Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testDatabaseCrudAndEntityManagerWithSQLiteMemory`.
+- **`tests/Integration/DatabaseDialectsTest.php`**
+  - **Ne İşe Yarar**: **Veritabanı Dialects Entegrasyon Testi** (110 satır, 4 test); Veritabanı Dialects bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testDialectFactoryCreatesCorrectDialects`, `testDialectFactoryThrowsOnUnsupported`, `testSqliteDialectMethods`, `testMariaDbDialectMethods`.
+- **`tests/Integration/DatabaseManagerIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Veritabanı Manager Integration Entegrasyon Testi** (78 satır, 4 test); Veritabanı Manager Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testGetConnectionAndPdo`, `testGetDialect`, `testTransaction`, `testReconnectAndDisconnect`.
+- **`tests/Integration/DatabaseOrmTest.php`**
+  - **Ne İşe Yarar**: **Veritabanı Orm Entegrasyon Testi** (125 satır, 4 test); Veritabanı Orm bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testMigrationsRunUpAndRollback`, `testEntityManagerPersistFindAndUpdate`, `testSoftDeleteAndOptimisticLocking`, `testDatabaseSeeder`.
+- **`tests/Integration/DebugCliCommandsTest.php`**
+  - **Ne İşe Yarar**: **Debug Cli Commands Entegrasyon Testi** (236 satır, 11 test); Debug Cli Commands bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testDebugRoutesCommandExecutesSuccessfully`, `testDebugContainerCommandListsBindings`, `testCacheStatsCommandOutputsMetrics`, `testDbQueryLogCommandDisplaysQueriesAndAlerts`, `testHealthCheckCommandReturnsHealthyStatus`, ....
+- **`tests/Integration/DebugToolbarMiddlewareTest.php`**
+  - **Ne İşe Yarar**: **Debug Toolbar Middleware Entegrasyon Testi** (218 satır, 7 test); Debug Toolbar Middleware bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testMiddlewareBypassesWhenDebugDisabled`, `testMiddlewareBypassesForApiRequests`, `testMiddlewareInjectsToolbarIntoHtmlResponse`, `testMiddlewareDoesNotInjectIntoFragmentsWithoutClosingBodyTag`, `testMiddlewareProvidesXDebugToolbarJsonHeader`, ....
+- **`tests/Integration/DigestJobIdempotencyTest.php`**
+  - **Ne İşe Yarar**: **Topluluk Özeti Kuyruk İşi Idempotency Entegrasyon Testi** (42 satır, 1 test); Topluluk Özeti Kuyruk İşi Idempotency bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testDigestIsNotRunTwiceInSamePeriod`.
+- **`tests/Integration/DirectMessage/DirectMessageEnhancementsTest.php`**
+  - **Ne İşe Yarar**: **Direct Mesaj Enhancements Entegrasyon Testi** (199 satır, 6 test); Direct Mesaj Enhancements bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSoftDeleteReplacesBodyAndBlocksUnauthorized`, `testTypingAndConversationStatus`, `testMarkSeenAndDoubleCheckStatus`, `testRoleBasedLimitsEnforced`, `testAdminDefaultPrivacyFallbackWhenNobody`, ....
+- **`tests/Integration/DirectMessage/DirectMessageRecipientSearchTest.php`**
+  - **Ne İşe Yarar**: **Direct Mesaj Recipient Arama Entegrasyon Testi** (119 satır, 3 test); Direct Mesaj Recipient Arama bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testUnauthenticatedUserCannotSearchRecipients`, `testQueryUnderTwoCharactersReturnsEmptyList`, `testSearchReturnsMatchingUsersExcludingSelf`.
+- **`tests/Integration/DirectMessage/DirectMessageWebTest.php`**
+  - **Ne İşe Yarar**: **Direct Mesaj Web Entegrasyon Testi** (262 satır, 5 test); Direct Mesaj Web bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testGuestIsRedirectedToLogin`, `testAuthenticatedUserCanViewMessagesPage`, `testActiveConversationLoadsMessagesAndMarksRead`, `testTargetUserQueryParamResolvesRecipient`, `testDirectMessageRouteResolvesInAllLocales`.
+- **`tests/Integration/DirectMessage/DmAuthorizationTest.php`**
+  - **Ne İşe Yarar**: **Dm Yetkilendirme Entegrasyon Testi** (202 satır, 7 test); Dm Yetkilendirme bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testNonParticipantCannotReadMessages`, `testNonParticipantCannotMarkAsRead`, `testBlockedUserCannotSendMessage`, `testCrossTenantAccessIsPrevented`, `testApiControllerEnforcesParticipantAuthorization`, ....
+- **`tests/Integration/DirectMessage/DmTenantIsolationTest.php`**
+  - **Ne İşe Yarar**: **Dm Kiracı (Multi-Tenant) Isolation Entegrasyon Testi** (195 satır, 5 test); Dm Kiracı (Multi-Tenant) Isolation bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testUsersCanHaveSeparateConversationsPerTenant`, `testGlobalContextDoesNotReuseTenantSpecificConversation`, `testIsTenantAllowedDefensiveChecks`, `testGetConversationsFiltersStrictlyByTenant`, `testApiControllerEnforcesTenantIsolation`.
+- **`tests/Integration/Discovery/FeedIndexingEventSubscriberIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Akış (Feed) Indexing Event Subscriber Integration Entegrasyon Testi** (39 satır, 1 test); Akış (Feed) Indexing Event Subscriber Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testOnThreadDeletedRemovesFromFeaturesAndSessionItems`.
+- **`tests/Integration/Discovery/FeedSourceRegistryIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Akış (Feed) Source Registry Integration Entegrasyon Testi** (151 satır, 3 test); Akış (Feed) Source Registry Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testServiceProvidersRegisterSourcesIntoRegistry`, `testForumAndBlogFeedSourcesFetchExpectedCandidates`, `testFeedSessionManagerAndItemGeneratorUseRegisteredSources`.
+- **`tests/Integration/DiscussionQueryPerformanceIndexesTest.php`**
+  - **Ne İşe Yarar**: **Discussion Sorgu Performance Indexes Entegrasyon Testi** (104 satır, 2 test); Discussion Sorgu Performance Indexes bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testMigrationsApplyIndexesAndReplyCount`, `testSortingByRepliesUsesIndexedReplyCount`.
+- **`tests/Integration/DiscussionQueryServiceTest.php`**
+  - **Ne İşe Yarar**: **Discussion Sorgu Service Entegrasyon Testi** (457 satır, 9 test); Discussion Sorgu Service bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testDefaultActivitySortingWithPinnedFirst`, `testSortNewestAndOldest`, `testSortViewsAndReplies`, `testStatusFilterLockedAndUnlocked`, `testStatusFilterSolvedAndUnsolved`, ....
+- **`tests/Integration/DomainAndCqrsExhaustiveTest.php`**
+  - **Ne İşe Yarar**: **Domain And Cqrs Exhaustive Entegrasyon Testi** (136 satır, 6 test); Domain And Cqrs Exhaustive bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testDomainEvents`, `testEventSubscribers`, `testOutboxDispatcherAndProcessor`, `testThreadProjectionHandler`, `testSpecificationsAndCombinators`, ....
+- **`tests/Integration/DriversAndInfrastructureExhaustiveTest.php`**
+  - **Ne İşe Yarar**: **Drivers And Infrastructure Exhaustive Entegrasyon Testi** (149 satır, 6 test); Drivers And Infrastructure Exhaustive bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testRedisCacheDriverFallback`, `testRedisQueueDriverFallback`, `testMailers`, `testLocalDriverStorage`, `testS3CompatibleDriverMockStorage`, ....
+- **`tests/Integration/EnterprisePluginsTest.php`**
+  - **Ne İşe Yarar**: **Enterprise Eklentiler Entegrasyon Testi** (348 satır, 11 test); Enterprise Eklentiler bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testAiModeratorEvaluatesContentAccurately`, `testSimilarTopicFinderCalculatesSimilarity`, `testChatbotNotifierConfigAndPayloadDispatch`, `testWebPushManagerManifestServiceWorkerAndSubscriptions`, `testRealtimeStreamProviderAndEvents`, ....
+- **`tests/Integration/ErrorPageFixesTest.php`**
+  - **Ne İşe Yarar**: **Error Page Fixes Entegrasyon Testi** (267 satır, 12 test); Error Page Fixes bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testErrorPageJsDoesNotBindToRootHtmlAndSpecificallyTargetsButtons`, `testErrorPageJsDirectlyBindsCopyElements`, `testErrorPageJsSupportsAllAccentColorsAndParticles`, `testErrorPageCssContainsRequiredStylesForCanvasAndCustomizer`, `testExceptionHandlerRenders500WithSakuraCanvasAndCopyButtons`, ....
+- **`tests/Integration/Experience/CanonicalLocalizedRouteResolutionTest.php`**
+  - **Ne İşe Yarar**: **Kanonik URL Localized Route Resolution Entegrasyon Testi** (90 satır, 4 test); Kanonik URL Localized Route Resolution bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testUserProfileResolvesInAllThreeLanguages`, `testCategoryShowResolvesInAllThreeLanguages`, `testRouteRegistrarRegistersCanonicalUserSlugAndLocalizedPaths`, `testCategoryShowWithOnlySlugOrOnlyIdNeverOutputsUnresolvedPlaceholder`.
+- **`tests/Integration/Experience/FontPresetResolutionTest.php`**
+  - **Ne İşe Yarar**: **Font Preset Resolution Entegrasyon Testi** (72 satır, 6 test); Font Preset Resolution bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testResolveFontPresetDefaultsToModern`, `testResolveFontPresetWithJakartaCookie`, `testResolveFontPresetWithEditorialCookie`, `testResolveFontPresetWithInvalidCookieFallsBackToModern`, `testResolveThemeDefaultsIncludesFontPreset`, ....
+- **`tests/Integration/Experience/ForumScreensPageBuilderIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Forum Screens Page Builder Integration Entegrasyon Testi** (442 satır, 13 test); Forum Screens Page Builder Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testAllCoreForumComponentsAreRegistered`, `testLayoutResolutionHierarchy`, `testResponsiveColumnsAndConfigurableSpans`, `testTwoThreadListWidgetsOnSamePageHaveIsolatedDomIds`, `testPinnedThreadsComponentIsolationAndPageVisibility`, ....
+- **`tests/Integration/Experience/FourModeThemeResolutionTest.php`**
+  - **Ne İşe Yarar**: **Four Mode Tema Resolution Entegrasyon Testi** (142 satır, 5 test); Four Mode Tema Resolution bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testResolveModeDefaultsToDark`, `testResolveModeWithMidnightCookie`, `testResolveModeWithOceanCookie`, `testResolveModeWithUserPreferences`, `testApiControllerAcceptsMidnightAndOcean`.
+- **`tests/Integration/Experience/Migration129ResourceMutationsTest.php`**
+  - **Ne İşe Yarar**: **Migration129 Resource Mutations Entegrasyon Testi** (64 satır, 2 test); Migration129 Resource Mutations bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testResourceMutationsColumnsExistOnDraftsAndReleases`, `testCategorySlugAliasesTableCreated`.
+- **`tests/Integration/Experience/ResourceAdaptersPublishRollbackTest.php`**
+  - **Ne İşe Yarar**: **Resource Adapters Publish Rollback Entegrasyon Testi** (191 satır, 4 test); Resource Adapters Publish Rollback bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testNavigationAdapterPreservesEmptyMenu`, `testSocialLinksAdapterPreservesEmptyLinks`, `testCategoryAdapterCreatesAliasOnSlugChange`, `testAtomicPublishSavesResourceMutationsAndSnapshots`.
+- **`tests/Integration/Experience/ThemeDefaultsServiceTest.php`**
+  - **Ne İşe Yarar**: **Tema Defaults Service Entegrasyon Testi** (129 satır, 7 test); Tema Defaults Service bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testGetDefaultsReturnsInitialWhenNotSaved`, `testSaveDefaultsAndRetrieve`, `testSaveDefaultsOptimisticLockConflict`, `testValidationFailsForInvalidMode`, `testValidationFailsForInvalidAccent`, ....
+- **`tests/Integration/Experience/ThemePreferencesAndOverridesOptimisticLockTest.php`**
+  - **Ne İşe Yarar**: **Tema Preferences And Overrides Optimistic Lock Entegrasyon Testi** (189 satır, 4 test); Tema Preferences And Overrides Optimistic Lock bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testUserThemePreferenceConsecutiveUpdatesIncrementVersion`, `testUserThemePreferenceOptimisticLockCollisionThrowsException`, `testTranslationOverrideConsecutiveUpdatesAndCacheInvalidation`, `testTranslationOverrideOptimisticLockCollisionThrowsException`.
+- **`tests/Integration/Experience/UserThemePreferenceApiControllerTest.php`**
+  - **Ne İşe Yarar**: **Kullanıcı Tema Preference Api Controller Entegrasyon Testi** (128 satır, 5 test); Kullanıcı Tema Preference Api Controller bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testUpdatePreferencesPreservesExplicitNullForLayoutMode`, `testUpdatePreferencesUsesSpecifiedThemeInsteadOfDefault`, `testGuestUserReceives401OnPreferencesUpdate`, `testGuestUserReceives401OnPreferencesGet`, `testUpdatePreferencesSavesFontPreset`.
+- **`tests/Integration/ExperienceApiControllersTest.php`**
+  - **Ne İşe Yarar**: **Experience Api Controllers Entegrasyon Testi** (238 satır, 6 test); Experience Api Controllers bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testUserThemePreferenceApiControllerUpdateAndGet`, `testUserThemePreferenceApiControllerRejectsInvalidMode`, `testUserThemePreferenceApiControllerSavesAccentAndPostbitLayoutAlias`, `testUserThemePreferenceApiControllerRejectsInvalidAccent`, `testTranslationOverrideApiControllerStoreAndGet`, ....
+- **`tests/Integration/ExtendedPageBuilderAndCliTest.php`**
+  - **Ne İşe Yarar**: **Extended Page Builder And Cli Entegrasyon Testi** (124 satır, 3 test); Extended Page Builder And Cli bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testTemplateRegistryPresets`, `testCliExportAndImportCommands`, `testGraphQLPageBuilderMutations`.
+- **`tests/Integration/ExtendedPluginsAndFeaturesSuiteTest.php`**
+  - **Ne İşe Yarar**: **Extended Eklentiler And Features Suite Entegrasyon Testi** (400 satır, 15 test); Extended Eklentiler And Features Suite bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testHybridCacheManagerLifecycle`, `testComponentSlotEngineAndRegistry`, `testDiffRendererEngine`, `testThreadPrefixCqrsOperations`, `testWarningEngineDisciplinaryActions`, ....
+- **`tests/Integration/ExtendedSeederAndToolingTest.php`**
+  - **Ne İşe Yarar**: **Extended Seeder And Tooling Entegrasyon Testi** (55 satır, 3 test); Extended Seeder And Tooling bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testDatabaseSeederRunsAndPopulatesTagsAndBadges`, `testMakefileExists`, `testCompileThemeCssCommand`.
+- **`tests/Integration/Extension/ExtensionCatalogInventoryTest.php`**
+  - **Ne İşe Yarar**: **Uzantı/Eklenti Catalog Inventory Entegrasyon Testi** (70 satır, 2 test); Uzantı/Eklenti Catalog Inventory bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testManifestDiscoveryDiscoversAll102UnifiedPackages`, `testCatalogHasNoDuplicateIds`.
+- **`tests/Integration/Extension/ExtensionCommandsTest.php`**
+  - **Ne İşe Yarar**: **Uzantı/Eklenti Commands Entegrasyon Testi** (123 satır, 7 test); Uzantı/Eklenti Commands bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testExtensionListCommandOutputsJson`, `testExtensionInfoCommandShowsDetails`, `testExtensionPointsCommandOutputsJson`, `testExtensionValidateCommandExecutes`, `testExtensionDoctorCommandExecutes`, ....
+- **`tests/Integration/Extension/ExtensionContributionInstallersTest.php`**
+  - **Ne İşe Yarar**: **Uzantı/Eklenti Contribution Installers Entegrasyon Testi** (115 satır, 5 test); Uzantı/Eklenti Contribution Installers bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testDeclarativeTranslationIsInstalledAndDetached`, `testDeclarativeViewIsInstalledAndDetached`, `testDeclarativeEventIsInstalledAndDetached`, `testDeclarativeSlotIsInstalledAndDetached`, `testDeclarativeAssetIsInstalledAndDetached`.
+- **`tests/Integration/Extension/ExtensionManifestMetadataTest.php`**
+  - **Ne İşe Yarar**: **Uzantı/Eklenti Manifesto Metadata Entegrasyon Testi** (32 satır, 1 test); Uzantı/Eklenti Manifesto Metadata bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testAuthorAndDescriptionSurviveManifestRoundTrip`.
+- **`tests/Integration/Extension/ExtensionPackageInstallerTest.php`**
+  - **Ne İşe Yarar**: **Uzantı/Eklenti Package Kurulum Sihirbazı Entegrasyon Testi** (216 satır, 9 test); Uzantı/Eklenti Package Kurulum Sihirbazı bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testRejectsZipWithDangerousExtensions`, `testRejectsZipWithPathTraversal`, `testRejectsZipWithSymbolicLinkEntry`, `testInstallValidPackageSuccessfully`, `testRejectsLegacyContractPackage`, ....
+- **`tests/Integration/Extension/ExtensionSecurityPolicyTest.php`**
+  - **Ne İşe Yarar**: **Uzantı/Eklenti Güvenlik Policy Entegrasyon Testi** (62 satır, 3 test); Uzantı/Eklenti Güvenlik Policy bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testUnsignedPackageIsRejectedByDefault`, `testUnsignedPackageCanBeEnabledExplicitly`, `testUnsignedSettingDoesNotPermitInvalidSignature`.
+- **`tests/Integration/Extension/ExtensionSourceSecurityTest.php`**
+  - **Ne İşe Yarar**: **Uzantı/Eklenti Source Güvenlik Entegrasyon Testi** (113 satır, 3 test); Uzantı/Eklenti Source Güvenlik bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testExternalRuntimeSourceRejectsUnsignedExtensionByDefault`, `testExternalRuntimeSourceUsesSameUnsignedPolicyAsInstaller`, `testComposerSourceUsesSameUnsignedPolicyAsInstaller`.
+- **`tests/Integration/Extension/ExtensionStateEnvironmentOverlayTest.php`**
+  - **Ne İşe Yarar**: **Uzantı/Eklenti State Environment Overlay Entegrasyon Testi** (36 satır, 1 test); Uzantı/Eklenti State Environment Overlay bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testExplicitDisabledStateWinsOverEnvironmentDefault`.
+- **`tests/Integration/Extension/ExtensionUpdateOrchestratorRollbackTest.php`**
+  - **Ne İşe Yarar**: **Uzantı/Eklenti Güncelleme Orchestrator Rollback Entegrasyon Testi** (244 satır, 4 test); Uzantı/Eklenti Güncelleme Orchestrator Rollback bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSuccessfulInstallAndSubsequentUpdate`, `testFailureInjectionTriggersAutomatedRollback`, `testDangerousPackageTriggersAutomatedRollback`, `testInvalidBackupDoesNotReplaceCurrentExtension`.
+- **`tests/Integration/Extension/ScheduleContributionIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Zamanlanmış Görev Contribution Integration Entegrasyon Testi** (60 satır, 1 test); Zamanlanmış Görev Contribution Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testScheduleContributionIsInstalledAndRemovedByExtensionOwner`.
+- **`tests/Integration/FileLoaderTest.php`**
+  - **Ne İşe Yarar**: **File Loader Entegrasyon Testi** (125 satır, 8 test); File Loader bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testRegisteredAliasesResolveToCorrectPaths`, `testNonAliasFallsBackToDirectPath`, `testDynamicRegistration`, `testLoadReturnsFileContents`, `testViewRendererSupportsConfigKeys`, ....
+- **`tests/Integration/FileUploadTest.php`**
+  - **Ne İşe Yarar**: **File Dosya Yükleme Entegrasyon Testi** (71 satır, 2 test); File Dosya Yükleme bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testFileUploadApiController`, `testImageProcessorAndJob`.
+- **`tests/Integration/Forum/ReadPositionTest.php`**
+  - **Ne İşe Yarar**: **Read Position Entegrasyon Testi** (152 satır, 5 test); Read Position bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testGetReadPositionReturnsNullWhenNoPositionSaved`, `testSetAndGetReadPositionPersistsSuccessfully`, `testReadPositionDoesNotRegressBackwards`, `testReadPositionTenantIsolation`, `testThreadWebControllerShowUpdatesReadPositionForAuthenticatedUser`.
+- **`tests/Integration/Forum/RichMarkdownPersistenceTest.php`**
+  - **Ne İşe Yarar**: **Rich Markdown Persistence Entegrasyon Testi** (168 satır, 4 test); Rich Markdown Persistence bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testCreateThreadPersistsMarkdownFormatOnThreadAndFirstPost`, `testUpdateThreadPersistsMarkdownFormatOnThreadAndFirstPost`, `testCreatePostPersistsMarkdownFormat`, `testRichEditorComponentConvertsLegacyAutoHtmlAndOutputsFormatField`.
+- **`tests/Integration/ForumLayoutRevisionTest.php`**
+  - **Ne İşe Yarar**: **Forum Sayfa Düzeni (Layout) Revision Entegrasyon Testi** (110 satır, 4 test); Forum Sayfa Düzeni (Layout) Revision bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testDirectRevisionRecordingAndRetrieval`, `testRevisionAutoRecordedOnLayoutSave`, `testRevisionIsolationBetweenTenants`, `testGetRevisionReturnsNullForNonExistentId`.
+- **`tests/Integration/ForumLayoutSettingsTest.php`**
+  - **Ne İşe Yarar**: **Forum Sayfa Düzeni (Layout) Ayarlar Entegrasyon Testi** (308 satır, 12 test); Forum Sayfa Düzeni (Layout) Ayarlar bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testForumLayoutModeEnumBehaviors`, `testForumLayoutContextImmutability`, `testRepositoryReturnsNullWhenNoSettingsExist`, `testServiceSavesAndResolvesLayoutMode`, `testServiceThrowsOptimisticLockExceptionOnVersionConflict`, ....
+- **`tests/Integration/ForumStatsConsistencyTest.php`**
+  - **Ne İşe Yarar**: **Forum Stats Consistency Entegrasyon Testi** (171 satır, 5 test); Forum Stats Consistency bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testGetGlobalStatsReturnsExpectedKeysAndTypes`, `testGetGlobalStatsUsesRepositoryCounts`, `testComponentRenderProducesHtmlWithStats`, `testForumStatisticsPartialFallsBackGracefully`, `testUserProfileControllerDoesNotSupplyForumStats`.
+- **`tests/Integration/Framework/ExtensionDiscoveryTest.php`**
+  - **Ne İşe Yarar**: **Uzantı/Eklenti Keşif Entegrasyon Testi** (62 satır, 2 test); Uzantı/Eklenti Keşif bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testDiscoversAll58ExtensionsFromModulesAndPlugins`, `testDependencyResolverResolvesExtensionsInCorrectOrder`.
+- **`tests/Integration/Framework/ExtensionLifecycleTest.php`**
+  - **Ne İşe Yarar**: **Uzantı/Eklenti Lifecycle Entegrasyon Testi** (120 satır, 5 test); Uzantı/Eklenti Lifecycle bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testThrowsOnMissingRequiredDependency`, `testThrowsOnCircularRequiredDependency`, `testThrowsOnDuplicateExtensionId`, `testThrowsWhenDeactivatingExtensionWithActiveDependents`, `testStateStoreIncrementsRevisionOnToggle`.
+- **`tests/Integration/Framework/ExtensionStateCasTest.php`**
+  - **Ne İşe Yarar**: **Uzantı/Eklenti State Cas Entegrasyon Testi** (91 satır, 6 test); Uzantı/Eklenti State Cas bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testFileStoreCasCommitSucceedsWhenRevisionMatches`, `testFileStoreCasThrowsOnRevisionMismatch`, `testAppStoreCasCommitSucceeds`, `testAppStoreCasThrowsOnConflict`, `testDatabaseStoreCasCommitSucceeds`, ....
+- **`tests/Integration/Framework/FrameworkExtensibilityTest.php`**
+  - **Ne İşe Yarar**: **Framework Extensibility Entegrasyon Testi** (144 satır, 1 test); Framework Extensibility bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSampleExtensionIsDiscoveredAndExecutesWithoutCoreChanges`.
+- **`tests/Integration/Framework/FrameworkIsolationTest.php`**
+  - **Ne İşe Yarar**: **Framework Isolation Entegrasyon Testi** (101 satır, 4 test); Framework Isolation bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testFrameworkBootsWithoutAnyModulesOrPlugins`, `testFrameworkReturns404ForUnknownRouteWithoutDatabaseOrAuth`, `testFrameworkHealthEndpointReturnsOk`, `testFrameworkSourceContainsZeroAppOrPluginReferences`.
+- **`tests/Integration/Framework/LifecycleConsistencyTest.php`**
+  - **Ne İşe Yarar**: **Lifecycle Consistency Entegrasyon Testi** (129 satır, 3 test); Lifecycle Consistency bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testActivateAndDeactivateTransitionsState`, `testCascadeDeactivationDeactivatesDependents`, `testCascadeDeactivationSucceedsWhenRequested`.
+- **`tests/Integration/Framework/MigrationCoordinatorTest.php`**
+  - **Ne İşe Yarar**: **Veritabanı/Platform Göçü Coordinator Entegrasyon Testi** (63 satır, 2 test); Veritabanı/Platform Göçü Coordinator bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testEnsureTableExistsCreatesMigrationTable`, `testMigrateRunsPendingMigrationsAndIsIdempotent`.
+- **`tests/Integration/Framework/SnapshotCacheServiceTest.php`**
+  - **Ne İşe Yarar**: **Snapshot Önbellek Service Entegrasyon Testi** (93 satır, 2 test); Snapshot Önbellek Service bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSaveAndLoadSnapshot`, `testGracefulFailureWhenDirectoryIsUnwritable`.
+- **`tests/Integration/FullHttpLifecycleTest.php`**
+  - **Ne İşe Yarar**: **Full Http Lifecycle Entegrasyon Testi** (62 satır, 1 test); Full Http Lifecycle bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testFullRequestProcessingThroughPipelineAndRouter`.
+- **`tests/Integration/Gamification/StreakCalculationTest.php`**
+  - **Ne İşe Yarar**: **Günlük Seri Calculation Entegrasyon Testi** (64 satır, 3 test); Günlük Seri Calculation bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testConsecutiveDaysIncreasesStreak`, `testMissedDaysResetsStreakToOne`, `testStreakFreezeProtectsStreakOnOneMissedDay`.
+- **`tests/Integration/GlobalErrorHandlerAndResilienceTest.php`**
+  - **Ne İşe Yarar**: **Global Error Handler And Resilience Entegrasyon Testi** (58 satır, 4 test); Global Error Handler And Resilience bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testGlobalErrorHandlerRegistration`, `testConnectionRetryHandlerSuccessOnFirstAttempt`, `testConnectionRetryHandlerRetriesOnDatabaseLocked`, `testConnectionRetryHandlerThrowsAfterMaxRetries`.
+- **`tests/Integration/GranularPermissionsTest.php`**
+  - **Ne İşe Yarar**: **Granular İzinler Entegrasyon Testi** (44 satır, 2 test); Granular İzinler bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testRbacEngineGrantsSuperAdminAllPermissions`, `testAdminRoleControllerRendersGranularPermissionsMatrix`.
+- **`tests/Integration/GraphQL/GraphQLDepthAndComplexityTest.php`**
+  - **Ne İşe Yarar**: **Graph Q L Depth And Complexity Entegrasyon Testi** (69 satır, 3 test); Graph Q L Depth And Complexity bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testRejectsQueryExceedingDepthLimit`, `testAcceptsQueryWithinDepthAndComplexityLimits`, `testRejectsQueryExceedingComplexityLimit`.
+- **`tests/Integration/GraphQLAndOAuthTest.php`**
+  - **Ne İşe Yarar**: **Graph Q L And O Kimlik Doğrulama Entegrasyon Testi** (103 satır, 4 test); Graph Q L And O Kimlik Doğrulama bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testGraphQLPostsAndThreadsQuery`, `testGraphQLIsExplicitlyDisabledByDefault`, `testOAuthProviderFlow`, `testOAuthProviderFailsExplicitlyOnInvalidToken`.
+- **`tests/Integration/HeadSupportNavigationContractTest.php`**
+  - **Ne İşe Yarar**: **Head Support Navigasyon Contract Entegrasyon Testi** (190 satır, 8 test); Head Support Navigasyon Contract bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testHeadSupportRegisteredInStyleRegistryWithIntegrityAndPreserve`, `testForumScopeRendersHtmxBeforeHeadSupport`, `testScopeDefaultsIncludesHeadSupportAndAdminSpaInAdminScope`, `testSanitizeScopeRemovesHeadSupportForNonForumAndNonAdmin`, `testForumHeadPartialContractAttributes`, ....
+- **`tests/Integration/HealthAndMetricsEndpointsTest.php`**
+  - **Ne İşe Yarar**: **Sistem Sağlığı And Performans Metrikleri Endpoints Entegrasyon Testi** (97 satır, 4 test); Sistem Sağlığı And Performans Metrikleri Endpoints bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testHealthzReturns200Ok`, `testReadyzReturns200WhenReady`, `testReadyzReturns503WhenNotReady`, `testMetricsReturnsSystemMetrics`.
+- **`tests/Integration/HealthCheckApiTest.php`**
+  - **Ne İşe Yarar**: **Sistem Sağlığı Check Api Entegrasyon Testi** (69 satır, 2 test); Sistem Sağlığı Check Api bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testHealthEndpointReturnsOkStatus`, `testHealthEndpointReturnsUnhealthyWhenDatabaseFails`.
+- **`tests/Integration/HealthCheckControllerTest.php`**
+  - **Ne İşe Yarar**: **Sistem Sağlığı Check Controller Entegrasyon Testi** (91 satır, 4 test); Sistem Sağlığı Check Controller bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testLivenessEndpointReturns200Alive`, `testReadinessEndpointReturns200WhenHealthy`, `testReadinessEndpointReturns503WhenDatabaseFails`, `testHealthEndpointReturnsServicesAndNoSensitiveLeak`.
+- **`tests/Integration/HoneypotAuthPluginTest.php`**
+  - **Ne İşe Yarar**: **Honeypot Bot Tuzağı Kimlik Doğrulama Eklenti Entegrasyon Testi** (85 satır, 4 test); Honeypot Bot Tuzağı Kimlik Doğrulama Eklenti bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testPluginInitializationAndMetadata`, `testRoutePathCanBeChangedDynamically`, `testDetachedPluginDoesNotRegisterRoutes`, `testFakeLoginAttemptLogsToDatabase`.
+- **`tests/Integration/Http/AdminSeoAuditControllerTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli SEO Denetim Kaydı (Audit) Controller Entegrasyon Testi** (95 satır, 2 test); Yönetim Paneli SEO Denetim Kaydı (Audit) Controller bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testIndexReturnsJsonAuditData`, `testRunAuditDetectsHealthyWhenSitemapExists`.
+- **`tests/Integration/Http/SitemapWebControllerTest.php`**
+  - **Ne İşe Yarar**: **Site Haritası Web Controller Entegrasyon Testi** (79 satır, 2 test); Site Haritası Web Controller bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testIndexServesCachedSitemapWhenAvailable`, `testRobotsReturnsValidFormat`.
+- **`tests/Integration/Http/UrlRedirectMiddlewareIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Url Redirect Middleware Integration Entegrasyon Testi** (62 satır, 2 test); Url Redirect Middleware Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testRedirectsMatchingSourcePathWith301`, `testPassesThroughWhenNoRedirectMatches`.
+- **`tests/Integration/IdempotencyScopedIsolationTest.php`**
+  - **Ne İşe Yarar**: **Idempotency Scoped Isolation Entegrasyon Testi** (96 satır, 2 test); Idempotency Scoped Isolation bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testDifferentTenantsGetDifferentCachedResponses`, `testPayloadMismatchReturns409Conflict`.
+- **`tests/Integration/InboundReplyWebhookTest.php`**
+  - **Ne İşe Yarar**: **Inbound Yanıt Webhook Entegrasyon Testi** (169 satır, 4 test); Inbound Yanıt Webhook bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testRejectsWhenFeatureFlagIsDisabled`, `testAcceptsValidInboundEmailReply`, `testDuplicateMessageIdIsHandledIdempotently`, `testRejectsInvalidOrUsedToken`.
+- **`tests/Integration/Installer/EnvironmentWriterTest.php`**
+  - **Ne İşe Yarar**: **Environment Writer Entegrasyon Testi** (63 satır, 1 test); Environment Writer bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testGeneratesValidProductionEnvironmentFile`.
+- **`tests/Integration/Installer/RequirementCheckerTest.php`**
+  - **Ne İşe Yarar**: **Requirement Checker Entegrasyon Testi** (61 satır, 1 test); Requirement Checker bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testRequirementCheckStructure`.
+- **`tests/Integration/InstantSearchEngineTest.php`**
+  - **Ne İşe Yarar**: **Instant Arama Engine Entegrasyon Testi** (52 satır, 2 test); Instant Arama Engine bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSearchNormalizerTurkishCharacters`, `testInstantSearchApiControllerMeilisearchPath`.
+- **`tests/Integration/JsonLoggingTest.php`**
+  - **Ne İşe Yarar**: **Json Logging Entegrasyon Testi** (83 satır, 3 test); Json Logging bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testJsonStreamHandlerFiltersByMinLevel`, `testJsonStreamHandlerRotatingDaily`, `testLoggerCreateJsonFactory`.
+- **`tests/Integration/KeysetPaginationIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Keyset Sayfalama Integration Entegrasyon Testi** (62 satır, 1 test); Keyset Sayfalama Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testFirstPageAndSubsequentPageWithKeysetCursor`.
+- **`tests/Integration/LayoutContextIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Sayfa Düzeni (Layout) Context Integration Entegrasyon Testi** (42 satır, 1 test); Sayfa Düzeni (Layout) Context Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testViewRendererAutoPushesAndPopsContent`.
+- **`tests/Integration/LiveDesignFragmentPreviewTest.php`**
+  - **Ne İşe Yarar**: **Live Design Fragment Preview Entegrasyon Testi** (137 satır, 5 test); Live Design Fragment Preview bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testComponentContractCapabilities`, `testPreviewFragmentEndpoint`, `testHeaderConfigNavOrder`, `testCategoryListManualOrder`, `testPinnedThreadsComponentManualOrder`.
+- **`tests/Integration/LocalizedRedirectionTest.php`**
+  - **Ne İşe Yarar**: **Localized Redirection Entegrasyon Testi** (93 satır, 6 test); Localized Redirection bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testAdminPathAliasResolvesToAdminDashboard`, `testAdminUrlHelperResolvesRouteKeys`, `testAdminLoginResolvesToLocalizedUrls`, `testRedirectHelperProducesRedirectResponse`, `testRedirectRouteHelper`, ....
+- **`tests/Integration/LoreApiIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Lore Api Integration Entegrasyon Testi** (109 satır, 2 test); Lore Api Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testCreateShowAndUpdateLoreNode`, `testCreateRelationAndSearchLore`.
+- **`tests/Integration/LoreGraphServiceIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Lore Graph Service Integration Entegrasyon Testi** (93 satır, 3 test); Lore Graph Service Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testCreateAndEditNodeWithRevisions`, `testLinkNodesAndGetGraph`, `testSearchNodes`.
+- **`tests/Integration/Mail/AdminMailTemplateControllerTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli E-Posta Şablon Controller Entegrasyon Testi** (237 satır, 7 test); Yönetim Paneli E-Posta Şablon Controller bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testIndexRendersSuccessfully`, `testCreateTemplateRedirectsToEditor`, `testSaveDraftUpdatesVersion`, `testPublishPromotesDraft`, `testPreviewRendersHtmlOutput`, ....
+- **`tests/Integration/Mail/MailTemplateServiceIntegrationTest.php`**
+  - **Ne İşe Yarar**: **E-Posta Şablon Service Integration Entegrasyon Testi** (176 satır, 6 test); E-Posta Şablon Service Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testEnsureDefaultTemplatesCreatesSevenTemplates`, `testSaveDraftCreatesAndUpdatesDraftVersion`, `testPublishValidatesRequiredActionBlocks`, `testPublishPromotesDraftToActiveVersion`, `testDeleteAssignedTemplateThrowsDomainException`, ....
+- **`tests/Integration/Mail/TemplatedMailSenderIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Templated E-Posta Sender Integration Entegrasyon Testi** (209 satır, 8 test); Templated E-Posta Sender Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSendPasswordResetEmail`, `testSendEmailVerificationEmail`, `testSendEmailChangeConfirmation`, `testSendNewsletterBroadcast`, `testSendNotificationEmail`, ....
+- **`tests/Integration/MaintenanceApiControllerTest.php`**
+  - **Ne İşe Yarar**: **Bakım Modu Api Controller Entegrasyon Testi** (53 satır, 1 test); Bakım Modu Api Controller bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testStatusEndpointReturnsPublicData`.
+- **`tests/Integration/MaintenanceBypassTest.php`**
+  - **Ne İşe Yarar**: **Bakım Modu Bypass Entegrasyon Testi** (119 satır, 4 test); Bakım Modu Bypass bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testBypassAllowedForWhitelistedIpWithRememberOption`, `testBypassAllowedForWhitelistedIpWithoutRemember`, `testBypassRejectedForNonExemptIp`, `testBypassAllowedForAdminUserRegardlessOfIp`.
+- **`tests/Integration/MaintenanceMiddlewareTest.php`**
+  - **Ne İşe Yarar**: **Bakım Modu Middleware Entegrasyon Testi** (198 satır, 9 test); Bakım Modu Middleware bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testInactiveMaintenanceAllowsRequests`, `testActiveMaintenanceBlocksGuestWith503Html`, `testActiveMaintenanceBlocksApiRequestWith503Json`, `testActiveMaintenanceRedirectsHtmxRequest`, `testActiveMaintenanceAllowsWhitelistedIpWithBypassCookie`, ....
+- **`tests/Integration/MaintenancePosterWallTest.php`**
+  - **Ne İşe Yarar**: **Bakım Modu Poster Wall Entegrasyon Testi** (154 satır, 5 test); Bakım Modu Poster Wall bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testPostersAreExemptFromDataSaverPlugin`, `testDefaultPostersOnlyIncludeExistingFiles`, `testSinglePosterFillsAllFourTracksWithoutJump`, `testAnimationOffOmitsScrollClasses`, `testPreviewAndLiveRenderConsistency`.
+- **`tests/Integration/Marketplace/MarketplaceApiTest.php`**
+  - **Ne İşe Yarar**: **Eklenti/Tema Mağazası Api Entegrasyon Testi** (89 satır, 3 test); Eklenti/Tema Mağazası Api bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testUserRegistrationAndLogin`, `testTokenCreationAndAuthorization`, `testProblemDetailsOnNotFoundAndInvalidRequests`.
+- **`tests/Integration/Marketplace/MarketplaceVerificationPipelineTest.php`**
+  - **Ne İşe Yarar**: **Eklenti/Tema Mağazası Verification Pipeline Entegrasyon Testi** (170 satır, 6 test); Eklenti/Tema Mağazası Verification Pipeline bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testPipelinePassesForValidPackage`, `testPipelineRejectsForbiddenExecutable`, `testPipelineRejectsSymbolicLinkEntry`, `testPipelineRejectsInvalidPhpSyntax`, `testPipelineRejectsUnsupportedCapability`, ....
+- **`tests/Integration/MediaSyncApiIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Medya Senkronizasyon Api Integration Entegrasyon Testi** (107 satır, 2 test); Medya Senkronizasyon Api Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testMediaSyncEndpointSuccess`, `testMediaSyncStatusEndpoint`.
+- **`tests/Integration/MediaSyncHubIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Medya Senkronizasyon Hub Integration Entegrasyon Testi** (114 satır, 2 test); Medya Senkronizasyon Hub Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testRegisterAndRetrieveProviders`, `testSyncUserMediaAndLogging`.
+- **`tests/Integration/Messaging/CommunityRecapServiceIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Community Recap Service Integration Entegrasyon Testi** (62 satır, 2 test); Community Recap Service Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testGenerateCommunityRecapWithData`, `testGenerateUserPersonalRecap`.
+- **`tests/Integration/Messaging/NotificationGroupingServiceTest.php`**
+  - **Ne İşe Yarar**: **Bildirim Grouping Service Entegrasyon Testi** (59 satır, 2 test); Bildirim Grouping Service bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSecurityNotificationsBypassGroupingAndQuietHours`, `testSocialNotificationGrouping`.
+- **`tests/Integration/MiddlewaresExhaustiveEdgeCasesTest.php`**
+  - **Ne İşe Yarar**: **Middlewares Exhaustive Edge Cases Entegrasyon Testi** (375 satır, 20 test); Middlewares Exhaustive Edge Cases bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testAdminAuthMiddlewareNonAdminPathPassthrough`, `testAdminAuthMiddlewareLoginWhitelisted`, `testAdminAuthMiddlewareUnauthenticatedRedirects`, `testAdminAuthMiddlewareUnauthenticatedJsonReturnsUnauthorized`, `testAdminAuthMiddlewareForbiddenRole`, ....
+- **`tests/Integration/MigrateDryRunCommandTest.php`**
+  - **Ne İşe Yarar**: **Migrate Dry Run Command Entegrasyon Testi** (84 satır, 3 test); Migrate Dry Run Command bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testMigrateDryRunCommandWithNoPending`, `testMigrateDryRunCommandWithPendingMigration`, `testMigrateDryRunCommandWithDestructiveOperation`.
+- **`tests/Integration/MigrationIdempotencyTest.php`**
+  - **Ne İşe Yarar**: **Veritabanı/Platform Göçü Idempotency Entegrasyon Testi** (48 satır, 1 test); Veritabanı/Platform Göçü Idempotency bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testMigrationsFullLifecycleUpRollbackReUp`.
+- **`tests/Integration/MigrationLockTest.php`**
+  - **Ne İşe Yarar**: **Veritabanı/Platform Göçü Lock Entegrasyon Testi** (66 satır, 3 test); Veritabanı/Platform Göçü Lock bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testMigrationLockAcquiresAndReleases`, `testMigrationRunnerThrowsExceptionWhenLockFails`, `testMigrationRunnerRollbackThrowsExceptionWhenLockFails`.
+- **`tests/Integration/MissingMigrationsTest.php`**
+  - **Ne İşe Yarar**: **Missing Migrations Entegrasyon Testi** (40 satır, 1 test); Missing Migrations bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testAllMigrationsRunUpAndRollbackCleanly`.
+- **`tests/Integration/ModerationAndAuditExpandedTest.php`**
+  - **Ne İşe Yarar**: **Moderasyon And Denetim Kaydı (Audit) Expanded Entegrasyon Testi** (83 satır, 5 test); Moderasyon And Denetim Kaydı (Audit) Expanded bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testProfanityFilterMasking`, `testModerationEngineSpamDetection`, `testHoneypotInputValidation`, `testReportManagerCreationAndResolution`, `testAuditLoggerRecord`.
+- **`tests/Integration/ModerationAppealApiIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Moderasyon Appeal Api Integration Entegrasyon Testi** (96 satır, 3 test); Moderasyon Appeal Api Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSubmitAppealEndpoint`, `testMyAppealsAndQueueEndpoints`, `testReviewAppealEndpoint`.
+- **`tests/Integration/ModerationReportTest.php`**
+  - **Ne İşe Yarar**: **Moderasyon Rapor / Şikayet Entegrasyon Testi** (68 satır, 2 test); Moderasyon Rapor / Şikayet bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testReportManager`, `testProfanityFilterAndModerationEngine`.
+- **`tests/Integration/ModularPluginAttachDetachTest.php`**
+  - **Ne İşe Yarar**: **Modular Eklenti Attach Detach Entegrasyon Testi** (162 satır, 4 test); Modular Eklenti Attach Detach bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testHeaderDropdownSlotReturnsContentWhenBlogAttachedAndEmptyWhenDetached`, `testForumNavigationFiltersContributeWhenAttachedAndDisappearWhenDetached`, `testContentAccessGuardRespondsToPluginAttachAndDetach`, `testSpotlightToolsContributedWhenAttachedAndRemovedWhenDetached`.
+- **`tests/Integration/ModularPluginsTest.php`**
+  - **Ne İşe Yarar**: **Modular Eklentiler Entegrasyon Testi** (119 satır, 4 test); Modular Eklentiler bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testPollPluginLifecycleAndHooks`, `testWebhookPluginLifecycleAndRoutes`, `testBadgePluginLifecycleAndHooks`, `testAnnouncementPluginLifecycleAndBanner`.
+- **`tests/Integration/Monitoring/AlertEvaluatorIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Alert Evaluator Integration Entegrasyon Testi** (72 satır, 2 test); Alert Evaluator Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testEvaluatorHealthyUnderNormalLoad`, `testEvaluatorTriggersSpikeAlerts`.
+- **`tests/Integration/Monitoring/MetricsControllerAuthTest.php`**
+  - **Ne İşe Yarar**: **Performans Metrikleri Controller Kimlik Doğrulama Entegrasyon Testi** (62 satır, 3 test); Performans Metrikleri Controller Kimlik Doğrulama bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testMetricsUnauthorizedWithoutToken`, `testMetricsAuthorizedWithBearerHeader`, `testMetricsAuthorizedWithQueryToken`.
+- **`tests/Integration/MultiThemeEngineAdvancedTest.php`**
+  - **Ne İşe Yarar**: **Multi Tema Engine Advanced Entegrasyon Testi** (139 satır, 6 test); Multi Tema Engine Advanced bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testThemeInheritanceResolverCascade`, `testThemeAssetEnqueuerRendering`, `testThemePresetManagerApply`, `testThemeHookEngineRendering`, `testThemePackageInstallerManifestValidation`, ....
+- **`tests/Integration/NavigationAndLayoutFixesTest.php`**
+  - **Ne İşe Yarar**: **Navigasyon And Sayfa Düzeni (Layout) Fixes Entegrasyon Testi** (210 satır, 15 test); Navigasyon And Sayfa Düzeni (Layout) Fixes bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testOverviewTopicRowEnablesTurboBoost`, `testOverviewReplyRowEnablesTurboBoost`, `testOverviewShellEnablesTurboBoostAndIsolatesPoller`, `testHeaderNavUserDropdownEnablesTurboBoost`, `testHeaderCompactUserDropdownEnablesTurboBoost`, ....
+- **`tests/Integration/NotificationChannelsTest.php`**
+  - **Ne İşe Yarar**: **Bildirim Channels Entegrasyon Testi** (88 satır, 2 test); Bildirim Channels bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testMailChannelSendsRawAndNotification`, `testDatabaseChannelStoresNotificationEntity`.
+- **`tests/Integration/NotificationPerformanceTest.php`**
+  - **Ne İşe Yarar**: **Bildirim Performance Entegrasyon Testi** (124 satır, 3 test); Bildirim Performance bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testCountUnreadByUserDelegation`, `testFindUnreadByUserOrderAndLimit`, `testSinceIdDiffPolling`.
+- **`tests/Integration/OAuthAccountLinkerTest.php`**
+  - **Ne İşe Yarar**: **O Kimlik Doğrulama Hesap Linker Entegrasyon Testi** (85 satır, 2 test); O Kimlik Doğrulama Hesap Linker bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testVerifiedProfileCreatesUserAndDurableIdentityAtomically`, `testExistingEmailRequiresAuthenticatedLinkingFlow`.
+- **`tests/Integration/OpenApiDocumentationTest.php`**
+  - **Ne İşe Yarar**: **Open Api Documentation Entegrasyon Testi** (40 satır, 1 test); Open Api Documentation bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testOpenApiYamlFileExistsAndIsValidYaml`.
+- **`tests/Integration/Outbox/DeadLetterQueueTest.php`**
+  - **Ne İşe Yarar**: **Dead Letter İş Kuyruğu Entegrasyon Testi** (109 satır, 4 test); Dead Letter İş Kuyruğu bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testDeadLetterRetrievalAndStats`, `testSingleDeadLetterRetry`, `testRetryAllDeadLetterMessages`, `testDeleteDeadLetterMessage`.
+- **`tests/Integration/Outbox/OutboxConsumerDeduplicationTest.php`**
+  - **Ne İşe Yarar**: **Outbox Olay Kuyruğu Consumer Deduplication Entegrasyon Testi** (78 satır, 2 test); Outbox Olay Kuyruğu Consumer Deduplication bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testConsumerAcknowledgementAndDeduplication`, `testOutboxProcessorDoesNotDuplicateAcknowledgedConsumersOnRetry`.
+- **`tests/Integration/Outbox/OutboxLeaseAndRetryIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Outbox Olay Kuyruğu Lease And Retry Integration Entegrasyon Testi** (104 satır, 2 test); Outbox Olay Kuyruğu Lease And Retry Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testClaimNextLeaseAndOwnershipToken`, `testFailWithExponentialBackoffAndDeadLetter`.
+- **`tests/Integration/PageBuilderAndDataBindingTest.php`**
+  - **Ne İşe Yarar**: **Page Builder And Data Binding Entegrasyon Testi** (88 satır, 3 test); Page Builder And Data Binding bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testPageBuilderRendererRendersDefaultHomeLayout`, `testThreadDataProviderFetchesThreads`, `testCategoryDataProviderFetchesCategories`.
+- **`tests/Integration/PageBuilderApiTest.php`**
+  - **Ne İşe Yarar**: **Page Builder Api Entegrasyon Testi** (95 satır, 3 test); Page Builder Api bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testPageBuilderComponentsEndpoint`, `testSaveAndShowLayoutApi`, `testThemeCustomizerApiEndpoints`.
+- **`tests/Integration/PageBuilderAutosaveConflictTest.php`**
+  - **Ne İşe Yarar**: **Page Builder Autosave Conflict Entegrasyon Testi** (123 satır, 2 test); Page Builder Autosave Conflict bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testDraftVersionIncrementsOnSuccessfulAutosave`, `testStaleExpectedVersionReturns409Conflict`.
+- **`tests/Integration/PageBuilderEngineTest.php`**
+  - **Ne İşe Yarar**: **Page Builder Engine Entegrasyon Testi** (141 satır, 3 test); Page Builder Engine bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testRenderPageFromLayoutData`, `testLayoutManagerSaveGetAndDelete`, `testHiddenBuilderNodesAreNotRendered`.
+- **`tests/Integration/PageBuilderPublishRollbackTest.php`**
+  - **Ne İşe Yarar**: **Page Builder Publish Rollback Entegrasyon Testi** (147 satır, 3 test); Page Builder Publish Rollback bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testPublishCreatesReleaseAndUpdatesState`, `testIdempotentPublishDoesNotDuplicateRelease`, `testReleasesListAndRestoreDraft`.
+- **`tests/Integration/PasskeyApiIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Passkey / WebAuthn Api Integration Entegrasyon Testi** (127 satır, 3 test); Passkey / WebAuthn Api Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testRegisterOptionsAndVerifyEndpoints`, `testLoginOptionsAndVerifyEndpoints`, `testListAndDeleteEndpoints`.
+- **`tests/Integration/PasskeyServiceIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Passkey / WebAuthn Service Integration Entegrasyon Testi** (91 satır, 3 test); Passkey / WebAuthn Service Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testGenerateRegisterOptionsAndVerifyCredential`, `testGenerateLoginOptionsAndVerifyAssertion`, `testGetUserPasskeysAndDeletePasskey`.
+- **`tests/Integration/Performance/SyntheticDatasetPerformanceRegressionTest.php`**
+  - **Ne İşe Yarar**: **Synthetic Dataset Performance Regression Entegrasyon Testi** (135 satır, 4 test); Synthetic Dataset Performance Regression bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testHomepageThreadListingPerformanceUnder50ms`, `testThreadViewPostPaginationPerformanceUnder30ms`, `testSearchFilterQueryPerformanceUnder100ms`, `testNewPostWritePerformanceUnder80ms`.
+- **`tests/Integration/Phase3FeaturesTest.php`**
+  - **Ne İşe Yarar**: **Phase3 Features Entegrasyon Testi** (128 satır, 6 test); Phase3 Features bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testApiVersionMiddlewareAddsDeprecationHeadersToV1`, `testApiVersionMiddlewareSetsV3Header`, `testV3ThreadApiControllerReturnsEnvelopeData`, `testHealthCheckControllerHealthEndpoint`, `testJsonStreamHandlerWritesValidJsonLine`, ....
+- **`tests/Integration/Phase4ScenariosTest.php`**
+  - **Ne İşe Yarar**: **Phase4 Scenarios Entegrasyon Testi** (76 satır, 2 test); Phase4 Scenarios bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testGenerateApiDocsCreatesYamlAndJsonSpecs`, `testMakeExtensionCommandScaffoldsDirectoryStructure`.
+- **`tests/Integration/PlanAuditVerificationTest.php`**
+  - **Ne İşe Yarar**: **Plan Denetim Kaydı (Audit) Verification Entegrasyon Testi** (525 satır, 19 test); Plan Denetim Kaydı (Audit) Verification bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testItem1MyAnimeListPluginSlotAndAttach`, `testItem2AttachmentPluginAttachAndSlots`, `testItem3ReputationConcealEngine`, `testItem4PageBuilderCustomPageRenderer`, `testItem5SpaNavigationPluginRegistration`, ....
+- **`tests/Integration/PlanExhaustiveAuditPartTwoTest.php`**
+  - **Ne İşe Yarar**: **Plan Exhaustive Denetim Kaydı (Audit) Part Two Entegrasyon Testi** (408 satır, 14 test); Plan Exhaustive Denetim Kaydı (Audit) Part Two bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testItem10ProfileDecorationAndUserDecorations`, `testItem11WarningSystemDisciplineAndAutoBan`, `testItem12UserBlockLimitsAndCapabilities`, `testItem13MentionNotificationExtraction`, `testItem14TopicDraftPersistenceAndRecovery`, ....
+- **`tests/Integration/PlanExhaustiveAuditTest.php`**
+  - **Ne İşe Yarar**: **Plan Exhaustive Denetim Kaydı (Audit) Entegrasyon Testi** (354 satır, 9 test); Plan Exhaustive Denetim Kaydı (Audit) bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testItem1MyAnimeListIntegrationAndPersistence`, `testItem2AttachmentPluginPersistenceAndValidation`, `testItem3ReputationContentConcealmentEngine`, `testItem4PageBuilderPersistenceAndRendering`, `testItem5SpaNavigationHookOutput`, ....
+- **`tests/Integration/PluginLifecycleAndDetachmentTest.php`**
+  - **Ne İşe Yarar**: **Eklenti Lifecycle And Detachment Entegrasyon Testi** (221 satır, 6 test); Eklenti Lifecycle And Detachment bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testPluginManagerLoadsAllPluginsAndRunsMigrations`, `testDetachingPluginsSuppressesAllOutputsAndHooks`, `testPluginRoutesRegisterInRouter`, `testDetachedPluginRoutesAreNotRegisteredInRouter`, `testDetachedPluginsAreExcludedFromSidebarNavigation`, ....
+- **`tests/Integration/PluginLifecycleAutomationTest.php`**
+  - **Ne İşe Yarar**: **Eklenti Lifecycle Automation Entegrasyon Testi** (210 satır, 6 test); Eklenti Lifecycle Automation bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testAllLoadedPluginsImplementStandardInterfaceAndLifecycle`, `testWebAndApiRoutesAreSuppressedWhenPluginIsDetached`, `testSidebarOmitsDetachedPluginMenuItems`, `testSpotlightSearchProviderFiltersDetachedPlugins`, `testThemeHooksReturnEmptyWhenPluginIsDetached`, ....
+- **`tests/Integration/PluginViewLifecycleTest.php`**
+  - **Ne İşe Yarar**: **Eklenti View Lifecycle Entegrasyon Testi** (124 satır, 5 test); Eklenti View Lifecycle bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testAttachRendersDefaultPluginView`, `testDetachRemovesMenuAndThrowsUnavailableException`, `testReattachRestoresViewWithoutDuplicates`, `testActiveThemeOverrideTakesPrecedenceOverPluginFallback`, `testParentThemeOverrideTakesPrecedenceWhenActiveThemeHasNoOverride`.
+- **`tests/Integration/Plugins/AnalyticsDashboardIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Analytics Dashboard Integration Entegrasyon Testi** (156 satır, 7 test); Analytics Dashboard Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSnapshotClampsDaysBetween7And90`, `testSnapshotAggregatesTimelineMetrics`, `testDauAndMauCalculation`, `testModerationBreakdown`, `testSearchOpportunitiesCapturesZeroResultQueries`, ....
+- **`tests/Integration/Plugins/AnimeEmotesIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Anime Emotes Integration Entegrasyon Testi** (100 satır, 3 test); Anime Emotes Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testMigrationCreatesTablesSuccessfully`, `testCategoryAndEmoteLifecycle`, `testMigrationDownDropsTables`.
+- **`tests/Integration/Plugins/BlogPlugin/BlogAuthorFlowTest.php`**
+  - **Ne İşe Yarar**: **Blog Author Flow Entegrasyon Testi** (88 satır, 1 test); Blog Author Flow bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testAuthorDraftAndRevisionWorkflow`.
+- **`tests/Integration/Plugins/BlogPlugin/BlogAuthorRoutesIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Blog Author Routes Integration Entegrasyon Testi** (158 satır, 5 test); Blog Author Routes Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testGuestIsRedirectedFromAuthorCreateRoute`, `testGuestIsRedirectedFromMyPostsRoute`, `testAuthenticatedAuthorCanAccessCreateRoute`, `testAuthenticatedAuthorCanAutosaveWithCanonicalSessionId`, `testAuthenticatedAuthorCanAccessMyPostsRoute`.
+- **`tests/Integration/Plugins/BlogPlugin/BlogHeroAndAiBadgeTest.php`**
+  - **Ne İşe Yarar**: **Blog Hero And Ai Rozet Entegrasyon Testi** (294 satır, 7 test); Blog Hero And Ai Rozet bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testAiBadgeRevisionFlowAndPublicVisibility`, `testAdminCanOverrideAiFlagOnPublish`, `testPopularityQueryPeriodFallbackZeroAndDeterministicOrder`, `testBlogSliderComponentRendersControlsAndA11y`, `testBlogSliderComponentReturnsEmptyWhenDisabled`, ....
+- **`tests/Integration/Plugins/BlogPlugin/BlogPluginLifecycleTest.php`**
+  - **Ne İşe Yarar**: **Blog Eklenti Lifecycle Entegrasyon Testi** (89 satır, 5 test); Blog Eklenti Lifecycle bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testBlogPluginIsAttachedByDefault`, `testDynamicPermissionsRegisteredWhenAttached`, `testSlotRegistryContainsBlogSliderWhenAttached`, `testNavigationProviderContainsBlogWhenAttached`, `testDetachingBlogPluginSuppressesMenusAndDynamicState`.
+- **`tests/Integration/Plugins/BlogPlugin/BlogPublicFlowTest.php`**
+  - **Ne İşe Yarar**: **Blog Public Flow Entegrasyon Testi** (130 satır, 2 test); Blog Public Flow bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testCompletePostPublishAndPublicQueryFlow`, `testPublicBlogListingRendersFilterFormWithActiveBadges`.
+- **`tests/Integration/Plugins/BlogPlugin/BlogSearchAndFilterTest.php`**
+  - **Ne İşe Yarar**: **Blog Arama And Filter Entegrasyon Testi** (139 satır, 1 test); Blog Arama And Filter bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSearchScopesAndCombinedFilters`.
+- **`tests/Integration/Plugins/BlogPlugin/BlogViewModeIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Blog View Mode Integration Entegrasyon Testi** (109 satır, 4 test); Blog View Mode Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testViewTemplateContainsLayoutModeSlotsAndAttributes`, `testViewTemplateContainsModernFilterFormAndToggleElements`, `testLanguageFilesContainAllRequiredFilterKeys`, `testViewTemplateContainsBreadcrumbAndHeaderCardElements`.
+- **`tests/Integration/Plugins/BlogPluginLifecycleTest.php`**
+  - **Ne İşe Yarar**: **Blog Eklenti Lifecycle Entegrasyon Testi** (107 satır, 3 test); Blog Eklenti Lifecycle bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testServiceProviderBootRegistersComponentsSlotsAndPermissions`, `testBootIsIdempotent`, `testDetachCleansUpRegistrations`.
+- **`tests/Integration/Plugins/ContentShieldIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Content Shield Integration Entegrasyon Testi** (143 satır, 5 test); Content Shield Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testMigrationCreatesAllFourTables`, `testRulesAndCategoriesLifecycle`, `testWhitelistLifecycle`, `testIncidentLoggingAndStats`, `testEndToEndDetectionWithRepository`.
+- **`tests/Integration/Plugins/DataSaverMediaFilterTest.php`**
+  - **Ne İşe Yarar**: **Data Saver Medya Filter Entegrasyon Testi** (150 satır, 11 test); Data Saver Medya Filter bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testFilterImageConvertsAttributesAndAddsNoscript`, `testFilterDetectsAvatar`, `testFilterCapturesResponsivePictureSources`, `testFilterCapturesProfileMediaPreviouslyExemptedByPath`, `testFilterCapturesSvgAndImageInputSources`, ....
+- **`tests/Integration/Plugins/ForumOverview/ForumOverviewExtensionResolverTest.php`**
+  - **Ne İşe Yarar**: **Forum Overview Uzantı/Eklenti Resolver Entegrasyon Testi** (103 satır, 4 test); Forum Overview Uzantı/Eklenti Resolver bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testExtensionJsonHasDefaultActivationMode`, `testOverviewIsActiveByDefaultWhenNoOverrideExists`, `testOverviewIsInactiveWhenExplicitlyDisabledInDatabase`, `testOverviewIsActiveWhenExplicitlyEnabledInDatabase`.
+- **`tests/Integration/Plugins/ForumOverviewIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Forum Overview Integration Entegrasyon Testi** (464 satır, 12 test); Forum Overview Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testMigrationIdempotencyAndSettingsCrud`, `testAllNineQueryBlocksReturnExpectedData`, `testCategoryWhitelistFiltering`, `testCategoryBlacklistFiltering`, `testPluginAttachAndDetachLifecycle`, ....
+- **`tests/Integration/Plugins/ForumOverviewProviderBootTest.php`**
+  - **Ne İşe Yarar**: **Forum Overview Provider Boot Entegrasyon Testi** (168 satır, 2 test); Forum Overview Provider Boot bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testProviderBootFlowRegistersServicesAndComponentsWithoutAttachCall`, `testTenantAndRoleFiltersArePreserved`.
+- **`tests/Integration/Plugins/MediaLibraryPlugin/CollectionAndTierListServiceTest.php`**
+  - **Ne İşe Yarar**: **Collection And Tier Listeleme Service Entegrasyon Testi** (277 satır, 4 test); Collection And Tier Listeleme Service bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testCollectionLifecycleAndItems`, `testCollectionUpdateDuplicateAndDelete`, `testTierTemplateModerationWorkflow`, `testTierListCreateFromTemplateAndUsageCount`.
+- **`tests/Integration/Plugins/MediaLibraryPlugin/LibraryServiceTest.php`**
+  - **Ne İşe Yarar**: **Library Service Entegrasyon Testi** (212 satır, 7 test); Library Service bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testAddAndRetrieveLibraryEntry`, `testUpdateProgressAndScore`, `testNegativeProgressThrowsException`, `testExceedingTotalEpisodesThrowsException`, `testMangaDecimalChapterProgress`, ....
+- **`tests/Integration/Plugins/MediaLibraryPlugin/MediaApiControllersTest.php`**
+  - **Ne İşe Yarar**: **Medya Api Controllers Entegrasyon Testi** (263 satır, 4 test); Medya Api Controllers bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testCatalogSearchEndpoint`, `testLibraryApiControllerFlow`, `testCollectionApiControllerFlow`, `testTierListAndTemplateApiControllerFlow`.
+- **`tests/Integration/Plugins/MediaLibraryPlugin/MediaListDiscoveryRepositoryTest.php`**
+  - **Ne İşe Yarar**: **Medya Listeleme Keşif Repository Entegrasyon Testi** (232 satır, 6 test); Medya Listeleme Keşif Repository bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testDiscoveryExcludesPrivateListsStrictly`, `testGuestSeesOnlyPublicListsWithEveryoneProfile`, `testMemberSeesFriendsOnlyListsWhenAcceptedFriend`, `testFilterByKindAndMediaProfile`, `testFindCardEnrichesLikeStatusForViewer`, ....
+- **`tests/Integration/Plugins/MediaLibraryPlugin/MediaListLikeServiceTest.php`**
+  - **Ne İşe Yarar**: **Medya Listeleme Like Service Entegrasyon Testi** (216 satır, 5 test); Medya Listeleme Like Service bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testLikeCustomListIdempotentAndUpdatesCount`, `testUnlikeCustomListIdempotentAndDecreasesCount`, `testCannotLikePrivateListAsNonOwner`, `testCanUnlikeEvenIfListBecamePrivate`, `testLikeTierListWorksIdentically`.
+- **`tests/Integration/Plugins/MediaLibraryPlugin/MediaListProjectionRebuilderTest.php`**
+  - **Ne İşe Yarar**: **Medya Listeleme Projection Rebuilder Entegrasyon Testi** (309 satır, 5 test); Medya Listeleme Projection Rebuilder bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testRebuildForCustomListComputesCountsAndUpsertsProjection`, `testRebuildForCustomListCoverFallbackWhenCoverItemRemoved`, `testRebuildForTierListComputesCountsAndUpsertsProjection`, `testDeleteForListRemovesProjectionAndLikes`, `testRebuildAllRefreshesAllRecords`.
+- **`tests/Integration/Plugins/MediaLibraryPlugin/MediaListWebAndApiControllerTest.php`**
+  - **Ne İşe Yarar**: **Medya Listeleme Web And Api Controller Entegrasyon Testi** (218 satır, 9 test); Medya Listeleme Web And Api Controller bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testIndexWebReturns200Html`, `testIndexWebHtmxFragmentReturnsPartialGrid`, `testMineWebRedirectsGuestToLogin`, `testMineWebReturns200ForAuthenticatedUser`, `testRedirectCollectionsForGuestAndAuth`, ....
+- **`tests/Integration/Plugins/OfflineThreadApiTest.php`**
+  - **Ne İşe Yarar**: **Offline Konu Api Entegrasyon Testi** (123 satır, 4 test); Offline Konu Api bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testExportValidThreadReturnsJsonData`, `testExportNotFoundThreadThrowsException`, `testExportPrivateThreadThrowsForbiddenException`, `testSanitizeTextAndExtractImages`.
+- **`tests/Integration/Plugins/SecurityEnhancementsIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Güvenlik Enhancements Integration Entegrasyon Testi** (121 satır, 5 test); Güvenlik Enhancements Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testInspectCleanStateReturnsNoDelayAndNoCaptcha`, `testInspectCapturesFailedAttemptsAndRequiresCaptchaAfterThreshold`, `testSuccessfulAttemptRecordsSessionAndAnomalies`, `testRevokeSessionMarksRevokedAt`, `testSecuritySessionControllerIndexAndRevoke`.
+- **`tests/Integration/PollLifecycleIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Anket Lifecycle Integration Entegrasyon Testi** (170 satır, 2 test); Anket Lifecycle Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testFullThreadPollLifecycle`, `testRevoteBlockedWhenAllowRevoteIsFalse`.
+- **`tests/Integration/PollTagBadgeTest.php`**
+  - **Ne İşe Yarar**: **Anket Etiket Rozet Entegrasyon Testi** (134 satır, 3 test); Anket Etiket Rozet bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testTagManagementApi`, `testPollSystemApi`, `testBadgeEngineAndApi`.
+- **`tests/Integration/PostReactionHttpDispatchTest.php`**
+  - **Ne İşe Yarar**: **Gönderi Tepki (İfade) Http Dispatch Entegrasyon Testi** (134 satır, 5 test); Gönderi Tepki (İfade) Http Dispatch bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testRouterDispatchesPutReactionSuccessfullyWithIdParameter`, `testDoubleReactionAdditionIsIdempotent`, `testRouterDispatchesDeleteReactionReturning204`, `testRouterDispatchesSummaryGetRequest`, `testGuestUserReceives401OnReactionAdd`.
+- **`tests/Integration/PredictionMarketServiceIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Prediction Market Service Integration Entegrasyon Testi** (61 satır, 2 test); Prediction Market Service Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testPlacePredictionAndGetPool`, `testResolvePrediction`.
+- **`tests/Integration/Privacy/DataDeletionServiceTest.php`**
+  - **Ne İşe Yarar**: **Data Deletion Service Entegrasyon Testi** (88 satır, 2 test); Data Deletion Service bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testAnonymizeUserScramblesDataInTenantScope`, `testHardDeleteUserRemovesRecords`.
+- **`tests/Integration/Privacy/DataExportServiceTest.php`**
+  - **Ne İşe Yarar**: **Data Dışa Aktarma Service Entegrasyon Testi** (78 satır, 2 test); Data Dışa Aktarma Service bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testExportUserDataScatteredAcrossTenant`, `testToJsonOutput`.
+- **`tests/Integration/Privacy/RetentionPolicyRunnerTest.php`**
+  - **Ne İşe Yarar**: **Retention Policy Runner Entegrasyon Testi** (79 satır, 1 test); Retention Policy Runner bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testRetentionPolicyRunnerPurgesOldRecords`.
+- **`tests/Integration/PrivateMessagingAndOAuthProvidersTest.php`**
+  - **Ne İşe Yarar**: **Private Mesajlaşma And O Kimlik Doğrulama Providers Entegrasyon Testi** (100 satır, 3 test); Private Mesajlaşma And O Kimlik Doğrulama Providers bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testPrivateMessagingApi`, `testOAuthProvidersClasses`, `testGenerateApiDocsCommandExecution`.
+- **`tests/Integration/ProductExperiencesApiTest.php`**
+  - **Ne İşe Yarar**: **Product Experiences Api Entegrasyon Testi** (176 satır, 4 test); Product Experiences Api bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testContinueHubReturnsPersonalizedSections`, `testOnboardingLifecycle`, `testClubLifecycleProposalAndReview`, `testKnowledgeGuideStepsAndCompletion`.
+- **`tests/Integration/ProfileMediaPresetsAndPermissionsTest.php`**
+  - **Ne İşe Yarar**: **Profil Medya Presets And İzinler Entegrasyon Testi** (167 satır, 6 test); Profil Medya Presets And İzinler bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testPresetsReturnsCatalogAndPermissions`, `testSelectPresetAvatarSavesPreset`, `testSelectPresetAvatarRejectsInvalidSlug`, `testSelectPresetCoverSavesPreset`, `testUploadAvatarDeniedWithoutPermission`, ....
+- **`tests/Integration/ProfileTabLoadTest.php`**
+  - **Ne İşe Yarar**: **Profil Tab Load Entegrasyon Testi** (158 satır, 6 test); Profil Tab Load bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testDefaultTabRendersThreadsSSRAndOtherTabsAsSkeleton`, `testSpecificTabRendersRequestedTabSSR`, `testHtmxRequestReturnsPartialTabContentOnly`, `testBoostedHtmxRequestReturnsFullProfilePage`, `testXmlHttpRequestReturnsPartialTabContentOnly`, ....
+- **`tests/Integration/PushNotificationTest.php`**
+  - **Ne İşe Yarar**: **Push Bildirim Entegrasyon Testi** (55 satır, 2 test); Push Bildirim bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSubscribeAndUnsubscribe`, `testSendNotificationQueue`.
+- **`tests/Integration/PwaApiIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Pwa Api Integration Entegrasyon Testi** (98 satır, 4 test); Pwa Api Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testCacheManifestEndpoint`, `testSyncEndpointValidationFailure`, `testSyncEndpointSuccess`, `testStorageStatsEndpoint`.
+- **`tests/Integration/PwaOfflineSyncIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Pwa Offline Senkronizasyon Integration Entegrasyon Testi** (89 satır, 3 test); Pwa Offline Senkronizasyon Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testBatchOfflineSyncProcessesActions`, `testBatchOfflineSyncIdempotency`, `testStorageStatsCalculation`.
+- **`tests/Integration/QuarantineServiceIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Quarantine Service Integration Entegrasyon Testi** (72 satır, 2 test); Quarantine Service Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testQuarantineAndFeedbackLifecycle`, `testSoftIsolationVisibilityRules`.
+- **`tests/Integration/QueryProfilerTest.php`**
+  - **Ne İşe Yarar**: **Sorgu Profiler Entegrasyon Testi** (192 satır, 9 test); Sorgu Profiler bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testProfilerRecordsQueriesAndCalculatesSummary`, `testSlowQueriesAreDetectedAccurately`, `testNPlusOnePatternsAreIdentified`, `testQueryNormalizerStripsLiteralsAndInClauses`, `testConnectionPdoIntegrationProfilesRealQueries`, ....
+- **`tests/Integration/Queue/FileQueueDriverTest.php`**
+  - **Ne İşe Yarar**: **File İş Kuyruğu Driver Entegrasyon Testi** (134 satır, 6 test); File İş Kuyruğu Driver bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testIsHealthyReturnsTrueForWritableDirectory`, `testPushPopAndAckCycle`, `testNackRequeuesJob`, `testDelayedJobIsNotPoppedBeforeAvailableTime`, `testReclaimExpiredReservedJobs`, ....
+- **`tests/Integration/Queue/PrivacyJobsIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Gizlilik Jobs Integration Entegrasyon Testi** (87 satır, 3 test); Gizlilik Jobs Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testExportUserDataJobGeneratesJsonOutput`, `testAnonymizeUserAccountJobAnonymizesUser`, `testAllowedJobRegistryDiscoversPrivacyJobs`.
+- **`tests/Integration/Queue/ProcessMediaUploadJobIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Process Medya Dosya Yükleme Kuyruk İşi Integration Entegrasyon Testi** (106 satır, 2 test); Process Medya Dosya Yükleme Kuyruk İşi Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testProcessLocalFileExecutesWithoutThrowingAndGeneratesThumbnail`, `testProcessRemoteFileDownloadsProcessesAndUploadsVariants`.
+- **`tests/Integration/Queue/ReplayFailedJobHandlerIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Replay Failed Kuyruk İşi Handler Integration Entegrasyon Testi** (49 satır, 2 test); Replay Failed Kuyruk İşi Handler Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testReplaysAndDeletesFailedJob`, `testReturnsFalseWhenJobNotFound`.
+- **`tests/Integration/QueueJobsTest.php`**
+  - **Ne İşe Yarar**: **İş Kuyruğu Jobs Entegrasyon Testi** (86 satır, 5 test); İş Kuyruğu Jobs bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSendEmailNotificationJobExecution`, `testDeliverWebhookJobExecution`, `testGenerateSitemapJobExecution`, `testIndexThreadInSearchJobExecution`, `testProcessMediaUploadJobExecution`.
+- **`tests/Integration/QueueRuntimeContractTest.php`**
+  - **Ne İşe Yarar**: **İş Kuyruğu Runtime Contract Entegrasyon Testi** (78 satır, 2 test); İş Kuyruğu Runtime Contract bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testFileQueueKeepsDelayedJobsUnavailable`, `testWorkerStopsAtResourceLimitAndRecordsHeartbeat`.
+- **`tests/Integration/QueueWorkerContractTest.php`**
+  - **Ne İşe Yarar**: **İş Kuyruğu Kuyruk İşçisi Contract Entegrasyon Testi** (186 satır, 3 test); İş Kuyruğu Kuyruk İşçisi Contract bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testWorkerProcessesJobsAndStopsAtMaxJobs`, `testWorkerStopsWhenMaxSecondsReached`, `testWorkerHandlesFailingJobAndRecordsFailedJob`.
+- **`tests/Integration/QueueWorkerGracefulShutdownTest.php`**
+  - **Ne İşe Yarar**: **İş Kuyruğu Kuyruk İşçisi Graceful Shutdown Entegrasyon Testi** (32 satır, 2 test); İş Kuyruğu Kuyruk İşçisi Graceful Shutdown bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testWorkerCanBeGracefullyStopped`, `testWorkerDetectsMemoryExceeded`.
+- **`tests/Integration/QueueWorkerTest.php`**
+  - **Ne İşe Yarar**: **İş Kuyruğu Kuyruk İşçisi Entegrasyon Testi** (197 satır, 5 test); İş Kuyruğu Kuyruk İşçisi bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSyncQueueDriverInstantExecution`, `testFileQueueDriverAndWorkerWithRetryAndDLQ`, `testMaxBackoffSecondsIsEnforced`, `testPriorityQueuesArraySupport`, `testDeadLetterQueueReceivesExhaustedJob`.
+- **`tests/Integration/RecoveryCodeServiceTest.php`**
+  - **Ne İşe Yarar**: **Recovery Code Service Entegrasyon Testi** (56 satır, 3 test); Recovery Code Service bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testGenerateCodesCreatesSpecifiedAmountOfUniqueCodes`, `testVerifyAndConsumeValidCodeOnce`, `testInvalidCodeIsRejected`.
+- **`tests/Integration/RedisCacheDriverBatchTest.php`**
+  - **Ne İşe Yarar**: **Redis Önbellek Driver Batch Entegrasyon Testi** (42 satır, 2 test); Redis Önbellek Driver Batch bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testFallbackBatchMethodsReturnExpectedShapes`, `testPingAndReconnectOnDisconnectedDriver`.
+- **`tests/Integration/RepositoryPatternTest.php`**
+  - **Ne İşe Yarar**: **Repository Pattern Entegrasyon Testi** (76 satır, 2 test); Repository Pattern bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testThreadRepositoryOperations`, `testUserRepositoryOperations`.
+- **`tests/Integration/RestApiAdminTest.php`**
+  - **Ne İşe Yarar**: **Rest Api Yönetim Paneli Entegrasyon Testi** (86 satır, 2 test); Rest Api Yönetim Paneli bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testThreadApiControllerIndexAndStore`, `testAdminDashboardControllerStats`.
+- **`tests/Integration/RestApiExpandedTest.php`**
+  - **Ne İşe Yarar**: **Rest Api Expanded Entegrasyon Testi** (145 satır, 3 test); Rest Api Expanded bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testCategoryCrudApi`, `testThreadAndPostCrudApi`, `testAuthAndNotificationApi`.
+- **`tests/Integration/RoadmapV22FeaturesTest.php`**
+  - **Ne İşe Yarar**: **Roadmap V22 Features Entegrasyon Testi** (137 satır, 6 test); Roadmap V22 Features bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testReputationQuestsPurchasesAndEntitlementsPersist`, `testSearchMissesFeedAnalyticsOpportunities`, `testProgressiveLoginProtectionAndRemoteSessionRevocation`, `testQueueBulkDeleteAndThresholdState`, `testHtmxPwaResponsiveMediaAndSemanticSignalsAreAvailable`, ....
+- **`tests/Integration/RoleBadgeDesignerTest.php`**
+  - **Ne İşe Yarar**: **Rol Rozet Designer Entegrasyon Testi** (62 satır, 2 test); Rol Rozet Designer bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testStoreRoleParsesAdvancedBadgeDesignPayload`, `testRoleEntityExtractsBadgeDesignData`.
+- **`tests/Integration/RouteAndConfigCacheTest.php`**
+  - **Ne İşe Yarar**: **Route And Config Önbellek Entegrasyon Testi** (167 satır, 6 test); Route And Config Önbellek bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testRouteCompilationAndLoadingFromCache`, `testConfigCompilationAndLoadingFromCache`, `testRouteCacheAndClearCommandsExecuteSuccessfully`, `testConfigCacheAndClearCommandsExecuteSuccessfully`, `testContainerCompilationAndLoadingFromCache`, ....
+- **`tests/Integration/RouteRegistrationIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Route Registration Integration Entegrasyon Testi** (37 satır, 1 test); Route Registration Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testWebAndApiRoutesLoadedAndResolvable`.
+- **`tests/Integration/Routing/ExhaustiveRouteMatrixContractTest.php`**
+  - **Ne İşe Yarar**: **Exhaustive Route Matrix Contract Entegrasyon Testi** (151 satır, 9 test); Exhaustive Route Matrix Contract bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testRouteRegistryContainsCompleteRouteCatalog`, `testEveryRouteHasValidStructureAndCallableHandler`, `testThreadsSummarizeRouteContract`, `testMetricsRouteContract`, `testCustomPagesShowRouteContract`, ....
+- **`tests/Integration/ScheduledPublicationTest.php`**
+  - **Ne İşe Yarar**: **Scheduled Publication Entegrasyon Testi** (149 satır, 2 test); Scheduled Publication bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testCreateThreadWithFuturePublishAtSetsScheduledStatus`, `testPublishScheduledContentPublishesDueThreadsAndAnnouncements`.
+- **`tests/Integration/Scheduler/DistributedSchedulerLeaseTest.php`**
+  - **Ne İşe Yarar**: **Distributed Scheduler Lease Entegrasyon Testi** (105 satır, 3 test); Distributed Scheduler Lease bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testAcquireAndRenewLease`, `testTaskExecutionDeduplicationInSameSlot`, `testTaskExecutionFailureAuditLogged`.
+- **`tests/Integration/SchemaBuilderTest.php`**
+  - **Ne İşe Yarar**: **Schema Builder Entegrasyon Testi** (113 satır, 5 test); Schema Builder bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSqliteCreateTableCompilation`, `testMariadbCreateTableCompilation`, `testPostgresqlCreateTableCompilation`, `testArrayDefinitionImport`, `testForeignKeysCompilation`.
+- **`tests/Integration/SchemaDriftInspectorTest.php`**
+  - **Ne İşe Yarar**: **Schema Drift Inspector Entegrasyon Testi** (72 satır, 2 test); Schema Drift Inspector bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testInspectorReportsMissingTableWithoutChangingSchema`, `testInspectorReportsMissingColumnsAndAcceptsMatchingSchema`.
+- **`tests/Integration/Search/DatabaseSearchFallbackTest.php`**
+  - **Ne İşe Yarar**: **Veritabanı Arama Fallback Entegrasyon Testi** (83 satır, 4 test); Veritabanı Arama Fallback bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testLimitClampingEnforcesBoundsBetween1And100`, `testIndexMappingAndHighlightGenerationForThreads`, `testIndexMappingForPostsAndUsers`, `testNonMatchingQueryReturnsEmptyArray`.
+- **`tests/Integration/Search/SearchAccuracyTest.php`**
+  - **Ne İşe Yarar**: **Arama Accuracy Entegrasyon Testi** (201 satır, 3 test); Arama Accuracy bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSearchThreadCalculatesPageUsingThreadPostsPerPage`, `testSearchForumDirectlyLinksToMatchingReplyPost`, `testSearchThreadWithInvalidThreadIdReturnsWarning`.
+- **`tests/Integration/Search/SearchManagerFallbackIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Arama Manager Fallback Integration Entegrasyon Testi** (105 satır, 3 test); Arama Manager Fallback Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testPrimaryDriverReturnsResultsDirectly`, `testFallbackToSqlWhenDriverFailsOrReturnsEmpty`, `testIndexBatchChunksDocumentsAppropriately`.
+- **`tests/Integration/Search/SearchResultsControllerIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Arama Results Controller Integration Entegrasyon Testi** (245 satır, 8 test); Arama Results Controller Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testEmptyQueryReturns200InitialStateHtml`, `testInvalidQueryFormatOrScopeReturns422`, `testInaccessibleThreadReturns404`, `testPaginationWith45ResultsRenders3PagesHtmlAndRedirectsExcessivePage`, `testCategoryFilterAndSortContract`, ....
+- **`tests/Integration/SearchEngineExpandedTest.php`**
+  - **Ne İşe Yarar**: **Arama Engine Expanded Entegrasyon Testi** (72 satır, 3 test); Arama Engine Expanded bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSearchEngineQueriesThreadsAndPosts`, `testSearchEngineHighlighting`, `testSearchEngineEmptyResults`.
+- **`tests/Integration/SearchStorageNotificationsTest.php`**
+  - **Ne İşe Yarar**: **Arama Depolama Bildirimler Entegrasyon Testi** (95 satır, 3 test); Arama Depolama Bildirimler bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSearchSqlFallbackWhenMeiliOffline`, `testLocalDriverStorageAndHardening`, `testMultiChannelNotificationSend`.
+- **`tests/Integration/SeasonHubApiIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Season Hub Api Integration Entegrasyon Testi** (152 satır, 4 test); Season Hub Api Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testCurrentSeasonEndpoint`, `testScheduleEndpoint`, `testCalendarIcsEndpoint`, `testWatchlistEndpoints`.
+- **`tests/Integration/SeasonHubServiceIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Season Hub Service Integration Entegrasyon Testi** (122 satır, 3 test); Season Hub Service Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testCreateSeasonAndRetrieveCurrent`, `testAddScheduleAndGroupingByDay`, `testWatchlistManagementAndIcsExport`.
+- **`tests/Integration/Security/AccessMatrixBoundaryTest.php`**
+  - **Ne İşe Yarar**: **Access Matrix Boundary Entegrasyon Testi** (368 satır, 6 test); Access Matrix Boundary bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testUserCannotUpdateAnotherUsersThreadWithoutPermission`, `testModeratorCanUpdateOthersThreadWithPermission`, `testPinAndLockChangesRequireExplicitPermissions`, `testSearchSqlFallbackNeverExposesSensitiveUserFields`, `testPrivateThreadAccessBoundaryEnforcesRoleAndOwnership`, ....
+- **`tests/Integration/Security/AdminApiAuthorizationHardeningTest.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Api Yetkilendirme Hardening Entegrasyon Testi** (125 satır, 4 test); Yönetim Paneli Api Yetkilendirme Hardening bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testRegularMemberIsDeniedAccessToAdminModerationReports`, `testModeratorIsGrantedAccessToAdminModerationReports`, `testRegularMemberCannotReviewClubs`, `testRegularMemberCannotAccessKnowledgeBaseAdminQueue`.
+- **`tests/Integration/Security/CorsCredentialsWildcardTest.php`**
+  - **Ne İşe Yarar**: **CORS Politikası Credentials Wildcard Entegrasyon Testi** (119 satır, 4 test); CORS Politikası Credentials Wildcard bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testWildcardOriginsRejectsUntrustedOriginWhenCredentialsEnabled`, `testEmptyOriginAllowlistRejectsCrossOriginRequest`, `testExplicitAllowedOriginIsPermittedWithCredentials`, `testWildcardOriginPermittedWhenCredentialsDisabled`.
+- **`tests/Integration/Security/ExtensionSignerTest.php`**
+  - **Ne İşe Yarar**: **Uzantı/Eklenti Signer Entegrasyon Testi** (124 satır, 4 test); Uzantı/Eklenti Signer bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testGenerateKeyPairAndSignVerify`, `testVerificationFailsWhenFileTampered`, `testVerificationFailsForRevokedKey`, `testSignCommandPreservesCompleteManifest`.
+- **`tests/Integration/Security/FailClosedAuthorizationTest.php`**
+  - **Ne İşe Yarar**: **Fail Closed Yetkilendirme Entegrasyon Testi** (75 satır, 3 test); Fail Closed Yetkilendirme bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testKnowledgeBaseEnsureAdminAccessFailsClosedWhenAuthorizationServiceMissing`, `testClubReviewFailsClosedWhenAuthorizationServiceMissing`, `testAdminModerationFailsClosedWhenAuthorizationServiceMissing`.
+- **`tests/Integration/Security/JwtRevocationSecurityTest.php`**
+  - **Ne İşe Yarar**: **JWT Token Revocation Güvenlik Entegrasyon Testi** (44 satır, 2 test); JWT Token Revocation Güvenlik bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testTokenContainsJtiAndValidatesNormally`, `testRevokingJtiInvalidatesToken`.
+- **`tests/Integration/Security/PackageASecurityHardeningTest.php`**
+  - **Ne İşe Yarar**: **Package A Güvenlik Hardening Entegrasyon Testi** (298 satır, 11 test); Package A Güvenlik Hardening bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testGuestReceivesGuestRoleInTenantContextMiddleware`, `testGuestDoesNotReceiveStaffLimitsInRateLimiterMiddleware`, `testGuestDoesNotReceiveBypassInThreadPostViewAssembler`, `testPermissionMiddlewareFailsClosedWhenAuthorizationIsNull`, `testWebPermissionEnforcerMiddlewareFailsClosedWhenAuthorizationIsNull`, ....
+- **`tests/Integration/Security/PermissionSynchronizerTest.php`**
+  - **Ne İşe Yarar**: **İzin Synchronizer Entegrasyon Testi** (144 satır, 4 test); İzin Synchronizer bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testInitialSyncAndIdempotentSecondSync`, `testUnknownPermissionsArePreserved`, `testGuestRoleCanCreateThreadsAndPosts`, `testLegacyAliasRoleAssignmentsAreCopiedToCanonical`.
+- **`tests/Integration/Security/PermissionSystemComprehensiveIntegrationTest.php`**
+  - **Ne İşe Yarar**: **İzin System Comprehensive Integration Entegrasyon Testi** (193 satır, 6 test); İzin System Comprehensive Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testRegistryCoreAndPluginCapabilitiesDiscovery`, `testSynchronizerIdempotencyAndUnknownPermissionPreservation`, `testSynchronizerLegacyAliasAssignmentMigration`, `testPrincipalAuthorizationWithEnumsAndAliases`, `testCompoundPermissionImplicationGrantsChildPermissions`, ....
+- **`tests/Integration/Security/ReverseProxyAndCspSecurityTest.php`**
+  - **Ne İşe Yarar**: **Reverse Proxy And Csp Güvenlik Entegrasyon Testi** (224 satır, 10 test); Reverse Proxy And Csp Güvenlik bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testIsHttpsWithDirectHttps`, `testIsHttpsWithTrustedProxyXForwardedProto`, `testIsHttpsWithUntrustedProxyRejectsXForwardedProto`, `testIsHttpsWithFrontEndHttpsAndXForwardedSsl`, `testIsHttpsWithCloudflareVisitorScheme`, ....
+- **`tests/Integration/Security/SessionFingerprintSecurityTest.php`**
+  - **Ne İşe Yarar**: **Oturum Fingerprint Güvenlik Entegrasyon Testi** (93 satır, 2 test); Oturum Fingerprint Güvenlik bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testMatchingFingerprintPassesThroughMiddleware`, `testMismatchedFingerprintRevokesSessionAndRedirects`.
+- **`tests/Integration/Security/SvgSanitizerSecurityTest.php`**
+  - **Ne İşe Yarar**: **Svg Sanitizer Güvenlik Entegrasyon Testi** (56 satır, 4 test); Svg Sanitizer Güvenlik bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testCleansScriptTagsFromSvg`, `testStripsInlineEventHandlersFromSvg`, `testSanitizerHelperSupportsSvgContext`, `testFileUploadSanitizerValidatesAndCleansSvg`.
+- **`tests/Integration/Security/SystemWideAuthorizationHardeningTest.php`**
+  - **Ne İşe Yarar**: **System Wide Yetkilendirme Hardening Entegrasyon Testi** (315 satır, 12 test); System Wide Yetkilendirme Hardening bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testRoutePolicyCompilerEnforcesStrictMiddlewareOrdering`, `testRoutePolicyCompilerFailsClosedOnUnknownAuthPolicy`, `testRoutePolicyPipelineFailsClosedOnUnresolvableMiddleware`, `testPermissionMiddlewareDeniesAnonymousUser`, `testPermissionMiddlewareEnforcesGranularPermissionAndSetsGrantedAttribute`, ....
+- **`tests/Integration/SecurityDeepVerificationTest.php`**
+  - **Ne İşe Yarar**: **Güvenlik Deep Verification Entegrasyon Testi** (149 satır, 13 test); Güvenlik Deep Verification bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testIntrusionDetectionSystemDetectsXssAndSqlInjection`, `testPathSanitizerNullByteAndStreamWrapperProtection`, `testPathSanitizerCleansRelativePath`, `testPathSanitizerSanitizeFilename`, `testSqlInjectionGuardInspectsUnionSelect`, ....
+- **`tests/Integration/SecurityHardeningTest.php`**
+  - **Ne İşe Yarar**: **Güvenlik Hardening Entegrasyon Testi** (207 satır, 12 test); Güvenlik Hardening bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testPathSanitizerStripsTraversalSequences`, `testXssFilterStripsScriptTagsAndEventHandlers`, `testLocalDriverPreventsPathTraversal`, `testThemeManagerSanitizesTemplateNamesAgainstLfi`, `testTranslatorPreventsLfiInLanguageGroup`, ....
+- **`tests/Integration/SecuritySessionGdprTest.php`**
+  - **Ne İşe Yarar**: **Güvenlik Oturum Gdpr Entegrasyon Testi** (58 satır, 2 test); Güvenlik Oturum Gdpr bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSessionManagerLifecycleAndRevocation`, `testGdprExportAndAnonymization`.
+- **`tests/Integration/Seo/HeadMetadataIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Head Metadata Integration Entegrasyon Testi** (181 satır, 4 test); Head Metadata Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testTenantMetadataIsolation`, `testSingleCanonicalTitleAndDescription`, `testPaginatedSeoTitleAndCanonical`, `testRestrictedContentCannotBeIndexed`.
+- **`tests/Integration/Seo/SeoDataPreloaderTest.php`**
+  - **Ne İşe Yarar**: **SEO Data Preloader Entegrasyon Testi** (69 satır, 4 test); SEO Data Preloader bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testPreloadThreadSeoBatch`, `testPreloadCategorySeoBatch`, `testPreloadUsersBatch`, `testEmptyIdsReturnEmptyArray`.
+- **`tests/Integration/Seo/SeoTestSeederTest.php`**
+  - **Ne İşe Yarar**: **SEO Test Seeder Entegrasyon Testi** (38 satır, 1 test); SEO Test Seeder bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSeedAllCreatesDataAcrossTenants`.
+- **`tests/Integration/Seo/SitemapPublisherTest.php`**
+  - **Ne İşe Yarar**: **Site Haritası Publisher Entegrasyon Testi** (92 satır, 3 test); Site Haritası Publisher bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testPublishAndGetSitemap`, `testAtomicUpdateRetainsDataOnSubsequentWrite`, `testTenantIsolation`.
+- **`tests/Integration/SeoSystemTest.php`**
+  - **Ne İşe Yarar**: **SEO System Entegrasyon Testi** (75 satır, 2 test); SEO System bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSitemapGeneratorCreatesValidXml`, `testRobotsControllerReturnsValidResponse`.
+- **`tests/Integration/ServiceProvidersTest.php`**
+  - **Ne İşe Yarar**: **Service Providers Entegrasyon Testi** (89 satır, 5 test); Service Providers bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testDatabaseServiceProviderRegistersConnectionAndEntityManager`, `testQueueServiceProviderRegistersQueueInterface`, `testSearchServiceProviderRegistersSearchManager`, `testBroadcastServiceProviderRegistersBroadcastManager`, `testAuthServiceProviderRegistersRbacEngineAndGate`.
+- **`tests/Integration/Services/RemoteImageImporterIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Remote Görsel Importer Integration Entegrasyon Testi** (69 satır, 4 test); Remote Görsel Importer Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testRejectsInvalidUrl`, `testRejectsHttpNonSslUrl`, `testRejectsPrivateIp`, `testRejectsLocalhost`.
+- **`tests/Integration/SharedHostingAndDemoModeTest.php`**
+  - **Ne İşe Yarar**: **Shared Hosting And Demo Mode Entegrasyon Testi** (83 satır, 4 test); Shared Hosting And Demo Mode bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testApacheHtaccessFilesExist`, `testDemoModeMiddlewareBlocksMutations`, `testCustom404PageRendering`, `testSuperAdminGuardOnSettingsStore`.
+- **`tests/Integration/SiteSeoPluginTest.php`**
+  - **Ne İşe Yarar**: **Site SEO Eklenti Entegrasyon Testi** (93 satır, 2 test); Site SEO Eklenti bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSiteSeoPluginLifecycleAndMetadata`, `testSiteSeoSettingsCrudAndHeadHook`.
+- **`tests/Integration/SocialMediaPluginTest.php`**
+  - **Ne İşe Yarar**: **Social Medya Eklenti Entegrasyon Testi** (106 satır, 4 test); Social Medya Eklenti bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSocialMediaPluginMetadata`, `testPluginBootAndHookAttachment`, `testPluginDetachmentSuppressesRendering`, `testPluginAdminServiceLoadsAndDetachesSocialPlugin`.
+- **`tests/Integration/SocialSystem/DmPrivacyEnforcementTest.php`**
+  - **Ne İşe Yarar**: **Dm Gizlilik Enforcement Entegrasyon Testi** (138 satır, 4 test); Dm Gizlilik Enforcement bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSendDmAllowedWhenPrivacyEveryone`, `testSendDmBlockedWhenPrivacyNobody`, `testSendDmBlockedWhenPrivacyFriendsAndNotFriends`, `testSendDmAllowedWhenPrivacyFriendsAndAreFriends`.
+- **`tests/Integration/SocialSystem/FollowerNotificationTest.php`**
+  - **Ne İşe Yarar**: **Takipçi Bildirim Entegrasyon Testi** (110 satır, 2 test); Takipçi Bildirim bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testFollowersReceiveThreadNotification`, `testFollowersReceivePostNotification`.
+- **`tests/Integration/SocialSystem/PdoSocialRepositoriesTest.php`**
+  - **Ne İşe Yarar**: **Pdo Social Repositories Entegrasyon Testi** (181 satır, 4 test); Pdo Social Repositories bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testFollowAndUnfollowFlow`, `testFriendshipFlowAndResendAfterRejection`, `testProfileVisitorRepository`, `testUserPrivacySettingRepository`.
+- **`tests/Integration/SocialSystem/SocialApiControllerTest.php`**
+  - **Ne İşe Yarar**: **Social Api Controller Entegrasyon Testi** (407 satır, 9 test); Social Api Controller bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testFollowAndUnfollowEndpoints`, `testFriendRequestRejectResendAndAcceptFlow`, `testFriendsPrivacyEndpoint`, `testPrivacyAndBirthdayUpdateEndpoints`, `testVisitorsEndpoint`, ....
+- **`tests/Integration/Storage/ImageProcessorIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Görsel Processor Integration Entegrasyon Testi** (126 satır, 6 test); Görsel Processor Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testThumbnailGenerationProducesTargetFile`, `testWatermarkGracefullyHandlesGdAvailability`, `testWebpConversion`, `testSignedUrlGenerationAndVerification`, `testCdnUrlFormatting`, ....
+- **`tests/Integration/Storage/LqipProcessorIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Lqip Processor Integration Entegrasyon Testi** (54 satır, 2 test); Lqip Processor Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testGenerateLqipReturnsValidDataUri`, `testGenerateLqipReturnsNullOnNonExistentFile`.
+- **`tests/Integration/StorageQueueRealtimeDeepTest.php`**
+  - **Ne İşe Yarar**: **Depolama İş Kuyruğu Realtime Deep Entegrasyon Testi** (139 satır, 6 test); Depolama İş Kuyruğu Realtime Deep bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testLocalDriverSaveReadDelete`, `testS3CompatibleDriverMockStorage`, `testImageProcessorThumbnailAndOptimize`, `testQueueWorkerProcessesFileQueueJob`, `testRealtimePresenceTrackerAndBroadcastManager`, ....
+- **`tests/Integration/SubCommunityApiIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Sub Community Api Integration Entegrasyon Testi** (155 satır, 2 test); Sub Community Api Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testCreateAndShowCommunity`, `testJoinLeaveAndReputation`.
+- **`tests/Integration/SubCommunityRoleHierarchyTest.php`**
+  - **Ne İşe Yarar**: **Sub Community Rol Hierarchy Entegrasyon Testi** (105 satır, 3 test); Sub Community Rol Hierarchy bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testLeaderCanPromoteMemberToModerator`, `testNonLeaderCannotChangeRoles`, `testInvalidRoleReturnsValidationError`.
+- **`tests/Integration/SuperAdminAndAdminModulesTest.php`**
+  - **Ne İşe Yarar**: **Super Yönetim Paneli And Modules Entegrasyon Testi** (212 satır, 7 test); Super Yönetim Paneli And Modules bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSuperAdminGuardCentralFunction`, `testDataTableComponentRendersTableSkeleton`, `testDataTableComponentPaginationAndFormatter`, `testSettingsSchemaManagerGetSchemaAndUpdates`, `testAdminModuleControllersRespond200`, ....
+- **`tests/Integration/Template/TwigManuxComponentTest.php`**
+  - **Ne İşe Yarar**: **Twig Şablon Manux Component Entegrasyon Testi** (139 satır, 7 test); Twig Şablon Manux Component bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testManuxTopicsAliasRendersThreadListComponent`, `testManuxTopicsClampsLimitsBetweenOneAndFifty`, `testComponentFunctionRendersRegisteredComponent`, `testComponentFunctionReturnsEmptyStringForMissingComponent`, `testSlotFunctionRendersSlotHandlersDeterministically`, ....
+- **`tests/Integration/Tenancy/CrossTenantIsolationTest.php`**
+  - **Ne İşe Yarar**: **Cross Kiracı (Multi-Tenant) Isolation Entegrasyon Testi** (147 satır, 6 test); Cross Kiracı (Multi-Tenant) Isolation bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testTenantContextLifecycle`, `testTenantScopedQueryBuilderSqlGeneration`, `testCrossTenantReadIsolation`, `testCrossTenantWriteAndMutationIsolation`, `testTenantScopedQueryBuilderAutoInjectsTenantOnInsert`, ....
+- **`tests/Integration/TenantRepositoryIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Kiracı (Multi-Tenant) Repository Integration Entegrasyon Testi** (72 satır, 2 test); Kiracı (Multi-Tenant) Repository Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testTenantSaveAndFind`, `testTenantMembershipSaveAndFind`.
+- **`tests/Integration/TestDatabaseLifecycleTest.php`**
+  - **Ne İşe Yarar**: **Test Veritabanı Lifecycle Entegrasyon Testi** (32 satır, 2 test); Test Veritabanı Lifecycle bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testFirstTestCanMutateItsDatabase`, `testNextTestReceivesFreshSeededDatabase`.
+- **`tests/Integration/TestRunnerExitCodeTest.php`**
+  - **Ne İşe Yarar**: **Test Runner Exit Code Entegrasyon Testi** (22 satır, 1 test); Test Runner Exit Code bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testFailingTestReturnsNonZeroExitCode`.
+- **`tests/Integration/Theme/ModularTwigThemeSystemTest.php`**
+  - **Ne İşe Yarar**: **Modular Twig Şablon Tema System Entegrasyon Testi** (234 satır, 4 test); Modular Twig Şablon Tema System bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testTwigNamespacesAndTemplateInheritanceWorkWithoutBasenameCollision`, `testSandboxBlocksSensitiveObjectPropertiesAndMagicProperties`, `testComponentAndPartialTwigOverridesSwitchCleanlyAtRuntime`, `testPreviewTokenQueryAndStyleLoaderDynamicThemeAssets`.
+- **`tests/Integration/Theme/ThemeIndependenceTest.php`**
+  - **Ne İşe Yarar**: **Tema Independence Entegrasyon Testi** (53 satır, 4 test); Tema Independence bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testZenithThemeUsesTheV5BaseContract`, `testZenithThemeFallsBackToTheDefaultTemplateContract`, `testLightThemeFallsBackToExplicitParentDefault`, `testLegacyThemeWithoutV5ContractIsUnavailable`.
+- **`tests/Integration/Theme/ThemeV5LifecycleTest.php`**
+  - **Ne İşe Yarar**: **Tema V5 Lifecycle Entegrasyon Testi** (237 satır, 5 test); Tema V5 Lifecycle bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSignedPreviewTokenActivatesPreviewAndRejectsExpiredOrMismatchedSubject`, `testActiveThemeTwigComponentOverrideTakesPrecedenceOverPhpComponentClass`, `testLoadPartialRendersChildThemeTwigOverrideViaTemplateEngine`, `testAtomicActivationRollsBackWhenChildThemeHasInvalidTwigOverride`, `testZenithReferenceThemeProvidesTwigOverridesAndPassesDevAndContractsCommands`.
+- **`tests/Integration/ThemeEngineTest.php`**
+  - **Ne İşe Yarar**: **Tema Engine Entegrasyon Testi** (56 satır, 2 test); Tema Engine bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testThemeManagerGetAvailableThemes`, `testThemeCustomizerSaveAndGenerateCss`.
+- **`tests/Integration/ThemeMarketplaceAndCompilerTest.php`**
+  - **Ne İşe Yarar**: **Tema Eklenti/Tema Mağazası And Compiler Entegrasyon Testi** (114 satır, 5 test); Tema Eklenti/Tema Mağazası And Compiler bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testThemeMarketplaceClientGetFeatured`, `testThemeMarketplaceAndLicensingAreExplicitlyDisabledWithoutProviders`, `testThemeLicensingEngineVerification`, `testThemeCompilerOutput`, `testThemeMarketplaceApiControllerEndpoints`.
+- **`tests/Integration/ThemePackageInstallerSecurityTest.php`**
+  - **Ne İşe Yarar**: **Tema Package Kurulum Sihirbazı Güvenlik Entegrasyon Testi** (105 satır, 2 test); Tema Package Kurulum Sihirbazı Güvenlik bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testInstallerRejectsZipSlipEntries`, `testInstallerExtractsValidatedFilesWithinThemeDirectory`.
+- **`tests/Integration/ThemeV5ContractTest.php`**
+  - **Ne İşe Yarar**: **Tema V5 Contract Entegrasyon Testi** (249 satır, 11 test); Tema V5 Contract bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testTwigOverrideAndBaseFallbackUseOneResolver`, `testTokensAndTypedSettingsFollowThemeContract`, `testDeclarativeComponentRendersThroughThemeOverride`, `testPackageValidatorRejectsPhpFiles`, `testScaffolderCreatesScriptlessTwigTheme`, ....
+- **`tests/Integration/ThreadCanonicalRoutingTest.php`**
+  - **Ne İşe Yarar**: **Konu Kanonik URL Routing Entegrasyon Testi** (272 satır, 7 test); Konu Kanonik URL Routing bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testThreadCreationGeneratesDeterministicSlugWithId`, `testCanonicalSlugAccessReturns200`, `testLegacyIdRedirects301ToCanonicalSlugInSingleStep`, `testOutdatedTitleSlugRedirects301ToCurrentCanonicalSlug`, `testRedirectPreservesQueryParams`, ....
+- **`tests/Integration/ThreadModerationCqrsTest.php`**
+  - **Ne İşe Yarar**: **Konu Moderasyon Cqrs Entegrasyon Testi** (186 satır, 4 test); Konu Moderasyon Cqrs bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testMoveThreadCommand`, `testSplitThreadCommand`, `testMergeThreadsCommand`, `testMergeSameThreadThrowsValidationException`.
+- **`tests/Integration/ThreadRatingBayesianTest.php`**
+  - **Ne İşe Yarar**: **Konu Rating Bayesian Entegrasyon Testi** (122 satır, 4 test); Konu Rating Bayesian bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testRateThreadCalculatesBayesianRating`, `testChangingUserRatingUpdatesSumCorrectly`, `testInvalidRatingOutOfRangeThrowsValidationException`, `testThreadRatingApiControllerEndpoints`.
+- **`tests/Integration/ThreadSeoPluginTest.php`**
+  - **Ne İşe Yarar**: **Konu SEO Eklenti Entegrasyon Testi** (113 satır, 3 test); Konu SEO Eklenti bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testThreadSeoPluginLifecycleAndMetadata`, `testThreadSeoMetadataCrudAndHeadHook`, `testAutomaticSeoGenerationAndSleekFormFields`.
+- **`tests/Integration/ThreadSolutionSingleSourceTest.php`**
+  - **Ne İşe Yarar**: **Konu Solution Single Source Entegrasyon Testi** (233 satır, 4 test); Konu Solution Single Source bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSolvedStatusDerivedStrictlyFromUndeletedSolutionPost`, `testThreadListEnricherPopulatesIsSolvedInBatch`, `testIndexFilteredByStatusSolvedDoesNotFailOnNonExistentColumn`, `testSolutionCardDoesNotEscapeHtmlTagsIntoVisibleText`.
+- **`tests/Integration/ThreadSubscriptionLevelTest.php`**
+  - **Ne İşe Yarar**: **Konu Abonelik Level Entegrasyon Testi** (111 satır, 3 test); Konu Abonelik Level bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testGetSubscriptionReturnsNormalWhenNotSubscribed`, `testUpdateSubscriptionLevel`, `testUnauthorizedThrowsException`.
+- **`tests/Integration/TracingMiddlewareTest.php`**
+  - **Ne İşe Yarar**: **Tracing Middleware Entegrasyon Testi** (143 satır, 4 test); Tracing Middleware bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testGeneratesTraceAndSpanWhenMissing`, `testPropagatesIncomingTraceHeaders`, `testParsesW3CTraceparentHeader`, `testPropagatesToLoggerWhenAvailable`.
+- **`tests/Integration/TwoFactorAuthPluginTest.php`**
+  - **Ne İşe Yarar**: **Two Factor Kimlik Doğrulama Eklenti Entegrasyon Testi** (110 satır, 3 test); Two Factor Kimlik Doğrulama Eklenti bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testTwoFactorPluginLifecycle`, `testTwoFactorServiceCrudAndSecretGeneration`, `testTwoFactorAuthControllerFlow`.
+- **`tests/Integration/TwoFactorRegenerateCodesTest.php`**
+  - **Ne İşe Yarar**: **Two Factor Regenerate Codes Entegrasyon Testi** (42 satır, 1 test); Two Factor Regenerate Codes bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testRegeneratingCodesInvalidatesAllOldCodes`.
+- **`tests/Integration/UnifiedSearchApiIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Unified Arama Api Integration Entegrasyon Testi** (65 satır, 2 test); Unified Arama Api Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testSearchOmniEndpointWithResults`, `testSearchOmniEndpointEmptyQuery`.
+- **`tests/Integration/UnifiedSearchIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Unified Arama Integration Entegrasyon Testi** (52 satır, 1 test); Unified Arama Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testUnifiedSearchFindsThreadAndAnimeMatches`.
+- **`tests/Integration/UserBlockApiTest.php`**
+  - **Ne İşe Yarar**: **Kullanıcı Engelleme Api Entegrasyon Testi** (205 satır, 8 test); Kullanıcı Engelleme Api bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testRoutesAreDefinedInProvider`, `testPluginRegistersUserBlocksRoutesOnRouter`, `testListReturnsEmptyArrayWhenUnauthenticated`, `testListReturnsBlockedUserIdsForAuthenticatedUser`, `testBlockRequiresAuthentication`, ....
+- **`tests/Integration/UserProfileSlugAccessTest.php`**
+  - **Ne İşe Yarar**: **Kullanıcı Profil Slug Access Entegrasyon Testi** (126 satır, 6 test); Kullanıcı Profil Slug Access bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testProfileAccessWithValidUsernameAndIdReturns200`, `testProfileAccessWithPureIdFailsWith404`, `testProfileAccessWithCompositeSlug`, `testProfileAccessWithMismatchedUsernameRedirects301`, `testProfileAccessWithNonExistentIdReturns404`, ....
+- **`tests/Integration/UserSettingsContainerResolutionTest.php`**
+  - **Ne İşe Yarar**: **Kullanıcı Ayarlar Container Resolution Entegrasyon Testi** (105 satır, 2 test); Kullanıcı Ayarlar Container Resolution bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testContainerCanResolveUserSettingsWebController`, `testProfilePageRendersThreadsAndPostsWithAvatars`.
+- **`tests/Integration/UserSettingsIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Kullanıcı Ayarlar Integration Entegrasyon Testi** (309 satır, 5 test); Kullanıcı Ayarlar Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testDataProviderAggregatesUserDataAndCounts`, `testPatchProfileUpdatesFieldsAndIncrementsVersion`, `testPatchProfileRejectsConcurrencyConflict`, `testRemoveAvatarAndCover`, `testWebControllerRendersPages`.
+- **`tests/Integration/ValidationRulesExpandedTest.php`**
+  - **Ne İşe Yarar**: **Validation Rules Expanded Entegrasyon Testi** (95 satır, 1 test); Validation Rules Expanded bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testExpandedValidationRules`.
+- **`tests/Integration/View/PostbitMetadataRenderingTest.php`**
+  - **Ne İşe Yarar**: **Postbit Metadata Rendering Entegrasyon Testi** (59 satır, 2 test); Postbit Metadata Rendering bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testPostbitCssContainsOptimizedTrapezoidAndOutfitFont`, `testPostbitTemplateIncludesTitleTooltipForJoinDate`.
+- **`tests/Integration/VotingAndBookmarkTest.php`**
+  - **Ne İşe Yarar**: **Voting And Yer İmi Entegrasyon Testi** (89 satır, 2 test); Voting And Yer İmi bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testVotingSystem`, `testBookmarkAndSubscriptionToggle`.
+- **`tests/Integration/WatchPartyApiIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Watch Party Api Integration Entegrasyon Testi** (120 satır, 2 test); Watch Party Api Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testCreateShowAndIndexParties`, `testJoinSyncAndChatFlow`.
+- **`tests/Integration/WatchPartyServiceIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Watch Party Service Integration Entegrasyon Testi** (77 satır, 2 test); Watch Party Service Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testCreatePartyAndJoin`, `testSyncPlaybackStateAndSendChat`.
+- **`tests/Integration/Web/BookmarksAndSubscriptionsTest.php`**
+  - **Ne İşe Yarar**: **Yer İmleri And Abonelikler Entegrasyon Testi** (135 satır, 6 test); Yer İmleri And Abonelikler bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testBookmarksControllerRedirectsGuests`, `testSubscriptionsControllerRedirectsGuests`, `testBookmarksControllerRendersEmptyState`, `testSubscriptionsControllerRendersEmptyState`, `testBookmarksControllerRendersBookmarkedThreads`, ....
+- **`tests/Integration/Web/LogoutAuthorizationTest.php`**
+  - **Ne İşe Yarar**: **Çıkış Yetkilendirme Entegrasyon Testi** (107 satır, 3 test); Çıkış Yetkilendirme bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testCsrfMiddlewareAcceptsCsrfTokenField`, `testCsrfMiddlewareAcceptsUnderTokenField`, `testDemoModeMiddlewareAllowsLogoutInDemoMode`.
+- **`tests/Integration/Web/ThreadWebControllerFlowTest.php`**
+  - **Ne İşe Yarar**: **Konu Web Controller Flow Entegrasyon Testi** (636 satır, 21 test); Konu Web Controller Flow bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testIndexReturnsHtmlResponse`, `testShowMissingThreadReturns404`, `testShowSortsSolutionsFirstAndHandlesHtmxPartial`, `testStoreValidationFailureReturns400`, `testStoreAnonymousUserThrowsUnauthorizedException`, ....
+- **`tests/Integration/WebControllersTest.php`**
+  - **Ne İşe Yarar**: **Web Controllers Entegrasyon Testi** (58 satır, 2 test); Web Controllers bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testForumIndexControllerResponse`, `testAdminDashboardAndBuilderController`.
+- **`tests/Integration/WebCqrsMutationFlowTest.php`**
+  - **Ne İşe Yarar**: **Web Cqrs Mutation Flow Entegrasyon Testi** (177 satır, 2 test); Web Cqrs Mutation Flow bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testThreadUpdateAndSoftDeleteDispatchOutboxEvents`, `testRegistrationUsesArgonAndLoginMigratesBcrypt`.
+- **`tests/Integration/WebRoutingAndControllersTest.php`**
+  - **Ne İşe Yarar**: **Web Routing And Controllers Entegrasyon Testi** (245 satır, 5 test); Web Routing And Controllers bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testThreadWebControllerIndexAndShow`, `testThreadWebControllerStoreAndReply`, `testAuthWebControllerLoginAndRegister`, `testCategoryWebControllerShow`, `testUserWebControllerProfile`.
+- **`tests/Integration/WikiPostEditingTest.php`**
+  - **Ne İşe Yarar**: **Wiki Gönderi Editing Entegrasyon Testi** (151 satır, 4 test); Wiki Gönderi Editing bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testNonAuthorCanEditUnlockedWikiPostAndCreatesRevision`, `testNonAuthorCannotEditLockedWikiPost`, `testNonAuthorCannotEditNormalPost`, `testOptimisticLockingConflictThrowsValidationException`.
+- **`tests/Integration/XenForoDatabasePersistenceIntegrationTest.php`**
+  - **Ne İşe Yarar**: **Xen Foro Veritabanı Persistence Integration Entegrasyon Testi** (156 satır, 2 test); Xen Foro Veritabanı Persistence Integration bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testAllXenForoServicesAreRegisteredAsSingletonsInContainer`, `testDatabasePersistenceForCustomFieldsNodePermissionsUnfurlAndModeration`.
+- **`tests/Integration/ZeroDowntimeLiveMigrationTest.php`**
+  - **Ne İşe Yarar**: **Zero Downtime Live Veritabanı/Platform Göçü Entegrasyon Testi** (167 satır, 4 test); Zero Downtime Live Veritabanı/Platform Göçü bileşenlerinin veritabanı, önbellek, kuyruk ve HTTP katmanlarıyla entegrasyonunu doğrular. Test senaryoları: `testChangeStreamTracker`, `testSnapshotReplicatorAndIntegrityVerifier`, `testZeroDowntimeGatewayDualWriteAndCutover`, `testDataSyncCoordinatorFullLifecycle`.
+
+### `tests/Performance/` (6 dosya)
+- **`tests/Performance/FixtureBenchmarkTest.php`**
+  - **Ne İşe Yarar**: **Fixture Benchmark Performans Testi** (70 satır, 2 test); Fixture Benchmark sorgu sayısı ve yanıt süresi bütçelerini doğrular. Test senaryoları: `testThreadListP95LatencyIsUnderThreshold`, `testBaselineManifestMatchesStructure`.
+- **`tests/Performance/LighthouseRunner.php`**
+  - **Ne İşe Yarar**: **Lighthouse Runner Performans Testi** (93 satır, 0 test); Lighthouse Runner sorgu sayısı ve yanıt süresi bütçelerini doğrular.
+- **`tests/Performance/QueryCountRegressionTest.php`**
+  - **Ne İşe Yarar**: **Sorgu Count Regression Performans Testi** (232 satır, 7 test); Sorgu Count Regression sorgu sayısı ve yanıt süresi bütçelerini doğrular. Test senaryoları: `testThreadListQueryCountDoesNotExceedThreshold`, `testThreadViewWithPostsQueryCountDoesNotExceedThreshold`, `testDashboardStatsQueryCountDoesNotExceedThreshold`, `testPrivateMessageListQueryCountDoesNotExceedThreshold`, `testThreadDetailWithReactionsQueryBudgetDoesNotExceedSix`, ....
+- **`tests/Performance/RealFlowBenchmarkTest.php`**
+  - **Ne İşe Yarar**: **Real Flow Benchmark Performans Testi** (187 satır, 5 test); Real Flow Benchmark sorgu sayısı ve yanıt süresi bütçelerini doğrular. Test senaryoları: `testHomeThreadListFlowExecutesBoundedQueries`, `testCategoryFilteredThreadListFlowExecutesBoundedQueries`, `testNotificationListAndCounterFlowExecutesBoundedQueries`, `testSearchFlowExecutesBoundedQueries`, `testReplySubmissionFlowExecutesUnderQueryBudget`.
+- **`tests/Performance/SeoAuditRunner.php`**
+  - **Ne İşe Yarar**: **SEO Denetim Kaydı (Audit) Runner Performans Testi** (65 satır, 0 test); SEO Denetim Kaydı (Audit) Runner sorgu sayısı ve yanıt süresi bütçelerini doğrular.
+- **`tests/Performance/baseline/baseline_metrics.json`**
+  - **Ne İşe Yarar**: **baseline metrics Test Snapshot/Fixture Veri Dosyası** (39 satır); mimari ve parite testlerinde karşılaştırma referansı olarak kullanılır.
+
+### `tests/Regression/` (3 dosya)
+- **`tests/Regression/BaselineRegressionTest.php`**
+  - **Ne İşe Yarar**: **Baseline Regression Regresyon Testi** (24 satır, 1 test); Baseline Regression temel sistem davranışlarının bozulmadığını doğrular. Test senaryoları: `testBaselineSnapshotExistsAndContainsAllDiscoveredManifests`.
+- **`tests/Regression/ForumOverviewHomepageRegressionTest.php`**
+  - **Ne İşe Yarar**: **Forum Overview Homepage Regression Regresyon Testi** (126 satır, 2 test); Forum Overview Homepage Regression temel sistem davranışlarının bozulmadığını doğrular. Test senaryoları: `testHomepageRendersOverviewShellWithoutLastTopicsFallbackAndOnlyOnce`, `testHomepageFallsBackToLastTopicsWhenOverviewIsDisabled`.
+- **`tests/Regression/ForumProviderBootRegressionTest.php`**
+  - **Ne İşe Yarar**: **Forum Provider Boot Regression Regresyon Testi** (86 satır, 1 test); Forum Provider Boot Regression temel sistem davranışlarının bozulmadığını doğrular. Test senaryoları: `testForumProviderBootsSuccessfullyWithNativeAdapter`.
+
+### `tests/Frontend/` (132 dosya)
+- **`tests/Frontend/active-link-resolver.test.js`**
+  - **Ne İşe Yarar**: **active link resolver.test Vitest Frontend Birim Testi** (103 satır, 7 test); active link resolver.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Active Link Resolver`.
+- **`tests/Frontend/admin-login-appearance.test.js`**
+  - **Ne İşe Yarar**: **admin login appearance.test Vitest Frontend Birim Testi** (208 satır, 8 test); admin login appearance.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `admin login appearance client script`.
+- **`tests/Frontend/admin-login-feedback.test.js`**
+  - **Ne İşe Yarar**: **admin login feedback.test Vitest Frontend Birim Testi** (177 satır, 4 test); admin login feedback.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Admin Login SweetAlert Feedback & Localization`.
+- **`tests/Frontend/admin-navigation-contract.test.js`**
+  - **Ne İşe Yarar**: **admin navigation contract.test Vitest Frontend Birim Testi** (185 satır, 4 test); admin navigation contract.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Admin Navigation Contract and Unified Lifecycle`.
+- **`tests/Frontend/admin-search.test.js`**
+  - **Ne İşe Yarar**: **admin search.test Vitest Frontend Birim Testi** (272 satır, 9 test); admin search.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Admin Command Palette Search`.
+- **`tests/Frontend/admin-spa-navigation.test.js`**
+  - **Ne İşe Yarar**: **admin spa navigation.test Vitest Frontend Birim Testi** (160 satır, 6 test); admin spa navigation.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Admin SPA Navigation engine`.
+- **`tests/Frontend/admin-theme-customizer.test.js`**
+  - **Ne İşe Yarar**: **admin theme customizer.test Vitest Frontend Birim Testi** (90 satır, 3 test); admin theme customizer.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `admin theme customizer`.
+- **`tests/Frontend/admin-theme-defaults.test.js`**
+  - **Ne İşe Yarar**: **admin theme defaults.test Vitest Frontend Birim Testi** (151 satır, 4 test); admin theme defaults.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Admin Theme Defaults Live Preview and Form`.
+- **`tests/Frontend/asset-manager.test.js`**
+  - **Ne İşe Yarar**: **asset manager.test Vitest Frontend Birim Testi** (514 satır, 15 test); asset manager.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `NavigationAssetManager Contract and Lifecycle`.
+- **`tests/Frontend/attachment-file-validator.test.js`**
+  - **Ne İşe Yarar**: **attachment file validator.test Vitest Frontend Birim Testi** (30 satır, 1 test); attachment file validator.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `AttachmentFileValidator alerts`.
+- **`tests/Frontend/auth-flow.test.js`**
+  - **Ne İşe Yarar**: **auth flow.test Vitest Frontend Birim Testi** (132 satır, 5 test); auth flow.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Auth Flow Frontend Interactions`.
+- **`tests/Frontend/blog-anonymous-card.test.js`**
+  - **Ne İşe Yarar**: **blog anonymous card.test Vitest Frontend Birim Testi** (148 satır, 5 test); blog anonymous card.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Blog Anonymous Comment Card`.
+- **`tests/Frontend/blog-cards-cover.test.js`**
+  - **Ne İşe Yarar**: **blog cards cover.test Vitest Frontend Birim Testi** (168 satır, 6 test); blog cards cover.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Blog Cards Cover Fallback`.
+- **`tests/Frontend/blog-comment-validation.test.js`**
+  - **Ne İşe Yarar**: **blog comment validation.test Vitest Frontend Birim Testi** (218 satır, 6 test); blog comment validation.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Blog Comment Form Validation & Status Cards`.
+- **`tests/Frontend/blog-comments.test.js`**
+  - **Ne İşe Yarar**: **blog comments.test Vitest Frontend Birim Testi** (192 satır, 7 test); blog comments.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Blog Comments Module`.
+- **`tests/Frontend/blog-editor-rich.test.js`**
+  - **Ne İşe Yarar**: **blog editor rich.test Vitest Frontend Birim Testi** (138 satır, 5 test); blog editor rich.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Blog advanced editor`.
+- **`tests/Frontend/blog-editor-tags.test.js`**
+  - **Ne İşe Yarar**: **blog editor tags.test Vitest Frontend Birim Testi** (244 satır, 8 test); blog editor tags.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Blog Editor Tag Preview System`.
+- **`tests/Frontend/blog-filter.test.js`**
+  - **Ne İşe Yarar**: **blog filter.test Vitest Frontend Birim Testi** (137 satır, 8 test); blog filter.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Blog Filter Toggle Component`.
+- **`tests/Frontend/blog-hero.test.js`**
+  - **Ne İşe Yarar**: **blog hero.test Vitest Frontend Birim Testi** (184 satır, 9 test); blog hero.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Blog Hero Component`.
+- **`tests/Frontend/blog-view.test.js`**
+  - **Ne İşe Yarar**: **blog view.test Vitest Frontend Birim Testi** (231 satır, 8 test); blog view.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Blog View Mode Component`.
+- **`tests/Frontend/category-banner.test.js`**
+  - **Ne İşe Yarar**: **category banner.test Vitest Frontend Birim Testi** (31 satır, 1 test); category banner.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Category banner preview`.
+- **`tests/Frontend/category-list-collapse-views.test.js`**
+  - **Ne İşe Yarar**: **category list collapse views.test Vitest Frontend Birim Testi** (433 satır, 16 test); category list collapse views.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Category List Collapse & Single/Double Views`, `Category Archive Filter & Search Toolbar`.
+- **`tests/Frontend/category-pagination-navigation.test.js`**
+  - **Ne İşe Yarar**: **category pagination navigation.test Vitest Frontend Birim Testi** (315 satır, 10 test); category pagination navigation.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Category & Thread Pagination Navigation Lifecycle Test`.
+- **`tests/Frontend/category-search-messages-ui.test.js`**
+  - **Ne İşe Yarar**: **category search messages ui.test Vitest Frontend Birim Testi** (67 satır, 3 test); category search messages ui.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Category Search and Messages UI Specs`.
+- **`tests/Frontend/command-manager.test.js`**
+  - **Ne İşe Yarar**: **command manager.test Vitest Frontend Birim Testi** (256 satır, 13 test); command manager.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `CommandManager and Builder Commands`.
+- **`tests/Frontend/community-members.test.js`**
+  - **Ne İşe Yarar**: **community members.test Vitest Frontend Birim Testi** (107 satır, 4 test); community members.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Community Members and Avatar Presentation`.
+- **`tests/Frontend/csrf-auto-retry.test.js`**
+  - **Ne İşe Yarar**: **csrf auto retry.test Vitest Frontend Birim Testi** (86 satır, 2 test); csrf auto retry.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `CSRF auto-retry functionality`.
+- **`tests/Frontend/custom-select-universal.test.js`**
+  - **Ne İşe Yarar**: **custom select universal.test Vitest Frontend Birim Testi** (261 satır, 11 test); custom select universal.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `universal custom select conversion and behavior`.
+- **`tests/Frontend/data-saver-avatar-compact.test.js`**
+  - **Ne İşe Yarar**: **data saver avatar compact.test Vitest Frontend Birim Testi** (134 satır, 3 test); data saver avatar compact.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `DataSaver Avatar Compact Placement & Zero Nick Overlap Test`.
+- **`tests/Frontend/data-saver-blog-avatar-dynamic.test.js`**
+  - **Ne İşe Yarar**: **data saver blog avatar dynamic.test Vitest Frontend Birim Testi** (244 satır, 6 test); data saver blog avatar dynamic.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `DataSaver Blog Author Avatar Dynamic Hiding & Restoration`.
+- **`tests/Frontend/data-saver-category-media.test.js`**
+  - **Ne İşe Yarar**: **data saver category media.test Vitest Frontend Birim Testi** (259 satır, 9 test); data saver category media.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `DataSaver Category Media & Responsive Customizer Backdrop Tests`, `DataSaver Category Media Support`, `CSS Rules Verification for Category Images`, `Theme Customizer Backdrop Responsive Behavior`.
+- **`tests/Frontend/data-saver-comprehensive-capture.test.js`**
+  - **Ne İşe Yarar**: **data saver comprehensive capture.test Vitest Frontend Birim Testi** (85 satır, 4 test); data saver comprehensive capture.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `DataSaver comprehensive media capture`.
+- **`tests/Frontend/data-saver-indicator-layout.test.js`**
+  - **Ne İşe Yarar**: **data saver indicator layout.test Vitest Frontend Birim Testi** (58 satır, 1 test); data saver indicator layout.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `DataSaver blocked media indicator`.
+- **`tests/Frontend/data-saver-linked-image.test.js`**
+  - **Ne İşe Yarar**: **data saver linked image.test Vitest Frontend Birim Testi** (203 satır, 6 test); data saver linked image.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `DataSaver Linked Images, Flag Fallback and Avatar Fallback Unification`.
+- **`tests/Frontend/data-saver-optimization.test.js`**
+  - **Ne İşe Yarar**: **data saver optimization.test Vitest Frontend Birim Testi** (128 satır, 4 test); data saver optimization.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `DataSaverPlugin Frontend Optimization`.
+- **`tests/Frontend/data-saver-tab-avatar-lifecycle.test.js`**
+  - **Ne İşe Yarar**: **data saver tab avatar lifecycle.test Vitest Frontend Birim Testi** (130 satır, 3 test); data saver tab avatar lifecycle.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Data Saver Media Refresh Lifecycle for Profile Tabs`.
+- **`tests/Frontend/data-saver-track-control.test.js`**
+  - **Ne İşe Yarar**: **data saver track control.test Vitest Frontend Birim Testi** (233 satır, 5 test); data saver track control.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `DataSaver Track Control and Bulk Status Card`.
+- **`tests/Frontend/data-saver-ui.test.js`**
+  - **Ne İşe Yarar**: **data saver ui.test Vitest Frontend Birim Testi** (113 satır, 3 test); data saver ui.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `DataSaver UI and ThemeManager Integration`.
+- **`tests/Frontend/debug-toolbar.test.js`**
+  - **Ne İşe Yarar**: **debug toolbar.test Vitest Frontend Birim Testi** (275 satır, 9 test); debug toolbar.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `debug-toolbar`.
+- **`tests/Frontend/direct-messages-page.test.js`**
+  - **Ne İşe Yarar**: **direct messages page.test Vitest Frontend Birim Testi** (186 satır, 4 test); direct messages page.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `direct messages page`.
+- **`tests/Frontend/discovery-feed.test.js`**
+  - **Ne İşe Yarar**: **discovery feed.test Vitest Frontend Birim Testi** (678 satır, 22 test); discovery feed.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Discovery Feed Frontend Controller`.
+- **`tests/Frontend/discussion-filters-toolbar.test.js`**
+  - **Ne İşe Yarar**: **discussion filters toolbar.test Vitest Frontend Birim Testi** (88 satır, 3 test); discussion filters toolbar.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `discussion filters toolbar interactions`.
+- **`tests/Frontend/dm-dynamic-messaging.test.js`**
+  - **Ne İşe Yarar**: **dm dynamic messaging.test Vitest Frontend Birim Testi** (302 satır, 6 test); dm dynamic messaging.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `dm dynamic messaging, new chat, and lifecycle`.
+- **`tests/Frontend/dm-whatsapp-responsive.test.js`**
+  - **Ne İşe Yarar**: **dm whatsapp responsive.test Vitest Frontend Birim Testi** (267 satır, 5 test); dm whatsapp responsive.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `dm whatsapp responsive and tabbed experience`.
+- **`tests/Frontend/draft-isolation.test.js`**
+  - **Ne İşe Yarar**: **draft isolation.test Vitest Frontend Birim Testi** (123 satır, 6 test); draft isolation.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `draft-isolation`.
+- **`tests/Frontend/draft-manager.test.js`**
+  - **Ne İşe Yarar**: **draft manager.test Vitest Frontend Birim Testi** (102 satır, 5 test); draft manager.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `DraftManager (Local Offline Auto-Save)`.
+- **`tests/Frontend/editor-uploader.test.js`**
+  - **Ne İşe Yarar**: **editor uploader.test Vitest Frontend Birim Testi** (96 satır, 3 test); editor uploader.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `EditorUploader`.
+- **`tests/Frontend/error-page-system.test.js`**
+  - **Ne İşe Yarar**: **error page system.test Vitest Frontend Birim Testi** (343 satır, 9 test); error page system.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Error Page Shared Client System`.
+- **`tests/Frontend/focus-trap.test.js`**
+  - **Ne İşe Yarar**: **focus trap.test Vitest Frontend Birim Testi** (78 satır, 2 test); focus trap.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `FocusTrap Accessibility Utility`.
+- **`tests/Frontend/forum-statistics-responsive.test.js`**
+  - **Ne İşe Yarar**: **forum statistics responsive.test Vitest Frontend Birim Testi** (51 satır, 5 test); forum statistics responsive.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Forum Statistics Responsive Container Queries and Layout`.
+- **`tests/Frontend/four-mode-theme-system.test.js`**
+  - **Ne İşe Yarar**: **four mode theme system.test Vitest Frontend Birim Testi** (127 satır, 5 test); four mode theme system.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `4-Mode Theme Palette System (Midnight, Dark, Light, Ocean)`.
+- **`tests/Frontend/guest-nickname.test.js`**
+  - **Ne İşe Yarar**: **guest nickname.test Vitest Frontend Birim Testi** (98 satır, 5 test); guest nickname.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `GuestNicknameManager`.
+- **`tests/Frontend/head-support-contract.test.js`**
+  - **Ne İşe Yarar**: **head support contract.test Vitest Frontend Birim Testi** (79 satır, 2 test); head support contract.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `head-support contract and stylesheet swapping`.
+- **`tests/Frontend/header-lifecycle.test.js`**
+  - **Ne İşe Yarar**: **header lifecycle.test Vitest Frontend Birim Testi** (199 satır, 8 test); header lifecycle.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Header Lifecycle and Listener Idempotency`.
+- **`tests/Frontend/htmx-extensions.test.js`**
+  - **Ne İşe Yarar**: **htmx extensions.test Vitest Frontend Birim Testi** (61 satır, 2 test); htmx extensions.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `htmx-extensions`.
+- **`tests/Frontend/htmx-idiomorph.test.js`**
+  - **Ne İşe Yarar**: **htmx idiomorph.test Vitest Frontend Birim Testi** (79 satır, 4 test); htmx idiomorph.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `htmx-idiomorph extension`.
+- **`tests/Frontend/idempotency-key.test.js`**
+  - **Ne İşe Yarar**: **idempotency key.test Vitest Frontend Birim Testi** (82 satır, 5 test); idempotency key.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Frontend Idempotency Key`.
+- **`tests/Frontend/instant-preload.test.js`**
+  - **Ne İşe Yarar**: **instant preload.test Vitest Frontend Birim Testi** (81 satır, 2 test); instant preload.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Instant Hover Preloading Test`.
+- **`tests/Frontend/leaderboard-lifecycle.test.js`**
+  - **Ne İşe Yarar**: **leaderboard lifecycle.test Vitest Frontend Birim Testi** (62 satır, 3 test); leaderboard lifecycle.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Leaderboard Lifecycle and Listener Idempotency`.
+- **`tests/Frontend/live-designer-canvas-sortable.test.js`**
+  - **Ne İşe Yarar**: **live designer canvas sortable.test Vitest Frontend Birim Testi** (187 satır, 6 test); live designer canvas sortable.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `LiveDesignerApp Canvas Sortable and Status Features`.
+- **`tests/Frontend/live-designer-catalog-bug-fix.test.js`**
+  - **Ne İşe Yarar**: **live designer catalog bug fix.test Vitest Frontend Birim Testi** (145 satır, 3 test); live designer catalog bug fix.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `LiveDesignerApp Catalog Bug Fix & Robustness`.
+- **`tests/Frontend/live-designer-dock-and-sidebar.test.js`**
+  - **Ne İşe Yarar**: **live designer dock and sidebar.test Vitest Frontend Birim Testi** (180 satır, 4 test); live designer dock and sidebar.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `LiveDesignerApp Dock Position and Sidebar Navigation Sortable`.
+- **`tests/Frontend/live-designer-drag-isolation.test.js`**
+  - **Ne İşe Yarar**: **live designer drag isolation.test Vitest Frontend Birim Testi** (154 satır, 3 test); live designer drag isolation.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `LiveDesignerApp Drag Isolation and Conflict Prevention`.
+- **`tests/Frontend/live-designer-features.test.js`**
+  - **Ne İşe Yarar**: **live designer features.test Vitest Frontend Birim Testi** (425 satır, 13 test); live designer features.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Live Designer Features Suite`.
+- **`tests/Frontend/live-designer-granular-content-sortable.test.js`**
+  - **Ne İşe Yarar**: **live designer granular content sortable.test Vitest Frontend Birim Testi** (244 satır, 6 test); live designer granular content sortable.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `LiveDesignerApp Granular Content and Widget Sortable Features`.
+- **`tests/Frontend/live-designer-header-footer-sortable.test.js`**
+  - **Ne İşe Yarar**: **live designer header footer sortable.test Vitest Frontend Birim Testi** (175 satır, 3 test); live designer header footer sortable.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `LiveDesignerApp Drag Handles, Header Sortable, and Catalog Drop`.
+- **`tests/Frontend/live-designer-lazy-load.test.js`**
+  - **Ne İşe Yarar**: **live designer lazy load.test Vitest Frontend Birim Testi** (91 satır, 3 test); live designer lazy load.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Live Designer Lazy Loading and Asset Decoupling`.
+- **`tests/Frontend/live-designer-modular-canvas.test.js`**
+  - **Ne İşe Yarar**: **live designer modular canvas.test Vitest Frontend Birim Testi** (231 satır, 7 test); live designer modular canvas.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `LiveDesignerApp Modular Canvas Direct Controls`.
+- **`tests/Frontend/live-designer-property-editor.test.js`**
+  - **Ne İşe Yarar**: **live designer property editor.test Vitest Frontend Birim Testi** (171 satır, 3 test); live designer property editor.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `LiveDesignerApp Property Editor & Real-time Updates`.
+- **`tests/Frontend/live-designer-small-elements.test.js`**
+  - **Ne İşe Yarar**: **live designer small elements.test Vitest Frontend Birim Testi** (184 satır, 4 test); live designer small elements.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `LiveDesignerApp Small Elements Drag and Drop`.
+- **`tests/Frontend/live-designer-tree-hierarchy.test.js`**
+  - **Ne İşe Yarar**: **live designer tree hierarchy.test Vitest Frontend Birim Testi** (173 satır, 5 test); live designer tree hierarchy.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `LiveDesignerApp Tree Hierarchy and Localization`.
+- **`tests/Frontend/live-designer-v3-capabilities.test.js`**
+  - **Ne İşe Yarar**: **live designer v3 capabilities.test Vitest Frontend Birim Testi** (286 satır, 5 test); live designer v3 capabilities.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `LiveDesignerApp V3 Capabilities`.
+- **`tests/Frontend/live-designer.test.js`**
+  - **Ne İşe Yarar**: **live designer.test Vitest Frontend Birim Testi** (163 satır, 4 test); live designer.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Live Designer Frontend Controller`.
+- **`tests/Frontend/live-interactions.test.js`**
+  - **Ne İşe Yarar**: **live interactions.test Vitest Frontend Birim Testi** (116 satır, 5 test); live interactions.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `live-interactions`.
+- **`tests/Frontend/maintenance-bypass-card.test.js`**
+  - **Ne İşe Yarar**: **maintenance bypass card.test Vitest Frontend Birim Testi** (242 satır, 4 test); maintenance bypass card.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Maintenance Bypass Card Interaction`.
+- **`tests/Frontend/maintenance-data-saver-priority.test.js`**
+  - **Ne İşe Yarar**: **maintenance data saver priority.test Vitest Frontend Birim Testi** (177 satır, 5 test); maintenance data saver priority.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Maintenance and 404 Data Saver High Priority`.
+- **`tests/Frontend/media-list-discovery.test.js`**
+  - **Ne İşe Yarar**: **media list discovery.test Vitest Frontend Birim Testi** (342 satır, 18 test); media list discovery.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Media List Discovery and Likes Frontend Controller`, `buildDiscoveryQueryUrl`, `toggleListLike for Guest User`, `toggleListLike for Authenticated User`.
+- **`tests/Frontend/mention-autocomplete.test.js`**
+  - **Ne İşe Yarar**: **mention autocomplete.test Vitest Frontend Birim Testi** (121 satır, 8 test); mention autocomplete.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `mention autocomplete component`.
+- **`tests/Frontend/mobile-bottom-bar.test.js`**
+  - **Ne İşe Yarar**: **mobile bottom bar.test Vitest Frontend Birim Testi** (160 satır, 8 test); mobile bottom bar.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `mobile-bottom-bar`.
+- **`tests/Frontend/navigation-history.test.js`**
+  - **Ne İşe Yarar**: **navigation history.test Vitest Frontend Birim Testi** (125 satır, 7 test); navigation history.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Navigation and History Ownership`.
+- **`tests/Frontend/navigation-interaction-state.test.js`**
+  - **Ne İşe Yarar**: **navigation interaction state.test Vitest Frontend Birim Testi** (53 satır, 2 test); navigation interaction state.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `navigation interaction state`.
+- **`tests/Frontend/notification-drawer.test.js`**
+  - **Ne İşe Yarar**: **notification drawer.test Vitest Frontend Birim Testi** (97 satır, 3 test); notification drawer.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `notification slide-over drawer`.
+- **`tests/Frontend/overview-tabs.test.js`**
+  - **Ne İşe Yarar**: **overview tabs.test Vitest Frontend Birim Testi** (295 satır, 10 test); overview tabs.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `overview-tabs`.
+- **`tests/Frontend/page-builder-drag-visibility.test.js`**
+  - **Ne İşe Yarar**: **page builder drag visibility.test Vitest Frontend Birim Testi** (258 satır, 4 test); page builder drag visibility.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `PageBuilder Drag-and-Drop, Visibility Toggles & Live Forum DOM Sync`.
+- **`tests/Frontend/page-module-registry.test.js`**
+  - **Ne İşe Yarar**: **page module registry.test Vitest Frontend Birim Testi** (104 satır, 6 test); page module registry.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `PageModuleRegistry`.
+- **`tests/Frontend/page-transition-loader.test.js`**
+  - **Ne İşe Yarar**: **page transition loader.test Vitest Frontend Birim Testi** (137 satır, 3 test); page transition loader.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Page Transition & Center Loader Lifecycle Test`.
+- **`tests/Frontend/poll-lifecycle.test.js`**
+  - **Ne İşe Yarar**: **poll lifecycle.test Vitest Frontend Birim Testi** (180 satır, 4 test); poll lifecycle.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Poll Frontend Lifecycle`.
+- **`tests/Frontend/postbit-editor.test.js`**
+  - **Ne İşe Yarar**: **postbit editor.test Vitest Frontend Birim Testi** (218 satır, 6 test); postbit editor.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `postbit reply editor and formatting`.
+- **`tests/Frontend/postbit-guest-reply.test.js`**
+  - **Ne İşe Yarar**: **postbit guest reply.test Vitest Frontend Birim Testi** (76 satır, 3 test); postbit guest reply.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `PostbitReplyEditor Guest Nickname Flow`.
+- **`tests/Frontend/postbit-layout-toolbar.test.js`**
+  - **Ne İşe Yarar**: **postbit layout toolbar.test Vitest Frontend Birim Testi** (133 satır, 4 test); postbit layout toolbar.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Postbit Layout Toolbar Integration`.
+- **`tests/Frontend/postbit-permalink.test.js`**
+  - **Ne İşe Yarar**: **postbit permalink.test Vitest Frontend Birim Testi** (87 satır, 2 test); postbit permalink.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `postbit permalink click handler`.
+- **`tests/Frontend/postbit-reaction-handler.test.js`**
+  - **Ne İşe Yarar**: **postbit reaction handler.test Vitest Frontend Birim Testi** (119 satır, 3 test); postbit reaction handler.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `postbit-actions reactions`.
+- **`tests/Frontend/postbit-tabs.test.js`**
+  - **Ne İşe Yarar**: **postbit tabs.test Vitest Frontend Birim Testi** (187 satır, 5 test); postbit tabs.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Postbit Tabs and Stat Interaction`.
+- **`tests/Frontend/profile-avatar-modal.test.js`**
+  - **Ne İşe Yarar**: **profile avatar modal.test Vitest Frontend Birim Testi** (322 satır, 9 test); profile avatar modal.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `profile avatar modal and banner search`.
+- **`tests/Frontend/profile-moderation-ui.test.js`**
+  - **Ne İşe Yarar**: **profile moderation ui.test Vitest Frontend Birim Testi** (177 satır, 7 test); profile moderation ui.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Profile Moderation UI Tests`.
+- **`tests/Frontend/profile-moderation.test.js`**
+  - **Ne İşe Yarar**: **profile moderation.test Vitest Frontend Birim Testi** (163 satır, 4 test); profile moderation.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Profile Moderation Frontend Integration`.
+- **`tests/Frontend/profile-social-following.test.js`**
+  - **Ne İşe Yarar**: **profile social following.test Vitest Frontend Birim Testi** (86 satır, 2 test); profile social following.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `profile social following actions`.
+- **`tests/Frontend/profile-social.test.js`**
+  - **Ne İşe Yarar**: **profile social.test Vitest Frontend Birim Testi** (376 satır, 13 test); profile social.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `profile social interactions`.
+- **`tests/Frontend/profile-tab-avatar-transition.test.js`**
+  - **Ne İşe Yarar**: **profile tab avatar transition.test Vitest Frontend Birim Testi** (291 satır, 7 test); profile tab avatar transition.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Profile Tab Avatar Transition and Data Saver Integration`.
+- **`tests/Frontend/profile-tab-isolation.test.js`**
+  - **Ne İşe Yarar**: **profile tab isolation.test Vitest Frontend Birim Testi** (108 satır, 3 test); profile tab isolation.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Profile Tab Isolation & Scoped Cache Test`.
+- **`tests/Frontend/profile-tabs-scroller.test.js`**
+  - **Ne İşe Yarar**: **profile tabs scroller.test Vitest Frontend Birim Testi** (122 satır, 5 test); profile tabs scroller.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Profile Tabs Scroller`.
+- **`tests/Frontend/profile-tabs-skeleton.test.js`**
+  - **Ne İşe Yarar**: **profile tabs skeleton.test Vitest Frontend Birim Testi** (190 satır, 6 test); profile tabs skeleton.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Profile Tabs Skeleton & Lazy Loading & Image Loader`.
+- **`tests/Frontend/profile-visitors-view-mode.test.js`**
+  - **Ne İşe Yarar**: **profile visitors view mode.test Vitest Frontend Birim Testi** (93 satır, 2 test); profile visitors view mode.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Profile Visitors View Mode Tests`.
+- **`tests/Frontend/rich-editor-lazy.test.js`**
+  - **Ne İşe Yarar**: **rich editor lazy.test Vitest Frontend Birim Testi** (104 satır, 4 test); rich editor lazy.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Rich Editor Lazy Loader`.
+- **`tests/Frontend/rich-editor.test.js`**
+  - **Ne İşe Yarar**: **rich editor.test Vitest Frontend Birim Testi** (615 satır, 14 test); rich editor.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `RichEditor V2 Frontend Component`.
+- **`tests/Frontend/routes.js`**
+  - **Ne İşe Yarar**: **routes Vitest Frontend Birim Testi** (77 satır, 0 test); routes JavaScript modülünün DOM ve olay davranışlarını doğrular.
+- **`tests/Frontend/setup.js`**
+  - **Ne İşe Yarar**: **setup Vitest Frontend Birim Testi** (101 satır, 0 test); setup JavaScript modülünün DOM ve olay davranışlarını doğrular.
+- **`tests/Frontend/sidebar-nav.test.js`**
+  - **Ne İşe Yarar**: **sidebar nav.test Vitest Frontend Birim Testi** (358 satır, 13 test); sidebar nav.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Sidebar Navigation Component`.
+- **`tests/Frontend/slash-commands.test.js`**
+  - **Ne İşe Yarar**: **slash commands.test Vitest Frontend Birim Testi** (98 satır, 4 test); slash commands.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `SlashCommandExtension`.
+- **`tests/Frontend/sound-effects.test.js`**
+  - **Ne İşe Yarar**: **sound effects.test Vitest Frontend Birim Testi** (63 satır, 2 test); sound effects.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `SoundEffectsManager`.
+- **`tests/Frontend/spa-navigation-lifecycle.test.js`**
+  - **Ne İşe Yarar**: **spa navigation lifecycle.test Vitest Frontend Birim Testi** (56 satır, 1 test); spa navigation lifecycle.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `SPA Navigation Engine Lifecycle`.
+- **`tests/Frontend/spa-progress-bar.test.js`**
+  - **Ne İşe Yarar**: **spa progress bar.test Vitest Frontend Birim Testi** (263 satır, 13 test); spa progress bar.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `SPA Top Progress Bar (spa-progress-bar)`.
+- **`tests/Frontend/spotlight-modal.test.js`**
+  - **Ne İşe Yarar**: **spotlight modal.test Vitest Frontend Birim Testi** (109 satır, 4 test); spotlight modal.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `spotlight modal command palette`.
+- **`tests/Frontend/status-card-width.test.js`**
+  - **Ne İşe Yarar**: **status card width.test Vitest Frontend Birim Testi** (108 satır, 8 test); status card width.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Status Card Width and Layout Policy`.
+- **`tests/Frontend/theme-custom-select.test.js`**
+  - **Ne İşe Yarar**: **theme custom select.test Vitest Frontend Birim Testi** (141 satır, 5 test); theme custom select.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `theme core custom-select engine`.
+- **`tests/Frontend/theme-customizer-font-presets.test.js`**
+  - **Ne İşe Yarar**: **theme customizer font presets.test Vitest Frontend Birim Testi** (107 satır, 5 test); theme customizer font presets.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `theme customizer font presets integration`.
+- **`tests/Frontend/theme-customizer-runtime.test.js`**
+  - **Ne İşe Yarar**: **theme customizer runtime.test Vitest Frontend Birim Testi** (55 satır, 2 test); theme customizer runtime.test JavaScript modülünün DOM ve olay davranışlarını doğrular.
+- **`tests/Frontend/theme-customizer-tabs.test.js`**
+  - **Ne İşe Yarar**: **theme customizer tabs.test Vitest Frontend Birim Testi** (170 satır, 4 test); theme customizer tabs.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `theme customizer tabs and community position`.
+- **`tests/Frontend/theme-manager-unified.test.js`**
+  - **Ne İşe Yarar**: **theme manager unified.test Vitest Frontend Birim Testi** (438 satır, 16 test); theme manager unified.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Unified ThemeManager & Transition Optimization`.
+- **`tests/Frontend/theme-mode-toggle.test.js`**
+  - **Ne İşe Yarar**: **theme mode toggle.test Vitest Frontend Birim Testi** (208 satır, 8 test); theme mode toggle.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Theme Mode Toggle Component`.
+- **`tests/Frontend/thread-composer.test.js`**
+  - **Ne İşe Yarar**: **thread composer.test Vitest Frontend Birim Testi** (142 satır, 5 test); thread composer.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Thread Composer Client-side Interaction & Decoupled Preview`.
+- **`tests/Frontend/thread-layout-responsive.test.js`**
+  - **Ne İşe Yarar**: **thread layout responsive.test Vitest Frontend Birim Testi** (56 satır, 2 test); thread layout responsive.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Thread Responsive Layout and Quote Integration`.
+- **`tests/Frontend/thread-sidebar-mobile-toggle.test.js`**
+  - **Ne İşe Yarar**: **thread sidebar mobile toggle.test Vitest Frontend Birim Testi** (50 satır, 1 test); thread sidebar mobile toggle.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Thread Sidebar Mobile Toggle`.
+- **`tests/Frontend/threads-form-editor.test.js`**
+  - **Ne İşe Yarar**: **threads form editor.test Vitest Frontend Birim Testi** (158 satır, 4 test); threads form editor.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `ThreadsForm with RichEditor Integration`.
+- **`tests/Frontend/topic-actions.test.js`**
+  - **Ne İşe Yarar**: **topic actions.test Vitest Frontend Birim Testi** (108 satır, 4 test); topic actions.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `topic-actions optimistic ui`.
+- **`tests/Frontend/universal-avatar-fallback.test.js`**
+  - **Ne İşe Yarar**: **universal avatar fallback.test Vitest Frontend Birim Testi** (129 satır, 7 test); universal avatar fallback.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `universal avatar and image fallback`.
+- **`tests/Frontend/user-hover-card-timing.test.js`**
+  - **Ne İşe Yarar**: **user hover card timing.test Vitest Frontend Birim Testi** (149 satır, 4 test); user hover card timing.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `user-hover-card timing and anchor positioning`.
+- **`tests/Frontend/user-hover-card.test.js`**
+  - **Ne İşe Yarar**: **user hover card.test Vitest Frontend Birim Testi** (558 satır, 16 test); user hover card.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `user-hover-card`.
+- **`tests/Frontend/user-settings-preset-avatar.test.js`**
+  - **Ne İşe Yarar**: **user settings preset avatar.test Vitest Frontend Birim Testi** (220 satır, 7 test); user settings preset avatar.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `User Settings Preset Avatar Loader and Interactions`.
+- **`tests/Frontend/user-settings.test.js`**
+  - **Ne İşe Yarar**: **user settings.test Vitest Frontend Birim Testi** (346 satır, 11 test); user settings.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `user settings management interactions`.
+- **`tests/Frontend/web-vitals.test.js`**
+  - **Ne İşe Yarar**: **web vitals.test Vitest Frontend Birim Testi** (127 satır, 9 test); web vitals.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `Core Web Vitals`.
+- **`tests/Frontend/xenforo-quote-and-inline-moderation.test.js`**
+  - **Ne İşe Yarar**: **xenforo quote and inline moderation.test Vitest Frontend Birim Testi** (126 satır, 2 test); xenforo quote and inline moderation.test JavaScript modülünün DOM ve olay davranışlarını doğrular. Kapsadığı senaryolar: `XenForo QuoteManager (Select-to-Quote & Multi-Quote) and InlineModerationBar`.
+
+### `tests/E2E/` (35 dosya)
+- **`tests/E2E/accessibility.spec.js`**
+  - **Ne İşe Yarar**: **accessibility.spec Playwright E2E Tarayıcı Testi** (69 satır, 1 senaryo); gerçek tarayıcıda accessibility.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Accessibility Audit: ${p.name} (${p.path})`.
+- **`tests/E2E/admin-forum-transitions.spec.js`**
+  - **Ne İşe Yarar**: **admin forum transitions.spec Playwright E2E Tarayıcı Testi** (140 satır, 4 senaryo); gerçek tarayıcıda admin forum transitions.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Forum–Admin CP Transitions and Navigation Lifecycle`.
+- **`tests/E2E/asset-manager-page-transitions.spec.js`**
+  - **Ne İşe Yarar**: **asset manager page transitions.spec Playwright E2E Tarayıcı Testi** (335 satır, 8 senaryo); gerçek tarayıcıda asset manager page transitions.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Asset Manager and Page Transitions Verification`.
+- **`tests/E2E/blog-comment-validation.spec.js`**
+  - **Ne İşe Yarar**: **blog comment validation.spec Playwright E2E Tarayıcı Testi** (43 satır, 1 senaryo); gerçek tarayıcıda blog comment validation.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Blog Comments Inline Status Card Validation`.
+- **`tests/E2E/content-missing-design.spec.js`**
+  - **Ne İşe Yarar**: **content missing design.spec Playwright E2E Tarayıcı Testi** (61 satır, 2 senaryo); gerçek tarayıcıda content missing design.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Content Missing View Design`.
+- **`tests/E2E/data-saver-avatar.spec.js`**
+  - **Ne İşe Yarar**: **data saver avatar.spec Playwright E2E Tarayıcı Testi** (34 satır, 1 senaryo); gerçek tarayıcıda data saver avatar.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `DataSaver Avatar and Linked Image Loading`.
+- **`tests/E2E/error-page-fixes.spec.js`**
+  - **Ne İşe Yarar**: **error page fixes.spec Playwright E2E Tarayıcı Testi** (440 satır, 15 senaryo); gerçek tarayıcıda error page fixes.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `500 Error Page Maintenance Visual Parity and Features`, `403 Forbidden Error Page Maintenance Visual Parity and Features`, `404 Not Found Error Page Maintenance Visual Parity and Features`, `Admin 404 Error Page Preservation`.
+- **`tests/E2E/forum-flow.spec.js`**
+  - **Ne İşe Yarar**: **forum flow.spec Playwright E2E Tarayıcı Testi** (29 satır, 3 senaryo); gerçek tarayıcıda forum flow.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Forum Core User Flows`.
+- **`tests/E2E/forum-overview-tabs.spec.js`**
+  - **Ne İşe Yarar**: **forum overview tabs.spec Playwright E2E Tarayıcı Testi** (51 satır, 2 senaryo); gerçek tarayıcıda forum overview tabs.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Forum Overview and Recent Topics Tabs Verification`.
+- **`tests/E2E/helpers/routes.js`**
+  - **Ne İşe Yarar**: **routes Playwright E2E Tarayıcı Testi** (2 satır, 0 senaryo); gerçek tarayıcıda routes akışını, görsel düzeni ve etkileşimleri doğrular.
+- **`tests/E2E/layout-switch.spec.js`**
+  - **Ne İşe Yarar**: **layout switch.spec Playwright E2E Tarayıcı Testi** (56 satır, 4 senaryo); gerçek tarayıcıda layout switch.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Dual Layout Mode E2E Verification`.
+- **`tests/E2E/live-designer-and-feed.spec.js`**
+  - **Ne İşe Yarar**: **live designer and feed.spec Playwright E2E Tarayıcı Testi** (42 satır, 2 senaryo); gerçek tarayıcıda live designer and feed.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Live Designer and Discovery Feed E2E Flow`.
+- **`tests/E2E/manifest-coverage.spec.js`**
+  - **Ne İşe Yarar**: **manifest coverage.spec Playwright E2E Tarayıcı Testi** (38 satır, 3 senaryo); gerçek tarayıcıda manifest coverage.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Routes Manifest Spec Parity`.
+- **`tests/E2E/navigation-and-layout-fixes.spec.js`**
+  - **Ne İşe Yarar**: **navigation and layout fixes.spec Playwright E2E Tarayıcı Testi** (119 satır, 5 senaryo); gerçek tarayıcıda navigation and layout fixes.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Navigation and Layout Fixes Verification`.
+- **`tests/E2E/pages/admin-announcements-layout.spec.js`**
+  - **Ne İşe Yarar**: **admin announcements layout.spec Playwright E2E Tarayıcı Testi** (516 satır, 10 senaryo); gerçek tarayıcıda admin announcements layout.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Admin Announcements UI & Cascade Architecture`.
+- **`tests/E2E/pages/admin-appearance-drawer.spec.js`**
+  - **Ne İşe Yarar**: **admin appearance drawer.spec Playwright E2E Tarayıcı Testi** (246 satır, 3 senaryo); gerçek tarayıcıda admin appearance drawer.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Admin login appearance drawer modal layout and metrics`.
+- **`tests/E2E/pages/admin-builder.spec.js`**
+  - **Ne İşe Yarar**: **admin builder.spec Playwright E2E Tarayıcı Testi** (13 satır, 1 senaryo); gerçek tarayıcıda admin builder.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Admin Page Builder Flow`.
+- **`tests/E2E/pages/admin-categories-layout.spec.js`**
+  - **Ne İşe Yarar**: **admin categories layout.spec Playwright E2E Tarayıcı Testi** (397 satır, 8 senaryo); gerçek tarayıcıda admin categories layout.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Category Table Visual Renewal & Layout Tests`.
+- **`tests/E2E/pages/admin-customizer.spec.js`**
+  - **Ne İşe Yarar**: **admin customizer.spec Playwright E2E Tarayıcı Testi** (192 satır, 7 senaryo); gerçek tarayıcıda admin customizer.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Admin Theme Customizer Flow`.
+- **`tests/E2E/pages/admin-forgot-password-layout.spec.js`**
+  - **Ne İşe Yarar**: **admin forgot password layout.spec Playwright E2E Tarayıcı Testi** (152 satır, 2 senaryo); gerçek tarayıcıda admin forgot password layout.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Admin forgot password FormBuilder layout and zero-overflow across viewports`.
+- **`tests/E2E/pages/admin-login-layout.spec.js`**
+  - **Ne İşe Yarar**: **admin login layout.spec Playwright E2E Tarayıcı Testi** (282 satır, 5 senaryo); gerçek tarayıcıda admin login layout.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Admin login FormBuilder layout and zero-overflow across viewports`, `Admin already logged in page zero-overflow and alignment across viewports`, `Admin login theme and field state styles`.
+- **`tests/E2E/pages/auth.spec.js`**
+  - **Ne İşe Yarar**: **auth.spec Playwright E2E Tarayıcı Testi** (33 satır, 2 senaryo); gerçek tarayıcıda auth.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Authentication Pages Flow`.
+- **`tests/E2E/pages/category-detail.spec.js`**
+  - **Ne İşe Yarar**: **category detail.spec Playwright E2E Tarayıcı Testi** (182 satır, 2 senaryo); gerçek tarayıcıda category detail.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Category Detail Page Flow and Layout`.
+- **`tests/E2E/pages/category-filter-e2e.spec.js`**
+  - **Ne İşe Yarar**: **category filter e2e.spec Playwright E2E Tarayıcı Testi** (94 satır, 1 senaryo); gerçek tarayıcıda category filter e2e.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Category Archive Filter & Search Toolbar E2E`.
+- **`tests/E2E/pages/forum-index.spec.js`**
+  - **Ne İşe Yarar**: **forum index.spec Playwright E2E Tarayıcı Testi** (13 satır, 1 senaryo); gerçek tarayıcıda forum index.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Forum Index and Categories Flow`.
+- **`tests/E2E/pages/home.spec.js`**
+  - **Ne İşe Yarar**: **home.spec Playwright E2E Tarayıcı Testi** (16 satır, 1 senaryo); gerçek tarayıcıda home.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Home Page Flow`.
+- **`tests/E2E/pages/thread-detail.spec.js`**
+  - **Ne İşe Yarar**: **thread detail.spec Playwright E2E Tarayıcı Testi** (118 satır, 3 senaryo); gerçek tarayıcıda thread detail.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Thread Detail Page Layout and Interactions`.
+- **`tests/E2E/pages/thread-interactions.spec.js`**
+  - **Ne İşe Yarar**: **thread interactions.spec Playwright E2E Tarayıcı Testi** (90 satır, 5 senaryo); gerçek tarayıcıda thread interactions.spec akışını, görsel düzeni ve etkileşimleri doğrular.
+- **`tests/E2E/pages/thread-list.spec.js`**
+  - **Ne İşe Yarar**: **thread list.spec Playwright E2E Tarayıcı Testi** (145 satır, 2 senaryo); gerçek tarayıcıda thread list.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Discussion Index Page Flow and Layout`.
+- **`tests/E2E/pages/thread-view.spec.js`**
+  - **Ne İşe Yarar**: **thread view.spec Playwright E2E Tarayıcı Testi** (22 satır, 1 senaryo); gerçek tarayıcıda thread view.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Thread View Flow`.
+- **`tests/E2E/rapid-click-stress.spec.js`**
+  - **Ne İşe Yarar**: **rapid click stress.spec Playwright E2E Tarayıcı Testi** (68 satır, 1 senaryo); gerçek tarayıcıda rapid click stress.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Rapid Click and Last-Click-Wins Navigation Stress Test`.
+- **`tests/E2E/responsive-viewport-matrix.spec.js`**
+  - **Ne İşe Yarar**: **responsive viewport matrix.spec Playwright E2E Tarayıcı Testi** (54 satır, 1 senaryo); gerçek tarayıcıda responsive viewport matrix.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Viewport Matrix: ${vp.name} (${vp.width}x${vp.height})`.
+- **`tests/E2E/sidebar-f5-debug.spec.js`**
+  - **Ne İşe Yarar**: **sidebar f5 debug.spec Playwright E2E Tarayıcı Testi** (81 satır, 3 senaryo); gerçek tarayıcıda sidebar f5 debug.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Debug Toolbar Theme Palette and Sidebar F5 Persistence`.
+- **`tests/E2E/theme-audit.spec.js`**
+  - **Ne İşe Yarar**: **theme audit.spec Playwright E2E Tarayıcı Testi** (233 satır, 8 senaryo); gerçek tarayıcıda theme audit.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Theme Shell and Route Status Verification`, `Theme Reflow and Horizontal Overflow Verification`, `Theme Mode and Interaction Verification`, `Theme Audit Visual Artifacts Capture`.
+- **`tests/E2E/theme-customizer-tabs.spec.js`**
+  - **Ne İşe Yarar**: **theme customizer tabs.spec Playwright E2E Tarayıcı Testi** (55 satır, 1 senaryo); gerçek tarayıcıda theme customizer tabs.spec akışını, görsel düzeni ve etkileşimleri doğrular. Kapsadığı senaryolar: `Theme Customizer Three Tabs & Accessibility`.
+
+### `tests/Fixtures/` (15 dosya)
+- **`tests/Fixtures/FailingFixture.php`**
+  - **Ne İşe Yarar**: **Failing Fixture Test Altyapı/Yardımcı Sınıfı** (16 satır); test paketleri için ortak kurulum, sahte nesne (fixture/fake) veya doğrulama yardımcıları sağlar. Test senaryoları: `testFailure`.
+- **`tests/Fixtures/Golden/seo_golden.json`**
+  - **Ne İşe Yarar**: **seo golden Test Snapshot/Fixture Veri Dosyası** (44 satır); mimari ve parite testlerinde karşılaştırma referansı olarak kullanılır.
+- **`tests/Fixtures/HttpClientFake.php`**
+  - **Ne İşe Yarar**: **Http Client Fake Test Altyapı/Yardımcı Sınıfı** (34 satır); test paketleri için ortak kurulum, sahte nesne (fixture/fake) veya doğrulama yardımcıları sağlar.
+- **`tests/Fixtures/LicenseVerifierFake.php`**
+  - **Ne İşe Yarar**: **License Verifier Fake Test Altyapı/Yardımcı Sınıfı** (20 satır); test paketleri için ortak kurulum, sahte nesne (fixture/fake) veya doğrulama yardımcıları sağlar.
+- **`tests/Fixtures/MailTransportFake.php`**
+  - **Ne İşe Yarar**: **E-Posta Transport Fake Test Altyapı/Yardımcı Sınıfı** (27 satır); test paketleri için ortak kurulum, sahte nesne (fixture/fake) veya doğrulama yardımcıları sağlar.
+- **`tests/Fixtures/MailerFake.php`**
+  - **Ne İşe Yarar**: **E-Posta Gönderici Fake Test Altyapı/Yardımcı Sınıfı** (24 satır); test paketleri için ortak kurulum, sahte nesne (fixture/fake) veya doğrulama yardımcıları sağlar.
+- **`tests/Fixtures/PrincipalAuthorizationFake.php`**
+  - **Ne İşe Yarar**: **Principal Yetkilendirme Fake Test Altyapı/Yardımcı Sınıfı** (50 satır); test paketleri için ortak kurulum, sahte nesne (fixture/fake) veya doğrulama yardımcıları sağlar.
+- **`tests/Fixtures/QueueProbeJob.php`**
+  - **Ne İşe Yarar**: **İş Kuyruğu Probe Test Altyapı/Yardımcı Sınıfı** (18 satır); test paketleri için ortak kurulum, sahte nesne (fixture/fake) veya doğrulama yardımcıları sağlar.
+- **`tests/Fixtures/SampleRouteState.php`**
+  - **Ne İşe Yarar**: **Sample Route State Test Altyapı/Yardımcı Sınıfı** (12 satır); test paketleri için ortak kurulum, sahte nesne (fixture/fake) veya doğrulama yardımcıları sağlar.
+- **`tests/Fixtures/SeoTestSeeder.php`**
+  - **Ne İşe Yarar**: **SEO Test Seeder Test Altyapı/Yardımcı Sınıfı** (65 satır); test paketleri için ortak kurulum, sahte nesne (fixture/fake) veya doğrulama yardımcıları sağlar.
+- **`tests/Fixtures/hardcoded_text_allowlist.php`**
+  - **Ne İşe Yarar**: **hardcoded text allowlist Test Altyapı/Yardımcı Sınıfı** (27 satır); test paketleri için ortak kurulum, sahte nesne (fixture/fake) veya doğrulama yardımcıları sağlar.
+- **`tests/Fixtures/skip-inventory.json`**
+  - **Ne İşe Yarar**: **skip inventory Test Snapshot/Fixture Veri Dosyası** (14 satır); mimari ve parite testlerinde karşılaştırma referansı olarak kullanılır.
+- **`tests/Fixtures/snapshots/route_snapshot.json`**
+  - **Ne İşe Yarar**: **route snapshot Test Snapshot/Fixture Veri Dosyası** (1 satır); mimari ve parite testlerinde karşılaştırma referansı olarak kullanılır.
+- **`tests/Fixtures/snapshots/translation_snapshot.json`**
+  - **Ne İşe Yarar**: **translation snapshot Test Snapshot/Fixture Veri Dosyası** (1 satır); mimari ve parite testlerinde karşılaştırma referansı olarak kullanılır.
+- **`tests/Fixtures/snapshots/url_snapshot.json`**
+  - **Ne İşe Yarar**: **url snapshot Test Snapshot/Fixture Veri Dosyası** (3608 satır); mimari ve parite testlerinde karşılaştırma referansı olarak kullanılır.
+
+### `tests/Support/` (15 dosya)
+- **`tests/Support/AdminCategoryControllerFactory.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Kategori Controller Test Altyapı/Yardımcı Sınıfı** (39 satır); test paketleri için ortak kurulum, sahte nesne (fixture/fake) veya doğrulama yardımcıları sağlar.
+- **`tests/Support/AdminMemberControllerFactory.php`**
+  - **Ne İşe Yarar**: **Yönetim Paneli Üye Controller Test Altyapı/Yardımcı Sınıfı** (33 satır); test paketleri için ortak kurulum, sahte nesne (fixture/fake) veya doğrulama yardımcıları sağlar.
+- **`tests/Support/ArrayMailer.php`**
+  - **Ne İşe Yarar**: **Array E-Posta Gönderici Test Altyapı/Yardımcı Sınıfı** (40 satır); test paketleri için ortak kurulum, sahte nesne (fixture/fake) veya doğrulama yardımcıları sağlar.
+- **`tests/Support/DeterministicClock.php`**
+  - **Ne İşe Yarar**: **Deterministic Clock Test Altyapı/Yardımcı Sınıfı** (58 satır); test paketleri için ortak kurulum, sahte nesne (fixture/fake) veya doğrulama yardımcıları sağlar.
+- **`tests/Support/FakeAuthorization.php`**
+  - **Ne İşe Yarar**: **Fake Yetkilendirme Test Altyapı/Yardımcı Sınıfı** (102 satır); test paketleri için ortak kurulum, sahte nesne (fixture/fake) veya doğrulama yardımcıları sağlar.
+- **`tests/Support/FakeBroadcastPublisher.php`**
+  - **Ne İşe Yarar**: **Fake Broadcast Publisher Test Altyapı/Yardımcı Sınıfı** (57 satır); test paketleri için ortak kurulum, sahte nesne (fixture/fake) veya doğrulama yardımcıları sağlar.
+- **`tests/Support/FakeEntityStore.php`**
+  - **Ne İşe Yarar**: **Fake Varlık (Entity) Store Test Altyapı/Yardımcı Sınıfı** (483 satır); test paketleri için ortak kurulum, sahte nesne (fixture/fake) veya doğrulama yardımcıları sağlar.
+- **`tests/Support/FakeHttpClient.php`**
+  - **Ne İşe Yarar**: **Fake Http Client Test Altyapı/Yardımcı Sınıfı** (66 satır); test paketleri için ortak kurulum, sahte nesne (fixture/fake) veya doğrulama yardımcıları sağlar.
+- **`tests/Support/FakeSessionAuthenticator.php`**
+  - **Ne İşe Yarar**: **Fake Oturum Authenticator Test Altyapı/Yardımcı Sınıfı** (44 satır); test paketleri için ortak kurulum, sahte nesne (fixture/fake) veya doğrulama yardımcıları sağlar.
+- **`tests/Support/IntegrationTestSharder.php`**
+  - **Ne İşe Yarar**: **Integration Test Sharder Test Altyapı/Yardımcı Sınıfı** (50 satır); test paketleri için ortak kurulum, sahte nesne (fixture/fake) veya doğrulama yardımcıları sağlar.
+- **`tests/Support/RouteFixtureFactory.php`**
+  - **Ne İşe Yarar**: **Route Fixture Test Altyapı/Yardımcı Sınıfı** (51 satır); test paketleri için ortak kurulum, sahte nesne (fixture/fake) veya doğrulama yardımcıları sağlar.
+- **`tests/Support/TestDatabaseLifecycle.php`**
+  - **Ne İşe Yarar**: **Test Veritabanı Lifecycle Test Altyapı/Yardımcı Sınıfı** (277 satır); test paketleri için ortak kurulum, sahte nesne (fixture/fake) veya doğrulama yardımcıları sağlar.
+- **`tests/Support/TestExecutionFinishedSubscriber.php`**
+  - **Ne İşe Yarar**: **Test Execution Finished Test Altyapı/Yardımcı Sınıfı** (21 satır); test paketleri için ortak kurulum, sahte nesne (fixture/fake) veya doğrulama yardımcıları sağlar.
+- **`tests/Support/TestIsolationExtension.php`**
+  - **Ne İşe Yarar**: **Test Isolation Uzantı/Eklenti Test Altyapı/Yardımcı Sınıfı** (44 satır); test paketleri için ortak kurulum, sahte nesne (fixture/fake) veya doğrulama yardımcıları sağlar.
+- **`tests/Support/TestPreparationSubscriber.php`**
+  - **Ne İşe Yarar**: **Test Preparation Test Altyapı/Yardımcı Sınıfı** (21 satır); test paketleri için ortak kurulum, sahte nesne (fixture/fake) veya doğrulama yardımcıları sağlar.
+
+---
+
+### Paylaşımlı Web Hosting ve Tam İzolasyon Katmanı (Zero-Exec, Zero-Curl, Zero-Vendor, Offline AI & Captcha)
+- **`app/Security/ShellGuard.php`** (`final class App\Security\ShellGuard`)
+  - **Ne İşe Yarar**: İşletim sistemi kabuk fonksiyonlarını (`exec`, `shell_exec`, `system`, `passthru`, `proc_open`, `popen`, `pcntl_exec`) ve `disable_functions`/`suhosin.executor.func.blacklist` kısıtlamalarını denetler; paylaşımlı hosting ortamlarında kabuk yürütmesini varsayılan olarak kapalı tutar. | **Public Metotlar**: `static isFunctionAvailable(string $functionName): bool`, `static isShellExecutionAllowed(): bool`, `static getDisabledFunctions(): array`, `static auditEnvironment(): array`
+- **`app/Infrastructure/Http/StreamHttpClient.php`** (`final class App\Infrastructure\Http\StreamHttpClient` implements `HttpClientInterface`)
+  - **Ne İşe Yarar**: `ext-curl` uzantısı olmadığında veya devre dışı bırakıldığında PHP yerleşik akışlarını (`stream_context_create`, `fopen`) kullanarak hem standart HTTP/HTTPS isteklerini hem de SSRF korumalı IP sabitlemeli (`peer_name` SNI doğrulamalı) HTTPS isteklerini yürütür. | **Public Metotlar**: `request(): HttpResponse`, `requestPinnedHttps(): HttpResponse`
+- **`app/Enums/BroadcastDriver.php`** (`enum App\Enums\BroadcastDriver: string`)
+  - **Ne İşe Yarar**: Gerçek zamanlı yayın sürücüsü (`Local='local'`, `Mercure='mercure'`, `Disabled='disabled'`) seçeneklerini tip güvenli olarak tanımlar. | **Public Metotlar**: `static fromConfig(string $value): self`
+- **`app/Realtime/LocalRingBufferBroadcastPublisher.php`** (`final class App\Realtime\LocalRingBufferBroadcastPublisher` implements `BroadcastPublisherInterface`)
+  - **Ne İşe Yarar**: Mercure veya WebSocket sunucusu olmadan gerçek zamanlı olayları `storage/framework/realtime/events.json` içinde `flock` korumalı dairesel tamponda (ring-buffer) saklar ve artımlı sıra numarası (`since_id`) ile sorgulanmasını sağlar. | **Public Metotlar**: `isEnabled(): bool`, `publish(string $topic, array $data): bool`, `pollEvents(array $topics = [], int $sinceId = 0, int $limit = 50): array`, `clear(): void`
+- **`app/Http/Controllers/System/RealtimePollController.php`** (`final class App\Http\Controllers\System\RealtimePollController`)
+  - **Ne İşe Yarar**: `GET /system/realtime/poll` (`system.realtime.poll`) uç noktası üzerinden paylaşımlı hostingde kanal yetkilendirmesi yaparak yeni canlı olayları JSON olarak döner. | **Public Metotlar**: `poll(ServerRequestInterface $request): ResponseInterface`
+- **`app/Application/Contracts/CaptchaProviderInterface.php`** (`interface App\Application\Contracts\CaptchaProviderInterface`)
+  - **Ne İşe Yarar**: Harici (hCaptcha) ve yerel (offline) anti-bot doğrulama sağlayıcıları için ortak sözleşme arayüzüdür. | **Public Metotlar**: `verify(?string $token, ?string $remoteIp = null): bool`
+- **`app/Security/NativeCaptchaProvider.php`** (`final class App\Security\NativeCaptchaProvider` implements `CaptchaProviderInterface`)
+  - **Ne İşe Yarar**: Hiçbir harici API anahtarı gerektirmeden HMAC-SHA256 imzalı durumsuz (stateless) token, tek kullanımlık `nonce` (replay koruması), IP bağlama ve dinamik SVG görsel/matematiksel soru üreten %100 yerel Captcha sağlayıcısıdır. | **Public Metotlar**: `generateChallenge(?string $remoteIp = null): array`, `verify(?string $token, ?string $remoteIp = null): bool`
+- **`app/Security/NativeDomHtmlSanitizer.php`** (`final class App\Security\NativeDomHtmlSanitizer`)
+  - **Ne İşe Yarar**: `symfony/html-sanitizer` kütüphanesi olmadığında PHP yerleşik `DOMDocument` sınıfıyla beyaz liste (allowlist) tabanlı HTML temizliği, XSS (`<script>`, `on*`, `javascript:`) engellemesi yapan saf PHP sanitizer sınıfıdır. | **Public Metotlar**: `sanitize(string $html): string`
+- **`app/Infrastructure/Services/Markdown/NativeMarkdownConverter.php`** (`final class App\Infrastructure\Services\Markdown\NativeMarkdownConverter`)
+  - **Ne İşe Yarar**: `league/commonmark` kütüphanesi olmadığında kod blokları, başlıklar, tablolar, görev listeleri, kalın/italik/üstü çizili metinler ve bağlantıları HTML'e dönüştüren saf PHP Markdown ayrıştırıcısıdır. | **Public Metotlar**: `convert(string $markdown): string`
+- **`app/Notifications/Drivers/NativeSocketSmtpMailer.php`** (`final class App\Notifications\Drivers\NativeSocketSmtpMailer` implements `MailerInterface`)
+  - **Ne İşe Yarar**: `symfony/mailer` ve `symfony/mime` olmadan `stream_socket_client` üzerinden doğrudan `EHLO`, `STARTTLS`, `AUTH LOGIN`, `MAIL FROM`, `RCPT TO`, `DATA` komutlarıyla e-posta gönderen saf PHP soket SMTP istemcisidir. | **Public Metotlar**: `isEnabled(): bool`, `send(string $to, string $subject, string $body, array $headers = []): bool`
+- **`app/Security/Session/DedicatedFileSessionHandler.php`** (`final class App\Security\Session\DedicatedFileSessionHandler` implements `SessionHandlerInterface`)
+  - **Ne İşe Yarar**: Paylaşımlı hostinglerde ortak `/tmp` dizinindeki oturum silinmelerini önlemek için oturumları `storage/framework/sessions` altında `flock` kilidi ve `0600` dosya izinleriyle izole eder.
+- **`app/Security/Session/SessionConfigurator.php`** (`final class App\Security\Session\SessionConfigurator`)
+  - **Ne İşe Yarar**: Uygulama önyüklemesinde (`ApplicationBootstrap::initializeCore`) PHP oturum dizinini veya özel oturum işleyicisini yapılandırır. | **Public Metotlar**: `static configure(?string $customPath = null): bool`
+- **`app/Plugins/AiAssistantPlugin/Services/LocalHeuristicAiProvider.php`** (`final class App\Plugins\AiAssistantPlugin\Services\LocalHeuristicAiProvider` implements `AiProviderInterface`)
+  - **Ne İşe Yarar**: Harici LLM API anahtarı (OpenAI/Claude/Ollama) olmadığında TF-IDF kelime frekansı ve cümle konum ağırlıklandırmasıyla çevrimdışı konu özeti (`summarize`) ve otomatik etiket önerisi (`suggestTags`) üreten yerel yapay zeka sağlayıcısıdır.
+- **`app/Plugins/EpisodeDiscussionPlugin/ReleaseSources/LocalScheduleReleaseSource.php`** (`final class App\Plugins\EpisodeDiscussionPlugin\ReleaseSources\LocalScheduleReleaseSource` implements `ReleaseSourceInterface`)
+  - **Ne İşe Yarar**: AniList GraphQL API'sine bağlanmadan `storage/app/releases/schedule.json` dosyasından yerel bölüm yayın takvimini okuyarak bölüm tartışma konularını çevrimdışı açabilen yayın kaynağı adaptörüdür.
+- **`tests/Integration/HostingSubsystemIsolationTest.php`** (`final class Tests\Integration\HostingSubsystemIsolationTest`)
+  - **Ne İşe Yarar**: Kabuk komutu izolasyonu (`ShellGuard`), yerel gerçek zamanlı yayın (`LocalRingBufferBroadcastPublisher`), yerel Captcha (`NativeCaptchaProvider`), saf PHP HTML/Markdown/SMTP adaptörleri, izole oturum yöneticisi ve çevrimdışı AI/yayın kaynaklarını doğrulayan entegrasyon testi sınıfıdır.
+
+### Mimari Hata Yalıtımı (Çekirdek, Eklenti, Tema, Middleware, Olay) ve Harici Medya Listesi Entegrasyonu (AniList, Kitsu, MyAnimeList)
+- **`app/Enums/IsolationLayer.php`** (`enum App\Enums\IsolationLayer: string`)
+  - **Ne İşe Yarar**: Mimari hata yalıtımı katmanlarını (`Core='core'`, `Plugin='plugin'`, `Theme='theme'`, `Middleware='middleware'`, `Event='event'`, `View='view'`) tip güvenli olarak tanımlar.
+- **`app/Enums/ExternalListPlatform.php`** (`enum App\Enums\ExternalListPlatform: string`)
+  - **Ne İşe Yarar**: Kullanıcı profillerine bağlanabilen harici anime/manga liste platformlarını (`AniList='anilist'`, `Kitsu='kitsu'`, `MyAnimeList='myanimelist'`) ve etiket/ikon/renk/URL meta verilerini tanımlar. | **Public Metotlar**: `label(): string`, `iconClass(): string`, `badgeColor(): string`, `profileUrl(string $username): string`, `static tryFromLoose(string $value): ?self`, `static values(): array`
+- **`app/Core/Isolation/CoreIsolationBoundary.php`** (`final class App\Core\Isolation\CoreIsolationBoundary`)
+  - **Ne İşe Yarar**: Çekirdek, eklenti, tema ve middleware katmanlarında meydana gelen çalışma zamanı hatalarını izler, devre kesici (circuit-breaker) sayacıyla eşiği aşan eklentileri otomatik karantinaya alır (`quarantine`), karantinaya alınan eklentinin kancalarını (`Hook`), slotlarını (`SlotRegistry`) ve bileşenlerini (`ComponentRegistry`) temizler. | **Public Metotlar**: `static setCircuitBreakerThreshold(int $threshold): void`, `static quarantine(string $extensionId, string $reason, IsolationLayer $layer = IsolationLayer::Plugin): void`, `static isQuarantined(string $extensionId): bool`, `static getQuarantinedExtensions(): array`, `static recordFault(IsolationLayer $layer, string $sourceId, string $operation, Throwable $exception, bool $autoQuarantine = true): void`, `static guardExtensionPhase(string $extensionId, string $phase, callable $callback, IsolationLayer $layer = IsolationLayer::Core): bool`, `static getFaults(?IsolationLayer $layer = null): array`, `static reset(): void`
+- **`app/Core/Isolation/PluginExecutionSandbox.php`** (`final class App\Core\Isolation\PluginExecutionSandbox`)
+  - **Ne İşe Yarar**: Eklenti kancalarını (`Hook::doAction`, `Hook::applyFilters`), UI slotlarını (`SlotRegistry`), görsel bileşenleri (`ComponentRegistry`), kısa kodları (`ShortcodeEngine`) ve olay dinleyicilerini (`EventDispatcher`) çıktı tamponu (`ob_get_level`) sızıntı koruması ve dizi tip kararlılığı doğrulaması ile izole edilmiş kum havuzunda (sandbox) çalıştırır. | **Public Metotlar**: `static executeAction(string $extensionId, string $hookName, callable $callback, array $args): void`, `static executeFilter(string $extensionId, string $hookName, callable $callback, mixed $value, array $args): mixed`, `static executeSlot(string $extensionId, string $slotName, callable $renderer, array $context): string`, `static executeComponent(string $extensionId, string $componentName, callable $renderer): string`, `static executeShortcode(string $tag, callable $handler, array $attrs, ?string $content): string`, `static executeEventListener(string $listenerId, string $eventName, callable $listener, object $event): void`
+- **`app/View/Theme/ThemeIsolationGuard.php`** (`final class App\View\Theme\ThemeIsolationGuard`)
+  - **Ne İşe Yarar**: Özel (custom) temaların şablon derleme, render veya bağlam hazırlama aşamasında hata fırlatması durumunda hatayı `CoreIsolationBoundary` üzerinden kaydeder ve otomatik olarak yerleşik `default` temaya geri dönerek (fallback) sayfanın çökmesini engeller. | **Public Metotlar**: `static renderWithFallback(string $activeThemeSlug, string $view, callable $primaryRenderer, callable $defaultThemeFallbackRenderer): string`, `static guardThemeContext(string $activeThemeSlug, callable $contextBuilder, array $fallbackContext = []): array`
+- **`app/Http/MiddlewareIsolationGuard.php`** (`final class App\Http\MiddlewareIsolationGuard` implements `MiddlewareInterface`)
+  - **Ne İşe Yarar**: Eklenti ve üçüncü parti PSR-15 middleware'lerini izole eder; çekirdek güvenlik middleware'leri (`CsrfMiddleware`, `AdminAuthMiddleware`, `WebAuthMiddleware`, `ApiAuthMiddleware` vb.) fail-closed kalırken, eklenti middleware'lerinde oluşan hataları yakalayıp `X-Isolated-Middleware-Fallback` başlığıyla akışı bozmadan sonraki işleyiciye devreder. | **Public Metotlar**: `static isCoreCritical(string|object $middleware): bool`, `process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface`
+- **`app/Services/ExternalMediaListAccountService.php`** (`final class App\Services\ExternalMediaListAccountService`)
+  - **Ne İşe Yarar**: Kullanıcıların **AniList**, **Kitsu** ve **MyAnimeList** hesaplarını kullanıcı adıyla bağlamasını (`linkAccount`), bu platformların API'lerinden (AniList GraphQL, Kitsu JSON:API, MyAnimeList v2 / Jikan v4 fallback) anime ve manga listelerini/istatistiklerini çekip eşitlemesini (`syncAccount`, `syncAllUserAccounts`), bağlantıyı kaldırmasını (`unlinkAccount`) ve profil sayfasında sergilemesini sağlar. | **Public Metotlar**: `getUserExternalAccounts(int $userId): array`, `linkAccount(int $userId, ExternalListPlatform|string $platform, string $username): array`, `syncAccount(int $userId, ExternalListPlatform|string $platform): array`, `syncAllUserAccounts(int $userId): array`, `unlinkAccount(int $userId, ExternalListPlatform|string $platform): bool`
+- **`app/Http/Controllers/Api/V1/ExternalMediaAccountApiController.php`** (`final class App\Http\Controllers\Api\V1\ExternalMediaAccountApiController`)
+  - **Ne İşe Yarar**: Harici anime/manga listesi hesaplarını (AniList, Kitsu, MyAnimeList) bağlama, senkronize etme, kaldırma ve görüntüleme REST API uç noktalarını (`GET /api/v1/user/{id}/external-lists`, `POST /api/v1/user/external-lists/link`, `POST /api/v1/user/external-lists/sync`, `POST /api/v1/user/external-lists/unlink`) yönetir. | **Public Metotlar**: `userLists(ServerRequestInterface $request, string $id): ResponseInterface`, `link(ServerRequestInterface $request): ResponseInterface`, `sync(ServerRequestInterface $request): ResponseInterface`, `unlink(ServerRequestInterface $request): ResponseInterface`
+- **`themes/default/user/partials/tabs/tab-lists.twig`**
+  - **Ne İşe Yarar**: Kullanıcı profil sayfasındaki "Medya Listeleri" (`?tab=lists`) sekmesini render eder; profil sahibine AniList, Kitsu ve MyAnimeList hesaplarını bağlama/eşitleme/kaldırma kontrollerini, profili ziyaret eden tüm kullanıcılara ise bağlı hesaplardaki anime ve manga listelerini (puan, ilerleme, durum, kapak görseli ve istatistiklerle) gösterir.
+- **`tests/Integration/ExternalMediaListsAndIsolationTest.php`** (`final class Tests\Integration\ExternalMediaListsAndIsolationTest`)
+  - **Ne İşe Yarar**: AniList, Kitsu ve MyAnimeList hesap bağlama/liste senkronizasyonu/profil sekmesi render akışını ve Çekirdek (`BootCoordinator`), Eklenti (`PluginExecutionSandbox`), Tema (`ThemeIsolationGuard`) ve Middleware (`MiddlewareIsolationGuard`) yalıtım sınırlarını doğrulayan entegrasyon testidir.
+
+### Standartlaştırılmış Eklenti/Tema Geliştirici SDK'sı, Çoklu i18n (JSON/PHP) ve Evrensel Endpoint/Servis Uyumluluğu
+- **`app/Core/Extension/PluginScaffolder.php`** (`final class App\Core\Extension\PluginScaffolder`)
+  - **Ne İşe Yarar**: Yeni eklenti ve modüller için Contract v4.0 uyumlu, `%100 .twig` şablonlu (`.php` görünüm dosyası içermeyen), çok dilli (`en`, `tr`, `de`) çeviri ve rota sözlüklerine (`resources/lang/{en,tr,de}/*.php`) ve evrensel API uç noktası tanımlarına (`resources/lang/universal/endpoints.php`) sahip standart proje iskeletini sıfır hardcoded URL/metin ilkesiyle üretir. | **Public Metotlar**: `__construct(?string $extensionsPath = null)`, `scaffold(string $snakeId, string $studlyName, string $humanName, string $preset = 'minimal', string $type = 'plugin'): string`
+- **`app/View/Theme/ThemeScaffolder.php`** (`final class App\View\Theme\ThemeScaffolder`)
+  - **Ne İşe Yarar**: Theme Architecture v5.0 ve Contract v4.0 uyumlu, hiçbir `.php` dosyası barındırmadan saf JSON tabanlı çok dilli çeviri katalogları (`resources/lang/{en,tr,de}/theme_{slug}.json`), tasarım tokenları (`tokens.json`), şema (`theme.settings.schema.json`) ve Twig bileşen/şablon geçersiz kılmaları içeren standart tema paketini oluşturur. | **Public Metotlar**: `__construct(?string $themesPath = null)`, `scaffold(string $slug, string $name): string`
+- **`app/Adapters/Extension/AppTranslationInstaller.php`** (`final class App\Adapters\Extension\AppTranslationInstaller` implements `TranslationInstallerInterface`)
+  - **Ne İşe Yarar**: Eklenti ve temaların `resources/lang/{locale}` altındaki hem `.php` hem de `.json` çeviri sözlüklerini `Translator`'a, `resources/lang/universal/*.{php,json}` altındaki evrensel endpoint/servis kataloglarını ise `UniversalCatalogInterface`'e otomatik olarak kaydeder ve `uninstall()` çağrısında temizler. | **Public Metotlar**: `install(ExtensionManifest $manifest, array $entries): void`, `uninstall(string $extensionId): void`
+- **`app/Core/I18n/UniversalCatalog.php`** (`final class App\Core\I18n\UniversalCatalog` implements `UniversalCatalogInterface`)
+  - **Ne İşe Yarar**: Evrensel API uç noktalarını (`endpoints.*`), harici servis URL'lerini (`services.*`) ve sistem sabitlerini tutar; `registerFeature()` ile eklenti kaynaklarını bağlar ve `unregisterFeature()` ile eklenti kaldırıldığında hem düz (dotted) hem de iç içe (nested) anahtarları geri alır. | **Public Metotlar**: `get(string $key, mixed $default = null): mixed`, `has(string $key): bool`, `all(): array`, `registerFeature(string $featureId, string $path): void`, `unregisterFeature(string $featureId): void`
+- **`tests/Integration/StandardDeveloperSdkAndI18nComplianceTest.php`** (`final class Tests\Integration\StandardDeveloperSdkAndI18nComplianceTest`)
+  - **Ne İşe Yarar**: `PluginScaffolder`, `ThemeScaffolder`, JSON/PHP çoklu dil sözlükleri, `UniversalCatalog` eklenti yaşam döngüsü ve harici medya listesi bileşenlerindeki (`ExternalListPlatform`, `AniListApiClient`, `KitsuApiClient`, `MalApiClient`, `tab-lists.twig`) sıfır hardcoded URL/metin uyumluluğunu doğrulayan entegrasyon testidir.
+
+### API V3 Zarf/Keşif Katmanı, Otomatik Tema Tarama ve Matte Workspace Temaları (`aurora-matte`, `studio-matte`)
+- **`app/Domain/Enums/ApiVersion.php`** (`enum App\Domain\Enums\ApiVersion: string`)
+  - **Ne İşe Yarar**: REST API sürümlerini (`V1='1.0'`, `V2='2.0'`, `V3='3.0'`) tip güvenli `BackedEnum` olarak tanımlar.
+- **`app/Domain/Enums/ApiEnvelopeStatus.php`** (`enum App\Domain\Enums\ApiEnvelopeStatus: string`)
+  - **Ne İşe Yarar**: API V3 zarf durumlarını (`OK='ok'`, `ERROR='error'`) tip güvenli `BackedEnum` olarak tanımlar.
+- **`app/Http/Controllers/Api/V3/V3BaseApiController.php`** (`abstract class App\Http\Controllers\Api\V3\V3BaseApiController`)
+  - **Ne İşe Yarar**: API V3 uç noktaları için ortak durum (`ApiEnvelopeStatus`), sürüm (`ApiVersion::V3`), `request_id`, `timestamp`, `X-API-Version` başlığı, `ETag` (`sha256`), `304 Not Modified` ve `Cache-Control` zarflama işlemlerini yönetir. | **Protected Metotlar**: `envelope()`, `cachedEnvelope()`, `errorEnvelope()`
+- **`app/Http/Controllers/Api/V3/V3ThreadApiController.php`** (`final class App\Http\Controllers\Api\V3\V3ThreadApiController extends V3BaseApiController`)
+  - **Ne İşe Yarar**: `GET /api/v3/threads` (`api.v3.get.threads`, cursor tabanlı sayfalama ve `fields=id,title,...` sparse fieldsets destekli) ve `GET /api/v3/threads/{id}` (`api.v3.get.threads.id`, ETag/304 destekli konu detayı) uç noktalarını yönetir. | **Public Metotlar**: `index(Psr7Request $request): Psr7Response`, `show(Psr7Request $request, string $id): Psr7Response`
+- **`app/Http/Controllers/Api/V3/V3ForumBootstrapApiController.php`** (`final class App\Http\Controllers\Api\V3\V3ForumBootstrapApiController extends V3BaseApiController`)
+  - **Ne İşe Yarar**: `GET /api/v3/bootstrap` (`api.v3.get.bootstrap`) uç noktası üzerinden aktif tema, tasarım tokenları, ayar şeması, otomatik taranan kullanılabilir temalar, vitrin kategorileri, son konular ve forum istatistiklerini tek bir ETag önbellekli API V3 zarfında döndürür. | **Public Metotlar**: `show(Psr7Request $request): Psr7Response`
+- **`app/View/Theme/ThemeManifestRepository.php`** (`final class App\View\Theme\ThemeManifestRepository`)
+  - **Ne İşe Yarar**: `themes/*`, `extensions/themes/*` ve `extensions/installed/*` dizinlerindeki V5 temalarını otomatik olarak tarar, doğrular ve deterministik sırada (`default` ilk sırada, ardından alfabetik) listeler.
+- **`app/View/Theme/ThemeAssetRegistry.php`** (`final class App\View\Theme\ThemeAssetRegistry`)
+  - **Ne İşe Yarar**: Aktif temanın `extension.json` içindeki `resources.assets` bildirimlerini ve `assets/css/{tokens,layout,components,utilities,theme}.css` modüler stil katmanlarını bağımlılık sırasına göre otomatik olarak `StyleLoader`'a kaydeder.
+- **`app/View/Theme/ThemeAssetResolver.php`** (`final class App\View\Theme\ThemeAssetResolver`)
+  - **Ne İşe Yarar**: Hem doğrudan hem de `assets/` altındaki modüler tema varlıklarını (`/themes/{slug}/assets/css/...`) aktif tema -> üst tema (`default`) zinciriyle çözümler.
+- **`app/View/Components/AlertComponent.php`** (`class App\View\Components\AlertComponent extends AbstractComponent`) ve **`app/View/Components/HeroComponent.php`** (`class App\View\Components\HeroComponent extends AbstractComponent`)
+  - **Ne İşe Yarar**: `resolveContext(array $props = [], array $slots = []): array` metodu ile özel tema şablonu geçersiz kılmalarına (`components/alert.twig`, `components/hero.twig`) normalize edilmiş tüm durum, rozet, aksiyon, giriş yapmış üye karşılama ve son üyeler şeridi (`latest-members-strip`) bağlamını eksiksiz aktarır.
+- **`app/View/Components/Forum/WorkspaceSplitComponent.php`** (`final class App\View\Components\Forum\WorkspaceSplitComponent extends AbstractComponent`)
+  - **Ne İşe Yarar**: PageBuilder (`workspace-split`, kategori: `forum`) üzerinde yapılandırılabilir (`title`, `limit`, `show_filters`, `show_inspector`, `collapsible`) bölünmüş çalışma alanı konu akışı ve canlı konu önizleme denetçisi bileşenini sunar; `components/blocks/forum/workspace_split` şablonunu tema farkındalıklı (`ViewRenderer::resolveThemeAware`) olarak işler.
+- **`app/View/Components/Forum/BentoStripComponent.php`** (`final class App\View\Components\Forum\BentoStripComponent extends AbstractComponent`)
+  - **Ne İşe Yarar**: PageBuilder (`bento-strip`, kategori: `forum`) üzerinde sabitlenmiş/öne çıkan konuları 3 sütunlu düz mat bento vitrin şeridi (`title`, `limit`, `show_pinned_badge`) olarak sunar; `components/blocks/forum/bento_strip` şablonunu tema farkındalıklı olarak işler.
+- **`app/View/Components/Forum/WorkspacePortalComponent.php`** (`final class App\View\Components\Forum\WorkspacePortalComponent extends AbstractComponent`)
+  - **Ne İşe Yarar**: PageBuilder (`workspace-portal`, kategori: `forum`) üzerinde görünüm değiştiricili (`split`, `list`, `compact`) ana tartışma akışı ve sağ hızlı konu önizleme çekmecesini (`title`, `limit`, `view_mode`, `show_view_switcher`, `show_preview_drawer`) sunar; `components/blocks/forum/workspace_portal` şablonunu tema farkındalıklı olarak işler.
+- **`themes/aurora-matte/*`** (**Concept 4 Matte Edition — Aurora Matte Workspace**, `id: theme_aurora_matte`, `slug: aurora-matte`)
+  - **Ne İşe Yarar**: Sıfır gradyan ve sıfır parlama (zero-glow) ilkeli, `#0C0E12` / `#12151B` / `#181C24` düz mat yüzeylere, `1px solid #232834` keskin kenarlıklara ve `#0D9488` mat teal vurgusuna sahip, `default` tema ve `PageBuilderEngine` ile %100 özellik/token/şema/blok (`extension.json`, `tokens.json`, `theme.settings.schema.json`, `header.schema.json`, `postbit.schema.json`, 4 görünüm modu `dark/light/midnight/ocean` ve 5 vurgu rengi `crimson/indigo/emerald/amber/cyan`) eşdeğerliğine sahip 3 bölmeli masaüstü çalışma alanı temasıdır. Modüler CSS varlıkları: `assets/css/tokens.css`, `assets/css/layout.css`, `assets/css/components.css`, `assets/css/theme.css`. Twig V5 şablonları (`26/26`): `templates/layouts/main.twig`, `templates/layouts/shell.twig`, `templates/page-builder/page.twig`, `templates/partials/navigation-sidebar.twig`, `templates/partials/feed-card.twig`, `templates/partials/thread_prefix.twig`, `templates/partials/forum-statistics.twig`, `templates/threads/index.twig`, `templates/threads/page.twig`, `templates/threads/show.twig`, `templates/components/hero.twig`, `templates/components/alert.twig`, `templates/components/cards/content-card.twig`, `templates/components/ui/page_builder.twig`, `templates/components/blocks/forum/{workspace_split,bento_strip,workspace_portal,last_topics,pinned_threads,announcement,active_members,forum_stats,poll_widget,leaderboard,search_box}.twig`, `templates/errors/content-missing.twig`.
+- **`themes/studio-matte/*`** (**Concept 3+4 Hybrid Matte Edition — Studio Matte Hybrid**, `id: theme_studio_matte`, `slug: studio-matte`)
+  - **Ne İşe Yarar**: Sıfır gradyan ve sıfır parlama ilkeli, `#0E1015` / `#151821` / `#1C202B` düz mat yüzeylere, `1px solid #252A37` mimari ızgara kenarlıklarına ve `#4F46E5` mat indigo + `#10B981` mat zümrüt vurgusuna sahip, `default` tema ve `PageBuilderEngine` ile %100 özellik/token/şema/blok (`extension.json`, `tokens.json`, `theme.settings.schema.json`, `header.schema.json`, `postbit.schema.json`, 4 görünüm modu ve 5 vurgu rengi) eşdeğerliğine sahip hibrit topluluk & çalışma alanı temasıdır. Modüler CSS varlıkları: `assets/css/tokens.css`, `assets/css/layout.css`, `assets/css/components.css`, `assets/css/theme.css`. Twig V5 şablonları (`26/26`): `templates/layouts/main.twig`, `templates/layouts/shell.twig`, `templates/page-builder/page.twig`, `templates/partials/navigation-sidebar.twig`, `templates/partials/feed-card.twig`, `templates/partials/thread_prefix.twig`, `templates/partials/forum-statistics.twig`, `templates/threads/index.twig`, `templates/threads/page.twig`, `templates/threads/show.twig`, `templates/components/hero.twig`, `templates/components/alert.twig`, `templates/components/cards/content-card.twig`, `templates/components/ui/page_builder.twig`, `templates/components/blocks/forum/{workspace_split,bento_strip,workspace_portal,last_topics,pinned_threads,announcement,active_members,forum_stats,poll_widget,leaderboard,search_box}.twig`, `templates/errors/content-missing.twig`.
+- **`tests/Integration/Theme/MatteWorkspaceThemesIntegrationTest.php`** (`final class Tests\Integration\Theme\MatteWorkspaceThemesIntegrationTest`)
+  - **Ne İşe Yarar**: `aurora-matte` ve `studio-matte` temalarının otomatik taranmasını, `ThemePackageValidator` doğrulamasını, `header.schema.json` ve `postbit.schema.json` şemalarını, `ThemeTokenResolver` ve `ThemeSettingsSchema` (`mode`, `accent`, `density`, `fontScale`) tam eşdeğerliğini, ayrıştırılmış 4 katmanlı CSS varlıklarının sunulmasını, tüm Twig V5 şablonlarının `ThemeAdminService::activateTheme()` ile smoke-test doğrulamasını ve `PageBuilderEngine` üzerinden `workspace-split`, `bento-strip`, `workspace-portal` ile tüm forum bloklarının tam section/row/column/widget sözleşmesiyle render edilmesini test eder.
+- **`themes/zenith/*`** (**Zenith Pro Workspace Edition**, `id: theme_zenith`, `slug: zenith`) ve **`themes/light/*`** (**ManuX Daylight Workspace Edition**, `id: theme_light`, `slug: light`)
+  - **Ne İşe Yarar**: Yerleşik `default`, `aurora-matte` ve `studio-matte` temalarıyla %100 özellik, şema (`extension.json`, `tokens.json`, `theme.settings.schema.json`, `header.schema.json`, `postbit.schema.json`), çok dilli çeviri (`resources/lang/{en,tr,de}/theme_{slug}.json`), 4 katmanlı modüler CSS (`assets/css/{tokens,layout,components,theme}.css`, 4 görünüm modu `dark/light/midnight/ocean`, 5 vurgu rengi `crimson/indigo/emerald/amber/cyan`, çalışma alanı ızgaraları `.aurora-workspace-grid`, `.studio-bento-strip`, `.studio-portal-grid`, `.aurora-space-rail`) ve Twig V5 şablon/PageBuilder bileşen sözleşmesi (`workspace-split`, `bento-strip`, `workspace-portal`, `last-topics`, `pinned-threads`, `announcement`, `active-members`, `forum-stats`, `poll-widget`, `leaderboard`, `search-box`, `hero`, `alert`, `content-card`, `page_builder`, `content-missing`) eşdeğerliğine kavuşturulmuş tam kapsamlı V5 temalarıdır.
+- **`themes/default/assets/css/layout/workspace.css`** ve **`themes/default/assets/css/theme.css`**
+  - **Ne İşe Yarar**: `default` ana temasına `.aurora-space-rail`, `.aurora-workspace-grid`, `.studio-bento-strip`, `.studio-portal-grid`, `.studio-toolbar`, `.studio-view-switcher`, `.aurora-filter-pills`, `.aurora-inspector-card` çalışma alanı/bento/portal CSS sınıflarını ve 4 katmanlı CSS giriş noktası (`theme.css`) eşdeğerliğini kazandırır.
+- **`app/Adapters/Template/TwigTemplateAdapter.php`** (`final class App\Adapters\Template\TwigTemplateAdapter`)
+  - **Ne İşe Yarar**: `resolveFileTemplateName()` içinde dosya tabanlı şablonları arama kökü özetine (`@__root_<sha1>/...`) göre isim uzayına ayırarak farklı temalar veya test dizinleri arasındaki aynı göreli yola sahip Twig şablonlarının derlenmiş sınıf önbelleğinde çakışmasını engeller.
+- **`tests/Integration/Theme/AllThemesParityIntegrationTest.php`** (`final class Tests\Integration\Theme\AllThemesParityIntegrationTest`)
+  - **Ne İşe Yarar**: Sistemdeki 5 temanın tamamının (`default`, `aurora-matte`, `studio-matte`, `zenith`, `light`), `ThemeScaffolder` iskelet üreticisinin ve `ThemePresetManager` önayar yöneticisinin aynı V5 manifest (`supports`, `regions`), 15 renk tokenı, 10 ayar şeması özelliği, `header.schema.json`, `postbit.schema.json`, 3 dil (`en`, `tr`, `de`) çeviri dosyası, 4 katmanlı modüler CSS ve PageBuilder bileşenlerini eksiksiz paylaştığını doğrulayan entegrasyon testidir.
+- **`app/Infrastructure/Persistence/DatabaseExtensionSelectionRepository.php`** ve **`app/Adapters/AppBootCoordinator.php`**
+  - **Ne İşe Yarar**: `selectTheme()` ve `getSelectedTheme()` metotları ile aktif tema seçiminin (`theme_aurora_matte` / `aurora-matte` vb.) hem `extension_selections` hem de `system_settings` tablolarında kalıcı olarak saklanmasını ve uygulama önyüklemesinde (`AppBootCoordinator::boot`) otomatik yüklenmesini sağlar.

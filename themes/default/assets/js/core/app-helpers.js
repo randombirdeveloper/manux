@@ -1,8 +1,8 @@
 export const bindFormValidation = (root = document) => {
   const forms = root.querySelectorAll('form:not([novalidate])');
   forms.forEach(form => {
-    if (form.dataset.validationBound || form.classList.contains('search-card__form') || form.hasAttribute('data-no-inline-error')) return;
-    form.dataset.validationBound = 'true';
+    if (form.__validationBound || form.classList.contains('search-card__form') || form.hasAttribute('data-no-inline-error')) return;
+    form.__validationBound = true;
 
     const inputs = form.querySelectorAll('input, textarea, select');
 
@@ -107,8 +107,8 @@ export const bindFormValidation = (root = document) => {
 
 export const setupSearchCards = (root = document) => {
   root.querySelectorAll('.search-card__form, .search-form, .content-missing-search-form, .notfound-search-form').forEach(form => {
-    if (form.dataset.searchBound) return;
-    form.dataset.searchBound = 'true';
+    if (form.__searchBound) return;
+    form.__searchBound = true;
     const input = form.querySelector('.search-card__input, .search-form__input, .content-missing-search-input, .notfound-search-input, input[type="search"]');
     const clearBtn = form.querySelector('.search-card__clear-btn, .search-form__clear');
     const feedbackEl = form.parentElement?.querySelector('#content-missing-search-feedback, #notfound-search-feedback, .content-missing-search-feedback, .notfound-search-feedback') ||
@@ -208,33 +208,34 @@ export const applyStoredStates = (root = document) => {
   setupSearchCards(root);
   root.querySelectorAll('[data-collapse-target]:not([data-overview-collapse])').forEach(btn => {
     const storageKey = btn.getAttribute('data-collapse-storage');
+    if (!storageKey) return;
     let isCollapsed = false;
-    if (storageKey) {
-      try {
-        isCollapsed = localStorage.getItem(storageKey) === 'collapsed';
-      } catch (e) {
-        isCollapsed = false;
-      }
+    try {
+      isCollapsed = localStorage.getItem(storageKey) === 'collapsed';
+    } catch (e) {
+      isCollapsed = false;
     }
-    if (!isCollapsed) return;
     const targetSelector = btn.getAttribute('data-collapse-target');
     const target = document.querySelector(targetSelector);
     if (!target) return;
-    target.hidden = true;
-    target.classList.add('hidden');
-    btn.setAttribute('aria-expanded', 'false');
-    const expandLabel = btn.getAttribute('data-collapse-expand-label');
-    if (expandLabel) {
-      btn.setAttribute('aria-label', expandLabel);
+    target.hidden = isCollapsed;
+    target.classList.toggle('hidden', isCollapsed);
+    btn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+    const labelAttr = isCollapsed ? 'data-collapse-expand-label' : 'data-collapse-collapse-label';
+    const label = btn.getAttribute(labelAttr);
+    if (label) {
+      btn.setAttribute('aria-label', label);
     }
     const icon = btn.querySelector('.fa-chevron-up, .fa-chevron-down, .panel__collapse-icon');
     if (icon) {
-      icon.classList.add('rotate-180');
+      icon.classList.toggle('rotate-180', isCollapsed);
     }
-    const card = btn.closest('.forum-card, .panel, .category-group');
+    const card = btn.closest('.forum-card, .panel, .category-group, .category-showcase__section');
     if (card) {
-      card.classList.add('panel--collapsed');
-      card.classList.add('category-group--collapsed');
+      card.classList.toggle('panel--collapsed', isCollapsed);
+      if (card.classList.contains('category-group')) {
+        card.classList.toggle('category-group--collapsed', isCollapsed);
+      }
     }
   });
 
@@ -242,28 +243,47 @@ export const applyStoredStates = (root = document) => {
     const widgetId = widget.getAttribute('data-widget-id');
     if (!widgetId) return;
     try {
-      if (typeof localStorage !== 'undefined' && localStorage.getItem('sidebar_widget_' + widgetId) === 'collapsed') {
-        widget.classList.add('is-collapsed');
-        widget.classList.add('sidebar-widget--collapsed');
-        const toggleBtn = widget.querySelector('.sidebar-widget__toggle');
-        if (toggleBtn) {
-          toggleBtn.setAttribute('aria-expanded', 'false');
-        }
+      const isCollapsed = typeof localStorage !== 'undefined' && localStorage.getItem('sidebar_widget_' + widgetId) === 'collapsed';
+      widget.classList.toggle('is-collapsed', isCollapsed);
+      widget.classList.toggle('sidebar-widget--collapsed', isCollapsed);
+      const toggleBtn = widget.querySelector('.sidebar-widget__toggle');
+      if (toggleBtn) {
+        toggleBtn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
       }
     } catch (e) {}
   });
 
   try {
     if (typeof localStorage !== 'undefined') {
-      const savedMode = localStorage.getItem('category_view_mode') || 'double';
-      root.querySelectorAll('.view-mode-switcher').forEach((switcher) => {
-        const isSingle = savedMode === 'single' || savedMode === 'list';
-        const targetBtn = isSingle
-          ? (switcher.querySelector('[data-category-view="single"]') || switcher.querySelector('[data-category-view="list"]'))
-          : (switcher.querySelector('[data-category-view="double"]') || switcher.querySelector('[data-category-view="grid"]'));
-        if (targetBtn && !targetBtn.classList.contains('view-mode-btn--active')) {
-          targetBtn.click();
+      const rawMode = localStorage.getItem('category_view_mode') || 'double';
+      const isSingle = rawMode === 'single' || rawMode === 'list';
+      const mode = isSingle ? 'single' : 'double';
+      document.documentElement.dataset.categoryViewMode = mode;
+
+      const scope = root instanceof Element || root instanceof Document ? root : document;
+      scope.querySelectorAll('.category-showcase, .category-section, .category-groups').forEach((section) => {
+        section.dataset.categoryLayout = mode;
+      });
+      scope.querySelectorAll('.category-showcase .category-grid, .category-section .category-grid, .category-groups .category-grid').forEach((grid) => {
+        grid.dataset.categoryLayout = mode;
+        if (isSingle) {
+          grid.classList.remove('category-grid--cols-2', 'category-grid--cols-3');
+          grid.classList.add('category-grid--cols-1', 'category-grid--list');
+        } else {
+          grid.classList.remove('category-grid--cols-1', 'category-grid--list', 'category-grid--cols-3');
+          grid.classList.add('category-grid--cols-2');
         }
+      });
+      scope.querySelectorAll('.view-mode-switcher').forEach((switcher) => {
+        const buttons = switcher.querySelectorAll('[data-category-view]');
+        if (!buttons.length) return;
+        buttons.forEach((b) => {
+          const bMode = b.dataset.categoryView;
+          const bIsSingle = bMode === 'single' || bMode === 'list';
+          const isActive = (isSingle && bIsSingle) || (!isSingle && !bIsSingle);
+          b.classList.toggle('view-mode-btn--active', isActive);
+          b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        });
       });
     }
   } catch (err) {
@@ -272,8 +292,10 @@ export const applyStoredStates = (root = document) => {
 
   try {
     if (typeof localStorage !== 'undefined') {
-      const savedThreadsMode = localStorage.getItem('threads_view_mode') || 'single';
-      root.querySelectorAll('.threads-view-mode-switcher').forEach((switcher) => {
+      const savedThreadsMode = localStorage.getItem('threads_view_mode') === 'double' ? 'double' : 'single';
+      document.documentElement.dataset.threadsViewMode = savedThreadsMode;
+      const scope = root instanceof Element || root instanceof Document ? root : document;
+      scope.querySelectorAll('.threads-view-mode-switcher').forEach((switcher) => {
         const activeBtn = switcher.querySelector('[data-threads-view="' + savedThreadsMode + '"]');
         if (activeBtn) {
           switcher.querySelectorAll('[data-threads-view]').forEach((b) => {
@@ -283,7 +305,7 @@ export const applyStoredStates = (root = document) => {
           });
         }
       });
-      root.querySelectorAll('[data-threads-list]').forEach((list) => {
+      scope.querySelectorAll('[data-threads-list]').forEach((list) => {
         list.classList.toggle('threads-panel--double', savedThreadsMode === 'double');
         list.classList.toggle('threads-panel--single', savedThreadsMode !== 'double');
       });

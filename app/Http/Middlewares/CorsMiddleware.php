@@ -54,7 +54,7 @@ class CorsMiddleware implements MiddlewareInterface
             }
             if ($origin !== '') {
                 $parsedHost = parse_url($origin, PHP_URL_HOST);
-                if (is_string($parsedHost) && (in_array($parsedHost, ['localhost', '127.0.0.1', '::1', 'example.com'], true) || str_ends_with($parsedHost, '.example.com'))) {
+                if (is_string($parsedHost) && in_array($parsedHost, ['localhost', '127.0.0.1', '::1'], true)) {
                     return $origin;
                 }
             }

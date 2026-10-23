@@ -50,9 +50,9 @@ final class PipelineFactory
                 $resolvedList = [];
                 foreach ($pipelineContributions as $item) {
                     if ($item instanceof MiddlewareContribution) {
-                        $resolvedList[] = $this->resolveMiddleware($item->getServiceId());
+                        $resolvedList[] = $this->resolveMiddleware($item->getServiceId(), $item->getOwner());
                     } elseif ($item instanceof MiddlewareInterface) {
-                        $resolvedList[] = $item;
+                        $resolvedList[] = $this->resolveMiddleware($item);
                     } elseif (is_string($item)) {
                         $resolvedList[] = $this->resolveMiddleware($item);
                     }
@@ -77,9 +77,9 @@ final class PipelineFactory
         $resolved = [];
         foreach ($sorted as $item) {
             if ($item instanceof MiddlewareContribution) {
-                $resolved[] = $this->resolveMiddleware($item->getServiceId());
+                $resolved[] = $this->resolveMiddleware($item->getServiceId(), $item->getOwner());
             } elseif ($item instanceof MiddlewareInterface) {
-                $resolved[] = $item;
+                $resolved[] = $this->resolveMiddleware($item);
             } elseif (is_string($item)) {
                 $resolved[] = $this->resolveMiddleware($item);
             }
@@ -88,16 +88,17 @@ final class PipelineFactory
         return $resolved;
     }
 
-    private function resolveMiddleware(string|object $middleware): MiddlewareInterface
+    private function resolveMiddleware(string|object $middleware, ?string $ownerId = null): MiddlewareInterface
     {
         if ($middleware instanceof MiddlewareInterface) {
-            return $middleware;
+            return MiddlewareIsolationGuard::wrapIfIsolatable($middleware, $ownerId);
         }
 
         if (!is_string($middleware)) {
             throw new RuntimeException('Invalid middleware type provided.');
         }
 
-        return new LazyMiddleware($this->container, $middleware);
+        $lazy = new LazyMiddleware($this->container, $middleware);
+        return MiddlewareIsolationGuard::wrapIfIsolatable($lazy, $ownerId, $middleware);
     }
 }

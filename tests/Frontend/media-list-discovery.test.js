@@ -5,6 +5,8 @@ const require = createRequire(import.meta.url);
 const {
   initMediaLibrary,
   toggleListLike,
+  duplicateCollection,
+  duplicateTierList,
   buildDiscoveryQueryUrl,
   fetchDiscoveryResults,
   rollbackLikeState
@@ -289,11 +291,13 @@ describe('Media List Discovery and Likes Frontend Controller', () => {
   });
 
   describe('fetchDiscoveryResults & DataSaver integration', () => {
-    it('updates grid content, resets opacity, hides skeleton, and triggers data saver refresh', async () => {
+    it('updates grid content, resets opacity, hides skeleton, and triggers data saver refresh and avatar fallbacks', async () => {
       const gridWrap = document.getElementById('mediaDiscoveryGridWrap');
       const skeleton = document.getElementById('mediaDiscoverySkeleton');
       const refreshMediaMock = vi.fn();
+      const initAvatarFallbacksMock = vi.fn();
       window.DataSaver = { refreshMedia: refreshMediaMock };
+      window.initAvatarFallbacks = initAvatarFallbacksMock;
 
       global.fetch = vi.fn().mockResolvedValue({
         text: async () => '<div class="swapped-cards">Updated Grid</div>'
@@ -311,6 +315,8 @@ describe('Media List Discovery and Likes Frontend Controller', () => {
       expect(skeleton.classList.contains('hidden')).toBe(true);
       expect(window.history.pushState).toHaveBeenCalledWith(null, '', '/lists?kind=tier');
       expect(refreshMediaMock).toHaveBeenCalledWith(gridWrap);
+      expect(initAvatarFallbacksMock).toHaveBeenCalledWith(gridWrap);
+      delete window.initAvatarFallbacks;
     });
 
     it('operates cleanly when DataSaver is not defined', async () => {
@@ -328,14 +334,100 @@ describe('Media List Discovery and Likes Frontend Controller', () => {
   });
 
   describe('initMediaLibrary lifecycle & DataSaver detection', () => {
-    it('finds data-saver-region and calls refreshMedia on initialization', () => {
+    it('finds data-saver-region and calls refreshMedia and initAvatarFallbacks on initialization', () => {
       const refreshMediaMock = vi.fn();
+      const initAvatarFallbacksMock = vi.fn();
       window.DataSaver = { refreshMedia: refreshMediaMock };
+      window.initAvatarFallbacks = initAvatarFallbacksMock;
 
       initMediaLibrary(document);
 
       const region = document.querySelector('[data-data-saver-region]');
       expect(refreshMediaMock).toHaveBeenCalledWith(region);
+      expect(initAvatarFallbacksMock).toHaveBeenCalledWith(region);
+      delete window.initAvatarFallbacks;
+    });
+  });
+
+  describe('duplicateCollection & duplicateTierList CSRF & Localized Error Handling', () => {
+    it('prompts guest login via Swal when guest clicks duplicateCollection', async () => {
+      const btn = document.createElement('button');
+      btn.dataset.guest = '1';
+      btn.dataset.loginUrl = '/login?return_to=%2Fcollections%2F2';
+      btn.dataset.swalLoginTitle = 'Kopyala';
+      btn.dataset.swalLoginText = 'Bu listeyi kendi hesabınıza kopyalamak için lütfen giriş yapın.';
+
+      const swalFire = vi.fn().mockResolvedValue({ isConfirmed: true });
+      window.Swal = { fire: swalFire };
+      delete window.location;
+      window.location = { href: '' };
+
+      await duplicateCollection(2, btn);
+
+      expect(swalFire).toHaveBeenCalledWith(expect.objectContaining({
+        icon: 'info',
+        title: 'Kopyala',
+        text: 'Bu listeyi kendi hesabınıza kopyalamak için lütfen giriş yapın.'
+      }));
+    });
+
+    it('sends X-CSRF-Token header and displays localized Swal error on 403 Forbidden', async () => {
+      document.head.innerHTML = '<meta name="csrf-token" content="test-csrf-999">';
+      const btn = document.createElement('button');
+      btn.dataset.guest = '0';
+      btn.dataset.collectionsUrl = '/api/v1/collections';
+      btn.dataset.swalErrorTitle = 'İşlem Başarısız';
+      btn.dataset.swalErrorText = 'Liste kopyalanırken bir hata oluştu.';
+
+      const swalFire = vi.fn();
+      window.Swal = { fire: swalFire };
+
+      global.fetch = vi.fn().mockResolvedValue({
+        ok: false,
+        status: 403,
+        json: async () => ({
+          success: false,
+          error: 'Bu işlem için yetkiniz bulunmuyor.'
+        })
+      });
+
+      await duplicateCollection(2, btn);
+
+      expect(global.fetch).toHaveBeenCalledWith('/api/v1/collections/2/duplicate', expect.objectContaining({
+        method: 'POST',
+        headers: expect.objectContaining({
+          'X-CSRF-Token': 'test-csrf-999'
+        })
+      }));
+      expect(swalFire).toHaveBeenCalledWith(expect.objectContaining({
+        icon: 'error',
+        title: 'İşlem Başarısız',
+        text: 'Bu işlem için yetkiniz bulunmuyor.'
+      }));
+    });
+
+    it('redirects to new collection detail url on successful duplicateCollection', async () => {
+      document.head.innerHTML = '<meta name="csrf-token" content="test-csrf-999">';
+      const btn = document.createElement('button');
+      btn.dataset.guest = '0';
+      btn.dataset.collectionsUrl = '/api/v1/collections';
+
+      delete window.location;
+      window.location = { href: '' };
+
+      global.fetch = vi.fn().mockResolvedValue({
+        ok: true,
+        status: 201,
+        json: async () => ({
+          success: true,
+          redirect_url: '/collections/manhwa-webtoon-favorileri-kopya-99',
+          list: { id: 99, slug: 'manhwa-webtoon-favorileri-kopya-99' }
+        })
+      });
+
+      await duplicateCollection(2, btn);
+
+      expect(window.location.href).toBe('/collections/manhwa-webtoon-favorileri-kopya-99');
     });
   });
 });

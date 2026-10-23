@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\View;
 
+use App\View\Theme\ThemeAssetResolver;
+use App\View\Theme\ThemeCascadeResolver;
 use App\View\Theme\ThemeContext;
 use App\View\Theme\ThemeManifest;
+use App\View\Theme\ThemeManifestRepository;
 use InvalidArgumentException;
 
 class ThemeManager
@@ -13,14 +16,33 @@ class ThemeManager
     private string $activeTheme;
     private string $themesPath;
     private ?string $previewTheme = null;
-    private bool $includeInstalledThemes;
-    private array $manifestCache = [];
+    private ThemeManifestRepository $manifestRepository;
+    private ThemeCascadeResolver $cascadeResolver;
+    private ThemeAssetResolver $assetResolver;
 
     public function __construct(string $activeTheme = 'default', ?string $themesPath = null)
     {
         $this->activeTheme = $activeTheme;
         $this->themesPath = $themesPath ?? \App\Core\Path::themes();
-        $this->includeInstalledThemes = $themesPath === null;
+        $includeInstalled = $themesPath === null;
+        $this->manifestRepository = new ThemeManifestRepository($this->themesPath, $includeInstalled);
+        $this->cascadeResolver = new ThemeCascadeResolver($this->manifestRepository);
+        $this->assetResolver = new ThemeAssetResolver($this->manifestRepository, $this->themesPath);
+    }
+
+    public function getManifestRepository(): ThemeManifestRepository
+    {
+        return $this->manifestRepository;
+    }
+
+    public function getCascadeResolver(): ThemeCascadeResolver
+    {
+        return $this->cascadeResolver;
+    }
+
+    public function getAssetResolver(): ThemeAssetResolver
+    {
+        return $this->assetResolver;
     }
 
     public function getActiveTheme(): string
@@ -68,123 +90,27 @@ class ThemeManager
 
     public function resolveTemplate(string $template): string
     {
-        $safeTemplate = \App\Security\PathSanitizer::sanitizePath($template);
-        $context = $this->getContext();
-        if ($this->isSystemTemplate($safeTemplate)) {
-            foreach ([$context->baseTheme->templateDirectory(), $context->baseTheme->basePath] as $directory) {
-                foreach (['twig', 'php'] as $extension) {
-                    $path = "{$directory}/{$safeTemplate}.{$extension}";
-                    if (is_file($path)) {
-                        return $path;
-                    }
-                }
-            }
-            return $context->baseTheme->templateDirectory() . "/{$safeTemplate}.twig";
-        }
-        foreach ($context->templateDirectories() as $directory) {
-            $twigPath = "{$directory}/{$safeTemplate}.twig";
-            if (is_file($twigPath)) {
-                return $twigPath;
-            }
-            if (str_starts_with($directory, $context->baseTheme->basePath)) {
-                $phpPath = "{$directory}/{$safeTemplate}.php";
-                if (is_file($phpPath)) {
-                    return $phpPath;
-                }
-            }
-        }
-        return $context->baseTheme->templateDirectory() . "/{$safeTemplate}.twig";
+        return $this->cascadeResolver->resolveTemplate($template, $this->getContext());
     }
 
     public function themeAsset(string $path, bool $isDev = false): string
     {
-        $current = \App\Security\PathSanitizer::sanitizeFilename($this->getActiveTheme());
-        $safePath = \App\Security\PathSanitizer::sanitizePath($path);
-
-        if ($isDev) {
-            return "http://localhost:5173/themes/{$current}/{$safePath}";
-        }
-
-        foreach ([$current, ThemeManifest::BASE_SLUG] as $theme) {
-            $themeDirectory = $this->resolveThemeDirectory($theme);
-            if ($themeDirectory === null) {
-                continue;
-            }
-            $manifestFile = "{$themeDirectory}/manifest.json";
-            if (file_exists($manifestFile)) {
-                $manifest = json_decode((string)file_get_contents($manifestFile), true);
-                if (isset($manifest[$safePath]['file'])) {
-                    return "/build/" . $manifest[$safePath]['file'];
-                }
-                if (isset($manifest[$safePath]) && is_string($manifest[$safePath])) {
-                    return "/themes/{$theme}/" . $manifest[$safePath];
-                }
-            }
-            if (is_file($themeDirectory . '/' . $safePath)) {
-                return "/themes/{$theme}/{$safePath}";
-            }
-        }
-        return "/themes/" . ThemeManifest::BASE_SLUG . "/{$safePath}";
+        return $this->assetResolver->resolveAsset($path, $this->getActiveTheme(), $isDev);
     }
 
     public function themeAssetIntegrity(string $path): string
     {
-        $current = \App\Security\PathSanitizer::sanitizeFilename($this->getActiveTheme());
-        $safePath = \App\Security\PathSanitizer::sanitizePath($path);
-
-        $themeDirectory = $this->resolveThemeDirectory($current) ?? "{$this->themesPath}/{$current}";
-        $manifestFile = "{$themeDirectory}/manifest.json";
-        if (file_exists($manifestFile)) {
-            $manifest = json_decode((string)file_get_contents($manifestFile), true);
-            if (is_array($manifest) && isset($manifest[$safePath]['integrity'])) {
-                return (string)$manifest[$safePath]['integrity'];
-            }
-        }
-
-        return '';
+        return $this->assetResolver->resolveIntegrity($path, $this->getActiveTheme());
     }
 
     public function getThemeConfig(string $themeName): ?array
     {
-        $safeTheme = \App\Security\PathSanitizer::sanitizeFilename($themeName);
-        $themeDirectory = $this->resolveThemeDirectory($safeTheme);
-        $manifestFile = ($themeDirectory ?? "{$this->themesPath}/{$safeTheme}") . '/extension.json';
-        if (file_exists($manifestFile)) {
-            $data = json_decode((string)file_get_contents($manifestFile), true);
-            if (is_array($data)) {
-                $themeBlock = (array)($data['theme'] ?? []);
-                return array_merge($data, $themeBlock);
-            }
-        }
-        return null;
+        return $this->manifestRepository->getConfig($themeName);
     }
 
     public function getAvailableThemes(): array
     {
-        $themes = [];
-        if (!is_dir($this->themesPath)) {
-            return $themes;
-        }
-
-        $dirs = glob("{$this->themesPath}/*", GLOB_ONLYDIR) ?: [];
-        if ($this->includeInstalledThemes) {
-            $dirs = array_merge($dirs, glob(\App\Core\Path::base('extensions/installed/*'), GLOB_ONLYDIR) ?: []);
-        }
-        if ($dirs !== []) {
-            foreach ($dirs as $dir) {
-                $name = basename($dir);
-                if ($this->getThemeManifest($name) === null) {
-                    continue;
-                }
-                $config = $this->getThemeConfig($name) ?? ['name' => ucfirst($name), 'version' => '1.0.0'];
-                $themes[] = array_merge([
-                    'slug' => $name,
-                    'is_active' => ($name === $this->getActiveTheme()),
-                ], $config);
-            }
-        }
-
-        return $themes;
+        return $this->manifestRepository->getAvailableThemes($this->getActiveTheme());
     }
 
     public function getContext(string $locale = 'en', bool $rightToLeft = false, string $tenantId = 'default'): ThemeContext
@@ -194,13 +120,15 @@ class ThemeManager
             throw new InvalidArgumentException(__('theme.v5.base_missing'));
         }
         $activeTheme = $this->getThemeManifest($this->getActiveTheme()) ?? $baseTheme;
+        $hierarchy = $this->cascadeResolver->resolveHierarchy($activeTheme, $baseTheme);
         return new ThemeContext(
             theme: $activeTheme,
             baseTheme: $baseTheme,
             locale: $locale,
             rightToLeft: $rightToLeft,
             tenantId: $tenantId,
-            preview: $this->previewTheme !== null
+            preview: $this->previewTheme !== null,
+            parentChain: $hierarchy
         );
     }
 
@@ -211,42 +139,11 @@ class ThemeManager
 
     public function getThemeManifest(string $theme): ?ThemeManifest
     {
-        $safeTheme = \App\Security\PathSanitizer::sanitizeFilename($theme);
-        if (array_key_exists($safeTheme, $this->manifestCache)) {
-            return $this->manifestCache[$safeTheme];
-        }
-        $directory = $this->resolveThemeDirectory($safeTheme);
-        if ($directory === null) {
-            return $this->manifestCache[$safeTheme] = null;
-        }
-        try {
-            return $this->manifestCache[$safeTheme] = ThemeManifest::fromDirectory($directory);
-        } catch (\Throwable) {
-            return $this->manifestCache[$safeTheme] = null;
-        }
+        return $this->manifestRepository->getManifest($theme);
     }
 
     public function resolveThemeDirectory(string $theme): ?string
     {
-        $safeTheme = \App\Security\PathSanitizer::sanitizeFilename($theme);
-        $candidates = [
-            "{$this->themesPath}/{$safeTheme}",
-        ];
-        if ($this->includeInstalledThemes) {
-            $candidates[] = \App\Core\Path::base('extensions/installed/' . $safeTheme);
-        }
-        foreach ($candidates as $candidate) {
-            if (is_dir($candidate)) {
-                return $candidate;
-            }
-        }
-        return null;
-    }
-
-    private function isSystemTemplate(string $template): bool
-    {
-        return str_starts_with($template, 'admin/')
-            || str_starts_with($template, 'layouts/admin')
-            || str_starts_with($template, 'system/');
+        return $this->manifestRepository->resolveDirectory($theme);
     }
 }

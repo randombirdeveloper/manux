@@ -7,7 +7,131 @@ on:
     branches: [ main, develop ]
 
 jobs:
-  build-and-test:
+  static-and-architecture:
+    name: Static Analysis & Architecture Gates
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo, pdo_mysql, intl, redis, gd, zip, pcntl
+          coverage: none
+
+      - name: Get Composer Cache Directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+
+      - name: Cache Composer Dependencies
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-
+
+      - name: Install PHP Dependencies
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Syntax Validation
+        run: find app config routes -type f -name "*.php" -exec php -l {} +
+
+      - name: Comment Guard Enforcement
+        run: |
+          php bin/strip-comments.php --check
+          vendor/bin/phpunit tests/Architecture/NoFirstPartyCommentsTest.php
+
+      - name: SQL and ORM Quality Gate
+        run: php bin/sql-audit.php --check
+
+      - name: Frontend Inline Assets Quality Gate
+        run: php bin/audit-inline-assets.php --check
+
+      - name: Unlocalized Text Quality Gate
+        run: php bin/audit-unlocalized-text.php --strict
+
+      - name: Localized URLs Quality Gate
+        run: php bin/localize-urls.php --app-only --web-only
+
+      - name: i18n Parity and Placeholders
+        run: vendor/bin/phpunit tests/Architecture/TranslationCatalogParityTest.php tests/Architecture/TranslationPlaceholderParityTest.php tests/Architecture/EscapedTranslationRenderingTest.php
+
+      - name: Route and Translation Snapshot Parity
+        run: vendor/bin/phpunit tests/Architecture/FeatureSnapshotParityTest.php
+
+      - name: Route Artifacts and Drift Verification
+        run: php bin/console routes:verify
+
+      - name: Architecture Boundary Tests
+        run: vendor/bin/phpunit --testsuite Architecture
+
+      - name: Static Analysis
+        run: vendor/bin/phpstan analyse --memory-limit=1G
+
+      - name: Dependency Security Audit
+        run: composer audit --abandoned=report
+
+  integration-tests:
+    name: Integration & Unit Test Suite
+    runs-on: ubuntu-latest
+
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: manux_test
+          MYSQL_USER: forum_user
+          MYSQL_PASSWORD: forum_password
+        ports:
+          - 3306:3306
+        options: --health-cmd="mariadb-admin ping -h 127.0.0.1 -u root -proot" --health-interval=5s --health-timeout=5s --health-retries=10
+
+      redis:
+        image: redis:7.4-alpine
+        ports:
+          - 6379:6379
+        options: --health-cmd="redis-cli ping" --health-interval=5s --health-timeout=5s --health-retries=5
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo, pdo_mysql, intl, redis, gd, zip, pcntl
+          coverage: none
+
+      - name: Get Composer Cache Directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+
+      - name: Cache Composer Dependencies
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-
+
+      - name: Install PHP Dependencies
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Migration Dry Run Check
+        run: php bin/console migrate:dry-run
+
+      - name: Migration Idempotency and Lifecycle
+        run: vendor/bin/phpunit tests/Integration/MigrationIdempotencyTest.php tests/Integration/Database/MigrationContractLifecycleTest.php
+
+      - name: Parallel Test Suite Execution
+        run: php tests/runner.php --parallel
+
+  frontend-and-e2e:
+    name: Frontend Build, Unit & E2E Tests
     runs-on: ubuntu-latest
 
     services:
@@ -62,47 +186,6 @@ jobs:
       - name: Install Node Dependencies
         run: npm ci
 
-      - name: Syntax Validation
-        run: find app config routes -type f -name "*.php" -exec php -l {} +
-
-      - name: Comment Guard Enforcement
-        run: |
-          php bin/strip-comments.php --check
-          vendor/bin/phpunit tests/Architecture/NoFirstPartyCommentsTest.php
-
-      - name: SQL and ORM Quality Gate
-        run: php bin/sql-audit.php --check
-
-      - name: Frontend Inline Assets Quality Gate
-        run: php bin/audit-inline-assets.php --check
-
-      - name: Unlocalized Text Quality Gate
-        run: php bin/audit-unlocalized-text.php --strict
-
-      - name: Localized URLs Quality Gate
-        run: php bin/localize-urls.php --app-only --web-only
-
-      - name: i18n Parity and Placeholders
-        run: vendor/bin/phpunit tests/Architecture/TranslationCatalogParityTest.php tests/Architecture/TranslationPlaceholderParityTest.php tests/Architecture/EscapedTranslationRenderingTest.php
-
-      - name: Route and Translation Snapshot Parity
-        run: vendor/bin/phpunit tests/Architecture/FeatureSnapshotParityTest.php
-
-      - name: Route Artifacts and Drift Verification
-        run: php bin/console routes:verify
-
-      - name: Migration Dry Run Check
-        run: php bin/console migrate:dry-run
-
-      - name: Migration Idempotency and Lifecycle
-        run: vendor/bin/phpunit tests/Integration/MigrationIdempotencyTest.php tests/Integration/Database/MigrationContractLifecycleTest.php
-
-      - name: Architecture Boundary Tests
-        run: vendor/bin/phpunit --testsuite Architecture
-
-      - name: Static Analysis
-        run: vendor/bin/phpstan analyse --memory-limit=1G
-
       - name: Build Frontend Assets
         run: npm run build
 
@@ -114,9 +197,3 @@ jobs:
 
       - name: Playwright E2E Tests
         run: npx playwright test
-
-      - name: Parallel Test Suite Execution
-        run: php tests/runner.php --parallel
-
-      - name: Dependency Security Audit
-        run: composer audit --abandoned=report

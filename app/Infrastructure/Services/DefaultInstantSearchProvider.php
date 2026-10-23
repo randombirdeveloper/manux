@@ -60,7 +60,7 @@ final class DefaultInstantSearchProvider implements InstantSearchProviderInterfa
         $membersLabel = function_exists('__') ? (string)__('command_palette.members') : 'Members';
 
         if ($q === '') {
-            $recentThreads = $this->threads->findBy([], ['id' => 'DESC'], 6);
+            $recentThreads = $this->threads->findBy(['is_private' => 0], ['id' => 'DESC'], 6);
             $results = [];
             foreach ($recentThreads as $t) {
                 $tId = (int)$t->id;
@@ -81,7 +81,7 @@ final class DefaultInstantSearchProvider implements InstantSearchProviderInterfa
                 ];
             }
             if ($this->categories !== null) {
-                $topCategories = $this->categories->findBy([], ['id' => 'ASC'], 4);
+                $topCategories = $this->categories->findBy(['is_active' => 1], ['id' => 'ASC'], 4);
                 foreach ($topCategories as $c) {
                     $cSlug = (string)($c->slug ?? '');
                     $cName = localized_value((string)($c->name ?? ''));
@@ -121,6 +121,7 @@ final class DefaultInstantSearchProvider implements InstantSearchProviderInterfa
 
         $normalized = SearchNormalizer::normalize($q);
         $entities = $this->threads->findBy([
+            'is_private' => 0,
             '$or' => [
                 ['title' => ['operator' => 'LIKE', 'value' => '%' . $q . '%']],
                 ['title' => ['operator' => 'LIKE', 'value' => '%' . $normalized . '%']],
@@ -149,6 +150,7 @@ final class DefaultInstantSearchProvider implements InstantSearchProviderInterfa
 
         if ($this->categories !== null) {
             $catEntities = $this->categories->findBy([
+                'is_active' => 1,
                 '$or' => [
                     ['name' => ['operator' => 'LIKE', 'value' => '%' . $q . '%']],
                     ['slug' => ['operator' => 'LIKE', 'value' => '%' . $q . '%']],

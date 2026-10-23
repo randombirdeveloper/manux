@@ -10,7 +10,7 @@ body {
     padding: 0;
     background-color: var(--bg-dark-bg);
     color: var(--admin-text);
-    font-family: var(--admin-font-body, 'Inter', system-ui, sans-serif);
+    font-family: var(--admin-font-body, 'Outfit', system-ui, sans-serif);
 }
 
 html.light body {
@@ -63,6 +63,7 @@ html.light body {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
+    padding-bottom: 3.5rem;
 }
 
 .admin-page-hero {

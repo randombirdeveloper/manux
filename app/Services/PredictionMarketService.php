@@ -25,6 +25,12 @@ final class PredictionMarketService
         if ($wagerPoints <= 0) {
             throw new \InvalidArgumentException('validation.min');
         }
+        if ($wagerPoints > 100000) {
+            throw new \InvalidArgumentException('validation.max');
+        }
+        if ($this->repository->hasUserPrediction($tenantId, $pollId, $userId)) {
+            throw new \InvalidArgumentException('advanced_polls.already_predicted');
+        }
 
         $now = date('Y-m-d H:i:s');
         $id = $this->repository->insertPrediction($tenantId, $pollId, $userId, $optionId, $wagerPoints, $now);
@@ -83,6 +89,9 @@ final class PredictionMarketService
         $payoutsDistributed = 0;
 
         foreach ($predictions as $p) {
+            if (($p['status'] ?? 'placed') !== 'placed') {
+                continue;
+            }
             $predId = (int)$p['id'];
             $optId = (int)$p['option_id'];
             $wager = (int)$p['wager_points'];

@@ -37,7 +37,11 @@ class AdminTagController extends AbstractAdminController
         $inactiveTags = $totalTags - $activeTags;
 
         $tableBuilder = TableBuilder::create()
-            ->enableBulkActions(route('admin.tags.bulk'))
+            ->enableBulkActions(route('admin.tags.bulk'), [
+                ['value' => 'activate', 'label' => __('admin.common.bulk_activate')],
+                ['value' => 'deactivate', 'label' => __('admin.common.bulk_deactivate')],
+                ['value' => 'delete', 'label' => __('admin.common.bulk_delete')],
+            ])
             ->addStatCard($this->trans('admin.modules.tags.stat_total'), $totalTags, 'fa-tags', 'brand')
             ->addStatCard($this->trans('admin.modules.tags.stat_active'), $activeTags, 'fa-check-circle', 'emerald')
             ->addStatCard($this->trans('admin.modules.tags.stat_inactive'), $inactiveTags, 'fa-ban', 'purple')
@@ -116,8 +120,10 @@ class AdminTagController extends AbstractAdminController
             return $this->redirect(route('admin.tags'));
         }
 
+        $displayName = str_starts_with((string)$tag->name, 'seed.') ? $this->trans((string)$tag->name) : (string)$tag->name;
+
         return $this->render('admin/tags/edit', [
-            'pageTitle' => $this->trans('admin.modules.tags.edit_tag') . ': ' . sanitize($tag->name),
+            'pageTitle' => $this->trans('admin.modules.tags.edit_tag') . ': ' . sanitize($displayName),
             'activeRoute' => 'tags',
             'tag' => $tag,
         ]);

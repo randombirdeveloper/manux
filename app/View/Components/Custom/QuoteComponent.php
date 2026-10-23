@@ -44,15 +44,11 @@ class QuoteComponent extends AbstractComponent
     public function render(array $props = [], array $slots = []): string
     {
         $p = $this->mergeProps($props);
-        $quote = $this->sanitize((string)($p['quote'] ?? ''));
-        $author = $this->sanitize((string)($p['author'] ?? ''));
-        $role = $this->sanitize((string)($p['role'] ?? ''));
 
-        $roleHtml = $role !== '' ? "<span class='text-xs text-text-muted'>, {$role}</span>" : '';
-
-        return "<blockquote class='p-5 mb-4 rounded-xl border-l-4 border-primary bg-surface-elevated italic text-text shadow-sm'>"
-            . "<p class='mb-2 text-sm leading-relaxed'>\"{$quote}\"</p>"
-            . "<footer class='not-italic font-semibold text-xs text-primary mt-3'>— {$author}{$roleHtml}</footer>"
-            . "</blockquote>";
+        return $this->renderView('theme.default.block.custom.quote', [
+            'quote' => $this->sanitize((string)($p['quote'] ?? '')),
+            'author' => $this->sanitize((string)($p['author'] ?? '')),
+            'role' => $this->sanitize((string)($p['role'] ?? '')),
+        ]);
     }
 }

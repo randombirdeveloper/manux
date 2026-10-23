@@ -87,12 +87,18 @@
 
         if (status === 403 || status === 404) {
             if (isBoosted || isMainTarget) {
+                var responseText = event.detail.xhr ? (event.detail.xhr.responseText || '') : '';
+                var requestPath = (event.detail.pathInfo && event.detail.pathInfo.requestPath) || (event.detail.requestConfig && event.detail.requestConfig.path);
+                if (responseText.indexOf('maintenance-body') !== -1 && typeof document !== 'undefined' && document.body && document.body.classList.contains('site-shell')) {
+                    event.detail.shouldSwap = false;
+                    event.detail.isError = false;
+                    if (requestPath && typeof window !== 'undefined' && window.location) {
+                        window.location.href = requestPath;
+                    }
+                    return;
+                }
                 event.detail.shouldSwap = true;
                 event.detail.isError = false;
-                var requestPath = (event.detail.pathInfo && event.detail.pathInfo.requestPath) || (event.detail.requestConfig && event.detail.requestConfig.path);
-                if (requestPath && (isBoosted || isMainTarget) && typeof window !== 'undefined' && window.history && window.history.pushState) {
-                    window.history.pushState({}, '', requestPath);
-                }
             }
         }
     });

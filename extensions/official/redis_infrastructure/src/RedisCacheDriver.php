@@ -56,9 +56,14 @@ final class RedisCacheDriver implements CacheInterface, TtlAwareAdapterInterface
         return $clone;
     }
 
+    private function isConnected(): bool
+    {
+        return $this->redis !== null && method_exists($this->redis, 'isConnected') && $this->redis->isConnected();
+    }
+
     public function get(string $key, mixed $default = null): mixed
     {
-        if (!$this->redis || !method_exists($this->redis, 'isConnected') || !$this->redis->isConnected()) {
+        if (!$this->isConnected()) {
             return $default;
         }
 
@@ -73,7 +78,7 @@ final class RedisCacheDriver implements CacheInterface, TtlAwareAdapterInterface
 
     public function getRemainingTtl(string $key): ?int
     {
-        if (!$this->redis || !method_exists($this->redis, 'isConnected') || !$this->redis->isConnected()) {
+        if (!$this->isConnected()) {
             return null;
         }
 
@@ -82,18 +87,16 @@ final class RedisCacheDriver implements CacheInterface, TtlAwareAdapterInterface
             if ($ttl === -2) {
                 return null;
             }
-            if ($ttl === -1) {
-                return 0;
-            }
-            return max(0, (int)$ttl);
-        } catch (\Throwable) {
+            return $ttl === -1 ? 0 : max(0, (int)$ttl);
+        } catch (\Throwable $e) {
+            error_log($e->getMessage());
             return null;
         }
     }
 
     public function set(string $key, mixed $value, \DateInterval|int|null $ttl = null): bool
     {
-        if (!$this->redis || !method_exists($this->redis, 'isConnected') || !$this->redis->isConnected()) {
+        if (!$this->isConnected()) {
             return false;
         }
 
@@ -103,11 +106,9 @@ final class RedisCacheDriver implements CacheInterface, TtlAwareAdapterInterface
         }
 
         $serialized = $this->serializer->serialize($value);
-        if ($seconds > 0) {
-            $res = (bool)$this->redis->setEx("cache:{$key}", $seconds, $serialized);
-        } else {
-            $res = (bool)$this->redis->set("cache:{$key}", $serialized);
-        }
+        $res = $seconds > 0
+            ? (bool)$this->redis->setEx("cache:{$key}", $seconds, $serialized)
+            : (bool)$this->redis->set("cache:{$key}", $serialized);
 
         if ($res && !empty($this->activeTags)) {
             $this->tagManager->attachTags($this->redis, "cache:{$key}", $this->activeTags);
@@ -118,7 +119,7 @@ final class RedisCacheDriver implements CacheInterface, TtlAwareAdapterInterface
 
     public function delete(string $key): bool
     {
-        if (!$this->redis || !method_exists($this->redis, 'isConnected') || !$this->redis->isConnected()) {
+        if (!$this->isConnected()) {
             return false;
         }
         return (bool)$this->redis->del("cache:{$key}");
@@ -126,11 +127,11 @@ final class RedisCacheDriver implements CacheInterface, TtlAwareAdapterInterface
 
     public function clear(): bool
     {
-        if (!$this->redis || !method_exists($this->redis, 'isConnected') || !$this->redis->isConnected()) {
+        if (!$this->isConnected()) {
             return false;
         }
 
-        $iterator = null;
+        $iterator = $this->initialScanIterator();
         while (true) {
             $keys = $this->redis->scan($iterator, 'cache:*', 100);
             if ($keys === false) {
@@ -147,6 +148,11 @@ final class RedisCacheDriver implements CacheInterface, TtlAwareAdapterInterface
         return true;
     }
 
+    private function initialScanIterator(): mixed
+    {
+        return null;
+    }
+
     public function flushTags(array $tags): bool
     {
         return $this->tagManager->flushTags($this->redis, $tags);
@@ -159,10 +165,9 @@ final class RedisCacheDriver implements CacheInterface, TtlAwareAdapterInterface
             return $cached;
         }
 
-        if ($this->redis && method_exists($this->redis, 'isConnected') && $this->redis->isConnected()) {
+        if ($this->isConnected()) {
             $lockKey = "lock:{$key}";
-            $acquired = $this->redis->set($lockKey, '1', ['nx', 'ex' => 5]);
-            if ($acquired) {
+            if ($this->redis->set($lockKey, '1', ['nx', 'ex' => 5])) {
                 try {
                     $fresh = $callback();
                     $this->set($key, $fresh, $ttl);
@@ -189,12 +194,8 @@ final class RedisCacheDriver implements CacheInterface, TtlAwareAdapterInterface
             return [];
         }
 
-        if (!$this->redis || !method_exists($this->redis, 'isConnected') || !$this->redis->isConnected()) {
-            $fallback = [];
-            foreach ($keyList as $k) {
-                $fallback[$k] = $default;
-            }
-            return $fallback;
+        if (!$this->isConnected()) {
+            return array_fill_keys($keyList, $default);
         }
 
         $prefixedKeys = array_map(static fn (string $k): string => "cache:{$k}", $keyList);
@@ -216,7 +217,7 @@ final class RedisCacheDriver implements CacheInterface, TtlAwareAdapterInterface
 
     public function setMultiple(iterable $values, \DateInterval|int|null $ttl = null): bool
     {
-        if (!$this->redis || !method_exists($this->redis, 'isConnected') || !$this->redis->isConnected()) {
+        if (!$this->isConnected()) {
             return true;
         }
 
@@ -265,11 +266,7 @@ final class RedisCacheDriver implements CacheInterface, TtlAwareAdapterInterface
             $keyList[] = "cache:{$k}";
         }
 
-        if (empty($keyList)) {
-            return true;
-        }
-
-        if (!$this->redis || !method_exists($this->redis, 'isConnected') || !$this->redis->isConnected()) {
+        if (empty($keyList) || !$this->isConnected()) {
             return true;
         }
 
@@ -278,10 +275,7 @@ final class RedisCacheDriver implements CacheInterface, TtlAwareAdapterInterface
 
     public function has(string $key): bool
     {
-        if (!$this->redis || !method_exists($this->redis, 'isConnected') || !$this->redis->isConnected()) {
-            return false;
-        }
-        return (bool)$this->redis->exists("cache:{$key}");
+        return $this->isConnected() && (bool)$this->redis->exists("cache:{$key}");
     }
 
     private function resolveTtlSeconds(\DateInterval|int|null $ttl): int
@@ -291,8 +285,7 @@ final class RedisCacheDriver implements CacheInterface, TtlAwareAdapterInterface
         }
 
         if ($ttl instanceof \DateInterval) {
-            $now = new \DateTimeImmutable();
-            $seconds = $now->add($ttl)->getTimestamp() - time();
+            $seconds = (new \DateTimeImmutable())->add($ttl)->getTimestamp() - time();
             return $seconds <= 0 ? -1 : $seconds;
         }
 

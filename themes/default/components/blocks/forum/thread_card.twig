@@ -1,0 +1,61 @@
+<div class='thread-card {{ is_pinned ? 'thread-card--pinned' : '' }}'>
+    <div class='thread-card__body'>
+        <div class='thread-card__avatar-col user-avatar-wrap'>
+            {% if author_profile_url != '' %}
+                <a href='{{ author_profile_url }}' class='thread-card__avatar-link' title='{{ author_name }}'>
+                    {% if author_avatar != '' %}
+                        <span class='avatar-fallback avatar-fallback--md hidden' data-avatar-fallback aria-hidden='true'>{{ initials }}</span><img src='{{ author_avatar }}' alt='{{ author_name }}' class='thread-card__avatar user-avatar-img avatar' data-media-type='avatar' data-avatar-img />
+                    {% else %}
+                        <span class='avatar-fallback avatar-fallback--md' data-avatar-fallback>{{ initials }}</span>
+                    {% endif %}
+                </a>
+            {% else %}
+                {% if author_avatar != '' %}
+                    <span class='avatar-fallback avatar-fallback--md hidden' data-avatar-fallback aria-hidden='true'>{{ initials }}</span><img src='{{ author_avatar }}' alt='{{ author_name }}' class='thread-card__avatar user-avatar-img avatar' data-media-type='avatar' data-avatar-img />
+                {% else %}
+                    <span class='avatar-fallback avatar-fallback--md' data-avatar-fallback>{{ initials }}</span>
+                {% endif %}
+            {% endif %}
+        </div>
+        <div class='thread-card__content'>
+            <div class='thread-card__header'>
+                {% if is_pinned %}
+                    <span class='badge badge--primary text-[10px]'><i class='fa-solid fa-thumbtack mr-1'></i>{{ pinned_label }}</span>
+                {% endif %}
+                {% if prefix_name is not null %}
+                    <span class='badge badge--outline text-[10px]'>{{ prefix_name }}</span>
+                {% endif %}
+                {% if is_adult %}
+                    <span class='badge badge--danger text-[10px] font-bold text-rose-500 bg-rose-500/10 border border-rose-500/20'>{{ adult_badge_text }}</span>
+                {% endif %}
+                <h3 class='thread-card__title'>
+                    <a href='{{ thread_url }}'>{{ thread_title }}</a>
+                </h3>
+                {% if is_solved %}
+                    <span class='badge badge--success text-[10px]'><i class='fa-solid fa-check mr-1'></i>{{ solved_label }}</span>
+                {% endif %}
+                {% if is_locked %}
+                    <span class='badge badge--warning text-[10px]'><i class='fa-solid fa-lock mr-1'></i>{{ locked_label }}</span>
+                {% endif %}
+            </div>
+            <div class='thread-card__meta'>
+                {% if author_profile_url != '' %}
+                    <a href='{{ author_profile_url }}' class='thread-card__author'>{{ author_name }}</a>
+                {% else %}
+                    <span>{{ author_name }}</span>
+                {% endif %}
+                <span>&bull;</span>
+                <span>{{ created_at }}</span>
+            </div>
+        </div>
+    </div>
+    <div class='thread-card__stats'>
+        <div class='thread-card__replies'>
+            <span class='thread-card__replies-count'>{{ reply_count }}</span> {{ replies_label }}
+        </div>
+        <span class='thread-card__views-badge'>
+            <i class='fa-solid fa-eye text-primary'></i>
+            <span>{{ views }}</span>
+        </span>
+    </div>
+</div>

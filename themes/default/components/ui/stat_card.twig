@@ -1,0 +1,12 @@
+<div class='stat-card'>
+    <div class='stat-card__body'>
+        <p class='stat-card__title'>{{ sanitize(title ?? '') }}</p>
+        <h2 class='stat-card__value {{ valueColorClass ?? 'text-white' }}'>{{ sanitize(value ?? '') }}</h2>
+        <p class='stat-card__trend stat-card__trend--{{ trendType ?? 'up' }}'>
+            <i class='fa-solid {{ trendIcon ?? 'fa-arrow-trend-up' }}'></i> {{ sanitize(trend ?? '') }}
+        </p>
+    </div>
+    <div class='stat-card__icon-box'>
+        <i class='{{ icon ?? '' }}'></i>
+    </div>
+</div>

@@ -5,7 +5,7 @@
 {% set size = (size ?? 40) %}
 {% set shape = (shape ?? 'square') %}
 {% set extraClass = (class ?? '') %}
-{% set rawAvatar = (avatarUrl ?? (user.avatar ?? (user['avatar'] ?? (user.avatar_url ?? (user['avatar_url'] ?? ''))))) %}
+{% set rawAvatar = (avatarUrl ?? (user.avatar ?? (user['avatar'] ?? (user.avatar_url ?? (user['avatar_url'] ?? (user.avatar_path ?? (user['avatar_path'] ?? ''))))))) %}
 {% set resolvedUrl = '' %}
 {% if rawAvatar != '' and rawAvatar != '/assets/avatars/default.png' %}
 {% set resolvedUrl = true

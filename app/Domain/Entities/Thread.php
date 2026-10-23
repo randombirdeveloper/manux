@@ -24,6 +24,7 @@ class Thread
     public bool $is_private = false;
     public ?string $participants = null;
     public ?string $author_name = null;
+    public ?string $author_username = null;
     public ?string $author_avatar = null;
     public ?string $role_name = null;
     public ?string $username = null;

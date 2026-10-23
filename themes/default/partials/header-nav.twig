@@ -46,7 +46,7 @@
 {% if navRoute == 'forum.index' or navRoute == 'home' %}
 {% set isActive = (currentRouteName == 'forum.index' or currentRouteName == 'home') %}
 {% else %}
-{% set routePrefix = preg_replace('/\.index$/', '', navRoute) %}
+{% set routePrefix = preg_replace('/\\.index$/', '', navRoute) %}
 {% set isActive = (currentRouteName == navRoute or str_starts_with(currentRouteName, routePrefix  ~  '.')) %}
 {% endif %}
 {% else %}

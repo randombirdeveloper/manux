@@ -93,6 +93,11 @@ export class CoverPicker {
       btnToggleCover.dataset.bound = '1';
       btnToggleCover.addEventListener('click', () => {
         const isHidden = coverPanel.classList.toggle('hidden');
+        if (!isHidden) {
+          coverPanel.querySelectorAll('img[data-src]:not([src])').forEach((img) => {
+            img.src = img.dataset.src;
+          });
+        }
         btnToggleCover.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
       });
     }

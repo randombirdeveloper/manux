@@ -17,11 +17,18 @@ final class DatabaseExtensionStateStore implements ExtensionStateRepositoryInter
     private const DEFAULT_REVISION = 1;
 
     private PDO $pdo;
+    private static array $snapshotCache = [];
+    private static array $tablesEnsured = [];
 
     public function __construct(PDO $pdo)
     {
         $this->pdo = $pdo;
-        $this->ensureTablesExist();
+        $pdoId = spl_object_id($pdo);
+        $driver = (string)$this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+        if ($driver === 'sqlite' && !isset(self::$tablesEnsured[$pdoId])) {
+            $this->ensureTablesExist();
+            self::$tablesEnsured[$pdoId] = true;
+        }
     }
 
     public function read(ExtensionScope|string $scope): ExtensionStateSnapshot
@@ -30,11 +37,24 @@ final class DatabaseExtensionStateStore implements ExtensionStateRepositoryInter
             ? $scope
             : ($scope === 'global' || $scope === 'default' ? ExtensionScope::global() : ExtensionScope::tenant($scope));
 
-        $globalOverrides = $this->fetchOverrides('global');
-        $globalRevision = $this->fetchRevision('global');
+        $pdoId = spl_object_id($this->pdo);
+        $cacheKey = $scopeObj->isGlobal() ? 'global' : $scopeObj->getKey();
+        if (isset(self::$snapshotCache[$pdoId][$cacheKey])) {
+            return self::$snapshotCache[$pdoId][$cacheKey];
+        }
+
+        try {
+            $globalOverrides = $this->fetchOverrides('global');
+            $globalRevision = $this->fetchRevision('global');
+        } catch (Throwable) {
+            $this->ensureTablesExist();
+            self::$tablesEnsured[$pdoId] = true;
+            $globalOverrides = $this->fetchOverrides('global');
+            $globalRevision = $this->fetchRevision('global');
+        }
 
         if ($scopeObj->isGlobal()) {
-            return new ExtensionStateSnapshot(
+            return self::$snapshotCache[$pdoId][$cacheKey] = new ExtensionStateSnapshot(
                 $scopeObj,
                 $globalRevision,
                 $globalOverrides,
@@ -51,7 +71,7 @@ final class DatabaseExtensionStateStore implements ExtensionStateRepositoryInter
         $mergedOverrides = array_merge($globalOverrides, $tenantOverrides);
         $effectiveRevision = $tenantRevision > 0 ? $tenantRevision : $globalRevision;
 
-        return new ExtensionStateSnapshot(
+        return self::$snapshotCache[$pdoId][$cacheKey] = new ExtensionStateSnapshot(
             $scopeObj,
             $effectiveRevision,
             $mergedOverrides,
@@ -75,6 +95,11 @@ final class DatabaseExtensionStateStore implements ExtensionStateRepositoryInter
 
         $scopeKey = $scopeObj->getKey();
         $now = date('Y-m-d H:i:s');
+        $pdoId = spl_object_id($this->pdo);
+        if (!isset(self::$tablesEnsured[$pdoId])) {
+            $this->ensureTablesExist();
+            self::$tablesEnsured[$pdoId] = true;
+        }
 
         $this->pdo->beginTransaction();
         try {
@@ -101,12 +126,14 @@ final class DatabaseExtensionStateStore implements ExtensionStateRepositoryInter
             }
 
             $this->pdo->commit();
+            unset(self::$snapshotCache[$pdoId]);
 
             return true;
         } catch (Throwable $e) {
             if ($this->pdo->inTransaction()) {
                 $this->pdo->rollBack();
             }
+            unset(self::$snapshotCache[$pdoId]);
             throw $e;
         }
     }

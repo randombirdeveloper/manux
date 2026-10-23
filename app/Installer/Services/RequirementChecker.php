@@ -25,6 +25,7 @@ final class RequirementChecker
     private const WRITABLE_PATHS = [
         'storage',
         'storage/logs',
+        'storage/locks',
         'storage/framework',
         'storage/framework/cache',
         'storage/framework/views',
@@ -44,6 +45,9 @@ final class RequirementChecker
         foreach (self::REQUIRED_EXTENSIONS as $ext) {
             $loaded = extension_loaded($ext);
             if ($ext === 'pdo_mysql' && !$loaded && extension_loaded('pdo_sqlite')) {
+                $loaded = true;
+            }
+            if ($ext === 'intl' && !$loaded && class_exists(\Normalizer::class)) {
                 $loaded = true;
             }
             if (!$loaded) {

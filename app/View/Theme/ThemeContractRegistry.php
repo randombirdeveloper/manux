@@ -140,6 +140,12 @@ final class ThemeContractRegistry
             'components/forum/poll-widget',
             'components/leaderboard',
             'components/forum/leaderboard',
+            'components/workspace-split',
+            'components/forum/workspace-split',
+            'components/bento-strip',
+            'components/forum/bento-strip',
+            'components/workspace-portal',
+            'components/forum/workspace-portal',
         ];
         $registry = ComponentRegistry::getInstance();
         foreach ($registry->allContracts() as $name => $contract) {

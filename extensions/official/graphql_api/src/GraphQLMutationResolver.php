@@ -4,21 +4,38 @@ declare(strict_types=1);
 
 namespace Manux\Extension\GraphQLApi;
 
+use App\Core\Container;
+use App\Cqrs\Commands\CreatePostCommand;
+use App\Cqrs\Commands\CreateThreadCommand;
+use App\Cqrs\Commands\RateThreadCommand;
+use App\Cqrs\Commands\Subscription\ToggleSubscriptionCommand;
 use App\Domain\Entities\Post;
 use App\Domain\Entities\Thread;
 use App\Domain\Repositories\PostRepositoryInterface;
 use App\Domain\Repositories\ThreadRepositoryInterface;
 use App\Exceptions\ValidationException;
 use App\I18n\Translator;
+use App\Shared\Application\Bus\CommandBusInterface;
 use RuntimeException;
 
 final class GraphQLMutationResolver
 {
+    private ?ThreadRepositoryInterface $threads;
+    private ?PostRepositoryInterface $posts;
+    private ?Translator $translator;
+    private ?CommandBusInterface $commands;
+
     public function __construct(
-        private readonly ?ThreadRepositoryInterface $threads = null,
-        private readonly ?PostRepositoryInterface $posts = null,
-        private readonly ?Translator $translator = null
+        ?ThreadRepositoryInterface $threads = null,
+        ?PostRepositoryInterface $posts = null,
+        ?Translator $translator = null,
+        ?CommandBusInterface $commands = null
     ) {
+        $container = class_exists(Container::class) ? Container::getInstance() : null;
+        $this->threads = $threads ?? ($container !== null && $container->has(ThreadRepositoryInterface::class) ? $container->get(ThreadRepositoryInterface::class) : null);
+        $this->posts = $posts ?? ($container !== null && $container->has(PostRepositoryInterface::class) ? $container->get(PostRepositoryInterface::class) : null);
+        $this->translator = $translator;
+        $this->commands = $commands;
     }
 
     public function createThread(array $args, int $currentUserId, int $tenantId): array
@@ -37,7 +54,14 @@ final class GraphQLMutationResolver
             throw new ValidationException(['general' => [$translator->trans('validation.required', ['field' => 'title/content/categoryId'])]]);
         }
 
-        $threads = $this->threads ?? (function_exists('app') && app()->has(ThreadRepositoryInterface::class) ? app(ThreadRepositoryInterface::class) : null);
+        if ($this->commands !== null) {
+            $dispatched = $this->commands->dispatch(new CreateThreadCommand($categoryId, $currentUserId, $title, $content));
+            if ($dispatched instanceof Thread) {
+                return ['id' => (string)($dispatched->id ?? 0), 'title' => (string)$dispatched->title, 'slug' => (string)$dispatched->slug, 'created_at' => (string)$dispatched->created_at];
+            }
+        }
+
+        $threads = $this->threads;
         if ($threads === null) {
             return [];
         }
@@ -71,7 +95,7 @@ final class GraphQLMutationResolver
             throw new ValidationException(['general' => [$translator->trans('validation.required', ['field' => 'threadId/content'])]]);
         }
 
-        $threads = $this->threads ?? (function_exists('app') && app()->has(ThreadRepositoryInterface::class) ? app(ThreadRepositoryInterface::class) : null);
+        $threads = $this->threads;
         if ($threads !== null) {
             $thread = $threads->find($threadId);
             if (!$thread instanceof Thread || $thread->deleted_at !== null) {
@@ -84,7 +108,14 @@ final class GraphQLMutationResolver
             }
         }
 
-        $posts = $this->posts ?? (function_exists('app') && app()->has(PostRepositoryInterface::class) ? app(PostRepositoryInterface::class) : null);
+        if ($this->commands !== null) {
+            $dispatched = $this->commands->dispatch(new CreatePostCommand($threadId, $currentUserId, $content));
+            if ($dispatched instanceof Post) {
+                return ['id' => (string)($dispatched->id ?? 0), 'thread_id' => (string)$dispatched->thread_id, 'content' => (string)$dispatched->content, 'created_at' => (string)$dispatched->created_at];
+            }
+        }
+
+        $posts = $this->posts;
         if ($posts === null) {
             return [];
         }
@@ -99,13 +130,25 @@ final class GraphQLMutationResolver
         return ['id' => (string)($post->id ?? 0), 'thread_id' => (string)$post->thread_id, 'content' => (string)$post->content, 'created_at' => (string)$post->created_at];
     }
 
-    public function updateThreadSubscription(array $args): array
+    public function updateThreadSubscription(array $args, int $currentUserId = 0): array
     {
-        return ['threadId' => (string)($args['threadId'] ?? '0'), 'level' => (string)($args['level'] ?? 'watching')];
+        $threadId = (int)($args['threadId'] ?? 0);
+        $level = (string)($args['level'] ?? 'watching');
+        if ($this->commands !== null && $currentUserId > 0 && $threadId > 0) {
+            $this->commands->dispatch(new ToggleSubscriptionCommand($currentUserId, $threadId));
+        }
+
+        return ['threadId' => (string)($args['threadId'] ?? '0'), 'level' => $level];
     }
 
-    public function rateThread(array $args): array
+    public function rateThread(array $args, int $currentUserId = 0, int|string $tenantId = 'default'): array
     {
-        return ['threadId' => (string)($args['threadId'] ?? '0'), 'rating' => (int)($args['rating'] ?? 5), 'success' => true];
+        $threadId = (int)($args['threadId'] ?? 0);
+        $rating = (int)($args['rating'] ?? 5);
+        if ($this->commands !== null && $currentUserId > 0 && $threadId > 0) {
+            $this->commands->dispatch(new RateThreadCommand($threadId, $currentUserId, $rating, (string)$tenantId));
+        }
+
+        return ['threadId' => (string)($args['threadId'] ?? '0'), 'rating' => $rating, 'success' => true];
     }
 }

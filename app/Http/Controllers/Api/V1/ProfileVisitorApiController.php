@@ -28,11 +28,11 @@ class ProfileVisitorApiController extends ApiController
         ?Translator $translator = null
     ) {
         parent::__construct();
-        $this->visitors = $visitors ?? app(ProfileVisitorRepositoryInterface::class);
-        $this->privacySettings = $privacySettings ?? app(UserPrivacySettingRepositoryInterface::class);
-        $this->friendships = $friendships ?? app(UserFriendshipRepositoryInterface::class);
-        $this->settings = $settings ?? app(SettingsRepositoryInterface::class);
-        $this->translator = $translator ?? app(Translator::class);
+        $this->visitors = $visitors ?? $this->resolveService(ProfileVisitorRepositoryInterface::class);
+        $this->privacySettings = $privacySettings ?? $this->resolveService(UserPrivacySettingRepositoryInterface::class);
+        $this->friendships = $friendships ?? $this->resolveService(UserFriendshipRepositoryInterface::class);
+        $this->settings = $settings ?? $this->resolveService(SettingsRepositoryInterface::class);
+        $this->translator = $translator ?? $this->resolveService(Translator::class);
     }
 
     public function visitors(ServerRequestInterface $request, int|string $id): Psr7Response
@@ -51,8 +51,8 @@ class ProfileVisitorApiController extends ApiController
             ]);
         }
         $hasBypassPermission = false;
-        if ($currentUserId > 0 && function_exists('app') && app()->has(\App\Application\Contracts\PrincipalAuthorizationInterface::class)) {
-            $auth = app(\App\Application\Contracts\PrincipalAuthorizationInterface::class);
+        $auth = $currentUserId > 0 ? $this->resolveOptionalService(\App\Application\Contracts\PrincipalAuthorizationInterface::class) : null;
+        if ($auth instanceof \App\Application\Contracts\PrincipalAuthorizationInterface) {
             $hasBypassPermission = $auth->allows($currentUserId, \App\Domain\Enums\SystemCapability::PROFILES_VIEW_PRIVATE) || $auth->roleId($currentUserId) === 1 || $currentUserId === 1;
         }
 

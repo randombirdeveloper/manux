@@ -1,5 +1,5 @@
 {
-    "total_plugins": 102,
+    "total_plugins": 101,
     "nodes": {
         "discovery": {
             "id": "discovery",
@@ -367,6 +367,20 @@
             "type": "plugin",
             "version": "1.0.0",
             "path": "app/Plugins/ContentShieldPlugin",
+            "capabilities": [
+                "database",
+                "admin_routes"
+            ],
+            "required": [],
+            "optional": [],
+            "conflicts": []
+        },
+        "cookie_consent": {
+            "id": "cookie_consent",
+            "name": "KVKK & Cookie Consent Manager",
+            "type": "plugin",
+            "version": "1.0.0",
+            "path": "app/Plugins/CookieConsentPlugin",
             "capabilities": [
                 "database",
                 "admin_routes"
@@ -1495,47 +1509,16 @@
         },
         "theme_default": {
             "id": "theme_default",
-            "name": "Default Theme",
+            "name": "ManuX Default (Slate)",
             "type": "theme",
             "version": "5.0.0",
             "path": "themes/default",
             "capabilities": [
                 "views",
-                "assets"
+                "assets",
+                "translations"
             ],
             "required": [],
-            "optional": [],
-            "conflicts": []
-        },
-        "theme_light": {
-            "id": "theme_light",
-            "name": "Manux Light Theme",
-            "type": "theme",
-            "version": "5.0.0",
-            "path": "themes/light",
-            "capabilities": [
-                "views",
-                "assets"
-            ],
-            "required": [
-                "theme_default"
-            ],
-            "optional": [],
-            "conflicts": []
-        },
-        "theme_zenith": {
-            "id": "theme_zenith",
-            "name": "Zenith Theme",
-            "type": "theme",
-            "version": "5.0.0",
-            "path": "themes/zenith",
-            "capabilities": [
-                "views",
-                "assets"
-            ],
-            "required": [
-                "theme_default"
-            ],
             "optional": [],
             "conflicts": []
         }
@@ -1920,16 +1903,6 @@
             "source": "webhook",
             "target": "operations",
             "type": "required"
-        },
-        {
-            "source": "theme_light",
-            "target": "theme_default",
-            "type": "required"
-        },
-        {
-            "source": "theme_zenith",
-            "target": "theme_default",
-            "type": "required"
         }
     ],
     "cycles": [],
@@ -1939,6 +1912,7 @@
         "anilist",
         "anime_emotes",
         "content_shield",
+        "cookie_consent",
         "data_saver",
         "episode_discussion",
         "kitsu",

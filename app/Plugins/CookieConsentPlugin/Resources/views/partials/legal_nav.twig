@@ -1,0 +1,19 @@
+{% set activeTab = activeLegalTab ?? 'kvkk' %}
+<nav class="kvkk-legal-tabs" aria-label="{{ sanitize(__('cookie_consent.legal_nav_kvkk')) }}">
+    <a href="{{ sanitize(route('legal.kvkk')) }}" class="kvkk-legal-tab {{ activeTab == 'kvkk' ? 'kvkk-legal-tab--active' : '' }}">
+        <i class="fa-solid fa-file-shield" aria-hidden="true"></i>
+        <span>{{ sanitize(__('cookie_consent.legal_nav_kvkk')) }}</span>
+    </a>
+    <a href="{{ sanitize(route('legal.cookies')) }}" class="kvkk-legal-tab {{ activeTab == 'cookies' ? 'kvkk-legal-tab--active' : '' }}">
+        <i class="fa-solid fa-cookie-bite" aria-hidden="true"></i>
+        <span>{{ sanitize(__('cookie_consent.legal_nav_cookies')) }}</span>
+    </a>
+    <a href="{{ sanitize(route('legal.privacy')) }}" class="kvkk-legal-tab {{ activeTab == 'privacy' ? 'kvkk-legal-tab--active' : '' }}">
+        <i class="fa-solid fa-user-lock" aria-hidden="true"></i>
+        <span>{{ sanitize(__('cookie_consent.legal_nav_privacy')) }}</span>
+    </a>
+    <a href="{{ sanitize(route('legal.terms')) }}" class="kvkk-legal-tab {{ activeTab == 'terms' ? 'kvkk-legal-tab--active' : '' }}">
+        <i class="fa-solid fa-scale-balanced" aria-hidden="true"></i>
+        <span>{{ sanitize(__('cookie_consent.legal_nav_terms')) }}</span>
+    </a>
+</nav>

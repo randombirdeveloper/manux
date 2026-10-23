@@ -45,12 +45,10 @@ class ButtonComponent extends AbstractComponent
     {
         $p = $this->mergeProps($props);
 
-        $label = $this->sanitize($p['label']);
-        $type = $this->sanitize($p['type']);
-        $variant = $this->sanitize($p['variant']);
-
-        return "<div class='form-group mb-4'>
-            <button type='{$type}' class='btn btn--{$variant}'>{$label}</button>
-        </div>";
+        return $this->renderView('theme.default.block.core.form_button', [
+            'label' => $this->sanitize((string)$p['label']),
+            'type' => $this->sanitize((string)$p['type']),
+            'variant' => $this->sanitize((string)$p['variant']),
+        ]);
     }
 }

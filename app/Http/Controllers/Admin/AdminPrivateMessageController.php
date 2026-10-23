@@ -66,6 +66,16 @@ class AdminPrivateMessageController extends AbstractAdminController
 
         $sender = !empty($msg->sender_id) ? $this->queryService->getSender((int)$msg->sender_id) : null;
 
+        try {
+            $adminId = (int)($request->getAttribute('auth_user_id') ?? $_SESSION['admin_user_id'] ?? $_SESSION['user_id'] ?? 0);
+            (new \App\Security\AuditLogger())->log('admin.private_message.viewed', $adminId > 0 ? $adminId : null, [
+                'message_id' => (int)$msg->id,
+                'sender_id' => (int)($msg->sender_id ?? 0),
+            ]);
+        } catch (\Throwable $e) {
+            unset($e);
+        }
+
         return $this->render('admin/private-messages/view', [
             'pageTitle' => $this->trans('admin.common.inspect') . ' #' . $msg->id,
             'activeRoute' => 'private_messages',

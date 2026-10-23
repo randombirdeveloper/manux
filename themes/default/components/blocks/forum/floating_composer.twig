@@ -1,0 +1,47 @@
+<div class="floating-composer-dock" data-floating-composer data-thread-id="{{ thread_id }}" data-draft-key="{{ draft_key }}">
+    <div class="floating-composer-collapsed" data-composer-trigger>
+        <div class="floating-composer-trigger-inner">
+            <i class="fa-solid fa-feather-pointed" aria-hidden="true"></i>
+            <span class="floating-composer-prompt">{{ minimized_text }}</span>
+            <kbd class="floating-composer-shortcut">{{ shortcut_key }}</kbd>
+        </div>
+    </div>
+
+    <div class="floating-composer-card hidden" data-composer-card>
+        <div class="floating-composer-header">
+            <div class="floating-composer-title">
+                <i class="fa-solid fa-reply text-primary" aria-hidden="true"></i>
+                <span>{{ minimized_text }}</span>
+            </div>
+            <div class="floating-composer-actions">
+                <button type="button" class="floating-composer-btn" data-composer-minimize title="{{ minimize_title }}" aria-label="{{ minimize_title }}">
+                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+
+        <form action="{{ action_url }}" method="POST" class="floating-composer-form" data-composer-form>
+            <input type="hidden" name="thread_id" value="{{ thread_id }}">
+            <input type="hidden" name="_csrf_token" value="" data-csrf-token>
+
+            <div class="floating-composer-body">
+                {{ editor_html|raw }}
+            </div>
+
+            <div class="floating-composer-footer">
+                <div class="floating-composer-hints">
+                    <span class="text-xs text-muted"><kbd class="px-1.5 py-0.5 rounded bg-surface-sunken text-2xs">{{ submit_shortcut }}</kbd></span>
+                </div>
+                <div class="floating-composer-buttons">
+                    <button type="button" class="btn btn-ghost btn-sm" data-composer-cancel>
+                        {{ minimize_title }}
+                    </button>
+                    <button type="submit" class="btn btn-primary btn-sm" data-composer-submit>
+                        <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+                        <span>{{ submit_text }}</span>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

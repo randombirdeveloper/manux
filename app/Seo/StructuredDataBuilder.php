@@ -27,6 +27,7 @@ final class StructuredDataBuilder
             '@context' => 'https://schema.org',
             '@type' => 'DiscussionForumPosting',
             '@id' => $canonicalUrl,
+            'url' => $canonicalUrl,
             'headline' => $title,
             'text' => strip_tags($content),
         ];
@@ -42,18 +43,39 @@ final class StructuredDataBuilder
         }
 
         if ($authorName !== '') {
+            $authorUrl = ($baseUrl !== '' ? rtrim($baseUrl, '/') : '') . '/u/' . rawurlencode($authorName);
             $schema['author'] = [
                 '@type' => 'Person',
                 'name' => $authorName,
+                'url' => $authorUrl,
             ];
         }
 
         $schema['commentCount'] = $replyCount;
-        $schema['interactionStatistic'] = [
-            '@type' => 'InteractionCounter',
-            'interactionType' => 'https://schema.org/CommentAction',
-            'userInteractionCount' => $replyCount,
+        $interactions = [
+            [
+                '@type' => 'InteractionCounter',
+                'interactionType' => 'https://schema.org/CommentAction',
+                'userInteractionCount' => $replyCount,
+            ],
         ];
+        $viewCount = (int)($thread['views'] ?? ($thread['view_count'] ?? 0));
+        if ($viewCount > 0) {
+            $interactions[] = [
+                '@type' => 'InteractionCounter',
+                'interactionType' => 'https://schema.org/WatchAction',
+                'userInteractionCount' => $viewCount,
+            ];
+        }
+        $likeCount = (int)($thread['like_count'] ?? ($thread['likes_count'] ?? ($thread['upvotes'] ?? 0)));
+        if ($likeCount > 0) {
+            $interactions[] = [
+                '@type' => 'InteractionCounter',
+                'interactionType' => 'https://schema.org/LikeAction',
+                'userInteractionCount' => $likeCount,
+            ];
+        }
+        $schema['interactionStatistic'] = count($interactions) === 1 ? $interactions[0] : $interactions;
 
         if (!empty($thread['image'])) {
             $schema['image'] = (string)$thread['image'];
@@ -71,32 +93,47 @@ final class StructuredDataBuilder
             ];
         }
 
-        foreach ($posts as $post) {
-            if (!empty($post['is_solution'])) {
-                $solver = (string)($post['author_username'] ?? $post['username'] ?? '');
-                $solutionText = (string)($post['content'] ?? '');
-                $postCreated = (string)($post['created_at'] ?? '');
+        $comments = [];
+        foreach ($posts as $idx => $post) {
+            $postAuthor = (string)($post['author_username'] ?? $post['username'] ?? '');
+            $postText = trim(strip_tags((string)($post['content'] ?? '')));
+            $postCreated = (string)($post['created_at'] ?? '');
+            $postTs = strtotime($postCreated);
 
+            if (!empty($post['is_solution'])) {
                 $answer = [
                     '@type' => 'Comment',
-                    'text' => strip_tags($solutionText),
+                    'text' => $postText,
                 ];
-
-                $answerTs = strtotime($postCreated);
-                if ($answerTs !== false) {
-                    $answer['dateCreated'] = date('c', $answerTs);
+                if ($postTs !== false) {
+                    $answer['dateCreated'] = date('c', $postTs);
                 }
-
-                if ($solver !== '') {
+                if ($postAuthor !== '') {
                     $answer['author'] = [
                         '@type' => 'Person',
-                        'name' => $solver,
+                        'name' => $postAuthor,
                     ];
                 }
-
                 $schema['acceptedAnswer'] = $answer;
-                break;
+            } elseif ($idx > 0 && $postText !== '' && count($comments) < 3) {
+                $commentItem = [
+                    '@type' => 'Comment',
+                    'text' => mb_substr($postText, 0, 500),
+                ];
+                if ($postTs !== false) {
+                    $commentItem['dateCreated'] = date('c', $postTs);
+                }
+                if ($postAuthor !== '') {
+                    $commentItem['author'] = [
+                        '@type' => 'Person',
+                        'name' => $postAuthor,
+                    ];
+                }
+                $comments[] = $commentItem;
             }
+        }
+        if ($comments !== []) {
+            $schema['comment'] = $comments;
         }
 
         return $schema;

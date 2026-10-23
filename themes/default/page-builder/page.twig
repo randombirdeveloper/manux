@@ -1,1 +1,46 @@
-{{ (content is defined and content is not empty) ? content : render_content() }}
+{% set streamThreads = threads ?? [] %}
+{% set requestedView = request_get('view') %}
+{% set showBento = (_theme.settings.show_bento_strip ?? false) %}
+{% set isSplitEnabled = (requestedView == 'split') or (requestedView != 'list' and (_theme.settings.workspace_split ?? false)) %}
+{% set showPreviewDrawer = (_theme.settings.show_preview_drawer ?? false) %}
+{% set activeViewMode = (requestedView in ['list', 'split']) ? requestedView : (_theme.settings.view_mode ?? 'list') %}
+{% set rawContent = (content is defined and content is not empty) ? content : render_content() %}
+{% set hasBentoWidget = str_contains(rawContent, 'data-component="bento-strip"') or str_contains(rawContent, "data-component='bento-strip'") %}
+{% set hasWorkspaceWidget = str_contains(rawContent, 'data-component="workspace-split"') or str_contains(rawContent, "data-component='workspace-split'") %}
+{% set hasPortalWidget = str_contains(rawContent, 'data-component="workspace-portal"') or str_contains(rawContent, "data-component='workspace-portal'") %}
+{% set renderBento = showBento and not hasBentoWidget %}
+{% set renderSplit = isSplitEnabled and not hasWorkspaceWidget %}
+{% set renderPortal = (not isSplitEnabled) and (showPreviewDrawer or requestedView == 'list') and not hasPortalWidget and not hasWorkspaceWidget %}
+{% if (renderBento or renderSplit or renderPortal) and (streamThreads is not empty) and ((builder_page_slug ?? 'home') == 'home') and not (is_categories ?? false) %}
+<section class="builder-section builder-section--bg-transparent" data-builder-section="sec-default-workspace" data-builder-theme="{{ _theme.slug ?? 'default' }}" data-workspace="{{ _theme.slug ?? 'default' }}" data-has-stream="{{ (renderSplit or renderPortal) ? 'true' : 'false' }}">
+    <div class="site-container pt-4">
+        {% if renderBento %}
+        <div class="builder-row builder-row--gap-md gap-6 builder-row--align-stretch items-stretch" data-builder-row="row-default-bento">
+            <div class="builder-column builder-column--span-12 lg:col-span-12 builder-column--align-start w-full" data-shell-container="col-default-bento" data-builder-col="col-default-bento">
+                <div class="builder-widget-wrapper w-full" data-shell-widget="w-default-bento" data-widget-id="w-default-bento" data-component="bento-strip">
+                    {{ render_component('bento-strip', {'limit': 3, 'show_pinned_badge': true}, _context) }}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        {% if renderSplit %}
+        <div class="builder-row builder-row--gap-md gap-6 builder-row--align-stretch items-stretch" data-builder-row="row-default-workspace">
+            <div class="builder-column builder-column--span-12 lg:col-span-12 builder-column--align-start w-full" data-shell-container="col-default-workspace" data-builder-col="col-default-workspace">
+                <div class="builder-widget-wrapper w-full" data-shell-widget="w-default-workspace" data-widget-id="w-default-workspace" data-component="workspace-split">
+                    {{ render_component('workspace-split', {'limit': 6, 'show_filters': true, 'show_inspector': showPreviewDrawer ?: true}, _context) }}
+                </div>
+            </div>
+        </div>
+        {% elseif renderPortal %}
+        <div class="builder-row builder-row--gap-md gap-6 builder-row--align-stretch items-stretch" data-builder-row="row-default-portal">
+            <div class="builder-column builder-column--span-12 lg:col-span-12 builder-column--align-start w-full" data-shell-container="col-default-portal" data-builder-col="col-default-portal">
+                <div class="builder-widget-wrapper w-full" data-shell-widget="w-default-portal" data-widget-id="w-default-portal" data-component="workspace-portal">
+                    {{ render_component('workspace-portal', {'limit': 6, 'view_mode': activeViewMode, 'show_view_switcher': true, 'show_preview_drawer': showPreviewDrawer}, _context) }}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+{{ rawContent }}

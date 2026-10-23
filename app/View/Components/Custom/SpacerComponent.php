@@ -41,13 +41,16 @@ class SpacerComponent extends AbstractComponent
     {
         $p = $this->mergeProps($props);
 
-        $h = match ($p['height'] ?? 'md') {
-            'sm' => '16px',
-            'lg' => '48px',
-            'xl' => '64px',
-            default => '32px',
+        [$heightClass, $heightPx] = match ($p['height'] ?? 'md') {
+            'sm' => ['h-4', '16px'],
+            'lg' => ['h-12', '48px'],
+            'xl' => ['h-16', '64px'],
+            default => ['h-8', '32px'],
         };
 
-        return "<div class='w-full' style='height: {$h};' aria-hidden='true'></div>";
+        return $this->renderView('theme.default.block.custom.spacer', [
+            'heightClass' => $heightClass,
+            'heightPx' => $heightPx,
+        ]);
     }
 }

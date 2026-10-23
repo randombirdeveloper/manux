@@ -140,7 +140,15 @@ final class DatabaseAnalyticsQueryPort implements AnalyticsQueryPortInterface
                 ->limit(12)
                 ->get();
 
-            return is_array($rows) ? $rows : [];
+            $result = [];
+            foreach (is_array($rows) ? $rows : [] as $row) {
+                if (is_array($row)) {
+                    $row['name'] = function_exists('localized_value') ? localized_value($row['name'] ?? '') : (string)($row['name'] ?? '');
+                    $result[] = $row;
+                }
+            }
+
+            return $result;
         } catch (Throwable) {
             return [];
         }

@@ -29,7 +29,6 @@ final class RedisInfrastructureProvider implements
 {
     public function register(RegistrationContext $context): void
     {
-        $container = $context->getContainer();
         $config = $this->resolveConfig();
 
         $connector = new RedisConnector();
@@ -48,7 +47,6 @@ final class RedisInfrastructureProvider implements
 
         $cacheDriver = strtolower((string)($_ENV['CACHE_DRIVER'] ?? getenv('CACHE_DRIVER') ?: 'file'));
         $queueDriver = strtolower((string)($_ENV['QUEUE_DRIVER'] ?? getenv('QUEUE_DRIVER') ?: 'sync'));
-        $lockDriver = strtolower((string)($_ENV['LOCK_DRIVER'] ?? getenv('LOCK_DRIVER') ?: 'file'));
         $telemetryDriver = strtolower((string)($_ENV['TELEMETRY_DRIVER'] ?? getenv('TELEMETRY_DRIVER') ?: 'memory'));
 
         if ($telemetryDriver === 'redis' && $redis !== null) {
@@ -57,21 +55,19 @@ final class RedisInfrastructureProvider implements
             }
         }
 
-        if (method_exists($container, 'singleton')) {
-            if ($cacheDriver === 'redis') {
-                $container->singleton(CacheInterface::class, fn () => new RedisCacheDriver($config));
-            }
-            if ($queueDriver === 'redis') {
-                $container->singleton(QueueInterface::class, function () use ($config, $container) {
-                    $serializer = $container->has(JobSerializerInterface::class)
-                        ? $container->get(JobSerializerInterface::class)
-                        : null;
-                    return new RedisQueueDriver($config, $serializer);
-                });
-            }
-            $container->singleton(RedisLockProvider::class, fn () => new RedisLockProvider($redis, null, (string)($config['prefix'] ?? 'manux:') . 'lock:'));
-            $container->singleton(Redlock::class, fn () => new Redlock($redis));
+        if ($cacheDriver === 'redis') {
+            $context->singleton(CacheInterface::class, fn () => new RedisCacheDriver($config));
         }
+        if ($queueDriver === 'redis') {
+            $context->singleton(QueueInterface::class, function () use ($config, $context) {
+                $serializer = $context->has(JobSerializerInterface::class)
+                    ? $context->get(JobSerializerInterface::class)
+                    : null;
+                return new RedisQueueDriver($config, $serializer);
+            });
+        }
+        $context->singleton(RedisLockProvider::class, fn () => new RedisLockProvider($redis, null, (string)($config['prefix'] ?? 'manux:') . 'lock:'));
+        $context->singleton(Redlock::class, fn () => new Redlock($redis));
     }
 
     public function boot(RuntimeContext $context): void

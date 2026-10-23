@@ -47,9 +47,9 @@
         {% set badgeInfo = ((role is defined and role is not null)) and method_exists(role, 'getBadgeData') ? role.getBadgeData() : {'text': '', 'css': ''} %}
 {% set roleDetailsForm = form_builder('#', 'POST')
     .setWrapForm(false)
-    .text('name', {'label': __('admin.modules.roles.role_name'), 'value': role.name ?? '', 'required': true, 'icon': 'fa-user-tag'})
-    .text('badge_text', {'label': __('admin.modules.roles.badge_text'), 'value': badgeInfo['text'] ?? '', 'icon': 'fa-id-badge'})
-    .textarea('description', {'label': __('admin.modules.roles.role_description'), 'value': role.description ?? '', 'rows': 2})
+    .text('name', {'label': __('admin.modules.roles.role_name'), 'value': __(role.name ?? ''), 'required': true, 'icon': 'fa-user-tag'})
+    .text('badge_text', {'label': __('admin.modules.roles.badge_text'), 'value': __(badgeInfo['text'] ?? ''), 'icon': 'fa-id-badge'})
+    .textarea('description', {'label': __('admin.modules.roles.role_description'), 'value': __(role.description ?? ''), 'rows': 2})
     .number('max_dm_messages', {'label': __('admin.modules.roles.max_dm_messages'), 'value': (role.max_dm_messages ?? 100), 'icon': 'fa-envelope'})
     .number('max_dm_conversations', {'label': __('admin.modules.roles.max_dm_conversations'), 'value': (role.max_dm_conversations ?? 20), 'icon': 'fa-comments'}) %}
 

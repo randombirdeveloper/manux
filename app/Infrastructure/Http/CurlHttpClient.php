@@ -16,6 +16,9 @@ final class CurlHttpClient implements HttpClientInterface
         if ($normalizedMethod === '') {
             throw new RuntimeException(__('errors.http_method_invalid'));
         }
+        if (!\App\Security\ShellGuard::isFunctionAvailable('curl_init') || !\App\Security\ShellGuard::isFunctionAvailable('curl_exec')) {
+            return (new StreamHttpClient())->request($normalizedMethod, $url, $headers, $body, $timeoutSeconds);
+        }
         $handle = curl_init($url);
         if ($handle === false) {
             throw new RuntimeException(__('errors.http_client_initialization_failed'));

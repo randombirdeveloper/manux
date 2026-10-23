@@ -79,7 +79,7 @@ final class BlogPostDetailPresenter
             $postUrl = rtrim($siteUrl, '/') . '/' . ltrim($postUrl, '/');
         }
 
-        $schemaJson = json_encode($seoService->generateJsonLd($post, __('blog.common.app_name'), $siteUrl), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        $schemaJson = json_encode($seoService->generateJsonLd($post, __('blog.common.app_name'), $siteUrl), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP);
         $openGraph = $seoService->generateOpenGraph($post, __('blog.common.app_name'), $siteUrl);
         $popularPosts = $statsService->getPopularPosts($tenantId, 4, 30);
         $totalCommentsCount = $this->countComments($comments);

@@ -91,6 +91,7 @@ final class XenForoSourceAdapter implements MigrationSourceAdapterInterface
                     $version = (string)$rows[0]['option_value'];
                 }
             } catch (\Throwable) {
+                $version = '2.2.x';
             }
         }
 

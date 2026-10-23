@@ -47,11 +47,7 @@ class Hook
                     }
                 }
                 $callback = is_array($entry) && isset($entry['callback']) ? $entry['callback'] : $entry;
-                try {
-                    call_user_func_array($callback, $args);
-                } catch (\Throwable $e) {
-                    error_log(sprintf('Hook action error [%s]: %s', $tag, $e->getMessage()));
-                }
+                \App\Core\Isolation\PluginExecutionSandbox::executeAction($owner, $tag, $callback, $args);
             }
         }
     }
@@ -92,11 +88,7 @@ class Hook
                     }
                 }
                 $callback = is_array($entry) && isset($entry['callback']) ? $entry['callback'] : $entry;
-                try {
-                    $value = call_user_func_array($callback, array_merge([$value], $args));
-                } catch (\Throwable $e) {
-                    error_log(sprintf('Hook filter error [%s]: %s', $tag, $e->getMessage()));
-                }
+                $value = \App\Core\Isolation\PluginExecutionSandbox::executeFilter($owner, $tag, $callback, $value, $args);
             }
         }
 

@@ -209,4 +209,22 @@ return  [
     'authenticated' => false,
     'permission' => null,
   ],
+  'system.cron' => [
+    'name' => 'system.cron',
+    'scope' => 'api',
+    'methods' => ['GET'],
+    'path' => '/system/cron',
+    'callback' => ['App\\Http\\Controllers\\System\\SystemCronController', 'run'],
+    'authenticated' => false,
+    'permission' => null,
+  ],
+  'system.realtime.poll' => [
+    'name' => 'system.realtime.poll',
+    'scope' => 'api',
+    'methods' => ['GET'],
+    'path' => '/system/realtime/poll',
+    'callback' => ['App\\Http\\Controllers\\System\\RealtimePollController', 'poll'],
+    'authenticated' => false,
+    'permission' => null,
+  ],
 ];

@@ -158,11 +158,7 @@ final class ForumOverviewRegistrar
             );
         }
 
-        $component = ($resolvedContainer instanceof ContainerInterface && $resolvedContainer->has(ForumOverviewComponent::class))
-            ? $resolvedContainer->get(ForumOverviewComponent::class)
-            : new ForumOverviewComponent();
-
-        ComponentRegistry::getInstance()->register($component, 'forum_overview');
+        ComponentRegistry::getInstance()->register(new ForumOverviewComponent(), 'forum_overview');
 
         SlotRegistry::register(
             'layout.home.lead',
@@ -174,9 +170,6 @@ final class ForumOverviewRegistrar
 
         if ($resolvedContainer instanceof ContainerInterface && $resolvedContainer->has(EventDispatcher::class)) {
             $dispatcher = $resolvedContainer->get(EventDispatcher::class);
-            $subscriber = $resolvedContainer->has(OverviewCacheSubscriber::class)
-                ? $resolvedContainer->get(OverviewCacheSubscriber::class)
-                : new OverviewCacheSubscriber();
 
             $events = [
                 \App\Domain\Events\PostCreatedEvent::class,
@@ -188,9 +181,16 @@ final class ForumOverviewRegistrar
                 \App\Domain\Events\SolutionAcceptedEvent::class,
             ];
 
+            $lazyListener = static function (object $event) use ($resolvedContainer): void {
+                $subscriber = $resolvedContainer->has(OverviewCacheSubscriber::class)
+                    ? $resolvedContainer->get(OverviewCacheSubscriber::class)
+                    : new OverviewCacheSubscriber();
+                $subscriber->handle($event);
+            };
+
             foreach ($events as $eventClass) {
                 if (class_exists($eventClass)) {
-                    $dispatcher->listen($eventClass, [$subscriber, 'handle']);
+                    $dispatcher->listen($eventClass, $lazyListener);
                 }
             }
         }

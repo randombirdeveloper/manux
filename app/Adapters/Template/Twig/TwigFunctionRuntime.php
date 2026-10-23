@@ -23,6 +23,15 @@ final class TwigFunctionRuntime
 {
     public function fileInclude(array $context, string $nameOrPath, array $data = []): string
     {
+        if ($nameOrPath === '' || str_contains($nameOrPath, '..') || str_contains($nameOrPath, "\0")) {
+            return '';
+        }
+        $resolved = FileLoader::path($nameOrPath);
+        $baseDir = rtrim(str_replace('\\', '/', \App\Core\Path::base()), '/') . '/';
+        $normalized = str_replace('\\', '/', $resolved);
+        if (!str_ends_with($normalized, '.twig') || !str_starts_with($normalized, $baseDir)) {
+            return '';
+        }
         $merged = array_merge($context, $data);
         unset($merged['_parent']);
         return FileLoader::capture($nameOrPath, $merged);
@@ -65,8 +74,11 @@ final class TwigFunctionRuntime
         return function_exists('route_path') ? route_path($name, $params, $locale) : '/' . ltrim($name, '/');
     }
 
-    public function threadUrl(object|array|int $thread, array $queryParams = [], ?string $anchor = null, ?string $locale = null): string
+    public function threadUrl(object|array|int|null $thread = null, array $queryParams = [], ?string $anchor = null, ?string $locale = null): string
     {
+        if ($thread === null) {
+            return '#';
+        }
         return function_exists('thread_url') ? thread_url($thread, $queryParams, $anchor, $locale) : '#';
     }
 

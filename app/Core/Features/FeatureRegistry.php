@@ -104,23 +104,31 @@ final class FeatureRegistry
     {
         $this->ensureDiscovered();
         foreach ($this->getManifests() as $manifest) {
-            $provider = $this->getProvider($manifest->getId(), $container);
-            $fileName = (new \ReflectionClass($provider))->getFileName();
-            $basePath = $fileName !== false ? dirname($fileName) : '';
-            $regContext = new \Framework\Engine\ExtensionRegistrationContext($container, $manifest->getId(), $basePath);
-            if ($provider instanceof \Framework\Contracts\Extension\ExtensionProviderInterface) {
-                $provider->register($regContext);
-            } elseif (method_exists($provider, 'register')) {
-                $refMethod = new \ReflectionMethod($provider, 'register');
-                $firstParam = $refMethod->getParameters()[0] ?? null;
-                $paramType = $firstParam?->getType();
-                $typeName = $paramType instanceof \ReflectionNamedType ? $paramType->getName() : '';
-                if ($typeName === Container::class || is_subclass_of($typeName, Container::class)) {
-                    $provider->register($container);
-                } else {
-                    $provider->register($regContext);
-                }
-            }
+            $isCore = $manifest->getType() === FeatureType::MODULE;
+            \App\Core\Isolation\CoreIsolationBoundary::guardExtensionPhase(
+                $manifest->getId(),
+                'feature.register',
+                function () use ($manifest, $container): void {
+                    $provider = $this->getProvider($manifest->getId(), $container);
+                    $fileName = (new \ReflectionClass($provider))->getFileName();
+                    $basePath = $fileName !== false ? dirname($fileName) : '';
+                    $regContext = new \Framework\Engine\ExtensionRegistrationContext($container, $manifest->getId(), $basePath);
+                    if ($provider instanceof \Framework\Contracts\Extension\ExtensionProviderInterface) {
+                        $provider->register($regContext);
+                    } elseif (method_exists($provider, 'register')) {
+                        $refMethod = new \ReflectionMethod($provider, 'register');
+                        $firstParam = $refMethod->getParameters()[0] ?? null;
+                        $paramType = $firstParam?->getType();
+                        $typeName = $paramType instanceof \ReflectionNamedType ? $paramType->getName() : '';
+                        if ($typeName === Container::class || is_subclass_of($typeName, Container::class)) {
+                            $provider->register($container);
+                        } else {
+                            $provider->register($regContext);
+                        }
+                    }
+                },
+                $isCore
+            );
         }
     }
 

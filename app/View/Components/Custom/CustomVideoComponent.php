@@ -53,37 +53,38 @@ class CustomVideoComponent extends AbstractComponent
         $isAutoplay = !empty($p['autoplay']) && $p['autoplay'] !== 'false';
 
         if ($src === '') {
-            return "<div class='border-2 border-dashed border-border rounded-xl p-8 text-center text-text-muted mb-4 bg-surface/50'>"
-                . "<i class='fa-solid fa-play text-3xl mb-2 block text-primary/60'></i>"
-                . "<span class='text-xs'>Video URL giriniz</span>"
-                . "</div>";
+            return $this->renderView('theme.default.block.custom.video', [
+                'videoMode' => 'empty',
+            ]);
         }
-
-        $captionHtml = $caption !== ''
-            ? "<p class='text-xs text-text-muted text-center mt-2'>{$caption}</p>"
-            : '';
 
         if (preg_match('/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]+)/', $src, $matches)) {
             $youtubeId = $matches[1];
             $autoParam = $isAutoplay ? '?autoplay=1&mute=1' : '';
-            return "<div class='mb-4'><div class='aspect-video w-full rounded-xl overflow-hidden shadow-sm bg-black'>"
-                . "<iframe src='https://www.youtube-nocookie.com/embed/{$youtubeId}{$autoParam}' class='w-full h-full border-0' allowfullscreen loading='lazy'></iframe>"
-                . "</div>{$captionHtml}</div>";
+            return $this->renderView('theme.default.block.custom.video', [
+                'videoMode' => 'iframe',
+                'iframeSrc' => "https://www.youtube-nocookie.com/embed/{$youtubeId}{$autoParam}",
+                'caption' => $caption,
+            ]);
         }
 
         if (preg_match('/vimeo\.com\/(?:video\/)?([0-9]+)/', $src, $matches)) {
             $vimeoId = $matches[1];
-            return "<div class='mb-4'><div class='aspect-video w-full rounded-xl overflow-hidden shadow-sm bg-black'>"
-                . "<iframe src='https://player.vimeo.com/video/{$vimeoId}' class='w-full h-full border-0' allowfullscreen loading='lazy'></iframe>"
-                . "</div>{$captionHtml}</div>";
+            return $this->renderView('theme.default.block.custom.video', [
+                'videoMode' => 'iframe',
+                'iframeSrc' => "https://player.vimeo.com/video/{$vimeoId}",
+                'caption' => $caption,
+            ]);
         }
 
-        $safeSrc = $this->sanitize($src);
-        $posterAttr = $poster !== '' ? " poster='{$this->sanitize($poster)}'" : '';
-        $autoAttr = $isAutoplay ? ' autoplay muted loop playsinline' : '';
+        $safePoster = $poster !== '' ? $this->sanitizeUrl($poster) : '';
 
-        return "<div class='mb-4'><div class='aspect-video w-full rounded-xl overflow-hidden shadow-sm bg-black'>"
-            . "<video src='{$safeSrc}' controls{$posterAttr}{$autoAttr} class='w-full h-full object-contain'></video>"
-            . "</div>{$captionHtml}</div>";
+        return $this->renderView('theme.default.block.custom.video', [
+            'videoMode' => 'native',
+            'safeSrc' => $this->sanitizeUrl($src),
+            'posterAttr' => $safePoster !== '' ? " poster='{$safePoster}'" : '',
+            'autoAttr' => $isAutoplay ? ' autoplay muted loop playsinline' : '',
+            'caption' => $caption,
+        ]);
     }
 }

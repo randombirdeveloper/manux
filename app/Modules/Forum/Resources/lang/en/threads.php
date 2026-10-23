@@ -19,6 +19,7 @@ return [
     'create_desc' => 'Share your thoughts with the community',
     'create_new' => 'Create New Thread',
     'create_title' => 'Create New Thread',
+    'create_topic' => 'Create Topic',
     'created_just_now' => 'Created just now • 1 View',
     'edit_desc' => 'Update thread details, content, and settings.',
     'emoji' => 'Add Emoji',

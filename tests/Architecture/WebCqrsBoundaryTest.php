@@ -32,4 +32,26 @@ final class WebCqrsBoundaryTest extends TestCase
         $this->assertStringContainsString('RegisterUserCommand', $source);
         $this->assertStringContainsString('SessionAuthenticatorInterface', $source);
     }
+
+    public function testCategoryApiControllerUsesCommandsForWrites(): void
+    {
+        $source = (string)file_get_contents(__DIR__ . '/../../app/Http/Controllers/Api/V1/CategoryApiController.php');
+
+        $this->assertStringNotContainsString('app(', $source);
+        $this->assertStringNotContainsString('->save(', $source);
+        $this->assertStringNotContainsString('->delete(', $source);
+        $this->assertStringContainsString('CreateCategoryCommand', $source);
+        $this->assertStringContainsString('UpdateCategoryCommand', $source);
+        $this->assertStringContainsString('DeleteCategoryCommand', $source);
+    }
+
+    public function testConversationApiControllerUsesCommandsForWrites(): void
+    {
+        $source = (string)file_get_contents(__DIR__ . '/../../app/Http/Controllers/Api/V1/ConversationApiController.php');
+
+        $this->assertStringNotContainsString('app(', $source);
+        $this->assertStringNotContainsString('$this->conversations->save(', $source);
+        $this->assertStringContainsString('StartConversationCommand', $source);
+        $this->assertStringContainsString('SendMessageCommand', $source);
+    }
 }

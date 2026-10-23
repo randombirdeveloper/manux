@@ -1,0 +1,28 @@
+{% if sidebarMode == 'brand' %}
+    <div class='sidebar-brand-header'>
+        <a href='{{ dashboardUrl ?? '' }}' class='sidebar-brand-link'>
+            <span class='sidebar-brand-icon'>
+                <i class='fa-solid fa-fire'></i>
+            </span>
+            <span class='brand-text sidebar-brand-text'>{{ siteName ?? '' }}</span>
+        </a>
+        <button type='button' id='sidebar-close-mobile' class='sidebar-close-btn' aria-label='{{ closeLabel ?? '' }}' title='{{ closeLabel ?? '' }}'>
+            <i class='fa-solid fa-xmark text-sm'></i>
+        </button>
+    </div>
+{% elseif sidebarMode == 'profile' %}
+    <div class='user-profile-container sidebar-user-profile'>
+        <div class='sidebar-user-avatar'>
+            {% if avatarUrl is not empty %}<img src='{{ avatarUrl }}' alt='{{ name ?? '' }}' class='sidebar-user-avatar-img admin-avatar' data-no-data-saver='true' />{% else %}<span class='sidebar-user-initials'>{{ initials ?? '' }}</span>{% endif %}
+            <span class='sidebar-user-status'></span>
+        </div>
+        <div class='user-profile-info sidebar-user-info'>
+            <h4 class='sidebar-user-name'>{{ name ?? '' }}</h4>
+            <p class='sidebar-user-role'>{{ role ?? '' }}</p>
+        </div>
+    </div>
+{% elseif sidebarMode == 'nav' %}
+<nav class='sidebar-nav'>{% for sec in (renderedSections ?? []) %}<div class='sidebar-section-title {{ sec.mtClass ?? '' }}'>{{ sec.title ?? '' }}</div>{% for item in (sec.items ?? []) %}{% if item.hasChildren %}<div class='sidebar-item-group'><button type='button' data-sidebar-dropdown='{{ item.dropdownId }}' data-admin-route-parent='{{ item.key }}' class='sidebar-link sidebar-link--dropdown {{ item.activeClass }}' title='{{ item.label }}' aria-label='{{ item.label }}'><div class='sidebar-link__inner'><span class='sidebar-link__icon {{ item.circleClass }}'><i class='fa-solid {{ item.iconClass }}'></i></span><span class='sidebar-link__text truncate'>{{ item.label }}</span></div><i class='fa-solid fa-chevron-down sidebar-link__chevron {{ item.chevronRotate }}' data-sidebar-chevron></i></button><ul id='{{ item.dropdownId }}' class='sidebar-subnav {{ item.hiddenClass }}'>{% for child in (item.children ?? []) %}<li><a href='{{ child.url }}' data-admin-route='{{ child.key }}' data-admin-route-alias='{{ child.route }}' data-admin-parent='{{ item.key }}' class='sidebar-sublink {{ child.activeClass }}' title='{{ child.label }}' aria-label='{{ child.label }}'><span class='sidebar-sublink__icon {{ child.circleClass }}'><i class='fa-solid {{ child.icon }}'></i></span><span class='sidebar-sublink__text truncate'>{{ child.label }}</span></a></li>{% endfor %}</ul></div>{% else %}<div class='sidebar-item-group'><a href='{{ item.url }}' data-admin-route='{{ item.key }}' data-admin-route-alias='{{ item.route }}' class='sidebar-link {{ item.activeClass }}' title='{{ item.label }}' aria-label='{{ item.label }}'><div class='sidebar-link__inner'><span class='sidebar-link__icon {{ item.circleClass }}'><i class='fa-solid {{ item.iconClass }}'></i></span><span class='sidebar-link__text truncate'>{{ item.label }}</span></div></a></div>{% endif %}{% endfor %}{% endfor %}</nav>
+{% elseif sidebarMode == 'aside' %}
+<aside id='sidebar' class='admin-sidebar' aria-label='{{ navAriaLabel ?? '' }}'>{{ brandHtml ?? '' }}{{ profileHtml ?? '' }}{{ navHtml ?? '' }}</aside>
+{% endif %}

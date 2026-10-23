@@ -6,6 +6,7 @@ namespace App\Security;
 
 use App\Database\Connection;
 use App\Database\EntityManager;
+use App\Database\Query\QueryBuilder;
 use App\Security\DTO\PermissionSyncReport;
 use PDO;
 
@@ -20,21 +21,19 @@ final class PermissionSynchronizer
 
     public function sync(EntityManager|Connection|PDO|null $source = null): PermissionSyncReport
     {
-        if ($source instanceof EntityManager) {
-            $conn = $source->getConnection();
-            $pdo = $conn->getPdo();
-        } elseif ($source instanceof Connection) {
-            $pdo = $source->getPdo();
+        if ($source instanceof Connection) {
+            $connection = $source;
+        } elseif ($source instanceof EntityManager) {
+            $connection = $source->getConnection();
         } elseif ($source instanceof PDO) {
-            $pdo = $source;
+            $connection = new Connection($source);
         } else {
-            $conn = function_exists('app') && app()->has(Connection::class)
+            $connection = function_exists('app') && app()->has(Connection::class)
                 ? app(Connection::class)
                 : new Connection();
-            $pdo = $conn->getPdo();
         }
 
-        if ($pdo === null) {
+        if ($connection->getPdo() === null) {
             return new PermissionSyncReport();
         }
 
@@ -47,11 +46,10 @@ final class PermissionSynchronizer
         $allDefinitions = $this->registry->getAllDefinitions();
         $aliases = $this->registry->getAliases();
 
-        $existingRows = [];
-        $stmt = $pdo->query('SELECT id, slug, name FROM permissions');
-        if ($stmt !== false) {
-            $existingRows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-        }
+        $existingRows = (new QueryBuilder($connection))
+            ->table('permissions')
+            ->select('id', 'slug', 'name')
+            ->get();
 
         $existingBySlug = [];
         $existingById = [];
@@ -64,9 +62,6 @@ final class PermissionSynchronizer
             }
         }
 
-        $insertPermStmt = $pdo->prepare('INSERT INTO permissions (slug, name, created_at, updated_at) VALUES (?, ?, ?, ?)');
-        $updatePermStmt = $pdo->prepare('UPDATE permissions SET name = ?, updated_at = ? WHERE id = ?');
-
         $permissionIdMap = [];
         foreach ($allDefinitions as $slug => $def) {
             $labelKey = $def->labelKey;
@@ -77,16 +72,31 @@ final class PermissionSynchronizer
                 $permissionIdMap[$slug] = $id;
 
                 if (($existing['name'] ?? '') !== $labelKey) {
-                    $updatePermStmt->execute([$labelKey, $now, $id]);
+                    (new QueryBuilder($connection))
+                        ->table('permissions')
+                        ->where('id', $id)
+                        ->update([
+                            'name' => $labelKey,
+                            'updated_at' => $now,
+                        ]);
                     $updated[] = $slug;
                 }
             } else {
-                $insertPermStmt->execute([$slug, $labelKey, $now, $now]);
-                $newId = (int)$pdo->lastInsertId();
+                $newId = (int)(new QueryBuilder($connection))
+                    ->table('permissions')
+                    ->insertGetId([
+                        'slug' => $slug,
+                        'name' => $labelKey,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ]);
                 if ($newId <= 0) {
-                    $lookup = $pdo->prepare('SELECT id FROM permissions WHERE slug = ?');
-                    $lookup->execute([$slug]);
-                    $newId = (int)$lookup->fetchColumn();
+                    $lookup = (new QueryBuilder($connection))
+                        ->table('permissions')
+                        ->select('id')
+                        ->where('slug', $slug)
+                        ->first();
+                    $newId = (int)($lookup['id'] ?? 0);
                 }
                 $permissionIdMap[$slug] = $newId;
                 $existingBySlug[$slug] = ['id' => $newId, 'slug' => $slug, 'name' => $labelKey];
@@ -103,19 +113,17 @@ final class PermissionSynchronizer
         }
 
         $existingRolePerms = [];
-        $stmtRp = $pdo->query('SELECT role_id, permission_id FROM role_permissions');
-        if ($stmtRp !== false) {
-            $rpRows = $stmtRp->fetchAll(PDO::FETCH_ASSOC) ?: [];
-            foreach ($rpRows as $rpRow) {
-                $rId = (int)($rpRow['role_id'] ?? 0);
-                $pId = (int)($rpRow['permission_id'] ?? 0);
-                if ($rId > 0 && $pId > 0) {
-                    $existingRolePerms["{$rId}_{$pId}"] = true;
-                }
+        $rpRows = (new QueryBuilder($connection))
+            ->table('role_permissions')
+            ->select('role_id', 'permission_id')
+            ->get();
+        foreach ($rpRows as $rpRow) {
+            $rId = (int)($rpRow['role_id'] ?? 0);
+            $pId = (int)($rpRow['permission_id'] ?? 0);
+            if ($rId > 0 && $pId > 0) {
+                $existingRolePerms["{$rId}_{$pId}"] = true;
             }
         }
-
-        $insertRolePermStmt = $pdo->prepare('INSERT INTO role_permissions (role_id, permission_id) VALUES (?, ?)');
 
         foreach ($aliases as $aliasSlug => $canonicalSlug) {
             if (!isset($existingBySlug[$aliasSlug]) || !isset($permissionIdMap[$canonicalSlug])) {
@@ -129,15 +137,22 @@ final class PermissionSynchronizer
                 continue;
             }
 
-            $findLegacyStmt = $pdo->prepare('SELECT role_id FROM role_permissions WHERE permission_id = ?');
-            $findLegacyStmt->execute([$legacyId]);
-            $legacyRoleAssignments = $findLegacyStmt->fetchAll(PDO::FETCH_COLUMN) ?: [];
+            $legacyRoleAssignments = (new QueryBuilder($connection))
+                ->table('role_permissions')
+                ->select('role_id')
+                ->where('permission_id', $legacyId)
+                ->pluck('role_id');
 
             foreach ($legacyRoleAssignments as $rId) {
                 $roleId = (int)$rId;
                 $key = "{$roleId}_{$canonicalId}";
                 if (!isset($existingRolePerms[$key])) {
-                    $insertRolePermStmt->execute([$roleId, $canonicalId]);
+                    (new QueryBuilder($connection))
+                        ->table('role_permissions')
+                        ->insert([
+                            'role_id' => $roleId,
+                            'permission_id' => $canonicalId,
+                        ]);
                     $existingRolePerms[$key] = true;
                     $assignedCount++;
                 }
@@ -146,11 +161,10 @@ final class PermissionSynchronizer
             $syncedAliases[$aliasSlug] = $canonicalSlug;
         }
 
-        $roles = [];
-        $stmtRoles = $pdo->query('SELECT id, name, slug FROM roles');
-        if ($stmtRoles !== false) {
-            $roles = $stmtRoles->fetchAll(PDO::FETCH_ASSOC) ?: [];
-        }
+        $roles = (new QueryBuilder($connection))
+            ->table('roles')
+            ->select('id', 'name', 'slug')
+            ->get();
 
         $roleMap = [];
         foreach ($roles as $r) {
@@ -184,7 +198,12 @@ final class PermissionSynchronizer
 
                 $key = "{$roleId}_{$pId}";
                 if (!isset($existingRolePerms[$key])) {
-                    $insertRolePermStmt->execute([$roleId, $pId]);
+                    (new QueryBuilder($connection))
+                        ->table('role_permissions')
+                        ->insert([
+                            'role_id' => $roleId,
+                            'permission_id' => $pId,
+                        ]);
                     $existingRolePerms[$key] = true;
                     $assignedCount++;
                 }

@@ -10,5 +10,8 @@ return [
         'sync_now' => 'Mit AniList synchronisieren',
         'sync_success' => 'Liste wurde erfolgreich aus AniList importiert.',
         'username_placeholder' => 'AniList-Benutzername',
+        'provider_name' => 'AniList',
+        'invalid_username' => 'Ungültiger AniList-Benutzername.',
+        'untitled' => 'Ohne Titel',
     ],
 ];

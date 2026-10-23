@@ -26,18 +26,16 @@ if (!function_exists('render_stat_card')) {
             default => 'text-emerald-400',
         };
 
-        return "<div class='stat-card'>
-            <div class='stat-card__body'>
-                <p class='stat-card__title'>" . sanitize($title) . "</p>
-                <h2 class='stat-card__value {$valueColorClass}'>" . sanitize((string)$value) . "</h2>
-                <p class='stat-card__trend stat-card__trend--{$trendType}'>
-                    <i class='fa-solid {$trendIcon}'></i> " . sanitize($trend) . "
-                </p>
-            </div>
-            <div class='stat-card__icon-box'>
-                <i class='{$icon}'></i>
-            </div>
-        </div>";
+        return trim(\App\Core\FileLoader::capture('theme.default.ui.stat_card', [
+            'title' => $title,
+            'value' => (string)$value,
+            'icon' => $icon,
+            'trend' => $trend,
+            'trendType' => $trendType,
+            'trendIcon' => $trendIcon,
+            'trendColor' => $trendColor,
+            'valueColorClass' => $valueColorClass,
+        ]));
     }
 }
 
@@ -67,16 +65,16 @@ if (!function_exists('render_status_card')) {
         $themeManager = $engine?->getThemeManager() ?? ($container !== null && $container->has(\App\View\ThemeManager::class)
             ? $container->get(\App\View\ThemeManager::class)
             : null);
+        static $alertComp = null;
+        if ($alertComp === null) {
+            $alertComp = new \App\View\Components\AlertComponent();
+        }
         if ($themeManager !== null) {
             $resolved = $themeManager->resolveTemplate('components/alert');
             if (str_ends_with($resolved, '.twig') && is_file($resolved)) {
                 $activeEngine = $engine ?? new \App\View\TemplateEngine($themeManager);
-                return $activeEngine->render('components/alert', array_merge($props, ['props' => $props, 'slots' => []]), null);
+                return $activeEngine->render('components/alert', $alertComp->resolveContext($props), null);
             }
-        }
-        static $alertComp = null;
-        if ($alertComp === null) {
-            $alertComp = new \App\View\Components\AlertComponent();
         }
         return $alertComp->render($props);
     }
@@ -229,30 +227,11 @@ if (!function_exists('render_blog_cover_placeholder')) {
         $gradId = 'bcp-grad-' . $cleanId;
         $patId = 'bcp-pat-' . $cleanId;
 
-        return '<div class="blog-cover-placeholder' . $sizeClass . '" aria-hidden="true" data-placeholder-id="' . $cleanId . '">'
-            . '<svg class="blog-cover-placeholder__svg" viewBox="0 0 800 450" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">'
-            . '<defs>'
-            . '<linearGradient id="' . $gradId . '" x1="0%" y1="0%" x2="100%" y2="100%">'
-            . '<stop offset="0%" stop-color="#1C2330" />'
-            . '<stop offset="50%" stop-color="#151A23" />'
-            . '<stop offset="100%" stop-color="#0D1016" />'
-            . '</linearGradient>'
-            . '<pattern id="' . $patId . '" width="32" height="32" patternUnits="userSpaceOnUse">'
-            . '<path d="M 32 0 L 0 32 M 0 0 L 32 32" fill="none" stroke="rgba(255, 255, 255, 0.03)" stroke-width="1" />'
-            . '<circle cx="16" cy="16" r="1" fill="rgba(255, 255, 255, 0.05)" />'
-            . '</pattern>'
-            . '<radialGradient id="' . $gradId . '-glow" cx="80%" cy="20%" r="60%">'
-            . '<stop offset="0%" class="blog-cover-placeholder__glow-stop" stop-color="var(--color-primary-glow, color-mix(in srgb, var(--color-primary, #eb1536) 28%, transparent))" />'
-            . '<stop offset="100%" stop-color="transparent" />'
-            . '</radialGradient>'
-            . '</defs>'
-            . '<rect width="100%" height="100%" fill="url(#' . $gradId . ')" />'
-            . '<rect width="100%" height="100%" fill="url(#' . $gradId . '-glow)" />'
-            . '<rect width="100%" height="100%" fill="url(#' . $patId . ')" />'
-            . '</svg>'
-            . '<div class="blog-cover-placeholder__badge">'
-            . '<i class="fa-regular fa-image blog-cover-placeholder__icon" aria-hidden="true"></i>'
-            . '</div>'
-            . '</div>';
+        return trim(\App\Core\FileLoader::capture('theme.default.ui.blog_cover_placeholder', [
+            'cleanId' => $cleanId,
+            'sizeClass' => $sizeClass,
+            'gradId' => $gradId,
+            'patId' => $patId,
+        ]));
     }
 }

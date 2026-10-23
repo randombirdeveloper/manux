@@ -24,19 +24,18 @@ final class MercureRealtimeProvider implements
 {
     public function register(RegistrationContext $context): void
     {
-        $container = $context->getContainer();
         $config = $this->resolveConfig();
         $broadcastDriver = strtolower((string)($_ENV['BROADCAST_DRIVER'] ?? getenv('BROADCAST_DRIVER') ?: 'none'));
 
-        if ($broadcastDriver === 'mercure' && method_exists($container, 'singleton')) {
-            $container->singleton(BroadcastPublisherInterface::class, function () use ($config, $container): BroadcastPublisherInterface {
-                $httpClient = $container->has(HttpClientInterface::class)
-                    ? $container->get(HttpClientInterface::class)
+        if ($broadcastDriver === 'mercure') {
+            $context->singleton(BroadcastPublisherInterface::class, function () use ($config, $context): BroadcastPublisherInterface {
+                $httpClient = $context->has(HttpClientInterface::class)
+                    ? $context->get(HttpClientInterface::class)
                     : new \App\Infrastructure\Http\CurlHttpClient();
                 return new MercureDriver($config, $httpClient);
             });
 
-            $container->singleton(MercureTopicRegistry::class, function (): MercureTopicRegistry {
+            $context->singleton(MercureTopicRegistry::class, function (): MercureTopicRegistry {
                 $baseUrl = (string)Config::get('app.url', 'http://127.0.0.1:8000');
                 return new MercureTopicRegistry($baseUrl);
             });

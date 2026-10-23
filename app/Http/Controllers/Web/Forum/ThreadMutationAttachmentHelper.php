@@ -44,7 +44,7 @@ final class ThreadMutationAttachmentHelper
             }
         }
         if (!empty($attachmentIds)) {
-            $attachmentService->bindAttachmentsToThread($attachmentIds, $threadId);
+            $attachmentService->bindAttachmentsToThread($attachmentIds, $threadId, $userId);
         }
 
         $uploadedFiles = $request->getUploadedFiles();

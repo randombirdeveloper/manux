@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Form;
 
+use App\Core\FileLoader;
+
 final class CustomSelectRenderer
 {
     private static int $customSelectSequence = 0;
@@ -33,9 +35,15 @@ final class CustomSelectRenderer
         $selectedJson = sanitize(is_string($encodedSelected) ? $encodedSelected : '[]');
 
         $displayParts = [];
+        $displayTags = [];
         foreach (($field['options'] ?? []) as $val => $optLabel) {
             if (in_array((string)$val, $selectedValues, true)) {
-                $displayParts[] = sanitize($this->getCustomSelectOptionLabel($optLabel));
+                $safeLabel = sanitize($this->getCustomSelectOptionLabel($optLabel));
+                $displayParts[] = $safeLabel;
+                $displayTags[] = [
+                    'label' => $safeLabel,
+                    'val' => sanitize((string)$val),
+                ];
             }
         }
         $displayText = !empty($displayParts) ? implode(', ', $displayParts) : ($placeholder ?: __('admin.common.select'));
@@ -54,17 +62,6 @@ final class CustomSelectRenderer
         $hasError = !empty($field['error']);
 
         $containerStateClass = ($isDisabled ? ' is-disabled' : '') . ($isReadonly ? ' is-readonly' : '') . ($hasError ? ' has-error' : '');
-        $html = "<div id='{$selectId}' class='custom-select-container{$containerStateClass} {$extraClass}' data-custom-select data-select-multiple='" . ($isMultiple ? 'true' : 'false') . "' data-select-searchable='" . ($isSearchable ? 'true' : 'false') . "' data-select-options='{$optionsJson}' data-select-value='{$selectedJson}' data-select-name='{$name}'>";
-
-        if ($isMultiple) {
-            foreach ($selectedValues as $sv) {
-                $html .= "<input type='hidden' name='{$inputName}' value='" . sanitize($sv) . "' data-select-hidden-input>";
-            }
-        } else {
-            $singleVal = !empty($selectedValues) ? sanitize($selectedValues[0]) : '';
-            $html .= "<input type='hidden' name='{$inputName}' value='{$singleVal}' data-select-hidden-input>";
-        }
-
         $selectionStateClass = $hasSelection ? ' custom-select-trigger--selected' : '';
         $iconStateClass = $icon !== null ? ' custom-select-trigger--icon' : '';
         $disabledAttr = $isDisabled ? ' disabled' : '';
@@ -72,49 +69,13 @@ final class CustomSelectRenderer
         $errorAttr = $hasError ? " aria-invalid='true'" : '';
         $triggerStateClass = ($isDisabled ? ' is-disabled' : '') . ($isReadonly ? ' is-readonly' : '') . ($hasError ? ' custom-select-trigger--error' : '');
 
-        $html .= "<button type='button' id='{$triggerId}' role='combobox' aria-label='{$accessibleLabel}' aria-haspopup='listbox' aria-expanded='false' aria-controls='{$listboxId}'{$disabledAttr}{$readonlyAttr}{$errorAttr} class='custom-select-trigger appearance-none{$selectionStateClass}{$iconStateClass}{$triggerStateClass}' data-select-trigger>";
-
-        if ($icon !== null) {
-            $html .= "<span class='custom-select-trigger__icon' aria-hidden='true'><i class='fa-solid {$icon}'></i></span>";
-        }
-
-        if ($isMultiple && $hasSelection) {
-            $html .= "<span class='custom-select-display custom-select-display--multiple' data-select-display>";
-            foreach ($displayParts as $idx => $dp) {
-                $sv = $selectedValues[$idx] ?? '';
-                $html .= "<span class='custom-select-tag'>{$dp}<span class='custom-select-tag-remove' data-tag-remove='" . sanitize($sv) . "'><i class='fa-solid fa-xmark'></i></span></span>";
-            }
-            $html .= "</span>";
-        } else {
-            $html .= "<span class='custom-select-display' data-select-display>{$displayText}</span>";
-        }
-
-        $html .= "<span class='custom-select-chevron' aria-hidden='true'><i class='fa-solid fa-chevron-down'></i></span>";
-        $html .= "</button>";
-
-        $html .= "<div class='custom-select-dropdown z-[99999] hidden' data-select-dropdown>";
-
-        if ($isSearchable) {
-            $searchPlaceholder = sanitize(__('admin.common.search'));
-            $clearLabel = sanitize((string)__('admin.common.clear'));
-            $html .= "<div class='custom-select-search-wrap'>";
-            $html .= "<div class='custom-select-search-wrap__inner'>";
-            $html .= "<span class='custom-select-search-wrap__icon' aria-hidden='true'><i class='fa-solid fa-magnifying-glass'></i></span>";
-            $html .= "<input type='text' aria-label='{$searchPlaceholder}' aria-controls='{$listboxId}' class='custom-select-search' placeholder='{$searchPlaceholder}' data-select-search autocomplete='off'>";
-            $html .= "<button type='button' class='custom-select-search-clear hidden' data-select-search-clear aria-label='{$clearLabel}' tabindex='-1'><i class='fa-solid fa-xmark'></i></button>";
-            $html .= "</div>";
-            $html .= "</div>";
-        }
-
-        $multipleAttribute = $isMultiple ? " aria-multiselectable='true'" : '';
-        $html .= "<ul id='{$listboxId}' role='listbox'{$multipleAttribute} aria-labelledby='{$triggerId}' class='custom-select-options' data-select-options-list>";
+        $optionItems = [];
         foreach (($field['options'] ?? []) as $optionIndex => $optData) {
             $val = $optionIndex;
             $valStr = sanitize((string)$val);
             $labelStr = sanitize($this->getCustomSelectOptionLabel($optData));
             $iconName = is_array($optData) ? $this->getCustomSelectIconName($optData['icon'] ?? null) : '';
             $isSelected = in_array((string)$val, $selectedValues, true);
-            $selectedClass = $isSelected ? 'custom-select-option-active' : '';
             $optionAttributeHtml = '';
             if ($iconName !== '') {
                 $optionAttributeHtml .= " " . FormFieldRenderer::OPTION_ICON_DATA_ATTRIBUTE . "='" . sanitize($iconName) . "'";
@@ -124,33 +85,51 @@ final class CustomSelectRenderer
                 $safeAttributeValue = sanitize((string)$attributeValue);
                 $optionAttributeHtml .= " {$safeAttributeName}='{$safeAttributeValue}'";
             }
-            $checkMark = $isMultiple
-                ? "<span class='custom-select-check " . ($isSelected ? 'is-selected' : '') . "' data-select-check><i class='fa-solid fa-check'></i></span>"
-                : ($isSelected ? "<span class='custom-select-check is-selected' data-select-check><i class='fa-solid fa-check'></i></span>" : "<span class='custom-select-check' data-select-check><i class='fa-solid fa-check'></i></span>");
 
-            $optionId = $listboxId . '-option-' . substr(hash('sha256', (string)$val), 0, 8);
-            $ariaSelected = $isSelected ? 'true' : 'false';
-            $html .= "<li id='{$optionId}' role='option' aria-selected='{$ariaSelected}' class='custom-select-option {$selectedClass}' data-select-option data-option-value='{$valStr}' data-option-label='{$labelStr}'{$optionAttributeHtml}>";
-            $optionIcon = $iconName !== '' ? "<i class='fa-solid {$iconName}' aria-hidden='true'></i>" : '';
-            $html .= "<span class='custom-select-option__label'>{$optionIcon}<span>{$labelStr}</span></span>{$checkMark}";
-            $html .= "</li>";
-        }
-        $html .= "</ul>";
-
-        if ($isMultiple) {
-            $count = count($selectedValues);
-            $selectedCountText = sanitize(__('admin.common.selected', ['count' => $count]));
-            $clearAllText = sanitize(__('admin.common.deselect_all'));
-            $html .= "<div class='custom-select-footer' data-select-footer>";
-            $html .= "<span class='custom-select-footer__count' data-select-count>{$selectedCountText}</span>";
-            $html .= "<button type='button' class='custom-select-footer__clear' data-select-clear>{$clearAllText}</button>";
-            $html .= "</div>";
+            $optionItems[] = [
+                'optionId' => $listboxId . '-option-' . substr(hash('sha256', (string)$val), 0, 8),
+                'ariaSelected' => $isSelected ? 'true' : 'false',
+                'selectedClass' => $isSelected ? 'custom-select-option-active' : '',
+                'valStr' => $valStr,
+                'labelStr' => $labelStr,
+                'optionAttributeHtml' => $optionAttributeHtml,
+                'iconName' => $iconName,
+                'isSelected' => $isSelected,
+            ];
         }
 
-        $html .= "</div>";
-        $html .= "</div>";
-
-        return $html;
+        return FileLoader::capture('theme.default.form.custom_select', [
+            'selectId' => $selectId,
+            'containerStateClass' => $containerStateClass,
+            'extraClass' => $extraClass,
+            'isMultiple' => $isMultiple,
+            'isSearchable' => $isSearchable,
+            'optionsJson' => $optionsJson,
+            'selectedJson' => $selectedJson,
+            'name' => $name,
+            'selectedValues' => $selectedValues,
+            'inputName' => $inputName,
+            'singleVal' => !empty($selectedValues) ? sanitize($selectedValues[0]) : '',
+            'triggerId' => $triggerId,
+            'accessibleLabel' => $accessibleLabel,
+            'listboxId' => $listboxId,
+            'disabledAttr' => $disabledAttr,
+            'readonlyAttr' => $readonlyAttr,
+            'errorAttr' => $errorAttr,
+            'selectionStateClass' => $selectionStateClass,
+            'iconStateClass' => $iconStateClass,
+            'triggerStateClass' => $triggerStateClass,
+            'icon' => $icon,
+            'hasSelection' => $hasSelection,
+            'displayTags' => $displayTags,
+            'displayText' => $displayText,
+            'searchPlaceholder' => $isSearchable ? sanitize(__('admin.common.search')) : '',
+            'clearLabel' => $isSearchable ? sanitize((string)__('admin.common.clear')) : '',
+            'multipleAttribute' => $isMultiple ? " aria-multiselectable='true'" : '',
+            'optionItems' => $optionItems,
+            'selectedCountText' => $isMultiple ? sanitize(__('admin.common.selected', ['count' => count($selectedValues)])) : '',
+            'clearAllText' => $isMultiple ? sanitize(__('admin.common.deselect_all')) : '',
+        ]);
     }
 
     public function getCustomSelectOptionLabel(mixed $option): string

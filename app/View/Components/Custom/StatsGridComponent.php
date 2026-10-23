@@ -50,26 +50,14 @@ class StatsGridComponent extends AbstractComponent
     public function render(array $props = [], array $slots = []): string
     {
         $p = $this->mergeProps($props);
-        $s1l = $this->sanitize((string)($p['stat1_label'] ?? ''));
-        $s1v = $this->sanitize((string)($p['stat1_value'] ?? ''));
-        $s2l = $this->sanitize((string)($p['stat2_label'] ?? ''));
-        $s2v = $this->sanitize((string)($p['stat2_value'] ?? ''));
-        $s3l = $this->sanitize((string)($p['stat3_label'] ?? ''));
-        $s3v = $this->sanitize((string)($p['stat3_value'] ?? ''));
 
-        return "<div class='grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4'>"
-            . "<div class='card p-4 rounded-xl border border-border bg-surface text-center'>"
-            . "<div class='text-2xl font-black text-primary font-heading mb-1'>{$s1v}</div>"
-            . "<div class='text-xs text-text-muted font-medium'>{$s1l}</div>"
-            . "</div>"
-            . "<div class='card p-4 rounded-xl border border-border bg-surface text-center'>"
-            . "<div class='text-2xl font-black text-primary font-heading mb-1'>{$s2v}</div>"
-            . "<div class='text-xs text-text-muted font-medium'>{$s2l}</div>"
-            . "</div>"
-            . "<div class='card p-4 rounded-xl border border-border bg-surface text-center'>"
-            . "<div class='text-2xl font-black text-primary font-heading mb-1'>{$s3v}</div>"
-            . "<div class='text-xs text-text-muted font-medium'>{$s3l}</div>"
-            . "</div>"
-            . "</div>";
+        return $this->renderView('theme.default.block.custom.stats_grid', [
+            's1l' => $this->sanitize((string)($p['stat1_label'] ?? '')),
+            's1v' => $this->sanitize((string)($p['stat1_value'] ?? '')),
+            's2l' => $this->sanitize((string)($p['stat2_label'] ?? '')),
+            's2v' => $this->sanitize((string)($p['stat2_value'] ?? '')),
+            's3l' => $this->sanitize((string)($p['stat3_label'] ?? '')),
+            's3v' => $this->sanitize((string)($p['stat3_value'] ?? '')),
+        ]);
     }
 }

@@ -70,5 +70,23 @@ final class EngagementRepositoryRegistrar
         $context->singleton(\App\Modules\Engagement\Application\Port\LeaderboardQueryPortInterface::class, function () use ($context) {
             return new DatabaseLeaderboardQueryPort($context->get(Connection::class));
         });
+
+        $context->singleton(\App\Domain\Repositories\UserFollowRepositoryInterface::class, function () use ($context) {
+            return new \App\Infrastructure\Persistence\EntityManagerUserFollowRepository(
+                $context->has(EntityStoreInterface::class) ? $context->get(EntityStoreInterface::class) : null
+            );
+        });
+
+        $context->singleton(\App\Domain\Repositories\UserFriendshipRepositoryInterface::class, function () use ($context) {
+            return new \App\Infrastructure\Persistence\EntityManagerUserFriendshipRepository(
+                $context->has(EntityStoreInterface::class) ? $context->get(EntityStoreInterface::class) : null
+            );
+        });
+
+        $context->singleton(\App\Domain\Repositories\ProfileVisitorRepositoryInterface::class, function () use ($context) {
+            return new \App\Infrastructure\Persistence\EntityManagerProfileVisitorRepository(
+                $context->has(EntityStoreInterface::class) ? $context->get(EntityStoreInterface::class) : null
+            );
+        });
     }
 }

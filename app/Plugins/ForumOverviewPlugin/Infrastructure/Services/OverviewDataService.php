@@ -37,7 +37,7 @@ final class OverviewDataService
         $this->avatarProvider = $avatarProvider;
         $this->cacheSubscriber = $cacheSubscriber ?? new OverviewCacheSubscriber($cache);
         $this->cache = $cache ?? (function_exists('app') && app()->has(CacheInterface::class) ? app(CacheInterface::class) : new Cache());
-        $this->templateEngine = $templateEngine ?? new TemplateEngine();
+        $this->templateEngine = $templateEngine ?? (function_exists('app') && app()->has(TemplateEngine::class) ? app(TemplateEngine::class) : new TemplateEngine());
     }
 
     public function getSettings(string $tenantKey): OverviewSettings
@@ -72,7 +72,8 @@ final class OverviewDataService
 
         $version = $this->cacheSubscriber->getTenantVersion($tenantKey);
         $settingsHash = md5($settings->toJson());
-        $cacheKey = "forum_overview_{$tenantKey}_r{$visitorRoleId}_h{$settingsHash}_v{$version}";
+        $locale = function_exists('current_locale') ? (string)current_locale() : 'tr';
+        $cacheKey = "forum_overview_{$tenantKey}_r{$visitorRoleId}_l{$locale}_h{$settingsHash}_v{$version}";
 
         if (!$skipCache && $settings->cacheTtlSeconds > 0 && $this->cache !== null) {
             try {

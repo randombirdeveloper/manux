@@ -110,10 +110,11 @@ final class DmConversationQueryHelper
             $user = $em->find(User::class, $otherUid);
             if ($user instanceof User) {
                 $username = (string)$user->username;
+                $rawAvatar = trim((string)($user->avatar ?? ''));
                 return [
                     'id' => (int)$user->id,
                     'username' => $username,
-                    'avatar_url' => '/assets/avatars/' . urlencode($username) . '.png',
+                    'avatar_url' => $rawAvatar !== '' ? $rawAvatar : '/assets/avatars/default.png',
                 ];
             }
         }
@@ -177,10 +178,11 @@ final class DmConversationQueryHelper
             if (!isset($otherUserByConv[$cId]) && isset($usersById[$pUid])) {
                 $user = $usersById[$pUid];
                 $username = (string)$user->username;
+                $rawAvatar = trim((string)($user->avatar ?? ''));
                 $otherUserByConv[$cId] = [
                     'id' => (int)$user->id,
                     'username' => $username,
-                    'avatar_url' => '/assets/avatars/' . urlencode($username) . '.png',
+                    'avatar_url' => $rawAvatar !== '' ? $rawAvatar : '/assets/avatars/default.png',
                 ];
             }
         }

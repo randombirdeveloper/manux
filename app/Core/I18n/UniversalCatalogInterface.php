@@ -18,5 +18,7 @@ interface UniversalCatalogInterface
 
     public function hasGroup(string $group): bool;
 
+    public function unregisterFeature(string $featureId): void;
+
     public function reset(): void;
 }

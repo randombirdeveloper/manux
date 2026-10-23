@@ -19,8 +19,9 @@ class JwtManager
             'your-32-character-secret-key-here',
             'change-this-to-a-secure-random-key',
         ];
-        $isProduction = ($_ENV['APP_ENV'] ?? '') === 'production';
-        if (strlen($resolvedSecret) < 32 || ($isProduction && in_array($resolvedSecret, $insecurePlaceholders, true))) {
+        $appEnv = strtolower((string)($_ENV['APP_ENV'] ?? 'production'));
+        $isNonTesting = !in_array($appEnv, ['testing', 'test'], true);
+        if (strlen($resolvedSecret) < 32 || ($isNonTesting && in_array($resolvedSecret, $insecurePlaceholders, true))) {
             throw new SecurityConfigurationException(__('errors.security_secret_missing'));
         }
 

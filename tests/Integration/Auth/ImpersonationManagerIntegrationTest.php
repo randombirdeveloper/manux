@@ -58,6 +58,7 @@ class ImpersonationManagerIntegrationTest extends TestCase
     public function testCannotImpersonateSelfOrInvalidId(): void
     {
         $this->assertFalse($this->manager->startImpersonation(1, 1));
+        $this->assertFalse($this->manager->startImpersonation(2, 1));
         $this->assertFalse($this->manager->startImpersonation(0, 5));
         $this->assertFalse($this->manager->startImpersonation(5, 0));
         $this->assertFalse($this->manager->isImpersonating());

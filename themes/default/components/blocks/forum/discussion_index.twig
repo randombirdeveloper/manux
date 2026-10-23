@@ -1,0 +1,54 @@
+<div id='thread-list-region' class='thread-list-region w-full'>
+    <section class='discussion-index-section w-full' id='widget-{{ widgetId }}'>
+        <div class='discussion-header'>
+            <div class='discussion-header__left'>
+                <div class='discussion-header__icon-box' aria-hidden='true'>
+                    <i class='fa-solid fa-comments'></i>
+                </div>
+                <h1 class='discussion-header__title'>{{ pageTitle }}</h1>
+                <span class='badge badge--secondary discussion-header__count'>{{ topicsCountText }}</span>
+            </div>
+            <div class='discussion-header__right'>
+                <a href='{{ createUrl }}' class='btn btn--primary btn--md discussion-header__btn'>
+                    <i class='fa-solid fa-plus mr-1'></i><span>{{ newTopicText }}</span>
+                </a>
+            </div>
+        </div>
+        {{ toolbarHtml }}
+        <div class='discussion-panel' id='{{ discussionBodyId }}'>
+            <div class='discussion-list threads-panel--single' data-threads-list>
+                {% if isEmpty %}
+                    <div class='p-4'>{{ emptyCardHtml }}</div>
+                {% else %}
+                    {{ rowsHtml }}
+                {% endif %}
+            </div>
+        </div>
+        {% if hasPagination %}
+            <div class='discussion-pagination'>
+                <div class='discussion-pagination__range'>{{ rangeText }}</div>
+                <nav class='pagination-nav' aria-label='{{ navLabel }}'>
+                    <ul class='pagination'>
+                        {% if prevUrl is not empty %}
+                            <li class='page-item'><a href='{{ prevUrl }}' class='page-link' rel='prev' aria-label='{{ prevLabel }}' hx-get='{{ prevUrl }}' hx-target='#thread-list-region' hx-swap='outerHTML' hx-push-url='true' data-pagination-nav='true'><i class='fa-solid fa-chevron-left'></i></a></li>
+                        {% else %}
+                            <li class='page-item page-item--disabled' aria-disabled='true'><span class='page-link'><i class='fa-solid fa-chevron-left'></i></span></li>
+                        {% endif %}
+                        {% for p in (pageItems ?? []) %}
+                            {% if p.ellipsis %}
+                                <li class='page-item page-item--disabled' aria-disabled='true'><span class='page-link'>&hellip;</span></li>
+                            {% else %}
+                                <li class='page-item{{ p.isActive ? ' page-item--active' : '' }}'{{ p.isActive ? " aria-current='page'" : '' }}><a href='{{ p.url }}' class='page-link' hx-get='{{ p.url }}' hx-target='#thread-list-region' hx-swap='outerHTML' hx-push-url='true' data-pagination-nav='true'>{{ p.num }}</a></li>
+                            {% endif %}
+                        {% endfor %}
+                        {% if nextUrl is not empty %}
+                            <li class='page-item'><a href='{{ nextUrl }}' class='page-link' rel='next' aria-label='{{ nextLabel }}' hx-get='{{ nextUrl }}' hx-target='#thread-list-region' hx-swap='outerHTML' hx-push-url='true' data-pagination-nav='true'><i class='fa-solid fa-chevron-right'></i></a></li>
+                        {% else %}
+                            <li class='page-item page-item--disabled' aria-disabled='true'><span class='page-link'><i class='fa-solid fa-chevron-right'></i></span></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+        {% endif %}
+    </section>
+</div>

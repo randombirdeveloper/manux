@@ -5,17 +5,24 @@ declare(strict_types=1);
 namespace App\Infrastructure\Persistence;
 
 use App\Application\Contracts\Extension\ExtensionTrustStoreInterface;
+use App\Database\Connection;
+use App\Database\Query\QueryBuilder;
 use App\Domain\Extension\ValueObjects\TrustVerdict;
 use App\Security\ExtensionSigner;
 use PDO;
 
 final class DatabaseExtensionTrustStore implements ExtensionTrustStoreInterface
 {
+    private ?Connection $connection;
+
     public function __construct(
-        private readonly ?PDO $pdo = null,
+        Connection|PDO|null $pdoOrConnection = null,
         private readonly ?ExtensionSigner $signer = null,
         private readonly array $revokedKeys = []
     ) {
+        $this->connection = $pdoOrConnection instanceof Connection
+            ? $pdoOrConnection
+            : ($pdoOrConnection instanceof PDO ? new Connection($pdoOrConnection) : null);
     }
 
     public function evaluateTrust(string $packageDir, array $manifestData, ?string $source = null): TrustVerdict
@@ -53,52 +60,50 @@ final class DatabaseExtensionTrustStore implements ExtensionTrustStoreInterface
 
     public function recordUnsignedOverride(string $extensionId, string $digest, int $userId, string $justification): void
     {
-        if ($this->pdo === null) {
+        if ($this->connection === null) {
             return;
         }
 
         $now = gmdate('Y-m-d H:i:s');
-        $stmt = $this->pdo->prepare('
-            INSERT INTO extension_trust_decisions (extension_id, package_digest, decision, user_id, justification, created_at)
-            VALUES (:ext_id, :digest, "allowed_unsigned", :user_id, :just, :created_at)
-        ');
-        $stmt->execute([
-            'ext_id' => $extensionId,
-            'digest' => $digest,
-            'user_id' => $userId,
-            'just' => $justification,
-            'created_at' => $now,
-        ]);
+        (new QueryBuilder($this->connection))
+            ->table('extension_trust_decisions')
+            ->insert([
+                'extension_id' => $extensionId,
+                'package_digest' => $digest,
+                'decision' => 'allowed_unsigned',
+                'user_id' => $userId,
+                'justification' => $justification,
+                'created_at' => $now,
+            ]);
     }
 
     public function isUnsignedAllowed(string $extensionId, string $digest): bool
     {
-        if ($this->pdo === null) {
+        if ($this->connection === null) {
             return false;
         }
 
-        $stmt = $this->pdo->prepare('
-            SELECT id FROM extension_trust_decisions
-            WHERE extension_id = :ext_id AND package_digest = :digest AND decision = "allowed_unsigned"
-            LIMIT 1
-        ');
-        $stmt->execute(['ext_id' => $extensionId, 'digest' => $digest]);
-        return $stmt->fetch() !== false;
+        $row = (new QueryBuilder($this->connection))
+            ->table('extension_trust_decisions')
+            ->select('id')
+            ->where('extension_id', '=', $extensionId)
+            ->where('package_digest', '=', $digest)
+            ->where('decision', '=', 'allowed_unsigned')
+            ->first();
+
+        return $row !== null;
     }
 
     public function listDecisions(int $limit = 50): array
     {
-        if ($this->pdo === null) {
+        if ($this->connection === null) {
             return [];
         }
 
-        $stmt = $this->pdo->prepare('
-            SELECT * FROM extension_trust_decisions
-            ORDER BY id DESC
-            LIMIT :limit
-        ');
-        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
-        $stmt->execute();
-        return $stmt->fetchAll();
+        return (new QueryBuilder($this->connection))
+            ->table('extension_trust_decisions')
+            ->orderBy('id', 'DESC')
+            ->limit($limit)
+            ->get();
     }
 }

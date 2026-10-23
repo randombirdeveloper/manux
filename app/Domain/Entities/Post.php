@@ -21,6 +21,8 @@ class Post
     public int $version = 1;
     public string $content_format = 'legacy_auto';
     public int $position = 0;
+    public ?string $thread_title = null;
+    public ?string $thread_slug = null;
 
     public function __construct(array $attributes = [])
     {

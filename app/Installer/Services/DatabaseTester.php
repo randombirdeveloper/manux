@@ -11,15 +11,37 @@ final class DatabaseTester
 {
     public function testConnection(array $config): array
     {
-        $driver = (string)($config['driver'] ?? 'mariadb');
+        $driver = strtolower(trim((string)($config['driver'] ?? 'mariadb')));
         $host = (string)($config['host'] ?? '127.0.0.1');
         $port = (int)($config['port'] ?? 3306);
-        $database = (string)($config['database'] ?? '');
-        $username = (string)($config['username'] ?? '');
+        $database = trim((string)($config['database'] ?? ''));
+        $username = trim((string)($config['username'] ?? ''));
         $password = (string)($config['password'] ?? '');
 
         if ($driver === 'sqlite') {
             try {
+                if ($database === '') {
+                    $database = \App\Core\Path::storage('database.sqlite');
+                } elseif ($database !== ':memory:') {
+                    $normDb = str_replace('\\', '/', $database);
+                    if (
+                        str_contains($normDb, '..')
+                        || str_starts_with($normDb, 'public/')
+                        || str_contains($normDb, '/public/')
+                        || preg_match('/\.(sqlite|sqlite3|db)$/i', $normDb) !== 1
+                    ) {
+                        return ['success' => false, 'error' => __('errors.validation_failed')];
+                    }
+                    if (!str_starts_with($database, '/') && !preg_match('/^[A-Za-z]:[\\\\\/]/', $database)) {
+                        $database = \App\Core\Path::base($database);
+                    }
+                }
+                if ($database !== ':memory:') {
+                    $dbDir = dirname($database);
+                    if (!is_dir($dbDir)) {
+                        @mkdir($dbDir, 0775, true);
+                    }
+                }
                 $pdo = new PDO('sqlite:' . $database, null, null, [
                     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 ]);
@@ -31,7 +53,12 @@ final class DatabaseTester
             }
         }
 
-        if ($database === '' || $username === '') {
+        if (
+            $database === ''
+            || $username === ''
+            || preg_match('/^[a-zA-Z0-9._:-]+$/', $host) !== 1
+            || preg_match('/^[a-zA-Z0-9_-]+$/', $database) !== 1
+        ) {
             return ['success' => false, 'error' => __('errors.validation_failed')];
         }
 

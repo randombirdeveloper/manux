@@ -87,10 +87,6 @@ final class SqlAuditScanner
         'app/Database/LiveMigration/ZeroDowntimeMigrationGateway.php',
         'framework/src/Adapter/State/DatabaseExtensionStateStore.php',
         'app/Installer/Services/DatabaseTester.php',
-        'app/Infrastructure/Persistence/DatabaseExtensionOperationRepository.php',
-        'app/Infrastructure/Persistence/DatabaseExtensionTrustStore.php',
-        'app/Infrastructure/Persistence/DatabaseExtensionSelectionRepository.php',
-        'app/Security/PermissionSynchronizer.php',
     ];
 
     public function __construct(string $rootDir, array $options = [])

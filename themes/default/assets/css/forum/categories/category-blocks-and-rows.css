@@ -361,10 +361,10 @@
 }
 
 @media (min-width: 1024px) {
-    .category-grid--cols-1 .category-card__last-post,
-    .category-grid--list .category-card__last-post,
-    [data-category-layout="single"] .category-card__last-post,
-    [data-category-layout="list"] .category-card__last-post,
+    html:not([data-category-view-mode="double"]) .category-grid--cols-1 .category-card__last-post,
+    html:not([data-category-view-mode="double"]) .category-grid--list .category-card__last-post,
+    html:not([data-category-view-mode="double"]) [data-category-layout="single"] .category-card__last-post,
+    html:not([data-category-view-mode="double"]) [data-category-layout="list"] .category-card__last-post,
     [data-category-view="single"] .category-card__last-post,
     [data-category-view-mode="single"] .category-card__last-post,
     [data-category-view-mode="list"] .category-card__last-post {
@@ -374,10 +374,10 @@
         flex-shrink: 0;
     }
 
-    .category-grid--cols-1 .category-card__inner,
-    .category-grid--list .category-card__inner,
-    [data-category-layout="single"] .category-card__inner,
-    [data-category-layout="list"] .category-card__inner,
+    html:not([data-category-view-mode="double"]) .category-grid--cols-1 .category-card__inner,
+    html:not([data-category-view-mode="double"]) .category-grid--list .category-card__inner,
+    html:not([data-category-view-mode="double"]) [data-category-layout="single"] .category-card__inner,
+    html:not([data-category-view-mode="double"]) [data-category-layout="list"] .category-card__inner,
     [data-category-view="single"] .category-card__inner,
     [data-category-view-mode="single"] .category-card__inner,
     [data-category-view-mode="list"] .category-card__inner {
@@ -389,10 +389,10 @@
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
-    .category-grid--cols-1 .category-card__last-post,
-    .category-grid--list .category-card__last-post,
-    [data-category-layout="single"] .category-card__last-post,
-    [data-category-layout="list"] .category-card__last-post,
+    html:not([data-category-view-mode="double"]) .category-grid--cols-1 .category-card__last-post,
+    html:not([data-category-view-mode="double"]) .category-grid--list .category-card__last-post,
+    html:not([data-category-view-mode="double"]) [data-category-layout="single"] .category-card__last-post,
+    html:not([data-category-view-mode="double"]) [data-category-layout="list"] .category-card__last-post,
     [data-category-view="single"] .category-card__last-post,
     [data-category-view-mode="single"] .category-card__last-post,
     [data-category-view-mode="list"] .category-card__last-post {
@@ -402,10 +402,10 @@
         flex-shrink: 0;
     }
 
-    .category-grid--cols-1 .category-card__inner,
-    .category-grid--list .category-card__inner,
-    [data-category-layout="single"] .category-card__inner,
-    [data-category-layout="list"] .category-card__inner,
+    html:not([data-category-view-mode="double"]) .category-grid--cols-1 .category-card__inner,
+    html:not([data-category-view-mode="double"]) .category-grid--list .category-card__inner,
+    html:not([data-category-view-mode="double"]) [data-category-layout="single"] .category-card__inner,
+    html:not([data-category-view-mode="double"]) [data-category-layout="list"] .category-card__inner,
     [data-category-view="single"] .category-card__inner,
     [data-category-view-mode="single"] .category-card__inner,
     [data-category-view-mode="list"] .category-card__inner {
@@ -417,20 +417,20 @@
 }
 
 @media (max-width: 767px) {
-    .category-grid--cols-1 .category-card__last-post,
-    .category-grid--list .category-card__last-post,
-    [data-category-layout="single"] .category-card__last-post,
-    [data-category-layout="list"] .category-card__last-post,
+    html:not([data-category-view-mode="double"]) .category-grid--cols-1 .category-card__last-post,
+    html:not([data-category-view-mode="double"]) .category-grid--list .category-card__last-post,
+    html:not([data-category-view-mode="double"]) [data-category-layout="single"] .category-card__last-post,
+    html:not([data-category-view-mode="double"]) [data-category-layout="list"] .category-card__last-post,
     [data-category-view="single"] .category-card__last-post,
     [data-category-view-mode="single"] .category-card__last-post,
     [data-category-view-mode="list"] .category-card__last-post {
         display: none !important;
     }
 
-    .category-grid--cols-1 .category-card__inner,
-    .category-grid--list .category-card__inner,
-    [data-category-layout="single"] .category-card__inner,
-    [data-category-layout="list"] .category-card__inner,
+    html:not([data-category-view-mode="double"]) .category-grid--cols-1 .category-card__inner,
+    html:not([data-category-view-mode="double"]) .category-grid--list .category-card__inner,
+    html:not([data-category-view-mode="double"]) [data-category-layout="single"] .category-card__inner,
+    html:not([data-category-view-mode="double"]) [data-category-layout="list"] .category-card__inner,
     [data-category-view="single"] .category-card__inner,
     [data-category-view-mode="single"] .category-card__inner,
     [data-category-view-mode="list"] .category-card__inner {
@@ -440,10 +440,10 @@
         gap: 12px;
     }
 
-    .category-grid--cols-1 .category-card__action,
-    .category-grid--list .category-card__action,
-    [data-category-layout="single"] .category-card__action,
-    [data-category-layout="list"] .category-card__action,
+    html:not([data-category-view-mode="double"]) .category-grid--cols-1 .category-card__action,
+    html:not([data-category-view-mode="double"]) .category-grid--list .category-card__action,
+    html:not([data-category-view-mode="double"]) [data-category-layout="single"] .category-card__action,
+    html:not([data-category-view-mode="double"]) [data-category-layout="list"] .category-card__action,
     [data-category-view="single"] .category-card__action,
     [data-category-view-mode="single"] .category-card__action,
     [data-category-view-mode="list"] .category-card__action {

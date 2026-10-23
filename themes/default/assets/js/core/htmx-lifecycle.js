@@ -32,7 +32,7 @@ export const initHtmxLifecycle = () => {
 
   document.addEventListener('app:pageReady', (event) => {
     resetNavigationInteractionState();
-    if (event.detail?.transitionType === 'htmx' || event.detail?.transitionType === 'history') {
+    if (event.detail?.transitionType === 'htmx') {
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
   });
@@ -45,6 +45,20 @@ export const initHtmxLifecycle = () => {
     if (el instanceof Element || el instanceof Document) {
       unmountModules(el);
     }
+  });
+
+  document.addEventListener('htmx:afterSwap', (event) => {
+    const target = event.target instanceof Element ? event.target : document;
+    applyStoredStates(target);
+  });
+
+  document.addEventListener('htmx:historyRestore', () => {
+    initOverview(document);
+    initSearchPage(document);
+    initAvatarFallbacks(document);
+    applyStoredStates(document);
+    bindFormValidation(document);
+    initBlogHero(document);
   });
 
   document.addEventListener('htmx:afterSettle', (event) => {

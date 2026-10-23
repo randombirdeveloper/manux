@@ -46,17 +46,12 @@ class TabsComponent extends AbstractComponent
     public function render(array $props = [], array $slots = []): string
     {
         $p = $this->mergeProps($props);
-        $t1Title = $this->sanitize((string)($p['tab1_title'] ?? 'Tab 1'));
-        $t1Content = $this->sanitize((string)($p['tab1_content'] ?? ''));
-        $t2Title = $this->sanitize((string)($p['tab2_title'] ?? 'Tab 2'));
-        $t2Content = $this->sanitize((string)($p['tab2_content'] ?? ''));
 
-        return "<div class='card p-5 mb-4 rounded-xl border border-border bg-surface'>"
-            . "<div class='flex border-b border-border mb-4 gap-2'>"
-            . "<button type='button' class='px-4 py-2 font-bold text-xs border-b-2 border-primary text-primary'>{$t1Title}</button>"
-            . "<button type='button' class='px-4 py-2 font-medium text-xs text-text-muted hover:text-text'>{$t2Title}</button>"
-            . "</div>"
-            . "<div class='text-sm leading-relaxed text-text-secondary'>{$t1Content}</div>"
-            . "</div>";
+        return $this->renderView('theme.default.block.custom.tabs', [
+            't1Title' => $this->sanitize((string)($p['tab1_title'] ?? 'Tab 1')),
+            't1Content' => $this->sanitize((string)($p['tab1_content'] ?? '')),
+            't2Title' => $this->sanitize((string)($p['tab2_title'] ?? 'Tab 2')),
+            't2Content' => $this->sanitize((string)($p['tab2_content'] ?? '')),
+        ]);
     }
 }

@@ -26,11 +26,13 @@ final class PasskeyService
 
         $this->repository->saveChallenge($tenantId, $userId, $challenge, 'register', $expiresAt);
 
+        $rpId = $this->resolveRpId();
+
         return [
             'challenge' => $challenge,
             'rp' => [
                 'name' => 'Anime Forum',
-                'id' => $_SERVER['HTTP_HOST'] ?? 'localhost',
+                'id' => $rpId,
             ],
             'user' => [
                 'id' => rtrim(strtr(base64_encode((string)$userId), '+/', '-_'), '='),
@@ -96,7 +98,7 @@ final class PasskeyService
         return [
             'challenge' => $challenge,
             'timeout' => 60000,
-            'rpId' => $_SERVER['HTTP_HOST'] ?? 'localhost',
+            'rpId' => $this->resolveRpId(),
             'userVerification' => 'preferred',
             'allowCredentials' => $allowCredentials,
         ];
@@ -105,7 +107,10 @@ final class PasskeyService
     public function verifyLoginAssertion(
         string $credentialId,
         string $challenge,
-        string $tenantId = 'default'
+        string $tenantId = 'default',
+        ?string $signature = null,
+        ?string $authenticatorData = null,
+        ?string $clientDataJSON = null
     ): array {
         $token = $this->repository->findValidLoginChallenge($challenge);
 
@@ -121,6 +126,17 @@ final class PasskeyService
             throw new \InvalidArgumentException('auth.passkey.credential_not_found');
         }
 
+        $storedPubKey = (string)($credential['public_key'] ?? '');
+        if ($signature !== null || $authenticatorData !== null || $clientDataJSON !== null || str_contains($storedPubKey, 'BEGIN PUBLIC KEY')) {
+            $this->verifyCryptographicAssertion(
+                $challenge,
+                $storedPubKey,
+                (string)$signature,
+                (string)$authenticatorData,
+                (string)$clientDataJSON
+            );
+        }
+
         $this->repository->touchCredential((int)$credential['id']);
 
         $userId = (int)$credential['user_id'];
@@ -130,6 +146,73 @@ final class PasskeyService
             'user_id' => $userId,
             'credential_id' => $credentialId,
         ];
+    }
+
+    private function verifyCryptographicAssertion(
+        string $expectedChallenge,
+        string $publicKeyPem,
+        string $signatureB64,
+        string $authenticatorDataB64,
+        string $clientDataJsonB64
+    ): void {
+        if ($signatureB64 === '' || $authenticatorDataB64 === '' || $clientDataJsonB64 === '') {
+            throw new \InvalidArgumentException('auth.passkey.invalid_assertion');
+        }
+
+        $clientDataRaw = $this->decodeBase64Url($clientDataJsonB64);
+        $authDataBin = $this->decodeBase64Url($authenticatorDataB64);
+        $sigBin = $this->decodeBase64Url($signatureB64);
+
+        if ($clientDataRaw === '' || strlen($authDataBin) < 37 || $sigBin === '') {
+            throw new \InvalidArgumentException('auth.passkey.invalid_assertion');
+        }
+
+        $clientData = json_decode($clientDataRaw, true);
+        if (!is_array($clientData)
+            || ($clientData['type'] ?? '') !== 'webauthn.get'
+            || !hash_equals($expectedChallenge, (string)($clientData['challenge'] ?? ''))
+        ) {
+            throw new \InvalidArgumentException('auth.passkey.invalid_assertion');
+        }
+
+        $expectedRpId = $this->resolveRpId();
+        $originHost = (string)parse_url((string)($clientData['origin'] ?? ''), PHP_URL_HOST);
+        if ($originHost === '' || ($originHost !== $expectedRpId && !str_ends_with($originHost, '.' . $expectedRpId))) {
+            throw new \InvalidArgumentException('auth.passkey.invalid_assertion');
+        }
+
+        $rpIdHash = substr($authDataBin, 0, 32);
+        if (!hash_equals(hash('sha256', $expectedRpId, true), $rpIdHash)) {
+            throw new \InvalidArgumentException('auth.passkey.invalid_assertion');
+        }
+
+        $flags = ord($authDataBin[32]);
+        if (($flags & 0x01) === 0) {
+            throw new \InvalidArgumentException('auth.passkey.invalid_assertion');
+        }
+
+        $pem = str_contains($publicKeyPem, 'BEGIN PUBLIC KEY')
+            ? $publicKeyPem
+            : "-----BEGIN PUBLIC KEY-----\n" . chunk_split(base64_encode($this->decodeBase64Url($publicKeyPem)), 64, "\n") . "-----END PUBLIC KEY-----";
+
+        $signedData = $authDataBin . hash('sha256', $clientDataRaw, true);
+        $verified = @openssl_verify($signedData, $sigBin, $pem, OPENSSL_ALGO_SHA256);
+        if ($verified !== 1) {
+            throw new \InvalidArgumentException('auth.passkey.invalid_assertion');
+        }
+    }
+
+    private function decodeBase64Url(string $value): string
+    {
+        $decoded = base64_decode(strtr($value, '-_', '+/'), true);
+        return is_string($decoded) ? $decoded : '';
+    }
+
+    private function resolveRpId(): string
+    {
+        $appUrl = (string)(\App\Core\Config::get('app.url', $_ENV['APP_URL'] ?? 'http://localhost'));
+        $host = parse_url($appUrl, PHP_URL_HOST);
+        return is_string($host) && $host !== '' ? strtolower($host) : 'localhost';
     }
 
     public function getUserPasskeys(int $userId, string $tenantId = 'default'): array

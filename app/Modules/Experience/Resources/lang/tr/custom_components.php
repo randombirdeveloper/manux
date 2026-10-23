@@ -17,6 +17,7 @@ return [
     'alert_title' => 'Bilgilendirme',
     'alert_message' => 'Önemli topluluk duyurusu veya bilgilendirme metni buraya gelir.',
     'video_caption' => 'Tanıtım Videosu',
+    'video_placeholder' => 'Video URL giriniz',
     'countdown_title' => 'Özel Etkinlik Geri Sayımı',
     'countdown_description' => 'Etkinlik başlangıcına kalan süre.',
     'progress_label' => 'Topluluk Hedefi',

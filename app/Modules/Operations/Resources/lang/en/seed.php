@@ -85,6 +85,24 @@ return  [
     'thread_pin' => 'Pin threads',
     'thread_view' => 'View threads',
   ],
+  'quests' =>
+   [
+    'reply' =>
+     [
+      'description' => 'Post 3 replies to discussions today',
+      'name' => 'Post 3 Replies',
+    ],
+    'thread' =>
+     [
+      'description' => 'Start a new discussion thread today',
+      'name' => 'Create a Thread',
+    ],
+    'vote' =>
+     [
+      'description' => 'Cast 5 votes on community content',
+      'name' => 'Cast 5 Votes',
+    ],
+  ],
   'roles' =>
    [
     'administrator' =>
@@ -116,6 +134,11 @@ return  [
      [
       'description' => 'Unrestricted system administration',
       'name' => 'Super Administrator',
+    ],
+    'vip' =>
+     [
+      'description' => 'Supporter membership with special privileges',
+      'name' => 'VIP Member',
     ],
   ],
   'shop' =>

@@ -14,8 +14,8 @@ class ViteAssetAndThemePreviewTest extends TestCase
         $tm = new ThemeManager('default');
         $this->assertTrue($tm->getActiveTheme() === 'default', 'Active theme should be default');
 
-        $tm->setPreviewTheme('light');
-        $this->assertTrue($tm->getActiveTheme() === 'light', 'Preview theme should override active theme');
+        $tm->setPreviewTheme('default');
+        $this->assertTrue($tm->getActiveTheme() === 'default', 'Preview theme should override active theme');
 
         $tm->setPreviewTheme(null);
         $this->assertTrue($tm->getActiveTheme() === 'default', 'Clearing preview theme reverts back to active theme');

@@ -1,19 +1,26 @@
+{% set hasActiveExplore = false %}
+{% for link in exploreLinks ?? [] %}
+    {% if link['is_active'] is not empty %}
+        {% set hasActiveExplore = true %}
+    {% endif %}
+{% endfor %}
 <nav class="layout-sidebar__nav" id="sidebar-nav"
      role="navigation" aria-label="{{ sanitize(__('theme.sidebar_nav.label', [], currentLocale)) }}"
      data-sidebar-state="{{ sanitize(sidebarNavState) }}"
-     data-threads-path="{{ sanitize(normThreadsPath) }}">
+     data-threads-path="{{ sanitize(normThreadsPath) }}"
+     data-theme-sidebar="{{ sanitize(_theme.slug ?? 'default') }}">
 
     <div class="sidebar-nav__drawer-header">
         <span class="font-bold text-sm text-white">{{ sanitize(__('theme.sidebar_nav.label', [], currentLocale)) }}</span>
         <button type="button" id="sidebar-drawer-close" class="sidebar-nav__drawer-close" aria-label="{{ sanitize(__('theme.sidebar_nav.close_drawer', [], currentLocale)) }}">
-            <i class="fa-solid fa-xmark"></i>
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
         </button>
     </div>
 
     {% if cta != null %}
         <div class="sidebar-nav__cta-wrap">
             <a href="{{ sanitize(cta['url']) }}" class="sidebar-nav__cta" data-tooltip="{{ sanitize(cta['label']) }}">
-                <i class="fa-solid {{ sanitize(cta['icon']) }} sidebar-nav__cta-icon"></i>
+                <i class="fa-solid {{ sanitize(cta['icon']) }} sidebar-nav__cta-icon" aria-hidden="true"></i>
                 <span class="sidebar-nav__cta-text">{{ sanitize(cta['label']) }}</span>
             </a>
         </div>
@@ -25,7 +32,7 @@
             <ul class="sidebar-nav__list">
                 {% for link in exploreLinks %}
                     {% set linkUrl = link['url'] %}
-{% set isActive = (link['is_active'] is not empty) %}
+                    {% set isActive = (link['is_active'] is not empty) %}
                     <li class="sidebar-nav__item">
                         <a href="{{ sanitize(linkUrl) }}"
                            class="sidebar-nav__link {{ isActive ? 'sidebar-nav__link--active' : '' }}"
@@ -33,7 +40,7 @@
                            data-tooltip="{{ sanitize(link['label']) }}"
                            {{ (link['is_default'] is not empty) ? 'data-default-sort="true"' : '' }}
                            {{ isActive ? 'aria-current="page"' : '' }}>
-                            <i class="fa-solid {{ sanitize(link['icon']) }} sidebar-nav__icon"></i>
+                            <i class="fa-solid {{ sanitize(link['icon']) }} sidebar-nav__icon" aria-hidden="true"></i>
                             <span class="sidebar-nav__text">{{ sanitize(link['label']) }}</span>
                         </a>
                     </li>
@@ -48,14 +55,14 @@
             <ul class="sidebar-nav__list">
                 {% for link in contentLinks %}
                     {% set linkUrl = link['url'] %}
-{% set isActive = (link['is_active'] is not empty) %}
+                    {% set isActive = (link['is_active'] is not empty) %}
                     <li class="sidebar-nav__item">
                         <a href="{{ sanitize(linkUrl) }}"
                            class="sidebar-nav__link {{ isActive ? 'sidebar-nav__link--active' : '' }}"
                            data-nav-key="{{ sanitize((link['key'] ?? '')) }}"
                            data-tooltip="{{ sanitize(link['label']) }}"
                            {{ isActive ? 'aria-current="page"' : '' }}>
-                            <i class="fa-solid {{ sanitize(link['icon']) }} sidebar-nav__icon"></i>
+                            <i class="fa-solid {{ sanitize(link['icon']) }} sidebar-nav__icon" aria-hidden="true"></i>
                             <span class="sidebar-nav__text">{{ sanitize(link['label']) }}</span>
                         </a>
                     </li>
@@ -70,14 +77,14 @@
             <ul class="sidebar-nav__list">
                 {% for link in personalLinks %}
                     {% set linkUrl = link['url'] %}
-{% set isActive = (link['is_active'] is not empty) %}
+                    {% set isActive = (link['is_active'] is not empty) %}
                     <li class="sidebar-nav__item">
                         <a href="{{ sanitize(linkUrl) }}"
                            class="sidebar-nav__link {{ isActive ? 'sidebar-nav__link--active' : '' }}"
                            data-nav-key="{{ sanitize((link['key'] ?? '')) }}"
                            data-tooltip="{{ sanitize(link['label']) }}"
                            {{ isActive ? 'aria-current="page"' : '' }}>
-                            <i class="fa-solid {{ sanitize(link['icon']) }} sidebar-nav__icon"></i>
+                            <i class="fa-solid {{ sanitize(link['icon']) }} sidebar-nav__icon" aria-hidden="true"></i>
                             <span class="sidebar-nav__text">{{ sanitize(link['label']) }}</span>
                         </a>
                     </li>
@@ -90,7 +97,7 @@
                             hx-boost="false"
                             data-full-navigation="true"
                             data-no-boost="true">
-                            <i class="fa-solid fa-shield-halved sidebar-nav__icon text-primary"></i>
+                            <i class="fa-solid fa-shield-halved sidebar-nav__icon text-primary" aria-hidden="true"></i>
                             <span class="sidebar-nav__text">{{ sanitize(__('theme.sidebar_nav.admin_cp', [], currentLocale)) }}</span>
                         </a>
                     </li>
@@ -120,18 +127,18 @@
     <div class="sidebar-nav__footer">
         <div class="sidebar-nav__badge-card">
             <div class="sidebar-nav__badge-header">
-                <i class="fa-solid fa-sparkles text-primary mr-1.5 text-xs"></i>
+                <i class="fa-solid fa-sparkles text-primary mr-1.5 text-xs" aria-hidden="true"></i>
                 <span class="text-xs font-semibold text-text-secondary">{{ sanitize(__('theme.sidebar_nav.community', [], currentLocale)) }}</span>
             </div>
             <div class="sidebar-nav__badge-links">
                 {% set popularThreadsUrl = route('threads.index', [], currentLocale) %}
-{% set popularThreadsUrl = (popularThreadsUrl ?? '') ~ ((str_contains(popularThreadsUrl, '?') ? '&' : '?')  ~  'sort=popular') %}
+                {% set popularThreadsUrl = (popularThreadsUrl ?? '') ~ ((str_contains(popularThreadsUrl, '?') ? '&' : '?') ~ 'sort=popular') %}
                 <a href="{{ sanitize(popularThreadsUrl) }}" class="sidebar-nav__badge-pill">
-                    <i class="fa-solid fa-fire text-amber-500 text-[10px]"></i>
+                    <i class="fa-solid fa-fire text-amber-500 text-[10px]" aria-hidden="true"></i>
                     <span>{{ sanitize(__('theme.sidebar_nav.popular', [], currentLocale)) }}</span>
                 </a>
                 <a href="{{ sanitize(route('categories.index', [], currentLocale)) }}" class="sidebar-nav__badge-pill">
-                    <i class="fa-solid fa-folder-tree text-primary text-[10px]"></i>
+                    <i class="fa-solid fa-folder-tree text-primary text-[10px]" aria-hidden="true"></i>
                     <span>{{ sanitize(__('theme.sidebar_nav.all_categories', [], currentLocale)) }}</span>
                 </a>
             </div>

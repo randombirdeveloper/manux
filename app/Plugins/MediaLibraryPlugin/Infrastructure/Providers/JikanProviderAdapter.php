@@ -92,6 +92,22 @@ class JikanProviderAdapter implements MediaProviderInterface
             $isAdult = true;
         }
 
+        if ($seasonYear === null && !empty($row['aired']['prop']['from']['year'])) {
+            $seasonYear = (int)$row['aired']['prop']['from']['year'];
+        }
+        if ($seasonYear === null && !empty($row['published']['prop']['from']['year'])) {
+            $seasonYear = (int)$row['published']['prop']['from']['year'];
+        }
+
+        $country = match ($format) {
+            MediaFormat::MANHWA, MediaFormat::WEBTOON => 'KR',
+            MediaFormat::MANHUA => 'CN',
+            default => 'JP',
+        };
+        $genres = array_values(array_filter(array_column($row['genres'] ?? [], 'name')));
+        $studios = array_values(array_filter(array_column($row['studios'] ?? [], 'name')));
+        $malScore = isset($row['score']) ? (float)$row['score'] : null;
+
         return new ProviderEntryDTO(
             $this->getProvider(),
             (string)$id,
@@ -110,14 +126,23 @@ class JikanProviderAdapter implements MediaProviderInterface
             isset($row['chapters']) ? (float)$row['chapters'] : null,
             isset($row['volumes']) ? (int)$row['volumes'] : null,
             isset($row['duration']) ? $this->parseDuration((string)$row['duration']) : null,
-            isset($row['score']) ? (float)$row['score'] : null,
+            $malScore,
             (int)($row['popularity'] ?? 0),
             $isAdult,
             (int)$id,
             null,
             null,
             null,
-            ['jikan_url' => $row['url'] ?? null]
+            [
+                'source' => 'jikan',
+                'jikan_url' => $row['url'] ?? null,
+                'mal_url' => $row['url'] ?? ('https://myanimelist.net/' . $type->value . '/' . $id),
+                'country_of_origin' => $country,
+                'mal_score' => $malScore,
+                'release_year' => $seasonYear,
+                'genres' => $genres,
+                'studios' => $studios,
+            ]
         );
     }
 

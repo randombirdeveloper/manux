@@ -77,8 +77,11 @@ class AdminMailTemplateController extends AbstractAdminController
         $currentVersion = $draftVersion ?? $this->templateService->getActiveVersion($id);
         $currentLocale = (string)($request->getQueryParams()['lang'] ?? (function_exists('current_locale') ? current_locale() : 'tr'));
 
+        $purposeObj = $this->registry->hasPurpose($template->purpose) ? $this->registry->getPurpose($template->purpose) : null;
+        $displayName = ($template->isSystem() && $purposeObj !== null) ? $purposeObj->getName() : $this->trans($template->name);
+
         return $this->render('admin/mail-templates/editor', [
-            'pageTitle' => $this->trans('mail_templates.edit_template') . ' - ' . $template->name,
+            'pageTitle' => $this->trans('mail_templates.edit_template') . ' - ' . $displayName,
             'activeRoute' => 'mail_templates',
             'template' => $template,
             'version' => $currentVersion,
@@ -86,7 +89,7 @@ class AdminMailTemplateController extends AbstractAdminController
             'purposes' => $this->registry->getPurposes(),
             'layouts' => $this->registry->getLayouts(),
             'blocksCatalog' => $this->registry->getBlockSchemaCatalog(),
-            'purposeObj' => $this->registry->hasPurpose($template->purpose) ? $this->registry->getPurpose($template->purpose) : null,
+            'purposeObj' => $purposeObj,
             'currentLocale' => $currentLocale,
         ]);
     }

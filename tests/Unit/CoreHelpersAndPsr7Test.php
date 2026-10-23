@@ -44,8 +44,8 @@ class CoreHelpersAndPsr7Test extends TestCase
         $assetUrl = asset('css/app.css');
         $this->assertStringContainsString('assets/css/app.css', $assetUrl);
 
-        $themeAssetUrl = theme_asset('css/theme.css', 'zenith');
-        $this->assertStringContainsString('themes/zenith/assets/css/theme.css', $themeAssetUrl);
+        $themeAssetUrl = theme_asset('css/theme.css', 'default');
+        $this->assertStringContainsString('themes/default/assets/css/theme.css', $themeAssetUrl);
 
         $prefix = admin_prefix();
         $this->assertNotEmpty($prefix);

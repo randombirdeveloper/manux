@@ -10,10 +10,25 @@ export class DesignerCategoryTreeRenderer {
       return;
     }
 
+    const resolveLocalized = (val) => {
+      if (typeof val !== 'string') return '';
+      const trimmed = val.trim();
+      if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+        try {
+          const parsed = JSON.parse(trimmed);
+          if (parsed && typeof parsed === 'object') {
+            const lang = (typeof document !== 'undefined' && document.documentElement?.lang) || 'tr';
+            return String(parsed[lang] || parsed.tr || parsed.en || Object.values(parsed)[0] || val);
+          }
+        } catch {}
+      }
+      return val;
+    };
+
     const uniqueMap = new Map();
-    for (const c of categories) {
-      if (c && c.id && !uniqueMap.has(Number(c.id))) {
-        uniqueMap.set(Number(c.id), c);
+    for (const rawCat of categories) {
+      if (rawCat && rawCat.id && !uniqueMap.has(Number(rawCat.id))) {
+        uniqueMap.set(Number(rawCat.id), { ...rawCat, name: resolveLocalized(rawCat.name || '') });
       }
     }
     const uniqueById = Array.from(uniqueMap.values());

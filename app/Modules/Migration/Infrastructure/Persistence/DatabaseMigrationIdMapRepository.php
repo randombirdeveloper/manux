@@ -9,7 +9,6 @@ use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Modules\Migration\Domain\Contract\MigrationIdMapRepositoryInterface;
 use App\Modules\Migration\Domain\Model\MigrationIdMap;
-use PDO;
 
 class DatabaseMigrationIdMapRepository implements MigrationIdMapRepositoryInterface
 {
@@ -75,21 +74,34 @@ class DatabaseMigrationIdMapRepository implements MigrationIdMapRepositoryInterf
             return;
         }
 
-        $pdo = $this->connection?->getPdo();
-        if ($pdo instanceof PDO) {
-            $now = date('Y-m-d H:i:s');
-            $stmt = $pdo->prepare("INSERT INTO migration_id_map (run_uuid, tenant_id, entity_type, source_id, target_id, metadata, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)");
-            foreach ($mappings as $item) {
-                $sourceId = (string)($item['source_id'] ?? '');
-                $targetId = (string)($item['target_id'] ?? '');
-                $meta = !empty($item['metadata']) ? json_encode($item['metadata'], JSON_UNESCAPED_UNICODE) : null;
-                if ($sourceId !== '' && $targetId !== '') {
-                    try {
-                        $stmt->execute([$runUuid, $tenantId, $entityType, $sourceId, $targetId, $meta, $now]);
-                    } catch (\Throwable $e) {
-                        error_log('[migration] ' . $e->getMessage());
-                    }
-                }
+        $rows = [];
+        $now = date('Y-m-d H:i:s');
+        foreach ($mappings as $item) {
+            $sourceId = (string)($item['source_id'] ?? '');
+            $targetId = (string)($item['target_id'] ?? '');
+            $meta = !empty($item['metadata']) ? json_encode($item['metadata'], JSON_UNESCAPED_UNICODE) : null;
+            if ($sourceId !== '' && $targetId !== '') {
+                $rows[] = [
+                    'run_uuid' => $runUuid,
+                    'tenant_id' => $tenantId,
+                    'entity_type' => $entityType,
+                    'source_id' => $sourceId,
+                    'target_id' => $targetId,
+                    'metadata' => $meta,
+                    'created_at' => $now,
+                ];
+            }
+        }
+
+        if (empty($rows)) {
+            return;
+        }
+
+        if ($this->connection !== null) {
+            try {
+                $this->connection->table('migration_id_map')->batchInsert($rows);
+            } catch (\Throwable $e) {
+                error_log('[migration] ' . $e->getMessage());
             }
             return;
         }
@@ -117,13 +129,10 @@ class DatabaseMigrationIdMapRepository implements MigrationIdMapRepositoryInterf
 
     public function countByEntityType(string $runUuid, string $entityType): int
     {
-        $pdo = $this->connection?->getPdo();
-        if ($pdo instanceof PDO) {
-            $stmt = $pdo->prepare("SELECT COUNT(*) FROM migration_id_map WHERE run_uuid = ? AND entity_type = ?");
-            $stmt->execute([$runUuid, $entityType]);
-            return (int)$stmt->fetchColumn();
-        }
-        return count($this->listMappings($runUuid, $entityType, 100000));
+        return $this->entityStore->count(MigrationIdMap::class, [
+            'run_uuid' => $runUuid,
+            'entity_type' => $entityType,
+        ]);
     }
 
     public function deleteByRun(string $runUuid): void

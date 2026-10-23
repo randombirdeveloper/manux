@@ -1,0 +1,414 @@
+# 9. Veritabanı Şeması, ORM Metadata, Migrasyonlar (`database/migrations/`) ve Seeder'lar (Ne İşe Yarar?)
+
+
+### 9.1 Veritabanı Tabloları ve Sütun Özeti (8 Tablo)
+- **`conversation_messages`**: `conversation_id`, `user_id`, `content`, `sender_id`, `message`, `created_at`
+- **`conversation_messages_legacy`**: `conversation_id`, `user_id`, `content`, `sender_id`, `message`, `created_at`
+- **`conversation_messages_reconciled`**: `conversation_id`, `user_id`, `content`, `sender_id`, `message`, `created_at`
+- **`feed_session_items_canonical`**: `session_id`, `rank_position`, `thread_id`, `reason_code`, `content_type`, `content_id`
+- **`feed_session_items_legacy`**: `session_id`, `rank_position`, `thread_id`, `reason_code`, `content_type`, `content_id`
+- **`personal_access_tokens`**: `tokenable_id`, `user_id`, `name`, `token`, `token_hash`, `abilities`, `abilities_json`, `last_used_at`, `expires_at`, `revoked_at`, `created_at`
+- **`personal_access_tokens_canonical`**: `tokenable_id`, `user_id`, `name`, `token`, `token_hash`, `abilities`, `abilities_json`, `last_used_at`, `expires_at`, `revoked_at`, `created_at`
+- **`personal_access_tokens_legacy`**: `tokenable_id`, `user_id`, `name`, `token`, `token_hash`, `abilities`, `abilities_json`, `last_used_at`, `expires_at`, `revoked_at`, `created_at`
+
+### 9.2 Tüm Migrasyon Dosyaları ve Görevleri (`database/migrations/*.php` — 182 Dosya)
+- **`database/migrations/000_create_roles_table.php`** (``, 28 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `name`, `slug`, `description`, `is_system`, `badge`, `created_at`, `updated_at`.
+- **`database/migrations/000b_create_permissions_table.php`** (``, 26 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `name`, `slug`, `description`, `created_at`, `updated_at`.
+- **`database/migrations/000c_create_role_permissions_table.php`** (``, 24 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `role_id`, `permission_id`.
+- **`database/migrations/001_create_users_table.php`** (``, 33 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `username`, `email`, `password_hash`, `role_id`, `two_factor_secret`, `created_at`, `updated_at`, `deleted_at`, `version`.
+- **`database/migrations/002_create_categories_table.php`** (``, 35 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `name`, `slug`, `description`, `parent_id`, `icon`, `image`, `icon_type`, `layout_type`, `order_position`, `access_type`, `is_active`, `created_at`, ....
+- **`database/migrations/003_create_threads_table.php`** (``, 32 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `category_id`, `user_id`, `title`, `slug`, `views`, `created_at`, `updated_at`, `deleted_at`, `version`.
+- **`database/migrations/004_create_posts_table.php`** (``, 28 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `thread_id`, `user_id`, `content`, `created_at`, `updated_at`, `deleted_at`.
+- **`database/migrations/005_create_outbox_messages_table.php`** (``, 26 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `event_name`, `payload`, `status`, `created_at`, `processed_at`.
+- **`database/migrations/006_create_audit_logs_table.php`** (``, 28 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `user_id`, `action`, `entity_type`, `entity_id`, `changes_json`, `ip_address`, `created_at`.
+- **`database/migrations/007_create_failed_jobs_table.php`** (``, 25 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `queue`, `payload`, `exception`, `failed_at`.
+- **`database/migrations/008_create_notifications_table.php`** (``, 26 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `user_id`, `type`, `data`, `read_at`, `created_at`.
+- **`database/migrations/009_create_reports_table.php`** (``, 27 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `reporter_id`, `target_type`, `target_id`, `reason`, `status`, `created_at`.
+- **`database/migrations/010_create_personal_access_tokens_table.php`** (``, 27 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tokenable_id`, `name`, `token`, `abilities`, `last_used_at`, `created_at`.
+- **`database/migrations/011_create_webhooks_table.php`** (``, 26 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `event`, `target_url`, `secret`, `status`, `created_at`.
+- **`database/migrations/012_create_polls_table.php`** (``, 27 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `thread_id`, `question`, `expires_at`, `created_at`.
+- **`database/migrations/013_create_poll_options_table.php`** (``, 24 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `poll_id`, `option_text`, `votes_count`.
+- **`database/migrations/014_create_tags_table.php`** (``, 27 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `name`, `slug`, `color`, `icon`, `thread_count`, `created_at`.
+- **`database/migrations/015_create_thread_tags_table.php`** (``, 23 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `thread_id`, `tag_id`.
+- **`database/migrations/016_create_conversations_table.php`** (``, 25 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `title`, `creator_id`, `created_at`, `updated_at`.
+- **`database/migrations/017_create_conversation_messages_table.php`** (``, 25 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `conversation_id`, `user_id`, `content`, `created_at`.
+- **`database/migrations/018_create_badges_table.php`** (``, 26 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `name`, `description`, `icon`, `min_reputation`, `created_at`.
+- **`database/migrations/019_create_user_badges_table.php`** (``, 24 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `user_id`, `badge_id`, `awarded_at`.
+- **`database/migrations/020_create_notification_preferences_table.php`** (``, 25 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `user_id`.
+- **`database/migrations/021_create_votes_table.php`** (``, 26 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `user_id`, `votable_type`, `votable_id`, `value`, `created_at`.
+- **`database/migrations/022_create_bookmarks_table.php`** (``, 24 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `user_id`, `thread_id`, `created_at`.
+- **`database/migrations/023_create_thread_subscriptions_table.php`** (``, 24 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `user_id`, `thread_id`, `created_at`.
+- **`database/migrations/024_create_theme_customizations_table.php`** (``, 29 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `theme_name`, `section`, `key_name`, `value_text`, `tenant_id`.
+- **`database/migrations/025_create_page_layouts_table.php`** (``, 30 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `name`, `slug`, `route_pattern`, `layout_data`, `is_active`, `tenant_id`.
+- **`database/migrations/026_create_layout_revisions_table.php`** (``, 27 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `layout_id`, `version`, `data_json`, `author_id`.
+- **`database/migrations/027_create_password_resets_table.php`** (``, 24 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `email`, `token`.
+- **`database/migrations/028_add_performance_indexes.php`** (``, 28 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/029_create_system_settings_table.php`** (``, 23 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `key_name`, `value_text`.
+- **`database/migrations/030_add_icon_layout_order_to_categories_table.php`** (``, 24 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/031_add_demo_user_to_users_table.php`** (``, 26 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/032_add_reputation_to_users_table.php`** (``, 18 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/033_add_content_to_threads_table.php`** (``, 18 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/034_reconcile_roles_columns.php`** (``, 25 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/035_create_post_revisions_table.php`** (``, 27 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `post_id`, `user_id`, `old_content`, `new_content`, `edit_reason`, `created_at`.
+- **`database/migrations/036_reconcile_personal_access_tokens_table.php`** (``, 29 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/037_reconcile_conversation_messages_table.php`** (``, 24 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/038_add_reconciled_indexes.php`** (``, 24 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/039_make_conversation_legacy_columns_nullable.php`** (``, 71 satır)
+  - **Ne İşe Yarar**: `conversation_messages_reconciled`, `conversation_messages`, `conversation_messages_legacy` tablo(lar)ını oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `conversation_id`, `user_id`, `content`, `sender_id`, `message`, `created_at`.
+- **`database/migrations/040_reconcile_contract_indexes.php`** (``, 24 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/041_contract_personal_access_tokens_table.php`** (``, 95 satır)
+  - **Ne İşe Yarar**: `personal_access_tokens_canonical`, `personal_access_tokens`, `personal_access_tokens_legacy` tablo(lar)ını oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tokenable_id`, `user_id`, `name`, `token`, `token_hash`, `abilities`, `abilities_json`, `last_used_at`, `expires_at`, `revoked_at`, `created_at`, ....
+- **`database/migrations/042_create_user_two_factor_auth_table.php`** (``, 31 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `user_id`, `secret`, `recovery_codes`, `is_enabled`.
+- **`database/migrations/043_create_thread_seo_metadata_table.php`** (``, 32 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `thread_id`, `meta_title`, `meta_description`, `meta_keywords`, `canonical_url`, `og_image`.
+- **`database/migrations/044_create_site_seo_settings_table.php`** (``, 37 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `page_identifier`, `meta_title`, `meta_description`, `meta_keywords`, `og_title`, `og_description`, `og_image`, `og_type`, `twitter_card`, `canonical_url`, `robots`, `structured_data`.
+- **`database/migrations/045_create_oauth_identities_table.php`** (``, 32 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `user_id`, `provider`, `provider_user_id`, `email`.
+- **`database/migrations/046_create_thread_prefixes_table.php`** (``, 51 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `name`, `slug`, `icon`, `bg_color`, `text_color`, `css_class`, `order_num`, `prefix_id`, `category_id`, `role_id`.
+- **`database/migrations/047_create_warning_system_tables.php`** (``, 40 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `title`, `points`, `duration_days`, `user_id`, `moderator_id`, `reason_id`, `custom_reason`, `status`.
+- **`database/migrations/048_create_user_blocks_table.php`** (``, 32 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `blocker_id`, `blocked_id`, `role_id`, `max_blocks`.
+- **`database/migrations/049_create_mal_profiles_table.php`** (``, 32 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `user_id`, `mal_username`, `anime_count`, `manga_count`, `stats_json`, `favorites_json`.
+- **`database/migrations/050_create_attachments_table.php`** (``, 32 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `thread_id`, `post_id`, `user_id`, `file_name`, `file_path`, `file_size`, `mime_type`, `file_hash`, `download_count`.
+- **`database/migrations/051_create_custom_pages_table.php`** (``, 32 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `title`, `slug`, `content_json`, `layout_data`, `meta_title`, `meta_description`, `meta_keywords`.
+- **`database/migrations/052_create_newsletter_tables.php`** (``, 40 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `email`, `name`, `token`, `subject`, `content`, `target_audience`, `target_role_id`, `total_recipients`, `sent_count`, `status`.
+- **`database/migrations/053_create_avatar_frames_table.php`** (``, 34 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `name`, `asset_path`, `css_class`, `min_reputation`, `role_id`.
+- **`database/migrations/054_create_thread_drafts_table.php`** (``, 30 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `user_id`, `category_id`, `title`, `content`, `draft_type`.
+- **`database/migrations/055_add_read_at_to_conversation_messages_table.php`** (``, 19 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/055_add_status_column_to_users_table.php`** (``, 21 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/060_add_fulltext_indexes.php`** (``, 33 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/062_add_is_active_to_categories_badges_tags.php`** (``, 22 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/063_create_category_role_access_table.php`** (``, 24 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `category_id`, `role`, `created_at`.
+- **`database/migrations/064_add_access_type_to_categories_table.php`** (``, 19 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/065_add_image_to_categories_table.php`** (``, 18 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/066_create_daily_quests_table.php`** (``, 28 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `name`, `description`, `criteria_json`, `reward_points`.
+- **`database/migrations/067_create_user_quest_progress_table.php`** (``, 29 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `user_id`, `quest_id`, `progress`, `date`.
+- **`database/migrations/068_create_reputation_shop_items_table.php`** (``, 28 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `name`, `type`, `cost`, `config_json`.
+- **`database/migrations/069_create_reputation_purchases_table.php`** (``, 29 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `user_id`, `item_id`, `cost`, `item_type`, `config_json`.
+- **`database/migrations/070_create_user_streaks_table.php`** (``, 26 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `user_id`, `current_streak`, `longest_streak`, `last_activity_date`.
+- **`database/migrations/071_create_search_query_logs_table.php`** (``, 27 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `index_name`, `query`, `result_count`.
+- **`database/migrations/072_create_security_enhancements_tables.php`** (``, 44 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `email_hash`, `ip_address`, `user_id`, `country`, `city`, `session_hash`, `user_agent`.
+- **`database/migrations/073_add_digest_to_notification_preferences.php`** (``, 22 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/074_add_group_key_to_notifications_table.php`** (``, 20 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/075_add_qa_mode_to_categories_table.php`** (``, 18 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/076_extend_polls_table.php`** (``, 24 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/077_create_two_factor_recovery_codes_table.php`** (``, 26 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `user_id`, `code_hash`.
+- **`database/migrations/078_extend_user_security_sessions_table.php`** (``, 20 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/079_add_leaderboard_opt_out_to_users_table.php`** (``, 18 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/080_create_tenants.php`** (``, 27 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `slug`, `name`, `status`.
+- **`database/migrations/081_create_tenant_memberships.php`** (``, 28 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `user_id`, `role_id`, `status`.
+- **`database/migrations/082_expand_tenant_scope.php`** (``, 39 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/083_backfill_tenant_scope.php`** (``, 70 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/084_contract_tenant_scope.php`** (``, 58 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/085_create_post_reactions.php`** (``, 29 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `post_id`, `user_id`, `reaction_type`.
+- **`database/migrations/086_create_announcements_table.php`** (``, 30 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `title`, `content`, `type`, `target_audience`, `is_dismissable`, `is_active`.
+- **`database/migrations/087_create_firewall_bans_table.php`** (``, 24 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `ip_address`, `reason`.
+- **`database/migrations/088_create_direct_messages_tables.php`** (``, 41 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `title`, `conversation_id`, `user_id`, `sender_id`, `body`, `is_read`.
+- **`database/migrations/089_create_ai_summaries_table.php`** (``, 29 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `thread_id`, `requested_by`, `provider`, `model`, `summary`.
+- **`database/migrations/090_add_is_private_to_threads_table.php`** (``, 20 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/091_add_scope_to_theme_customizations.php`** (``, 22 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/092_create_translation_overrides_table.php`** (``, 32 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `theme_name`, `locale`, `translation_key`, `value_text`, `created_by`, `updated_by`, `version`.
+- **`database/migrations/093_create_user_theme_preferences_table.php`** (``, 29 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `user_id`, `tenant_id`, `theme_name`, `preferences`, `version`.
+- **`database/migrations/094_upgrade_page_layouts_schema_v2.php`** (``, 34 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/095_add_is_popular_to_categories_table.php`** (``, 22 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/096_add_tenant_id_to_dm_tables.php`** (``, 22 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/097_create_read_positions_table.php`** (``, 28 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `user_id`, `thread_id`, `tenant_id`, `last_read_post_id`.
+- **`database/migrations/098_create_localization_policies_and_route_aliases_tables.php`** (``, 61 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `revision`, `schema_version`, `url_behavior_version`, `url_mode`, `url_fixed_locale`, `url_prefix_mode`, `url_default_locale`, `url_catalog_revision`, `date_behavior_version`, `date_mode`, `date_fixed_locale`, ....
+- **`database/migrations/099_create_social_system_tables.php`** (``, 62 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `follower_id`, `following_id`, `requester_id`, `addressee_id`, `profile_user_id`, `visitor_user_id`, `user_id`, `dm_privacy`, `birthday_visibility`, `friends_visibility`.
+- **`database/migrations/100_add_profile_customization_columns.php`** (``, 24 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/101_add_advanced_performance_composite_indexes.php`** (``, 54 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/102_enhance_attachments_table.php`** (``, 46 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/103_add_is_read_to_notifications_table.php`** (``, 18 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/104_add_critical_query_performance_indexes.php`** (``, 46 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/105_reconcile_tenant_scope_and_entities.php`** (``, 50 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/106_create_notification_deliveries_and_preferences.php`** (``, 44 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `user_id`, `channel`, `period_key`, `status`.
+- **`database/migrations/107_create_topic_templates_and_enhance_drafts.php`** (``, 43 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `category_id`, `type`, `title`, `template_content`, `is_default`, `user_id`, `key`, `response_json`.
+- **`database/migrations/108_enhance_reports_and_create_moderation_actions.php`** (``, 44 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `report_id`, `moderator_id`, `action_type`, `note`, `revision`.
+- **`database/migrations/109_create_community_features_and_user_preferences.php`** (``, 39 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `feature_key`, `is_enabled`, `user_id`, `default_feed_tab`, `search_view_mode`, `revision`.
+- **`database/migrations/110_create_bookmark_collections_and_notes.php`** (``, 52 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `user_id`, `name`, `collection_id`, `thread_id`, `note`, `revision`.
+- **`database/migrations/111_create_saved_searches_and_matches.php`** (``, 47 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `user_id`, `name`, `criteria_json`, `notify_in_app`, `notify_email_digest`, `last_scanned_id`, `status`, `revision`, `saved_search_id`, `search_revision`, `result_type`, ....
+- **`database/migrations/112_create_knowledge_base_tables.php`** (``, 53 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `category_id`, `author_id`, `source_thread_id`, `source_post_id`, `content_locale`, `current_published_revision_id`, `status`, `guide_id`, `revision_number`, `title`, `slug`, ....
+- **`database/migrations/113_convert_lifecycle_statuses_to_numeric_enums.php`** (``, 286 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/114_add_version_to_theme_customizations.php`** (``, 22 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/115_create_forum_layout_revisions_table.php`** (``, 29 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `theme_name`, `mode`, `version`, `author_id`, `note`.
+- **`database/migrations/116_create_forum_shell_and_design_system_tables.php`** (``, 94 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `theme`, `user_id`, `base_release_version`, `draft_version`, `documents_json`, `category_mutations_json`, `release_version`, `publisher_id`, `manifest_json`, `category_tree_version`, `idempotency_key`, ....
+- **`database/migrations/117_create_discovery_feed_tables.php`** (``, 114 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `user_id`, `discovery_ratio`, `learn_from_behavior`, `revision`, `target_type`, `target_id`, `action`, `thread_id`, `event_type`, `event_payload`, `event_date`, ....
+- **`database/migrations/118_seed_feed_discover_view_permission.php`** (``, 76 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/119_add_auth_enhancements_and_verification_tables.php`** (``, 52 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `user_id`, `token_hash`, `expires_at`, `created_at`, `used_at`, `selector`, `secret_hash`, `user_agent`, `ip_address`, `updated_at`, ....
+- **`database/migrations/120_create_moderation_and_bans_tables.php`** (``, 49 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `user_id`, `category_id`, `banned_by`, `scope`, `reason`, `revoked_by`, `revocation_reason`.
+- **`database/migrations/121_create_adult_content_tables.php`** (``, 27 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `thread_id`, `tenant_id`, `marked_by`.
+- **`database/migrations/122_seed_moderation_and_privacy_permissions.php`** (``, 97 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/123_add_profile_visibility_to_privacy_settings.php`** (``, 18 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/124_add_signature_custom_title_and_pending_email_changes.php`** (``, 34 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `user_id`, `new_email`, `token_hash`.
+- **`database/migrations/125_seed_profile_upload_permissions.php`** (``, 64 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/126_add_dm_enhancements_soft_delete_typing_limits.php`** (``, 48 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/127_create_media_presets_table.php`** (``, 106 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `type`, `slug`, `title`, `category`, `image_path`, `is_active`.
+- **`database/migrations/128_seed_more_popular_anime_presets.php`** (``, 101 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/129_add_resource_mutations_and_category_slug_aliases.php`** (``, 51 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `category_id`, `slug`, `locale`.
+- **`database/migrations/130_create_feature_flags_table.php`** (``, 32 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `flag_name`, `is_enabled`, `rollout_percentage`, `allowed_users`, `allowed_tenants`, `description_key`, `updated_by`.
+- **`database/migrations/131_create_pwa_offline_sync_tables.php`** (``, 33 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `user_id`, `action_type`, `payload`, `client_mutation_id`, `status`, `retry_count`, `error_message`.
+- **`database/migrations/132_create_season_hub_tables.php`** (``, 66 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `year`, `season_name`, `title`, `start_date`, `end_date`, `is_current`, `season_id`, `media_id`, `romaji_title`, `broadcast_day`, `broadcast_time`, ....
+- **`database/migrations/133_create_explainable_moderation_tables.php`** (``, 52 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `content_type`, `content_id`, `user_id`, `verdict`, `confidence_score`, `matched_rules`, `action_taken`, `moderator_feedback`, `moderator_feedback_notes`, `reviewed_by`, `verdict_id`, ....
+- **`database/migrations/134_create_media_sync_logs_table.php`** (``, 32 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `user_id`, `provider`, `direction`, `items_synced`, `items_conflicted`, `status`, `details`.
+- **`database/migrations/135_create_passkey_credentials_table.php`** (``, 46 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `user_id`, `credential_id`, `public_key`, `counter`, `device_name`, `aaguid`, `attestation_type`, `challenge`, `type`.
+- **`database/migrations/136_create_moderation_appeals_table.php`** (``, 37 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `user_id`, `action_id`, `report_id`, `verdict_id`, `target_type`, `target_id`, `reason`, `status`, `reviewer_id`, `reviewer_notes`.
+- **`database/migrations/137_create_advanced_polls_tables.php`** (``, 60 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `poll_id`, `user_id`, `option_id`, `rank_order`, `wager_points`, `payout_points`, `status`, `round_number`, `match_number`, `option_a_id`, `option_b_id`, ....
+- **`database/migrations/138_create_sub_communities_tables.php`** (``, 61 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `name`, `slug`, `description`, `banner_url`, `icon_url`, `leader_id`, `faction_type`, `member_count`, `reputation_points`, `is_private`, `community_id`, ....
+- **`database/migrations/139_create_watch_parties_tables.php`** (``, 61 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `host_id`, `anime_id`, `episode_number`, `title`, `media_url`, `current_timestamp_sec`, `playback_state`, `is_active`, `party_id`, `user_id`, `is_host`, ....
+- **`database/migrations/140_create_collaborative_lore_tables.php`** (``, 63 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `slug`, `title`, `node_type`, `summary`, `content_body`, `anime_id`, `creator_id`, `version`, `is_locked`, `source_node_id`, `target_node_id`, ....
+- **`database/migrations/141_enhance_feature_flags_table.php`** (``, 59 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/142_enhance_outbox_messages_table.php`** (``, 36 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/143_enhance_notification_preferences_and_sounds.php`** (``, 32 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/144_add_thread_versions_and_redirects.php`** (``, 35 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `source_thread_id`, `target_thread_id`, `reason`, `created_by`.
+- **`database/migrations/145_add_thread_subscription_levels.php`** (``, 26 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/146_add_thread_auto_close_and_scheduled_publication.php`** (``, 54 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/147_create_activity_items_projection_table.php`** (``, 33 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `user_id`, `type`, `subject_id`, `subject_type`, `data`, `visibility`.
+- **`database/migrations/149_add_wiki_post_and_revision_fields.php`** (``, 30 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/150_create_thread_ratings_table.php`** (``, 43 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `thread_id`, `user_id`, `rating`.
+- **`database/migrations/151_create_inbound_reply_tokens_and_idempotency.php`** (``, 47 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `token_hash`, `user_id`, `thread_id`, `post_id`, `message_id_hash`, `status`, `error_code`.
+- **`database/migrations/152_add_content_format_to_threads_posts_drafts_revisions.php`** (``, 39 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/153_add_unique_index_to_polls_thread_id.php`** (``, 22 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/154_enhance_discovery_feed_sources_and_sessions.php`** (``, 48 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/155_add_updated_at_to_translation_overrides.php`** (``, 26 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/156_update_feed_session_items_unique_index.php`** (``, 100 satır)
+  - **Ne İşe Yarar**: `feed_session_items_canonical`, `feed_session_items_legacy` tablo(lar)ını oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `session_id`, `rank_position`, `thread_id`, `reason_code`, `content_type`, `content_id`.
+- **`database/migrations/157_add_targeted_performance_composite_indexes.php`** (``, 38 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/158_create_continue_hub_tables_and_indexes.php`** (``, 32 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/159_create_onboarding_progress_table.php`** (``, 34 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `user_id`, `current_step`, `selected_interests_json`.
+- **`database/migrations/160_create_clubs_and_schedules_tables.php`** (``, 82 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `name`, `slug`, `description`, `cover_image`, `leader_id`, `status`, `max_members`, `club_id`, `user_id`, `role`, `content_ref`, ....
+- **`database/migrations/161_create_guide_steps_and_user_progress_tables.php`** (``, 48 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `guide_id`, `revision_id`, `step_order`, `title`, `body`, `resource_type`, `resource_id`, `user_id`, `step_id`.
+- **`database/migrations/162_enhance_outbox_envelope_and_consumer_deduplication.php`** (``, 55 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `event_id`, `consumer_key`.
+- **`database/migrations/163_create_scheduler_leases_and_task_runs_tables.php`** (``, 51 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `lease_key`, `owner_token`, `task_key`, `tenant_id`, `scheduled_slot`, `status`, `duration_ms`, `result_summary`, `error`.
+- **`database/migrations/164_create_mail_template_system_tables.php`** (``, 85 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `name`, `purpose`, `layout_id`, `draft_version_id`, `published_version_id`, `template_id`, `version`, `schema_version`, `subject_translations`, `preheader_translations`, `documents`, ....
+- **`database/migrations/165_create_seo_url_redirects_and_dynamic_cards.php`** (``, 54 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `source_path`, `target_path`, `status_code`, `hits`, `entity_type`, `entity_id`, `title`, `subtitle`, `theme_color`, `stats_json`, `svg_cache`, ....
+- **`database/migrations/166_add_covering_performance_indexes.php`** (``, 38 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/167_add_critical_system_and_tenant_indexes.php`** (``, 84 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/168_create_extension_state_table.php`** (``, 47 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `scope_key`, `revision`, `extension_id`, `enabled`.
+- **`database/migrations/169_create_role_translations_and_inheritances_tables.php`** (``, 155 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `role_id`, `locale`, `name`, `description`, `badge_text`, `created_at`, `updated_at`, `parent_role_id`, `child_role_id`.
+- **`database/migrations/170_create_service_endpoint_overrides_table.php`** (``, 36 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `tenant_id`, `service_key`, `endpoint_key`, `url_template`, `is_enabled`, `version`, `updated_by`.
+- **`database/migrations/171_create_extension_control_center_tables.php`** (``, 116 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `extension_id`, `installed_version`, `source`, `payload_digest`, `key_id`, `trust_verdict`, `operation_uuid`, `operation_type`, `status`, `from_version`, `to_version`, `actor_id`, ....
+- **`database/migrations/172_create_migration_center_tables.php`** (``, 145 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `run_uuid`, `tenant_id`, `source_platform`, `mode`, `status`, `source_connection_type`, `source_config_encrypted`, `target_options`, `stats`, `current_step`, `pass_number`, `created_by`, ....
+- **`database/migrations/173_system_wide_authorization_hardening.php`** (``, 141 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/174_add_critical_performance_indexes.php`** (``, 34 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/175_add_reply_count_to_threads_table.php`** (``, 28 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/176_add_banner_image_to_categories_table.php`** (``, 22 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/177_create_community_taxonomy.php`** (``, 62 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `stable_key`, `name`, `description`, `order_position`, `is_active`, `category_id`, `locale`, `slug`, `seo_title`, `seo_description`, `image_alt`, ....
+- **`database/migrations/178_add_homepage_showcase_to_categories_table.php`** (``, 70 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/179_enable_guest_content_creation_permissions.php`** (``, 74 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/180_add_author_name_to_threads_and_posts_tables.php`** (``, 30 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller ().
+- **`database/migrations/181_migrate_extension_platform_v4.php`** (``, 101 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `scope_key`, `selection_type`, `extension_id`.
+- **`database/migrations/182_xenforo_denormalization_and_read_marking.php`** (``, 115 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `user_id`, `category_id`, `tenant_id`, `last_read_at`, `thread_id`, `views_delta`, `updated_at`.
+- **`database/migrations/183_xenforo_secondary_roles_compiled_permissions_and_custom_fields.php`** (``, 119 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `user_id`, `role_id`, `tenant_id`, `created_at`, `category_id`, `role_key`, `permission_slug`, `state`, `quota_value`, `updated_at`, `combination_hash`, `role_ids_json`, ....
+- **`database/migrations/184_xenforo_spam_cleaner_warning_actions_unfurl_and_upgrades.php`** (``, 99 satır)
+  - **Ne İşe Yarar**: veritabanı şemasını/indekslerini oluşturur veya şemasını/indekslerini günceller (). İşlenen sütunlar: `target_user_id`, `moderator_id`, `previous_status`, `deleted_thread_ids_json`, `deleted_post_ids_json`, `restored_at`, `tenant_id`, `created_at`, `points_threshold`, `action_type`, `target_role_id`, `duration_days`, ....
+- **`database/migrations/185_drop_reconciled_legacy_shadow_tables.php`** (``, 19 satır)
+  - **Ne İşe Yarar**: uzlaştırılmış eski gölge tabloları (`conversation_messages_legacy`, `conversation_messages_reconciled`, `feed_session_items_legacy`, `personal_access_tokens_legacy`) güvenli şekilde (`dropTableIfExists`) temizler.
+
+### 9.3 Veritabanı Seeder ve Yardımcı Dosyaları (`database/seeders/*`)
+- **`database/seeders/.gitkeep`** (1 satır, `script `)
+  - **Ne İşe Yarar**: ** Seeder Sınıfı**; başlangıç veya örnek veritabanı kayıtlarını ilgili tablolara ekler.
+- **`database/seeders/CategorySeeder.php`** (63 satır, `class Database\Seeders\CategorySeeder`)
+  - **Ne İşe Yarar**: **Kategori Seeder Seeder Sınıfı**; başlangıç veya örnek veritabanı kayıtlarını ilgili tablolara ekler.
+- **`database/seeders/CommunityTaxonomySeeder.php`** (283 satır, `class Database\Seeders\CommunityTaxonomySeeder`)
+  - **Ne İşe Yarar**: **Community Taxonomy Seeder Seeder Sınıfı**; başlangıç veya örnek veritabanı kayıtlarını ilgili tablolara ekler.
+- **`database/seeders/DatabaseSeeder.php`** (47 satır, `class Database\Seeders\DatabaseSeeder`)
+  - **Ne İşe Yarar**: **Veritabanı Seeder Seeder Sınıfı**; başlangıç veya örnek veritabanı kayıtlarını ilgili tablolara ekler.
+- **`database/seeders/GamificationSeeder.php`** (93 satır, `class Database\Seeders\GamificationSeeder`)
+  - **Ne İşe Yarar**: **Oyunlaştırma Seeder Seeder Sınıfı**; başlangıç veya örnek veritabanı kayıtlarını ilgili tablolara ekler.
+- **`database/seeders/InteractionSeeder.php`** (150 satır, `class Database\Seeders\InteractionSeeder`)
+  - **Ne İşe Yarar**: **Interaction Seeder Seeder Sınıfı**; başlangıç veya örnek veritabanı kayıtlarını ilgili tablolara ekler.
+- **`database/seeders/ManuxCommunitySeeder.php`** (467 satır, `class Database\Seeders\ManuxCommunitySeeder`)
+  - **Ne İşe Yarar**: **Manux Community Seeder Seeder Sınıfı**; başlangıç veya örnek veritabanı kayıtlarını ilgili tablolara ekler.
+- **`database/seeders/ProductionBootstrapSeeder.php`** (130 satır, `class Database\Seeders\ProductionBootstrapSeeder`)
+  - **Ne İşe Yarar**: **Production Bootstrap Seeder Seeder Sınıfı**; başlangıç veya örnek veritabanı kayıtlarını ilgili tablolara ekler.
+- **`database/seeders/ResearchBlogSeeder.php`** (219 satır, `class Database\Seeders\ResearchBlogSeeder`)
+  - **Ne İşe Yarar**: **Research Blog Seeder Seeder Sınıfı**; başlangıç veya örnek veritabanı kayıtlarını ilgili tablolara ekler.
+- **`database/seeders/RolePermissionSeeder.php`** (208 satır, `class Database\Seeders\RolePermissionSeeder`)
+  - **Ne İşe Yarar**: **Rol İzin Seeder Seeder Sınıfı**; başlangıç veya örnek veritabanı kayıtlarını ilgili tablolara ekler.
+- **`database/seeders/ThreadPostSeeder.php`** (124 satır, `class Database\Seeders\ThreadPostSeeder`)
+  - **Ne İşe Yarar**: **Konu Gönderi Seeder Seeder Sınıfı**; başlangıç veya örnek veritabanı kayıtlarını ilgili tablolara ekler.
+- **`database/seeders/UserSeeder.php`** (98 satır, `class Database\Seeders\UserSeeder`)
+  - **Ne İşe Yarar**: **Kullanıcı Seeder Seeder Sınıfı**; başlangıç veya örnek veritabanı kayıtlarını ilgili tablolara ekler.
+- **`database/seed.php`** (15 satır)
+  - **Ne İşe Yarar**: CLI veya test ortamından `DatabaseSeeder` sınıfını çalıştıran giriş betiğidir.
+- **`database/migration-checksums.php`** (273 satır)
+  - **Ne İşe Yarar**: Mevcut migrasyon dosyalarının sonradan değiştirilmediğini (`MigrationHistoryImmutabilityTest`) doğrulayan SHA-256 sağlama toplamı listesidir.
+- **`database/migration-transformations.json`** (81 satır)
+  - **Ne İşe Yarar**: Migrasyon geçmişindeki izinli yapısal dönüşümlerin denetim kaydıdır.
+
+---

@@ -12,22 +12,26 @@
         {% if (profilePostsList is not empty) %}
             <div class="sidebar-profile-posts-list">
                 {% for item in profilePostsList %}
-                    {% set sender = trim((item['sender'] ?? '')) %}
+                    {% set isObj = is_object(item) %}
+{% set sender = trim(isObj ? (item.author_username ?? (item.username ?? '')) : (item['sender'] ?? (item['author_username'] ?? ''))) %}
 {% if sender == '' %}
 {% set sender = __('threads.anonymous_author') %}
 {% endif %}
-{% set recipient = trim((item['recipient'] ?? '')) %}
+{% set recipient = trim(isObj ? '' : (item['recipient'] ?? '')) %}
 {% if recipient == '' %}
 {% set recipient = sender %}
 {% endif %}
-{% set avatar = (item['avatar'] ?? '') %}
-{% set rawItemContent = localized_value((item['content'] ?? '')) %}
-{% set content = trim(preg_replace('/\s+/u', ' ', strip_tags(html_entity_decode(rawItemContent)))) %}
+{% set rawAvatar = isObj ? (item.author_avatar ?? (item.avatar ?? '')) : (item['avatar'] ?? (item['author_avatar'] ?? '')) %}
+{% set avatar = avatar_url(rawAvatar) %}
+{% set rawItemContent = localized_value(isObj ? (item.content ?? '') : (item['content'] ?? '')) %}
+{% set content = trim(preg_replace('/\\s+/u', ' ', strip_tags(preg_replace('/<[^>]+>/u', ' ', html_entity_decode(rawItemContent))))) %}
 {% set initials = mb_strtoupper(mb_substr(sender != '' ? sender : 'U', 0, 2, 'UTF-8'), 'UTF-8') %}
-{% set senderId = (item['sender_id'] ?? 0) %}
-{% set senderUrl = route('user.profile', {'username': sender, 'id': senderId}) %}
+{% set senderId = (isObj ? (item.user_id ?? (item.id ?? 0)) : (item['sender_id'] ?? (item['user_id'] ?? 0))) + 0 %}
+{% set senderUrl = senderId > 0 ? route('user.profile', {'username': sender, 'id': senderId}) : '#' %}
+{% set snippetText = mb_strlen(content, 'UTF-8') > 80 ? (preg_replace('/\\s+\\S*$/u', '', mb_substr(content, 0, 80, 'UTF-8')) ~ '...') : content %}
                     <div class="sidebar-profile-post-item">
                         <div class="sidebar-profile-post-item__avatar-col">
+                            {% if senderId > 0 %}
                             <a href="{{ sanitize(senderUrl) }}" class="sidebar-profile-post-item__avatar-link" title="{{ sanitize(sender) }}" data-tooltip="{{ sanitize(sender) }}" data-username="{{ sanitize(sender) }}">
                                 {% if avatar != '' %}
                                     <img src="{{ sanitize(avatar) }}" alt="{{ sanitize(sender) }}" title="{{ sanitize(sender) }}" data-tooltip="{{ sanitize(sender) }}" data-username="{{ sanitize(sender) }}" class="sidebar-profile-post-item__avatar" loading="lazy" />
@@ -35,17 +39,30 @@
                                     <div class="avatar-fallback avatar-fallback--sm" title="{{ sanitize(sender) }}" data-tooltip="{{ sanitize(sender) }}" data-username="{{ sanitize(sender) }}">{{ sanitize(initials) }}</div>
                                 {% endif %}
                             </a>
+                            {% else %}
+                            <span class="sidebar-profile-post-item__avatar-link" title="{{ sanitize(sender) }}">
+                                {% if avatar != '' %}
+                                    <img src="{{ sanitize(avatar) }}" alt="{{ sanitize(sender) }}" class="sidebar-profile-post-item__avatar" loading="lazy" />
+                                {% else %}
+                                    <div class="avatar-fallback avatar-fallback--sm">{{ sanitize(initials) }}</div>
+                                {% endif %}
+                            </span>
+                            {% endif %}
                         </div>
                         <div class="sidebar-profile-post-item__body">
                             <div class="sidebar-profile-post-item__authors">
-                                <span class="sidebar-profile-post-item__sender">{{ sanitize(sender) }}</span>
+                                {% if senderId > 0 %}
+                                    <a href="{{ sanitize(senderUrl) }}" class="sidebar-profile-post-item__sender">{{ sanitize(sender) }}</a>
+                                {% else %}
+                                    <span class="sidebar-profile-post-item__sender">{{ sanitize(sender) }}</span>
+                                {% endif %}
                                 {% if recipient != '' and recipient != sender %}
                                     <span class="sidebar-profile-post-item__arrow">&rarr;</span>
                                     <span class="sidebar-profile-post-item__recipient">{{ sanitize(recipient) }}</span>
                                 {% endif %}
                             </div>
                             <p class="sidebar-profile-post-item__snippet">
-                                {{ sanitize(mb_substr(content, 0, 80, 'UTF-8')) }}
+                                {{ sanitize(snippetText) }}
                             </p>
                         </div>
                     </div>

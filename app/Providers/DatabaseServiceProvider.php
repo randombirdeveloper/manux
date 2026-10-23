@@ -56,6 +56,18 @@ class DatabaseServiceProvider extends ServiceProvider
             return $this->container->get(EntityManager::class);
         });
 
+        $this->container->singleton(\App\Application\Contracts\EntityReaderPortInterface::class, function () {
+            return $this->container->get(EntityManager::class);
+        });
+
+        $this->container->singleton(\App\Application\Contracts\EntityWriterPortInterface::class, function () {
+            return $this->container->get(EntityManager::class);
+        });
+
+        $this->container->singleton(\App\Application\Contracts\PivotGatewayPortInterface::class, function () {
+            return $this->container->get(EntityManager::class);
+        });
+
         $this->container->singleton(ValidationPresenceVerifierInterface::class, function () {
             return new OrmValidationPresenceVerifier($this->container->get(EntityStoreInterface::class));
         });

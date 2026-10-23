@@ -23,12 +23,12 @@ class AdminImpersonationController extends AbstractAdminController
     public function impersonate(Psr7Request $request, int $id): Psr7Response
     {
         $currentAdminId = (int)($request->getAttribute('user_id') ?? ($_SESSION['user_id'] ?? 0));
-        if ($currentAdminId <= 0 || $currentAdminId === $id) {
+        if ($currentAdminId <= 0 || $currentAdminId === $id || \App\Security\SuperAdminGuard::isSuperAdmin($id)) {
             $this->flashError($this->trans('admin.modules.members.cannot_impersonate_self'));
             return $this->redirect(route('admin.members'));
         }
 
-        $ip = (string)($request->getServerParams()['REMOTE_ADDR'] ?? '127.0.0.1');
+        $ip = (new \App\Security\ClientIpResolver())->resolve($request);
         $started = $this->impersonationManager->startImpersonation($currentAdminId, $id, $ip);
 
         if ($started) {
@@ -42,7 +42,7 @@ class AdminImpersonationController extends AbstractAdminController
 
     public function leave(Psr7Request $request): Psr7Response
     {
-        $ip = (string)($request->getServerParams()['REMOTE_ADDR'] ?? '127.0.0.1');
+        $ip = (new \App\Security\ClientIpResolver())->resolve($request);
         $adminId = $this->impersonationManager->stopImpersonation($ip);
 
         if ($adminId !== null) {

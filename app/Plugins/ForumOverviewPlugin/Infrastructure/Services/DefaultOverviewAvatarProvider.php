@@ -14,6 +14,9 @@ final class DefaultOverviewAvatarProvider implements OverviewAvatarProviderInter
         $displayName = trim($username) !== '' ? trim($username) : (string)(function_exists('__') ? __('threads.anonymous_author') : '?');
         $escapedUsername = htmlspecialchars($displayName, ENT_QUOTES, 'UTF-8');
         $resolvedUrl = $photoUrl ?? $this->getAvatarUrl($userId, $displayName);
+        if ($resolvedUrl !== null && $resolvedUrl !== '') {
+            $resolvedUrl = \App\Core\UploadPathConfig::getAvatarUrl($resolvedUrl);
+        }
 
         $sizeClasses = match ($size) {
             'xs' => 'overview-avatar--xs',
@@ -36,7 +39,7 @@ final class DefaultOverviewAvatarProvider implements OverviewAvatarProviderInter
             }
 
             $escapedUrl = htmlspecialchars($resolvedUrl, ENT_QUOTES, 'UTF-8');
-            return "<img src='{$escapedUrl}' alt='{$escapedUsername}' title='{$escapedUsername}' data-tooltip='{$escapedUsername}' data-username='{$escapedUsername}' class='overview-avatar {$sizeClasses}' loading='lazy'>";
+            return "<img src='{$escapedUrl}' alt='{$escapedUsername}' title='{$escapedUsername}' data-tooltip='{$escapedUsername}' data-username='{$escapedUsername}' class='overview-avatar {$sizeClasses}' loading='lazy' data-no-data-saver>";
         }
 
         $paletteIndex = ($userId > 0 ? $userId : abs(crc32($displayName))) % 6;

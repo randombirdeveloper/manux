@@ -56,4 +56,5 @@ return [
     'dns_resolution_failed' => 'Alan adı çözümlenemedi.',
     'private_ip_forbidden' => 'Özel ve yerel ağ adreslerine erişim yasaktır.',
     'given_data_invalid' => 'Verilen veriler geçersizdir.',
+    'invalid_image' => 'Yüklenen dosya geçerli bir görsel değil.',
 ];

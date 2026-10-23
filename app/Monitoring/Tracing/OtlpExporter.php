@@ -69,8 +69,17 @@ final class OtlpExporter
 
         $payload = (string)json_encode($this->formatOtlpPayload($spans));
 
-        if (!function_exists('curl_init')) {
-            return false;
+        if (!\App\Security\ShellGuard::isFunctionAvailable('curl_init') || !\App\Security\ShellGuard::isFunctionAvailable('curl_exec')) {
+            try {
+                $httpHeaders = array_merge([
+                    'Content-Type: application/json',
+                    'Content-Length: ' . strlen($payload),
+                ], $this->headers);
+                $response = (new \App\Infrastructure\Http\StreamHttpClient())->request('POST', $this->endpoint, $httpHeaders, $payload, 2);
+                return $response->statusCode >= 200 && $response->statusCode < 300;
+            } catch (Throwable) {
+                return false;
+            }
         }
 
         try {

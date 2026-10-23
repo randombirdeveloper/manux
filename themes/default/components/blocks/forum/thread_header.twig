@@ -1,0 +1,62 @@
+<div class='thread-header-card'>
+    <div class='thread-header-accent' aria-hidden='true'></div>
+    <div class='thread-header-top'>
+        <div class='thread-header-badges'>
+            {% if category_name != '' %}
+                <a href='{{ category_url }}' class='thread-category-badge' data-cat-color='{{ category_color }}'>
+                    <span class='thread-category-badge__dot'></span>
+                    <span>{{ category_name }}</span>
+                </a>
+            {% endif %}
+            {% if show_badges %}
+                {% if is_pinned %}
+                    <span class='thread-status-badge thread-status-badge--pinned'>
+                        <i class='fa-solid fa-thumbtack text-[11px]' aria-hidden='true'></i><span>{{ pinned_text }}</span>
+                    </span>
+                {% endif %}
+                {% if is_locked %}
+                    <span class='thread-status-badge thread-status-badge--locked'>
+                        <span class='thread-lock-icon' aria-hidden='true'><i class='fa-solid fa-lock'></i></span><span>{{ locked_text }}</span>
+                    </span>
+                {% endif %}
+                {% if is_solved %}
+                    <span class='thread-status-badge thread-status-badge--solved'>
+                        <i class='fa-solid fa-check text-[11px]' aria-hidden='true'></i><span>{{ solved_text }}</span>
+                    </span>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+    <h1 class='thread-header-title'>{{ thread_title }}</h1>
+    <div class='thread-header-meta'>
+        {% if author_id > 0 and author_url != '#' %}
+            <a href='{{ author_url }}' class='thread-header-meta__item thread-header-meta__author' data-user-card-hover data-user-id='{{ author_id }}'>
+                {{ author_avatar_html|raw }}
+                <span class='font-semibold'>{{ author_name }}</span>
+                {% if show_role %}<span class='postbit__user-badge text-[11px] font-medium ml-1'>{{ role_name }}</span>{% endif %}
+            </a>
+        {% else %}
+            <span class='thread-header-meta__item thread-header-meta__author'>
+                {{ author_avatar_html|raw }}
+                <span class='font-semibold'>{{ author_name }}</span>
+                {% if show_role %}<span class='postbit__user-badge text-[11px] font-medium ml-1'>{{ role_name }}</span>{% endif %}
+            </span>
+        {% endif %}
+        <span class='thread-header-meta__sep' aria-hidden='true'>&bull;</span>
+        <time datetime='{{ created_at_raw }}' class='thread-header-meta__item'>
+            <i class='fa-regular fa-calendar' aria-hidden='true'></i>
+            <span>{{ created_at }}</span>
+        </time>
+        <span class='thread-header-meta__sep' aria-hidden='true'>&bull;</span>
+        <span class='thread-header-meta__item'>
+            <i class='fa-regular fa-comments' aria-hidden='true'></i>
+            <span>{{ replies }} {{ replies_label }}</span>
+        </span>
+        <span class='thread-header-meta__sep' aria-hidden='true'>&bull;</span>
+        <span class='thread-header-meta__item'>
+            <i class='fa-regular fa-eye' aria-hidden='true'></i>
+            <span>{{ views }} {{ views_label }}</span>
+        </span>
+    </div>
+    {{ toolbar_html|raw }}
+</div>

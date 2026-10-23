@@ -164,6 +164,7 @@
 
     [data-mobile-sidebar-open="true"] .layout-sidebar__backdrop {
         opacity: 1;
+        visibility: visible;
         pointer-events: auto;
     }
 

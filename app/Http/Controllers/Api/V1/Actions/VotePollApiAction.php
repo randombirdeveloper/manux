@@ -27,6 +27,11 @@ final class VotePollApiAction
 
     public function execute(int $pollId, int $userId, array $optionIds): array
     {
+        $optionIds = array_values(array_unique(array_filter(
+            array_map('intval', $optionIds),
+            static fn (int $id): bool => $id > 0
+        )));
+
         $poll = $this->polls->find($pollId);
         if (!$poll instanceof Poll) {
             throw new HttpException(404, $this->translator->trans('errors.not_found'));

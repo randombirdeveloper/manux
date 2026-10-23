@@ -73,8 +73,8 @@ final class FeedBlogDetailsFetcher
         foreach ($rows as $row) {
             $postId = (int)$row['id'];
             $createdAt = (string)($row['published_at'] ?? $row['created_at']);
-            $authorName = (string)($row['author_name'] ?? (function_exists('__') ? __('feeds.guest', [], 'Misafir') : 'Misafir'));
-            $catName = (string)($row['category_name'] ?? (function_exists('__') ? __('feeds.source_blog', [], 'Blog') : 'Blog'));
+            $authorName = (string)($row['author_name'] ?? (function_exists('__') ? __('feeds.guest') : 'Guest'));
+            $catName = (string)($row['category_name'] ?? (function_exists('__') ? __('feeds.source_blog') : 'Blog'));
             $map[$postId] = [
                 'content_type' => 'blog', 'content_id' => $postId, 'thread_id' => 0,
                 'slug' => (string)$row['slug'], 'title' => (string)($row['title'] ?? ''),

@@ -147,16 +147,20 @@ final class DatabaseSearchService
         } elseif ($sort === 'oldest') {
             $dataQuery->orderBy('t.created_at', 'ASC')->orderBy('t.id', 'ASC');
         } else {
-            $escExact = addslashes(strtolower($exactQuery));
-            $escPhrase = addslashes($phraseQuery);
-            $escLike = addslashes($likeQuery);
-            $dataQuery->orderByRaw("(CASE
-                WHEN LOWER(t.title) = '{$escExact}' THEN 1
-                WHEN t.title LIKE '{$escPhrase}' THEN 2
-                WHEN t.title LIKE '{$escLike}' THEN 3
-                WHEN t.content LIKE '{$escLike}' THEN 4
-                ELSE 5
-            END) ASC, t.created_at DESC, t.id DESC");
+            $dataQuery->orderByRaw(
+                "(CASE
+                    WHEN LOWER(t.title) = :ord_exact THEN 1
+                    WHEN t.title LIKE :ord_phrase THEN 2
+                    WHEN t.title LIKE :ord_like THEN 3
+                    WHEN t.content LIKE :ord_like THEN 4
+                    ELSE 5
+                END) ASC, t.created_at DESC, t.id DESC",
+                [
+                    'ord_exact' => strtolower($exactQuery),
+                    'ord_phrase' => $phraseQuery,
+                    'ord_like' => $likeQuery,
+                ]
+            );
         }
 
         $rows = $dataQuery->limit($limit)->offset($offset)->get();

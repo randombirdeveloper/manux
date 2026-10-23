@@ -20,6 +20,10 @@
     bottom: calc(56px + env(safe-area-inset-bottom, 0px) + 12px);
 }
 
+body:has(#theme-customizer-toggle:not(.hidden)) .debug-toolbar-container {
+    right: 78px;
+}
+
 .debug-toolbar-trigger {
     pointer-events: auto;
     display: inline-flex;

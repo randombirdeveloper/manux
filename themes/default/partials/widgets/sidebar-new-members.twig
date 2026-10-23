@@ -12,12 +12,14 @@
         {% if (newMembersList is not empty) %}
             <div class="sidebar-members-list">
                 {% for mem in newMembersList %}
-                    {% set mId = (mem['id'] ?? 0) %}
-{% set mName = (mem['username'] ?? '') %}
-{% set mAvatar = (mem['avatar'] ?? '') %}
+                    {% set isObj = is_object(mem) %}
+{% set mId = isObj ? (mem.id ?? 0) : (mem['id'] ?? 0) %}
+{% set mName = isObj ? (mem.username ?? '') : (mem['username'] ?? '') %}
+{% set rawAvatar = isObj ? (mem.avatar ?? '') : (mem['avatar'] ?? '') %}
+{% set mAvatar = avatar_url(rawAvatar) %}
 {% set mUrl = route('user.profile', {'username': mName, 'id': mId}) %}
 {% set mInitials = mb_strtoupper(mb_substr(mName != '' ? mName : 'M', 0, 2, 'UTF-8'), 'UTF-8') %}
-{% set createdAt = (mem['created_at'] ?? '') %}
+{% set createdAt = isObj ? (mem.created_at ?? '') : (mem['created_at'] ?? '') %}
 {% set timeDiff = createdAt != '' ? (time() - strtotime(createdAt)) : 0 %}
 {% if timeDiff < 60 %}
 {% set timeStr = __('theme.time.just_now') %}

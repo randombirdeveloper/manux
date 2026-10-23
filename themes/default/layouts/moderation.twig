@@ -82,7 +82,7 @@
                 {% if (swalError is not empty) %}
                     <div data-swal-type="error" data-swal-title="{{ sanitize(__('admin.common.error')) }}" data-swal-text="{{ sanitize(is_array(swalError) ? implode(' ', swalError) : swalError) }}" class="hidden"></div>
                 {% endif %}
-                {{ render_content() }}
+                {{ (content is defined and content is not empty) ? content : render_content() }}
             </main>
         </div>
     </div>

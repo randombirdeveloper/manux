@@ -44,17 +44,11 @@ class CountdownComponent extends AbstractComponent
     public function render(array $props = [], array $slots = []): string
     {
         $p = $this->mergeProps($props);
-        $title = $this->sanitize((string)($p['title'] ?? ''));
-        $targetDate = $this->sanitize((string)($p['target_date'] ?? ''));
-        $description = $this->sanitize((string)($p['description'] ?? ''));
 
-        return "<div class='card p-6 mb-4 rounded-xl border border-border bg-surface text-center shadow-sm' data-countdown='{$targetDate}'>"
-            . "<h3 class='text-lg font-bold mb-2'>{$title}</h3>"
-            . "<p class='text-sm text-text-muted mb-4'>{$description}</p>"
-            . "<div class='inline-flex items-center justify-center gap-3 px-4 py-2 rounded-lg bg-surface-elevated font-mono text-primary font-bold text-base'>"
-            . "<i class='fa-solid fa-clock-rotate-left mr-1'></i>"
-            . "<span>{$targetDate}</span>"
-            . "</div>"
-            . "</div>";
+        return $this->renderView('theme.default.block.custom.countdown', [
+            'title' => $this->sanitize((string)($p['title'] ?? '')),
+            'targetDate' => $this->sanitize((string)($p['target_date'] ?? '')),
+            'description' => $this->sanitize((string)($p['description'] ?? '')),
+        ]);
     }
 }

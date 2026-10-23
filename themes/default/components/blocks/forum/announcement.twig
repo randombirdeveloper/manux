@@ -1,0 +1,22 @@
+<div class='panel forum-card community-widget' data-widget-id='announcement' data-component='announcement'>
+    <div class='panel__header'>
+        <h3 class='panel__title'>
+            <span class='panel__title-icon'><i class='fa-solid fa-bullhorn text-primary'></i></span>
+            <span>{{ title }}</span>
+        </h3>
+        <div class='panel__actions'>
+            {% if badge is not empty %}
+                <span class='badge badge--primary'>{{ badge }}</span>
+            {% endif %}
+            <button type='button' class='panel__collapse-btn' data-collapse-target='#{{ bodyId }}' aria-controls='{{ bodyId }}' data-collapse-storage='{{ storageKey }}' aria-expanded='true' aria-label='{{ collapseLabel }}' data-collapse-expand-label='{{ expandLabel }}' data-collapse-collapse-label='{{ collapseLabel }}'>
+                <i class='fa-solid fa-chevron-up panel__collapse-icon'></i>
+            </button>
+        </div>
+    </div>
+    <div id='{{ bodyId }}' class='panel__body'>
+        <p class='{{ textClass }}'>{{ content }}</p>
+        {% if isLong %}
+            <button type='button' class='community-widget__expand-btn' data-announcement-toggle aria-expanded='false' data-text-more='{{ readMoreText }}' data-text-less='{{ readLessText }}'><span>{{ readMoreText }}</span> <i class='fa-solid fa-chevron-down'></i></button>
+        {% endif %}
+    </div>
+</div>

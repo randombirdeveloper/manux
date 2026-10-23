@@ -9,7 +9,6 @@ use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Modules\Migration\Domain\Contract\MigrationIssueRepositoryInterface;
 use App\Modules\Migration\Domain\Model\MigrationIssue;
-use PDO;
 
 class DatabaseMigrationIssueRepository implements MigrationIssueRepositoryInterface
 {
@@ -65,33 +64,23 @@ class DatabaseMigrationIssueRepository implements MigrationIssueRepositoryInterf
 
     public function countCritical(string $runUuid): int
     {
-        $pdo = $this->connection?->getPdo();
-        if ($pdo instanceof PDO) {
-            $stmt = $pdo->prepare("SELECT COUNT(*) FROM migration_issues WHERE run_uuid = ? AND severity = 'critical'");
-            $stmt->execute([$runUuid]);
-            return (int)$stmt->fetchColumn();
-        }
-        return count($this->listByRun($runUuid, 'critical'));
+        return $this->entityStore->count(MigrationIssue::class, [
+            'run_uuid' => $runUuid,
+            'severity' => 'critical',
+        ]);
     }
 
     public function countWarnings(string $runUuid): int
     {
-        $pdo = $this->connection?->getPdo();
-        if ($pdo instanceof PDO) {
-            $stmt = $pdo->prepare("SELECT COUNT(*) FROM migration_issues WHERE run_uuid = ? AND severity = 'warning'");
-            $stmt->execute([$runUuid]);
-            return (int)$stmt->fetchColumn();
-        }
-        return count($this->listByRun($runUuid, 'warning'));
+        return $this->entityStore->count(MigrationIssue::class, [
+            'run_uuid' => $runUuid,
+            'severity' => 'warning',
+        ]);
     }
 
     public function acknowledgeAll(string $runUuid): void
     {
-        $pdo = $this->connection?->getPdo();
-        if ($pdo instanceof PDO) {
-            $stmt = $pdo->prepare("UPDATE migration_issues SET acknowledged = 1 WHERE run_uuid = ?");
-            $stmt->execute([$runUuid]);
-        }
+        $this->entityStore->updateWhere(MigrationIssue::class, ['acknowledged' => true], ['run_uuid' => $runUuid]);
     }
 
     public function deleteByRun(string $runUuid): void

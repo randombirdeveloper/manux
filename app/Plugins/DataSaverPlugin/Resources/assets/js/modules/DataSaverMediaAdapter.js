@@ -119,6 +119,7 @@ export function restoreMediaElements(scope, updateCounterFn) {
     const root = (scope && typeof scope.querySelectorAll === 'function') ? scope : document;
     const adaptedImages = queryIncludingRoot(root, 'img[data-data-saver-adapted], img[data-src], img[data-original-srcset], video[data-src], audio[data-src], iframe[data-src], [data-bg-image], [data-bg-image-style], [data-saver-href], [data-saver-input-image][data-src], .data-saver-media, img[data-saver-deferred], [data-saver-avatar-deferred] img, [data-saver-category-deferred] img');
     adaptedImages.forEach(el => {
+        if (isExemptMedia(el)) return;
         const card = el.previousElementSibling?.classList?.contains('data-saver-image-card')
             ? el.previousElementSibling
             : null;

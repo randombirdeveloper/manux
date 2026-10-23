@@ -22,19 +22,20 @@ class CollectionItemActionHandler
 
     public function addItem(Psr7Request $request): Psr7Response
     {
-        $user = $_SESSION['user'] ?? null;
+        $user = $this->resolveUser($request);
         if ($user === null) {
-            return $this->json(['error' => __('media.errors.unauthorized')], 401);
+            return $this->json(['error' => __('media.errors.unauthorized'), 'message' => __('media.errors.unauthorized')], 401);
         }
 
         $id = (int)($request->getAttribute('id') ?? ($request->getQueryParams()['id'] ?? 0));
         $list = $this->listRepo->findById($id);
         if ($list === null) {
-            return $this->json(['error' => __('media.errors.list_not_found')], 404);
+            return $this->json(['error' => __('media.errors.list_not_found'), 'message' => __('media.errors.list_not_found')], 404);
         }
 
-        if (!$this->policyService->canManageCustomList((int)$user['id'], (int)$user['role_id'], $list)) {
-            return $this->json(['error' => __('media.errors.unauthorized')], 403);
+        $roleId = isset($user['role_id']) ? (int)$user['role_id'] : null;
+        if (!$this->policyService->canManageCustomList((int)$user['id'], $roleId, $list)) {
+            return $this->json(['error' => __('media.errors.unauthorized'), 'message' => __('media.errors.unauthorized')], 403);
         }
 
         $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
@@ -45,51 +46,53 @@ class CollectionItemActionHandler
             $item = $this->collectionService->addItem((int)$user['id'], $id, $mediaItemId, $notes);
             return $this->json(['success' => true, 'item_id' => $item->getId()]);
         } catch (Throwable $e) {
-            return $this->json(['error' => $e->getMessage()], 400);
+            return $this->json(['error' => $e->getMessage(), 'message' => $e->getMessage()], 400);
         }
     }
 
     public function removeItem(Psr7Request $request): Psr7Response
     {
-        $user = $_SESSION['user'] ?? null;
+        $user = $this->resolveUser($request);
         if ($user === null) {
-            return $this->json(['error' => __('media.errors.unauthorized')], 401);
+            return $this->json(['error' => __('media.errors.unauthorized'), 'message' => __('media.errors.unauthorized')], 401);
         }
 
         $id = (int)($request->getAttribute('id') ?? ($request->getQueryParams()['id'] ?? 0));
         $mediaItemId = (int)($request->getAttribute('mediaItemId') ?? ($request->getQueryParams()['mediaItemId'] ?? 0));
         $list = $this->listRepo->findById($id);
         if ($list === null) {
-            return $this->json(['error' => __('media.errors.list_not_found')], 404);
+            return $this->json(['error' => __('media.errors.list_not_found'), 'message' => __('media.errors.list_not_found')], 404);
         }
 
-        if (!$this->policyService->canManageCustomList((int)$user['id'], (int)$user['role_id'], $list)) {
-            return $this->json(['error' => __('media.errors.unauthorized')], 403);
+        $roleId = isset($user['role_id']) ? (int)$user['role_id'] : null;
+        if (!$this->policyService->canManageCustomList((int)$user['id'], $roleId, $list)) {
+            return $this->json(['error' => __('media.errors.unauthorized'), 'message' => __('media.errors.unauthorized')], 403);
         }
 
         try {
             $this->collectionService->removeItem((int)$user['id'], $id, $mediaItemId);
             return $this->json(['success' => true]);
         } catch (Throwable $e) {
-            return $this->json(['error' => $e->getMessage()], 400);
+            return $this->json(['error' => $e->getMessage(), 'message' => $e->getMessage()], 400);
         }
     }
 
     public function reorder(Psr7Request $request): Psr7Response
     {
-        $user = $_SESSION['user'] ?? null;
+        $user = $this->resolveUser($request);
         if ($user === null) {
-            return $this->json(['error' => __('media.errors.unauthorized')], 401);
+            return $this->json(['error' => __('media.errors.unauthorized'), 'message' => __('media.errors.unauthorized')], 401);
         }
 
         $id = (int)($request->getAttribute('id') ?? ($request->getQueryParams()['id'] ?? 0));
         $list = $this->listRepo->findById($id);
         if ($list === null) {
-            return $this->json(['error' => __('media.errors.list_not_found')], 404);
+            return $this->json(['error' => __('media.errors.list_not_found'), 'message' => __('media.errors.list_not_found')], 404);
         }
 
-        if (!$this->policyService->canManageCustomList((int)$user['id'], (int)$user['role_id'], $list)) {
-            return $this->json(['error' => __('media.errors.unauthorized')], 403);
+        $roleId = isset($user['role_id']) ? (int)$user['role_id'] : null;
+        if (!$this->policyService->canManageCustomList((int)$user['id'], $roleId, $list)) {
+            return $this->json(['error' => __('media.errors.unauthorized'), 'message' => __('media.errors.unauthorized')], 403);
         }
 
         $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
@@ -99,8 +102,26 @@ class CollectionItemActionHandler
             $this->collectionService->reorderItems((int)$user['id'], $id, $orderedIds);
             return $this->json(['success' => true]);
         } catch (Throwable $e) {
-            return $this->json(['error' => $e->getMessage()], 400);
+            return $this->json(['error' => $e->getMessage(), 'message' => $e->getMessage()], 400);
         }
+    }
+
+    private function resolveUser(Psr7Request $request): ?array
+    {
+        $sessionUser = $_SESSION['user'] ?? null;
+        if (is_array($sessionUser) && !empty($sessionUser['id'])) {
+            return $sessionUser;
+        }
+
+        $authUserId = (int)($request->getAttribute('auth_user_id') ?? ($_SESSION['user_id'] ?? 0));
+        if ($authUserId > 0) {
+            return [
+                'id' => $authUserId,
+                'role_id' => isset($_SESSION['role_id']) ? (int)$_SESSION['role_id'] : null,
+            ];
+        }
+
+        return null;
     }
 
     private function json(array $data, int $status = 200): Psr7Response

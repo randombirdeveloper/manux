@@ -33,7 +33,7 @@ final class ApplicationBootstrap
         $router = new Router($container);
         $container->instance(Router::class, $router);
 
-        $bootCoordinator = new AppBootCoordinator($base);
+        $bootCoordinator = new AppBootCoordinator(rootDir: $base, container: $container, router: $router);
         $bootCoordinator->boot($container, $router);
 
         $pipelineFactory = new PipelineFactory($container);
@@ -52,7 +52,7 @@ final class ApplicationBootstrap
         $container = new Container();
         $container->loadCompiledCache();
 
-        $bootCoordinator = new AppBootCoordinator($base);
+        $bootCoordinator = new AppBootCoordinator(rootDir: $base, container: $container);
         $bootCoordinator->boot($container);
 
         return new ConsoleKernel($container);
@@ -98,6 +98,7 @@ final class ApplicationBootstrap
     public static function initializeCore(): void
     {
         if (!self::$bootstrapped) {
+            \App\Security\Session\SessionConfigurator::configure();
             GlobalErrorHandler::register();
             Config::load(Path::config());
             self::$bootstrapped = true;

@@ -46,7 +46,7 @@ class ThemeResolutionService
             }
         }
 
-        $cookieMode = $_COOKIE['theme_mode'] ?? null;
+        $cookieMode = $_COOKIE['theme_mode'] ?? ($_COOKIE['admin_theme_mode'] ?? null);
         if (is_string($cookieMode)) {
             $cleanCookieMode = strtolower(trim($cookieMode));
             if (in_array($cleanCookieMode, ['dark', 'light', 'midnight', 'ocean'], true)) {
@@ -71,16 +71,16 @@ class ThemeResolutionService
             $userPrefsRepo = $this->userPrefs ?? (function_exists('app') && app()->has(UserThemePreferenceRepositoryInterface::class) ? app(UserThemePreferenceRepositoryInterface::class) : null);
             if ($userPrefsRepo !== null) {
                 $prefs = $userPrefsRepo->getPreferences($userId, $tenantId, $themeName);
-                if (!empty($prefs['accent']) && (in_array($prefs['accent'], ['crimson', 'emerald', 'indigo', 'amber', 'cyan'], true) || preg_match('/^#[0-9a-fA-F]{6}$/', (string)$prefs['accent']))) {
+                if (!empty($prefs['accent']) && (in_array($prefs['accent'], ['crimson', 'emerald', 'indigo', 'amber', 'cyan', 'blue', 'sky', 'violet', 'teal', 'slate'], true) || preg_match('/^#[0-9a-fA-F]{6}$/', (string)$prefs['accent']))) {
                     return (string)$prefs['accent'];
                 }
             }
         }
 
-        $cookieAccent = $_COOKIE['theme_accent'] ?? null;
+        $cookieAccent = $_COOKIE['theme_accent'] ?? ($_COOKIE['admin_theme_accent'] ?? null);
         if (is_string($cookieAccent)) {
             $cleanCookieAccent = strtolower(trim($cookieAccent));
-            if (in_array($cleanCookieAccent, ['crimson', 'emerald', 'indigo', 'amber', 'cyan'], true) || preg_match('/^#[0-9a-fA-F]{6}$/', $cleanCookieAccent)) {
+            if (in_array($cleanCookieAccent, ['crimson', 'emerald', 'indigo', 'amber', 'cyan', 'blue', 'sky', 'violet', 'teal', 'slate'], true) || preg_match('/^#[0-9a-fA-F]{6}$/', $cleanCookieAccent)) {
                 return $cleanCookieAccent;
             }
         }
@@ -108,7 +108,7 @@ class ThemeResolutionService
             }
         }
 
-        $cookiePreset = $_COOKIE['theme_font_preset'] ?? null;
+        $cookiePreset = $_COOKIE['theme_font_preset'] ?? ($_COOKIE['admin_font_preset'] ?? null);
         if (is_string($cookiePreset)) {
             $cleanCookiePreset = strtolower(trim($cookiePreset));
             if (in_array($cleanCookiePreset, ['modern', 'jakarta', 'editorial'], true)) {

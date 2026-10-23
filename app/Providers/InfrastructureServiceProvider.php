@@ -62,6 +62,18 @@ final class InfrastructureServiceProvider extends ServiceProvider implements Ext
 
         $this->container->singleton(HttpClientInterface::class, CurlHttpClient::class);
 
+        $this->container->singleton(\App\Application\Contracts\CaptchaProviderInterface::class, function (Container $c) {
+            $driver = strtolower(trim((string)($_ENV['CAPTCHA_DRIVER'] ?? 'native')));
+            $secret = trim((string)($_ENV['HCAPTCHA_SECRET'] ?? ''));
+            $verifyUrl = trim((string)($_ENV['HCAPTCHA_VERIFY_URL'] ?? 'https://hcaptcha.com/siteverify'));
+
+            if ($driver !== 'native' && $secret !== '') {
+                return new \App\Security\CaptchaVerifier($secret, $verifyUrl, $c->get(HttpClientInterface::class));
+            }
+
+            return \App\Security\CaptchaVerifier::createNative();
+        });
+
         $this->container->singleton(FilesystemInterface::class, function () {
             $config = (array)Config::get('filesystems', []);
             $disks = is_array($config['disks'] ?? null) ? $config['disks'] : [];

@@ -1,0 +1,154 @@
+{% set user = user ?? null %}
+{% set currentUserId = (currentUserId ?? (current_user_id() ?? 0)) %}
+{% set profileUserId = (user.id ?? 0) %}
+{% set isSelf = (isSelf ?? (currentUserId > 0 and currentUserId == profileUserId)) %}
+{% set externalMediaAccounts = is_array(externalMediaAccounts ?? null) ? externalMediaAccounts : [] %}
+{% set userMediaLists = is_array(userMediaLists ?? null) ? userMediaLists : [] %}
+{% set csrfToken = (csrfToken ?? csrf_token()) %}
+
+<div class="external-lists-container space-y-6" data-external-lists-root data-user-id="{{ profileUserId }}">
+    {% if userMediaLists is not empty %}
+        <div class="media-discovery-grid">
+            {% for card in userMediaLists %}
+                {% include '@media/lists/partials/card.twig' with {'card': card, 'isLoggedIn': currentUserId > 0} %}
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if isSelf %}
+        <div class="card p-4 space-y-3 border border-subtle rounded-2xl">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+                <h3 class="text-sm font-bold flex items-center gap-2 m-0">
+                    <i class="fa-solid fa-link text-primary"></i>
+                    <span>{{ sanitize(__('theme.profile.external_accounts_title')) }}</span>
+                </h3>
+                {% if externalMediaAccounts is not empty %}
+                    <button type="button" class="btn btn--ghost btn--sm" data-external-list-sync-all data-endpoint="{{ sanitize(endpoint_url('api.v1.post.user.external_lists.sync')) }}">
+                        <i class="fa-solid fa-rotate"></i>
+                        <span>{{ sanitize(__('theme.profile.external_account_sync_btn')) }}</span>
+                    </button>
+                {% endif %}
+            </div>
+            <form class="flex flex-wrap items-center gap-2" method="post" action="{{ sanitize(endpoint_url('api.v1.post.user.external_lists.link')) }}" data-external-list-link-form>
+                <input type="hidden" name="_csrf" value="{{ sanitize(csrfToken) }}">
+                <select name="provider" class="form-input form-select w-auto" aria-label="{{ sanitize(__('theme.profile.external_platform_label')) }}">
+                    <option value="anilist">{{ sanitize(__('theme.profile.platform_anilist')) }}</option>
+                    <option value="kitsu">{{ sanitize(__('theme.profile.platform_kitsu')) }}</option>
+                    <option value="myanimelist">{{ sanitize(__('theme.profile.platform_myanimelist')) }}</option>
+                </select>
+                <input type="text" name="username" class="form-input flex-1 min-w-[200px]" placeholder="{{ sanitize(__('theme.profile.external_account_placeholder')) }}" required>
+                <button type="submit" class="btn btn--primary btn--sm" data-external-list-submit>
+                    <i class="fa-solid fa-plug"></i>
+                    <span>{{ sanitize(__('theme.profile.external_account_link_btn')) }}</span>
+                </button>
+            </form>
+        </div>
+    {% endif %}
+
+    {% if externalMediaAccounts is empty and userMediaLists is empty %}
+        {{ render_status_card({
+            'variant': 'neutral',
+            'icon': 'fa-solid fa-film',
+            'title': __('theme.profile.no_external_lists'),
+            'message': __('theme.profile.no_external_lists_desc')
+        }) }}
+    {% elseif externalMediaAccounts is not empty %}
+        {% for providerKey, account in externalMediaAccounts %}
+            {% set providerLabel = (account.label ?? providerKey) %}
+            {% set providerIcon = (account.icon ?? 'fa-solid fa-film') %}
+            {% set badgeClass = (account.badge_class ?? 'badge--primary') %}
+            {% set extUsername = (account.username ?? '') %}
+            {% set profileUrl = (account.profile_url ?? '#') %}
+            {% set animeCount = (account.anime_count ?? 0) %}
+            {% set mangaCount = (account.manga_count ?? 0) %}
+            {% set meanScore = (account.mean_score ?? 0) %}
+            {% set daysWatched = (account.days_watched ?? 0) %}
+            {% set animeList = is_array(account.anime_list ?? null) ? account.anime_list : [] %}
+            {% set mangaList = is_array(account.manga_list ?? null) ? account.manga_list : [] %}
+
+            <div class="card p-5 space-y-4 border border-subtle rounded-2xl" data-external-provider-card="{{ sanitize(providerKey) }}">
+                <div class="flex items-center justify-between flex-wrap gap-3 border-b border-subtle pb-3">
+                    <div class="flex items-center gap-3">
+                        <span class="badge {{ sanitize(badgeClass) }} flex items-center gap-1.5">
+                            <i class="{{ sanitize(providerIcon) }}"></i>
+                            <span>{{ sanitize(providerLabel) }}</span>
+                        </span>
+                        <a href="{{ sanitize(profileUrl) }}" target="_blank" rel="noopener noreferrer" class="font-mono text-sm font-semibold text-primary hover:underline">
+                            @{{ sanitize(extUsername) }}
+                        </a>
+                    </div>
+                    <div class="flex items-center gap-4 text-xs text-muted flex-wrap">
+                        <span><strong>{{ animeCount }}</strong> {{ sanitize(__('theme.profile.anime_label')) }}</span>
+                        <span><strong>{{ mangaCount }}</strong> {{ sanitize(__('theme.profile.manga_label')) }}</span>
+                        <span><i class="fa-solid fa-star text-warning"></i> <strong>{{ meanScore }}</strong> {{ sanitize(__('theme.profile.mean_score')) }}</span>
+                        <span><i class="fa-solid fa-clock text-info"></i> <strong>{{ daysWatched }}</strong> {{ sanitize(__('theme.profile.days_watched')) }}</span>
+                        {% if isSelf %}
+                            <button type="button" class="btn btn--ghost btn--xs text-danger" data-external-list-unlink="{{ sanitize(providerKey) }}" data-endpoint="{{ sanitize(endpoint_url('api.v1.post.user.external_lists.unlink')) }}">
+                                <i class="fa-solid fa-unlink"></i>
+                                <span>{{ sanitize(__('theme.profile.external_account_unlink_btn')) }}</span>
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if animeList is not empty %}
+                    <div class="space-y-2">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-muted m-0">
+                            <i class="fa-solid fa-tv mr-1"></i>{{ sanitize(providerLabel) }} — {{ sanitize(__('theme.profile.anime_list')) }}
+                        </h4>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                            {% for item in animeList %}
+                                <a href="{{ sanitize(item.url ?? profileUrl) }}" target="_blank" rel="noopener noreferrer" class="group block rounded-xl overflow-hidden border border-subtle bg-surface-alt p-2 space-y-1.5 no-underline hover:border-primary transition-all">
+                                    {% if (item.cover_image ?? '') != '' %}
+                                        <img src="{{ sanitize(item.cover_image) }}" alt="{{ sanitize(item.title ?? __('theme.profile.anime_label')) }}" class="w-full h-32 object-cover rounded-lg" loading="lazy">
+                                    {% endif %}
+                                    <div class="text-xs font-semibold truncate text-main">{{ sanitize(item.title ?? __('theme.profile.untitled_media')) }}</div>
+                                    <div class="flex items-center justify-between text-[11px] text-muted">
+                                        <span class="uppercase">{{ sanitize(item.status ?? 'watching') }}</span>
+                                        <span>
+                                            {% if (item.progress ?? 0) > 0 %}
+                                                {{ item.progress }}{% if (item.total ?? 0) > 0 %}/{{ item.total }}{% endif %}
+                                            {% endif %}
+                                            {% if (item.score ?? 0) > 0 %}
+                                                <i class="fa-solid fa-star text-warning ml-1"></i>{{ item.score }}
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% if mangaList is not empty %}
+                    <div class="space-y-2 pt-2">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-muted m-0">
+                            <i class="fa-solid fa-book-open mr-1"></i>{{ sanitize(providerLabel) }} — {{ sanitize(__('theme.profile.manga_list')) }}
+                        </h4>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                            {% for item in mangaList %}
+                                <a href="{{ sanitize(item.url ?? profileUrl) }}" target="_blank" rel="noopener noreferrer" class="group block rounded-xl overflow-hidden border border-subtle bg-surface-alt p-2 space-y-1.5 no-underline hover:border-primary transition-all">
+                                    {% if (item.cover_image ?? '') != '' %}
+                                        <img src="{{ sanitize(item.cover_image) }}" alt="{{ sanitize(item.title ?? __('theme.profile.manga_label')) }}" class="w-full h-32 object-cover rounded-lg" loading="lazy">
+                                    {% endif %}
+                                    <div class="text-xs font-semibold truncate text-main">{{ sanitize(item.title ?? __('theme.profile.untitled_media')) }}</div>
+                                    <div class="flex items-center justify-between text-[11px] text-muted">
+                                        <span class="uppercase">{{ sanitize(item.status ?? 'reading') }}</span>
+                                        <span>
+                                            {% if (item.progress ?? 0) > 0 %}
+                                                {{ item.progress }}{% if (item.total ?? 0) > 0 %}/{{ item.total }}{% endif %}
+                                            {% endif %}
+                                            {% if (item.score ?? 0) > 0 %}
+                                                <i class="fa-solid fa-star text-warning ml-1"></i>{{ item.score }}
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>

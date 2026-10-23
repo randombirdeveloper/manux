@@ -18,6 +18,8 @@ final readonly class HeadViewModel
     public string $themeAccent;
     public string $accentClass;
     public string $fontPreset;
+    public string $categoryViewMode;
+    public string $threadsViewMode;
     public string $csrfToken;
     public int $currentUserId;
     public int $tenantId;
@@ -44,10 +46,16 @@ final readonly class HeadViewModel
         $this->currentUserId = $userId ?? (int)($_SESSION['user_id'] ?? ($_SESSION['user']['id'] ?? ($_SESSION['auth_user_id'] ?? 0)));
         $this->tenantId = $tenantId ?? (int)($_SESSION['tenant_id'] ?? 0);
 
-        $themeDefaults = $resolver->resolveThemeDefaults((string)$this->tenantId, $this->currentUserId > 0 ? $this->currentUserId : null);
+        $resolvedTenantId = $this->tenantId > 0 ? (string)$this->tenantId : 'default';
+        $themeDefaults = $resolver->resolveThemeDefaults($resolvedTenantId, $this->currentUserId > 0 ? $this->currentUserId : null);
         $this->themeMode = (string)($themeDefaults['mode'] ?? 'dark');
         $this->themeAccent = (string)($themeDefaults['accent'] ?? 'crimson');
         $this->fontPreset = (string)($themeDefaults['font_preset'] ?? 'modern');
+
+        $rawCatMode = (string)($_COOKIE['category_view_mode'] ?? '');
+        $this->categoryViewMode = ($rawCatMode === 'single' || $rawCatMode === 'list') ? 'single' : 'double';
+        $rawThreadsMode = (string)($_COOKIE['threads_view_mode'] ?? '');
+        $this->threadsViewMode = $rawThreadsMode === 'double' ? 'double' : 'single';
 
         $isCustomHex = (bool)preg_match('/^#[0-9a-fA-F]{6}$/', $this->themeAccent);
         $this->accentClass = $isCustomHex ? 'accent-custom' : 'accent-' . preg_replace('/[^a-zA-Z0-9_-]/', '', $this->themeAccent);

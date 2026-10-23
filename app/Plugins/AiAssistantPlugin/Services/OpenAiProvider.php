@@ -15,9 +15,10 @@ final class OpenAiProvider extends AbstractHttpAiProvider
 
     protected function complete(string $prompt): string
     {
+        $endpoint = $this->validateEndpointUrl((string)($this->config['endpoint'] ?? 'https://api.openai.com/v1/chat/completions'), false);
         $response = $this->http->request(
             'POST',
-            (string)($this->config['endpoint'] ?? 'https://api.openai.com/v1/chat/completions'),
+            $endpoint,
             ['Authorization: Bearer ' . $this->requireValue('api_key'), 'Content-Type: application/json'],
             json_encode([
                 'model' => (string)($this->config['model'] ?? 'gpt-4o-mini'),

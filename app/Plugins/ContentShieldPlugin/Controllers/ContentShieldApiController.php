@@ -64,6 +64,24 @@ final class ContentShieldApiController
 
     public function actionIncident(ServerRequestInterface $request, array $vars): ResponseInterface
     {
+        $userId = (int)($request->getAttribute('auth_user_id')
+            ?? $request->getAttribute('user_id')
+            ?? ($_SESSION['user_id'] ?? $_SESSION['admin_user_id'] ?? 0));
+        if ($userId <= 0) {
+            return Response::json(['error' => __('auth.unauthorized')], 401);
+        }
+
+        $roleId = (int)($request->getAttribute('role_id') ?? ($_SESSION['role_id'] ?? ($_SESSION['user']['role_id'] ?? 0)));
+        $isMod = in_array($roleId, [1, 3], true)
+            || (function_exists('current_user_has_capability') && (
+                current_user_has_capability(\App\Domain\Enums\SystemCapability::MODERATION_VIEW, $userId)
+                || current_user_has_capability(\App\Domain\Enums\SystemCapability::REVIEW_MODERATION, $userId)
+                || current_user_has_capability(\App\Domain\Enums\SystemCapability::ADMIN_ACCESS, $userId)
+            ));
+        if (!$isMod) {
+            return Response::json(['error' => __('auth.forbidden')], 403);
+        }
+
         $tenantId = (string)($request->getAttribute('tenant_id') ?? 'default');
         $id = (int)($vars['id'] ?? 0);
         $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];

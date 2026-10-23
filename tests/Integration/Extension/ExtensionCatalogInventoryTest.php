@@ -13,13 +13,13 @@ use PHPUnit\Framework\TestCase;
 
 final class ExtensionCatalogInventoryTest extends TestCase
 {
-    public function testManifestDiscoveryDiscoversAll102UnifiedPackages(): void
+    public function testManifestDiscoveryDiscoversAll101UnifiedPackages(): void
     {
         $sources = (new ExtensionSourceFactory())->createSources();
         $discovery = new ManifestDiscoveryService($sources);
         $manifests = $discovery->discover();
 
-        self::assertCount(102, $manifests, 'Catalog must discover all 102 unified packages.');
+        self::assertCount(101, $manifests, 'Catalog must discover all 101 unified packages.');
 
         $catalog = new ExtensionCatalog();
         $validator = new ManifestValidator(null, true, true);
@@ -43,12 +43,12 @@ final class ExtensionCatalogInventoryTest extends TestCase
             $types[$type] = ($types[$type] ?? 0) + 1;
         }
 
-        self::assertSame(102, $catalog->count());
+        self::assertSame(101, $catalog->count());
         self::assertArrayHasKey('plugin', $types);
         self::assertArrayHasKey('theme', $types);
         self::assertArrayHasKey('module', $types);
         self::assertArrayHasKey('platform', $types);
-        self::assertSame(3, $types['theme']);
+        self::assertSame(1, $types['theme']);
     }
 
     public function testCatalogHasNoDuplicateIds(): void
@@ -64,6 +64,6 @@ final class ExtensionCatalogInventoryTest extends TestCase
             $ids[$id] = true;
         }
 
-        self::assertCount(102, $ids);
+        self::assertCount(101, $ids);
     }
 }

@@ -122,10 +122,10 @@
 {% set rawAvatarUrl = true ? current_user_avatar() : current_user_avatar() %}
 {% set userAvatarUrl = sanitize(rawAvatarUrl) %}
 {% set userAvatarBtnHtml = userAvatarUrl != ''
-    ? '<img src=\\"' ~ (userAvatarUrl) ~ '\\" alt=\\"' ~ (currentUsername) ~ '\\" class=\\"w-full h-full object-cover rounded-lg admin-avatar\\" data-no-data-saver=\\"true\\" />'
+    ? '<img src="' ~ (userAvatarUrl) ~ '" alt="' ~ (currentUsername) ~ '" class="w-full h-full object-cover rounded-lg admin-avatar" data-no-data-saver="true" />'
     : userInitials %}
 {% set userAvatarDropHtml = userAvatarUrl != ''
-    ? '<img src=\\"' ~ (userAvatarUrl) ~ '\\" alt=\\"' ~ (currentUsername) ~ '\\" class=\\"w-full h-full object-cover rounded-xl admin-avatar\\" data-no-data-saver=\\"true\\" />'
+    ? '<img src="' ~ (userAvatarUrl) ~ '" alt="' ~ (currentUsername) ~ '" class="w-full h-full object-cover rounded-xl admin-avatar" data-no-data-saver="true" />'
     : userInitials %}
         <div class="relative pl-2 border-l border-dark-border h-10 flex items-center" id="header-user-container">
             <button type="button" id="header-user-toggle" aria-label="{{ sanitize(__('admin.header.user_menu')) }}" aria-expanded="false" aria-controls="header-user-dropdown" class="admin-user-button">

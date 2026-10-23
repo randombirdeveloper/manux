@@ -56,7 +56,7 @@ class AlertComponent extends AbstractComponent
         ];
     }
 
-    public function render(array $props = [], array $slots = []): string
+    public function resolveContext(array $props = [], array $slots = []): array
     {
         $p = $this->mergeProps($props);
 
@@ -77,57 +77,35 @@ class AlertComponent extends AbstractComponent
         }
 
         $titleText = (string)($p['title'] ?? '');
-        $titleHtml = '';
-        if ($titleText !== '') {
-            $titleHtml = "<h4 class='status-card__title'>{$this->sanitize($titleText)}</h4>";
-        }
-
         $messageId = trim((string)($p['messageId'] ?? $p['message_id'] ?? ''));
         $msgIdAttr = $messageId !== '' ? " id='{$this->sanitize($messageId)}'" : '';
-
         $messageRaw = (string)($p['message'] ?? '');
-        $messageHtml = '';
-        if ($messageRaw !== '' || $titleText === '' || $messageId !== '') {
-            $messageHtml = "<div{$msgIdAttr} class='status-card__message'>{$this->sanitize($messageRaw)}</div>";
-        }
-
+        $showMessage = ($messageRaw !== '' || $titleText === '' || $messageId !== '');
         $secondaryRaw = (string)($p['secondaryText'] ?? $p['secondary_text'] ?? '');
-        $secondaryHtml = '';
-        if ($secondaryRaw !== '') {
-            $secondaryHtml = "<div class='status-card__secondary'>{$this->sanitize($secondaryRaw)}</div>";
-        }
 
         $actions = $p['actions'] ?? [];
-        $actionsHtml = '';
+        $actionItems = [];
+        $actionsRawHtml = '';
         if (is_array($actions) && !empty($actions)) {
-            $renderedActions = [];
             foreach ($actions as $action) {
                 if (is_string($action)) {
-                    $renderedActions[] = $action;
+                    $actionItems[] = ['raw' => $action];
                     continue;
                 }
                 if (is_array($action)) {
-                    $label = $this->sanitize((string)($action['label'] ?? ''));
-                    $url = $this->sanitize((string)($action['url'] ?? '#'));
-                    $btnClass = $this->sanitize((string)($action['class'] ?? 'btn btn--sm btn--primary'));
-                    $iconAttr = !empty($action['icon']) ? "<i class='{$this->sanitize((string)$action['icon'])} mr-1.5' aria-hidden='true'></i>" : '';
-                    $renderedActions[] = "<a href='{$url}' class='{$btnClass}'>{$iconAttr}{$label}</a>";
+                    $actionItems[] = [
+                        'label' => $this->sanitize((string)($action['label'] ?? '')),
+                        'url' => $this->sanitize((string)($action['url'] ?? '#')),
+                        'btnClass' => $this->sanitize((string)($action['class'] ?? 'btn btn--sm btn--primary')),
+                        'icon' => !empty($action['icon']) ? $this->sanitize((string)$action['icon']) : '',
+                    ];
                 }
             }
-            if (!empty($renderedActions)) {
-                $actionsHtml = "<div class='status-card__actions'>" . implode('', $renderedActions) . "</div>";
-            }
         } elseif (is_string($actions) && trim($actions) !== '') {
-            $actionsHtml = "<div class='status-card__actions'>{$actions}</div>";
+            $actionsRawHtml = $actions;
         }
 
         $dismissible = !empty($p['dismissible']);
-        $closeHtml = '';
-        if ($dismissible) {
-            $closeLabel = sanitize((string)__('theme.search.clear'));
-            $closeHtml = "<button type='button' class='status-card__close' aria-label='{$closeLabel}' data-dismiss='alert'><i class='fa-solid fa-xmark'></i></button>";
-        }
-
         $isCompact = !empty($p['compact']);
         $isMinimal = !empty($p['minimal']);
         $hasMotion = !empty($p['motion']);
@@ -175,18 +153,26 @@ class AlertComponent extends AbstractComponent
             }
         }
 
-        return "<div{$idAttr} class='{$classAttr}' role='{$this->sanitize($role)}'{$extraAttrs}>
-            <div class='status-card__icon-wrap' aria-hidden='true'>
-                <i class='{$this->sanitize($iconClass)}'></i>
-            </div>
-            <div class='status-card__content'>
-                {$titleHtml}
-                {$messageHtml}
-                {$secondaryHtml}
-            </div>
-            {$actionsHtml}
-            {$closeHtml}
-        </div>";
+        return array_merge(parent::resolveContext($props, $slots), [
+            'idAttr' => $idAttr,
+            'classAttr' => $classAttr,
+            'role' => $role,
+            'extraAttrs' => $extraAttrs,
+            'iconClass' => $iconClass,
+            'titleText' => $titleText,
+            'showMessage' => $showMessage,
+            'msgIdAttr' => $msgIdAttr,
+            'messageRaw' => $messageRaw,
+            'secondaryRaw' => $secondaryRaw,
+            'actionItems' => $actionItems,
+            'actionsRawHtml' => $actionsRawHtml,
+            'dismissible' => $dismissible,
+            'closeLabel' => (string)__('theme.search.clear'),
+        ]);
+    }
+
+    public function render(array $props = [], array $slots = []): string
+    {
+        return $this->renderView('theme.default.block.core.alert', $this->resolveContext($props, $slots));
     }
 }
-

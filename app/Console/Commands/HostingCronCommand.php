@@ -5,19 +5,19 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Console\CommandInterface;
-use App\Queue\AckableQueueInterface;
 use App\Queue\QueueInterface;
-use App\Queue\Worker;
 use App\Queue\drivers\FileQueueDriver;
-use Throwable;
+use App\Services\System\HostingTaskRunner;
 
 final class HostingCronCommand implements CommandInterface
 {
     private QueueInterface $queue;
+    private ?HostingTaskRunner $runner;
 
-    public function __construct(?QueueInterface $queue = null)
+    public function __construct(?QueueInterface $queue = null, ?HostingTaskRunner $runner = null)
     {
         $this->queue = $queue ?? (function_exists('app') && app()->has(QueueInterface::class) ? app(QueueInterface::class) : new FileQueueDriver());
+        $this->runner = $runner;
     }
 
     public function getName(): string
@@ -32,9 +32,9 @@ final class HostingCronCommand implements CommandInterface
 
     public function execute(array $args): int
     {
-        $startTime = microtime(true);
         $maxJobs = 50;
         $maxSeconds = 50;
+        $outboxBatch = 50;
         $channels = ['default', 'mail', 'media', 'webhooks', 'search'];
 
         foreach ($args as $key => $value) {
@@ -47,6 +47,10 @@ final class HostingCronCommand implements CommandInterface
                 $maxSeconds = max(1, (int)substr($arg, 14));
             } elseif ($key === '--max-seconds') {
                 $maxSeconds = max(1, (int)$value);
+            } elseif (str_starts_with($arg, '--outbox-batch=')) {
+                $outboxBatch = max(1, (int)substr($arg, 15));
+            } elseif ($key === '--outbox-batch') {
+                $outboxBatch = max(1, (int)$value);
             } elseif (str_starts_with($arg, '--channels=')) {
                 $channels = array_filter(array_map('trim', explode(',', substr($arg, 11))));
             } elseif ($key === '--channels' && is_string($value)) {
@@ -54,107 +58,28 @@ final class HostingCronCommand implements CommandInterface
             }
         }
 
-        $lockFile = \App\Core\Path::storage('framework/hosting-cron.lock');
-        $lockDir = dirname($lockFile);
-        if (!is_dir($lockDir)) {
-            @mkdir($lockDir, 0755, true);
-        }
+        $runner = $this->runner ?? new HostingTaskRunner($this->queue);
+        $result = $runner->run($maxSeconds, $maxJobs, $outboxBatch, true, $channels);
 
-        $fp = fopen($lockFile, 'c+');
-        if ($fp === false || !flock($fp, LOCK_EX | LOCK_NB)) {
-            if ($fp !== false) {
-                fclose($fp);
-            }
-            echo __('cli.output_line', ['prefix' => __('cli.prefix_info'), 'message' => __('cli.hosting_cron_locked')]) . PHP_EOL;
+        if (($result['status'] ?? '') === 'locked') {
+            echo __('cli.output_line', [
+                'prefix' => __('cli.prefix_info'),
+                'message' => __('cli.hosting_cron_locked'),
+            ]) . PHP_EOL;
             return 0;
         }
 
-        try {
-            $this->recordHeartbeat();
-            $tasksRun = $this->runScheduledMaintenance($channels);
+        $message = __('cli.hosting_cron_finished', [
+            'seconds' => (string)($result['elapsed_seconds'] ?? 0),
+            'jobs' => (string)($result['processed_jobs'] ?? 0),
+            'tasks' => (string)($result['tasks_run'] ?? 0),
+        ]);
 
-            $worker = new Worker($this->queue);
-            $jobsProcessed = 0;
+        echo __('cli.output_line', [
+            'prefix' => __('cli.prefix_ok'),
+            'message' => $message,
+        ]) . PHP_EOL;
 
-            while ($jobsProcessed < $maxJobs) {
-                if (microtime(true) - $startTime >= $maxSeconds) {
-                    break;
-                }
-
-                $processedAny = false;
-                foreach ($channels as $channel) {
-                    if (microtime(true) - $startTime >= $maxSeconds || $jobsProcessed >= $maxJobs) {
-                        break 2;
-                    }
-
-                    if ($worker->processNextJob($channel)) {
-                        $jobsProcessed++;
-                        $processedAny = true;
-                    }
-                }
-
-                if (!$processedAny) {
-                    break;
-                }
-            }
-
-            $duration = round(microtime(true) - $startTime, 2);
-            $message = __('cli.hosting_cron_finished', [
-                'seconds' => (string)$duration,
-                'jobs' => (string)$jobsProcessed,
-                'tasks' => (string)$tasksRun,
-            ]);
-
-            echo __('cli.output_line', ['prefix' => __('cli.prefix_ok'), 'message' => $message]) . PHP_EOL;
-            return 0;
-        } finally {
-            flock($fp, LOCK_UN);
-            fclose($fp);
-        }
-    }
-
-    private function recordHeartbeat(): void
-    {
-        $heartbeatFile = \App\Core\Path::storage('framework/cron_heartbeat.json');
-        $payload = [
-            'timestamp' => time(),
-            'datetime' => date('Y-m-d H:i:s'),
-            'memory_bytes' => memory_get_usage(true),
-        ];
-        file_put_contents($heartbeatFile, (string)json_encode($payload, JSON_PRETTY_PRINT));
-    }
-
-    private function runScheduledMaintenance(array $channels): int
-    {
-        $tasksCount = 0;
-
-        try {
-            if ($this->queue instanceof AckableQueueInterface) {
-                foreach ($channels as $channel) {
-                    $this->queue->reclaimExpired($channel, 120);
-                }
-                $tasksCount++;
-            }
-        } catch (Throwable $e) {
-            error_log($e->getMessage());
-        }
-
-        try {
-            $sessionsDir = \App\Core\Path::storage('framework/sessions');
-            if (is_dir($sessionsDir)) {
-                $files = glob($sessionsDir . '/*') ?: [];
-                $expiryThreshold = time() - (86400 * 7);
-                foreach ($files as $file) {
-                    if (is_file($file) && filemtime($file) < $expiryThreshold) {
-                        @unlink($file);
-                    }
-                }
-                $tasksCount++;
-            }
-        } catch (Throwable $e) {
-            error_log($e->getMessage());
-        }
-
-        return $tasksCount;
+        return 0;
     }
 }

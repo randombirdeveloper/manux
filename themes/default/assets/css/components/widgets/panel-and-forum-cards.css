@@ -156,3 +156,19 @@
     background-color: var(--color-primary-hover);
     color: #ffffff;
 }
+
+html[data-category-view-mode="single"] .view-mode-switcher [data-category-view="double"]:not(:hover),
+html[data-category-view-mode="single"] .view-mode-switcher [data-category-view="grid"]:not(:hover),
+html[data-category-view-mode="double"] .view-mode-switcher [data-category-view="single"]:not(:hover),
+html[data-category-view-mode="double"] .view-mode-switcher [data-category-view="list"]:not(:hover) {
+    background-color: transparent;
+    color: var(--color-text-secondary);
+}
+
+html[data-category-view-mode="single"] .view-mode-switcher [data-category-view="single"],
+html[data-category-view-mode="single"] .view-mode-switcher [data-category-view="list"],
+html[data-category-view-mode="double"] .view-mode-switcher [data-category-view="double"],
+html[data-category-view-mode="double"] .view-mode-switcher [data-category-view="grid"] {
+    background-color: var(--color-primary);
+    color: #ffffff;
+}

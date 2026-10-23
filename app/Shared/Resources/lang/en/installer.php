@@ -39,4 +39,11 @@ return [
     'btn_go_to_home' => 'Visit Forum',
     'btn_migrate_community' => 'Migrate Existing Forum',
     'already_installed' => 'Manux Forum is already installed.',
+    'db_name_placeholder' => 'e.g. forum_db',
+    'ready_to_install' => 'Ready to Install',
+    'summary_database' => 'Database',
+    'summary_super_admin' => 'Super Administrator',
+    'db_driver_mysql' => 'MySQL / MariaDB (Standard Hosting)',
+    'db_driver_sqlite' => 'SQLite (Zero-Config Local File)',
+    'web_cron_instruction' => 'Auto-Background Runner is active! Optional Web-Cron or CLI Cron:',
 ];

@@ -20,7 +20,7 @@ final class ExtensionValidateCommand implements CommandInterface
 
     public function getDescription(): string
     {
-        return 'Validate extension manifests against v4 contract and check file integrity';
+        return (string)__('cli.extension_validate_desc');
     }
 
     public function execute(array $args): int
@@ -89,19 +89,19 @@ final class ExtensionValidateCommand implements CommandInterface
         }
 
         if ($targetId !== null && $validatedCount === 0) {
-            echo sprintf('Error: Extension [%s] not found in catalog.%s', $targetId, PHP_EOL);
+            echo __('cli.extension_validate_not_found', ['id' => $targetId]) . PHP_EOL;
             return 1;
         }
 
         if (!empty($errors)) {
-            echo sprintf('Validation FAILED (%d error(s) in %d extension(s)):%s', count($errors), $validatedCount, PHP_EOL);
+            echo __('cli.extension_validate_failed', ['errors' => count($errors), 'count' => $validatedCount]) . PHP_EOL;
             foreach ($errors as $err) {
                 echo '  - ' . $err . PHP_EOL;
             }
             return 1;
         }
 
-        echo sprintf('Validation SUCCESS: %d extension(s) valid against contract 4.0.%s', $validatedCount, PHP_EOL);
+        echo __('cli.extension_validate_success', ['count' => $validatedCount]) . PHP_EOL;
         return 0;
     }
 }

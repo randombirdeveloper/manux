@@ -5,12 +5,12 @@
     "properties": {
         "mode": {
             "type": "string",
-            "enum": ["light", "dark", "midnight", "ocean"],
+            "enum": ["dark", "light", "midnight", "ocean"],
             "default": "dark"
         },
         "accent": {
             "type": "string",
-      "pattern": "^(?:#[0-9a-fA-F]{6}|crimson|emerald|indigo|amber|cyan)$",
+            "pattern": "^(?:#[0-9a-fA-F]{6}|crimson|emerald|indigo|amber|cyan|blue|sky|violet|teal|slate)$",
             "default": "#eb1536"
         },
         "density": {
@@ -20,9 +20,34 @@
         },
         "fontScale": {
             "type": "number",
-            "minimum": 0.7,
-            "maximum": 1.5,
-            "default": 1
+            "minimum": 0.85,
+            "maximum": 1.25,
+            "default": 1.0
+        },
+        "view_mode": {
+            "type": "string",
+            "enum": ["list", "split", "compact", "table", "cards"],
+            "default": "list"
+        },
+        "workspace_split": {
+            "type": "boolean",
+            "default": false
+        },
+        "show_space_rail": {
+            "type": "boolean",
+            "default": false
+        },
+        "show_bento_strip": {
+            "type": "boolean",
+            "default": false
+        },
+        "show_preview_drawer": {
+            "type": "boolean",
+            "default": false
+        },
+        "animations": {
+            "type": "boolean",
+            "default": true
         }
     }
 }

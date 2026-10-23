@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\View\Components\Forum;
 
+use App\Core\FileLoader;
 use Closure;
 
 final class CategorySectionRenderer
@@ -53,15 +54,19 @@ final class CategorySectionRenderer
         $isSingleStr = !$isGrid ? 'true' : 'false';
         $showcaseTarget = '#widget-' . $widgetId;
 
-        $html = "<div class='category-showcase' id='widget-{$widgetId}'>";
+        $blocksHtml = '';
         if (!empty($communityCats)) {
-            $html .= $this->renderShowcaseBlock($communityCats, false, 'fa-solid fa-comments category-showcase__title-icon', $commTitle, $commDesc, $viewAllCommLabel, "{$widgetId}-community", "{$storageKey}-community", $showcaseTarget, $gridColsClass, $allCategoriesUrl, $viewModeLabel, $viewDoubleLabel, $viewSingleLabel, $doubleActive, $singleActive, $isDoubleStr, $isSingleStr, $collapseLabel, $expandLabel, $cardRenderer);
+            $blocksHtml .= $this->renderShowcaseBlock($communityCats, false, 'fa-solid fa-comments category-showcase__title-icon', $commTitle, $commDesc, $viewAllCommLabel, "{$widgetId}-community", "{$storageKey}-community", $showcaseTarget, $gridColsClass, $allCategoriesUrl, $viewModeLabel, $viewDoubleLabel, $viewSingleLabel, $doubleActive, $singleActive, $isDoubleStr, $isSingleStr, $collapseLabel, $expandLabel, $cardRenderer);
         }
         if (!empty($animeCats)) {
-            $html .= $this->renderShowcaseBlock($animeCats, true, 'fa-solid fa-fire category-showcase__title-icon category-showcase__title-icon--anime', $animeTitle, $animeDesc, $viewAllAnimeLabel, "{$widgetId}-anime", "{$storageKey}-anime", $showcaseTarget, $gridColsClass, $allCategoriesUrl, $viewModeLabel, $viewDoubleLabel, $viewSingleLabel, $doubleActive, $singleActive, $isDoubleStr, $isSingleStr, $collapseLabel, $expandLabel, $cardRenderer);
+            $blocksHtml .= $this->renderShowcaseBlock($animeCats, true, 'fa-solid fa-fire category-showcase__title-icon category-showcase__title-icon--anime', $animeTitle, $animeDesc, $viewAllAnimeLabel, "{$widgetId}-anime", "{$storageKey}-anime", $showcaseTarget, $gridColsClass, $allCategoriesUrl, $viewModeLabel, $viewDoubleLabel, $viewSingleLabel, $doubleActive, $singleActive, $isDoubleStr, $isSingleStr, $collapseLabel, $expandLabel, $cardRenderer);
         }
 
-        return $html . "</div>";
+        return FileLoader::capture('theme.default.block.forum.category_section', [
+            'sectionMode' => 'showcase_wrap',
+            'widgetId' => $widgetId,
+            'blocksHtml' => $blocksHtml,
+        ]);
     }
 
     private function renderShowcaseBlock(array $cats, bool $isAnime, string $iconClass, string $title, string $desc, string $viewAllLabel, string $blockId, string $storageKey, string $showcaseTarget, string $gridColsClass, string $allCategoriesUrl, string $viewModeLabel, string $viewDoubleLabel, string $viewSingleLabel, string $doubleActive, string $singleActive, string $isDoubleStr, string $isSingleStr, string $collapseLabel, string $expandLabel, Closure $cardRenderer): string
@@ -72,7 +77,29 @@ final class CategorySectionRenderer
             $cardsHtml .= $cardRenderer($cat, $isAnime);
         }
 
-        return "<section class='category-showcase__section forum-card panel'><div class='category-showcase__header'><div class='category-showcase__heading'><h2 class='category-showcase__title'><i class='{$iconClass}' aria-hidden='true'></i><span>{$title}</span></h2><p class='category-showcase__description'>{$desc}</p></div><div class='category-showcase__actions'><div class='view-mode-switcher category-showcase__view-switcher' role='group' aria-label='{$viewModeLabel}'><button type='button' class='view-mode-btn{$doubleActive}' data-category-view='double' data-target='{$showcaseTarget}' aria-pressed='{$isDoubleStr}' aria-label='{$viewDoubleLabel}' title='{$viewDoubleLabel}' data-tooltip='{$viewDoubleLabel}'><i class='fa-solid fa-table-columns'></i></button><button type='button' class='view-mode-btn{$singleActive}' data-category-view='single' data-target='{$showcaseTarget}' aria-pressed='{$isSingleStr}' aria-label='{$viewSingleLabel}' title='{$viewSingleLabel}' data-tooltip='{$viewSingleLabel}'><i class='fa-solid fa-bars'></i></button></div><span class='category-showcase__count badge badge--secondary'>{$badge}</span><button type='button' class='category-showcase__collapse-btn panel__collapse-btn' data-collapse-target='#{$blockId}' data-collapse-storage='{$storageKey}' aria-controls='{$blockId}' aria-expanded='true' aria-label='{$collapseLabel}' title='{$collapseLabel}' data-tooltip='{$collapseLabel}' data-collapse-expand-label='{$expandLabel}' data-collapse-collapse-label='{$collapseLabel}'><i class='fa-solid fa-chevron-up panel__collapse-icon'></i></button></div></div><div id='{$blockId}' class='category-showcase__collapse-content'><div class='category-showcase__body {$gridColsClass} category-grid--showcase'>{$cardsHtml}</div><div class='category-showcase__footer'><a href='{$allCategoriesUrl}' class='category-showcase__all-link btn btn--ghost btn--sm'><span>{$viewAllLabel}</span><i class='fa-solid fa-arrow-right text-[11px]'></i></a></div></div></section>";
+        return FileLoader::capture('theme.default.block.forum.category_section', [
+            'sectionMode' => 'showcase_block',
+            'iconClass' => $iconClass,
+            'title' => $title,
+            'desc' => $desc,
+            'viewModeLabel' => $viewModeLabel,
+            'doubleActive' => $doubleActive,
+            'singleActive' => $singleActive,
+            'showcaseTarget' => $showcaseTarget,
+            'isDoubleStr' => $isDoubleStr,
+            'isSingleStr' => $isSingleStr,
+            'viewDoubleLabel' => $viewDoubleLabel,
+            'viewSingleLabel' => $viewSingleLabel,
+            'badge' => $badge,
+            'blockId' => $blockId,
+            'storageKey' => $storageKey,
+            'collapseLabel' => $collapseLabel,
+            'expandLabel' => $expandLabel,
+            'gridColsClass' => $gridColsClass,
+            'cardsHtml' => $cardsHtml,
+            'allCategoriesUrl' => $allCategoriesUrl,
+            'viewAllLabel' => $viewAllLabel,
+        ]);
     }
 
     public function renderArchive(array $parentCategories, string $widgetId, string $bodyId, string $title, string $defaultTitle, string $gridColsClass, bool $isGrid, string $collapseLabel, string $expandLabel, string $storageKey, string $allCategoriesUrl, int $limit, Closure $cardRenderer): string
@@ -102,61 +129,66 @@ final class CategorySectionRenderer
             $groupedCategories[(string)($displayedCategory->section_key ?? 'other')][] = $displayedCategory;
         }
 
-        $searchPlaceholder = (string)__('components.category_list.search_placeholder');
-        $clearLabel = (string)__('components.category_list.reset');
-        $filterAll = (string)__('components.category_list.filter_all');
-        $filterCommunity = (string)__('community_taxonomy.sections.community.name');
-        $filterTech = (string)__('community_taxonomy.sections.technology.name');
-        $filterAnime = (string)__('community_taxonomy.sections.anime_general.name');
-        $emptyLabel = (string)__('components.category_list.empty');
+        $sectionGroups = [];
+        foreach ($groupedCategories as $sectionKey => $sectionCategories) {
+            $safeSectionKey = preg_replace('/[^a-z0-9_-]+/', '-', $sectionKey) ?: 'other';
+            $sectionNameKey = sprintf('community_taxonomy.sections.%s.name', $sectionKey);
+            $sectionDescKey = sprintf('community_taxonomy.sections.%s.description', $sectionKey);
+            $sectionTitle = $sectionKey === 'other' ? $defaultTitle : (string)__($sectionNameKey);
+            $sectionDescription = $sectionKey === 'other' ? '' : (string)__($sectionDescKey);
+            $sectionBodyId = $bodyId . '-' . $safeSectionKey;
+            $sectionStorageKey = $storageKey . '-' . $safeSectionKey;
+            $sectionClass = $sectionKey === 'anime_titles' ? ' category-group--anime-titles' : '';
+            $sectionBadge = $this->formatCountBadge(count($sectionCategories));
 
-        $html = "<section class='panel category-section forum-card category-block' id='widget-{$widgetId}' data-category-filter-root><div class='panel__header category-section__header'><h2 class='panel__title'><span class='panel__title-icon'><i class='fa-solid fa-folder-tree'></i></span><span>{$title}</span></h2><div class='panel__actions'><div class='view-mode-switcher' role='group' aria-label='{$viewModeLabel}'><button type='button' class='view-mode-btn{$doubleActive}' data-category-view='double' data-target='#{$bodyId}' aria-pressed='{$isDoubleStr}' aria-label='{$viewDoubleLabel}' title='{$viewDoubleLabel}' data-tooltip='{$viewDoubleLabel}'><i class='fa-solid fa-table-columns'></i></button><button type='button' class='view-mode-btn{$singleActive}' data-category-view='single' data-target='#{$bodyId}' aria-pressed='{$isSingleStr}' aria-label='{$viewSingleLabel}' title='{$viewSingleLabel}' data-tooltip='{$viewSingleLabel}'><i class='fa-solid fa-bars'></i></button></div><span class='badge badge--secondary'>{$catsCountBadge}</span><button type='button' class='panel__collapse-btn' data-collapse-target='#{$bodyId}' aria-controls='{$bodyId}' data-collapse-storage='{$storageKey}' aria-expanded='true' aria-label='{$collapseLabel}' title='{$collapseLabel}' data-tooltip='{$collapseLabel}' data-collapse-expand-label='{$expandLabel}' data-collapse-collapse-label='{$collapseLabel}'><i class='fa-solid fa-chevron-up panel__collapse-icon'></i></button></div></div>";
-
-        if (!empty($parentCategories)) {
-            $html .= "<div class='category-archive-toolbar'><div class='category-archive-toolbar__inner'><div class='category-archive-search'><i class='fa-solid fa-magnifying-glass category-archive-search__icon' aria-hidden='true'></i><input type='search' id='categoryArchiveSearchInput-{$widgetId}' data-category-filter-search class='category-archive-search__input' placeholder='" . sanitize($searchPlaceholder) . "' autocomplete='off' /><button type='button' id='categoryArchiveSearchClear-{$widgetId}' data-category-filter-clear class='category-archive-search__clear' hidden aria-label='" . sanitize($clearLabel) . "'><i class='fa-solid fa-xmark'></i></button></div><div class='category-archive-filters' role='tablist'><button type='button' class='category-filter-pill category-filter-pill--active' data-cat-filter='all' aria-pressed='true'>" . sanitize($filterAll) . "</button><button type='button' class='category-filter-pill' data-cat-filter='community' aria-pressed='false'>" . sanitize($filterCommunity) . "</button><button type='button' class='category-filter-pill' data-cat-filter='technology' aria-pressed='false'>" . sanitize($filterTech) . "</button><button type='button' class='category-filter-pill' data-cat-filter='anime' aria-pressed='false'>" . sanitize($filterAnime) . "</button></div></div></div>";
-        }
-
-        $html .= "<div id='{$bodyId}' class='category-groups'>";
-
-        if (empty($groupedCategories)) {
-            $html .= "<div class='{$gridColsClass}'><div class='text-sm text-[var(--color-text-muted)] py-4 text-center w-full'>" . sanitize($emptyLabel) . "</div></div>";
-        } else {
-            foreach ($groupedCategories as $sectionKey => $sectionCategories) {
-                $safeSectionKey = preg_replace('/[^a-z0-9_-]+/', '-', $sectionKey) ?: 'other';
-                $sectionNameKey = sprintf('community_taxonomy.sections.%s.name', $sectionKey);
-                $sectionDescKey = sprintf('community_taxonomy.sections.%s.description', $sectionKey);
-                $sectionTitle = $sectionKey === 'other' ? $defaultTitle : (string)__($sectionNameKey);
-                $sectionDescription = $sectionKey === 'other' ? '' : (string)__($sectionDescKey);
-                $sectionBodyId = $bodyId . '-' . $safeSectionKey;
-                $sectionStorageKey = $storageKey . '-' . $safeSectionKey;
-                $sectionClass = $sectionKey === 'anime_titles' ? ' category-group--anime-titles' : '';
-                $sectionBadge = $this->formatCountBadge(count($sectionCategories));
-
-                $html .= "<section class='category-group{$sectionClass}' data-category-group='{$safeSectionKey}'><header class='category-group__header' data-group-header-toggle='true'><div class='category-group__header-left'><h3 class='category-group__title'>" . sanitize($sectionTitle) . "</h3>";
-                if ($sectionDescription !== '') {
-                    $html .= "<p class='category-group__description'>" . sanitize($sectionDescription) . "</p>";
-                }
-                $html .= "</div><div class='category-group__header-right'><span class='category-group__count badge badge--secondary'>{$sectionBadge}</span><button type='button' class='category-group__collapse-btn panel__collapse-btn' data-collapse-target='#{$sectionBodyId}' data-collapse-storage='{$sectionStorageKey}' aria-controls='{$sectionBodyId}' aria-expanded='true' aria-label='{$collapseLabel}' data-collapse-expand-label='{$expandLabel}' data-collapse-collapse-label='{$collapseLabel}'><i class='fa-solid fa-chevron-up panel__collapse-icon'></i></button></div></header><div id='{$sectionBodyId}' class='category-group__body {$gridColsClass}'>";
-
-                foreach ($sectionCategories as $cat) {
-                    $isAnimeVariant = ($cat->homepage_variant ?? 'standard') === 'anime' || $sectionKey === 'anime_titles';
-                    $html .= $cardRenderer($cat, $isAnimeVariant);
-                }
-
-                $html .= "</div></section>";
+            $cardsHtml = '';
+            foreach ($sectionCategories as $cat) {
+                $isAnimeVariant = ($cat->homepage_variant ?? 'standard') === 'anime' || $sectionKey === 'anime_titles';
+                $cardsHtml .= $cardRenderer($cat, $isAnimeVariant);
             }
 
-            $html .= "<div class='category-filter-empty text-sm text-[var(--color-text-muted)] py-6 text-center w-full' data-category-filter-empty hidden role='status' aria-live='polite'><span>" . sanitize($emptyLabel) . "</span></div>";
+            $sectionGroups[] = [
+                'safeSectionKey' => $safeSectionKey,
+                'sectionClass' => $sectionClass,
+                'sectionTitle' => sanitize($sectionTitle),
+                'sectionDescription' => $sectionDescription !== '' ? sanitize($sectionDescription) : '',
+                'sectionBadge' => $sectionBadge,
+                'sectionBodyId' => $sectionBodyId,
+                'sectionStorageKey' => $sectionStorageKey,
+                'cardsHtml' => $cardsHtml,
+            ];
         }
 
-        $html .= "</div>";
-
-        if ($hasMoreCategories) {
-            $viewAllLabel = (string)__('theme.header.view_all');
-            $html .= "<div class='category-section__footer text-center pt-3 pb-4'><a href='{$allCategoriesUrl}' class='btn btn--ghost btn--sm'><span>{$viewAllLabel}</span><i class='fa-solid fa-arrow-right ml-1 text-xs'></i></a></div>";
-        }
-
-        return $html . "</section>";
+        return FileLoader::capture('theme.default.block.forum.category_section', [
+            'sectionMode' => 'archive',
+            'widgetId' => $widgetId,
+            'bodyId' => $bodyId,
+            'title' => $title,
+            'viewModeLabel' => $viewModeLabel,
+            'doubleActive' => $doubleActive,
+            'singleActive' => $singleActive,
+            'isDoubleStr' => $isDoubleStr,
+            'isSingleStr' => $isSingleStr,
+            'viewDoubleLabel' => $viewDoubleLabel,
+            'viewSingleLabel' => $viewSingleLabel,
+            'catsCountBadge' => $catsCountBadge,
+            'storageKey' => $storageKey,
+            'collapseLabel' => $collapseLabel,
+            'expandLabel' => $expandLabel,
+            'hasParentCategories' => !empty($parentCategories),
+            'searchPlaceholder' => sanitize((string)__('components.category_list.search_placeholder')),
+            'clearLabel' => sanitize((string)__('components.category_list.reset')),
+            'filterAll' => sanitize((string)__('components.category_list.filter_all')),
+            'filterCommunity' => sanitize((string)__('community_taxonomy.sections.community.name')),
+            'filterTech' => sanitize((string)__('community_taxonomy.sections.technology.name')),
+            'filterAnime' => sanitize((string)__('community_taxonomy.sections.anime_general.name')),
+            'emptyLabel' => sanitize((string)__('components.category_list.empty')),
+            'gridColsClass' => $gridColsClass,
+            'sectionGroups' => $sectionGroups,
+            'hasMoreCategories' => $hasMoreCategories,
+            'allCategoriesUrl' => $allCategoriesUrl,
+            'viewAllLabel' => (string)__('theme.header.view_all'),
+        ]);
     }
 
     public function renderLastPostCard(object $cat, int $catId): string
@@ -167,9 +199,11 @@ final class CategorySectionRenderer
         $lastThreadSlug = (string)($cat->last_thread_slug ?? ($lastThreadId > 0 ? (string)$lastThreadId : ''));
         $lastThreadAuthor = trim((string)($cat->last_post_author ?? ''));
 
-        if ($lastThreadId === 0 && function_exists('app') && app()->has(\App\Domain\Repositories\ThreadRepositoryInterface::class)) {
+        $alreadyChecked = !empty($cat->has_checked_last_thread) || (isset($cat->threads_count) && (int)$cat->threads_count === 0);
+        $appContainer = function_exists('app') ? app() : null;
+        if ($lastThreadId === 0 && !$alreadyChecked && $appContainer !== null && $appContainer->has(\App\Domain\Repositories\ThreadRepositoryInterface::class)) {
             try {
-                $thRepo = app(\App\Domain\Repositories\ThreadRepositoryInterface::class);
+                $thRepo = $appContainer->get(\App\Domain\Repositories\ThreadRepositoryInterface::class);
                 $latestTh = method_exists($thRepo, 'findByCategory')
                     ? $thRepo->findByCategory($catId, 1)
                     : $thRepo->findBy(['category_id' => $catId], ['created_at' => 'DESC'], 1);
@@ -180,8 +214,8 @@ final class CategorySectionRenderer
                     $lastThreadSlug = (string)($tObj->slug ?? (string)$lastThreadId);
                     $lastThreadAuthor = trim((string)($tObj->author_name ?? ($tObj->username ?? '')));
                     $tUserId = (int)($tObj->user_id ?? 0);
-                    if ($lastThreadAuthor === '' && $tUserId > 0 && app()->has(\App\Domain\Repositories\UserRepositoryInterface::class)) {
-                        $uObj = app(\App\Domain\Repositories\UserRepositoryInterface::class)->find($tUserId);
+                    if ($lastThreadAuthor === '' && $tUserId > 0 && $appContainer->has(\App\Domain\Repositories\UserRepositoryInterface::class)) {
+                        $uObj = $appContainer->get(\App\Domain\Repositories\UserRepositoryInterface::class)->find($tUserId);
                         if ($uObj !== null) {
                             $lastThreadAuthor = trim((string)($uObj->username ?? ''));
                         }
@@ -196,11 +230,16 @@ final class CategorySectionRenderer
             return '';
         }
 
-        $lastThreadUrl = route('threads.show', ['slug' => $lastThreadSlug !== '' ? $lastThreadSlug : (string)$lastThreadId, 'id' => (string)$lastThreadId]);
-        $safeLastTitle = sanitize($lastThreadTitle !== '' ? $lastThreadTitle : $lastThreadLabel);
-        $safeLastAuthor = sanitize($lastThreadAuthor !== '' ? $lastThreadAuthor : (string)__('threads.anonymous_author'));
+        $lastThreadUrl = function_exists('thread_url')
+            ? thread_url(['id' => $lastThreadId, 'slug' => $lastThreadSlug, 'title' => $lastThreadTitle])
+            : route('threads.show', ['slug' => $lastThreadSlug !== '' ? $lastThreadSlug : (string)$lastThreadId, 'id' => (string)$lastThreadId]);
 
-        return "<div class='forum-row__last-post category-card__last-post'><div class='forum-row__last-post-card'><div class='forum-row__last-post-icon'><i class='fa-solid fa-fire text-amber-500'></i></div><div class='forum-row__last-post-info'><a href='{$lastThreadUrl}' class='forum-row__last-post-title' title='{$safeLastTitle}'>{$safeLastTitle}</a><span class='forum-row__last-post-meta'>{$safeLastAuthor}</span></div></div></div>";
+        return FileLoader::capture('theme.default.block.forum.category_section', [
+            'sectionMode' => 'last_post',
+            'lastThreadUrl' => $lastThreadUrl,
+            'safeLastTitle' => sanitize($lastThreadTitle !== '' ? $lastThreadTitle : $lastThreadLabel),
+            'safeLastAuthor' => sanitize($lastThreadAuthor !== '' ? $lastThreadAuthor : (string)__('threads.anonymous_author')),
+        ]);
     }
 
     private function formatCountBadge(int $count): string

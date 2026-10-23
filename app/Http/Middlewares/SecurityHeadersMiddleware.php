@@ -139,27 +139,9 @@ class SecurityHeadersMiddleware implements MiddlewareInterface
             $policy
         );
 
-        $policy = (string)preg_replace(
+        return (string)preg_replace(
             '/(^|;)\s*style-src-attr\s+[^;]*/i',
             '$1 style-src-attr \'unsafe-inline\'',
-            $policy
-        );
-
-        return (string)preg_replace_callback(
-            '/(^|;)\s*script-src\s+([^;]*)/i',
-            static function (array $matches): string {
-                $sources = preg_replace("/\s*'(?:sha256-[^']+|nonce-[^']+)'\s*/i", ' ', $matches[2]) ?? $matches[2];
-                $sources = preg_replace('/\s+/', ' ', trim($sources)) ?? trim($sources);
-
-                if (!str_contains($sources, "'unsafe-inline'")) {
-                    $sources .= " 'unsafe-inline'";
-                }
-                if (!str_contains($sources, "'unsafe-eval'")) {
-                    $sources .= " 'unsafe-eval'";
-                }
-
-                return $matches[1] . ' script-src ' . trim($sources);
-            },
             $policy
         );
     }

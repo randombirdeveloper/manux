@@ -106,9 +106,21 @@ final class TwigUtilityRuntime
     public function sessionGet(string $key, mixed $default = null): mixed { return $_SESSION[$key] ?? $default; }
     public function requestGet(string $key, mixed $default = null): mixed { return $_GET[$key] ?? $default; }
     public function cookieGet(string $key, mixed $default = null): mixed { return $_COOKIE[$key] ?? $default; }
-    public function serverGet(string $key, mixed $default = null): mixed { return $_SERVER[$key] ?? $default; }
+    public function serverGet(string $key, mixed $default = null): mixed
+    {
+        $allowed = ['REQUEST_URI', 'REQUEST_METHOD', 'HTTP_HOST', 'HTTP_REFERER', 'HTTP_HX_REQUEST', 'HTTP_HX_BOOSTED', 'HTTP_HX_TARGET', 'HTTPS', 'QUERY_STRING'];
+        if (!in_array(strtoupper($key), $allowed, true)) {
+            return $default;
+        }
+        return $_SERVER[$key] ?? $default;
+    }
     public function substrVal(mixed $str, int $offset, ?int $length = null): string { return mb_substr((string)$str, $offset, $length); }
-    public function strReplaceVal(string|array $search, string|array $replace, mixed $subject): string { return (string)str_replace($search, $replace, (string)$subject); }
+    public function strReplaceVal(mixed $search, mixed $replace, mixed $subject): string
+    {
+        $normalizedSearch = is_array($search) ? array_map(static fn (mixed $v): string => (string)$v, $search) : (string)$search;
+        $normalizedReplace = is_array($replace) ? array_map(static fn (mixed $v): string => (string)$v, $replace) : (string)$replace;
+        return (string)str_replace($normalizedSearch, $normalizedReplace, (string)$subject);
+    }
     public function sprintfVal(string $format, mixed ...$args): string { return sprintf($format, ...$args); }
     public function explodeVal(string $separator, mixed $string, int $limit = PHP_INT_MAX): array { return $separator !== '' ? explode($separator, (string)$string, $limit) : [(string)$string]; }
     public function implodeVal(?string $separator, mixed $array): string { return is_array($array) ? implode($separator ?? PHP_EOL, $array) : ''; }
@@ -149,6 +161,14 @@ final class TwigUtilityRuntime
         return $target;
     }
 
+    public function objectSetVal(mixed $object, string $key, mixed $value): mixed
+    {
+        if (is_object($object)) {
+            $object->{$key} = $value;
+        }
+        return $object;
+    }
+
     public function jsonEncodeVal(mixed $value): string { return (string)json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); }
     public function roundVal(int|float|string $val, int $precision = 0): float { return round((float)$val, $precision); }
     public function absVal(int|float|string $val): int|float { return abs((float)$val); }
@@ -182,10 +202,4 @@ final class TwigUtilityRuntime
     public function pathThemesVal(string $sub = ''): string { return \App\Core\Path::themes($sub); }
     public function fileExistsVal(mixed $path): bool { return is_string($path) && $path !== '' && (file_exists($path) || file_exists(\App\Core\FileLoader::path($path))); }
     public function hashVal(string $algo, mixed $data): string { return hash($algo, (string)$data); }
-    public function objectSetVal(mixed $obj, string $prop, mixed $val): void
-    {
-        if (is_object($obj)) {
-            $obj->{$prop} = $val;
-        }
-    }
 }

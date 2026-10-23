@@ -9,7 +9,6 @@ use App\Modules\Forum\Application\Query\ForumStatsResultDto;
 use App\Modules\Forum\Application\Query\GetForumStatsQuery;
 use App\Modules\Forum\Application\Query\GetForumStatsQueryHandler;
 use App\View\Components\AbstractComponent;
-use App\View\ViewModels\Metrics\MetricCardViewModel;
 use App\View\ViewModels\Metrics\MetricGridViewModel;
 
 final class ForumStatsComponent extends AbstractComponent
@@ -63,16 +62,42 @@ final class ForumStatsComponent extends AbstractComponent
             return $emptyStats;
         }
 
+        $isRuntimeHttp = !defined('PHPUNIT_COMPOSER_INSTALL')
+            && !defined('__PHPUNIT_PHAR__')
+            && ((string)($_ENV['APP_ENV'] ?? getenv('APP_ENV') ?: 'production')) !== 'testing';
+
+        if ($isRuntimeHttp && app()->has(\App\Cache\HybridCacheManager::class)) {
+            try {
+                $cache = app(\App\Cache\HybridCacheManager::class);
+                $cached = $cache->get('forum:global_stats');
+                if (is_array($cached)) {
+                    return $cached;
+                }
+            } catch (\Throwable) {
+                $cached = null;
+            }
+        }
+
         try {
             $stats = app(GetForumStatsQueryHandler::class)
                 ->handle(new GetForumStatsQuery())
                 ->toArray();
 
-            return array_merge($emptyStats, $stats, [
+            $result = array_merge($emptyStats, $stats, [
                 'threads_count' => (int)($stats['threads'] ?? 0),
                 'posts_count' => (int)($stats['posts'] ?? 0),
                 'members_count' => (int)($stats['members'] ?? 0),
             ]);
+
+            if ($isRuntimeHttp && app()->has(\App\Cache\HybridCacheManager::class)) {
+                try {
+                    app(\App\Cache\HybridCacheManager::class)->set('forum:global_stats', $result, 60, ['forum_stats']);
+                } catch (\Throwable) {
+                    $isRuntimeHttp = false;
+                }
+            }
+
+            return $result;
         } catch (\Throwable) {
             return $emptyStats;
         }
@@ -99,45 +124,18 @@ final class ForumStatsComponent extends AbstractComponent
 
     public function render(array $props = [], array $slots = []): string
     {
-        $p = $this->mergeProps($props);
-        $grid = $this->buildMetricGrid($p, $slots);
+        $ctx = $this->resolveContext($props, $slots);
+        $metricGridHtml = function_exists('render_partial')
+            ? render_partial('components/metrics/metric-grid', ['grid' => $ctx['grid']])
+            : '';
+        $latestMembersHtml = function_exists('render_partial')
+            ? render_partial('widgets/latest-members-strip')
+            : '';
 
-        $title = !empty($p['title']) ? (string)$p['title'] : (string)__('theme.sidebar.statistics');
-        $widgetId = (string)($slots['widget_id'] ?? ($props['widget_id'] ?? uniqid('fs_', false)));
-        $bodyId = "stats-body-{$widgetId}";
-        $collapseLabel = (string)__('theme.sections.collapse');
-        $expandLabel = (string)__('theme.sections.expand');
-        $storageKey = "collapse_stats_{$widgetId}";
-
-        $isCompact = !empty($p['compact']);
-
-        ob_start();
-        ?>
-        <section class="site-statistics-section site-statistics-section--minimal w-full<?= $isCompact ? ' site-statistics-section--compact' : '' ?>" aria-label="<?= sanitize($title) ?>" data-widget-id="forum-stats">
-            <div class="statistics-shell statistics-shell--minimal<?= $isCompact ? ' statistics-shell-compact' : '' ?> forum-card panel">
-                <div class="panel__header statistics-header">
-                    <h2 class="panel__title statistics-header__title">
-                        <span class="panel__title-icon statistics-header__icon">
-                            <i class="fa-solid fa-chart-pie" aria-hidden="true"></i>
-                        </span>
-                        <span><?= sanitize($title) ?></span>
-                    </h2>
-                    <div class="panel__actions">
-                        <button type="button" class="panel__collapse-btn" data-collapse-target="#<?= $bodyId ?>" aria-controls="<?= $bodyId ?>" data-collapse-storage="<?= $storageKey ?>" aria-expanded="true" aria-label="<?= $collapseLabel ?>" data-collapse-expand-label="<?= $expandLabel ?>" data-collapse-collapse-label="<?= $collapseLabel ?>">
-                            <i class="fa-solid fa-chevron-up panel__collapse-icon" aria-hidden="true"></i>
-                        </button>
-                    </div>
-                </div>
-                <div id="<?= $bodyId ?>" class="panel__body">
-                    <?php
-                    load_partial('components/metrics/metric-grid', ['grid' => $grid]);
-                    load_partial('widgets/latest-members-strip');
-                    ?>
-                </div>
-            </div>
-        </section>
-        <?php
-        return (string)ob_get_clean();
+        return $this->renderView('theme.default.block.forum.forum_stats', array_merge($ctx, [
+            'metric_grid_html' => $metricGridHtml,
+            'latest_members_html' => $latestMembersHtml,
+        ]));
     }
 
     private function buildMetricGrid(array $p, array $slots): MetricGridViewModel

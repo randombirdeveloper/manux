@@ -137,7 +137,7 @@ class MediaLibraryPlugin
 
             foreach ($methods as $method) {
                 $methodLower = strtolower($method);
-                if (method_exists($router, $methodLower)) {
+                if (method_exists($router, $methodLower) && !$router->hasRoute(strtoupper($method), $path)) {
                     $router->$methodLower($path, $callback, $middlewares);
                 }
             }

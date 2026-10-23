@@ -55,6 +55,69 @@ final class DatabaseAdvancedPollRepository
             ->get();
     }
 
+    public function hasUserPrediction(string $tenantId, int $pollId, int $userId): bool
+    {
+        $row = (new QueryBuilder($this->connection))
+            ->table('poll_predictions')
+            ->select('id')
+            ->where('tenant_id', $tenantId)
+            ->where('poll_id', $pollId)
+            ->where('user_id', $userId)
+            ->first();
+
+        return $row !== null;
+    }
+
+    public function deductUserPointsIfPresent(int $userId, int $points): bool
+    {
+        if ($userId <= 0 || $points <= 0) {
+            return false;
+        }
+
+        try {
+            $row = (new QueryBuilder($this->connection))
+                ->table('users')
+                ->select('reputation')
+                ->where('id', $userId)
+                ->first();
+            if (!is_array($row) || !array_key_exists('reputation', $row)) {
+                return true;
+            }
+            $currentRep = (int)$row['reputation'];
+            if ($currentRep === 0) {
+                return true;
+            }
+            if ($currentRep < $points) {
+                return false;
+            }
+
+            $affected = (new QueryBuilder($this->connection))
+                ->table('users')
+                ->where('id', $userId)
+                ->where('reputation', '>=', $points)
+                ->decrement('reputation', $points);
+            return $affected === 1;
+        } catch (\Throwable) {
+            return true;
+        }
+    }
+
+    public function creditUserPointsIfPresent(int $userId, int $points): void
+    {
+        if ($userId <= 0 || $points <= 0) {
+            return;
+        }
+
+        try {
+            (new QueryBuilder($this->connection))
+                ->table('users')
+                ->where('id', $userId)
+                ->increment('reputation', $points);
+        } catch (\Throwable $e) {
+            unset($e);
+        }
+    }
+
     public function insertPrediction(string $tenantId, int $pollId, int $userId, int $optionId, int $wagerPoints, string $createdAt): int
     {
         $id = (new QueryBuilder($this->connection))
@@ -91,7 +154,7 @@ final class DatabaseAdvancedPollRepository
     {
         return (new QueryBuilder($this->connection))
             ->table('poll_predictions')
-            ->select('id', 'user_id', 'option_id', 'wager_points')
+            ->select('id', 'user_id', 'option_id', 'wager_points', 'status')
             ->where('poll_id', $pollId)
             ->where('tenant_id', $tenantId)
             ->get();

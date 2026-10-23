@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\View\Form;
 
 use App\Core\Container;
+use App\Core\FileLoader;
 use App\View\ThemeManager;
 
 class ThemeInputRenderer
@@ -79,16 +80,21 @@ class ThemeInputRenderer
         $dataAttrs = self::renderDataAttributes($attrs);
         $val = sanitize((string)$value);
         $safeName = sanitize($name);
+        $leadIcon = $icon !== null ? (function_exists('normalize_fa_icon') ? normalize_fa_icon($icon) : $icon) : '';
 
-        $textareaHtml = "<textarea name=\"{$safeName}\" rows=\"{$rows}\" class=\"{$class}\"{$id}{$placeholder}{$required}{$maxlength}{$dataAttrs}>{$val}</textarea>";
-
-        if ($icon !== null) {
-            $norm = function_exists('normalize_fa_icon') ? normalize_fa_icon($icon) : $icon;
-            $lead = "<span class=\"input-icon-lead\" aria-hidden=\"true\"><i class=\"" . sanitize($norm) . "\"></i></span>";
-            return "<div class=\"input-icon-wrapper has-textarea\">{$lead}{$textareaHtml}</div>";
-        }
-
-        return $textareaHtml;
+        return FileLoader::capture('theme.default.form.theme_input', [
+            'inputMode' => 'textarea',
+            'safeName' => $safeName,
+            'rows' => $rows,
+            'class' => $class,
+            'id' => $id,
+            'placeholder' => $placeholder,
+            'required' => $required,
+            'maxlength' => $maxlength,
+            'dataAttrs' => $dataAttrs,
+            'val' => $val,
+            'leadIcon' => $leadIcon,
+        ]);
     }
 
     public static function select(string $name, array $options = [], mixed $selected = null, array $attrs = []): string
@@ -106,23 +112,28 @@ class ThemeInputRenderer
         $dataAttrs = self::renderDataAttributes($attrs);
         $safeName = sanitize($name);
 
-        $optionsHtml = '';
+        $optionsList = [];
         foreach ($options as $optValue => $optLabel) {
             $val = (string)$optValue;
-            $lbl = sanitize((string)$optLabel);
-            $isSelected = (string)$selected === $val ? ' selected' : '';
-            $optionsHtml .= "<option value=\"" . sanitize($val) . "\"{$isSelected}>{$lbl}</option>";
+            $optionsList[] = [
+                'val' => $val,
+                'label' => (string)$optLabel,
+                'selected' => ((string)$selected === $val),
+            ];
         }
 
-        $selectHtml = "<select name=\"{$safeName}\" class=\"{$class}\"{$id}{$required}{$dataAttrs}>{$optionsHtml}</select>";
+        $leadIcon = $icon !== null ? (function_exists('normalize_fa_icon') ? normalize_fa_icon($icon) : $icon) : '';
 
-        if ($icon !== null) {
-            $norm = function_exists('normalize_fa_icon') ? normalize_fa_icon($icon) : $icon;
-            $lead = "<span class=\"input-icon-lead\" aria-hidden=\"true\"><i class=\"" . sanitize($norm) . "\"></i></span>";
-            return "<div class=\"input-icon-wrapper\">{$lead}{$selectHtml}</div>";
-        }
-
-        return $selectHtml;
+        return FileLoader::capture('theme.default.form.theme_input', [
+            'inputMode' => 'select',
+            'safeName' => $safeName,
+            'class' => $class,
+            'id' => $id,
+            'required' => $required,
+            'dataAttrs' => $dataAttrs,
+            'optionsList' => $optionsList,
+            'leadIcon' => $leadIcon,
+        ]);
     }
 
     public static function checkbox(string $name, bool $checked = false, array $attrs = []): string
@@ -132,41 +143,38 @@ class ThemeInputRenderer
         $label = isset($attrs['label']) ? sanitize((string)$attrs['label']) : '';
         $safeName = sanitize($name);
 
-        $input = "<input type=\"checkbox\" name=\"{$safeName}\" value=\"1\"{$id}{$isChecked} class=\"form-checkbox w-4 h-4 rounded border-dark-border text-brand-600 focus:ring-brand-500 bg-dark-bg transition-colors\">";
-
-        if ($label !== '') {
-            return "<label class=\"inline-flex items-center gap-2.5 cursor-pointer text-sm text-dark-text select-none\">{$input}<span>{$label}</span></label>";
-        }
-
-        return $input;
+        return FileLoader::capture('theme.default.form.theme_input', [
+            'inputMode' => 'checkbox',
+            'safeName' => $safeName,
+            'id' => $id,
+            'isChecked' => $isChecked,
+            'label' => $label,
+        ]);
     }
 
     public static function group(string $label, string $fieldHtml, ?string $helpText = null, bool $required = false): string
     {
-        $safeLabel = sanitize($label);
-        $reqBadge = $required ? ' <span class="text-rose-500 required">*</span>' : '';
-        $helpHtml = $helpText !== null ? '<p class="form-help text-[11px] text-dark-muted m-0 mt-1.5">' . sanitize($helpText) . '</p>' : '';
-
-        return "<div class=\"thread-composer__field form-group space-y-1.5\">
-            <label class=\"thread-composer__label form-label block text-xs font-bold text-dark-muted uppercase tracking-wider\">{$safeLabel}{$reqBadge}</label>
-            {$fieldHtml}
-            {$helpHtml}
-        </div>";
+        return FileLoader::capture('theme.default.form.theme_input', [
+            'inputMode' => 'group',
+            'safeLabel' => sanitize($label),
+            'required' => $required,
+            'fieldHtml' => $fieldHtml,
+            'helpText' => $helpText,
+        ]);
     }
 
     public static function card(string $title, string $icon, string $contentHtml, array $attrs = []): string
     {
-        $safeTitle = sanitize($title);
-        $safeIcon = sanitize($icon);
         $customClass = (string)($attrs['class'] ?? '');
         $class = trim("theme-input-card bg-dark-surface border border-dark-border rounded-xl p-5 my-4 space-y-4 shadow-sm {$customClass}");
 
-        return "<div class=\"{$class}\">
-            <h4 class=\"theme-input-card__header text-sm font-bold text-white flex items-center gap-2 m-0 border-b border-dark-border/60 pb-3\">
-                <span class=\"theme-input-card__title\"><i class=\"{$safeIcon} text-brand-500\"></i><span>{$safeTitle}</span></span>
-            </h4>
-            {$contentHtml}
-        </div>";
+        return FileLoader::capture('theme.default.form.theme_input', [
+            'inputMode' => 'card',
+            'class' => $class,
+            'safeTitle' => sanitize($title),
+            'safeIcon' => sanitize($icon),
+            'contentHtml' => $contentHtml,
+        ]);
     }
 
     private function renderInput(string $type, string $name, mixed $value = '', array $attrs = []): string
@@ -188,16 +196,22 @@ class ThemeInputRenderer
         $val = sanitize((string)$value);
         $safeType = sanitize($type);
         $safeName = sanitize($name);
+        $leadIcon = $icon !== null ? (function_exists('normalize_fa_icon') ? normalize_fa_icon($icon) : $icon) : '';
 
-        $inputHtml = "<input type=\"{$safeType}\" name=\"{$safeName}\" value=\"{$val}\" class=\"{$class}\"{$id}{$placeholder}{$required}{$pattern}{$maxlength}{$dataAttrs}>";
-
-        if ($icon !== null) {
-            $norm = function_exists('normalize_fa_icon') ? normalize_fa_icon($icon) : $icon;
-            $lead = "<span class=\"input-icon-lead\" aria-hidden=\"true\"><i class=\"" . sanitize($norm) . "\"></i></span>";
-            return "<div class=\"input-icon-wrapper\">{$lead}{$inputHtml}</div>";
-        }
-
-        return $inputHtml;
+        return FileLoader::capture('theme.default.form.theme_input', [
+            'inputMode' => 'input',
+            'safeType' => $safeType,
+            'safeName' => $safeName,
+            'val' => $val,
+            'class' => $class,
+            'id' => $id,
+            'placeholder' => $placeholder,
+            'required' => $required,
+            'pattern' => $pattern,
+            'maxlength' => $maxlength,
+            'dataAttrs' => $dataAttrs,
+            'leadIcon' => $leadIcon,
+        ]);
     }
 
     private static function renderDataAttributes(array $attrs): string

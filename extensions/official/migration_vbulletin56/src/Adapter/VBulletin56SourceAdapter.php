@@ -91,6 +91,7 @@ final class VBulletin56SourceAdapter implements MigrationSourceAdapterInterface
                     $version = (string)$rows[0]['value'];
                 }
             } catch (\Throwable) {
+                $version = '5.6.x';
             }
         }
 

@@ -185,4 +185,5 @@ return [
     'content_missing_desc' => 'Aradığınız konu, kategori veya içerik silinmiş, taşınmış veya bu içeriği görüntülemek için gerekli yetkilere sahip olmayabilirsiniz.',
     'thread_missing_desc' => 'Aradığınız konu silinmiş, taşınmış veya bu konuyu görüntülemek için yetkiniz bulunmuyor olabilir. Bu içeriği görmek için lütfen giriş yapın veya arama yaparak diğer konulara göz atın.',
     'thread_missing_title' => 'Konu Bulunamadı veya Erişime Kapalı',
+    'error_occurred' => 'Bir hata oluştu.',
 ];

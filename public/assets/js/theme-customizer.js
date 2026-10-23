@@ -597,6 +597,7 @@
                     root.classList.add('accent-custom');
                 }
                 root.dataset.themeAccent = nextAccent;
+                root.dataset.accent = nextAccent;
                 state.accent = nextAccent;
 
                 storage.setItem(keys.accent, nextAccent);
@@ -733,7 +734,7 @@
             return;
         }
 
-        const tabBtn = e.target.closest('[data-tab-target]');
+        const tabBtn = e.target.closest('[data-theme-customizer-panel] [data-tab-target]');
         if (tabBtn) {
             e.preventDefault();
             e.stopPropagation();
@@ -849,6 +850,46 @@
                     },
                     body: JSON.stringify({ theme: activeTheme, mode: null, accent: null, layout_mode: null, sidebar_position: null })
                 }).catch(() => {});
+            }
+            return;
+        }
+
+        const previewBtn = e.target.closest('[data-instant-preview]');
+        const streamRow = e.target.closest('.aurora-stream-row[data-thread-id]');
+        if (streamRow && (previewBtn || !e.target.closest('a[href]'))) {
+            if (previewBtn) {
+                e.preventDefault();
+            }
+            const grid = streamRow.closest('.aurora-workspace-grid');
+            if (grid) {
+                grid.querySelectorAll('.aurora-stream-row.is-selected').forEach((r) => r.classList.remove('is-selected'));
+                streamRow.classList.add('is-selected');
+                const card = grid.querySelector('[data-inspector-thread-id]');
+                if (card) {
+                    const tid = streamRow.dataset.threadId || '';
+                    card.setAttribute('data-inspector-thread-id', tid);
+                    const idBadgeEl = card.querySelector('[data-inspector-id-badge]');
+                    const titleEl = card.querySelector('[data-inspector-title]');
+                    const authorEl = card.querySelector('[data-inspector-author]');
+                    const repliesEl = card.querySelector('[data-inspector-replies]');
+                    const viewsEl = card.querySelector('[data-inspector-views]');
+                    const excerptEl = card.querySelector('[data-inspector-excerpt]');
+                    const urlEl = card.querySelector('[data-inspector-url]');
+                    const solvedEl = card.querySelector('[data-inspector-solved]');
+                    if (idBadgeEl && tid) {
+                        const prefix = idBadgeEl.getAttribute('data-prefix') || '#';
+                        idBadgeEl.textContent = prefix + tid;
+                    }
+                    if (titleEl && streamRow.dataset.threadTitle) titleEl.textContent = streamRow.dataset.threadTitle;
+                    if (authorEl && streamRow.dataset.threadAuthor) authorEl.textContent = streamRow.dataset.threadAuthor;
+                    if (repliesEl && streamRow.dataset.threadReplies) repliesEl.textContent = streamRow.dataset.threadReplies;
+                    if (viewsEl && streamRow.dataset.threadViews) viewsEl.textContent = streamRow.dataset.threadViews;
+                    if (excerptEl && streamRow.dataset.threadExcerpt) excerptEl.textContent = streamRow.dataset.threadExcerpt;
+                    if (urlEl && streamRow.dataset.threadUrl) urlEl.setAttribute('href', streamRow.dataset.threadUrl);
+                    if (solvedEl) {
+                        solvedEl.classList.toggle('hidden', streamRow.dataset.threadSolved !== '1');
+                    }
+                }
             }
             return;
         }

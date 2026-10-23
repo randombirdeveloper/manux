@@ -80,8 +80,9 @@ export const initLeaderboard = (root = document) => {
   currentLoadDataFn = loadData;
 
   periodLinks.forEach(link => {
-    if (link.dataset.leaderboardBound) return;
     link.dataset.leaderboardBound = 'true';
+    if (link.__leaderboardBound) return;
+    link.__leaderboardBound = true;
 
     link.addEventListener('click', (e) => {
       e.preventDefault();
@@ -92,8 +93,9 @@ export const initLeaderboard = (root = document) => {
   });
 
   sortLinks.forEach(link => {
-    if (link.dataset.leaderboardBound) return;
     link.dataset.leaderboardBound = 'true';
+    if (link.__leaderboardBound) return;
+    link.__leaderboardBound = true;
 
     link.addEventListener('click', (e) => {
       e.preventDefault();

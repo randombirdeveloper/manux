@@ -1,0 +1,100 @@
+<article class='discussion-row{{ isPinned ? ' discussion-row--pinned' : '' }}' data-thread-id='{{ tId }}'>
+    <div class='discussion-row__avatar-col'>
+        {% if authorProfileUrl is not empty %}
+            <a href='{{ authorProfileUrl }}' class='discussion-row__avatar-link' title='{{ authorName }}'>
+                {% if authorAvatar is not empty %}
+                    <img src='{{ authorAvatar }}' alt='{{ authorName }}' class='discussion-row__avatar avatar' data-media-type='avatar' />
+                {% else %}
+                    <span class='avatar-fallback avatar-fallback--md overview-avatar--palette-{{ paletteIndex }}'>{{ initials }}</span>
+                {% endif %}
+            </a>
+        {% else %}
+            {% if authorAvatar is not empty %}
+                <img src='{{ authorAvatar }}' alt='{{ authorName }}' class='discussion-row__avatar avatar' data-media-type='avatar' />
+            {% else %}
+                <span class='avatar-fallback avatar-fallback--md overview-avatar--palette-{{ paletteIndex }}'>{{ initials }}</span>
+            {% endif %}
+        {% endif %}
+    </div>
+    <div class='discussion-row__main'>
+        <div class='discussion-row__header'>
+            {% if isPinned %}
+                <span class='badge badge--primary text-[10px]'><i class='fa-solid fa-thumbtack mr-1'></i>{{ pinnedLabel }}</span>
+            {% endif %}
+            {% if prefixName is not null %}
+                <span class='badge badge--outline text-[10px]'>{{ prefixName }}</span>
+            {% endif %}
+            {% if isAdult %}
+                <span class='badge badge--danger text-[10px] font-bold text-rose-500 bg-rose-500/10 border border-rose-500/20'>+18</span>
+            {% endif %}
+            {% if isSolved %}
+                <span class='badge badge--success text-[10px]'><i class='fa-solid fa-check mr-1'></i>{{ solvedLabel }}</span>
+            {% endif %}
+            {% if isLocked %}
+                <span class='badge badge--warning text-[10px]'><i class='fa-solid fa-lock mr-1'></i>{{ lockedLabel }}</span>
+            {% endif %}
+            <h3 class='discussion-row__title'>
+                <a href='{{ tUrl }}' title='{{ tTitleSanitized }}' class='discussion-row__title-link'>{{ tTitleSanitized }}</a>
+            </h3>
+        </div>
+        <div class='discussion-row__meta'>
+            {% if authorProfileUrl is not empty %}
+                <a href='{{ authorProfileUrl }}' class='discussion-row__author'>{{ authorName }}</a>
+            {% else %}
+                <span class='discussion-row__author'>{{ authorName }}</span>
+            {% endif %}
+            {% if catName is not empty %}
+                <span class='discussion-row__meta-dot'>&middot;</span>
+                {% if catLinkUrl is not empty %}
+                    <a href='{{ catLinkUrl }}' class='discussion-row__category'>{{ catName }}</a>
+                {% else %}
+                    <span class='discussion-row__category'>{{ catName }}</span>
+                {% endif %}
+            {% endif %}
+            <span class='discussion-row__meta-dot'>&middot;</span>
+            <time class='discussion-row__date'>{{ createdAtFormatted }}</time>
+        </div>
+        <div class='discussion-row__sub-stats'>
+            <span class='discussion-row__stat discussion-row__stat--replies' title='{{ repliesLabel }}'>
+                <i class='fa-regular fa-comment-dots discussion-row__stat-icon' aria-hidden='true'></i>
+                <strong class='discussion-row__stat-val'>{{ replyCountFormatted }}</strong>
+                <span class='discussion-row__stat-lbl'>{{ repliesLabel }}</span>
+            </span>
+            <span class='discussion-row__stat-dot'>&middot;</span>
+            <span class='discussion-row__stat discussion-row__stat--views' title='{{ viewsLabel }}'>
+                <i class='fa-regular fa-eye discussion-row__stat-icon' aria-hidden='true'></i>
+                <span class='discussion-row__stat-val'>{{ viewsFormatted }}</span>
+                <span class='discussion-row__stat-lbl'>{{ viewsLabel }}</span>
+            </span>
+            <span class='discussion-row__stat-dot'>&middot;</span>
+            <span class='discussion-row__last-compact'>
+                <i class='fa-regular fa-clock discussion-row__stat-icon' aria-hidden='true'></i>
+                <span>{% if lastAuthorProfileUrl is not empty %}<a href='{{ lastAuthorProfileUrl }}' class='discussion-row__last-compact-author' title='{{ lastAuthor }}'>{{ lastAuthor }}</a>{% else %}{{ lastAuthor }}{% endif %}, {{ lastAtFormatted }}</span>
+            </span>
+        </div>
+    </div>
+    <div class='discussion-row__stats'>
+        <div class='discussion-row__metric discussion-row__metric--replies' title='{{ repliesLabel }}: {{ replyCountFormatted }}'>
+            <div class='discussion-row__metric-pill'>
+                <span class='discussion-row__metric-icon'><i class='fa-regular fa-comment-dots' aria-hidden='true'></i></span>
+                <span class='discussion-row__metric-val'>{{ replyCountFormatted }}</span>
+            </div>
+            <span class='discussion-row__metric-lbl'>{{ repliesLabel }}</span>
+        </div>
+        <div class='discussion-row__metric discussion-row__metric--views' title='{{ viewsLabel }}: {{ viewsFormatted }}'>
+            <div class='discussion-row__metric-pill'>
+                <span class='discussion-row__metric-icon'><i class='fa-regular fa-eye' aria-hidden='true'></i></span>
+                <span class='discussion-row__metric-val'>{{ viewsFormatted }}</span>
+            </div>
+            <span class='discussion-row__metric-lbl'>{{ viewsLabel }}</span>
+        </div>
+    </div>
+    <div class='discussion-row__last-post'>
+        {% if lastAuthorProfileUrl is not empty %}
+            <a href='{{ lastAuthorProfileUrl }}' class='discussion-row__last-author' title='{{ lastAuthor }}'>{{ lastAuthor }}</a>
+        {% else %}
+            <span class='discussion-row__last-author' title='{{ lastAuthor }}'>{{ lastAuthor }}</span>
+        {% endif %}
+        <span class='discussion-row__last-date'>{{ lastAtFormatted }}</span>
+    </div>
+</article>

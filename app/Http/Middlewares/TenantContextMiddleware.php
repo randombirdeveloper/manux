@@ -87,7 +87,7 @@ final class TenantContextMiddleware implements MiddlewareInterface
         $tenantEntity = $this->resolveTenantEntity($candidateSlug);
         $tenantIdentity = $tenantEntity instanceof Tenant
             ? TenantIdentity::fromEntity($tenantEntity)
-            : TenantIdentity::fromSlug($candidateSlug, 1, ucfirst($candidateSlug), true);
+            : TenantIdentity::fromSlug($candidateSlug, $candidateSlug === 'default' ? 1 : 0, ucfirst($candidateSlug), true);
 
         $tenantDbId = $tenantIdentity->getId();
         $tenantSlug = $tenantIdentity->getSlug();
@@ -119,7 +119,7 @@ final class TenantContextMiddleware implements MiddlewareInterface
                     $roleId = (int)$membershipEntity->role_id;
                 } else {
 
-                    if ($tenantSlug !== 'default' && $tenantDbId !== 1) {
+                    if ($tenantSlug !== 'default' || $tenantDbId !== 1) {
                         return $this->forbiddenResponse($request, 'Access denied: No membership in requested tenant.');
                     }
 

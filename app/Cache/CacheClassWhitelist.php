@@ -150,6 +150,14 @@ final class CacheClassWhitelist
             \App\Plugins\UserBlockPlugin\Entities\UserBlock::class,
             \App\Plugins\WarningSystemPlugin\Entities\UserWarning::class,
             \App\Plugins\WarningSystemPlugin\Entities\WarningReason::class,
+            \App\View\ViewModels\Common\StateViewModel::class,
+            \App\View\ViewModels\HeadViewModel::class,
+            \App\View\ViewModels\Metrics\MetricCardViewModel::class,
+            \App\View\ViewModels\Metrics\MetricGridViewModel::class,
+            \App\View\ViewModels\PostViewItem::class,
+            \App\View\ViewModels\ShellViewModel::class,
+            \App\View\ViewModels\ThreadListItemView::class,
+            \App\View\ViewModels\TopicViewModel::class,
         ];
 
         return self::$cachedClasses;

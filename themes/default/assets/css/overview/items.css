@@ -134,6 +134,20 @@
     -webkit-line-clamp: 2;
 }
 
+.overview-item__excerpt--preview {
+    max-height: 0;
+    margin-top: 0;
+    opacity: 0;
+    line-height: 1.45;
+    transition: max-height 200ms ease, opacity 200ms ease, margin-top 200ms ease;
+}
+
+.overview-item.is-preview-open .overview-item__excerpt--preview {
+    max-height: 3.2em;
+    margin-top: var(--space-1);
+    opacity: 1;
+}
+
 .overview-item__meta {
     display: flex;
     align-items: center;

@@ -41,20 +41,25 @@ class FooterConfig
             && RouteCatalog::getDefaultInstance()->has('blog.index');
         $blogUrl = $hasBlogRoute ? route('blog.index', [], $locale) : null;
 
+        $hasDiscoveryRoute = function_exists('route')
+            && class_exists(RouteCatalog::class)
+            && RouteCatalog::getDefaultInstance()->has('discovery.index');
+        $discoveryUrl = $hasDiscoveryRoute ? route('discovery.index', [], $locale) : null;
+
         $hasTermsRoute = function_exists('route')
             && class_exists(RouteCatalog::class)
             && RouteCatalog::getDefaultInstance()->has('legal.terms');
-        $termsUrl = $hasTermsRoute ? route('legal.terms', [], $locale) : '#';
+        $termsUrl = $hasTermsRoute ? route('legal.terms', [], $locale) : null;
 
         $hasPrivacyRoute = function_exists('route')
             && class_exists(RouteCatalog::class)
             && RouteCatalog::getDefaultInstance()->has('legal.privacy');
-        $privacyUrl = $hasPrivacyRoute ? route('legal.privacy', [], $locale) : '#';
+        $privacyUrl = $hasPrivacyRoute ? route('legal.privacy', [], $locale) : null;
 
         $hasContactRoute = function_exists('route')
             && class_exists(RouteCatalog::class)
             && RouteCatalog::getDefaultInstance()->has('contact');
-        $contactUrl = $hasContactRoute ? route('contact', [], $locale) : '#';
+        $contactUrl = $hasContactRoute ? route('contact', [], $locale) : null;
 
         $communityLinks = [
             [
@@ -99,6 +104,15 @@ class FooterConfig
             ];
         }
 
+        if ($discoveryUrl !== null) {
+            $exploreLinks[] = [
+                'key' => 'explore',
+                'label_key' => 'theme.sidebar_nav.explore',
+                'url' => $discoveryUrl,
+                'icon' => 'fa-compass',
+            ];
+        }
+
         $exploreLinks[] = [
             'key' => 'search',
             'label_key' => 'theme.header.search_placeholder',
@@ -106,26 +120,32 @@ class FooterConfig
             'icon' => 'fa-magnifying-glass',
         ];
 
-        $exploreLinks[] = [
-            'key' => 'terms',
-            'label_key' => 'theme.footer.terms',
-            'url' => $termsUrl,
-            'icon' => 'fa-scale-balanced',
-        ];
+        if ($termsUrl !== null) {
+            $exploreLinks[] = [
+                'key' => 'terms',
+                'label_key' => 'theme.footer.terms',
+                'url' => $termsUrl,
+                'icon' => 'fa-scale-balanced',
+            ];
+        }
 
-        $exploreLinks[] = [
-            'key' => 'privacy',
-            'label_key' => 'theme.footer.privacy',
-            'url' => $privacyUrl,
-            'icon' => 'fa-shield-halved',
-        ];
+        if ($privacyUrl !== null) {
+            $exploreLinks[] = [
+                'key' => 'privacy',
+                'label_key' => 'theme.footer.privacy',
+                'url' => $privacyUrl,
+                'icon' => 'fa-shield-halved',
+            ];
+        }
 
-        $exploreLinks[] = [
-            'key' => 'contact',
-            'label_key' => 'theme.footer.contact',
-            'url' => $contactUrl,
-            'icon' => 'fa-envelope',
-        ];
+        if ($contactUrl !== null) {
+            $exploreLinks[] = [
+                'key' => 'contact',
+                'label_key' => 'theme.footer.contact',
+                'url' => $contactUrl,
+                'icon' => 'fa-envelope',
+            ];
+        }
 
         $sections = [
             'community' => [

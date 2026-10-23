@@ -210,6 +210,17 @@ class RegisterWebController
     {
         $isJson = str_contains($request->getHeaderLine('Accept'), 'application/json') || str_contains($request->getHeaderLine('Content-Type'), 'application/json');
 
+        if (!$this->registrationFlowService->isRegistrationOpen()) {
+            if ($isJson) {
+                return new Psr7Response(403, ['Content-Type' => 'application/json'], (string)json_encode(['error' => $this->registrationFlowService->getRegistrationClosedReason()]));
+            }
+            $html = $this->view->render('auth/register-closed', [
+                'title' => $this->trans('auth.registration_closed_title'),
+                'reason' => $this->registrationFlowService->getRegistrationClosedReason(),
+            ], 'layouts/auth');
+            return new Psr7Response(403, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+        }
+
         $body = json_decode((string)$request->getBody(), true);
         if (!is_array($body)) {
             $parsed = $request->getParsedBody();

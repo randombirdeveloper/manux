@@ -103,6 +103,44 @@ final class UniversalCatalog implements UniversalCatalogInterface
         $this->loaded = false;
     }
 
+    public function unregisterFeature(string $featureId): void
+    {
+        foreach ($this->provenance as $group => $entries) {
+            foreach ($entries as $keyPath => $owner) {
+                if ($owner !== $featureId) {
+                    continue;
+                }
+                if (isset($this->catalogs[$group]) && array_key_exists($keyPath, $this->catalogs[$group])) {
+                    unset($this->catalogs[$group][$keyPath]);
+                } elseif (isset($this->catalogs[$group]) && is_array($this->catalogs[$group])) {
+                    $this->removeKeyPath($this->catalogs[$group], explode('.', (string)$keyPath));
+                }
+                unset($this->provenance[$group][$keyPath]);
+            }
+            if (($this->catalogs[$group] ?? []) === []) {
+                unset($this->catalogs[$group], $this->provenance[$group]);
+            }
+        }
+    }
+
+    private function removeKeyPath(array &$catalog, array $segments): void
+    {
+        $key = array_shift($segments);
+        if ($key === null || !array_key_exists($key, $catalog)) {
+            return;
+        }
+        if ($segments === []) {
+            unset($catalog[$key]);
+            return;
+        }
+        if (is_array($catalog[$key])) {
+            $this->removeKeyPath($catalog[$key], $segments);
+            if ($catalog[$key] === []) {
+                unset($catalog[$key]);
+            }
+        }
+    }
+
     private function resolvePath(string $key): mixed
     {
         $parts = explode('.', $key);

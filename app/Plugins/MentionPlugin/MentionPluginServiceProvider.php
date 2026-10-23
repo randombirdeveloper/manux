@@ -35,14 +35,13 @@ final class MentionPluginServiceProvider implements FeatureProviderInterface
     {
         MentionPlugin::setAttached(true);
 
-        $service = $context->has(\App\Plugins\MentionPlugin\Services\MentionNotificationService::class)
-            ? $context->get(\App\Plugins\MentionPlugin\Services\MentionNotificationService::class)
-            : new \App\Plugins\MentionPlugin\Services\MentionNotificationService();
-
-        \App\Events\Hook::addFilter('post.content.filter', function (string $content) use ($service): string {
-            if (!MentionPlugin::isAttached()) {
+        \App\Events\Hook::addFilter('post.content.filter', function (string $content) use ($context): string {
+            if (!MentionPlugin::isAttached() || !str_contains($content, '@')) {
                 return $content;
             }
+            $service = $context->has(\App\Plugins\MentionPlugin\Services\MentionNotificationService::class)
+                ? $context->get(\App\Plugins\MentionPlugin\Services\MentionNotificationService::class)
+                : new \App\Plugins\MentionPlugin\Services\MentionNotificationService();
             return $service->renderMentions($content);
         }, 20);
     }

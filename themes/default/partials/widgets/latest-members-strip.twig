@@ -6,9 +6,11 @@
     </div>
     <div class="latest-members-strip__avatars">
         {% for index, member in displayedMembers %}
-            {% set mId = (member['id'] ?? 0) %}
-{% set mName = (member['username'] ?? '') %}
-{% set mAvatar = (member['avatar'] ?? '') %}
+            {% set isObj = is_object(member) %}
+{% set mId = isObj ? (member.id ?? 0) : (member['id'] ?? 0) %}
+{% set mName = isObj ? (member.username ?? '') : (member['username'] ?? '') %}
+{% set rawAvatar = isObj ? (member.avatar ?? '') : (member['avatar'] ?? '') %}
+{% set mAvatar = avatar_url(rawAvatar) %}
 {% set mUrl = route('user.profile', {'username': mName, 'id': mId}) %}
 {% set initial = mb_strtoupper(mb_substr(mName != '' ? mName : 'U', 0, 1, 'UTF-8'), 'UTF-8') %}
 {% set colorIdx = index % 8 %}

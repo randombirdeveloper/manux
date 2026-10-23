@@ -31,6 +31,8 @@ final class BootCoordinator
     private ?CompiledRuntimeSnapshot $currentCompiledSnapshot = null;
     private array $discoveredManifests = [];
     private array $bootedProviders = [];
+    private array $faultedExtensions = [];
+    private ?\Closure $faultObserver = null;
     private ExtensionScope $scope;
     private MiddlewareSorter $middlewareSorter;
 
@@ -68,53 +70,20 @@ final class BootCoordinator
         $this->middlewareSorter = new MiddlewareSorter();
     }
 
-    public function addSource(ExtensionSourceInterface $source): self
-    {
-        $this->discoveryService->addSource($source);
-        return $this;
-    }
-
-    public function setScope(ExtensionScope $scope): self
-    {
-        $this->scope = $scope;
-        return $this;
-    }
-
-    public function getScope(): ExtensionScope
-    {
-        return $this->scope;
-    }
-
-    public function setProviderFactory(ProviderFactoryInterface $providerFactory): self
-    {
-        $this->providerRegistrar->setProviderFactory($providerFactory);
-        return $this;
-    }
-
-    public function getProviderFactory(): ProviderFactoryInterface
-    {
-        return $this->providerRegistrar->getProviderFactory();
-    }
-
-    public function setInstallerRegistry(ContributionInstallerRegistry $installerRegistry): self
-    {
-        $this->installerRegistry = $installerRegistry;
-        return $this;
-    }
-
-    public function getInstallerRegistry(): ?ContributionInstallerRegistry
-    {
-        return $this->installerRegistry;
-    }
-
-    public function discover(): array
-    {
-        $this->discoveredManifests = $this->discoveryService->discover();
-        return $this->discoveredManifests;
-    }
+    public function setFaultObserver(?\Closure $observer): self { $this->faultObserver = $observer; return $this; }
+    public function getFaultedExtensions(): array { return $this->faultedExtensions; }
+    public function addSource(ExtensionSourceInterface $source): self { $this->discoveryService->addSource($source); return $this; }
+    public function setScope(ExtensionScope $scope): self { $this->scope = $scope; return $this; }
+    public function getScope(): ExtensionScope { return $this->scope; }
+    public function setProviderFactory(ProviderFactoryInterface $providerFactory): self { $this->providerRegistrar->setProviderFactory($providerFactory); return $this; }
+    public function getProviderFactory(): ProviderFactoryInterface { return $this->providerRegistrar->getProviderFactory(); }
+    public function setInstallerRegistry(ContributionInstallerRegistry $installerRegistry): self { $this->installerRegistry = $installerRegistry; return $this; }
+    public function getInstallerRegistry(): ?ContributionInstallerRegistry { return $this->installerRegistry; }
+    public function discover(): array { return $this->discoveredManifests = $this->discoveryService->discover(); }
 
     public function boot(ContainerInterface $container): ExtensionRuntimeSnapshot
     {
+        $this->faultedExtensions = [];
         $this->discover();
 
         $alwaysManifests = $this->planService->getAlwaysActiveManifests($this->discoveredManifests);
@@ -128,43 +97,51 @@ final class BootCoordinator
         $activeIds = $stateSnapshot->getActiveIds();
         $sortedManifests = $this->planService->createPlan($this->discoveredManifests, $activeIds);
 
+        $healthyManifests = [];
         foreach ($sortedManifests as $manifest) {
-            if ($manifest instanceof ExtensionManifest) {
-                $this->providerRegistrar->registerManifest($manifest, $container);
+            if (!$manifest instanceof ExtensionManifest) {
+                continue;
+            }
+            if ($this->runIsolatedManifestPhase($manifest, 'register', fn () => $this->providerRegistrar->registerManifest($manifest, $container))) {
+                $healthyManifests[] = $manifest;
             }
         }
 
         $this->aggregator->reset();
         $instantiated = $this->providerRegistrar->getInstantiatedProviders();
-        foreach ($sortedManifests as $manifest) {
-            if ($manifest instanceof ExtensionManifest) {
+        $collectedManifests = [];
+        foreach ($healthyManifests as $manifest) {
+            $extId = $manifest->getId();
+            $ok = $this->runIsolatedManifestPhase($manifest, 'collect', function () use ($manifest, $instantiated, $extId): void {
                 $this->aggregator->collectManifest($manifest);
-                $provider = $instantiated[$manifest->getId()] ?? null;
+                $provider = $instantiated[$extId] ?? null;
                 if ($provider instanceof ExtensionProviderInterface) {
-                    $this->aggregator->collect($manifest->getId(), $provider);
+                    $this->aggregator->collect($extId, $provider);
                 }
+            });
+            if ($ok) {
+                $collectedManifests[] = $manifest;
+            } else {
+                $this->aggregator->remove($extId);
             }
         }
 
         $activeIdsList = [];
         $manifestMap = [];
-        foreach ($sortedManifests as $manifest) {
-            if ($manifest instanceof ExtensionManifest) {
-                $activeIdsList[] = $manifest->getId();
-                $manifestMap[$manifest->getId()] = $manifest;
-            }
+        foreach ($collectedManifests as $manifest) {
+            $activeIdsList[] = $manifest->getId();
+            $manifestMap[$manifest->getId()] = $manifest;
         }
 
         if ($this->installerRegistry !== null) {
             $this->installerRegistry->installFromAggregator($this->aggregator, $activeIdsList);
         }
 
-        foreach ($sortedManifests as $manifest) {
-            if (!$manifest instanceof ExtensionManifest) {
-                continue;
-            }
+        $bootedManifests = [];
+        foreach ($collectedManifests as $manifest) {
             $extId = $manifest->getId();
             if (isset($this->bootedProviders[$extId])) {
+                $bootedManifests[] = $manifest;
                 continue;
             }
             $provider = $instantiated[$extId] ?? null;
@@ -176,10 +153,18 @@ final class BootCoordinator
                     (string)($_ENV['APP_ENV'] ?? getenv('APP_ENV') ?: 'production'),
                     (bool)($_ENV['APP_DEBUG'] ?? getenv('APP_DEBUG') ?: false)
                 );
-                $provider->boot($runtimeContext);
+                if (!$this->runIsolatedManifestPhase($manifest, 'boot', fn () => $provider->boot($runtimeContext))) {
+                    $this->aggregator->remove($extId);
+                    unset($manifestMap[$extId]);
+                    $activeIdsList = array_values(array_filter($activeIdsList, static fn (string $id): bool => $id !== $extId));
+                    continue;
+                }
                 $this->bootedProviders[$extId] = true;
             }
+            $bootedManifests[] = $manifest;
         }
+
+        $sortedManifests = $bootedManifests;
 
         $fingerprint = $this->computeCatalogFingerprint($this->discoveredManifests, $stateSnapshot->getRevision());
 
@@ -228,15 +213,7 @@ final class BootCoordinator
 
         $appRelease = (string)($_ENV['APP_RELEASE'] ?? getenv('APP_RELEASE') ?: '1.0.0');
         try {
-            if ($this->cacheService->hasValidCache($stateSnapshot->getRevision(), $fingerprint, $this->scope->getKey(), $appRelease)) {
-                $cachedSnapshot = $this->cacheService->getCachedSnapshot();
-                if ($cachedSnapshot !== null) {
-                    $this->currentSnapshot = $cachedSnapshot;
-                    if ($container instanceof ServiceBinderInterface) {
-                        $container->instance(ExtensionRuntimeSnapshot::class, $this->currentSnapshot);
-                    }
-                }
-            } else {
+            if (!$this->cacheService->hasValidCache($stateSnapshot->getRevision(), $fingerprint, $this->scope->getKey(), $appRelease)) {
                 $this->cacheService->saveSnapshot($this->currentSnapshot, $fingerprint, $appRelease);
             }
         } catch (\Throwable $e) {
@@ -277,5 +254,30 @@ final class BootCoordinator
         sort($hashes);
 
         return hash('sha256', implode('|', $hashes) . ':' . $revision . ':' . $this->scope->getKey());
+    }
+
+    private function runIsolatedManifestPhase(ExtensionManifest $manifest, string $phase, callable $operation): bool
+    {
+        $isCore = $manifest->getActivationMode() === 'always' || $manifest->getType() === \Framework\Contracts\Extension\ExtensionType::MODULE;
+        try {
+            $operation();
+            return true;
+        } catch (\Framework\Contracts\Extension\StateConflictException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            if ($isCore) {
+                throw $e;
+            }
+            $extId = $manifest->getId();
+            $this->faultedExtensions[$extId] = [
+                'phase' => $phase,
+                'message' => $e->getMessage(),
+                'exception' => $e::class,
+            ];
+            if ($this->faultObserver !== null) {
+                ($this->faultObserver)($extId, $phase, $e);
+            }
+            return false;
+        }
     }
 }

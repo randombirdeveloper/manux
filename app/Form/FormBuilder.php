@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Form;
 
+use App\Core\FileLoader;
 use App\Form\Contracts\FormFieldInterface;
 
 class FormBuilder
@@ -214,17 +215,20 @@ class FormBuilder
             $attrHtml .= ' ' . sanitize((string)$attrKey) . "='" . sanitize((string)$attrVal) . "'";
         }
 
-        $html = "<form action='{$action}' method='{$method}'{$enctypeAttr} class='admin-form'{$attrHtml}>";
+        $csrfHtml = '';
         if (strtoupper($this->method) !== 'GET' && class_exists(\App\Http\Middlewares\CsrfMiddleware::class)) {
-            $html .= \App\Http\Middlewares\CsrfMiddleware::getField();
+            $csrfHtml = \App\Http\Middlewares\CsrfMiddleware::getField();
         }
-        $html .= $this->renderFieldsOnly();
-        $submitBtnLabel = $this->submitLabel ?? (string)__('admin.common.submit');
-        $html .= "<div class='admin-form__actions'>";
-        $html .= "<button type='submit' class='{$this->submitClass}'>" . sanitize($submitBtnLabel) . "</button>";
-        $html .= "</div>";
-        $html .= "</form>";
 
-        return $html;
+        return FileLoader::capture('theme.default.form.admin_form', [
+            'action' => $action,
+            'method' => $method,
+            'enctypeAttr' => $enctypeAttr,
+            'attrHtml' => $attrHtml,
+            'csrfHtml' => $csrfHtml,
+            'fieldsHtml' => $this->renderFieldsOnly(),
+            'submitClass' => $this->submitClass,
+            'submitBtnLabel' => $this->submitLabel ?? (string)__('admin.common.submit'),
+        ]);
     }
 }

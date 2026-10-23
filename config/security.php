@@ -20,14 +20,14 @@ return [
             '172.16.0.0/12',
             '192.168.0.0/16',
         ],
-    'trusted_headers' => [
-        'cf-connecting-ip',
-        'x-forwarded-for',
-        'x-real-ip',
-        'x-forwarded-proto',
-        'x-forwarded-host',
-        'x-forwarded-port',
-    ],
+    'trusted_headers' => !empty($_ENV['TRUSTED_PROXY_HEADERS'])
+        ? array_map('trim', explode(',', (string)$_ENV['TRUSTED_PROXY_HEADERS']))
+        : [
+            'x-forwarded-for',
+            'x-real-ip',
+            'x-forwarded-proto',
+            'x-forwarded-port',
+        ],
     'headers' => [
         'X-Content-Type-Options' => 'nosniff',
         'X-Frame-Options' => 'SAMEORIGIN',

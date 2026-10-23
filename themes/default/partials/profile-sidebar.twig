@@ -21,8 +21,18 @@
 {% if avatar == '' %}
 {% set avatar = (session_get('avatar') ?? (session_get('user')['avatar'] ?? '')) %}
 {% endif %}
-{% if role == '' %}
-{% set role = (session_get('role') ?? (session_get('user')['role'] ?? __('components.navbar.members'))) %}
+{% set isAdmin = userRoleId == 1 or currentUserId == 1
+    or current_user_has_capability('admin.access', currentUserId)
+    or current_user_has_capability('system.root', currentUserId) %}
+{% set isModerator = current_user_has_capability('forum.moderate_all', currentUserId) %}
+{% if userRoleId == 1 or currentUserId == 1 or current_user_has_capability('system.root', currentUserId) %}
+{% set role = __('seed.roles.super_admin.name') %}
+{% elseif isAdmin %}
+{% set role = __('seed.roles.administrator.name') %}
+{% elseif isModerator %}
+{% set role = __('seed.roles.moderator.name') %}
+{% elseif role == '' or role == 'member' %}
+{% set role = __('seed.roles.member.name') %}
 {% endif %}
 {% set initials = mb_strtoupper(mb_substr(username != '' ? username : 'M', 0, 2, 'UTF-8'), 'UTF-8') %}
 {% set activeTab = (activeTab ?? (activeProfileNav ?? 'general')) %}
@@ -40,9 +50,6 @@
 {% set subscriptionsUrl = route('subscriptions.index') %}
 {% set bookmarksUrl = route('bookmarks.index') %}
 {% set sessionsUrl = route('user.sessions.index') %}
-{% set isAdmin = current_user_has_capability('admin.access', currentUserId)
-    or current_user_has_capability('system.root', currentUserId) %}
-{% set isModerator = current_user_has_capability('forum.moderate_all', currentUserId) %}
 {% set badgeClass = 'badge--primary' %}
 {% if isAdmin %}
 {% set badgeClass = 'badge--danger' %}
@@ -54,7 +61,7 @@
         <div class="profile-sidebar__header">
             <div class="profile-sidebar__avatar-wrap">
                 {% if avatarUrl != '' %}
-                    <img src="{{ sanitize(avatarUrl) }}" alt="{{ sanitize(username) }}" class="profile-sidebar__avatar" />
+                    <img src="{{ sanitize(avatarUrl) }}" alt="{{ sanitize(username) }}" class="profile-sidebar__avatar" data-no-data-saver />
                 {% else %}
                     <div class="profile-sidebar__avatar-fallback">{{ sanitize(initials) }}</div>
                 {% endif %}

@@ -91,6 +91,11 @@ final class SeoMetadataRenderer
 
         if ($metadata->ogImage !== null && $metadata->ogImage !== '') {
             $html .= '<meta property="og:image" content="' . $this->escape($metadata->ogImage) . '">' . "\n";
+            $html .= '<meta property="og:image:width" content="1200">' . "\n";
+            $html .= '<meta property="og:image:height" content="630">' . "\n";
+            if ($metadata->hasTitle()) {
+                $html .= '<meta property="og:image:alt" content="' . $this->escape($metadata->title) . '">' . "\n";
+            }
         }
 
         if ($metadata->locale !== null) {
@@ -115,6 +120,9 @@ final class SeoMetadataRenderer
 
         if ($metadata->ogImage !== null && $metadata->ogImage !== '') {
             $html .= '<meta name="twitter:image" content="' . $this->escape($metadata->ogImage) . '">' . "\n";
+            if ($metadata->hasTitle()) {
+                $html .= '<meta name="twitter:image:alt" content="' . $this->escape($metadata->title) . '">' . "\n";
+            }
         }
 
         return $html;

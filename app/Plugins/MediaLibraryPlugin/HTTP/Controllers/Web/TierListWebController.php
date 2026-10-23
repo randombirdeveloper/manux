@@ -40,32 +40,32 @@ class TierListWebController
         $user = $_SESSION['user'] ?? null;
         $userId = $user !== null ? (int)$user['id'] : 0;
 
-        $publicTierLists = $this->tierListRepo->getPublicTierLists($tenantId, 1, 20);
-        $myTierLists = $userId > 0 ? $this->tierListRepo->getUserTierLists($userId, $tenantId, true) : [];
-
-        $data = [
-            'publicTierLists' => $publicTierLists,
-            'myTierLists' => $myTierLists,
+        return $this->renderHtml($request, 'plugin.media::tierlists/index', [
+            'publicTierLists' => $this->tierListRepo->getPublicTierLists($tenantId, 1, 20),
+            'myTierLists' => $userId > 0 ? $this->tierListRepo->getUserTierLists($userId, $tenantId, true) : [],
             'isLoggedIn' => $userId > 0,
-        ];
-
-        $layout = $this->resolveLayout($request);
-        $html = $this->view->render('plugin.media::tierlists/index', $data, $layout);
-
-        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);
+        ]);
     }
 
     public function show(Psr7Request $request): Psr7Response
     {
-        $id = (int)($request->getAttribute('id') ?? 0);
-        $tierList = $this->tierListRepo->findById($id);
+        $rawParam = trim((string)($request->getAttribute('id') ?? ''));
+        $tenantId = (string)($request->getAttribute('tenant_id') ?? 'default');
+
+        $tierList = null;
+        if ($rawParam !== '') {
+            if (ctype_digit($rawParam) && (int)$rawParam > 0) {
+                $tierList = $this->tierListRepo->findById((int)$rawParam) ?? $this->tierListRepo->findBySlug($rawParam, null, $tenantId);
+            } else {
+                $tierList = $this->tierListRepo->findBySlug($rawParam, null, $tenantId);
+                if ($tierList === null && preg_match('/^(\d+)-/', $rawParam, $matches)) {
+                    $tierList = $this->tierListRepo->findById((int)$matches[1]);
+                }
+            }
+        }
+
         if ($tierList === null) {
-            $html = $this->view->render('errors/content-missing', [
-                'title' => __('messages.not_found_404'),
-                'message' => __('media.errors.tier_list_not_found'),
-                'contentType' => 'tierlist',
-            ], $this->resolveLayout($request));
-            return new Psr7Response(404, ['Content-Type' => 'text/html; charset=utf-8'], $html);
+            return $this->missingResponse($request, 'media.errors.tier_list_not_found', 'messages.content_missing_desc', 'tierlist');
         }
 
         $viewer = $_SESSION['user'] ?? null;
@@ -73,41 +73,24 @@ class TierListWebController
         $viewerRoleId = $viewer !== null ? (int)$viewer['role_id'] : null;
 
         if (!$this->policyService->canViewTierList($viewerId, $viewerRoleId, $tierList)) {
-            $html = $this->view->render('errors/content-missing', [
-                'title' => __('errors.forbidden'),
-                'message' => __('auth.forbidden'),
-                'contentType' => 'tierlist',
-            ], $this->resolveLayout($request));
-            return new Psr7Response(403, ['Content-Type' => 'text/html; charset=utf-8'], $html);
+            return $this->missingResponse($request, 'media.errors.tier_list_not_found', 'messages.content_missing_desc', 'tierlist');
         }
 
-        $populatedTiers = $this->populateTierItems($tierList->getTiers());
-        $isOwner = $viewerId === $tierList->getUserId();
-
-        $author = null;
-        if ($this->userRepo !== null) {
-            $author = $this->userRepo->find($tierList->getUserId());
+        $tierListId = (int)$tierList->getId();
+        $author = $this->userRepo?->find($tierList->getUserId());
+        if ($author !== null && !empty($author->avatar) && class_exists(\App\Config\UploadPathConfig::class)) {
+            $author->avatar = \App\Config\UploadPathConfig::getAvatarUrl((string)$author->avatar);
         }
 
-        $card = null;
-        if ($this->discoveryRepo !== null) {
-            $card = $this->discoveryRepo->findCard('tier', $id, $viewerId, $viewerRoleId, (string)($request->getAttribute('tenant_id') ?? 'default'));
-        }
-
-        $data = [
+        return $this->renderHtml($request, 'plugin.media::tierlists/show', [
             'tierList' => $tierList,
-            'populatedTiers' => $populatedTiers,
-            'isOwner' => $isOwner,
+            'populatedTiers' => $this->populateTierItems($tierList->getTiers()),
+            'isOwner' => $viewerId === $tierList->getUserId(),
             'author' => $author,
-            'card' => $card,
+            'card' => $this->discoveryRepo?->findCard('tier', $tierListId, $viewerId, $viewerRoleId, $tenantId),
             'isLoggedIn' => $viewerId > 0,
             'currentUser' => $viewer,
-        ];
-
-        $layout = $this->resolveLayout($request);
-        $html = $this->view->render('plugin.media::tierlists/show', $data, $layout);
-
-        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);
+        ]);
     }
 
     public function editor(Psr7Request $request): Psr7Response
@@ -123,25 +106,15 @@ class TierListWebController
         if ($id > 0) {
             $tierList = $this->tierListRepo->findById($id);
             if ($tierList === null) {
-                $html = $this->view->render('errors/404', [
-                    'message' => __('media.errors.tier_list_not_found'),
-                ], $this->resolveLayout($request));
-                return new Psr7Response(404, ['Content-Type' => 'text/html; charset=utf-8'], $html);
+                return $this->missingResponse($request, 'media.errors.tier_list_not_found', 'messages.content_missing_desc', 'tierlist');
             }
-
             if (!$this->policyService->canManageTierList((int)$user['id'], (int)$user['role_id'], $tierList)) {
-                $html = $this->view->render('errors/403', [
-                    'message' => __('media.errors.unauthorized'),
-                ], $this->resolveLayout($request));
-                return new Psr7Response(403, ['Content-Type' => 'text/html; charset=utf-8'], $html);
+                return $this->missingResponse($request, 'errors.forbidden', 'media.errors.unauthorized', 'tierlist', 403);
             }
         }
 
         $templateId = (int)($request->getQueryParams()['template_id'] ?? 0);
-        $template = null;
-        if ($templateId > 0 && $tierList === null) {
-            $template = $this->templateRepo->findById($templateId);
-        }
+        $template = ($templateId > 0 && $tierList === null) ? $this->templateRepo->findById($templateId) : null;
 
         $tiers = $tierList !== null ? $tierList->getTiers() : ($template !== null ? [
             'rows' => $template->getDefaultTiers(),
@@ -157,18 +130,11 @@ class TierListWebController
             'pool' => [],
         ]);
 
-        $populatedTiers = $this->populateTierItems($tiers);
-
-        $data = [
+        return $this->renderHtml($request, 'plugin.media::tierlists/editor', [
             'tierList' => $tierList,
             'template' => $template,
-            'populatedTiers' => $populatedTiers,
-        ];
-
-        $layout = $this->resolveLayout($request);
-        $html = $this->view->render('plugin.media::tierlists/editor', $data, $layout);
-
-        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);
+            'populatedTiers' => $this->populateTierItems($tiers),
+        ]);
     }
 
     public function templates(Psr7Request $request): Psr7Response
@@ -180,20 +146,14 @@ class TierListWebController
 
         $templates = $this->templateRepo->getCatalog($tenantId, $page, $perPage, $params);
         $total = $this->templateRepo->countCatalog($tenantId, $params);
-        $totalPages = max(1, (int)ceil($total / $perPage));
 
-        $data = [
+        return $this->renderHtml($request, 'plugin.media::templates/catalog', [
             'templates' => $templates,
             'total' => $total,
             'page' => $page,
-            'totalPages' => $totalPages,
+            'totalPages' => max(1, (int)ceil($total / $perPage)),
             'filters' => $params,
-        ];
-
-        $layout = $this->resolveLayout($request);
-        $html = $this->view->render('plugin.media::templates/catalog', $data, $layout);
-
-        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);
+        ]);
     }
 
     public function templateEditor(Psr7Request $request): Psr7Response
@@ -209,28 +169,14 @@ class TierListWebController
         if ($id > 0) {
             $template = $this->templateRepo->findById($id);
             if ($template === null) {
-                $html = $this->view->render('errors/404', [
-                    'message' => __('media.errors.template_not_found'),
-                ], $this->resolveLayout($request));
-                return new Psr7Response(404, ['Content-Type' => 'text/html; charset=utf-8'], $html);
+                return $this->missingResponse($request, 'media.errors.template_not_found', 'messages.content_missing_desc', 'template');
             }
-
             if (!$this->policyService->canManageTierTemplate((int)$user['id'], (int)$user['role_id'], $template)) {
-                $html = $this->view->render('errors/403', [
-                    'message' => __('media.errors.unauthorized'),
-                ], $this->resolveLayout($request));
-                return new Psr7Response(403, ['Content-Type' => 'text/html; charset=utf-8'], $html);
+                return $this->missingResponse($request, 'errors.forbidden', 'media.errors.unauthorized', 'template', 403);
             }
         }
 
-        $data = [
-            'template' => $template,
-        ];
-
-        $layout = $this->resolveLayout($request);
-        $html = $this->view->render('plugin.media::templates/editor', $data, $layout);
-
-        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);
+        return $this->renderHtml($request, 'plugin.media::templates/editor', ['template' => $template]);
     }
 
     private function populateTierItems(array $tiers): array
@@ -246,9 +192,8 @@ class TierListWebController
             $itemIds[] = (int)$itemId;
         }
 
-        $itemIds = array_unique(array_filter($itemIds));
         $mediaItemsById = [];
-        foreach ($itemIds as $id) {
+        foreach (array_unique(array_filter($itemIds)) as $id) {
             $item = $this->itemRepo->findById($id);
             if ($item !== null) {
                 $mediaItemsById[$id] = $item;
@@ -274,16 +219,31 @@ class TierListWebController
             }
         }
 
-        return [
-            'rows' => $populatedRows,
-            'pool' => $populatedPool,
-        ];
+        return ['rows' => $populatedRows, 'pool' => $populatedPool];
+    }
+
+    private function renderHtml(Psr7Request $request, string $template, array $data, int $status = 200): Psr7Response
+    {
+        $html = $this->view->render($template, $data, $this->resolveLayout($request));
+        return new Psr7Response($status, ['Content-Type' => 'text/html; charset=utf-8'], $html);
+    }
+
+    private function missingResponse(Psr7Request $request, string $titleKey, string $messageKey, string $contentType, int $status = 404): Psr7Response
+    {
+        return $this->renderHtml($request, 'errors/content-missing', [
+            'title' => __($titleKey),
+            'message' => __($messageKey),
+            'contentType' => $contentType,
+        ], $status);
     }
 
     private function resolveLayout(Psr7Request $request): ?string
     {
-        $isHtmx = (bool)$request->getAttribute('is_htmx', false);
-        $isBoosted = (bool)$request->getAttribute('is_boosted', false);
+        if ((bool)$request->getAttribute('is_history_restore', false) || $request->getHeaderLine('HX-History-Restore-Request') === 'true') {
+            return 'layouts/main';
+        }
+        $isHtmx = (bool)$request->getAttribute('is_htmx', false) || $request->getHeaderLine('HX-Request') === 'true';
+        $isBoosted = (bool)$request->getAttribute('is_boosted', false) || $request->getHeaderLine('HX-Boosted') === 'true';
 
         return ($isHtmx && !$isBoosted) ? null : 'layouts/main';
     }

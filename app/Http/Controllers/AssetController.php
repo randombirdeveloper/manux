@@ -76,10 +76,16 @@ class AssetController
         $contentType = $mimeTypes[$ext];
         $content = file_get_contents($fullPath) ?: '';
 
-        return new Psr7Response(200, [
+        $headers = [
             'Content-Type' => $contentType,
             'Cache-Control' => 'public, max-age=604800',
-        ], $content);
+            'X-Content-Type-Options' => 'nosniff',
+        ];
+        if ($ext === 'svg') {
+            $headers['Content-Security-Policy'] = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
+        }
+
+        return new Psr7Response(200, $headers, $content);
     }
 
     private function notFound(): Psr7Response

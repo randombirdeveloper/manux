@@ -9,6 +9,9 @@ export class AvatarPickerModal {
     if (!avatarModal) return;
 
     const openAvatarModal = () => {
+      avatarModal.querySelectorAll('img[data-src]:not([src])').forEach((img) => {
+        img.src = img.dataset.src;
+      });
       avatarModal.removeAttribute('inert');
       avatarModal.classList.remove('hidden');
       avatarModal.removeAttribute('hidden');

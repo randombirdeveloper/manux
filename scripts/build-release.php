@@ -78,6 +78,7 @@ $includeDirs = [
 ];
 
 $includeFiles = [
+    'index.php',
     '.htaccess',
     '.env.example',
     'README.md',
@@ -96,6 +97,7 @@ $excludePatterns = [
     '#^app/Queue/drivers/Redis#',
     '#^app/Monitoring/Telemetry/Redis#',
     '#^app/Resilience/Redlock#',
+    '#^vendor/(phpunit|phpstan|friendsofphp|nikic|sebastian|theseer|phar-io|myclabs|react|clue|evenement|fidry|ergebnis|bin)/#',
     '#\.sqlite#',
     '#\.tmp$#',
     '#\.log$#',

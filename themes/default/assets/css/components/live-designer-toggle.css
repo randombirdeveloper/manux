@@ -1,7 +1,8 @@
 .live-designer-toggle {
     position: fixed;
-    bottom: var(--space-6, 24px);
-    left: var(--space-6, 24px);
+    bottom: 80px;
+    right: var(--space-6, 24px);
+    left: auto;
     z-index: var(--z-fixed, 10000);
     width: 44px;
     height: 44px;
@@ -33,7 +34,8 @@
 
 .live-designer-toggle__tooltip {
     position: absolute;
-    left: calc(100% + 12px);
+    right: calc(100% + 12px);
+    left: auto;
     white-space: nowrap;
     padding: 6px 12px;
     border-radius: var(--radius-md, 8px);
@@ -46,7 +48,7 @@
     box-shadow: var(--shadow-lg, 0 10px 15px -3px rgba(0, 0, 0, 0.3));
     pointer-events: none;
     opacity: 0;
-    transform: translateX(-6px);
+    transform: translateX(6px);
     transition: opacity 0.2s ease, transform 0.2s ease;
 }
 

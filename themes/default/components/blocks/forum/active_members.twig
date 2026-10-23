@@ -1,0 +1,36 @@
+<div class='panel forum-card community-widget' data-widget-id='active-members' data-component='active-members'>
+    <div class='panel__header'>
+        <h3 class='panel__title'>
+            <span class='panel__title-icon'><i class='fa-solid fa-users'></i></span>
+            <span>{{ title }}</span>
+        </h3>
+        <div class='panel__actions'>
+            {% if badgeText is not empty %}
+                <span class='badge badge--secondary'>{{ badgeText }}</span>
+            {% endif %}
+            <button type='button' class='panel__collapse-btn' data-collapse-target='#{{ bodyId }}' aria-controls='{{ bodyId }}' data-collapse-storage='{{ storageKey }}' aria-expanded='true' aria-label='{{ collapseLabel }}' data-collapse-expand-label='{{ expandLabel }}' data-collapse-collapse-label='{{ collapseLabel }}'>
+                <i class='fa-solid fa-chevron-up panel__collapse-icon'></i>
+            </button>
+        </div>
+    </div>
+    <div id='{{ bodyId }}' class='panel__body'>
+        {% if memberItems is empty %}
+            <p class='community-widget__text'>{{ emptyText }}</p>
+        {% else %}
+            <div class='community-members' data-community-members>
+                {% for mem in memberItems %}
+                    <a href='{{ mem.url }}' class='community-member' title='{{ mem.name }}'>
+                        {% if mem.avatar is not empty %}
+                            <img src='{{ mem.avatar }}' alt='{{ mem.name }}' class='community-member__avatar' />
+                        {% else %}
+                            <div class='community-member__avatar community-member__avatar--fallback'>{{ mem.initials }}</div>
+                        {% endif %}
+                    </a>
+                {% endfor %}
+            </div>
+            {% if showExpandBtn %}
+                <button type='button' class='community-widget__expand-btn' data-members-toggle aria-expanded='false' data-text-more='{{ showAllText }}' data-text-less='{{ showLessText }}'><span>{{ showAllText }}</span> <i class='fa-solid fa-chevron-down'></i></button>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>

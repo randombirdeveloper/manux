@@ -48,68 +48,21 @@ final class MobileBottomNavComponent extends AbstractComponent
         $unreadNotifs = (int)($p['unread_notifications_count'] ?? ($slots['unread_notifications_count'] ?? 0));
         $unreadDms = (int)($p['unread_messages_count'] ?? ($slots['unread_messages_count'] ?? 0));
 
-        $homeUrl = route('forum.index');
-        $categoriesUrl = route('categories.index');
-        $notificationsUrl = route('notifications.index');
-        $newThreadUrl = route('threads.create');
-        $profileUrl = route('user.profile', ['username' => 'me', 'id' => '1']);
-
-        $homeText = htmlspecialchars(__('messages.nav_home'), ENT_QUOTES, 'UTF-8');
-        $categoriesText = htmlspecialchars(__('messages.nav_categories'), ENT_QUOTES, 'UTF-8');
-        $notificationsText = htmlspecialchars(__('messages.nav_notifications'), ENT_QUOTES, 'UTF-8');
-        $messagesText = htmlspecialchars(__('messages.nav_messages'), ENT_QUOTES, 'UTF-8');
-        $profileText = htmlspecialchars(__('messages.nav_profile'), ENT_QUOTES, 'UTF-8');
-        $createTopicText = htmlspecialchars(__('messages.create_topic'), ENT_QUOTES, 'UTF-8');
-
-        $notifBadgeHtml = $unreadNotifs > 0
-            ? '<span class="mobile-nav-badge">' . ($unreadNotifs > 99 ? '99+' : $unreadNotifs) . '</span>'
-            : '';
-
-        $dmBadgeHtml = $unreadDms > 0
-            ? '<span class="mobile-nav-badge">' . ($unreadDms > 99 ? '99+' : $unreadDms) . '</span>'
-            : '';
-
-        return <<<HTML
-<nav class="mobile-bottom-bar" aria-label="Mobile Bottom Navigation">
-    <div class="mobile-bottom-bar__inner">
-        <a href="{$homeUrl}" class="mobile-nav-item {$this->activeClass($activeTab, 'home')}" aria-label="{$homeText}">
-            <i class="fa-solid fa-house" aria-hidden="true"></i>
-            <span class="mobile-nav-label">{$homeText}</span>
-        </a>
-
-        <a href="{$categoriesUrl}" class="mobile-nav-item {$this->activeClass($activeTab, 'categories')}" aria-label="{$categoriesText}">
-            <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
-            <span class="mobile-nav-label">{$categoriesText}</span>
-        </a>
-
-        <a href="{$newThreadUrl}" class="mobile-nav-item mobile-nav-item--action" aria-label="{$createTopicText}">
-            <div class="mobile-nav-fab">
-                <i class="fa-solid fa-plus" aria-hidden="true"></i>
-            </div>
-        </a>
-
-        <a href="{$notificationsUrl}" class="mobile-nav-item {$this->activeClass($activeTab, 'notifications')}" aria-label="{$notificationsText}">
-            <div class="mobile-nav-icon-wrap">
-                <i class="fa-solid fa-bell" aria-hidden="true"></i>
-                {$notifBadgeHtml}
-            </div>
-            <span class="mobile-nav-label">{$notificationsText}</span>
-        </a>
-
-        <a href="{$profileUrl}" class="mobile-nav-item {$this->activeClass($activeTab, 'profile')}" aria-label="{$profileText}">
-            <div class="mobile-nav-icon-wrap">
-                <i class="fa-solid fa-user" aria-hidden="true"></i>
-                {$dmBadgeHtml}
-            </div>
-            <span class="mobile-nav-label">{$profileText}</span>
-        </a>
-    </div>
-</nav>
-HTML;
-    }
-
-    private function activeClass(string $current, string $target): string
-    {
-        return $current === $target ? 'mobile-nav-item--active' : '';
+        return $this->renderView('theme.default.block.forum.mobile_bottom_nav', [
+            'active_tab' => $activeTab,
+            'home_url' => route('forum.index'),
+            'categories_url' => route('categories.index'),
+            'notifications_url' => route('notifications.index'),
+            'new_thread_url' => route('threads.create'),
+            'profile_url' => route('user.profile', ['username' => 'me', 'id' => '1']),
+            'nav_aria_label' => (string)__('messages.nav_home'),
+            'home_text' => (string)__('messages.nav_home'),
+            'categories_text' => (string)__('messages.nav_categories'),
+            'notifications_text' => (string)__('messages.nav_notifications'),
+            'profile_text' => (string)__('messages.nav_profile'),
+            'create_topic_text' => (string)__('messages.create_topic'),
+            'notif_badge' => $unreadNotifs > 0 ? ($unreadNotifs > 99 ? '99+' : (string)$unreadNotifs) : '',
+            'dm_badge' => $unreadDms > 0 ? ($unreadDms > 99 ? '99+' : (string)$unreadDms) : '',
+        ]);
     }
 }

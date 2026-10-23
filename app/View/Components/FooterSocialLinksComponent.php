@@ -22,16 +22,17 @@ class FooterSocialLinksComponent extends AbstractComponent
             return $this->socialService;
         }
 
-        if (function_exists('app') && app()->has(SocialLinkService::class)) {
-            $service = app(SocialLinkService::class);
+        $container = function_exists('app') ? app() : null;
+        if ($container !== null && $container->has(SocialLinkService::class)) {
+            $service = $container->get(SocialLinkService::class);
             if ($service instanceof SocialLinkService) {
                 $this->socialService = $service;
                 return $this->socialService;
             }
         }
 
-        $settingsManager = function_exists('app') && app()->has(SettingsSchemaManager::class)
-            ? app(SettingsSchemaManager::class)
+        $settingsManager = ($container !== null && $container->has(SettingsSchemaManager::class))
+            ? $container->get(SettingsSchemaManager::class)
             : new SettingsSchemaManager();
         $this->socialService = new SocialLinkService($settingsManager instanceof SettingsSchemaManager ? $settingsManager : new SettingsSchemaManager());
         return $this->socialService;
@@ -104,15 +105,18 @@ class FooterSocialLinksComponent extends AbstractComponent
             default => 'w-8 h-8 text-sm',
         };
 
-        $html = "<div class='footer-social-links flex items-center justify-center gap-2 my-2' data-component='footer-social-links'>";
+        $preparedLinks = [];
         foreach ($links as $link) {
-            $url = $this->sanitize((string)$link['url']);
-            $icon = $this->sanitize((string)($link['icon'] ?? 'fa-globe'));
-            $label = $this->sanitize((string)($link['label'] ?? $link['platform']));
-            $html .= "<a href='{$url}' target='_blank' rel='noopener noreferrer' aria-label='{$label}' class='inline-flex items-center justify-center rounded-lg bg-surface-alt hover:bg-surface border border-border text-text-muted hover:text-text-main transition-colors {$sizeClass}'><i class='{$icon}'></i></a>";
+            $preparedLinks[] = [
+                'url' => $this->sanitize((string)$link['url']),
+                'icon' => $this->sanitize((string)($link['icon'] ?? 'fa-globe')),
+                'label' => $this->sanitize((string)($link['label'] ?? $link['platform'])),
+            ];
         }
-        $html .= "</div>";
 
-        return $html;
+        return $this->renderView('theme.default.block.core.footer_social_links', [
+            'preparedLinks' => $preparedLinks,
+            'sizeClass' => $sizeClass,
+        ]);
     }
 }

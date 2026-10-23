@@ -6,7 +6,7 @@
     "contractVersion": "4.0",
     "provider": "App\\Modules\\Migration\\MigrationServiceProvider",
     "activation": {
-        "mode": "opt_in",
+        "mode": "default",
         "mutable": true
     },
     "dependencies": {

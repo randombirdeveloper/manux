@@ -38,12 +38,12 @@ final class StyleRegistry
         ],
         'inter' => [
             'type' => 'css',
-            'src' => 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap',
+            'src' => 'https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap',
             'attributes' => [],
         ],
         'theme_fonts' => [
             'type' => 'css',
-            'src' => 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800;900&display=swap',
+            'src' => 'https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap',
             'attributes' => [],
         ],
         'roboto' => [
@@ -99,7 +99,7 @@ final class StyleRegistry
         'theme_thread_sidebar_js' => [
             'type' => 'js',
             'src' => 'theme_asset:js/thread-sidebar.js',
-            'attributes' => ['defer' => 'defer'],
+            'attributes' => ['type' => 'module'],
             'in_footer' => true,
         ],
         'theme_mobile_bar_js' => [
@@ -111,7 +111,7 @@ final class StyleRegistry
         'theme_code_highlight_js' => [
             'type' => 'js',
             'src' => 'theme_asset:js/code-highlight.js',
-            'attributes' => ['defer' => 'defer'],
+            'attributes' => ['type' => 'module'],
             'in_footer' => true,
         ],
         'theme_header_js' => [
@@ -193,7 +193,7 @@ final class StyleRegistry
         ],
         'theme_tokens' => [
             'type' => 'css',
-            'src' => 'theme_asset:css/tokens.css',
+            'src' => 'theme_asset_base:css/tokens.css',
             'attributes' => [],
         ],
         'theme_auth_css' => [
@@ -261,8 +261,6 @@ final class StyleRegistry
         'discovery_feed_js' => ['type' => 'js', 'src' => 'theme_asset:js/discovery/discovery-feed.js', 'attributes' => ['type' => 'module'], 'in_footer' => true],
         'error_page_css' => ['type' => 'css', 'src' => 'asset:css/error-page.css', 'attributes' => []],
         'error_page_js' => ['type' => 'js', 'src' => 'asset:js/error-page.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
-        'zenith_theme_css' => ['type' => 'css', 'src' => 'asset:themes/zenith/assets/css/theme.css', 'attributes' => []],
-        'zenith_theme_js' => ['type' => 'js', 'src' => 'asset:themes/zenith/assets/js/theme.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
         'sortablejs' => ['type' => 'js', 'src' => 'https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
         'apexcharts' => ['type' => 'js', 'src' => 'https://cdn.jsdelivr.net/npm/apexcharts@3.49.1/dist/apexcharts.min.js', 'attributes' => ['defer' => 'defer', 'integrity' => 'sha384-LoktLSu+KN7O05Gi2Epno0XhcstpeXAu40T7IP2JC5OZ2qKi/oE9znxViQS3yYn5', 'crossorigin' => 'anonymous'], 'in_footer' => true],
         'media_library_css' => ['type' => 'css', 'src' => 'theme_asset:css/media-library.css', 'attributes' => []],

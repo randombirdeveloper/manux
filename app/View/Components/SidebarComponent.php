@@ -37,11 +37,10 @@ class SidebarComponent extends AbstractComponent
 
     public function render(array $props = [], array $slots = []): string
     {
-        $p = $this->mergeProps($props);
-        $content = $slots['content'] ?? '';
+        $this->mergeProps($props);
 
-        return "<aside class='sidebar card p-4 mb-4'>
-            {$content}
-        </aside>";
+        return $this->renderView('theme.default.block.core.sidebar', [
+            'content' => (string)($slots['content'] ?? ''),
+        ]);
     }
 }

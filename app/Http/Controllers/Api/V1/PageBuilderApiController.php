@@ -28,10 +28,10 @@ class PageBuilderApiController extends ApiController
         ?PageBuilderEngine $engine = null,
         ?PrincipalAuthorizationInterface $authorization = null
     ) {
-        $this->layoutManager = $layoutManager ?? app(PageLayoutRepositoryInterface::class);
+        $this->layoutManager = $layoutManager ?? $this->resolveService(PageLayoutRepositoryInterface::class);
         $this->registry = $registry ?? ComponentRegistry::getInstance();
-        $this->engine = $engine ?? app(PageBuilderEngine::class);
-        $this->authorization = $authorization ?? (function_exists('app') && app()->has(PrincipalAuthorizationInterface::class) ? app(PrincipalAuthorizationInterface::class) : null);
+        $this->engine = $engine ?? $this->resolveService(PageBuilderEngine::class);
+        $this->authorization = $authorization ?? $this->resolveOptionalService(PrincipalAuthorizationInterface::class);
     }
 
     public function components(Psr7Request $request): Psr7Response

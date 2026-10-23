@@ -28,12 +28,24 @@ final class LayoutViewComposer
             'layouts/auth' => self::composeAuthLayout($data),
             'layouts/moderation' => self::composeModerationLayout($data),
             'layouts/profile' => self::composeProfileLayout($data),
-            'errors/403' => array_merge($data, ErrorPagePresenter::buildContext(array_merge($data, ['statusCode' => 403]))),
-            'errors/404' => array_merge($data, ErrorPagePresenter::buildContext(array_merge($data, ['statusCode' => 404]))),
-            'errors/500' => array_merge($data, ErrorPagePresenter::buildContext(array_merge($data, ['statusCode' => 500]))),
+            'errors/403' => self::composeErrorLayout($data, 403),
+            'errors/404' => self::composeErrorLayout($data, 404),
+            'errors/500' => self::composeErrorLayout($data, 500),
             'maintenance/index' => self::composeMaintenance($data),
             default => $data,
         };
+    }
+
+    private static function composeErrorLayout(array $data, int $statusCode): array
+    {
+        StyleLoader::getInstance()->clear()->load([
+            'outfit',
+            'fontawesome',
+            'error_page_css',
+            'admin_theme_bootstrap_js',
+            'error_page_js',
+        ]);
+        return array_merge($data, ErrorPagePresenter::buildContext(array_merge($data, ['statusCode' => $statusCode])));
     }
 
     private static function composeMainLayout(array $data): array
@@ -60,16 +72,23 @@ final class LayoutViewComposer
         StyleLoader::getInstance()->enqueue('sweetalert2_css')->enqueue('sweetalert2_js');
         $themeManager = ($data['themeManager'] ?? null) instanceof ThemeManager ? $data['themeManager'] : new ThemeManager();
         $data['themeManager'] = $themeManager;
-        $themeConfig = $themeManager->getThemeConfig($themeManager->getActiveTheme()) ?? [];
-        $defaultMode = (string)($themeConfig['default_mode'] ?? 'dark');
-        $defaultAccent = (string)($themeConfig['default_accent'] ?? 'crimson');
         $container = Container::getInstance();
+        $themeResolver = $container !== null && $container->has(ThemeResolutionService::class)
+            ? $container->get(ThemeResolutionService::class)
+            : new ThemeResolutionService();
+        $userId = (int)($_SESSION['user_id'] ?? ($_SESSION['user']['id'] ?? ($_SESSION['auth_user_id'] ?? 0)));
+        $tenantId = (string)($_SESSION['tenant_id'] ?? 'default');
+        $themeDefaults = $themeResolver->resolveThemeDefaults($tenantId, $userId > 0 ? $userId : null);
+        $defaultMode = (string)($themeDefaults['mode'] ?? 'dark');
+        $defaultAccent = (string)($themeDefaults['accent'] ?? 'crimson');
+        $defaultFont = (string)($themeDefaults['font_preset'] ?? 'modern');
         $schema = $container !== null && $container->has(SettingsSchemaManager::class)
             ? $container->get(SettingsSchemaManager::class)
             : new SettingsSchemaManager();
         $spaRaw = $schema->get('performance_spa_admin', true);
         $data['defaultMode'] = $defaultMode;
         $data['defaultAccent'] = $defaultAccent;
+        $data['defaultFont'] = $defaultFont;
         $data['spaAdminEnabled'] = $spaRaw === true || $spaRaw === 1 || $spaRaw === '1' || $spaRaw === 'true';
         $safeAccent = preg_replace('/[^a-z0-9_-]/i', '', $defaultAccent) ?: 'crimson';
         $data['safeAccentClass'] = 'accent-' . $safeAccent;
@@ -104,9 +123,9 @@ final class LayoutViewComposer
         $data['accentClass'] = $themeAccent !== 'crimson' ? 'accent-' . $themeAccent : '';
         $data['csrfToken'] = CsrfMiddleware::getToken();
         $data['languagesList'] = function_exists('supported_languages') ? supported_languages($currentLocale) : [];
-        $data['swalSuccess'] = $_SESSION['swal_success'] ?? null;
-        $data['swalError'] = $_SESSION['swal_error'] ?? null;
-        unset($_SESSION['swal_success'], $_SESSION['swal_error']);
+        $data['swalSuccess'] = $_SESSION['swal_success'] ?? $_SESSION['flash_success'] ?? null;
+        $data['swalError'] = $_SESSION['swal_error'] ?? $_SESSION['flash_error'] ?? null;
+        unset($_SESSION['swal_success'], $_SESSION['swal_error'], $_SESSION['flash_success'], $_SESSION['flash_error']);
         return $data;
     }
 

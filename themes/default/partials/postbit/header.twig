@@ -110,6 +110,21 @@
                         <a href="{{ sanitize(route('threads.edit', {'id': thread.id})) }}" class="dropdown-item">
                             <i class="fa-solid fa-pen-to-square mr-1.5" aria-hidden="true"></i>{{ sanitize(__('theme.postbit.edit')) }}
                         </a>
+                        {% if (postsPermissions['can_manage_threads'] ?? false) %}
+                            <button type="button" class="dropdown-item w-full text-left" data-action="toggle-thread-pin" data-thread-id="{{ thread.id }}" data-pin-url="{{ sanitize(route('api.v1.post.threads.id.pin', {'id': thread.id}), 'url') }}">
+                                <i class="fa-solid fa-thumbtack mr-1.5" aria-hidden="true"></i>{{ sanitize(__('threads.pin_label')) }}
+                            </button>
+                            <button type="button" class="dropdown-item w-full text-left" data-action="toggle-thread-lock" data-thread-id="{{ thread.id }}" data-lock-url="{{ sanitize(route('api.v1.post.threads.id.lock', {'id': thread.id}), 'url') }}">
+                                <i class="fa-solid fa-lock mr-1.5" aria-hidden="true"></i>{{ sanitize(__('threads.lock_label')) }}
+                            </button>
+                            <button type="button" class="dropdown-item dropdown-item--danger w-full text-left" data-action="delete-thread" data-thread-id="{{ thread.id }}" data-delete-url="{{ sanitize(route('api.v1.delete.threads.id', {'id': thread.id}), 'url') }}" data-redirect-url="{{ sanitize(route('threads.index')) }}" data-confirm="{{ sanitize(__('theme.postbit.delete_confirm')) }}" data-swal-confirm-text="{{ sanitize(__('theme.postbit.delete')) }}" data-swal-cancel-text="{{ sanitize(__('admin.common.cancel')) }}">
+                                <i class="fa-solid fa-trash mr-1.5" aria-hidden="true"></i>{{ sanitize(__('theme.postbit.delete')) }}
+                            </button>
+                        {% endif %}
+                    {% elseif canEditThis and postNumber > 1 %}
+                        <button type="button" class="dropdown-item w-full text-left" data-action="edit-post" data-post-id="{{ postId }}" data-edit-url="{{ sanitize(route('api.v1.put.posts.id', {'id': postId}), 'url') }}" data-post-content="{{ sanitize(postContent) }}" data-edit-title="{{ sanitize(__('theme.postbit.edit')) }}" data-edit-submit="{{ sanitize(__('threads.save_changes')) }}" data-edit-cancel="{{ sanitize(__('admin.common.cancel')) }}">
+                            <i class="fa-solid fa-pen-to-square mr-1.5" aria-hidden="true"></i>{{ sanitize(__('theme.postbit.edit')) }}
+                        </button>
                     {% endif %}
                     {% if canDeleteThis %}
                         <button type="button" class="dropdown-item dropdown-item--danger w-full text-left" data-action="delete-post" data-post-id="{{ postId }}" data-delete-url="{{ sanitize(route('api.v1.delete.posts.id', {'id': postId}), 'url') }}" data-confirm="{{ sanitize(__('theme.postbit.delete_confirm')) }}" data-swal-confirm-text="{{ sanitize(__('theme.postbit.delete')) }}" data-swal-cancel-text="{{ sanitize(__('admin.common.cancel')) }}" data-swal-post-deleted="{{ sanitize(__('theme.postbit.delete_success')) }}">

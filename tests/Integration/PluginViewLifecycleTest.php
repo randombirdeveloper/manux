@@ -85,14 +85,14 @@ final class PluginViewLifecycleTest extends TestCase
 
     public function testActiveThemeOverrideTakesPrecedenceOverPluginFallback(): void
     {
-        $overrideDir = dirname(__DIR__, 2) . '/themes/light/plugins/poll/admin/polls';
+        $overrideDir = dirname(__DIR__, 2) . '/themes/default/plugins/poll/admin/polls';
         @mkdir($overrideDir, 0777, true);
         $overrideFile = $overrideDir . '/index.twig';
-        file_put_contents($overrideFile, 'LIGHT_THEME_OVERRIDE');
+        file_put_contents($overrideFile, 'DEFAULT_THEME_OVERRIDE');
 
         try {
-            $lightThemeManager = new ThemeManager('light');
-            $resolved = $this->viewResolver->resolve('plugin.poll::admin/polls/index', $lightThemeManager);
+            $defaultThemeManager = new ThemeManager('default');
+            $resolved = $this->viewResolver->resolve('plugin.poll::admin/polls/index', $defaultThemeManager);
             self::assertStringContainsString('PollPlugin/Resources/views/admin/polls/index.twig', $resolved);
         } finally {
             @unlink($overrideFile);
@@ -110,7 +110,7 @@ final class PluginViewLifecycleTest extends TestCase
         file_put_contents($overrideFile, 'DEFAULT_PARENT_OVERRIDE');
 
         try {
-            $customThemeManager = new ThemeManager('light');
+            $customThemeManager = new ThemeManager('default');
             $resolved = $this->viewResolver->resolve('plugin.poll::admin/polls/index', $customThemeManager);
             self::assertStringContainsString('PollPlugin/Resources/views/admin/polls/index.twig', $resolved);
         } finally {

@@ -172,7 +172,7 @@ class PdoBlogPostRevisionRepository implements BlogPostRevisionRepositoryInterfa
     {
         $rows = (new QueryBuilder($this->connection))
             ->table('blog_post_revisions', 'r')
-            ->join('blog_posts', 'blog_posts.id', '=', 'r.post_id', 'p')
+            ->join('blog_posts', 'p.id', '=', 'r.post_id', 'p')
             ->select('r.*', 'p.slug as post_slug')
             ->where('p.tenant_id', $tenantId)
             ->where('r.status', BlogReviewStatus::REVIEW_PENDING->value)

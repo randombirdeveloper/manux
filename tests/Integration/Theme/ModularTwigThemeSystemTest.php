@@ -146,28 +146,31 @@ final class ModularTwigThemeSystemTest extends TestCase
 
     public function testPreviewTokenQueryAndStyleLoaderDynamicThemeAssets(): void
     {
+        mkdir($this->root . '/child/assets/css', 0755, true);
+        file_put_contents($this->root . '/child/assets/css/theme.css', '.child-theme {}');
+
         $container = Container::getInstance() ?? new Container();
         Container::setInstance($container);
 
-        $manager = new ThemeManager('default');
+        $manager = new ThemeManager('default', $this->root);
         $container->instance(ThemeManager::class, $manager);
         $container->instance(TemplateEngine::class, new TemplateEngine($manager));
 
-        $token = (new ThemePreviewToken())->sign('zenith', 600);
+        $token = (new ThemePreviewToken())->sign('child', 600);
         $_GET['theme_preview'] = $token;
         $GLOBALS['_GET']['theme_preview'] = $token;
 
         $resolution = new ThemeResolutionService($manager);
-        self::assertSame('zenith', $resolution->resolveTheme());
-        self::assertSame('zenith', $manager->getActiveTheme());
+        self::assertSame('child', $resolution->resolveTheme());
+        self::assertSame('child', $manager->getActiveTheme());
 
         $loader = StyleLoader::getInstance();
         $loader->clear();
         $loader->loadDefaults('forum');
-        self::assertTrue($loader->hasStyle('theme.zenith'));
+        self::assertTrue($loader->hasStyle('theme.child'));
         $stylesHtml = $loader->renderStyles();
-        self::assertStringContainsString('id="style-theme.zenith"', $stylesHtml);
-        self::assertStringContainsString('themes/zenith/assets/css/theme.css', $stylesHtml);
+        self::assertStringContainsString('id="style-theme.child"', $stylesHtml);
+        self::assertStringContainsString('themes/child/assets/css/theme.css', $stylesHtml);
 
         unset($_GET['theme_preview'], $GLOBALS['_GET']['theme_preview']);
         $manager->setPreviewTheme(null);
@@ -175,7 +178,11 @@ final class ModularTwigThemeSystemTest extends TestCase
 
         $loader->clear();
         $loader->loadDefaults('forum');
-        self::assertFalse($loader->hasStyle('theme.zenith'));
+        self::assertFalse($loader->hasStyle('theme.child'));
+
+        $realManager = new ThemeManager('default');
+        $container->instance(ThemeManager::class, $realManager);
+        $container->instance(TemplateEngine::class, new TemplateEngine($realManager));
     }
 
     private function createManifest(string $slug, ?string $parent, array $tokens): void

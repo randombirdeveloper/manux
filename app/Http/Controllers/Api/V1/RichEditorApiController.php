@@ -19,10 +19,9 @@ final class RichEditorApiController extends ApiController
         ?RichEditorManagerInterface $manager = null,
         ?RichContentRendererInterface $renderer = null
     ) {
-        if ($manager !== null) {
-            $this->manager = $manager;
-        } elseif (function_exists('app') && app()->has(RichEditorManagerInterface::class)) {
-            $this->manager = app(RichEditorManagerInterface::class);
+        $resolvedManager = $manager ?? $this->resolveOptionalService(RichEditorManagerInterface::class);
+        if ($resolvedManager instanceof RichEditorManagerInterface) {
+            $this->manager = $resolvedManager;
         } else {
             $this->manager = new class () implements RichEditorManagerInterface {
                 public function handleUpload(array $fileData, ?string $base64Data = null): array
@@ -44,10 +43,9 @@ final class RichEditorApiController extends ApiController
             };
         }
 
-        if ($renderer !== null) {
-            $this->renderer = $renderer;
-        } elseif (function_exists('app') && app()->has(RichContentRendererInterface::class)) {
-            $this->renderer = app(RichContentRendererInterface::class);
+        $resolvedRenderer = $renderer ?? $this->resolveOptionalService(RichContentRendererInterface::class);
+        if ($resolvedRenderer instanceof RichContentRendererInterface) {
+            $this->renderer = $resolvedRenderer;
         } else {
             $this->renderer = new class () implements RichContentRendererInterface {
                 public function render(string $content, ?RichContentContext $context = null): string

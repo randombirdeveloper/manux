@@ -85,6 +85,24 @@ return  [
     'thread_pin' => 'Konuları sabitleme',
     'thread_view' => 'Konuları görüntüleme',
   ],
+  'quests' =>
+   [
+    'reply' =>
+     [
+      'description' => 'Bugün konulara 3 yanıt yaz',
+      'name' => '3 Yanıt Yaz',
+    ],
+    'thread' =>
+     [
+      'description' => 'Bugün yeni bir tartışma konusu başlat',
+      'name' => 'Yeni Konu Aç',
+    ],
+    'vote' =>
+     [
+      'description' => 'Topluluk içeriklerine 5 oy ver',
+      'name' => '5 Oy Kullan',
+    ],
+  ],
   'roles' =>
    [
     'administrator' =>
@@ -116,6 +134,11 @@ return  [
      [
       'description' => 'Sınırsız sistem yönetimi',
       'name' => 'Süper Yönetici',
+    ],
+    'vip' =>
+     [
+      'description' => 'Özel ayrıcalıklara sahip destekçi üyelik',
+      'name' => 'VIP Üye',
     ],
   ],
   'shop' =>

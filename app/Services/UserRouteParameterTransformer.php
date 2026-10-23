@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Core\Routing\Contracts\RouteParameterTransformerInterface;
-use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use Throwable;
 
 final class UserRouteParameterTransformer implements RouteParameterTransformerInterface

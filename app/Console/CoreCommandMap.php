@@ -107,6 +107,12 @@ final class CoreCommandMap
             return new DbSchemaInspectCommand($inspector);
         });
 
+        $registry->register('db:schema-snapshot', function () {
+            $registryMeta = new EntityMetadataRegistry();
+            $inspector = new SchemaDriftInspector(new Connection(), $registryMeta);
+            return new \App\Console\Commands\DbSchemaSnapshotCommand($registryMeta, $inspector);
+        });
+
         $registry->register('backup:run', fn () => new BackupCommand());
         $registry->register('schedule:run', fn () => new ScheduleRunCommand());
         $registry->register('schedule:work', fn () => new ScheduleWorkCommand(null, null, $translator));

@@ -15,7 +15,7 @@ export const initAppAlerts = () => {
     buttonsStyling: false
   });
 
-  document.querySelectorAll('[data-swal-type]').forEach((el) => {
+  document.querySelectorAll('[data-swal-type]:not(form):not([data-confirm]):not([data-swal-confirm])').forEach((el) => {
     const type = el.getAttribute('data-swal-type') || 'info';
     const title = el.getAttribute('data-swal-title') || '';
     const text = el.getAttribute('data-swal-text') || el.innerText || '';

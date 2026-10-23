@@ -120,7 +120,7 @@ export class RichEditorInstance {
   }
 
   init() {
-    if (this.container.dataset.richEditorInit === 'true') {
+    if (this.container._richEditorInstance) {
       return;
     }
     this.container.dataset.richEditorInit = 'true';
@@ -145,6 +145,7 @@ export class RichEditorInstance {
       return;
     }
     try {
+      this.visualSurface.innerHTML = '';
       let initialContent = this.sourceTextarea ? this.sourceTextarea.value : '';
       initialContent = initialContent.replace(new RegExp('\\[center\\]([\\s\\S]*?)\\[\\/center\\]', 'gi'), '<p style="text-align: center;">$1</p>');
       initialContent = initialContent.replace(new RegExp('\\[align=(left|center|right|justify)\\]([\\s\\S]*?)\\[\\/align\\]', 'gi'), '<p style="text-align: $1;">$2</p>');

@@ -1,0 +1,153 @@
+{% set settings = settings ?? {} %}
+{% set categories = categories ?? {} %}
+{% set inventory = inventory ?? [] %}
+{% set thirdPartyProviders = thirdPartyProviders ?? [] %}
+{% set currentConsent = currentConsent ?? null %}
+
+<div class="site-container kvkk-legal-page">
+    {{ render_partial('plugin.cookie_consent::partials/legal_nav', {'activeLegalTab': 'cookies'}) }}
+
+    <article class="kvkk-legal-card">
+        <header class="kvkk-legal-card__header">
+            <span class="kvkk-banner__badge">
+                <i class="fa-solid fa-cookie-bite" aria-hidden="true"></i>
+                <span>{{ sanitize(__('cookie_consent.policy_version_label')) }}: v{{ sanitize(settings['policy_version'] ?? '1.0') }}</span>
+            </span>
+            <h1 class="kvkk-legal-card__title">{{ sanitize(__('cookie_consent.cookies_page_title')) }}</h1>
+            <p class="kvkk-legal-card__subtitle">{{ sanitize(__('cookie_consent.cookies_page_subtitle')) }}</p>
+        </header>
+
+        <section class="kvkk-live-control-box">
+            <div class="kvkk-live-control-box__info">
+                <h2 class="kvkk-live-control-box__title">{{ sanitize(__('cookie_consent.cookies_interactive_box_title')) }}</h2>
+                <p class="kvkk-live-control-box__desc">{{ sanitize(__('cookie_consent.cookies_interactive_box_desc')) }}</p>
+                <div class="kvkk-live-control-box__status">
+                    <span class="kvkk-pill kvkk-pill--emerald {{ currentConsent is not null ? '' : 'kvkk-hidden' }}" data-kvkk-status-active>
+                        <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                        <span>{{ sanitize(__('cookie_consent.current_status_active')) }}</span>
+                    </span>
+                    <span class="kvkk-pill kvkk-pill--muted {{ currentConsent is null ? '' : 'kvkk-hidden' }}" data-kvkk-status-none>
+                        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                        <span>{{ sanitize(__('cookie_consent.current_status_none')) }}</span>
+                    </span>
+                </div>
+            </div>
+            <div class="kvkk-live-control-box__actions">
+                <button type="button" class="kvkk-btn kvkk-btn--primary" data-kvkk-action="accept_all">
+                    <i class="fa-solid fa-check" aria-hidden="true"></i>
+                    <span>{{ sanitize(__('cookie_consent.btn_accept_all')) }}</span>
+                </button>
+                <button type="button" class="kvkk-btn kvkk-btn--secondary" data-kvkk-action="reject_optional">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    <span>{{ sanitize(__('cookie_consent.btn_reject_optional')) }}</span>
+                </button>
+                <button type="button" class="kvkk-btn kvkk-btn--outline" data-kvkk-action="save_custom">
+                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                    <span>{{ sanitize(__('cookie_consent.btn_save_preferences')) }}</span>
+                </button>
+                <button type="button" class="kvkk-btn kvkk-btn--outline" data-kvkk-open-modal="true">
+                    <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+                    <span>{{ sanitize(__('cookie_consent.btn_manage_preferences')) }}</span>
+                </button>
+            </div>
+        </section>
+
+        <section class="kvkk-category-grid">
+            {% for catKey, cat in categories %}
+            {% set isChecked = cat['required'] ? true : (currentConsent is not null and (currentConsent[catKey] ?? false)) %}
+            <div class="kvkk-category-card" data-category-card="{{ sanitize(catKey) }}">
+                <div class="kvkk-category-card__header">
+                    <div class="kvkk-category-card__info">
+                        <i class="fa-solid {{ sanitize(cat['icon']) }} kvkk-category-card__icon" aria-hidden="true"></i>
+                        <h3 class="kvkk-category-card__title">{{ sanitize(__(cat['title_key'])) }}</h3>
+                        {% if cat['required'] %}
+                            <span class="kvkk-pill kvkk-pill--emerald">{{ sanitize(__('cookie_consent.always_active')) }}</span>
+                        {% else %}
+                            <span class="kvkk-pill kvkk-pill--muted">{{ sanitize(__('cookie_consent.optional_badge')) }}</span>
+                        {% endif %}
+                    </div>
+                    <label class="kvkk-switch" aria-label="{{ sanitize(__(cat['title_key'])) }}">
+                        <input type="checkbox"
+                               class="kvkk-switch__input"
+                               data-kvkk-category="{{ sanitize(catKey) }}"
+                               {{ isChecked ? 'checked' : '' }}
+                               {{ cat['required'] ? 'disabled' : '' }}>
+                        <span class="kvkk-switch__slider"></span>
+                    </label>
+                </div>
+                <p class="kvkk-category-card__desc">{{ sanitize(__(cat['desc_key'])) }}</p>
+                <div class="kvkk-category-card__basis">
+                    <strong>{{ sanitize(__('cookie_consent.legal_basis_prefix')) }}</strong>
+                    <span>{{ sanitize(__(cat['legal_basis_key'])) }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </section>
+
+        {% if thirdPartyProviders is not empty %}
+        <section class="kvkk-third-party-box">
+            <h2 class="kvkk-third-party-box__title">
+                <i class="fa-solid fa-photo-film" aria-hidden="true"></i>
+                <span>{{ sanitize(__('cookie_consent.third_party_section_title')) }}</span>
+            </h2>
+            <p class="kvkk-third-party-box__desc">{{ sanitize(__('cookie_consent.third_party_section_desc')) }}</p>
+            <div class="kvkk-provider-tags">
+                {% for provider in thirdPartyProviders %}
+                <span class="kvkk-provider-tag">
+                    <i class="{{ sanitize(provider['icon']) }}" aria-hidden="true"></i>
+                    <span>{{ sanitize(provider['name']) }}</span>
+                </span>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <div class="kvkk-legal-sections">
+            <section class="kvkk-legal-section">
+                <h2 class="kvkk-legal-section__title">{{ sanitize(__('cookie_consent.cookies_sec1_title')) }}</h2>
+                <p class="kvkk-legal-section__body">{{ sanitize(__('cookie_consent.cookies_sec1_body')) }}</p>
+            </section>
+            <section class="kvkk-legal-section">
+                <h2 class="kvkk-legal-section__title">{{ sanitize(__('cookie_consent.cookies_sec2_title')) }}</h2>
+                <p class="kvkk-legal-section__body">{{ sanitize(__('cookie_consent.cookies_sec2_body')) }}</p>
+            </section>
+            <section class="kvkk-legal-section">
+                <h2 class="kvkk-legal-section__title">{{ sanitize(__('cookie_consent.cookies_sec3_title')) }}</h2>
+                <p class="kvkk-legal-section__body">{{ sanitize(__('cookie_consent.cookies_sec3_body')) }}</p>
+            </section>
+        </div>
+
+        <section class="kvkk-inventory-section">
+            <h2 class="kvkk-legal-section__title">{{ sanitize(__('cookie_consent.cookies_table_title')) }}</h2>
+            <div class="kvkk-table-wrap">
+                <table class="kvkk-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">{{ sanitize(__('cookie_consent.cookies_col_name')) }}</th>
+                            <th scope="col">{{ sanitize(__('cookie_consent.cookies_col_provider')) }}</th>
+                            <th scope="col">{{ sanitize(__('cookie_consent.cookies_col_category')) }}</th>
+                            <th scope="col">{{ sanitize(__('cookie_consent.cookies_col_duration')) }}</th>
+                            <th scope="col">{{ sanitize(__('cookie_consent.cookies_col_purpose')) }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in inventory %}
+                        {% set catKey = item['category'] %}
+                        <tr>
+                            <td class="kvkk-table__mono">{{ sanitize(item['name']) }}</td>
+                            <td>{{ sanitize(item['provider']) }}</td>
+                            <td>
+                                <span class="kvkk-pill {{ catKey == 'necessary' ? 'kvkk-pill--emerald' : 'kvkk-pill--muted' }}">
+                                    {{ categories[catKey] is defined ? sanitize(__(categories[catKey]['title_key'])) : sanitize(catKey) }}
+                                </span>
+                            </td>
+                            <td>{{ sanitize(__(item['duration_key'])) }}</td>
+                            <td>{{ sanitize(__(item['purpose_key'])) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </article>
+</div>

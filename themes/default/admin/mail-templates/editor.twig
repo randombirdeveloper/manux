@@ -21,7 +21,7 @@
             </a>
             <div>
                 <h2 class="m-0 text-base font-bold flex items-center gap-2">
-                    <span>{{ sanitize(template.name) }}</span>
+                    <span>{{ sanitize((template and template.isSystem() and purposeObj) ? purposeObj.getName() : __(template.name ?? '')) }}</span>
                     {% if isDraft %}
                         <span class="mail-status-badge--draft">
                             {{ sanitize(__('mail_templates.status_draft')) }} {{ sanitize(__('mail_templates.version_tag', {'version': versionNumber})) }}

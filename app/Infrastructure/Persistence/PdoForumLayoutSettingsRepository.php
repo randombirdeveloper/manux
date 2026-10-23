@@ -20,6 +20,7 @@ class PdoForumLayoutSettingsRepository implements ForumLayoutSettingsRepositoryI
     private EntityStoreInterface $entityStore;
     private ?AuditLoggerInterface $auditLogger;
     private ?ForumLayoutRevisionRepositoryInterface $revisionRepository;
+    private static ?\WeakMap $cache = null;
 
     public function __construct(
         EntityStoreInterface|Connection|null $entityStoreOrConnection = null,
@@ -51,6 +52,13 @@ class PdoForumLayoutSettingsRepository implements ForumLayoutSettingsRepositoryI
 
     public function getLayout(string $themeName, string $tenantId = 'default'): ?array
     {
+        self::$cache ??= new \WeakMap();
+        $cacheKey = "{$themeName}:{$tenantId}";
+        $storeCache = self::$cache[$this->entityStore] ?? [];
+        if (array_key_exists($cacheKey, $storeCache)) {
+            return $storeCache[$cacheKey];
+        }
+
         $existing = $this->entityStore->findOneBy(ThemeCustomization::class, [
             'theme_name' => $themeName,
             'scope' => 'layout',
@@ -59,14 +67,30 @@ class PdoForumLayoutSettingsRepository implements ForumLayoutSettingsRepositoryI
             'tenant_id' => $tenantId,
         ]);
 
+        if (!($existing instanceof ThemeCustomization) && $themeName !== 'default') {
+            $existing = $this->entityStore->findOneBy(ThemeCustomization::class, [
+                'theme_name' => 'default',
+                'scope' => 'layout',
+                'section' => 'forum_layout',
+                'key_name' => 'mode',
+                'tenant_id' => $tenantId,
+            ]);
+        }
+
         if (!($existing instanceof ThemeCustomization)) {
+            $storeCache[$cacheKey] = null;
+            self::$cache[$this->entityStore] = $storeCache;
             return null;
         }
 
-        return [
+        $result = [
             'mode' => $existing->value_text,
             'version' => (int)$existing->version,
         ];
+        $storeCache[$cacheKey] = $result;
+        self::$cache[$this->entityStore] = $storeCache;
+
+        return $result;
     }
 
     public function saveLayout(string $themeName, string $tenantId, ForumLayoutMode $mode, int $expectedVersion): int
@@ -96,6 +120,7 @@ class PdoForumLayoutSettingsRepository implements ForumLayoutSettingsRepositoryI
                 try {
                     $this->entityStore->save($existing);
                     $this->entityStore->flush();
+                    self::$cache = new \WeakMap();
                 } catch (\App\Exceptions\PersistenceException $e) {
                     throw OptimisticLockException::forConflict();
                 }
@@ -134,6 +159,7 @@ class PdoForumLayoutSettingsRepository implements ForumLayoutSettingsRepositoryI
 
             $this->entityStore->save($newRecord);
             $this->entityStore->flush();
+            self::$cache = new \WeakMap();
 
             if ($this->auditLogger !== null) {
                 $this->auditLogger->log('theme.layout_changed', null, [

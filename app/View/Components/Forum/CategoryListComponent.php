@@ -114,8 +114,11 @@ class CategoryListComponent extends AbstractComponent
             });
         }
 
+        $cookieCatMode = (string)($_COOKIE['category_view_mode'] ?? '');
         $cols = (int)($p['columns'] ?? ($layoutMode === 'list' ? 1 : 2));
-        $isGrid = $cols !== 1 && $layoutMode !== 'list';
+        $isGrid = $cookieCatMode === 'single' || $cookieCatMode === 'list'
+            ? false
+            : ($cookieCatMode === 'double' || $cookieCatMode === 'grid' ? true : ($cols !== 1 && $layoutMode !== 'list'));
         $gridColsClass = $isGrid ? 'category-grid category-grid--cols-2' : 'category-grid category-grid--cols-1 category-grid--list';
         $allCategoriesUrl = route('categories.index');
         $collapseLabel = (string)__('theme.sections.collapse');
@@ -212,12 +215,14 @@ class CategoryListComponent extends AbstractComponent
                 <i class='fa-regular fa-comments text-[11px] mr-1'></i>{$topicsWord}
             </span>";
 
-        $postsWord = $postCount === 1
-            ? (string)__('components.category_list.posts_count_single', ['count' => (string)$postCount])
-            : (string)__('components.category_list.posts_count_multiple', ['count' => (string)$postCount]);
-        $html .= "<span class='category-card__meta-item category-card__meta-item--posts'>
-            <i class='fa-regular fa-message text-[11px] mr-1'></i>{$postsWord}
-        </span>";
+        if ($postCount > 0) {
+            $postsWord = $postCount === 1
+                ? (string)__('components.category_list.posts_count_single', ['count' => (string)$postCount])
+                : (string)__('components.category_list.posts_count_multiple', ['count' => (string)$postCount]);
+            $html .= "<span class='category-card__meta-item category-card__meta-item--posts'>
+                <i class='fa-regular fa-message text-[11px] mr-1'></i>{$postsWord}
+            </span>";
+        }
 
         $html .= "</div>";
 

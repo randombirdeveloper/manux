@@ -34,6 +34,18 @@ export class PostbitReactions {
       if (!btn || btn.dataset.loading === 'true') return;
       e.preventDefault();
 
+      if (btn.dataset.guest === 'true') {
+        const lang = document.querySelector('[data-swal-config]')?.dataset || {};
+        const msg = lang.swalUnauthorized || lang.swalInfo || '';
+        if (msg) {
+          PostbitNotificationHelper.showToastNotification('warning', msg);
+        }
+        if (btn.dataset.loginUrl) {
+          window.location.href = btn.dataset.loginUrl;
+        }
+        return;
+      }
+
       const endpoint = btn.dataset.endpoint;
       const postId = btn.dataset.postId;
       const csrf = btn.dataset.csrf || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';

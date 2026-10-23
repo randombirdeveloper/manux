@@ -30,6 +30,14 @@ final class ViewResolver
             return true;
         }
 
+        if (str_starts_with($view, 'plugins/')) {
+            $parts = explode('/', substr($view, strlen('plugins/')), 2);
+            $candidatePluginId = $parts[0] ?? '';
+            if ($candidatePluginId !== '' && $this->registry->getSourceByNamespace('plugin.' . $candidatePluginId) !== null) {
+                return true;
+            }
+        }
+
         if ($this->registry->getSourceByAlias($view) !== null) {
             return true;
         }
@@ -47,13 +55,27 @@ final class ViewResolver
             $parts = explode('::', $view, 2);
             $namespace = $parts[0];
             $relativeView = $parts[1] ?? '';
-            $pluginId = substr($namespace, strlen('plugin.'));
             $source = $this->registry->getSourceByNamespace($namespace);
+            $pluginId = $source !== null ? $source->getPluginId() : substr($namespace, strlen('plugin.'));
 
             if ($source === null || $this->isPluginExplicitlyDetached($pluginId)) {
                 throw new PluginViewUnavailableException($view, $pluginId);
             }
-        } else {
+        } elseif (str_starts_with($view, 'plugins/')) {
+            $parts = explode('/', substr($view, strlen('plugins/')), 2);
+            $candidatePluginId = $parts[0] ?? '';
+            $candidateRelative = $parts[1] ?? '';
+            $source = $candidatePluginId !== '' ? $this->registry->getSourceByNamespace('plugin.' . $candidatePluginId) : null;
+            if ($source !== null) {
+                $pluginId = $source->getPluginId();
+                $relativeView = $candidateRelative;
+                if ($this->isPluginExplicitlyDetached($pluginId)) {
+                    throw new PluginViewUnavailableException($view, $pluginId);
+                }
+            }
+        }
+
+        if ($source === null) {
             $source = $this->registry->getSourceByAlias($view);
             if ($source !== null) {
                 $pluginId = $source->getPluginId();
@@ -72,58 +94,18 @@ final class ViewResolver
         }
 
         $activeTheme = PathSanitizer::sanitizeFilename($themeManager->getActiveTheme());
-        $parentTheme = method_exists($themeManager, 'getParentTheme') ? $themeManager->getParentTheme($activeTheme) : null;
-        $safeRelative = PathSanitizer::sanitizePath($relativeView);
-        $safeView = PathSanitizer::sanitizePath($view);
-        $systemView = str_starts_with($safeRelative, 'admin/') || str_starts_with($safeView, 'admin/');
-        $activeDirectory = $themeManager->resolveThemeDirectory($activeTheme);
-        if ($activeDirectory !== null && !$systemView) {
-            $candidate = "{$activeDirectory}/templates/plugins/{$pluginId}/{$safeRelative}.twig";
-            if (is_file($candidate)) {
-                return $candidate;
-            }
-            $candidate = "{$activeDirectory}/templates/{$safeView}.twig";
-            if (is_file($candidate)) {
-                return $candidate;
-            }
-            if ($activeTheme === \App\View\Theme\ThemeManifest::BASE_SLUG) {
-                foreach ([
-                    "{$activeDirectory}/plugins/{$pluginId}/{$safeRelative}.twig",
-                    "{$activeDirectory}/{$safeView}.twig",
-                    "{$activeDirectory}/plugins/{$pluginId}/{$safeRelative}.php",
-                    "{$activeDirectory}/{$safeView}.php",
-                ] as $candidate) {
-                    if (is_file($candidate)) {
-                        return $candidate;
-                    }
-                }
-            }
-        }
+        $parentTheme = $themeManager->getParentTheme($activeTheme);
+        $resolved = $themeManager->getCascadeResolver()->resolvePluginTemplate(
+            pluginId: $pluginId,
+            relativeView: $relativeView,
+            fullView: $view,
+            sourceDirectory: $source->getDirectory(),
+            activeTheme: $activeTheme,
+            parentTheme: $parentTheme
+        );
 
-        if (!$systemView && $parentTheme !== null && $activeTheme !== $parentTheme) {
-            $parentDirectory = $themeManager->resolveThemeDirectory($parentTheme);
-            if ($parentDirectory !== null) {
-                foreach ([
-                    "{$parentDirectory}/templates/plugins/{$pluginId}/{$safeRelative}.twig",
-                    "{$parentDirectory}/plugins/{$pluginId}/{$safeRelative}.twig",
-                    "{$parentDirectory}/plugins/{$pluginId}/{$safeRelative}.php",
-                    "{$parentDirectory}/{$safeView}.twig",
-                    "{$parentDirectory}/{$safeView}.php",
-                ] as $candidate) {
-                    if (is_file($candidate)) {
-                        return $candidate;
-                    }
-                }
-            }
-        }
-
-        foreach ([
-            $source->getDirectory() . "/{$safeRelative}.twig",
-            $source->getDirectory() . "/{$safeRelative}.php",
-        ] as $candidate) {
-            if (is_file($candidate)) {
-                return $candidate;
-            }
+        if ($resolved !== null) {
+            return $resolved;
         }
 
         throw new PluginViewUnavailableException($view, $pluginId);
@@ -141,8 +123,8 @@ final class ViewResolver
             return !extension_active($pluginId);
         }
 
-        if (function_exists('app') && app()->has(FeatureAvailabilityInterface::class)) {
-            return !app(FeatureAvailabilityInterface::class)->isFeatureActive($pluginId);
+        if ($container !== null && $container->has(FeatureAvailabilityInterface::class)) {
+            return !$container->get(FeatureAvailabilityInterface::class)->isFeatureActive($pluginId);
         }
 
         return false;

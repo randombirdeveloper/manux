@@ -74,6 +74,14 @@ class CreatePostHandler implements CommandHandlerInterface
         }
 
         $this->posts->save($post);
+        $thread->reply_count = max(0, (int)($thread->reply_count ?? 0)) + 1;
+        if ($post->id !== null) {
+            $thread->last_post_id = (int)$post->id;
+        }
+        $thread->last_post_user_id = (int)$post->user_id;
+        $thread->last_post_at = $post->created_at;
+        $thread->updated_at = $post->created_at;
+        $this->threads->save($thread);
         Hook::doAction('post.created', $post);
 
         if (function_exists('app') && (int)$post->user_id > 0) {

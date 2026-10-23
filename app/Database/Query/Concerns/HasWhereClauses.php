@@ -43,11 +43,17 @@ trait HasWhereClauses
         $paramName = 'w_' . preg_replace('/[^a-zA-Z0-9_]/', '_', (string)$column) . '_' . $this->nextParamIndex();
         $this->bindings[$paramName] = is_bool($value) ? ($value ? 1 : 0) : $value;
 
+        $upperOp = strtoupper(trim((string)$operator));
+        $allowedOps = ['=', '!=', '<>', '<', '>', '<=', '>=', 'LIKE', 'NOT LIKE', 'IS', 'IS NOT'];
+        if (!in_array($upperOp, $allowedOps, true)) {
+            throw new \InvalidArgumentException("Invalid SQL operator: {$operator}");
+        }
+
         $this->wheres[] = [
             'type' => 'basic',
             'boolean' => $boolean,
             'column' => $column,
-            'operator' => strtoupper((string)$operator),
+            'operator' => $upperOp,
             'param' => $paramName,
         ];
 

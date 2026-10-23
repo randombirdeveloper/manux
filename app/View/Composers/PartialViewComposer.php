@@ -52,9 +52,55 @@ final class PartialViewComposer
         $data['headViewModel'] = $headModel;
         $data['currentLocale'] = function_exists('current_locale') ? current_locale() : 'tr';
         $seoMetadata = $data['__seoMetadata'] ?? ($data['seoMetadata'] ?? null);
+        if (!($seoMetadata instanceof SeoMetadata)) {
+            try {
+                $container = Container::getInstance();
+                $seoFactory = ($container !== null && $container->has(\App\Seo\SeoContextFactory::class))
+                    ? $container->get(\App\Seo\SeoContextFactory::class)
+                    : new \App\Seo\SeoContextFactory();
+                $rawRoute = $headModel->currentRouteName;
+                $effectiveRoute = ($rawRoute !== '' && !str_starts_with($rawRoute, '/')) ? $rawRoute : 'forum.index';
+                $reqUri = (string)($_SERVER['REQUEST_URI'] ?? '/');
+                $reqPath = (string)parse_url($reqUri, PHP_URL_PATH) ?: '/';
+                $queryParams = $_GET ?? [];
+                $pageNum = isset($data['page']) && is_numeric($data['page'])
+                    ? max(1, (int)$data['page'])
+                    : (isset($data['thread_page']) && is_numeric($data['thread_page'])
+                        ? max(1, (int)$data['thread_page'])
+                        : (isset($queryParams['page']) && is_numeric($queryParams['page']) ? max(1, (int)$queryParams['page']) : 1));
+                $entity = $data['thread'] ?? ($data['category'] ?? ($data['profile'] ?? null));
+                $contentType = isset($data['thread']) && $data['thread'] !== null
+                    ? 'thread'
+                    : (isset($data['category']) && $data['category'] !== null
+                        ? 'category'
+                        : (isset($data['profile']) && $data['profile'] !== null ? 'profile' : null));
+
+                $seoMetadata = $seoFactory->createAndResolve(
+                    $effectiveRoute,
+                    $entity,
+                    is_array($queryParams) ? $queryParams : [],
+                    $pageNum,
+                    (string)$data['currentLocale'],
+                    $headModel->tenantId > 0 ? $headModel->tenantId : null,
+                    $contentType,
+                    'public',
+                    $reqPath
+                );
+            } catch (\Throwable) {
+                $seoMetadata = null;
+            }
+        }
         if ($seoMetadata instanceof SeoMetadata) {
             if ($headModel->pageTitle !== '' && ($seoMetadata->title === null || $seoMetadata->title === '' || $seoMetadata->title === $headModel->siteTitle)) {
                 $seoMetadata->title = $headModel->fullTitle;
+            }
+            $currentPage = max(1, (int)($seoMetadata->pageNumber ?? 1));
+            $hasNextPage = !empty($data['has_more_threads'])
+                || !empty($data['hasMore'])
+                || (isset($data['totalPages']) && is_numeric($data['totalPages']) && (int)$data['totalPages'] > $currentPage);
+            if ($hasNextPage && $seoMetadata->nextPageUrl === null && $seoMetadata->canonicalUrl !== null && $seoMetadata->canonicalUrl !== '') {
+                $baseCanonical = strtok($seoMetadata->canonicalUrl, '?') ?: $seoMetadata->canonicalUrl;
+                $seoMetadata->nextPageUrl = $baseCanonical . '?page=' . ($currentPage + 1);
             }
             $data['seoMetadataHtml'] = (new SeoMetadataRenderer())->render($seoMetadata);
         } else {

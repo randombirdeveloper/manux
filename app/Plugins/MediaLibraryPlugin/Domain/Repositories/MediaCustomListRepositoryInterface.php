@@ -10,7 +10,7 @@ use App\Plugins\MediaLibraryPlugin\Domain\Entities\MediaCustomListItem;
 interface MediaCustomListRepositoryInterface
 {
     public function findById(int $id): ?MediaCustomList;
-    public function findBySlug(string $slug, int $userId, string $tenantId = 'default'): ?MediaCustomList;
+    public function findBySlug(string $slug, ?int $userId = null, string $tenantId = 'default'): ?MediaCustomList;
     public function save(MediaCustomList $list): int;
     public function update(MediaCustomList $list): bool;
     public function delete(int $id): bool;

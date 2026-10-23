@@ -109,7 +109,7 @@
                                         </div>
                                     </div>
                                     <div id="footer_bg_preview_wrap" class="admin-footer-bg-preview {{ (val is empty) ? 'hidden' : '' }}">
-                                        <img id="footer_bg_preview_img" src="{{ sanitize(val) }}" alt="{{ sanitize(__('admin.modules.settings.footer_background_preview')) }}" />
+                                        <img id="footer_bg_preview_img" src="{{ (val is not empty) ? sanitize(val) : 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' }}" alt="{{ sanitize(__('admin.modules.settings.footer_background_preview')) }}" data-no-data-saver />
                                     </div>
                                 </div>
                                 {% continue %}

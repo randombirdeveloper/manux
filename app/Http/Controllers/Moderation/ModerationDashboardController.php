@@ -40,7 +40,14 @@ final class ModerationDashboardController extends AbstractModerationController
             $recentWarnings = array_slice($recentWarnings, 0, 5);
         }
 
-        $recentAudit = $this->auditLogs?->findBy([], ['id' => 'DESC'], 10) ?? [];
+        $allLogs = $this->auditLogs?->findBy([], ['id' => 'DESC'], 100) ?? [];
+        $recentAudit = array_slice(array_values(array_filter($allLogs, static function ($log): bool {
+            $act = (string)($log->action ?? '');
+            return str_starts_with($act, 'moderation.')
+                || str_starts_with($act, 'warning.')
+                || str_starts_with($act, 'user.ban')
+                || str_starts_with($act, 'user.auto_ban');
+        })), 0, 10);
 
         return $this->render('moderation/dashboard', [
             'activeRoute' => 'moderation.dashboard',

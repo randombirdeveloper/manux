@@ -27,26 +27,15 @@ trait OverviewTopicQueriesTrait
             $builder = (new QueryBuilder($this->connection))
                 ->table('threads', 't')
                 ->leftJoin('users', function ($j) {
-                    $j->on('u.id', '=', 't.user_id')
-                      ->whereNull('u.deleted_at');
+                    $j->on('u.id', '=', 't.user_id')->whereNull('u.deleted_at');
                 }, 'u')
                 ->leftJoin('categories', function ($j) {
-                    $j->on('c.id', '=', 't.category_id')
-                      ->whereNull('c.deleted_at');
+                    $j->on('c.id', '=', 't.category_id')->whereNull('c.deleted_at');
                 }, 'c')
                 ->select(
-                    't.id',
-                    't.title',
-                    't.slug',
-                    't.views',
-                    't.created_at',
-                    't.user_id',
-                    'u.username AS author_name',
-                    'u.username',
-                    'c.id AS category_id',
-                    'c.name AS category_name',
-                    'c.slug AS category_slug',
-                    'c.icon AS category_icon'
+                    't.id', 't.title', 't.slug', 't.views', 't.created_at', 't.user_id', 't.content AS _has_op',
+                    'u.username AS author_name', 'u.username', 'u.avatar AS author_avatar',
+                    'c.id AS category_id', 'c.name AS category_name', 'c.slug AS category_slug', 'c.icon AS category_icon'
                 )
                 ->selectSub($subQuery, 'reply_count')
                 ->whereNull('t.deleted_at');
@@ -55,12 +44,20 @@ trait OverviewTopicQueriesTrait
             $this->applyThreadVisibility($builder, 't');
             $this->applyCategoryFilter($builder, $query, 'c');
 
-            $rows = $builder->orderBy('t.created_at', 'desc')
-                ->orderBy('t.id', 'desc')
-                ->limit($limit)
-                ->get();
+            $rows = $builder->orderBy('t.created_at', 'desc')->orderBy('t.id', 'desc')->limit($limit)->get();
+            if (!is_array($rows)) {
+                return [];
+            }
+            foreach ($rows as &$row) {
+                $rawOp = (string)($row['_has_op'] ?? '');
+                $hasOp = trim($rawOp) !== '';
+                $row['excerpt'] = $this->extractExcerpt($rawOp);
+                unset($row['_has_op']);
+                $row['reply_count'] = $hasOp ? max(0, ((int)($row['reply_count'] ?? 0)) - 1) : (int)($row['reply_count'] ?? 0);
+            }
+            unset($row);
 
-            return is_array($rows) ? $rows : [];
+            return $rows;
         } catch (Throwable $e) {
             error_log('[DatabaseOverviewQueryPort] fetchRecentTopics failed: ' . $e->getMessage());
             return [];
@@ -89,26 +86,15 @@ trait OverviewTopicQueriesTrait
             $builder = (new QueryBuilder($this->connection))
                 ->table('threads', 't')
                 ->leftJoin('users', function ($j) {
-                    $j->on('u.id', '=', 't.user_id')
-                      ->whereNull('u.deleted_at');
+                    $j->on('u.id', '=', 't.user_id')->whereNull('u.deleted_at');
                 }, 'u')
                 ->leftJoin('categories', function ($j) {
-                    $j->on('c.id', '=', 't.category_id')
-                      ->whereNull('c.deleted_at');
+                    $j->on('c.id', '=', 't.category_id')->whereNull('c.deleted_at');
                 }, 'c')
                 ->select(
-                    't.id',
-                    't.title',
-                    't.slug',
-                    't.views',
-                    't.created_at',
-                    't.user_id',
-                    'u.username AS author_name',
-                    'u.username',
-                    'c.id AS category_id',
-                    'c.name AS category_name',
-                    'c.slug AS category_slug',
-                    'c.icon AS category_icon'
+                    't.id', 't.title', 't.slug', 't.views', 't.created_at', 't.user_id', 't.content AS _has_op',
+                    'u.username AS author_name', 'u.username', 'u.avatar AS author_avatar',
+                    'c.id AS category_id', 'c.name AS category_name', 'c.slug AS category_slug', 'c.icon AS category_icon'
                 )
                 ->selectSub($subReply, 'reply_count')
                 ->selectSubCoalesce($subLastActive, 't.created_at', 'last_active_at')
@@ -118,12 +104,20 @@ trait OverviewTopicQueriesTrait
             $this->applyThreadVisibility($builder, 't');
             $this->applyCategoryFilter($builder, $query, 'c');
 
-            $rows = $builder->orderBy('last_active_at', 'desc')
-                ->orderBy('t.id', 'desc')
-                ->limit($limit)
-                ->get();
+            $rows = $builder->orderBy('last_active_at', 'desc')->orderBy('t.id', 'desc')->limit($limit)->get();
+            if (!is_array($rows)) {
+                return [];
+            }
+            foreach ($rows as &$row) {
+                $rawOp = (string)($row['_has_op'] ?? '');
+                $hasOp = trim($rawOp) !== '';
+                $row['excerpt'] = $this->extractExcerpt($rawOp);
+                unset($row['_has_op']);
+                $row['reply_count'] = $hasOp ? max(0, ((int)($row['reply_count'] ?? 0)) - 1) : (int)($row['reply_count'] ?? 0);
+            }
+            unset($row);
 
-            return is_array($rows) ? $rows : [];
+            return $rows;
         } catch (Throwable $e) {
             error_log('[DatabaseOverviewQueryPort] fetchActiveTopics failed: ' . $e->getMessage());
             return [];
@@ -134,6 +128,13 @@ trait OverviewTopicQueriesTrait
     {
         try {
             $limit = $query->getLimit('recent_replies', 5);
+
+            $subMinPost = (new QueryBuilder($this->connection))
+                ->table('posts', 'p0')
+                ->select(new Expression('MIN(p0.id)'))
+                ->whereColumn('p0.thread_id', '=', 'p.thread_id')
+                ->whereNull('p0.deleted_at');
+            $this->applyTenantFilter($subMinPost, 'p0', $tenantId);
 
             $builder = (new QueryBuilder($this->connection))
                 ->table('posts', 'p')
@@ -157,31 +158,38 @@ trait OverviewTopicQueriesTrait
                     'p.user_id',
                     'u.username AS author_name',
                     'u.username',
+                    'u.avatar AS author_avatar',
                     't.title AS thread_title',
                     't.slug AS thread_slug',
+                    't.content AS _has_op',
                     'c.id AS category_id',
                     'c.name AS category_name',
                     'c.slug AS category_slug'
                 )
+                ->selectSub($subMinPost, 'first_post_id')
                 ->whereNull('p.deleted_at');
 
             $this->applyTenantFilter($builder, 'p', $tenantId);
             $this->applyThreadVisibility($builder, 't');
             $this->applyCategoryFilter($builder, $query, 'c');
 
-            $rows = $builder->orderBy('p.created_at', 'desc')
-                ->limit($limit)
+            $allRows = $builder->orderBy('p.created_at', 'desc')
+                ->limit($limit * 4)
                 ->get();
 
-            if (!is_array($rows)) {
+            if (!is_array($allRows)) {
                 return [];
             }
 
+            $replyRows = array_values(array_filter(
+                $allRows,
+                static fn (array $r): bool => trim((string)($r['_has_op'] ?? '')) === '' || (int)($r['id'] ?? 0) > (int)($r['first_post_id'] ?? 0)
+            ));
+            $rows = array_slice(!empty($replyRows) ? $replyRows : $allRows, 0, $limit);
+
             foreach ($rows as &$row) {
-                $rawContent = localized_value((string)($row['content'] ?? ''));
-                $plain = trim(strip_tags(html_entity_decode($rawContent, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
-                $cleanPlain = (string)preg_replace('/\s+/', ' ', $plain);
-                $row['excerpt'] = mb_strlen($cleanPlain) > 120 ? mb_substr($cleanPlain, 0, 120) . '...' : $cleanPlain;
+                unset($row['_has_op']);
+                $row['excerpt'] = $this->extractExcerpt((string)($row['content'] ?? ''), 120);
             }
             unset($row);
 
@@ -197,12 +205,12 @@ trait OverviewTopicQueriesTrait
         try {
             $limit = $query->getLimit('unanswered_topics', 5);
 
-            $subNotExists = (new QueryBuilder($this->connection))
+            $subPostCount = (new QueryBuilder($this->connection))
                 ->table('posts', 'p')
-                ->select(new Expression('1'))
+                ->select(new Expression('COUNT(*)'))
                 ->whereColumn('p.thread_id', '=', 't.id')
                 ->whereNull('p.deleted_at');
-            $this->applyTenantFilter($subNotExists, 'p', $tenantId);
+            $this->applyTenantFilter($subPostCount, 'p', $tenantId);
 
             $builder = (new QueryBuilder($this->connection))
                 ->table('threads', 't')
@@ -221,26 +229,47 @@ trait OverviewTopicQueriesTrait
                     't.views',
                     't.created_at',
                     't.user_id',
+                    't.content AS _has_op',
+                    'u.username AS author_name',
                     'u.username',
+                    'u.avatar AS author_avatar',
                     'c.id AS category_id',
                     'c.name AS category_name',
                     'c.slug AS category_slug',
-                    'c.icon AS category_icon',
-                    new Expression('0 AS reply_count')
+                    'c.icon AS category_icon'
                 )
-                ->whereNull('t.deleted_at')
-                ->whereNotExists($subNotExists);
+                ->selectSub($subPostCount, 'post_count')
+                ->whereNull('t.deleted_at');
 
             $this->applyTenantFilter($builder, 't', $tenantId);
             $this->applyThreadVisibility($builder, 't');
             $this->applyCategoryFilter($builder, $query, 'c');
 
-            $rows = $builder->orderBy('t.created_at', 'desc')
+            $allRows = $builder->orderBy('t.created_at', 'desc')
                 ->orderBy('t.id', 'desc')
-                ->limit($limit)
+                ->limit($limit * 5)
                 ->get();
 
-            return is_array($rows) ? $rows : [];
+            if (!is_array($allRows)) {
+                return [];
+            }
+
+            $unanswered = [];
+            foreach ($allRows as $row) {
+                $rawOp = (string)($row['_has_op'] ?? '');
+                $hasOp = trim($rawOp) !== '';
+                $row['excerpt'] = $this->extractExcerpt($rawOp);
+                unset($row['_has_op']);
+                if ((int)($row['post_count'] ?? 0) <= ($hasOp ? 1 : 0)) {
+                    $row['reply_count'] = 0;
+                    $unanswered[] = $row;
+                    if (count($unanswered) >= $limit) {
+                        break;
+                    }
+                }
+            }
+
+            return $unanswered;
         } catch (Throwable $e) {
             error_log('[DatabaseOverviewQueryPort] fetchUnansweredTopics failed: ' . $e->getMessage());
             return [];

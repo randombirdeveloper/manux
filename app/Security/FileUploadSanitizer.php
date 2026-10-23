@@ -22,7 +22,7 @@ class FileUploadSanitizer
             'gif' => ['image/gif'],
             'webp' => ['image/webp'],
             'avif' => ['image/avif', 'image/heif'],
-            'svg' => ['image/svg+xml', 'image/svg', 'text/xml', 'text/plain'],
+            'svg' => ['image/svg+xml', 'image/svg'],
             'pdf' => ['application/pdf'],
         ];
         if (!isset($mimeTypes[$ext])) {

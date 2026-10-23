@@ -96,7 +96,8 @@ final class ManuxExtension extends AbstractExtension
             'route' => [$this, 'route'], 'route_path' => [$this->fnRuntime, 'routePath'], 'thread_url' => [$this->fnRuntime, 'threadUrl'],
             'site_url' => [$this->fnRuntime, 'siteUrl'], 'url' => [$this->fnRuntime, 'siteUrl'], 'admin_url' => [$this->fnRuntime, 'adminUrl'],
             'admin_prefix' => [$this->fnRuntime, 'adminPrefix'], 'admin_dir' => [$this->fnRuntime, 'adminPrefix'],
-            'endpoint_url' => [$this, 'endpointUrl'], 'universal' => [$this, 'universal'], 'asset' => [$this, 'asset'],
+            'endpoint_url' => [$this, 'endpointUrl'], 'endpoint_resolve' => [$this, 'endpointResolve'],
+            'service_endpoint' => [$this, 'serviceEndpoint'], 'universal' => [$this, 'universal'], 'asset' => [$this, 'asset'],
             'asset_integrity' => [$this->fnRuntime, 'assetIntegrity'], 'theme_asset' => [$this, 'themeAsset'],
             'theme_asset_integrity' => [$this->fnRuntime, 'themeAssetIntegrity'], 'csrf_token' => [$this, 'csrfToken'],
             'csp_nonce' => [$this->fnRuntime, 'cspNonce'], 'fa_icon' => [$this, 'faIcon'], 'normalize_fa_icon' => [$this, 'faIcon'],
@@ -141,7 +142,7 @@ final class ManuxExtension extends AbstractExtension
             'array_key_exists' => [$this->utilRuntime, 'arrayKeyExistsVal'], 'array_slice' => [$this->utilRuntime, 'arraySliceVal'],
             'array_keys' => [$this->utilRuntime, 'arrayKeysVal'], 'array_values' => [$this->utilRuntime, 'arrayValuesVal'],
             'array_unique' => [$this->utilRuntime, 'arrayUniqueVal'], 'array_filter' => [$this->utilRuntime, 'arrayFilterVal'],
-            'array_merge' => [$this->utilRuntime, 'arrayMergeVal'], 'array_set' => [$this->utilRuntime, 'arraySetVal'],
+            'array_merge' => [$this->utilRuntime, 'arrayMergeVal'], 'array_set' => [$this->utilRuntime, 'arraySetVal'], 'object_set' => [$this->utilRuntime, 'objectSetVal'],
             'json_encode' => [$this->utilRuntime, 'jsonEncodeVal'], 'escape' => [$this->utilRuntime, 'sanitize'],
             'htmlspecialchars' => [$this->utilRuntime, 'sanitize'], 'round' => [$this->utilRuntime, 'roundVal'],
             'abs' => [$this->utilRuntime, 'absVal'], 'strlen' => [$this->utilRuntime, 'strlenVal'],
@@ -242,6 +243,8 @@ final class ManuxExtension extends AbstractExtension
 
     public function route(string $name, array $params = [], ?string $locale = null): string { return function_exists('route') ? route($name, $params, $locale) : '/' . ltrim($name, '/'); }
     public function endpointUrl(string $key, array $params = []): string { return function_exists('endpoint_url') ? endpoint_url($key, $params) : '/' . ltrim($key, '/'); }
+    public function endpointResolve(string $key, array $params = []): string { return function_exists('endpoint_resolve') ? endpoint_resolve($key, $params) : '/' . ltrim($key, '/'); }
+    public function serviceEndpoint(string $key, array $params = [], ?int $tenantId = null): string { return function_exists('service_endpoint') ? service_endpoint($key, $params, $tenantId) : $key; }
     public function universal(string $key, array $replace = []): mixed { return function_exists('universal') ? universal($key, $replace) : $key; }
     public function asset(string $path): string { return function_exists('asset') ? asset($path) : '/' . ltrim($path, '/'); }
     public function themeAsset(string $path, ?string $theme = null): string { return function_exists('theme_asset') ? theme_asset($path, $theme) : '/' . ltrim($path, '/'); }

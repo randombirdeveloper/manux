@@ -78,6 +78,7 @@
 {% set pThreads = (pData['threads_count'] ?? 0) %}
 {% set pPosts = (pData['posts_count'] ?? 0) %}
 {% set pRankTitle = (pData['rank_title'] ?? '') %}
+{% set pAvatar = (pData['avatar_path'] ?? pData['avatar'] ?? '') %}
 {% set pInitials = formatTurkishInitials(pUsername != '' ? pUsername : 'M') %}
 {% set pProfileUrl = route('user.profile', {'username': pUsername, 'id': pUserId}) %}
 {% set isAnon = (pData['is_anonymous'] is not empty) %}
@@ -86,8 +87,12 @@
                                 <i class="fa-solid {{ p['icon'] }}"></i>
                                 <span>{{ sanitize(p['badge']) }}</span>
                             </div>
-                            <div class="leaderboard-podium__avatar">
-                                {{ sanitize(pInitials) }}
+                            <div class="leaderboard-podium__avatar overflow-hidden" data-username="{{ sanitize(pUsername) }}">
+                                {% if pAvatar != '' and not isAnon %}
+                                    <img src="{{ sanitize(pAvatar) }}" alt="{{ sanitize(pUsername) }}" class="w-full h-full object-cover rounded-full avatar" data-media-type="avatar" loading="lazy">
+                                {% else %}
+                                    {{ sanitize(pInitials) }}
+                                {% endif %}
                             </div>
                             {% if isAnon %}
                                 <span class="leaderboard-podium__name">{{ sanitize(pUsername) }}</span>
@@ -150,6 +155,7 @@
 {% set uThreads = (entry['threads_count'] ?? 0) %}
 {% set uPosts = (entry['posts_count'] ?? 0) %}
 {% set uRankTitle = (entry['rank_title'] ?? '') %}
+{% set uAvatar = (entry['avatar_path'] ?? entry['avatar'] ?? '') %}
 {% set uInitials = formatTurkishInitials(uName != '' ? uName : 'M') %}
 {% set uProfileUrl = route('user.profile', {'username': uName, 'id': uId}) %}
 {% set isAnonymous = (entry['is_anonymous'] is not empty) %}
@@ -163,8 +169,12 @@
                                 </td>
                                 <td>
                                     <div class="leaderboard-row__member">
-                                        <div class="leaderboard-row__avatar">
-                                            {{ sanitize(uInitials) }}
+                                        <div class="leaderboard-row__avatar overflow-hidden" data-username="{{ sanitize(uName) }}">
+                                            {% if uAvatar != '' and not isAnonymous %}
+                                                <img src="{{ sanitize(uAvatar) }}" alt="{{ sanitize(uName) }}" class="w-full h-full object-cover avatar" data-media-type="avatar" loading="lazy">
+                                            {% else %}
+                                                {{ sanitize(uInitials) }}
+                                            {% endif %}
                                         </div>
                                         <div class="leaderboard-row__info">
                                             {% if isAnonymous %}

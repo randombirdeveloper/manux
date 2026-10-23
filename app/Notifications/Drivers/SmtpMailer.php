@@ -55,6 +55,19 @@ final class SmtpMailer implements MailerInterface
             return false;
         }
 
+        if ($this->transport === null && (!class_exists(Email::class) || !class_exists(Transport::class))) {
+            $socketMailer = new NativeSocketSmtpMailer([
+                'host' => $this->host,
+                'port' => $this->port,
+                'username' => $this->username,
+                'password' => $this->password,
+                'encryption' => $this->encryption,
+                'from_address' => $this->fromAddress,
+                'from_name' => $this->fromName,
+            ], $this->logger);
+            return $socketMailer->send($to, $subject, $body, $headers);
+        }
+
         try {
             $email = (new Email())
                 ->from(new Address($this->fromAddress, $this->fromName))

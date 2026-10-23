@@ -35,6 +35,9 @@ final class HybridCacheManager implements CacheInterface
         ?HybridCacheWarmer $warmer = null,
         ?HybridCacheBatchOps $batchOps = null
     ) {
+        while ($persistentL2 instanceof self) {
+            $persistentL2 = $persistentL2->persistentL2;
+        }
         $this->persistentL2 = $persistentL2 ?? new Cache();
         $this->supportsTags = method_exists($this->persistentL2, 'tags');
         $this->supportsFlushTags = method_exists($this->persistentL2, 'flushTags');

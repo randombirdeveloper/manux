@@ -54,6 +54,7 @@ final class DatabasePostbitAuthorStatsRepository implements PostbitAuthorStatsRe
         foreach ($authorIds as $authorId) {
             $result[$authorId] = [
                 'user_id' => $authorId,
+                'posts_count' => 0,
                 'anime_count' => 0,
                 'manga_count' => 0,
                 'mean_score' => 0.0,
@@ -70,6 +71,7 @@ final class DatabasePostbitAuthorStatsRepository implements PostbitAuthorStatsRe
             return $result;
         }
 
+        $postsCountMap = $this->fetchPostsCount($conn, $authorIds);
         $privacyMap = $this->fetchPrivacySettings($conn, $authorIds);
         $friendsMap = ($viewerUserId > 0) ? $this->fetchFriendships($conn, $viewerUserId, $authorIds) : [];
         $malMap = $this->fetchMalProfiles($conn, $authorIds);
@@ -84,6 +86,7 @@ final class DatabasePostbitAuthorStatsRepository implements PostbitAuthorStatsRe
             $canView = $privacy->canViewProfile($isFriend, $isSelf, $viewerHasBypassPermission);
 
             $mal = $malMap[$authorId] ?? null;
+            $postsCount = (int)($postsCountMap[$authorId] ?? 0);
             $animeCount = (int)($mal['anime_count'] ?? 0);
             $mangaCount = (int)($mal['manga_count'] ?? 0);
             $meanScore = (float)($mal['mean_score'] ?? 0.0);
@@ -96,6 +99,7 @@ final class DatabasePostbitAuthorStatsRepository implements PostbitAuthorStatsRe
 
             $result[$authorId] = [
                 'user_id' => $authorId,
+                'posts_count' => $postsCount,
                 'anime_count' => $animeCount,
                 'manga_count' => $mangaCount,
                 'mean_score' => $meanScore,
@@ -109,6 +113,26 @@ final class DatabasePostbitAuthorStatsRepository implements PostbitAuthorStatsRe
         }
 
         return $result;
+    }
+
+    private function fetchPostsCount(PDO|MemoryPdo|Connection $conn, array $authorIds): array
+    {
+        $map = [];
+        try {
+            $rows = (new QueryBuilder($conn))
+                ->table('posts')
+                ->select('user_id', QueryBuilder::raw('COUNT(*) as cnt'))
+                ->whereIn('user_id', $authorIds)
+                ->whereNull('deleted_at')
+                ->groupBy('user_id')
+                ->get();
+            foreach ($rows as $row) {
+                $map[(int)$row['user_id']] = (int)$row['cnt'];
+            }
+        } catch (Throwable) {
+            return [];
+        }
+        return $map;
     }
 
     private function fetchPrivacySettings(PDO|MemoryPdo|Connection $conn, array $authorIds): array

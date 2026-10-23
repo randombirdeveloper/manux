@@ -85,7 +85,7 @@ final class LegacyRepositoryAliasRegistrar
         ];
 
         foreach ($emDirect as $interface => $repoClass) {
-            if (interface_exists($interface) && class_exists($repoClass)) {
+            if (!$context->has($interface) && interface_exists($interface) && class_exists($repoClass)) {
                 $context->singleton($interface, static function () use ($context, $repoClass) {
                     $em = $context->has(\App\Application\Contracts\EntityStoreInterface::class)
                         ? $context->get(\App\Application\Contracts\EntityStoreInterface::class)

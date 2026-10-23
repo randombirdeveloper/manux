@@ -44,8 +44,6 @@ class EmbedComponent extends AbstractComponent
     public function render(array $props = [], array $slots = []): string
     {
         $p = $this->mergeProps($props);
-        $title = $this->sanitize((string)($p['title'] ?? 'Embedded Content'));
-        $url = $this->sanitize((string)($p['url'] ?? ''));
         $aspect = (string)($p['aspect'] ?? '16/9');
 
         $aspectClass = match ($aspect) {
@@ -54,10 +52,10 @@ class EmbedComponent extends AbstractComponent
             default => 'aspect-video',
         };
 
-        return "<div class='card p-3 mb-4 rounded-xl border border-border bg-surface overflow-hidden'>"
-            . "<div class='w-full {$aspectClass} rounded-lg overflow-hidden bg-black'>"
-            . "<iframe src='{$url}' title='{$title}' class='w-full h-full border-0' allowfullscreen loading='lazy'></iframe>"
-            . "</div>"
-            . "</div>";
+        return $this->renderView('theme.default.block.custom.embed', [
+            'title' => $this->sanitize((string)($p['title'] ?? 'Embedded Content')),
+            'url' => $this->sanitizeUrl((string)($p['url'] ?? '')),
+            'aspectClass' => $aspectClass,
+        ]);
     }
 }

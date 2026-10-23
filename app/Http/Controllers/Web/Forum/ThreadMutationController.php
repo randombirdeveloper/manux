@@ -48,34 +48,26 @@ class ThreadMutationController
     ) {
         $this->attachmentService = $attachmentService ?? (Container::getInstance()->has(AttachmentServiceInterface::class) ? Container::getInstance()->get(AttachmentServiceInterface::class) : null);
         $this->attachmentHelper = $attachmentHelper;
-        if ($replyHelper !== null) {
-            $this->replyHelper = $replyHelper;
-        } else {
-            $this->replyHelper = new ThreadMutationReplyHelper(
-                $threads,
-                $translator,
-                $commandBus,
-                $posts,
-                $authorization,
-                $settings
-            );
-        }
-        if ($viewRenderer !== null) {
-            $this->viewRenderer = $viewRenderer;
-        } else {
-            $this->viewRenderer = new ThreadMutationViewRenderer(
-                $view,
-                $translator,
-                $categories,
-                $prefixes,
-                $threads
-            );
-        }
+        $this->replyHelper = $replyHelper !== null ? $replyHelper : new ThreadMutationReplyHelper(
+            $threads,
+            $translator,
+            $commandBus,
+            $posts,
+            $authorization,
+            $settings
+        );
+        $this->viewRenderer = $viewRenderer !== null ? $viewRenderer : new ThreadMutationViewRenderer(
+            $view,
+            $translator,
+            $categories,
+            $prefixes,
+            $threads
+        );
     }
 
     public function create(Psr7Request $request): Psr7Response
     {
-        $categories = $this->categories?->findAll() ?? [];
+        $categories = $this->categories?->findBy(['is_active' => 1]) ?? [];
         $categoryId = (int)($request->getQueryParams()['category_id'] ?? 0);
         $roleId = (int)$request->getAttribute('auth_role_id', 0);
         $prefixes = $this->viewRenderer->resolvePrefixes($categoryId, $roleId);
@@ -198,7 +190,17 @@ class ThreadMutationController
             return new Psr7Response(404, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
         }
 
-        $categories = $this->categories?->findAll() ?? [];
+        $userId = (int)$request->getAttribute('user_id', (int)$request->getAttribute('auth_user_id', 0)) ?: WebAuthHelper::resolveUserId();
+        $canManage = $this->authorization !== null && (
+            $this->authorization->allows($userId, \App\Domain\Enums\SystemCapability::THREAD_EDIT_ANY)
+            || $this->authorization->allows($userId, \App\Domain\Enums\SystemCapability::THREAD_MANAGE)
+        );
+        if ($userId <= 0 || ((int)$thread->user_id !== $userId && !$canManage)) {
+            $html = $this->view->render('errors/403', ['message' => $this->translator->trans('errors.forbidden')], 'layouts/main');
+            return new Psr7Response(403, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+        }
+
+        $categories = $this->categories?->findBy(['is_active' => 1]) ?? [];
         $catId = (int)$thread->category_id;
         $roleId = (int)$request->getAttribute('auth_role_id', 0);
         $prefixes = $this->viewRenderer->resolvePrefixes($catId, $roleId);

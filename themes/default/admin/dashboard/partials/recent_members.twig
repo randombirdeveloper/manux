@@ -33,7 +33,7 @@
                                 </span>
                             </td>
                             <td class="admin-table__cell text-right">
-                                <a href="{{ route('admin.members') }}" class="admin-btn admin-btn--primary">{{ sanitize(__('admin.common.details')) }}</a>
+                                <a href="{{ route('admin.members.edit', {'id': user.id}) }}" class="admin-btn admin-btn--primary">{{ sanitize(__('admin.common.details')) }}</a>
                             </td>
                         </tr>
                     {% endfor %}
@@ -68,7 +68,7 @@
                     </div>
                     <div class="flex items-center justify-between pt-2 border-t border-dark-border/40">
                         <span class="text-[11px] font-bold uppercase tracking-wider text-dark-muted">#{{ user.id }}</span>
-                        <a href="{{ route('admin.members') }}" class="admin-btn admin-btn--primary">{{ sanitize(__('admin.common.details')) }}</a>
+                        <a href="{{ route('admin.members.edit', {'id': user.id}) }}" class="admin-btn admin-btn--primary">{{ sanitize(__('admin.common.details')) }}</a>
                     </div>
                 </div>
             {% endfor %}

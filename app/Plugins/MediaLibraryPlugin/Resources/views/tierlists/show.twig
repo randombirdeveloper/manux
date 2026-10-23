@@ -11,78 +11,139 @@
     ? (true ? route('media.lists.mine') : '/lists/mine')
     : (true ? route('media.lists.index', {'kind': 'tier'}) : '/lists?kind=tier') %}
 {% set backLabel = backToMine ? __('media.discovery.back_to_mine') : __('media.discovery.back_to_discovery') %}
-{% set coverImage = tierList.getCoverImagePath() ?? card.getCoverImagePath() %}
+{% set customBanner = tierList != null ? tierList.getCoverImagePath() : null %}
+{% set hasCustomBanner = (customBanner is not empty) %}
 {% set likeCount = card != null ? card.getLikeCount() : 0 %}
 {% set isLiked = card != null ? card.isLikedByViewer() : false %}
 {% set loginUrl = true ? route('login', {'return_to': server_get('REQUEST_URI') ?? '/lists'}) : '/login' %}
+{% set authorId = author != null ? (author.id ?? 0) : 0 %}
 {% set authorUsername = author != null ? author.username : '' %}
-{% set authorAvatar = author != null and (author.avatar is not empty) ? author.avatar : (true ? current_user_avatar() : '/themes/default/assets/images/default-avatar.png') %}
+{% set authorAvatar = author != null and (author.avatar is not empty) ? author.avatar : '' %}
 {% set authorProfileUrl = true and authorUsername != '' ? route('user.profile', {'username': authorUsername}) : '#' %}
-<div class="tier-editor-container" data-media-config data-duplicate-tier-list-url="{{ sanitize(route('api.v1.tierlists.index')) }}" data-edit-url-pattern="{{ sanitize(route('media.tierlists.edit', {'id': 999999})) }}">
-    <div class="tier-editor-header">
-        <div>
-            <a href="{{ sanitize(backUrl) }}" class="media-btn media-btn--secondary media-btn--sm media-btn--mb">
-                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ sanitize(backLabel) }}
-            </a>
-            <h1 class="media-title--xl">
-                {{ sanitize(tierList ? tierList.getTitle() : '') }}
-                <span class="media-card__badge media-card__badge--static-sm">
-                    {{ sanitize(tierList ? tierList.getVisibility().label() : '') }}
-                </span>
-            </h1>
-            {% if authorUsername != '' %}
-                <div class="media-card-author media-card-author--show">
-                    <a href="{{ sanitize(authorProfileUrl) }}" class="media-card-author">
-                        <img src="{{ sanitize(authorAvatar) }}" alt="{{ sanitize(authorUsername) }}" class="media-card-author-avatar" loading="lazy" width="28" height="28" />
-                        <span class="media-card-author-name">{{ sanitize(authorUsername) }}</span>
-                    </a>
-                </div>
-            {% endif %}
-            {% if tierList and tierList.getDescription() %}
-                <p class="media-card__desc--wide">
-                    {{ sanitize(tierList.getDescription()) }}
-                </p>
-            {% endif %}
-        </div>
-        <div class="media-flex-row">
-            {% if tierList != null %}
-                <button type="button"
-                    class="media-like-btn {{ isLiked ? 'is-liked' : '' }}"
-                    data-action="toggle-list-like"
-                    data-kind="tier"
-                    data-id="{{ tierList.getId() }}"
-                    data-is-liked="{{ isLiked ? '1' : '0' }}"
-                    data-like-count="{{ likeCount }}"
-                    data-guest="{{ isLoggedIn ? '0' : '1' }}"
-                    data-login-url="{{ sanitize(loginUrl) }}"
-                    data-swal-login-title="{{ sanitize(__('media.discovery.like')) }}"
-                    data-swal-login-text="{{ sanitize(__('media.discovery.login_to_like')) }}"
-                    data-swal-error-title="{{ sanitize(__('media.discovery.error_title')) }}"
-                    data-swal-error-text="{{ sanitize(__('media.discovery.like_error')) }}"
-                    aria-label="{{ sanitize(__('media.discovery.likes_count', {'count': likeCount})) }}">
-                    <i class="{{ isLiked ? 'fa-solid' : 'fa-regular' }} fa-heart" aria-hidden="true"></i>
-                    <span class="media-like-count">{{ likeCount }}</span>
-                </button>
-            {% endif %}
-
-            {% if isOwner and tierList != null %}
-                <a href="{{ sanitize(route('media.tierlists.edit', {'id': tierList.getId()})) }}" class="media-btn media-btn--primary">
-                    <i class="fa-solid fa-pen" aria-hidden="true"></i> {{ sanitize(__('media.common.edit')) }}
-                </a>
-            {% endif %}
-            {% if tierList != null %}
-                <button type="button" class="media-btn media-btn--secondary" data-action="duplicate-tier-list" data-tierlist-id="{{ tierList.getId() }}">
-                    <i class="fa-solid fa-copy" aria-hidden="true"></i> {{ sanitize(__('media.common.duplicate')) }}
-                </button>
-            {% endif %}
-        </div>
+{% set collageItems = [] %}
+{% for row in populatedTiers['rows'] ?? [] %}
+    {% for rItem in row['populated_items'] ?? [] %}
+        {% set collageItems = collageItems|merge([rItem]) %}
+    {% endfor %}
+{% endfor %}
+{% for pItem in populatedTiers['pool'] ?? [] %}
+    {% set collageItems = collageItems|merge([pItem]) %}
+{% endfor %}
+<div class="tier-editor-container" data-media-config data-data-saver-region data-duplicate-tier-list-url="{{ sanitize(route('api.v1.tierlists.index')) }}" data-edit-url-pattern="{{ sanitize(route('media.tierlists.edit', {'id': 999999})) }}">
+    <div class="media-back-nav">
+        <a href="{{ sanitize(backUrl) }}" class="media-btn media-btn--secondary media-btn--sm">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ sanitize(backLabel) }}
+        </a>
     </div>
 
-    {% if (coverImage is not empty) %}
-        <div class="media-show-cover-banner">
-            <img src="{{ sanitize(coverImage) }}" alt="{{ sanitize(tierList ? tierList.getTitle() : '') }}" class="media-show-cover-img" loading="lazy" />
+    <section class="media-list-hero">
+        <div class="media-list-hero__banner {{ hasCustomBanner ? 'media-list-hero__banner--custom' : 'media-list-hero__banner--collage' }}">
+            {% if hasCustomBanner %}
+                <img src="{{ sanitize(customBanner) }}" alt="{{ sanitize(tierList ? tierList.getTitle() : '') }}" class="media-list-hero__banner-img" loading="lazy" decoding="async" />
+            {% elseif (collageItems is not empty) %}
+                <div class="media-banner-collage" aria-label="{{ sanitize(__('media.meta.collage_banner')) }}">
+                    {% for bMedia in collageItems|slice(0, 10) %}
+                        {% if bMedia != null and (bMedia.getCoverImage() is not empty) %}
+                            <a href="{{ sanitize(route('media.catalog.show', {'id': bMedia.getId()})) }}" class="media-banner-collage__item" title="{{ sanitize(bMedia.getTitleRomaji()) }}">
+                                <img src="{{ sanitize(bMedia.getCoverImage()) }}" alt="{{ sanitize(bMedia.getTitleRomaji()) }}" class="media-banner-collage__img" loading="lazy" decoding="async" />
+                            </a>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="media-banner-empty" aria-hidden="true">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+            {% endif %}
+            <div class="media-list-hero__banner-overlay" aria-hidden="true"></div>
+            <div class="media-list-hero__banner-badges">
+                <span class="media-card-badge media-card-badge--tier">
+                    <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                    {{ sanitize(__('media.discovery.kind_tier')) }}
+                </span>
+                {% if tierList != null %}
+                    <span class="media-card-badge media-card-badge--glass">
+                        <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                        {{ sanitize(tierList.getVisibility().label()) }}
+                    </span>
+                {% endif %}
+                <span class="media-card-badge media-card-badge--glass">
+                    <i class="fa-solid fa-film" aria-hidden="true"></i>
+                    {{ sanitize(__('media.discovery.items_count', {'count': collageItems|length})) }}
+                </span>
+            </div>
+            <div class="media-list-hero__banner-mode">
+                <span class="media-banner-mode-pill">
+                    <i class="fa-solid {{ hasCustomBanner ? 'fa-panorama' : 'fa-table-cells' }}" aria-hidden="true"></i>
+                    {{ sanitize(hasCustomBanner ? __('media.meta.custom_banner') : __('media.meta.collage_banner')) }}
+                </span>
+            </div>
         </div>
-    {% endif %}
+
+        <div class="media-list-hero__body">
+            <div class="media-list-hero__info">
+                <h1 class="media-list-hero__title">
+                    {{ sanitize(tierList ? tierList.getTitle() : '') }}
+                </h1>
+                {% if tierList and tierList.getDescription() %}
+                    <p class="media-list-hero__desc">
+                        {{ sanitize(tierList.getDescription()) }}
+                    </p>
+                {% endif %}
+                {% if authorUsername != '' %}
+                    <div class="media-list-hero__meta">
+                        <a href="{{ sanitize(authorProfileUrl) }}" class="media-card-author">
+                            {{ render_partial('avatar', {'username': authorUsername, 'userId': authorId, 'avatarUrl': authorAvatar, 'size': 32, 'shape': 'circle', 'loading': 'lazy', 'class': 'media-card-author-avatar rounded-full inline-flex'})|raw }}
+                            <span class="media-card-author-name">{{ sanitize(authorUsername) }}</span>
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="media-list-hero__actions">
+                {% if tierList != null %}
+                    <button type="button"
+                        class="media-like-btn {{ isLiked ? 'is-liked' : '' }}"
+                        data-action="toggle-list-like"
+                        data-kind="tier"
+                        data-id="{{ tierList.getId() }}"
+                        data-is-liked="{{ isLiked ? '1' : '0' }}"
+                        data-like-count="{{ likeCount }}"
+                        data-guest="{{ isLoggedIn ? '0' : '1' }}"
+                        data-login-url="{{ sanitize(loginUrl) }}"
+                        data-swal-login-title="{{ sanitize(__('media.discovery.like')) }}"
+                        data-swal-login-text="{{ sanitize(__('media.discovery.login_to_like')) }}"
+                        data-swal-error-title="{{ sanitize(__('media.discovery.error_title')) }}"
+                        data-swal-error-text="{{ sanitize(__('media.discovery.like_error')) }}"
+                        aria-label="{{ sanitize(__('media.discovery.likes_count', {'count': likeCount})) }}">
+                        <i class="{{ isLiked ? 'fa-solid' : 'fa-regular' }} fa-heart" aria-hidden="true"></i>
+                        <span class="media-like-count">{{ likeCount }}</span>
+                    </button>
+                {% endif %}
+
+                {% if isOwner and tierList != null %}
+                    <a href="{{ sanitize(route('media.tierlists.edit', {'id': tierList.getId()})) }}" class="media-btn media-btn--primary">
+                        <i class="fa-solid fa-pen" aria-hidden="true"></i> {{ sanitize(__('media.common.edit')) }}
+                    </a>
+                {% endif %}
+
+                {% if tierList != null %}
+                    <button type="button"
+                        class="media-btn media-btn--secondary"
+                        data-action="duplicate-tier-list"
+                        data-tierlist-id="{{ tierList.getId() }}"
+                        data-guest="{{ isLoggedIn ? '0' : '1' }}"
+                        data-login-url="{{ sanitize(loginUrl) }}"
+                        data-swal-login-title="{{ sanitize(__('media.common.duplicate')) }}"
+                        data-swal-login-text="{{ sanitize(__('media.discovery.login_to_duplicate')) }}"
+                        data-swal-error-title="{{ sanitize(__('media.discovery.error_title')) }}"
+                        data-swal-error-text="{{ sanitize(__('media.discovery.duplicate_error')) }}">
+                        <i class="fa-solid fa-copy" aria-hidden="true"></i> {{ sanitize(__('media.common.duplicate')) }}
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+    </section>
 
     <div class="tier-rows-container">
         {% for row in populatedTiers['rows'] %}
@@ -92,10 +153,32 @@
                 </div>
                 <div class="tier-row__items">
                     {% for item in row['populated_items'] ?? [] %}
-                        <div class="tier-item">
-                            <img src="{{ sanitize(item.getCoverImage() ?? '/themes/default/assets/images/placeholder-cover.jpg') }}" alt="{{ sanitize(item.getTitleRomaji() ?: __('media.tier_editor.item_cover')) }}" class="tier-item__cover" loading="lazy" />
-                            <div class="tier-item__title">{{ sanitize(item.getTitleRomaji()) }}</div>
-                        </div>
+                        {% set itemDetailUrl = true ? route('media.catalog.show', {'id': item.getId()}) : '/media/catalog/' ~ item.getId() %}
+                        {% set releaseYear = item.getReleaseYear() %}
+                        {% set originCode = item.getCountryOfOrigin() %}
+                        {% set originLabel = item.getCountryLabel() %}
+                        {% set malScore = item.getMalScore() %}
+                        {% set imdbScore = item.getImdbScore() %}
+                        <a href="{{ sanitize(itemDetailUrl) }}" class="tier-item tier-item--rich" title="{{ sanitize(item.getTitleRomaji()) }} ({{ sanitize(originLabel) }}{% if releaseYear != null %}, {{ releaseYear }}{% endif %})">
+                            <img src="{{ sanitize(item.getCoverImage() ?? '/themes/default/assets/images/placeholder-cover.jpg') }}" alt="{{ sanitize(item.getTitleRomaji() ?: __('media.tier_editor.item_cover')) }}" class="tier-item__cover" loading="lazy" decoding="async" />
+                            <div class="tier-item__top-meta">
+                                <span class="tier-item__origin-badge">{{ sanitize(originCode) }}{% if releaseYear != null %} '{{ releaseYear|slice(-2) }}{% endif %}</span>
+                                {% if malScore != null %}
+                                    <span class="tier-item__score-badge tier-item__score-badge--mal">{{ number_format(malScore, 1) }}</span>
+                                {% elseif imdbScore != null %}
+                                    <span class="tier-item__score-badge tier-item__score-badge--imdb">{{ number_format(imdbScore, 1) }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="tier-item__caption">
+                                <div class="tier-item__title">{{ sanitize(item.getTitleRomaji()) }}</div>
+                                <div class="tier-item__submeta">
+                                    <span>{{ sanitize(originLabel) }}</span>
+                                    {% if imdbScore != null %}
+                                        <span>&bull; {{ sanitize(__('media.meta.imdb_short')) }} {{ number_format(imdbScore, 1) }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </a>
                     {% endfor %}
                 </div>
             </div>

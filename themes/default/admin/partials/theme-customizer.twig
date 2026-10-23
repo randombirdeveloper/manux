@@ -1,3 +1,12 @@
+{% set activeFontPreset = ((headModel is defined and headModel is not null)) and ((headModel.fontPreset is defined and headModel.fontPreset is not null))
+    ? headModel.fontPreset
+    : (((cookie_get('theme_font_preset') is defined and cookie_get('theme_font_preset') is not null)) and in_array(cookie_get('theme_font_preset'), ['modern', 'jakarta', 'editorial'], true)
+        ? cookie_get('theme_font_preset')
+        : (((cookie_get('admin_font_preset') is defined and cookie_get('admin_font_preset') is not null)) and in_array(cookie_get('admin_font_preset'), ['modern', 'jakarta', 'editorial'], true)
+            ? cookie_get('admin_font_preset')
+            : (defaultFont ?? 'modern'))) %}
+{% set activeThemeMode = defaultMode ?? 'dark' %}
+{% set activeThemeAccent = defaultAccent ?? 'crimson' %}
 <button type="button" id="theme-customizer-toggle" data-theme-customizer-toggle aria-label="{{ sanitize(__('admin.theme_widget.title')) }}" aria-expanded="false" aria-controls="theme-customizer-panel" title="{{ sanitize(__('admin.theme_widget.title')) }}" class="hidden">
     <i class="fa-solid fa-palette"></i>
 </button>
@@ -13,57 +22,99 @@
         </button>
     </div>
 
-    <div class="admin-theme-panel__section">
-        <label class="admin-theme-panel__label">{{ sanitize(__('admin.theme_widget.appearance_mode')) }}</label>
-        <div class="admin-theme-panel__choice-grid">
-            <button type="button" data-theme-mode="dark" aria-pressed="false" class="admin-theme-panel__choice">
-                <i class="fa-solid fa-moon"></i>
-                <span>{{ sanitize(__('admin.theme_widget.dark_mode')) }}</span>
-            </button>
-            <button type="button" data-theme-mode="light" aria-pressed="false" class="admin-theme-panel__choice">
-                <i class="fa-solid fa-sun"></i>
-                <span>{{ sanitize(__('admin.theme_widget.light_mode')) }}</span>
-            </button>
+    <div class="admin-theme-panel__tabs theme-customizer-tabs" role="tablist" aria-label="{{ sanitize(__('theme.customizer.tabs_label')) }}">
+        <button type="button" role="tab" id="tab-btn-colors" aria-selected="true" aria-controls="tab-pane-colors" class="admin-theme-panel__tab theme-customizer-tab active" data-tab-target="colors" aria-label="{{ sanitize(__('theme.customizer.tab_colors')) }}" title="{{ sanitize(__('theme.customizer.tab_colors')) }}">
+            <i class="fa-solid fa-palette" aria-hidden="true"></i>
+            <span>{{ sanitize(__('theme.customizer.tab_colors')) }}</span>
+        </button>
+        {% if (showNavMode is not empty) %}
+        <button type="button" role="tab" id="tab-btn-layout" aria-selected="false" aria-controls="tab-pane-layout" class="admin-theme-panel__tab theme-customizer-tab" data-tab-target="layout" tabindex="-1" aria-label="{{ sanitize(__('theme.customizer.tab_layout')) }}" title="{{ sanitize(__('theme.customizer.tab_layout')) }}">
+            <i class="fa-solid fa-table-columns" aria-hidden="true"></i>
+            <span>{{ sanitize(__('theme.customizer.tab_layout')) }}</span>
+        </button>
+        {% endif %}
+    </div>
+
+    <div id="tab-pane-colors" role="tabpanel" aria-labelledby="tab-btn-colors" class="admin-theme-panel__tab-pane theme-customizer-tab-pane active" data-tab-pane="colors">
+        <div class="admin-theme-panel__section">
+            <label class="admin-theme-panel__label">{{ sanitize(__('admin.theme_widget.appearance_mode')) }}</label>
+            <div class="admin-theme-panel__choice-grid">
+                <button type="button" data-theme-mode="midnight" aria-pressed="{{ activeThemeMode == 'midnight' ? 'true' : 'false' }}" class="admin-theme-panel__choice theme-mode-btn">
+                    <i class="fa-solid fa-moon text-primary"></i>
+                    <span>{{ sanitize(__('admin.theme_widget.midnight_mode')) }}</span>
+                </button>
+                <button type="button" data-theme-mode="dark" aria-pressed="{{ activeThemeMode == 'dark' ? 'true' : 'false' }}" class="admin-theme-panel__choice theme-mode-btn">
+                    <i class="fa-solid fa-cloud text-secondary"></i>
+                    <span>{{ sanitize(__('admin.theme_widget.gray_mode')) }}</span>
+                </button>
+                <button type="button" data-theme-mode="light" aria-pressed="{{ activeThemeMode == 'light' ? 'true' : 'false' }}" class="admin-theme-panel__choice theme-mode-btn">
+                    <i class="fa-solid fa-sun text-warning"></i>
+                    <span>{{ sanitize(__('admin.theme_widget.light_mode')) }}</span>
+                </button>
+                <button type="button" data-theme-mode="ocean" aria-pressed="{{ activeThemeMode == 'ocean' ? 'true' : 'false' }}" class="admin-theme-panel__choice theme-mode-btn">
+                    <i class="fa-solid fa-cloud-rain text-info"></i>
+                    <span>{{ sanitize(__('admin.theme_widget.ocean_mode')) }}</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="admin-theme-panel__section">
+            <label class="admin-theme-panel__label">{{ sanitize(__('admin.theme_widget.accent_palette')) }}</label>
+            <div class="admin-theme-panel__accent-grid">
+                <button type="button" data-theme-accent="crimson" aria-pressed="{{ activeThemeAccent == 'crimson' ? 'true' : 'false' }}" title="{{ sanitize(__('admin.theme_widget.crimson_red')) }}" class="admin-theme-panel__accent theme-accent-btn">
+                    <i class="fa-solid fa-check check-icon {{ activeThemeAccent == 'crimson' ? '' : 'opacity-0' }}"></i>
+                </button>
+                <button type="button" data-theme-accent="emerald" aria-pressed="{{ activeThemeAccent == 'emerald' ? 'true' : 'false' }}" title="{{ sanitize(__('admin.theme_widget.emerald_green')) }}" class="admin-theme-panel__accent theme-accent-btn">
+                    <i class="fa-solid fa-check check-icon {{ activeThemeAccent == 'emerald' ? '' : 'opacity-0' }}"></i>
+                </button>
+                <button type="button" data-theme-accent="indigo" aria-pressed="{{ activeThemeAccent == 'indigo' ? 'true' : 'false' }}" title="{{ sanitize(__('admin.theme_widget.indigo_blue')) }}" class="admin-theme-panel__accent theme-accent-btn">
+                    <i class="fa-solid fa-check check-icon {{ activeThemeAccent == 'indigo' ? '' : 'opacity-0' }}"></i>
+                </button>
+                <button type="button" data-theme-accent="amber" aria-pressed="{{ activeThemeAccent == 'amber' ? 'true' : 'false' }}" title="{{ sanitize(__('admin.theme_widget.amber_gold')) }}" class="admin-theme-panel__accent theme-accent-btn">
+                    <i class="fa-solid fa-check check-icon {{ activeThemeAccent == 'amber' ? '' : 'opacity-0' }}"></i>
+                </button>
+                <button type="button" data-theme-accent="cyan" aria-pressed="{{ activeThemeAccent == 'cyan' ? 'true' : 'false' }}" title="{{ sanitize(__('admin.theme_widget.cyber_blue')) }}" class="admin-theme-panel__accent theme-accent-btn">
+                    <i class="fa-solid fa-check check-icon {{ activeThemeAccent == 'cyan' ? '' : 'opacity-0' }}"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="admin-theme-panel__section">
+            <label class="admin-theme-panel__label">{{ sanitize(__('theme.customizer.font_preset_title')) }}</label>
+            <div class="admin-theme-panel__grid-3 theme-customizer-grid-3">
+                <button type="button" data-font-preset="modern" aria-pressed="{{ activeFontPreset == 'modern' ? 'true' : 'false' }}" class="admin-theme-panel__font-btn theme-font-btn {{ activeFontPreset == 'modern' ? 'active' : '' }}">
+                    <span class="admin-theme-panel__font-btn-icon theme-font-btn__icon" aria-hidden="true">{{ sanitize(__('theme.customizer.font_preview_sample')) }}</span>
+                    <span class="admin-theme-panel__font-btn-label theme-font-btn__label">{{ sanitize(__('theme.customizer.font_preset_modern')) }}</span>
+                </button>
+                <button type="button" data-font-preset="jakarta" aria-pressed="{{ activeFontPreset == 'jakarta' ? 'true' : 'false' }}" class="admin-theme-panel__font-btn theme-font-btn {{ activeFontPreset == 'jakarta' ? 'active' : '' }}">
+                    <span class="admin-theme-panel__font-btn-icon theme-font-btn__icon" aria-hidden="true">{{ sanitize(__('theme.customizer.font_preview_sample')) }}</span>
+                    <span class="admin-theme-panel__font-btn-label theme-font-btn__label">{{ sanitize(__('theme.customizer.font_preset_jakarta')) }}</span>
+                </button>
+                <button type="button" data-font-preset="editorial" aria-pressed="{{ activeFontPreset == 'editorial' ? 'true' : 'false' }}" class="admin-theme-panel__font-btn theme-font-btn {{ activeFontPreset == 'editorial' ? 'active' : '' }}">
+                    <span class="admin-theme-panel__font-btn-icon theme-font-btn__icon" aria-hidden="true">{{ sanitize(__('theme.customizer.font_preview_sample')) }}</span>
+                    <span class="admin-theme-panel__font-btn-label theme-font-btn__label">{{ sanitize(__('theme.customizer.font_preset_editorial')) }}</span>
+                </button>
+            </div>
         </div>
     </div>
 
     {% if (showNavMode is not empty) %}
-
-    <div class="admin-theme-panel__section">
-        <label class="admin-theme-panel__label">{{ sanitize(__('admin.theme_widget.navigation_mode')) }}</label>
-        <div class="admin-theme-panel__choice-grid">
-            <button type="button" data-nav-mode="sidebar" aria-pressed="false" class="admin-theme-panel__choice">
-                <i class="fa-solid fa-table-columns"></i>
-                <span>{{ sanitize(__('admin.theme_widget.nav_sidebar')) }}</span>
-            </button>
-            <button type="button" data-nav-mode="header" aria-pressed="false" class="admin-theme-panel__choice">
-                <i class="fa-solid fa-window-maximize"></i>
-                <span>{{ sanitize(__('admin.theme_widget.nav_header')) }}</span>
-            </button>
+    <div id="tab-pane-layout" role="tabpanel" aria-labelledby="tab-btn-layout" class="admin-theme-panel__tab-pane theme-customizer-tab-pane hidden" data-tab-pane="layout">
+        <div class="admin-theme-panel__section">
+            <label class="admin-theme-panel__label">{{ sanitize(__('admin.theme_widget.navigation_mode')) }}</label>
+            <div class="admin-theme-panel__choice-grid">
+                <button type="button" data-nav-mode="sidebar" aria-pressed="true" class="admin-theme-panel__choice theme-mode-btn">
+                    <i class="fa-solid fa-table-columns"></i>
+                    <span>{{ sanitize(__('admin.theme_widget.nav_sidebar')) }}</span>
+                </button>
+                <button type="button" data-nav-mode="header" aria-pressed="false" class="admin-theme-panel__choice theme-mode-btn">
+                    <i class="fa-solid fa-window-maximize"></i>
+                    <span>{{ sanitize(__('admin.theme_widget.nav_header')) }}</span>
+                </button>
+            </div>
         </div>
     </div>
     {% endif %}
-
-    <div class="admin-theme-panel__section">
-        <label class="admin-theme-panel__label">{{ sanitize(__('admin.theme_widget.accent_palette')) }}</label>
-        <div class="admin-theme-panel__accent-grid">
-            <button type="button" data-theme-accent="crimson" aria-pressed="false" title="{{ sanitize(__('admin.theme_widget.crimson_red')) }}" class="admin-theme-panel__accent">
-                <i class="fa-solid fa-check check-icon"></i>
-            </button>
-            <button type="button" data-theme-accent="emerald" aria-pressed="false" title="{{ sanitize(__('admin.theme_widget.emerald_green')) }}" class="admin-theme-panel__accent">
-                <i class="fa-solid fa-check check-icon"></i>
-            </button>
-            <button type="button" data-theme-accent="indigo" aria-pressed="false" title="{{ sanitize(__('admin.theme_widget.indigo_blue')) }}" class="admin-theme-panel__accent">
-                <i class="fa-solid fa-check check-icon"></i>
-            </button>
-            <button type="button" data-theme-accent="amber" aria-pressed="false" title="{{ sanitize(__('admin.theme_widget.amber_gold')) }}" class="admin-theme-panel__accent">
-                <i class="fa-solid fa-check check-icon"></i>
-            </button>
-            <button type="button" data-theme-accent="cyan" aria-pressed="false" title="{{ sanitize(__('admin.theme_widget.cyber_blue')) }}" class="admin-theme-panel__accent">
-                <i class="fa-solid fa-check check-icon"></i>
-            </button>
-        </div>
-    </div>
 
     <div class="admin-theme-panel__footer">
         <button type="button" data-theme-reset class="admin-btn admin-btn-ghost">

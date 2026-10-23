@@ -106,6 +106,13 @@ class KitsuProviderAdapter implements MediaProviderInterface
             $score = round((float)$attrs['averageRating'] / 10.0, 2);
         }
 
+        $country = match ($format) {
+            MediaFormat::MANHWA, MediaFormat::WEBTOON => 'KR',
+            MediaFormat::MANHUA => 'CN',
+            default => 'JP',
+        };
+        $slug = $attrs['slug'] ?? null;
+
         return new ProviderEntryDTO(
             $this->getProvider(),
             (string)$id,
@@ -131,7 +138,16 @@ class KitsuProviderAdapter implements MediaProviderInterface
             (string)$id,
             null,
             null,
-            ['kitsu_slug' => $attrs['slug'] ?? null]
+            [
+                'source' => 'kitsu',
+                'kitsu_slug' => $slug,
+                'kitsu_url' => 'https://kitsu.app/' . $type->value . '/' . ($slug ?: $id),
+                'country_of_origin' => $country,
+                'kitsu_score' => isset($attrs['averageRating']) ? round((float)$attrs['averageRating'], 2) : null,
+                'mal_score' => $score,
+                'release_year' => $seasonYear,
+                'start_date' => $attrs['startDate'] ?? null,
+            ]
         );
     }
 

@@ -65,44 +65,24 @@ final class ThreadSidebarComponent extends AbstractComponent
         $posts = (array)($slots['posts'] ?? []);
         $category = $slots['category'] ?? null;
         $totalReplies = (int)($slots['totalReplies'] ?? (is_object($thread) ? ($thread->reply_count ?? 0) : ($thread['reply_count'] ?? 0)));
-        $toggleLabel = $this->sanitize((string)__('theme.thread_view.topic_info'));
-        $toggleBtnText = $this->sanitize((string)__('theme.thread_view.toggle_topic_info'));
 
-        $html = "<div class='thread-sidebar-wrapper w-full'><div class='thread-sidebar-mobile-header lg:hidden mb-4'><button type='button' class='btn btn--outline w-full flex items-center justify-between py-2.5 px-4 rounded-xl' data-action='toggle-thread-sidebar' aria-expanded='false' aria-controls='thread-sidebar-content' aria-label='{$toggleBtnText}'><span class='inline-flex items-center gap-2 font-semibold text-sm'><i class='fa-solid fa-circle-info text-primary' aria-hidden='true'></i><span>{$toggleLabel}</span></span><i class='fa-solid fa-chevron-down text-xs transition-transform duration-200' data-sidebar-toggle-chevron aria-hidden='true'></i></button></div><div id='thread-sidebar-content' class='thread-sidebar' data-thread-sidebar>";
-
-        if (!empty($p['show_summary'])) {
-            $html .= $this->renderTopicSummaryCard($thread, $category, $totalReplies);
-        }
-        if (!empty($p['show_participants'])) {
-            $html .= $this->renderParticipantsCard($thread, $posts, $slots);
-        }
-        if (!empty($p['show_headings'])) {
-            $html .= $this->renderTableOfContentsCard($thread, $posts, $slots);
-        }
-        if (!empty($p['show_similar'])) {
-            $html .= $this->renderSimilarTopicsCard($thread, $category, $slots);
-        }
-        $html .= "</div></div>";
-
-        return $html;
+        return $this->renderView('theme.default.block.forum.thread_sidebar', [
+            'toggle_label' => (string)__('theme.thread_view.topic_info'),
+            'toggle_btn_text' => (string)__('theme.thread_view.toggle_topic_info'),
+            'summary' => !empty($p['show_summary']) ? $this->buildTopicSummary($thread, $category, $totalReplies) : null,
+            'participants' => !empty($p['show_participants']) ? $this->buildParticipants($thread, $posts, $slots) : null,
+            'toc' => !empty($p['show_headings']) ? $this->buildTableOfContents($posts, $slots) : null,
+            'similar' => !empty($p['show_similar']) ? $this->buildSimilarTopics($thread, $slots) : null,
+        ]);
     }
 
-    private function renderTopicSummaryCard(object|array $thread, object|array|null $category, int $totalReplies): string
+    private function buildTopicSummary(object|array $thread, object|array|null $category, int $totalReplies): array
     {
-        $title = $this->sanitize((string)__('theme.thread_sidebar.topic_summary'));
-        $catLabel = $this->sanitize((string)__('theme.thread_sidebar.category'));
-        $openedByLabel = $this->sanitize((string)__('theme.thread_sidebar.opened_by'));
-        $openedAtLabel = $this->sanitize((string)__('theme.thread_sidebar.opened_at'));
-        $repliesLabel = $this->sanitize((string)__('theme.thread_sidebar.replies'));
-        $viewsLabel = $this->sanitize((string)__('theme.thread_sidebar.views'));
-
         $anonFallback = (string)__('threads.anonymous_author');
-        $authorName = $this->sanitize(is_object($thread) ? (string)($thread->author_name ?? ($thread->username ?? $anonFallback)) : (string)($thread['author_name'] ?? ($thread['username'] ?? $anonFallback)));
+        $authorName = is_object($thread) ? (string)($thread->author_name ?? ($thread->username ?? $anonFallback)) : (string)($thread['author_name'] ?? ($thread['username'] ?? $anonFallback));
         $authorId = is_object($thread) ? (int)($thread->user_id ?? 0) : (int)($thread['user_id'] ?? 0);
-        $authorUrl = ($authorId > 0 && function_exists('route')) ? $this->sanitize(route('user.profile', ['username' => $authorName !== '' ? $authorName : 'user', 'id' => (string)$authorId])) : '#';
+        $authorUrl = ($authorId > 0 && function_exists('route')) ? route('user.profile', ['username' => $authorName !== '' ? $authorName : 'user', 'id' => (string)$authorId]) : '#';
         $createdAtRaw = (string)(is_object($thread) ? ($thread->created_at ?? '') : ($thread['created_at'] ?? ''));
-        $createdAtFormatted = $this->sanitize($this->formatDisplayDate($createdAtRaw));
-        $viewsCount = (int)(is_object($thread) ? ($thread->views ?? 0) : ($thread['views'] ?? 0));
 
         $categoryName = '';
         $categoryUrl = '#';
@@ -110,24 +90,35 @@ final class ThreadSidebarComponent extends AbstractComponent
         if ($category !== null) {
             $catId = is_object($category) ? ($category->id ?? 0) : ($category['id'] ?? 0);
             $rawCategoryName = is_object($category) ? (string)($category->name ?? '') : (string)($category['name'] ?? '');
-            $categoryName = $this->sanitize(localized_value($rawCategoryName));
-            $categoryColor = $this->sanitize(is_object($category) ? (string)($category->color ?? 'var(--color-primary)') : (string)($category['color'] ?? 'var(--color-primary)'));
+            $categoryName = localized_value($rawCategoryName);
+            $categoryColor = is_object($category) ? (string)($category->color ?? 'var(--color-primary)') : (string)($category['color'] ?? 'var(--color-primary)');
             if ($catId > 0 && function_exists('route')) {
-                $categoryUrl = $this->sanitize(route('categories.show', ['id' => $catId]));
+                $categoryUrl = route('categories.show', ['id' => $catId]);
             }
         }
 
-        $categoryHtml = $categoryName !== '' ? "<a href='{$categoryUrl}' class='sidebar-summary__cat-link' data-cat-color='{$categoryColor}'><span class='sidebar-summary__cat-dot'></span><span>{$categoryName}</span></a>" : "<span class='text-muted'>&mdash;</span>";
-        $authorLinkHtml = ($authorId > 0 && $authorUrl !== '#')
-            ? "<a href='{$authorUrl}' class='sidebar-summary__author-link'><i class='fa-solid fa-circle-user text-xs mr-1 text-primary' aria-hidden='true'></i><span>{$authorName}</span></a>"
-            : "<span class='sidebar-summary__author-link'><i class='fa-solid fa-circle-user text-xs mr-1 text-primary' aria-hidden='true'></i><span>{$authorName}</span></span>";
-
-        return "<div class='sidebar-card sidebar-card--summary'><div class='sidebar-card__header'><i class='fa-solid fa-chart-pie text-brand-400' aria-hidden='true'></i><h3 class='sidebar-card__title'>{$title}</h3></div><div class='sidebar-card__body'><dl class='sidebar-summary__list'><div class='sidebar-summary__item'><dt class='sidebar-summary__key'><i class='fa-regular fa-folder text-xs' aria-hidden='true'></i><span>{$catLabel}</span></dt><dd class='sidebar-summary__val'>{$categoryHtml}</dd></div><div class='sidebar-summary__item'><dt class='sidebar-summary__key'><i class='fa-regular fa-user text-xs' aria-hidden='true'></i><span>{$openedByLabel}</span></dt><dd class='sidebar-summary__val'>{$authorLinkHtml}</dd></div><div class='sidebar-summary__item'><dt class='sidebar-summary__key'><i class='fa-regular fa-calendar-check text-xs' aria-hidden='true'></i><span>{$openedAtLabel}</span></dt><dd class='sidebar-summary__val'><time datetime='{$this->sanitize($createdAtRaw)}'>{$createdAtFormatted}</time></dd></div><div class='sidebar-summary__item'><dt class='sidebar-summary__key'><i class='fa-regular fa-comments text-xs' aria-hidden='true'></i><span>{$repliesLabel}</span></dt><dd class='sidebar-summary__val font-mono font-semibold'>{$totalReplies}</dd></div><div class='sidebar-summary__item'><dt class='sidebar-summary__key'><i class='fa-regular fa-eye text-xs' aria-hidden='true'></i><span>{$viewsLabel}</span></dt><dd class='sidebar-summary__val font-mono font-semibold'>{$viewsCount}</dd></div></dl></div></div>";
+        return [
+            'title' => (string)__('theme.thread_sidebar.topic_summary'),
+            'cat_label' => (string)__('theme.thread_sidebar.category'),
+            'opened_by_label' => (string)__('theme.thread_sidebar.opened_by'),
+            'opened_at_label' => (string)__('theme.thread_sidebar.opened_at'),
+            'replies_label' => (string)__('theme.thread_sidebar.replies'),
+            'views_label' => (string)__('theme.thread_sidebar.views'),
+            'category_name' => $categoryName,
+            'category_url' => $categoryUrl,
+            'category_color' => $categoryColor,
+            'author_id' => $authorId,
+            'author_url' => $authorUrl,
+            'author_name' => $authorName,
+            'created_at_raw' => $createdAtRaw,
+            'created_at_formatted' => $this->formatDisplayDate($createdAtRaw),
+            'total_replies' => $totalReplies,
+            'views_count' => (int)(is_object($thread) ? ($thread->views ?? 0) : ($thread['views'] ?? 0)),
+        ];
     }
 
-    private function renderParticipantsCard(object|array $thread, array $posts, array $slots): string
+    private function buildParticipants(object|array $thread, array $posts, array $slots): ?array
     {
-        $title = $this->sanitize((string)__('theme.thread_sidebar.participants'));
         $participants = [];
         $anonFallback = (string)__('threads.anonymous_author');
         $tAuthorId = is_object($thread) ? (int)($thread->user_id ?? 0) : (int)($thread['user_id'] ?? 0);
@@ -156,75 +147,78 @@ final class ThreadSidebarComponent extends AbstractComponent
 
         $totalCount = count($participants);
         if ($totalCount === 0) {
-            return '';
+            return null;
         }
 
         $maxVisible = 8;
         $visible = array_slice($participants, 0, $maxVisible, true);
-        $overflow = max(0, $totalCount - $maxVisible);
-
-        $avatarsHtml = "<div class='sidebar-participants__grid'>";
+        $items = [];
         foreach ($visible as $user) {
             $uId = (int)$user['id'];
-            $uName = $this->sanitize($user['name']);
             $avatarUrl = (string)$user['avatar'] !== '' ? UploadPathConfig::getAvatarUrl((string)$user['avatar']) : '';
-            $profileUrl = ($uId > 0 && function_exists('route')) ? $this->sanitize(route('user.profile', ['username' => $user['name'], 'id' => (string)$uId])) : '#';
-            $opBadge = !empty($user['is_op']) ? "<span class='sidebar-participants__op-indicator' title='OP'><i class='fa-solid fa-crown text-[8px]' aria-hidden='true'></i></span>" : '';
+            $profileUrl = ($uId > 0 && function_exists('route')) ? route('user.profile', ['username' => $user['name'], 'id' => (string)$uId]) : '#';
 
-            $avatarItemHtml = '';
-            if (function_exists('load_partial')) {
-                ob_start();
-                load_partial('avatar', ['username' => $user['name'], 'avatarUrl' => $avatarUrl, 'userId' => $uId, 'size' => 36, 'loading' => 'lazy', 'class' => 'sidebar-participants__avatar-box']);
-                $avatarItemHtml = (string)ob_get_clean();
+            if (function_exists('render_partial')) {
+                $avatarItemHtml = render_partial('avatar', ['username' => $user['name'], 'avatarUrl' => $avatarUrl, 'userId' => $uId, 'size' => 36, 'loading' => 'lazy', 'class' => 'sidebar-participants__avatar-box']);
             } else {
                 $initials = AvatarIdentityResolver::resolveInitials($user['name']);
                 $paletteIndex = AvatarIdentityResolver::resolvePaletteIndex($user['name'], $uId);
                 $avatarItemHtml = "<div class='user-avatar-wrap w-9 h-9 min-w-9 min-h-9 text-xs' data-user-avatar data-avatar-size='36'><div class='user-avatar-fallback avatar-fallback avatar-fallback--palette-{$paletteIndex}' data-avatar-fallback aria-hidden='true'>{$initials}</div></div>";
             }
 
-            $avatarsHtml .= "<a href='{$profileUrl}' class='sidebar-participants__item' title='{$uName}' aria-label='{$uName}' data-user-card-hover data-user-id='{$uId}'>{$avatarItemHtml}{$opBadge}</a>";
+            $items[] = [
+                'id' => $uId,
+                'name' => (string)$user['name'],
+                'profile_url' => $profileUrl,
+                'avatar_html' => $avatarItemHtml,
+                'is_op' => !empty($user['is_op']),
+            ];
         }
 
-        if ($overflow > 0) {
-            $avatarsHtml .= "<div class='sidebar-participants__overflow' title='+{$overflow}'>+{$overflow}</div>";
-        }
-        $avatarsHtml .= "</div>";
-
-        return "<div class='sidebar-card sidebar-card--participants'><div class='sidebar-card__header'><div class='flex items-center gap-2'><i class='fa-solid fa-users text-emerald-400' aria-hidden='true'></i><h3 class='sidebar-card__title'>{$title}</h3></div><span class='sidebar-card__badge'>{$totalCount}</span></div><div class='sidebar-card__body'>{$avatarsHtml}</div></div>";
+        return [
+            'title' => (string)__('theme.thread_sidebar.participants'),
+            'total_count' => $totalCount,
+            'overflow' => max(0, $totalCount - $maxVisible),
+            'op_title' => 'OP',
+            'items' => $items,
+        ];
     }
 
-    private function renderTableOfContentsCard(object|array $thread, array $posts, array $slots): string
+    private function buildTableOfContents(array $posts, array $slots): ?array
     {
-        $title = $this->sanitize((string)__('theme.thread_sidebar.topic_headings'));
-        $firstMsgText = $this->sanitize((string)__('theme.thread_sidebar.first_message'));
         if (empty($posts)) {
-            return '';
+            return null;
         }
 
+        $firstMsgText = (string)__('theme.thread_sidebar.first_message');
         $page = max(1, (int)($slots['pagination']['page'] ?? 1));
         $perPage = max(1, (int)($slots['pagination']['perPage'] ?? 20));
         $startIndex = (($page - 1) * $perPage) + 1;
 
-        $itemsHtml = "<ul class='sidebar-toc__list' role='list' data-toc-list>";
+        $items = [];
         foreach ($posts as $idx => $post) {
             $isObj = is_object($post);
             $postId = (int)($isObj ? ($post->id ?? 0) : ($post['id'] ?? 0));
             $postNum = $startIndex + $idx;
-            $authorName = $this->sanitize(is_object($post) ? (string)($post->author_name ?? ($post->username ?? '')) : (string)($post['author_name'] ?? ($post['username'] ?? '')));
-            $itemLabel = $postNum === 1 ? $firstMsgText : ($authorName !== '' ? $authorName : "#{$postNum}");
-            $isSolution = !empty($isObj ? ($post->is_solution ?? false) : ($post['is_solution'] ?? false));
-            $solIcon = $isSolution ? "<i class='fa-solid fa-check text-emerald-400 text-[10px] ml-1.5' title='Solution'></i>" : '';
+            $authorName = is_object($post) ? (string)($post->author_name ?? ($post->username ?? '')) : (string)($post['author_name'] ?? ($post['username'] ?? ''));
 
-            $itemsHtml .= "<li class='sidebar-toc__item' data-toc-post-id='{$postId}'><a href='#post-{$postId}' class='sidebar-toc__link' data-toc-link><span class='sidebar-toc__dot'></span><span class='sidebar-toc__label truncate'>{$itemLabel}</span>{$solIcon}<span class='sidebar-toc__number'>#{$postNum}</span></a></li>";
+            $items[] = [
+                'post_id' => $postId,
+                'post_num' => $postNum,
+                'label' => $postNum === 1 ? $firstMsgText : ($authorName !== '' ? $authorName : "#{$postNum}"),
+                'is_solution' => !empty($isObj ? ($post->is_solution ?? false) : ($post['is_solution'] ?? false)),
+            ];
         }
-        $itemsHtml .= "</ul>";
 
-        return "<div class='sidebar-card sidebar-card--toc'><div class='sidebar-card__header'><i class='fa-solid fa-list-ol text-blue-400' aria-hidden='true'></i><h3 class='sidebar-card__title'>{$title}</h3></div><div class='sidebar-card__body'>{$itemsHtml}</div></div>";
+        return [
+            'title' => (string)__('theme.thread_sidebar.topic_headings'),
+            'solution_title' => (string)__('threads.solution_badge'),
+            'items' => $items,
+        ];
     }
 
-    private function renderSimilarTopicsCard(object|array $thread, object|array|null $category, array $slots): string
+    private function buildSimilarTopics(object|array $thread, array $slots): array
     {
-        $title = $this->sanitize((string)__('theme.thread_sidebar.similar_topics'));
         $similarTopics = $slots['similarTopics'] ?? $slots['relatedThreads'] ?? null;
         $tTitle = localized_value(is_object($thread) ? (string)($thread->title ?? '') : (string)($thread['title'] ?? ''));
         $tId = is_object($thread) ? (int)($thread->id ?? 0) : (int)($thread['id'] ?? 0);
@@ -239,27 +233,24 @@ final class ThreadSidebarComponent extends AbstractComponent
         }
 
         $similarTopics = is_array($similarTopics) ? $similarTopics : [];
-        $noSimilarText = $this->sanitize((string)__('theme.thread_sidebar.no_similar'));
-
-        $itemsHtml = '';
-        if (!empty($similarTopics)) {
-            $itemsHtml .= "<div class='sidebar-similar__list'>";
-            foreach (array_slice($similarTopics, 0, 5) as $sim) {
-                $isObj = is_object($sim);
-                $simId = (int)($isObj ? ($sim->id ?? 0) : ($sim['id'] ?? 0));
-                $simTitle = $this->sanitize(localized_value(is_object($sim) ? (string)($sim->title ?? '') : (string)($sim['title'] ?? '')));
-                $simReplies = (int)($isObj ? ($sim->reply_count ?? $sim->replies_count ?? 0) : ($sim['reply_count'] ?? $sim['replies_count'] ?? 0));
-                $simUrl = function_exists('thread_url') ? thread_url($sim) : (function_exists('route') ? route('threads.show', ['id' => $simId]) : "#thread-{$simId}");
-
-                $itemsHtml .= "<a href='{$this->sanitize($simUrl)}' class='sidebar-similar__item'><div class='sidebar-similar__content'><i class='fa-regular fa-file-lines sidebar-similar__icon' aria-hidden='true'></i><span class='sidebar-similar__text truncate'>{$simTitle}</span></div><span class='sidebar-similar__badge'>{$simReplies}</span></a>";
-            }
-            $itemsHtml .= "</div>";
-        } else {
-            $queryAttr = $this->sanitize($tTitle);
-            $itemsHtml = "<div class='sidebar-similar__empty' data-similar-topics-async data-query='{$queryAttr}' data-current-id='{$tId}'><p class='text-xs text-muted leading-relaxed'>{$noSimilarText}</p></div>";
+        $items = [];
+        foreach (array_slice($similarTopics, 0, 5) as $sim) {
+            $isObj = is_object($sim);
+            $simId = (int)($isObj ? ($sim->id ?? 0) : ($sim['id'] ?? 0));
+            $items[] = [
+                'url' => function_exists('thread_url') ? thread_url($sim) : (function_exists('route') ? route('threads.show', ['id' => $simId]) : "#thread-{$simId}"),
+                'title' => localized_value($isObj ? (string)($sim->title ?? '') : (string)($sim['title'] ?? '')),
+                'replies' => (int)($isObj ? ($sim->reply_count ?? $sim->replies_count ?? 0) : ($sim['reply_count'] ?? $sim['replies_count'] ?? 0)),
+            ];
         }
 
-        return "<div class='sidebar-card sidebar-card--similar'><div class='sidebar-card__header'><i class='fa-solid fa-layer-group text-amber-400' aria-hidden='true'></i><h3 class='sidebar-card__title'>{$title}</h3></div><div class='sidebar-card__body'>{$itemsHtml}</div></div>";
+        return [
+            'title' => (string)__('theme.thread_sidebar.similar_topics'),
+            'no_similar_text' => (string)__('theme.thread_sidebar.no_similar'),
+            'query_attr' => $tTitle,
+            'thread_id' => $tId,
+            'items' => $items,
+        ];
     }
 
     private function formatDisplayDate(string $rawDate): string

@@ -36,7 +36,7 @@ class DatabaseRememberLoginTokenRepository implements RememberLoginTokenReposito
         }
     }
 
-    private function query(): QueryBuilder
+    private function tokenQuery(): QueryBuilder
     {
         return (new QueryBuilder($this->connection))->table('remember_login_tokens');
     }
@@ -46,7 +46,7 @@ class DatabaseRememberLoginTokenRepository implements RememberLoginTokenReposito
         $now = date('Y-m-d H:i:s');
         $expiresAt = date('Y-m-d H:i:s', time() + $ttlSeconds);
 
-        $this->query()->insert([
+        $this->tokenQuery()->insert([
             'user_id' => $userId,
             'selector' => $selector,
             'secret_hash' => $secretHash,
@@ -60,7 +60,7 @@ class DatabaseRememberLoginTokenRepository implements RememberLoginTokenReposito
 
     public function findBySelector(string $selector): ?array
     {
-        $row = $this->query()->where('selector', $selector)->first();
+        $row = $this->tokenQuery()->where('selector', $selector)->first();
 
         return is_array($row) ? $row : null;
     }
@@ -70,7 +70,7 @@ class DatabaseRememberLoginTokenRepository implements RememberLoginTokenReposito
         $now = date('Y-m-d H:i:s');
         $expiresAt = date('Y-m-d H:i:s', time() + $ttlSeconds);
 
-        $this->query()->where('id', $id)->update([
+        $this->tokenQuery()->where('id', $id)->update([
             'secret_hash' => $newSecretHash,
             'expires_at' => $expiresAt,
             'updated_at' => $now,
@@ -79,11 +79,11 @@ class DatabaseRememberLoginTokenRepository implements RememberLoginTokenReposito
 
     public function deleteBySelector(string $selector): void
     {
-        $this->query()->where('selector', $selector)->delete();
+        $this->tokenQuery()->where('selector', $selector)->delete();
     }
 
     public function deleteByUserId(int $userId): void
     {
-        $this->query()->where('user_id', $userId)->delete();
+        $this->tokenQuery()->where('user_id', $userId)->delete();
     }
 }

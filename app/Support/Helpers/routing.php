@@ -87,20 +87,32 @@ if (!function_exists('site_url')) {
             $forwardedHosts = explode(',', (string)$_SERVER['HTTP_X_FORWARDED_HOST']);
             $host = trim($forwardedHosts[0]);
         }
-        if ($host === '' && !empty($_SERVER['HTTP_HOST'])) {
-            $host = (string)$_SERVER['HTTP_HOST'];
+        if ($host !== '' && preg_match('/^[a-zA-Z0-9.\-]+(?::\d{1,5})?$/', $host) !== 1) {
+            $host = '';
         }
 
         if ($host !== '') {
             $scheme = is_https() ? 'https://' : 'http://';
             $baseUrl = rtrim($scheme . $host, '/');
-        } elseif (getenv('APP_URL') !== false && getenv('APP_URL') !== '') {
-            $baseUrl = rtrim((string)getenv('APP_URL'), '/');
         } else {
-            $settingsManager = (function_exists('app') && app()->has(\App\Settings\SettingsSchemaManager::class))
-                ? app(\App\Settings\SettingsSchemaManager::class)
-                : new \App\Settings\SettingsSchemaManager();
-            $baseUrl = rtrim((string)$settingsManager->getSetting('site_url', 'http://localhost:8080'), '/');
+            $configuredAppUrl = trim((string)($_ENV['APP_URL'] ?? (getenv('APP_URL') !== false ? getenv('APP_URL') : '')));
+            if ($configuredAppUrl !== '') {
+                $baseUrl = rtrim($configuredAppUrl, '/');
+            } else {
+                if (!empty($_SERVER['HTTP_HOST'])) {
+                    $host = trim((string)$_SERVER['HTTP_HOST']);
+                    if ($host !== '' && preg_match('/^[a-zA-Z0-9.\-]+(?::\d{1,5})?$/', $host) === 1) {
+                        $scheme = is_https() ? 'https://' : 'http://';
+                        $baseUrl = rtrim($scheme . $host, '/');
+                    }
+                }
+                if (!isset($baseUrl)) {
+                    $settingsManager = (function_exists('app') && app()->has(\App\Settings\SettingsSchemaManager::class))
+                        ? app(\App\Settings\SettingsSchemaManager::class)
+                        : new \App\Settings\SettingsSchemaManager();
+                    $baseUrl = rtrim((string)$settingsManager->getSetting('site_url', 'http://localhost:8080'), '/');
+                }
+            }
         }
         $path = ltrim($path, '/');
         return $path === '' ? $baseUrl : "{$baseUrl}/{$path}";
@@ -219,5 +231,12 @@ if (!function_exists('endpoint_resolve')) {
     function endpoint_resolve(string $key, array $params = []): string
     {
         return \App\Core\Routing\EndpointResolver::getDefaultInstance()->resolve($key, $params);
+    }
+}
+
+if (!function_exists('service_endpoint')) {
+    function service_endpoint(string $key, array $params = [], ?int $tenantId = null): string
+    {
+        return \App\Infrastructure\Services\ServiceEndpointResolver::getDefaultInstance()->resolve($key, $tenantId, $params);
     }
 }

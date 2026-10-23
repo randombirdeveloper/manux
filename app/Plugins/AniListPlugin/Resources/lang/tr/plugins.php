@@ -10,5 +10,8 @@ return [
         'sync_now' => 'AniList\'ten Senkronize Et',
         'sync_success' => 'Liste AniList üzerinden başarıyla aktarıldı.',
         'username_placeholder' => 'AniList Kullanıcı Adı',
+        'provider_name' => 'AniList',
+        'invalid_username' => 'Geçersiz AniList kullanıcı adı.',
+        'untitled' => 'Başlıksız',
     ],
 ];

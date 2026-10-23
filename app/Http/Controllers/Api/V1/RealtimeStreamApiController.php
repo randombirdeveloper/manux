@@ -19,9 +19,12 @@ final class RealtimeStreamApiController extends ApiController
 
     public function typing(ServerRequestInterface $request): Psr7Response
     {
-        $userId = (int)$request->getAttribute('auth_user_id', 0);
+        $userId = $this->authenticatedUserId($request);
         $body = (array)$request->getParsedBody();
-        $channel = (string)($body['channel'] ?? 'global');
+        $channel = preg_replace('/[^a-zA-Z0-9_\-.]/', '', (string)($body['channel'] ?? 'global')) ?? 'global';
+        if (!\App\Realtime\ChannelAuthorizer::authorize($userId, $channel)) {
+            return $this->jsonError('errors.forbidden', 403);
+        }
         $username = (string)($body['username'] ?? 'User');
 
         $this->provider->recordTyping($channel, $userId, $username);
@@ -35,7 +38,11 @@ final class RealtimeStreamApiController extends ApiController
 
     public function events(ServerRequestInterface $request, string $channel): Psr7Response
     {
-        $cleanChannel = preg_replace('/[^a-zA-Z0-9_\-]/', '', $channel) ?? 'global';
+        $cleanChannel = preg_replace('/[^a-zA-Z0-9_\-.]/', '', $channel) ?? 'global';
+        $userId = $this->currentUserId($request);
+        if (!\App\Realtime\ChannelAuthorizer::authorize($userId, $cleanChannel)) {
+            return $this->jsonError('errors.forbidden', 403);
+        }
         $history = $this->provider->getChannelHistory($cleanChannel, 20);
         $typers = $this->provider->getActiveTypers($cleanChannel);
 
@@ -48,7 +55,11 @@ final class RealtimeStreamApiController extends ApiController
 
     public function stream(ServerRequestInterface $request, string $channel): Psr7Response
     {
-        $cleanChannel = preg_replace('/[^a-zA-Z0-9_\-]/', '', $channel) ?? 'global';
+        $cleanChannel = preg_replace('/[^a-zA-Z0-9_\-.]/', '', $channel) ?? 'global';
+        $userId = $this->currentUserId($request);
+        if (!\App\Realtime\ChannelAuthorizer::authorize($userId, $cleanChannel)) {
+            return $this->jsonError('errors.forbidden', 403);
+        }
         $history = $this->provider->getChannelHistory($cleanChannel, 10);
 
         $ssePayload = "retry: 3000\n\n";

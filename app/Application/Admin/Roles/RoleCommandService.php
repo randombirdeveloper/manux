@@ -112,7 +112,8 @@ final class RoleCommandService
             $hadRoot = in_array(SystemCapability::ROOT->value, $currentPerms, true);
             $willHaveRoot = in_array(SystemCapability::ROOT->value, $permissionKeys, true);
 
-            if ($hadRoot !== $willHaveRoot && $operatorUserId !== null && !$this->userHasRootCapability($operatorUserId)) {
+            $effectiveOperatorId = $operatorUserId ?? (int)($_SESSION['user_id'] ?? $_SESSION['admin_user_id'] ?? $_SESSION['user']['id'] ?? 0);
+            if ($hadRoot !== $willHaveRoot && ($effectiveOperatorId <= 0 || !$this->userHasRootCapability($effectiveOperatorId))) {
                 throw new RuntimeException("Only an operator with root capability may grant or revoke root capabilities.");
             }
 

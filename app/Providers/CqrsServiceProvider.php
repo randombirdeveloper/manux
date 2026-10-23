@@ -43,11 +43,13 @@ use App\Cqrs\Queries\Reaction\ListPostReactorsHandler;
 use App\Cqrs\Queries\Reaction\ListPostReactorsQuery;
 use App\Cqrs\QueryBus;
 use App\Database\Connection;
-use App\Domain\Repositories\PostReactionRepositoryInterface;
-use App\Domain\Repositories\PostRepositoryInterface;
-use App\Domain\Repositories\ThreadRepositoryInterface;
+use App\Modules\Engagement\Domain\Repository\PostReactionRepositoryInterface;
+use App\Modules\Forum\Application\Query\GetForumStatsQuery;
+use App\Modules\Forum\Application\Query\GetForumStatsQueryHandler;
 use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\ThreadPrefixRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\Modules\Messaging\Domain\Repository\ConversationMessageRepositoryInterface;
 use App\Modules\Messaging\Domain\Repository\NotificationRepositoryInterface;
@@ -239,6 +241,8 @@ final class CqrsServiceProvider extends ServiceProvider
             $bus->register(\App\Cqrs\Queries\GetPopularTagsQuery::class, \App\Cqrs\Queries\GetPopularTagsHandler::class);
             $bus->register(\App\Cqrs\Queries\GetUserConversationsQuery::class, \App\Cqrs\Queries\GetUserConversationsHandler::class);
             $bus->register(\App\Cqrs\Queries\GetUserNotificationsQuery::class, \App\Cqrs\Queries\GetUserNotificationsHandler::class);
+            $users = $this->container->has(UserRepositoryInterface::class) ? $this->container->get(UserRepositoryInterface::class) : null;
+            $bus->register(GetForumStatsQuery::class, new GetForumStatsQueryHandler($threads, $posts, $users));
 
             return $bus;
         });

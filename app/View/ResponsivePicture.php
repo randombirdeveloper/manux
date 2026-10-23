@@ -19,9 +19,6 @@ final class ResponsivePicture
     ): string {
         $webp = self::srcset($variants['webp'] ?? []);
         $avif = self::srcset($variants['avif'] ?? []);
-        $safeFallback = sanitize($fallback);
-        $safeAlt = sanitize($alt);
-        $safeClass = sanitize($className);
         $dimensionAttrs = '';
         if ($width !== null && $width > 0) {
             $dimensionAttrs .= ' width="' . $width . '"';
@@ -31,16 +28,6 @@ final class ResponsivePicture
         }
 
         $sizesValue = $sizes ?? '(max-width: 640px) 100vw, (max-width: 1024px) 75vw, 800px';
-        $sizesAttr = ' sizes="' . sanitize($sizesValue) . '"';
-        $sources = '';
-
-        if ($avif !== '') {
-            $sources .= '<source type="image/avif" srcset="' . sanitize($avif) . '"' . $sizesAttr . '>';
-        }
-        if ($webp !== '') {
-            $sources .= '<source type="image/webp" srcset="' . sanitize($webp) . '"' . $sizesAttr . '>';
-        }
-
         $safeLoading = in_array($loading, ['lazy', 'eager'], true) ? $loading : 'lazy';
         $loadingAttr = ' loading="' . $safeLoading . '"';
         $decodingAttr = $safeLoading === 'lazy' ? ' decoding="async"' : '';
@@ -49,7 +36,18 @@ final class ResponsivePicture
             $priorityAttr = ' fetchpriority="' . $fetchpriority . '"';
         }
 
-        return '<picture>' . $sources . '<img src="' . $safeFallback . '" alt="' . $safeAlt . '" class="' . $safeClass . '"' . $dimensionAttrs . $loadingAttr . $decodingAttr . $priorityAttr . '></picture>';
+        return trim(\App\Core\FileLoader::capture('theme.default.ui.responsive_picture', [
+            'fallback' => $fallback,
+            'alt' => $alt,
+            'className' => $className,
+            'avif' => $avif,
+            'webp' => $webp,
+            'sizesValue' => $sizesValue,
+            'dimensionAttrs' => $dimensionAttrs,
+            'loadingAttr' => $loadingAttr,
+            'decodingAttr' => $decodingAttr,
+            'priorityAttr' => $priorityAttr,
+        ]));
     }
 
     private static function srcset(array $variants): string

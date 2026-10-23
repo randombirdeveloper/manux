@@ -27,7 +27,8 @@ class XssFilter
     public static function cleanHtml(string $html): string
     {
         $html = trim($html);
-        return self::stripDangerousTagsAndAttributes($html);
+        $stripped = self::stripDangerousTagsAndAttributes($html);
+        return (new \App\Infrastructure\Services\Markdown\RichContentSanitizer())->sanitize($stripped);
     }
 
     public static function escape(string $value): string

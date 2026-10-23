@@ -38,11 +38,11 @@
     </div>
 
     <div class="admin-tab-content">
-        {% set partialPath = path_themes('default/admin/plugins')  ~  '/partials/tab_'  ~  activeTab  ~  '.php' %}
+        {% set partialPath = path_themes('default/admin/plugins') ~ '/partials/tab_' ~ activeTab ~ '.twig' %}
 {% if file_exists(partialPath) %}
 {{ file_include(partialPath, _context) }}
 {% else %}
-{{ file_include(path_themes('default/admin/plugins')  ~  '/partials/tab_installed.twig', _context) }}
+{{ file_include(path_themes('default/admin/plugins') ~ '/partials/tab_installed.twig', _context) }}
 {% endif %}
     </div>
 </div>

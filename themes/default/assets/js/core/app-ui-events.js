@@ -94,11 +94,16 @@ export const initAppUiEvents = () => {
     if (!targetContainer) return;
 
     targetContainer.dataset.categoryLayout = mode;
+    const parentSection = targetContainer.closest('.category-section, .category-showcase');
+    if (parentSection) {
+      parentSection.dataset.categoryLayout = mode;
+    }
+    document.querySelectorAll('.category-showcase, .category-section, .category-groups').forEach((el) => {
+      el.dataset.categoryLayout = mode;
+    });
     document.documentElement.dataset.categoryViewMode = mode;
 
-    const grids = targetContainer.classList.contains('category-grid')
-      ? [targetContainer]
-      : Array.from(targetContainer.querySelectorAll('.category-grid'));
+    const grids = Array.from(document.querySelectorAll('.category-showcase .category-grid, .category-section .category-grid, .category-groups .category-grid'));
     if (grids.length === 0) {
       grids.push(targetContainer);
     }
@@ -114,10 +119,7 @@ export const initAppUiEvents = () => {
       }
     });
 
-    const switchers = targetSelector
-      ? Array.from(document.querySelectorAll('.view-mode-switcher')).filter((switcher) => switcher.querySelector('[data-category-view]')?.dataset.target === targetSelector)
-      : [btn.closest('.view-mode-switcher')].filter(Boolean);
-    switchers.forEach((switcher) => {
+    document.querySelectorAll('.view-mode-switcher').forEach((switcher) => {
       switcher.querySelectorAll('[data-category-view]').forEach((b) => {
         const bMode = b.dataset.categoryView;
         const bIsSingle = bMode === 'single' || bMode === 'list';
@@ -129,6 +131,7 @@ export const initAppUiEvents = () => {
 
     try {
       localStorage.setItem('category_view_mode', mode);
+      document.cookie = `category_view_mode=${mode}; path=/; max-age=31536000; SameSite=Lax`;
     } catch (err) {
       console.warn(err);
     }
@@ -159,7 +162,7 @@ export const initAppUiEvents = () => {
     }
 
     if (window.htmx && typeof window.htmx.ajax === 'function') {
-      window.htmx.ajax('GET', href, { target: 'body', swap: 'innerHTML', pushUrl: true });
+      window.htmx.ajax('GET', href, { target: 'body', swap: 'innerHTML', pushUrl: true, headers: { 'HX-Boosted': 'true' } });
     } else {
       window.location.href = href;
     }
@@ -187,7 +190,7 @@ export const initAppUiEvents = () => {
     }
 
     if (window.htmx && typeof window.htmx.ajax === 'function') {
-      window.htmx.ajax('GET', href, { target: 'body', swap: 'innerHTML', pushUrl: true });
+      window.htmx.ajax('GET', href, { target: 'body', swap: 'innerHTML', pushUrl: true, headers: { 'HX-Boosted': 'true' } });
     } else {
       window.location.href = href;
     }
@@ -196,8 +199,65 @@ export const initAppUiEvents = () => {
   document.addEventListener('click', (e) => {
     const backBtn = e.target.closest('#back-to-top');
     if (backBtn) {
+      e.preventDefault();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
       return;
+    }
+
+    const previewTrigger = e.target.closest('[data-instant-preview]');
+    const streamRow = e.target.closest('.aurora-stream-row[data-thread-id], .studio-discussion-row[data-thread-id]');
+    if (previewTrigger || (streamRow && !e.target.closest('a:not([data-instant-preview])'))) {
+      const row = streamRow || previewTrigger.closest('[data-thread-id]');
+      const workspace = row ? (row.closest('[data-workspace]') || row.closest('.aurora-workspace-grid, .studio-portal-grid')) : null;
+      if (row && workspace) {
+        if (previewTrigger) {
+          e.preventDefault();
+        }
+        workspace.querySelectorAll('.aurora-stream-row, .studio-discussion-row').forEach((r) => {
+          r.classList.toggle('is-selected', r === row);
+        });
+        const card = workspace.querySelector('[data-inspector-thread-id]');
+        if (card) {
+          card.setAttribute('data-inspector-thread-id', row.dataset.threadId || '');
+        }
+        const idBadgeEl = workspace.querySelector('[data-inspector-id-badge]');
+        if (idBadgeEl && row.dataset.threadId) {
+          const prefix = idBadgeEl.getAttribute('data-prefix') || '';
+          idBadgeEl.textContent = prefix ? `${prefix} #${row.dataset.threadId}` : `#${row.dataset.threadId}`;
+        }
+        const authorEl = workspace.querySelector('[data-inspector-author]');
+        if (authorEl && row.dataset.threadAuthor) {
+          authorEl.textContent = row.dataset.threadAuthor;
+        }
+        const repliesEl = workspace.querySelector('[data-inspector-replies]');
+        if (repliesEl && row.dataset.threadReplies) {
+          repliesEl.textContent = row.dataset.threadReplies;
+        }
+        const viewsEl = workspace.querySelector('[data-inspector-views]');
+        if (viewsEl && row.dataset.threadViews) {
+          viewsEl.textContent = row.dataset.threadViews;
+        }
+        const solvedEl = workspace.querySelector('[data-inspector-solved]');
+        if (solvedEl) {
+          solvedEl.classList.toggle('hidden', row.dataset.threadSolved !== '1');
+        }
+        const titleEl = workspace.querySelector('[data-inspector-title]');
+        if (titleEl && row.dataset.threadTitle) {
+          titleEl.textContent = row.dataset.threadTitle;
+        }
+        const excerptEl = workspace.querySelector('[data-inspector-excerpt]');
+        if (excerptEl && row.dataset.threadExcerpt) {
+          excerptEl.textContent = row.dataset.threadExcerpt;
+        }
+        workspace.querySelectorAll('[data-inspector-url]').forEach((link) => {
+          if (row.dataset.threadUrl) {
+            link.setAttribute('href', row.dataset.threadUrl);
+          }
+        });
+        return;
+      }
     }
 
     const annBtn = e.target.closest('[data-announcement-toggle]');
@@ -238,7 +298,8 @@ export const initAppUiEvents = () => {
 
     const threadsViewBtn = e.target.closest('[data-threads-view]');
     if (threadsViewBtn) {
-      const mode = threadsViewBtn.getAttribute('data-threads-view') || 'single';
+      const mode = threadsViewBtn.getAttribute('data-threads-view') === 'double' ? 'double' : 'single';
+      document.documentElement.dataset.threadsViewMode = mode;
       const switcher = threadsViewBtn.closest('.threads-view-mode-switcher');
       if (switcher) {
         switcher.querySelectorAll('[data-threads-view]').forEach((b) => {
@@ -254,6 +315,7 @@ export const initAppUiEvents = () => {
       });
       try {
         localStorage.setItem('threads_view_mode', mode);
+        document.cookie = `threads_view_mode=${mode}; path=/; max-age=31536000; SameSite=Lax`;
       } catch (err) {
         console.warn(err);
       }

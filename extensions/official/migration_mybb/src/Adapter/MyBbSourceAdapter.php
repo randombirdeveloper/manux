@@ -74,6 +74,7 @@ final class MyBbSourceAdapter implements MigrationSourceAdapterInterface
                     $version = '1.8.' . $rows[0]['value'];
                 }
             } catch (\Throwable) {
+                $version = '1.8.x';
             }
         }
 

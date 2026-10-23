@@ -19,7 +19,9 @@ class ThemeInheritanceResolver
     {
         $previousTheme = $this->themeManager->getActiveTheme();
         try {
-            $this->themeManager->setPreviewTheme($activeTheme);
+            if ($this->themeManager->getThemeManifest($activeTheme) !== null) {
+                $this->themeManager->setPreviewTheme($activeTheme);
+            }
             return $this->themeManager->resolveTemplate($template);
         } finally {
             $this->themeManager->setPreviewTheme(null);

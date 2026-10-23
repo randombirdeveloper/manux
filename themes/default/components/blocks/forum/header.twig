@@ -1,0 +1,6 @@
+<a href='#main-content' class='sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-brand-600 focus:text-white focus:rounded-lg focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-white'>
+    {{ skip_text }}
+</a>
+<header class='site-header navbar header-navbar w-full bg-dark-surface/95 backdrop-blur-md border-b border-white/10 {{ sticky_class }} {{ header_type_class }} transition-all duration-200' id='site-header' data-header-type='{{ header_type }}' data-search-enabled='{{ show_search ? 'true' : 'false' }}'>
+    {{ inner_html|raw }}
+</header>

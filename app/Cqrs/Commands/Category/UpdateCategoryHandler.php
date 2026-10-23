@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Commands\Category;
 
+use App\Core\Container;
 use App\Cqrs\CommandHandlerInterface;
 use App\Domain\Entities\Category;
-use App\Domain\Repositories\CategoryRepositoryInterface;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
+use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
 use App\Validation\Validator;
 
 class UpdateCategoryHandler implements CommandHandlerInterface
@@ -18,7 +19,8 @@ class UpdateCategoryHandler implements CommandHandlerInterface
 
     public function __construct(?CategoryRepositoryInterface $categories = null, ?Validator $validator = null)
     {
-        $this->categories = $categories ?? app(CategoryRepositoryInterface::class);
+        $container = Container::getInstance();
+        $this->categories = $categories ?? $container->get(CategoryRepositoryInterface::class);
         $this->validator = $validator ?? new Validator();
     }
 
@@ -54,11 +56,21 @@ class UpdateCategoryHandler implements CommandHandlerInterface
         $category->sort_order = $command->sortOrder;
         $category->color = $command->color;
         $category->icon = $command->icon;
+        if ($command->hasImagePatch || $command->image !== null) {
+            $category->image = $command->image;
+        }
+        if ($command->hasBannerImagePatch || $command->bannerImage !== null) {
+            $category->banner_image = $command->bannerImage;
+        }
+        if ($command->orderPosition !== null) {
+            $category->order_position = $command->orderPosition;
+        }
 
         $this->categories->save($category);
 
-        if (function_exists('app') && app()->has(\App\Cache\HybridCacheManager::class)) {
-            app(\App\Cache\HybridCacheManager::class)->flushTags(['categories']);
+        $container = Container::getInstance();
+        if ($container !== null && $container->has(\App\Cache\HybridCacheManager::class)) {
+            $container->get(\App\Cache\HybridCacheManager::class)->flushTags(['categories']);
         }
 
         return $category;

@@ -39,14 +39,18 @@ class PdoMediaTierListRepository implements MediaTierListRepositoryInterface
         return $row ? $this->hydrate($row) : null;
     }
 
-    public function findBySlug(string $slug, int $userId, string $tenantId = 'default'): ?MediaTierList
+    public function findBySlug(string $slug, ?int $userId = null, string $tenantId = 'default'): ?MediaTierList
     {
-        $row = (new QueryBuilder($this->pdo))
+        $query = (new QueryBuilder($this->pdo))
             ->table('media_tier_lists')
             ->where('tenant_id', '=', $tenantId)
-            ->where('user_id', '=', $userId)
-            ->where('slug', '=', $slug)
-            ->first();
+            ->where('slug', '=', $slug);
+
+        if ($userId !== null && $userId > 0) {
+            $query->where('user_id', '=', $userId);
+        }
+
+        $row = $query->first();
 
         return $row ? $this->hydrate($row) : null;
     }

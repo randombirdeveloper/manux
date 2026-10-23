@@ -96,7 +96,7 @@
                                     data-csrf="{{ sanitize(csrfToken) }}"
                                     title="{{ sanitize(item['name']) }}"
                                     aria-label="{{ sanitize(item['name']) }}">
-                                <img src="{{ sanitize(item['url']) }}" alt="{{ sanitize(item['name']) }}" loading="lazy" decoding="async" data-no-data-saver="1" class="avatar-preset-img" />
+                                <img data-src="{{ sanitize(item['url']) }}" alt="{{ sanitize(item['name']) }}" loading="lazy" decoding="async" data-no-data-saver="1" class="avatar-preset-img" />
                                 {% if isActive %}
                                     <span class="avatar-preset-check-badge"><i class="fa-solid fa-check"></i></span>
                                 {% endif %}
@@ -129,7 +129,7 @@
 
                     <div id="modal-avatar-upload-preview" class="hidden flex items-center justify-between p-3 rounded-xl border bg-surface-elevated">
                         <div class="flex items-center gap-3">
-                            <img id="modal-avatar-preview-img" src="" alt="" class="w-12 h-12 rounded-full object-cover border" />
+                            <img id="modal-avatar-preview-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" class="w-12 h-12 rounded-full object-cover border" data-no-data-saver />
                             <div>
                                 <p id="modal-avatar-preview-name" class="text-xs font-semibold text-color truncate max-w-xs m-0"></p>
                                 <p id="modal-avatar-preview-size" class="text-[11px] text-muted m-0"></p>

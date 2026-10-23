@@ -4,18 +4,26 @@ declare(strict_types=1);
 
 namespace App\Security;
 
+use App\Application\Contracts\CaptchaProviderInterface;
 use App\Application\Contracts\HttpClientInterface;
 use App\Exceptions\SecurityConfigurationException;
 
-class CaptchaVerifier
+class CaptchaVerifier implements CaptchaProviderInterface
 {
+    private ?NativeCaptchaProvider $nativeProvider = null;
+
     public function __construct(
         private readonly string $secret,
-        private readonly string $verifyUrl,
-        private readonly HttpClientInterface $httpClient
+        private readonly string $verifyUrl = 'native',
+        private readonly ?HttpClientInterface $httpClient = null
     ) {
         if (trim($this->secret) === '') {
             throw new SecurityConfigurationException(__('errors.captcha_secret_missing'));
+        }
+
+        if (strtolower(trim($this->verifyUrl)) === 'native') {
+            $this->nativeProvider = new NativeCaptchaProvider($this->secret);
+            return;
         }
 
         if (filter_var($this->verifyUrl, FILTER_VALIDATE_URL) === false || parse_url($this->verifyUrl, PHP_URL_SCHEME) !== 'https') {
@@ -23,9 +31,32 @@ class CaptchaVerifier
         }
     }
 
+    public static function createNative(?string $secret = null): self
+    {
+        $resolvedSecret = $secret !== null && trim($secret) !== ''
+            ? $secret
+            : (string)($_ENV['APP_KEY'] ?? 'manux-default-captcha-secret-key-32b');
+
+        return new self($resolvedSecret, 'native');
+    }
+
+    public function generateChallenge(?string $remoteIp = null): array
+    {
+        $native = $this->nativeProvider ?? new NativeCaptchaProvider($this->secret);
+        return $native->generateChallenge($remoteIp);
+    }
+
     public function verify(?string $token, ?string $remoteIp = null): bool
     {
         if (empty($token)) {
+            return false;
+        }
+
+        if ($this->nativeProvider !== null) {
+            return $this->nativeProvider->verify($token, $remoteIp);
+        }
+
+        if ($this->httpClient === null) {
             return false;
         }
 

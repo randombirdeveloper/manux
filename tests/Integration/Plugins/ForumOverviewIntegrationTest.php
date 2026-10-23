@@ -460,4 +460,24 @@ final class ForumOverviewIntegrationTest extends TestCase
         self::assertStringContainsString('overview-poller', $html);
         self::assertStringNotContainsString('plugins_forum_overview_fragment', $html);
     }
+
+    public function testTopicRowRendersDelayedPreviewExcerptWhenThreadContentExists(): void
+    {
+        $this->pdo->exec("UPDATE threads SET content = '<p>Topic <b>preview</b> body text</p>' WHERE id = 1");
+
+        $plugin = new ForumOverviewPlugin();
+        $plugin->attach();
+
+        $customSettings = new OverviewSettings(
+            enabledTabs: ['recent_topics'],
+            showExcerpt: true
+        );
+
+        $html = $this->dataService->renderOverview('default', 1, 'tr', $customSettings, true, 'preview-test');
+
+        self::assertStringContainsString('data-overview-preview-item', $html);
+        self::assertStringContainsString('overview-item__excerpt--preview', $html);
+        self::assertStringContainsString('Topic preview body text', $html);
+        self::assertStringNotContainsString('<b>preview</b>', $html);
+    }
 }

@@ -71,53 +71,34 @@ final class CategoryHeaderComponent extends AbstractComponent
 
         $createUrl = route('threads.create') . ($catId > 0 ? '?category_id=' . $catId : '');
 
-        $fallbackIcon = is_fa_icon($catIcon) || preg_match('/^fa[srbld]?\s|fa-/', $catIcon)
-            ? "<i class='" . sanitize(normalize_fa_icon($catIcon, 'fa-folder-open')) . "'></i>"
-            : "<i class='fa-solid fa-folder-open'></i>";
-        $iconHtml = '';
+        $fallbackIconClass = is_fa_icon($catIcon) || preg_match('/^fa[srbld]?\s|fa-/', $catIcon)
+            ? sanitize(normalize_fa_icon($catIcon, 'fa-folder-open'))
+            : 'fa-solid fa-folder-open';
+
+        $iconMode = 'fa';
+        $faClass = $fallbackIconClass;
         if ($catImage !== '') {
-            $iconHtml = "<img src='" . sanitize($catImage) . "' alt='{$catName}' class='category-header__thumbnail' /><span class='category-header__fallback-icon' aria-hidden='true'>{$fallbackIcon}</span>";
+            $iconMode = 'thumbnail';
         } elseif (str_starts_with($catIcon, 'http://') || str_starts_with($catIcon, 'https://') || str_starts_with($catIcon, '/')) {
-            $iconHtml = "<img src='" . sanitize($catIcon) . "' alt='{$catName}' class='w-7 h-7 object-contain' />";
-        } elseif (is_fa_icon($catIcon) || preg_match('/^fa[srbld]?\s|fa-/', $catIcon)) {
-            $faClass = normalize_fa_icon($catIcon, 'fa-folder-open');
-            $iconHtml = "<i class='" . sanitize($faClass) . "'></i>";
-        } else {
-            $iconHtml = $fallbackIcon;
+            $iconMode = 'url';
         }
 
-        $bannerClass = $catBannerImage !== '' ? ' category-header-card--with-banner' : '';
-        $bannerHtml = $catBannerImage !== ''
-            ? "<img src='" . sanitize($catBannerImage) . "' alt='' class='category-header__banner-image' fetchpriority='high' /><div class='category-header__banner-overlay' aria-hidden='true'></div>"
-            : '';
+        $btnText = !empty($p['button_text']) ? (string)$p['button_text'] : (string)__('threads.create_title');
 
-        $html = "<div class='forum-card category-header-card{$bannerClass} w-full'>{$bannerHtml}
-            <div class='category-header__content'>
-                <div class='category-header__left'>
-                    <div class='category-header__icon-box'>
-                        {$iconHtml}
-                    </div>
-                    <div class='category-header__meta'>
-                        <h1 class='category-header__title'>{$catName}</h1>";
-
-        if (!empty($p['show_description']) && $catDesc !== '') {
-            $html .= "<p class='category-header__desc'>{$catDesc}</p>";
-        }
-
-        $html .= "</div></div>";
-
-        if (!empty($p['show_actions']) && $canCreate) {
-            $btnText = !empty($p['button_text']) ? (string)$p['button_text'] : (string)__('threads.create_title');
-            $html .= "<div class='category-header__right'>
-                <a href='" . sanitize($createUrl) . "' class='btn btn--primary category-header__action'>
-                    <i class='fa-solid fa-plus mr-1'></i>
-                    <span>" . sanitize($btnText) . "</span>
-                </a>
-            </div>";
-        }
-
-        $html .= "</div></div>";
-
-        return $html;
+        return $this->renderView('theme.default.block.forum.category_header', [
+            'bannerClass' => $catBannerImage !== '' ? ' category-header-card--with-banner' : '',
+            'catBannerImage' => $catBannerImage !== '' ? sanitize($catBannerImage) : '',
+            'iconMode' => $iconMode,
+            'catImage' => $catImage !== '' ? sanitize($catImage) : '',
+            'catIconUrl' => sanitize($catIcon),
+            'fallbackIconClass' => $fallbackIconClass,
+            'faClass' => $faClass,
+            'catName' => $catName,
+            'showDescription' => !empty($p['show_description']),
+            'catDesc' => $catDesc,
+            'showCreateAction' => (!empty($p['show_actions']) && $canCreate),
+            'createUrl' => sanitize($createUrl),
+            'btnText' => sanitize($btnText),
+        ]);
     }
 }

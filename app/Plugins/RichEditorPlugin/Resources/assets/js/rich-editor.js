@@ -48,6 +48,10 @@ if (typeof window !== 'undefined') {
     initRichEditors(target);
   });
 
+  window.addEventListener('htmx:historyRestore', () => {
+    initRichEditors(document);
+  });
+
   window.addEventListener('htmx:beforeCleanupElement', e => {
     const el = e && e.detail && e.detail.elt;
     if (el && el.querySelectorAll) {

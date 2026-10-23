@@ -38,6 +38,36 @@ class ThemePresetManager
                     'text' => '#0f172a',
                 ],
             ],
+            'aurora_matte' => [
+                'name' => __('theme.presets.aurora_matte'),
+                'colors' => [
+                    'primary' => '#6366f1',
+                    'secondary' => '#10b981',
+                    'bg' => '#0c0e14',
+                    'surface' => '#12151e',
+                    'text' => '#f1f5f9',
+                ],
+            ],
+            'studio_matte' => [
+                'name' => __('theme.presets.studio_matte'),
+                'colors' => [
+                    'primary' => '#3b82f6',
+                    'secondary' => '#14b8a6',
+                    'bg' => '#0e1015',
+                    'surface' => '#151821',
+                    'text' => '#f3f4f6',
+                ],
+            ],
+            'zenith' => [
+                'name' => __('theme.presets.zenith'),
+                'colors' => [
+                    'primary' => '#0ea5e9',
+                    'secondary' => '#f59e0b',
+                    'bg' => '#090d16',
+                    'surface' => '#111827',
+                    'text' => '#f8fafc',
+                ],
+            ],
             'cyberpunk' => [
                 'name' => __('theme.presets.cyberpunk'),
                 'colors' => [

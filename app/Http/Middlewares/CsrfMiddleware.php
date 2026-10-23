@@ -16,15 +16,32 @@ use Psr\Http\Server\RequestHandlerInterface;
 class CsrfMiddleware implements MiddlewareInterface
 {
     private string $sessionKey = '_csrf_token';
-    private JwtManager $jwtManager;
-    private PersonalAccessToken $personalAccessToken;
+    private ?JwtManager $jwtManager = null;
+    private ?PersonalAccessToken $personalAccessToken = null;
 
     public function __construct(
         ?JwtManager $jwtManager = null,
         ?PersonalAccessToken $personalAccessToken = null
     ) {
-        $this->jwtManager = $jwtManager ?? new JwtManager();
-        $this->personalAccessToken = $personalAccessToken ?? new PersonalAccessToken();
+        $this->jwtManager = $jwtManager;
+        $this->personalAccessToken = $personalAccessToken;
+    }
+
+    private function getJwtManager(): ?JwtManager
+    {
+        if ($this->jwtManager === null) {
+            try {
+                $this->jwtManager = new JwtManager();
+            } catch (\Throwable) {
+                return null;
+            }
+        }
+        return $this->jwtManager;
+    }
+
+    private function getPersonalAccessToken(): PersonalAccessToken
+    {
+        return $this->personalAccessToken ??= new PersonalAccessToken();
     }
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
@@ -37,16 +54,19 @@ class CsrfMiddleware implements MiddlewareInterface
 
         $method = strtoupper($request->getMethod());
 
+        $path = $request->getUri()->getPath();
+        $normalizedPath = rtrim($path, '/') ?: '/';
+        $hasSessionUser = !empty($_SESSION['user_id']) || !empty($_SESSION['admin_user_id']);
+
         $authHeader = $request->getHeaderLine('Authorization');
         $isBearerApi = false;
-        if (!empty($authHeader) && str_starts_with($authHeader, 'Bearer ')) {
+        if (!empty($authHeader) && str_starts_with($authHeader, 'Bearer ') && (!$hasSessionUser || str_starts_with($normalizedPath, '/api/'))) {
             $token = trim(substr($authHeader, 7));
-            if ($this->jwtManager->validateToken($token) !== null || $this->personalAccessToken->verifyToken($token) !== null) {
+            $jwt = $this->getJwtManager();
+            if (($jwt !== null && $jwt->validateToken($token) !== null) || $this->getPersonalAccessToken()->verifyToken($token) !== null) {
                 $isBearerApi = true;
             }
         }
-        $path = $request->getUri()->getPath();
-        $normalizedPath = rtrim($path, '/') ?: '/';
         $routeName = (string)($request->getAttribute('route_name') ?? '');
         $publicApiRouteNames = [
             'api.v1.auth.login',
@@ -155,19 +175,12 @@ class CsrfMiddleware implements MiddlewareInterface
         $origin = $request->getHeaderLine('Origin');
         if (!empty($origin)) {
             $originHost = strtolower((string)parse_url($origin, PHP_URL_HOST));
-            $appHost = $request->getHeaderLine('Host') ?: ($_SERVER['HTTP_HOST'] ?? 'localhost');
+            $appHost = $request->getHeaderLine('X-Forwarded-Host')
+                ?: ($request->getHeaderLine('Host')
+                ?: ($_SERVER['HTTP_X_FORWARDED_HOST'] ?? ($_SERVER['HTTP_HOST'] ?? 'localhost')));
             $appHost = strtolower(explode(':', $appHost)[0]);
 
             if ($originHost !== '' && $originHost !== $appHost) {
-                $forwardedHost = $request->getHeaderLine('X-Forwarded-Host') ?: ($_SERVER['HTTP_X_FORWARDED_HOST'] ?? '');
-                if ($forwardedHost !== '') {
-                    $candidates = explode(',', $forwardedHost);
-                    $firstCandidate = strtolower(explode(':', trim($candidates[0]))[0]);
-                    if ($firstCandidate === $originHost) {
-                        return true;
-                    }
-                }
-
                 $localHosts = ['localhost', '127.0.0.1', '::1'];
                 if (in_array($originHost, $localHosts, true) && in_array($appHost, $localHosts, true)) {
                     return true;

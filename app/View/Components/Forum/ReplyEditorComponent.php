@@ -71,51 +71,58 @@ final class ReplyEditorComponent extends AbstractComponent
         $status = $replyAvail['status'] ?? ($isLocked ? 'locked' : ($currentUserId <= 0 ? \App\Domain\Enums\RouteAuthScheme::GUEST->value : 'authorized'));
 
         if ($status === 'locked' || $isLocked) {
-            $lockedMsg = (string)__('threads.locked_reply_closed');
-            $lockedTitle = (string)__('theme.thread_locked_title');
             $alert = new \App\View\Components\AlertComponent();
-            return "<div id='reply-editor' class='reply-editor-wrapper thread-locked-notice mb-6 w-full'>" . $alert->render([
-                'variant' => 'warning',
-                'icon' => 'fa-solid fa-lock',
-                'title' => $lockedTitle,
-                'message' => $lockedMsg,
-                'class' => 'w-full',
-                'motion' => true,
-            ]) . "</div>";
+            return $this->renderView('theme.default.block.forum.reply_editor', [
+                'is_locked_alert' => true,
+                'alert_wrapper_html' => $alert->render([
+                    'variant' => 'warning',
+                    'icon' => 'fa-solid fa-lock',
+                    'title' => (string)__('theme.thread_locked_title'),
+                    'message' => (string)__('threads.locked_reply_closed'),
+                    'class' => 'w-full',
+                    'motion' => true,
+                ]),
+            ]);
         }
 
         if ($status === \App\Domain\Enums\RouteAuthScheme::GUEST->value) {
             $alert = new \App\View\Components\AlertComponent();
-            return "<div id='reply-editor' class='reply-editor-wrapper mb-6 w-full'>" . $alert->render([
-                'type' => 'info',
-                'icon' => 'fa-solid fa-user-lock',
-                'title' => (string)__('threads.guest_reply_notice'),
-                'message' => (string)__('threads.guest_reply_desc'),
-                'actions' => [
-                    ['label' => (string)__('auth.login_title'), 'url' => $loginUrl, 'class' => 'btn btn--sm btn--primary'],
-                    ['label' => (string)__('auth.register_title'), 'url' => $registerUrl, 'class' => 'btn btn--sm btn--outline'],
-                ],
-                'motion' => true,
-            ]) . "</div>";
+            return $this->renderView('theme.default.block.forum.reply_editor', [
+                'is_locked_alert' => false,
+                'alert_wrapper_html' => $alert->render([
+                    'type' => 'info',
+                    'icon' => 'fa-solid fa-user-lock',
+                    'title' => (string)__('threads.guest_reply_notice'),
+                    'message' => (string)__('threads.guest_reply_desc'),
+                    'actions' => [
+                        ['label' => (string)__('auth.login_title'), 'url' => $loginUrl, 'class' => 'btn btn--sm btn--primary'],
+                        ['label' => (string)__('auth.register_title'), 'url' => $registerUrl, 'class' => 'btn btn--sm btn--outline'],
+                    ],
+                    'motion' => true,
+                ]),
+            ]);
         }
 
         if ($status === 'unauthorized') {
             $reason = (string)($replyAvail['reason'] ?? __('threads.reply_not_authorized'));
             $alert = new \App\View\Components\AlertComponent();
-            return "<div id='reply-editor' class='reply-editor-wrapper mb-6 w-full'>" . $alert->render([
-                'type' => 'neutral',
-                'icon' => 'fa-solid fa-shield-halved',
-                'title' => (string)__('threads.reply_not_authorized'),
-                'message' => $reason,
-                'compact' => true,
-                'motion' => false,
-            ]) . "</div>";
+            return $this->renderView('theme.default.block.forum.reply_editor', [
+                'is_locked_alert' => false,
+                'alert_wrapper_html' => $alert->render([
+                    'type' => 'neutral',
+                    'icon' => 'fa-solid fa-shield-halved',
+                    'title' => (string)__('threads.reply_not_authorized'),
+                    'message' => $reason,
+                    'compact' => true,
+                    'motion' => false,
+                ]),
+            ]);
         }
 
         $replyAction = route('posts.store', ['threadId' => $tId]);
-        $replyLabel = !empty($p['title']) ? $this->sanitize((string)$p['title']) : (string)__('messages.leave_reply');
-        $submitLabel = !empty($p['button_text']) ? $this->sanitize((string)$p['button_text']) : $replyLabel;
-        $placeholder = !empty($p['placeholder']) ? $this->sanitize((string)$p['placeholder']) : (string)__('messages.write_your_reply');
+        $replyLabel = !empty($p['title']) ? (string)$p['title'] : (string)__('messages.leave_reply');
+        $submitLabel = !empty($p['button_text']) ? (string)$p['button_text'] : $replyLabel;
+        $placeholder = !empty($p['placeholder']) ? (string)$p['placeholder'] : (string)__('messages.write_your_reply');
 
         $csrfField = function_exists('csrf_field') ? csrf_field() : '';
         if ($csrfField === '' && function_exists('csrf_token')) {
@@ -123,34 +130,12 @@ final class ReplyEditorComponent extends AbstractComponent
             $csrfField = "<input type='hidden' name='_token' value='" . sanitize($token) . "' />";
         }
 
-        $attachmentsHtml = '';
-        if ($showAttachments) {
-            $attachText = (string)__('admin.common.upload');
-            $attachmentsHtml = "<label for='reply-attachments-input' class='btn btn--outline btn--sm text-xs cursor-pointer inline-flex items-center gap-1.5' id='reply-attach-trigger'>
-                <i class='fa-solid fa-paperclip text-xs text-primary'></i>
-                <span>{$attachText}</span>
-                <input type='file' id='reply-attachments-input' name='attachments[]' multiple class='hidden' />
-            </label>
-            <span id='reply-attachments-names' class='text-xs text-muted truncate max-w-xs'></span>";
-        }
-
-        $submittingLabel = sanitize((string)__('threads.submitting'));
-        $emptyReplyMsg = sanitize((string)__('threads.reply_empty_warning'));
-        $replyFailedMsg = sanitize((string)__('threads.reply_failed'));
-        $lockedTitle = sanitize((string)__('theme.thread_locked_title'));
-        $lockedWritingMsg = sanitize((string)__('threads.locked_while_writing'));
-        $lockedWritingShort = sanitize((string)__('threads.locked_while_writing_short'));
-        $lockedConfirmText = sanitize((string)__('admin.common.ok'));
-        $replyErrorMsg = sanitize((string)__('threads.reply_error'));
-        $connErrorMsg = sanitize((string)__('threads.connection_error'));
-
-        $guestNicknameField = '';
-        if ($status === 'guest_allowed') {
+        $isGuestAllowed = $status === 'guest_allowed';
+        $storedNickname = '';
+        $nickNoticeCard = '';
+        if ($isGuestAllowed) {
             $guestService = new \App\Auth\GuestIdentityService();
-            $storedNickname = sanitize($guestService->getStoredNickname() ?? '');
-            $nickLabel = sanitize((string)__('auth.guest_nickname_label'));
-            $nickPlaceholder = sanitize((string)__('auth.guest_nickname_placeholder'));
-            $requiredFieldText = sanitize((string)__('errors.required_field'));
+            $storedNickname = (string)($guestService->getStoredNickname() ?? '');
             $nickNoticeCard = render_status_card([
                 'variant' => 'info',
                 'icon' => 'fa-solid fa-id-card',
@@ -161,26 +146,31 @@ final class ReplyEditorComponent extends AbstractComponent
                 'dismissible' => true,
                 'class' => 'mt-1.5',
             ]);
-            $guestNicknameField = "<div class='form-group w-full mb-3'>
-               <label for='guest_nickname' class='block text-xs font-medium text-muted mb-1'>{$nickLabel} <span class='text-danger required-tooltip' aria-hidden='true' data-tooltip='{$requiredFieldText}' title='{$requiredFieldText}'>*</span></label>
-                <div class='input-icon-wrapper'>
-                    <i class='fa-solid fa-user-pen input-icon-lead'></i>
-                   <input type='text' id='guest_nickname' name='guest_nickname' value='{$storedNickname}' placeholder='{$nickPlaceholder}' required aria-required='true' minlength='3' maxlength='30' class='form-input input-with-icon w-full' />
-                </div>
-                {$nickNoticeCard}
-            </div>";
         }
 
         $userAvatarHtml = '';
-        if ($currentUserId > 0 && function_exists('load_partial')) {
-            ob_start();
-            load_partial('avatar', [
+        if ($currentUserId > 0 && function_exists('render_partial')) {
+            $currentUsername = (string)($_SESSION['username'] ?? '');
+            $currentAvatar = (string)($_SESSION['avatar_path'] ?? $_SESSION['avatar'] ?? '');
+            if (($currentUsername === '' || $currentAvatar === '') && function_exists('app') && app()->has(\App\Domain\Repositories\UserRepositoryInterface::class)) {
+                try {
+                    $uObj = app(\App\Domain\Repositories\UserRepositoryInterface::class)->find($currentUserId);
+                    if (is_object($uObj)) {
+                        $currentUsername = $currentUsername !== '' ? $currentUsername : (string)($uObj->username ?? '');
+                        $currentAvatar = $currentAvatar !== '' ? $currentAvatar : (string)($uObj->avatar_path ?? $uObj->avatar ?? '');
+                    }
+                } catch (\Throwable) {
+                    $uObj = null;
+                }
+            }
+            $userAvatarHtml = render_partial('avatar', [
                 'userId' => $currentUserId,
+                'username' => $currentUsername,
+                'avatarUrl' => $currentAvatar,
                 'size' => 28,
                 'loading' => 'eager',
                 'class' => 'rounded-lg',
             ]);
-            $userAvatarHtml = (string)ob_get_clean();
         }
 
         $richEditorHtml = (new RichEditorComponent())->render([
@@ -193,40 +183,33 @@ final class ReplyEditorComponent extends AbstractComponent
             'lazy' => true,
         ]);
 
-        return "<div class='thread-reply-card card p-6 mb-6 w-full' id='reply-editor'>
-            <div class='thread-reply-card__header flex flex-row items-center justify-between pb-4 mb-5 border-b gap-3'>
-                <div class='thread-reply-card__title-wrap flex flex-row items-center gap-3'>
-                    " . ($userAvatarHtml !== '' ? $userAvatarHtml : "<div class='category-card__icon category-card__icon--sm text-sm flex-shrink-0'><i class='fa-solid fa-reply'></i></div>") . "
-                    <h3 class='thread-reply-card__title page-title text-base font-bold m-0 leading-none whitespace-nowrap'>{$replyLabel}</h3>
-                </div>
-            </div>
-            <form action='{$replyAction}' method='POST' enctype='multipart/form-data' class='reply-card__form flex flex-col gap-4' data-validate='true' id='reply-form' novalidate" . ($status === 'guest_allowed' ? " data-require-guest-nickname='true'" : '') . "
-                data-submitting-label='{$submittingLabel}'
-                data-swal-empty-reply='{$emptyReplyMsg}'
-                data-swal-reply-failed='{$replyFailedMsg}'
-                data-swal-thread-locked-title='{$lockedTitle}'
-                data-swal-thread-locked-msg='{$lockedWritingMsg}'
-                data-swal-thread-locked-short='{$lockedWritingShort}'
-                data-swal-thread-locked-confirm='{$lockedConfirmText}'
-                data-swal-reply-error='{$replyErrorMsg}'
-                data-swal-connection-error='{$connErrorMsg}'>
-                {$csrfField}
-                <input type='hidden' name='thread_id' value='{$tId}' />
-                {$guestNicknameField}
-                <div id='reply-form-status-container' class='w-full'></div>
-                <div class='reply-composer-wrapper w-full'>
-                    {$richEditorHtml}
-                </div>
-                <div class='reply-composer-actions flex items-center justify-between gap-4 mt-4 pt-1 flex-wrap'>
-                    <div class='reply-composer-actions__left flex items-center gap-2.5 flex-wrap'>
-                        {$attachmentsHtml}
-                    </div>
-                    <button type='submit' class='btn btn--primary inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold' id='reply-submit-btn' data-submitting-label='{$submittingLabel}'>
-                        <i class='fa-solid fa-paper-plane text-xs'></i>
-                        <span>{$submitLabel}</span>
-                    </button>
-                </div>
-            </form>
-        </div>";
+        return $this->renderView('theme.default.block.forum.reply_editor', [
+            'alert_wrapper_html' => '',
+            'is_locked_alert' => false,
+            'user_avatar_html' => $userAvatarHtml,
+            'reply_label' => $replyLabel,
+            'reply_action' => $replyAction,
+            'is_guest_allowed' => $isGuestAllowed,
+            'submitting_label' => (string)__('threads.submitting'),
+            'empty_reply_msg' => (string)__('threads.reply_empty_warning'),
+            'reply_failed_msg' => (string)__('threads.reply_failed'),
+            'locked_title' => (string)__('theme.thread_locked_title'),
+            'locked_writing_msg' => (string)__('threads.locked_while_writing'),
+            'locked_writing_short' => (string)__('threads.locked_while_writing_short'),
+            'locked_confirm_text' => (string)__('admin.common.ok'),
+            'reply_error_msg' => (string)__('threads.reply_error'),
+            'conn_error_msg' => (string)__('threads.connection_error'),
+            'csrf_field' => $csrfField,
+            'thread_id' => $tId,
+            'nick_label' => (string)__('auth.guest_nickname_label'),
+            'required_field_text' => (string)__('errors.required_field'),
+            'stored_nickname' => $storedNickname,
+            'nick_placeholder' => (string)__('auth.guest_nickname_placeholder'),
+            'nick_notice_card' => $nickNoticeCard,
+            'rich_editor_html' => $richEditorHtml,
+            'show_attachments' => $showAttachments && !$isGuestAllowed,
+            'attach_text' => (string)__('admin.common.upload'),
+            'submit_label' => $submitLabel,
+        ]);
     }
 }

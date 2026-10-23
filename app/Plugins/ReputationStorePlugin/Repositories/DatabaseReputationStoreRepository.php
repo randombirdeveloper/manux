@@ -178,14 +178,17 @@ final class DatabaseReputationStoreRepository implements ReputationStoreReposito
 
     public function deductReputation(int $userId, int $cost): bool
     {
-        $user = $this->em->find(User::class, $userId);
-        if (!($user instanceof User) || $user->reputation < $cost) {
+        if ($userId <= 0 || $cost <= 0) {
             return false;
         }
 
-        $user->reputation -= $cost;
-        $user->updated_at = date('Y-m-d H:i:s');
-        $this->em->save($user);
-        return true;
+        $updated = $this->em->decrement(
+            User::class,
+            'reputation',
+            $cost,
+            ['id' => $userId, 'reputation' => ['>=' => $cost]]
+        );
+
+        return $updated === 1;
     }
 }

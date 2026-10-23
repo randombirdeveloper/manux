@@ -31,9 +31,16 @@ class LocaleMiddleware implements MiddlewareInterface
 
         $locale = $this->detectLocale($request);
 
+        $path = $request->getUri()->getPath();
+        $trimmedPath = trim($path, '/');
+        $segments = explode('/', $trimmedPath);
+        $firstSegment = strtolower($segments[0] ?? '');
+        $hasPathPrefix = $firstSegment !== '' && in_array($firstSegment, $this->supportedLocales, true);
+
         $queryParams = $request->getQueryParams();
         $isExplicitSwitch = (!empty($queryParams['lang']) && in_array($queryParams['lang'], $this->supportedLocales, true))
-            || (!empty($queryParams['locale']) && in_array($queryParams['locale'], $this->supportedLocales, true));
+            || (!empty($queryParams['locale']) && in_array($queryParams['locale'], $this->supportedLocales, true))
+            || $hasPathPrefix;
 
         if (session_status() === PHP_SESSION_ACTIVE || isset($_SESSION)) {
             $_SESSION['locale'] = $locale;
@@ -91,15 +98,12 @@ class LocaleMiddleware implements MiddlewareInterface
             return $firstSegment;
         }
 
-        $lowerPath = strtolower($trimmedPath);
-        if (str_contains($lowerPath, 'sifremi-unuttum') || str_contains($lowerPath, 'giris') || str_contains($lowerPath, 'yer-imleri') || str_contains($lowerPath, 'takip-edilenler') || str_starts_with($lowerPath, 'yonetim') || str_starts_with($lowerPath, 'konu/') || str_starts_with($lowerPath, 'kategori/')) {
-            return 'tr';
+        $cookies = $request->getCookieParams();
+        if (!empty($cookies['app_locale']) && in_array($cookies['app_locale'], $this->supportedLocales, true)) {
+            return (string)$cookies['app_locale'];
         }
-        if (str_contains($lowerPath, 'passwort-vergessen') || str_contains($lowerPath, 'anmelden') || str_starts_with($lowerPath, 'thema/') || str_starts_with($lowerPath, 'kategorie/')) {
-            return 'de';
-        }
-        if (str_contains($lowerPath, 'forgot-password') || str_contains($lowerPath, 'login') || str_starts_with($lowerPath, 'thread/') || str_starts_with($lowerPath, 'category/')) {
-            return 'en';
+        if (!empty($cookies['locale']) && in_array($cookies['locale'], $this->supportedLocales, true)) {
+            return (string)$cookies['locale'];
         }
 
         if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
@@ -113,18 +117,22 @@ class LocaleMiddleware implements MiddlewareInterface
             return (string)$_SESSION['lang'];
         }
 
-        $cookies = $request->getCookieParams();
-        if (!empty($cookies['app_locale']) && in_array($cookies['app_locale'], $this->supportedLocales, true)) {
-            return (string)$cookies['app_locale'];
-        }
-        if (!empty($cookies['locale']) && in_array($cookies['locale'], $this->supportedLocales, true)) {
-            return (string)$cookies['locale'];
-        }
         if (!empty($_COOKIE['app_locale']) && in_array($_COOKIE['app_locale'], $this->supportedLocales, true)) {
             return (string)$_COOKIE['app_locale'];
         }
         if (!empty($_COOKIE['locale']) && in_array($_COOKIE['locale'], $this->supportedLocales, true)) {
             return (string)$_COOKIE['locale'];
+        }
+
+        $lowerPath = strtolower($trimmedPath);
+        if (str_contains($lowerPath, 'sifremi-unuttum') || str_contains($lowerPath, 'giris') || str_contains($lowerPath, 'yer-imleri') || str_contains($lowerPath, 'takip-edilenler') || str_starts_with($lowerPath, 'yonetim') || str_starts_with($lowerPath, 'konu/') || str_starts_with($lowerPath, 'kategori/')) {
+            return 'tr';
+        }
+        if (str_contains($lowerPath, 'passwort-vergessen') || str_contains($lowerPath, 'anmelden') || str_starts_with($lowerPath, 'thema/') || str_starts_with($lowerPath, 'kategorie/')) {
+            return 'de';
+        }
+        if (str_contains($lowerPath, 'forgot-password') || str_contains($lowerPath, 'login') || str_starts_with($lowerPath, 'thread/') || str_starts_with($lowerPath, 'category/')) {
+            return 'en';
         }
 
         $headerLocale = $request->getHeaderLine('X-App-Locale');

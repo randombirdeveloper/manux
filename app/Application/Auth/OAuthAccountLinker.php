@@ -42,13 +42,16 @@ final class OAuthAccountLinker
                     throw new OAuthAuthenticationException(__('errors.oauth_identity_conflict'));
                 }
                 $user = $this->users->find($identity->user_id);
-                if (!$user instanceof User) {
+                if (!$user instanceof User || !$user->isActive() || $user->isBanned() || $user->deleted_at !== null) {
                     throw new OAuthAuthenticationException(__('errors.oauth_failed'));
                 }
                 return $user;
             }
 
             $user = $this->resolveUser($email, (string)($profile['username'] ?? ''), $currentUserId);
+            if (!$user->isActive() || $user->isBanned() || $user->deleted_at !== null) {
+                throw new OAuthAuthenticationException(__('errors.oauth_failed'));
+            }
             if ($this->identities->findByUserAndProvider((int)$user->id, $normalizedProvider) !== null) {
                 throw new OAuthAuthenticationException(__('errors.oauth_identity_conflict'));
             }

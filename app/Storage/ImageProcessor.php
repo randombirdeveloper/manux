@@ -70,20 +70,11 @@ class ImageProcessor
         }
 
         if ($image !== null) {
+            $saved = function_exists('imagejpeg')
+                ? imagejpeg($image, $targetPath, max(1, min($quality, 100)))
+                : imagepng($image, $targetPath);
             imagedestroy($image);
-        }
-
-        if (function_exists('exec')) {
-            $escSrc = escapeshellarg($sourcePath);
-            $escDst = escapeshellarg($targetPath);
-            @exec("magick {$escSrc} -quality {$quality} {$escDst} 2>&1", $out, $ret);
-            if ($ret === 0 && file_exists($targetPath)) {
-                return true;
-            }
-            @exec("convert {$escSrc} -quality {$quality} {$escDst} 2>&1", $out2, $ret2);
-            if ($ret2 === 0 && file_exists($targetPath)) {
-                return true;
-            }
+            return $saved;
         }
 
         return false;
@@ -216,10 +207,19 @@ class ImageProcessor
         }
 
         if (!extension_loaded('gd') || !function_exists('imagecreatetruecolor')) {
-            if ($sourcePath !== $targetPath && file_exists($sourcePath)) {
+            if (!is_file($sourcePath) || @getimagesize($sourcePath) === false) {
+                return false;
+            }
+            try {
+                $ext = strtolower(pathinfo($sourcePath, PATHINFO_EXTENSION));
+                \App\Security\FileUploadSanitizer::inspectBinaryContent((string)file_get_contents($sourcePath), $ext);
+            } catch (\Throwable) {
+                return false;
+            }
+            if ($sourcePath !== $targetPath) {
                 return copy($sourcePath, $targetPath);
             }
-            return file_exists($sourcePath);
+            return true;
         }
 
         $source = $this->load($sourcePath);

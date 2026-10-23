@@ -10,26 +10,24 @@ use PHPUnit\Framework\TestCase;
 
 final class ThemeIndependenceTest extends TestCase
 {
-    public function testZenithThemeUsesTheV5BaseContract(): void
+    public function testDefaultThemeUsesTheV5BaseContract(): void
     {
-        $manager = new ThemeManager('zenith');
-        $this->assertSame('zenith', $manager->getActiveTheme());
-        $this->assertSame('default', $manager->getParentTheme('zenith'));
-        $this->assertSame('zenith', $manager->getThemeManifest('zenith')?->slug);
+        $manager = new ThemeManager('default');
+        $this->assertSame('default', $manager->getActiveTheme());
+        $this->assertNull($manager->getParentTheme('default'));
+        $this->assertSame('default', $manager->getThemeManifest('default')?->slug);
     }
 
-    public function testZenithThemeFallsBackToTheDefaultTemplateContract(): void
+    public function testDefaultThemeResolvesCoreTemplates(): void
     {
-        $manager = new ThemeManager('zenith');
+        $manager = new ThemeManager('default');
         $resolved = $manager->resolveTemplate('threads/index');
         $this->assertStringContainsString('themes/default', $resolved);
     }
 
-    public function testLightThemeFallsBackToExplicitParentDefault(): void
+    public function testDefaultMainLayoutResolvesCleanly(): void
     {
-        $manager = new ThemeManager('light');
-        $this->assertSame('default', $manager->getParentTheme('light'));
-
+        $manager = new ThemeManager('default');
         $resolved = $manager->resolveTemplate('layouts/main');
         $this->assertStringContainsString('themes/default/layouts/main.twig', $resolved);
     }

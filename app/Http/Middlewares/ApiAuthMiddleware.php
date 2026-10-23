@@ -36,6 +36,11 @@ class ApiAuthMiddleware implements MiddlewareInterface
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
+        $path = $request->getUri()->getPath();
+        if (str_starts_with($path, '/api/v1/newsletter/subscribe') || str_starts_with($path, '/api/v1/newsletter/unsubscribe')) {
+            return $handler->handle($request);
+        }
+
         $authHeader = $request->getHeaderLine('Authorization');
         if (!empty($authHeader) && str_starts_with($authHeader, 'Bearer ')) {
             $token = trim(substr($authHeader, 7));

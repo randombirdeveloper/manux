@@ -156,7 +156,8 @@ export const scrollNavStep = (track, direction) => {
 };
 
 export const setupTrack = (track) => {
-  if (!track || track.dataset.overviewInitialized === 'true') return;
+  if (!track || track.__overviewInitialized) return;
+  track.__overviewInitialized = true;
   track.dataset.overviewInitialized = 'true';
 
   const nav = track.querySelector('.overview-tabs-nav');

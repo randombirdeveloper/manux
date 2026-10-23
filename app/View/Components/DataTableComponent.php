@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\View\Components;
 
+use App\Core\FileLoader;
 use App\I18n\Translator;
 
 class DataTableComponent
@@ -17,28 +18,21 @@ class DataTableComponent
 
     public function render(array $columns, array $items, array $actions = [], array $pagination = []): string
     {
-        $html = '<div class="card"><div class="card-body p-0"><div class="overflow-x-auto"><table class="table">';
-        $html .= '<thead><tr>';
-
+        $headerLabels = [];
         foreach ($columns as $col) {
-            $label = sanitize($col['label'] ?? '');
-            $html .= "<th scope=\"col\">{$label}</th>";
+            $headerLabels[] = sanitize($col['label'] ?? '');
         }
 
-        if (!empty($actions)) {
-            $actionsHeader = sanitize($this->translator->trans('admin.common.actions'));
-            $html .= "<th scope=\"col\" class=\"text-right\">{$actionsHeader}</th>";
-        }
+        $hasActions = !empty($actions);
+        $actionsHeader = $hasActions ? sanitize($this->translator->trans('admin.common.actions')) : '';
+        $isEmpty = empty($items);
+        $noDataText = $isEmpty ? sanitize($this->translator->trans('admin.common.no_records_found')) : '';
+        $colCount = count($columns) + ($hasActions ? 1 : 0);
 
-        $html .= '</tr></thead><tbody>';
-
-        if (empty($items)) {
-            $noDataText = sanitize($this->translator->trans('admin.common.no_records_found'));
-            $colCount = count($columns) + (!empty($actions) ? 1 : 0);
-            $html .= "<tr><td colspan=\"{$colCount}\" class=\"text-center py-6 text-muted\">{$noDataText}</td></tr>";
-        } else {
+        $renderedRows = [];
+        if (!$isEmpty) {
             foreach ($items as $item) {
-                $html .= '<tr>';
+                $cells = [];
                 foreach ($columns as $col) {
                     $key = $col['key'] ?? '';
                     $val = is_object($item) ? ($item->$key ?? '') : ($item[$key] ?? '');
@@ -47,43 +41,57 @@ class DataTableComponent
                     } else {
                         $val = sanitize((string)$val);
                     }
-                    $html .= "<td>{$val}</td>";
+                    $cells[] = (string)$val;
                 }
 
-                if (!empty($actions)) {
-                    $html .= '<td class="text-right flex justify-end gap-2">';
+                $rowActions = [];
+                if ($hasActions) {
                     foreach ($actions as $action) {
-                        $label = sanitize($action['label'] ?? '');
-                        $type = $action['type'] ?? 'secondary';
                         $url = $action['url'] ?? '#';
                         if (is_callable($url)) {
                             $url = call_user_func($url, $item);
                         }
-                        $html .= "<a href=\"{$url}\" class=\"btn btn-sm btn-{$type}\">{$label}</a>";
+                        $rowActions[] = [
+                            'label' => sanitize($action['label'] ?? ''),
+                            'type' => (string)($action['type'] ?? 'secondary'),
+                            'url' => (string)$url,
+                        ];
                     }
-                    $html .= '</td>';
                 }
-                $html .= '</tr>';
+
+                $renderedRows[] = [
+                    'cells' => $cells,
+                    'actions' => $rowActions,
+                ];
             }
         }
 
-        $html .= '</tbody></table></div></div>';
-
-        if (!empty($pagination) && ($pagination['total_pages'] ?? 1) > 1) {
+        $hasPagination = !empty($pagination) && ($pagination['total_pages'] ?? 1) > 1;
+        $pageText = '';
+        $pages = [];
+        if ($hasPagination) {
             $currentPage = (int)($pagination['current_page'] ?? 1);
             $totalPages = (int)$pagination['total_pages'];
-            $html .= '<div class="card-footer flex justify-between items-center"><span class="text-sm text-secondary">';
-            $pageText = $this->translator->trans('admin.common.page_of', ['current' => (string)$currentPage, 'total' => (string)$totalPages]);
-            $html .= sanitize($pageText) . '</span><div class="flex gap-1">';
-
+            $pageText = sanitize($this->translator->trans('admin.common.page_of', ['current' => (string)$currentPage, 'total' => (string)$totalPages]));
             for ($p = 1; $p <= $totalPages; $p++) {
-                $btnClass = $p === $currentPage ? 'btn-primary' : 'btn-ghost';
-                $html .= "<a href=\"?page={$p}\" class=\"btn btn-sm {$btnClass}\">{$p}</a>";
+                $pages[] = [
+                    'num' => $p,
+                    'btnClass' => $p === $currentPage ? 'btn-primary' : 'btn-ghost',
+                ];
             }
-            $html .= '</div></div>';
         }
 
-        $html .= '</div>';
-        return $html;
+        return FileLoader::capture('theme.default.block.core.data_table', [
+            'headerLabels' => $headerLabels,
+            'hasActions' => $hasActions,
+            'actionsHeader' => $actionsHeader,
+            'isEmpty' => $isEmpty,
+            'noDataText' => $noDataText,
+            'colCount' => $colCount,
+            'renderedRows' => $renderedRows,
+            'hasPagination' => $hasPagination,
+            'pageText' => $pageText,
+            'pages' => $pages,
+        ]);
     }
 }

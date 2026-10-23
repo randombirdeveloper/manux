@@ -27,7 +27,7 @@ class CustomTextComponent extends AbstractComponent
     public function getDefaultProps(): array
     {
         return [
-            'content' => function_exists('__') ? (string)__('custom_components.text_content') : '<p>Custom text block.</p>',
+            'content' => function_exists('__') ? (string)__('custom_components.text_content') : 'Custom text block.',
             'align' => 'left',
         ];
     }
@@ -50,8 +50,9 @@ class CustomTextComponent extends AbstractComponent
             default => 'text-left',
         };
 
-        $content = XssFilter::sanitize((string)($p['content'] ?? ''));
-
-        return "<div class='custom-text-block text-text-main leading-relaxed mb-4 {$alignClass}'>{$content}</div>";
+        return $this->renderView('theme.default.block.custom.text', [
+            'alignClass' => $alignClass,
+            'content' => XssFilter::sanitize((string)($p['content'] ?? '')),
+        ]);
     }
 }

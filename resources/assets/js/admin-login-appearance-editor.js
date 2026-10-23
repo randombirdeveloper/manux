@@ -167,7 +167,7 @@
                     showSwal('error', data.message || '', '')
                 }
             } catch {
-                showSwal('error', 'Error', '')
+                showSwal('error', form?.dataset?.msgError || '', '')
             }
         })
     }
@@ -188,7 +188,7 @@
 
         const tag = document.createElement('span')
         tag.className = 'absolute top-1.5 left-1.5 px-1.5 py-0.5 text-[10px] font-semibold bg-brand-600 text-white rounded'
-        tag.textContent = 'User'
+        tag.textContent = form?.dataset?.labelUser || ''
 
         const delBtn = document.createElement('button')
         delBtn.type = 'button'
@@ -207,7 +207,7 @@
         label.className = 'flex items-center justify-between text-xs text-dark-muted cursor-pointer select-none'
 
         const span = document.createElement('span')
-        span.textContent = 'Active'
+        span.textContent = form?.dataset?.labelActive || ''
 
         const input = document.createElement('input')
         input.type = 'checkbox'
@@ -244,7 +244,7 @@
                 showSwal('error', data.message || '', '')
             }
         } catch {
-            showSwal('error', 'Error', '')
+            showSwal('error', form?.dataset?.msgError || '', '')
         }
     }
 

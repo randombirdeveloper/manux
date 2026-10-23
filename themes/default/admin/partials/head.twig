@@ -4,7 +4,7 @@
 <meta name="keywords" content="{{ sanitize(siteKeywords ?? '') }}">
 <meta name="author" content="{{ sanitize(siteAuthor ?? '') }}">
 <meta name="csrf-token" content="{{ sanitize(csrf_token()) }}">
-<meta name="admin-base-url" content="{{ sanitize(admin_url('')) }}">
+<meta name="admin-base-url" content="{{ sanitize(route('admin.dashboard')) }}">
 <meta name="admin-dashboard-url" content="{{ sanitize(route('admin.dashboard')) }}">
 <meta data-swal-config
       data-swal-ok="{{ sanitize(__('admin.common.ok')) }}"

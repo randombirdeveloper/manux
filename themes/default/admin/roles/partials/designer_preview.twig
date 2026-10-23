@@ -20,7 +20,7 @@
                     <i class="{{ sanitize(badgeDesign.getIconClass() ?: 'fa-solid fa-shield-halved') }}"></i>
                 </span>
 
-                <span id="preview-text-el">{{ sanitize(badgeDesign.text ?: __('admin.modules.roles.designer_preview_badge_text')) }}</span>
+                <span id="preview-text-el">{{ sanitize(__(badgeDesign.text ?: 'admin.modules.roles.designer_preview_badge_text')) }}</span>
 
                 <span id="preview-watermark-el"
                       class="absolute pointer-events-none text-[9px] font-black uppercase tracking-widest text-white select-none transition-opacity"
@@ -43,7 +43,7 @@
                     <div class="flex items-center gap-2">
                         <span class="text-xs font-bold text-white">{{ sanitize(__('admin.modules.roles.designer_sample_name')) }}</span>
                         <div id="context-badge-1" class="font-bold uppercase" data-initial-style="{{ sanitize(badgeDesign.toCssInlineStyle()) }}">
-                            {{ sanitize(badgeDesign.text ?: __('admin.modules.roles.designer_preview_badge_text')) }}
+                            {{ sanitize(__(badgeDesign.text ?: 'admin.modules.roles.designer_preview_badge_text')) }}
                         </div>
                         <div id="context-html-1" class="hidden"></div>
                     </div>

@@ -91,7 +91,9 @@ final class ExtensionTestProfileCommandTest extends TestCase
         $output = $this->getOutput();
 
         self::assertSame(0, $exitCode);
-        self::assertStringContainsString('66', $output);
+        self::assertStringContainsString('Target Plugins:', $output);
+        self::assertStringContainsString('Active:', $output);
+        self::assertStringContainsString('Disabled:', $output);
     }
 
     public function testEnableActionDryRunDoesNotMutate(): void

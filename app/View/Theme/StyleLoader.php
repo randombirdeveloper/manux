@@ -207,6 +207,9 @@ class StyleLoader
             $this->enqueue((string)$dependency);
         }
         if ($asset['type'] === 'css') {
+            if ($handle === 'theme_fonts') {
+                unset($this->enqueuedStyles['outfit'], $this->enqueuedStyles['inter']);
+            }
             $this->enqueuedStyles[$handle] = $asset;
         } else {
             $this->enqueuedScripts[$handle] = $asset;

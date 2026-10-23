@@ -36,15 +36,22 @@ final class SiteSeoContributor implements SeoMetadataContributorInterface
             $metadata->title = $siteName;
         }
 
-        if ($metadata->description === null) {
-            $description = (string)Config::get('seo.default_description', '');
-            if ($description !== '') {
-                $metadata->description = $description;
+        if ($metadata->description === null || $metadata->description === '') {
+            $description = trim((string)Config::get('seo.default_description', ''));
+            if ($description === '' && function_exists('__')) {
+                $translated = trim((string)__('theme.home.featured_community_desc'));
+                if ($translated !== '' && $translated !== 'theme.home.featured_community_desc') {
+                    $description = $translated;
+                }
             }
+            if ($description === '') {
+                $description = $siteName . ' - Topluluk tartışmaları, rehberler, teknoloji ve güncel konular.';
+            }
+            $metadata->description = $description;
         }
 
-        if ($context->routeName === 'forum.index' && $metadata->structuredData === null) {
-            $searchUrl = route('search.results') . '?q={search_term_string}';
+        if (($context->routeName === 'forum.index' || $context->routeName === 'home' || $context->requestPath === '/') && $metadata->structuredData === null) {
+            $searchUrl = (function_exists('route') ? route('search.results') : ($context->baseUrl . '/search')) . '?q={search_term_string}';
             $metadata->structuredData = $this->structuredDataBuilder->buildWebSite($siteName, $context->baseUrl, $searchUrl);
         }
     }

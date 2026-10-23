@@ -48,9 +48,22 @@ class HeaderConfig
         if ($this->themeRepo !== null) {
             try {
                 $tenantId = (string)($_SESSION['tenant_id'] ?? 'default');
+                $activeTheme = function_exists('theme_name') ? (string)theme_name() : 'default';
+                if ($activeTheme === '') {
+                    $activeTheme = 'default';
+                }
                 $custom = $this->themeRepo->getCustomizations('default', $tenantId, 'header');
+                if ($activeTheme !== 'default') {
+                    $activeCustom = $this->themeRepo->getCustomizations($activeTheme, $tenantId, 'header');
+                    if (!empty($activeCustom)) {
+                        $custom = array_replace_recursive($custom, $activeCustom);
+                    }
+                }
                 if (empty($custom['nav_order'])) {
-                    $shellCustom = $this->themeRepo->getCustomizations('default', $tenantId, 'shell');
+                    $shellCustom = $this->themeRepo->getCustomizations($activeTheme, $tenantId, 'shell');
+                    if (empty($shellCustom['nav_order']) && $activeTheme !== 'default') {
+                        $shellCustom = $this->themeRepo->getCustomizations('default', $tenantId, 'shell');
+                    }
                     if (!empty($shellCustom['nav_order'])) {
                         $custom['nav_order'] = $shellCustom['nav_order'];
                     }

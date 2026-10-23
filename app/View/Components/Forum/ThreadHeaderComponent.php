@@ -59,12 +59,12 @@ final class ThreadHeaderComponent extends AbstractComponent
 
         $p = $this->mergeProps($props);
         $tId = is_object($thread) ? (int)($thread->id ?? 0) : (int)($thread['id'] ?? 0);
-        $tTitle = $this->sanitize(localized_value(is_object($thread) ? (string)($thread->title ?? '') : (string)($thread['title'] ?? '')));
+        $tTitle = localized_value(is_object($thread) ? (string)($thread->title ?? '') : (string)($thread['title'] ?? ''));
 
         $anonFallback = (string)__('threads.anonymous_author');
-        $authorName = $this->sanitize(is_object($thread)
+        $authorName = is_object($thread)
             ? (string)($thread->author_name ?? ($thread->username ?? $anonFallback))
-            : (string)($thread['author_name'] ?? ($thread['username'] ?? $anonFallback)));
+            : (string)($thread['author_name'] ?? ($thread['username'] ?? $anonFallback));
 
         $authorId = is_object($thread) ? (int)($thread->user_id ?? 0) : (int)($thread['user_id'] ?? 0);
         $rawAvatar = (string)(is_object($thread)
@@ -73,36 +73,37 @@ final class ThreadHeaderComponent extends AbstractComponent
         $avatarUrl = $rawAvatar !== '' ? UploadPathConfig::getAvatarUrl($rawAvatar) : '';
 
         $authorUrl = ($authorId > 0 && function_exists('route'))
-            ? $this->sanitize(route('user.profile', ['username' => $authorName !== '' ? $authorName : 'user', 'id' => (string)$authorId]))
+            ? route('user.profile', ['username' => $authorName !== '' ? $authorName : 'user', 'id' => (string)$authorId])
             : '#';
 
-        $roleName = $this->sanitize(is_object($thread)
+        $roleName = is_object($thread)
             ? (string)($thread->role_name ?? '')
-            : (string)($thread['role_name'] ?? ''));
+            : (string)($thread['role_name'] ?? '');
 
         $membersFallback = (string)__('components.navbar.members');
         $showRole = $roleName !== '' && $roleName !== $membersFallback;
 
         $createdAtRaw = (string)(is_object($thread) ? ($thread->created_at ?? '') : ($thread['created_at'] ?? ''));
-        $createdAt = $this->sanitize($this->formatDisplayDate($createdAtRaw));
+        $createdAt = $this->formatDisplayDate($createdAtRaw);
         $views = (int)(is_object($thread) ? ($thread->views ?? 0) : ($thread['views'] ?? 0));
         $replies = (int)($slots['totalReplies'] ?? (is_object($thread) ? ($thread->reply_count ?? 0) : ($thread['reply_count'] ?? 0)));
 
         $isPinned = !empty(is_object($thread) ? ($thread->is_pinned ?? false) : ($thread['is_pinned'] ?? false));
         $isLocked = !empty(is_object($thread) ? ($thread->is_locked ?? false) : ($thread['is_locked'] ?? false));
-        $isSolved = !empty(is_object($thread) ? ($thread->is_solved ?? false) : ($thread['is_solved'] ?? false));
+        $isSolved = !empty(is_object($thread) ? ($thread->is_solved ?? false) : ($thread['is_solved'] ?? false)) || !empty($slots['solutionPost']);
 
         $category = $slots['category'] ?? null;
         $categoryName = '';
         $categoryUrl = '#';
         $categoryColor = 'var(--color-primary)';
         if ($category !== null) {
-            $catId = is_object($category) ? ($category->id ?? 0) : ($category['id'] ?? 0);
+            $catId = (int)(is_object($category) ? ($category->id ?? 0) : ($category['id'] ?? 0));
+            $catSlug = trim((string)(is_object($category) ? ($category->slug ?? '') : ($category['slug'] ?? '')));
             $rawCategoryName = is_object($category) ? (string)($category->name ?? '') : (string)($category['name'] ?? '');
-            $categoryName = $this->sanitize(localized_value($rawCategoryName));
-            $categoryColor = $this->sanitize(is_object($category) ? (string)($category->color ?? 'var(--color-primary)') : (string)($category['color'] ?? 'var(--color-primary)'));
+            $categoryName = localized_value($rawCategoryName);
+            $categoryColor = is_object($category) ? (string)($category->color ?? 'var(--color-primary)') : (string)($category['color'] ?? 'var(--color-primary)');
             if ($catId > 0 && function_exists('route')) {
-                $categoryUrl = $this->sanitize(route('categories.show', ['id' => $catId]));
+                $categoryUrl = route('categories.show', ['slug' => $catSlug !== '' ? $catSlug : (string)$catId, 'id' => (string)$catId]);
             }
         }
 
@@ -112,84 +113,10 @@ final class ThreadHeaderComponent extends AbstractComponent
         $threadUrl = (string)($slots['threadUrl'] ?? (function_exists('thread_url') ? thread_url($thread) : route('threads.show', ['id' => $tId])));
         $loginUrl = (string)($replyAvail['login_url'] ?? (route('login') . '?return_to=' . urlencode($threadUrl . '#reply-editor')));
 
-        $html = "<div class='thread-header-card'>
-            <div class='thread-header-accent' aria-hidden='true'></div>
-            <div class='thread-header-top'>
-                <div class='thread-header-badges'>";
-
-        if ($categoryName !== '') {
-            $html .= "<a href='{$categoryUrl}' class='thread-category-badge' style='--cat-accent: {$categoryColor};'>
-                <span class='thread-category-badge__dot'></span>
-                <span>{$categoryName}</span>
-            </a>";
-        }
-
-        if (!empty($p['show_badges'])) {
-            if ($isPinned) {
-                $pinnedText = sanitize((string)__('messages.pinned'));
-                $html .= "<span class='thread-status-badge thread-status-badge--pinned'>
-                    <i class='fa-solid fa-thumbtack text-[11px]' aria-hidden='true'></i><span>{$pinnedText}</span>
-                </span>";
-            }
-            if ($isLocked) {
-                $lockedText = sanitize((string)__('theme.thread.locked'));
-                $html .= "<span class='thread-status-badge thread-status-badge--locked'>
-                    <span class='thread-lock-icon' aria-hidden='true'><i class='fa-solid fa-lock'></i></span><span>{$lockedText}</span>
-                </span>";
-            }
-            if ($isSolved) {
-                $solvedText = sanitize((string)__('threads.solution_badge'));
-                $html .= "<span class='thread-status-badge thread-status-badge--solved'>
-                    <i class='fa-solid fa-check text-[11px]' aria-hidden='true'></i><span>{$solvedText}</span>
-                </span>";
-            }
-        }
-
-        $repliesLabel = sanitize((string)__('messages.replies'));
-        $viewsLabel = sanitize((string)__('messages.views'));
-        $roleHtml = $showRole ? "<span class='postbit__user-badge text-[11px] font-medium ml-1'>{$roleName}</span>" : '';
-        $authorAvatarHtml = $this->renderAuthorAvatar($authorName, $avatarUrl, $authorId);
-
-        if ($authorId > 0 && $authorUrl !== '#') {
-            $authorHtml = "<a href='{$authorUrl}' class='thread-header-meta__item thread-header-meta__author' data-user-card-hover data-user-id='{$authorId}'>
-                {$authorAvatarHtml}
-                <span class='font-semibold'>{$authorName}</span>
-                {$roleHtml}
-            </a>";
-        } else {
-            $authorHtml = "<span class='thread-header-meta__item thread-header-meta__author'>
-                {$authorAvatarHtml}
-                <span class='font-semibold'>{$authorName}</span>
-                {$roleHtml}
-            </span>";
-        }
-
-        $html .= "</div>
-            </div>
-            <h1 class='thread-header-title'>{$tTitle}</h1>
-            <div class='thread-header-meta'>
-                {$authorHtml}
-                <span class='thread-header-meta__sep' aria-hidden='true'>&bull;</span>
-                <time datetime='{$this->sanitize($createdAtRaw)}' class='thread-header-meta__item'>
-                    <i class='fa-regular fa-calendar' aria-hidden='true'></i>
-                    <span>{$createdAt}</span>
-                </time>
-                <span class='thread-header-meta__sep' aria-hidden='true'>&bull;</span>
-                <span class='thread-header-meta__item'>
-                    <i class='fa-regular fa-comments' aria-hidden='true'></i>
-                    <span>{$replies} {$repliesLabel}</span>
-                </span>
-                <span class='thread-header-meta__sep' aria-hidden='true'>&bull;</span>
-                <span class='thread-header-meta__item'>
-                    <i class='fa-regular fa-eye' aria-hidden='true'></i>
-                    <span>{$views} {$viewsLabel}</span>
-                </span>
-            </div>";
-
         $currentUserId = (current_user_id() ?? 0);
         $isSubscribed = $this->resolveSubscribed($slots, $currentUserId, $tId);
 
-        $html .= $this->toolbarRenderer->renderToolbar(
+        $toolbarHtml = $this->toolbarRenderer->renderToolbar(
             $tId,
             $tTitle,
             $threadUrl,
@@ -205,16 +132,38 @@ final class ThreadHeaderComponent extends AbstractComponent
             $thread
         );
 
-        $html .= "</div>";
-
-        return $html;
+        return $this->renderView('theme.default.block.forum.thread_header', [
+            'thread_title' => $tTitle,
+            'category_name' => $categoryName,
+            'category_url' => $categoryUrl,
+            'category_color' => $categoryColor,
+            'show_badges' => !empty($p['show_badges']),
+            'is_pinned' => $isPinned,
+            'is_locked' => $isLocked,
+            'is_solved' => $isSolved,
+            'pinned_text' => (string)__('messages.pinned'),
+            'locked_text' => (string)__('theme.thread.locked'),
+            'solved_text' => (string)__('threads.solution_badge'),
+            'author_id' => $authorId,
+            'author_url' => $authorUrl,
+            'author_name' => $authorName,
+            'author_avatar_html' => $this->renderAuthorAvatar($authorName, $avatarUrl, $authorId),
+            'show_role' => $showRole,
+            'role_name' => $roleName,
+            'created_at_raw' => $createdAtRaw,
+            'created_at' => $createdAt,
+            'replies' => $replies,
+            'replies_label' => (string)__('messages.replies'),
+            'views' => $views,
+            'views_label' => (string)__('messages.views'),
+            'toolbar_html' => $toolbarHtml,
+        ]);
     }
 
     private function renderAuthorAvatar(string $authorName, string $avatarUrl, int $authorId): string
     {
-        if (function_exists('load_partial')) {
-            ob_start();
-            load_partial('avatar', [
+        if (function_exists('render_partial')) {
+            return render_partial('avatar', [
                 'username' => $authorName,
                 'avatarUrl' => $avatarUrl,
                 'userId' => $authorId,
@@ -222,12 +171,11 @@ final class ThreadHeaderComponent extends AbstractComponent
                 'loading' => 'eager',
                 'class' => 'thread-header-author-avatar-wrap',
             ]);
-            return (string)ob_get_clean();
         }
 
         $initials = AvatarIdentityResolver::resolveInitials($authorName);
         $paletteIndex = AvatarIdentityResolver::resolvePaletteIndex($authorName, $authorId);
-        return "<div class='user-avatar-wrap thread-header-author-avatar-wrap' style='--avatar-size: 28px;' data-user-avatar><div class='user-avatar-fallback avatar-fallback avatar-fallback--palette-{$paletteIndex}' data-avatar-fallback aria-hidden='true'>{$initials}</div></div>";
+        return "<div class='user-avatar-wrap thread-header-author-avatar-wrap' data-avatar-size='28' data-user-avatar><div class='user-avatar-fallback avatar-fallback avatar-fallback--palette-{$paletteIndex}' data-avatar-fallback aria-hidden='true'>{$initials}</div></div>";
     }
 
     private function resolveSubscribed(array $slots, int $currentUserId, int $threadId): bool

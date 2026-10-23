@@ -73,12 +73,20 @@
     z-index: 10;
 }
 
+.swal2-container.swal2-backdrop-show {
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    background: rgba(0, 0, 0, 0.65) !important;
+}
+
+.swal2-popup,
 .swal2-custom-popup {
-    background-color: var(--color-surface) !important;
-    border: 1px solid var(--color-border) !important;
-    color: var(--color-text) !important;
-    border-radius: var(--radius-xl) !important;
-    box-shadow: var(--shadow-xl) !important;
+    background: var(--color-surface, #151A23) !important;
+    background-color: var(--color-surface, #151A23) !important;
+    border: 1px solid var(--color-border, #2B3443) !important;
+    color: var(--color-text, #F1F5F9) !important;
+    border-radius: var(--radius-xl, 16px) !important;
+    box-shadow: var(--shadow-xl, 0 20px 25px -5px rgba(0, 0, 0, 0.7)) !important;
 }
 
 .swal2-custom-title {

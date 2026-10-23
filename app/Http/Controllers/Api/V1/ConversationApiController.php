@@ -5,6 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Application\Contracts\PrincipalAuthorizationInterface;
+use App\Core\Container;
+use App\Cqrs\CommandBus;
+use App\Cqrs\Commands\Conversation\SendMessageCommand;
+use App\Cqrs\Commands\Conversation\SendMessageHandler;
+use App\Cqrs\Commands\Conversation\StartConversationCommand;
+use App\Cqrs\Commands\Conversation\StartConversationHandler;
 use App\Domain\Entities\Conversation;
 use App\Domain\Entities\ConversationMessage;
 use App\Http\Psr7Request;
@@ -12,6 +18,7 @@ use App\Http\Psr7Response;
 use App\I18n\Translator;
 use App\Modules\Messaging\Domain\Repository\ConversationMessageRepositoryInterface;
 use App\Modules\Messaging\Domain\Repository\ConversationRepositoryInterface;
+use App\Shared\Application\Bus\CommandBusInterface;
 
 class ConversationApiController extends ApiController
 {
@@ -19,17 +26,23 @@ class ConversationApiController extends ApiController
     private ConversationMessageRepositoryInterface $messages;
     private Translator $translator;
     private PrincipalAuthorizationInterface $authorization;
+    private CommandBusInterface $commands;
 
     public function __construct(
         ?ConversationRepositoryInterface $conversations = null,
         ?ConversationMessageRepositoryInterface $messages = null,
         ?Translator $translator = null,
-        ?PrincipalAuthorizationInterface $authorization = null
+        ?PrincipalAuthorizationInterface $authorization = null,
+        ?CommandBusInterface $commands = null
     ) {
-        $this->conversations = $conversations ?? app(ConversationRepositoryInterface::class);
-        $this->messages = $messages ?? app(ConversationMessageRepositoryInterface::class);
-        $this->translator = $translator ?? app(Translator::class);
-        $this->authorization = $authorization ?? app(PrincipalAuthorizationInterface::class);
+        $container = Container::getInstance();
+        $this->conversations = $conversations ?? $container->get(ConversationRepositoryInterface::class);
+        $this->messages = $messages ?? $container->get(ConversationMessageRepositoryInterface::class);
+        $this->translator = $translator ?? $container->get(Translator::class);
+        $this->authorization = $authorization ?? $container->get(PrincipalAuthorizationInterface::class);
+        $this->commands = $commands ?? ($conversations === null && $messages === null && $container->has(CommandBusInterface::class)
+            ? $container->get(CommandBusInterface::class)
+            : $this->createScopedCommandBus($container));
     }
 
     public function index(Psr7Request $request): Psr7Response
@@ -120,16 +133,13 @@ class ConversationApiController extends ApiController
             return $this->jsonError($this->translator->trans('validation.required', ['field' => __('validation.fields.title_message')]), 422);
         }
 
-        $conversation = new Conversation();
-        $conversation->title = \App\Security\XssFilter::sanitize($title);
-        $conversation->creator_id = $creatorId;
-        $this->conversations->save($conversation);
-
-        $msg = new ConversationMessage();
-        $msg->conversation_id = (int)$conversation->id;
-        $msg->sender_id = $creatorId;
-        $msg->message = \App\Security\XssFilter::cleanHtml($messageText);
-        $this->messages->save($msg);
+        $conversation = $this->commands->dispatch(new StartConversationCommand(
+            creatorId: $creatorId,
+            recipientId: (int)($body['recipient_id'] ?? 0),
+            title: \App\Security\XssFilter::sanitize($title),
+            initialMessage: \App\Security\XssFilter::cleanHtml($messageText),
+            requireRecipient: false
+        ));
 
         return $this->jsonResponse([
             'message' => $this->translator->trans('messages.created_successfully'),
@@ -181,15 +191,23 @@ class ConversationApiController extends ApiController
             return $this->jsonError($this->translator->trans('validation.required', ['field' => __('validation.fields.message')]), 422);
         }
 
-        $msg = new ConversationMessage();
-        $msg->conversation_id = $conversationId;
-        $msg->sender_id = $currentUserId;
-        $msg->message = \App\Security\XssFilter::cleanHtml($messageText);
-        $this->messages->save($msg);
+        $msg = $this->commands->dispatch(new SendMessageCommand(
+            conversationId: $conversationId,
+            senderId: $currentUserId,
+            message: \App\Security\XssFilter::cleanHtml($messageText)
+        ));
 
         return $this->jsonResponse([
             'message' => $this->translator->trans('messages.created_successfully'),
             'data' => $msg,
         ], 201);
+    }
+
+    private function createScopedCommandBus(Container $container): CommandBusInterface
+    {
+        $bus = new CommandBus($container);
+        $bus->register(StartConversationCommand::class, new StartConversationHandler($this->conversations, null, $this->messages));
+        $bus->register(SendMessageCommand::class, new SendMessageHandler($this->conversations, $this->messages));
+        return $bus;
     }
 }

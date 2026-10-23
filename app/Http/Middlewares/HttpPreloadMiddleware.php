@@ -62,7 +62,7 @@ final class HttpPreloadMiddleware implements MiddlewareInterface
     {
         $links = [];
 
-        $tm = $this->themeManager ?? (class_exists(ThemeManager::class) ? new ThemeManager() : null);
+        $tm = $this->themeManager ?? (function_exists('app') && app()->has(ThemeManager::class) ? app(ThemeManager::class) : (class_exists(ThemeManager::class) ? new ThemeManager() : null));
         if ($tm !== null) {
             $cssAsset = $tm->themeAsset('assets/css/style.css');
             if ($cssAsset !== '') {

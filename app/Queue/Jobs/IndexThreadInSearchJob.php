@@ -6,6 +6,7 @@ namespace App\Queue\Jobs;
 
 use App\Queue\Job;
 use App\Search\SearchManager;
+use App\Search\SemanticTextVectorizer;
 
 class IndexThreadInSearchJob extends Job
 {
@@ -18,11 +19,13 @@ class IndexThreadInSearchJob extends Job
 
     public function handle(): void
     {
+        $vectorizer = new SemanticTextVectorizer();
         $search = new SearchManager();
         $search->index('threads', [[
             'id' => $this->threadId,
             'title' => $this->title,
             'content' => $this->content,
+            'semantic_vector' => $vectorizer->embed($this->title . ' ' . $this->content),
         ]]);
     }
 }

@@ -101,8 +101,18 @@ final class QueryBuilder implements QueryBuilderInterface
         return $this;
     }
 
-    public function orderByRaw(string $sql): self
+    public function orderByRaw(string $sql, array $bindings = []): self
     {
+        foreach ($bindings as $k => $v) {
+            $paramName = is_string($k) ? ltrim($k, ':') : 'oraw_' . $this->nextParamIndex();
+            if (is_int($k)) {
+                $pos = strpos($sql, '?');
+                if ($pos !== false) {
+                    $sql = substr_replace($sql, ":{$paramName}", $pos, 1);
+                }
+            }
+            $this->bindings[$paramName] = $v;
+        }
         $this->orders[] = ['raw' => $sql];
         return $this;
     }

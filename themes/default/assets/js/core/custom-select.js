@@ -547,14 +547,14 @@ export function convertNativeSelectsToCustomSelects(root = document) {
 
         Array.from(nativeSelect.options).forEach(opt => {
             const val = opt.value;
-            const label = opt.textContent;
+            const label = opt.textContent.trim();
             const icon = getCustomSelectIconName(opt.getAttribute('data-icon'));
             const rawLevel = opt.getAttribute('data-level') || opt.getAttribute('data-depth');
             let level = rawLevel ? parseInt(rawLevel, 10) : 0;
             if (!level && label) {
-                const match = label.match(/^(?:—|\s|-){2,}/);
+                const match = label.match(/^(?:—|-|\u00a0)+/);
                 if (match) {
-                    level = Math.min(Math.floor(match[0].length / 2) || 1, 4);
+                    level = Math.min(Math.floor(match[0].replace(/\s+/g, '').length / 2) || 1, 4);
                 }
             }
             options.push({ value: val, label: label, icon: icon, level: level });
@@ -563,7 +563,7 @@ export function convertNativeSelectsToCustomSelects(root = document) {
             }
         });
 
-        const cleanClasses = (nativeSelect.className || '').replace(/\b(search-filter-select|form-control|form-select|custom-select-native-hidden|profile-mod-field__select|input-with-icon)\b/g, '').trim();
+        const cleanClasses = (nativeSelect.className || '').replace(/\b(search-filter-select|form-control|form-select|custom-select-native-hidden|profile-mod-field__select|input-with-icon|media-discovery-select|media-filter-select|tier-field-select)\b/g, '').trim();
         const container = document.createElement('div');
         container.className = ('custom-select-container ' + cleanClasses).trim();
         container.dataset.customSelect = '';
@@ -640,12 +640,12 @@ export function convertNativeSelectsToCustomSelects(root = document) {
             searchInput.placeholder = uiText.selectSearchPlaceholder || '';
             searchInput.dataset.selectSearch = '';
             searchInput.autocomplete = 'off';
-            searchInput.setAttribute('aria-label', uiText.selectSearchPlaceholder || '');
+            searchInput.setAttribute('aria-label', uiText.selectSearchPlaceholder || placeholder || 'Search');
             const searchClearBtn = document.createElement('button');
             searchClearBtn.type = 'button';
             searchClearBtn.className = 'custom-select-search-clear hidden';
             searchClearBtn.dataset.selectSearchClear = '';
-            searchClearBtn.setAttribute('aria-label', uiText.clear || '');
+            searchClearBtn.setAttribute('aria-label', uiText.clear || 'Clear');
             searchClearBtn.tabIndex = -1;
             const clearIcon = createCustomSelectIcon('fa-xmark') || createCustomSelectIcon('fa-circle-xmark');
             if (clearIcon) searchClearBtn.appendChild(clearIcon);

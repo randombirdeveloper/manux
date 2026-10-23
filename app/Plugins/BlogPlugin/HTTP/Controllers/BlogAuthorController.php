@@ -58,10 +58,13 @@ class BlogAuthorController
 
         foreach ($posts as $post) {
             if ($post instanceof BlogPost) {
-                $revId = $post->getCurrentRevisionId() ?? $post->getPublishedRevisionId();
+                $revId = $post->getCurrentRevisionId() ?? $post->getPublishedRevisionId() ?? $post->getLiveRevisionId();
                 if ($revId !== null) {
                     $rev = $this->revisionRepo->findById($revId);
                     $post->setCurrentRevision($rev);
+                    $catIds = $this->revisionRepo->getCategoryIds($revId);
+                    $categories = array_values(array_filter(array_map(fn(int $cid) => $this->categoryService->getById($cid), $catIds)));
+                    $post->setCategories($categories);
                 }
             }
         }
@@ -185,34 +188,10 @@ class BlogAuthorController
             }
         }
 
-        $rawTitle = $body['title'] ?? '';
-        if (is_array($rawTitle)) {
-            $service = new \App\Plugins\MultiLanguageContentPlugin\Services\MultiLanguageContentService();
-            $titleValue = $service->encodeTranslations($rawTitle);
-        } else {
-            $titleValue = (string)$rawTitle;
-        }
-
-        $rawContent = $body['content'] ?? '';
-        if (is_array($rawContent)) {
-            $service = new \App\Plugins\MultiLanguageContentPlugin\Services\MultiLanguageContentService();
-            $contentValue = $service->encodeTranslations($rawContent);
-        } else {
-            $contentValue = (string)$rawContent;
-        }
-
-        $rawExcerpt = $body['excerpt'] ?? '';
-        if (is_array($rawExcerpt)) {
-            $service = new \App\Plugins\MultiLanguageContentPlugin\Services\MultiLanguageContentService();
-            $excerptValue = $service->encodeTranslations($rawExcerpt);
-        } else {
-            $excerptValue = (string)$rawExcerpt;
-        }
-
         $data = [
-            'title' => $titleValue,
-            'content' => $contentValue,
-            'excerpt' => $excerptValue,
+            'title' => $this->encodeField($body['title'] ?? ''),
+            'content' => $this->encodeField($body['content'] ?? ''),
+            'excerpt' => $this->encodeField($body['excerpt'] ?? ''),
             'cover_image_path' => !empty($body['cover_image_path']) ? (string)$body['cover_image_path'] : null,
             'category_ids' => isset($body['category_ids']) && is_array($body['category_ids']) ? array_map('intval', $body['category_ids']) : [],
             'tag_ids' => $tagIds,
@@ -220,13 +199,36 @@ class BlogAuthorController
             'is_ai_generated' => !empty($body['is_ai_generated']),
         ];
 
+        $saveAction = (string)($body['save_action'] ?? 'draft');
+        $canPublish = in_array((int)($user['role_id'] ?? 0), [1, 3], true)
+            || (function_exists('current_user_has_capability') && current_user_has_capability('blog.publish', (int)$user['id']));
+
         if ($postId === null) {
             $post = $this->postService->createPost($data, (int)$user['id'], $tenantId);
-            return new RedirectResponse(route('blog.author.edit', ['id' => $post->getId()]));
+            $postId = (int)$post->getId();
+            $revId = $post->getCurrentRevisionId();
+        } else {
+            $rev = $this->postService->updateDraft($postId, $data, (int)$user['id'], $tenantId);
+            $revId = $rev->getId();
         }
 
-        $this->postService->updateDraft($postId, $data, (int)$user['id'], $tenantId);
+        if ($saveAction === 'publish') {
+            if ($canPublish && $revId !== null) {
+                $this->postService->publishRevision($postId, (int)$revId, (int)$user['id'], $tenantId);
+            } else {
+                $this->postService->submitForReview($postId, $tenantId);
+            }
+        }
+
         return new RedirectResponse(route('blog.author.edit', ['id' => $postId]));
+    }
+
+    private function encodeField(mixed $raw): string
+    {
+        if (is_array($raw)) {
+            return (new \App\Plugins\MultiLanguageContentPlugin\Services\MultiLanguageContentService())->encodeTranslations($raw);
+        }
+        return (string)$raw;
     }
 
     public function submit(Psr7Request $request): Psr7Response
@@ -238,6 +240,16 @@ class BlogAuthorController
 
         $tenantId = (string)($request->getAttribute('tenant_id') ?? 'default');
         $id = (int)($request->getAttribute('id') ?? ($request->getQueryParams()['id'] ?? 0));
+
+        $post = $this->postRepo->findById($id);
+        if ($post === null || $post->getTenantId() !== $tenantId) {
+            return new Psr7Response(404, ['Content-Type' => 'text/html; charset=utf-8'], $this->render404($this->resolveLayout($request)));
+        }
+
+        $isModerator = in_array((int)($user['role_id'] ?? 0), [1, 3], true);
+        if ($post->getAuthorId() !== (int)$user['id'] && !$isModerator) {
+            return new Psr7Response(403, ['Content-Type' => 'text/html; charset=utf-8'], 'Forbidden');
+        }
 
         $this->postService->submitForReview($id, $tenantId);
         return new RedirectResponse(route('blog.author.my_posts'));

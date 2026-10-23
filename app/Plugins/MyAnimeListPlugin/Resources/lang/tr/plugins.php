@@ -28,5 +28,8 @@ return  [
     'sync_help' => 'Profil verilerinin ne sıklıkla güncelleneceğini belirler.',
     'synced_success' => 'MyAnimeList verileri başarıyla eşitlendi.',
     'view_on_mal' => 'MAL Profilini Gör',
+    'provider_name' => 'MyAnimeList',
+    'invalid_username' => 'Geçersiz MyAnimeList kullanıcı adı.',
+    'untitled' => 'Başlıksız',
   ],
 ];

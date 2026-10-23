@@ -55,6 +55,26 @@ final class SeoMetadataResolver implements SeoMetadataResolverInterface
             $metadata->canonicalUrl = $this->canonicalBuilder->build($context);
         }
 
+        if ($context->isPaginated() && $metadata->prevPageUrl === null) {
+            $prevPage = max(1, ($context->page ?? 2) - 1);
+            $prevQuery = $context->queryParams;
+            $prevQuery['page'] = (string)$prevPage;
+            $prevContext = new SeoPageContext(
+                $context->tenantId,
+                $context->routeName,
+                $context->locale,
+                $prevPage,
+                $prevQuery,
+                $context->visibility,
+                $context->contentType,
+                $context->entity,
+                $context->revision,
+                $context->baseUrl,
+                $context->requestPath
+            );
+            $metadata->prevPageUrl = $this->canonicalBuilder->build($prevContext);
+        }
+
         if (empty($metadata->hreflangLinks)) {
             $metadata->hreflangLinks = $this->hreflangBuilder->build($context);
             $metadata->xDefaultUrl = $this->hreflangBuilder->xDefaultUrl($context);

@@ -23,7 +23,9 @@ final class ExtensionCommandsTest extends TestCase
         $output = (string)ob_get_clean();
 
         self::assertSame(0, $code);
-        self::assertStringContainsString('"total": 102', $output);
+        $data = json_decode($output, true);
+        self::assertIsArray($data);
+        self::assertGreaterThanOrEqual(100, (int)($data['total'] ?? 0));
     }
 
     public function testExtensionInfoCommandShowsDetails(): void

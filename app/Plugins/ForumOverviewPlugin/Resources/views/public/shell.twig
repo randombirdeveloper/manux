@@ -1,5 +1,5 @@
 {% set locale = locale ?? (true ? current_locale() : 'tr') %}
-{% set isMember = (session_get('user') is not empty) %}
+{% set isMember = ((current_user_id() ?? 0) > 0 or (session_get('user_id') is not empty) or (session_get('user') is not empty)) %}
 {% set isGuest = not isMember %}
 {% if not (isGuest and not in_array('guest', settings.visitorVisibility, true)) %}
 {% if not (isMember and not in_array('member', settings.visitorVisibility, true)) %}
@@ -56,7 +56,7 @@
 {% set newTopicUrl = isMember
             ? createTopicUrl
             : route('login', [], locale)  ~  '?return_to='  ~  urlencode(createTopicUrl) %}
-                <a href="{{ htmlspecialchars(newTopicUrl) }}" class="btn btn--primary btn--sm overview-new-topic-btn">
+                <a href="{{ htmlspecialchars(newTopicUrl) }}" class="btn btn--primary btn--sm overview-new-topic-btn"{% if not isMember %} hx-boost="false"{% endif %}>
                     <i class="fa-solid fa-plus"></i>
                     <span>{{ htmlspecialchars(ltrim(__('plugins.forum_overview.new_topic', [], locale), '+ ')) }}</span>
                 </a>

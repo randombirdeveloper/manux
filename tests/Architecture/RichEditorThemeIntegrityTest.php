@@ -70,9 +70,11 @@ final class RichEditorThemeIntegrityTest extends TestCase
     public function testComponentHasZeroTailwindAndGlobalBtnClasses(): void
     {
         $componentPath = dirname(__DIR__, 2) . '/app/View/Components/Forum/RichEditorComponent.php';
+        $templatePath = dirname(__DIR__, 2) . '/themes/default/components/blocks/forum/rich_editor.twig';
         $this->assertFileExists($componentPath);
+        $this->assertFileExists($templatePath);
 
-        $code = (string)file_get_contents($componentPath);
+        $code = (string)file_get_contents($componentPath) . "\n" . (string)file_get_contents($templatePath);
 
         $this->assertStringNotContainsString('btn--xs', $code);
         $this->assertStringNotContainsString('btn--ghost', $code);

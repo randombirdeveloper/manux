@@ -1,0 +1,1 @@
+{% if isRegistered %}<svg class="{{ safeClass }}" aria-hidden="true" focusable="false"{{ attrStr }}><use href="#icon-{{ normalized }}"></use></svg>{% else %}<i class="fa-solid fa-{{ normalized }} {{ safeClass }}" aria-hidden="true"{{ attrStr }}></i>{% endif %}

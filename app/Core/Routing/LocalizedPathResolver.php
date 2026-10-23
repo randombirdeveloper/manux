@@ -52,8 +52,9 @@ final class LocalizedPathResolver
                     return $this->policy;
                 }
             } catch (Throwable $e) {
-                if (function_exists('app') && app()->has(\Psr\Log\LoggerInterface::class)) {
-                    app(\Psr\Log\LoggerInterface::class)->debug($e->getMessage());
+                $container = \App\Core\Container::getInstance();
+                if ($container !== null && $container->has(\Psr\Log\LoggerInterface::class)) {
+                    $container->get(\Psr\Log\LoggerInterface::class)->debug($e->getMessage());
                 }
                 return null;
             }
@@ -169,7 +170,8 @@ final class LocalizedPathResolver
             $pathTemplate = (string)preg_replace('/\{' . preg_quote((string)$key, '/') . '(?::[^}]+)?\}/', rawurlencode((string)$val), $pathTemplate);
         }
 
-        $transformer = $this->parameterTransformer ?? (function_exists('app') && app()->has(RouteParameterTransformerInterface::class) ? app(RouteParameterTransformerInterface::class) : null);
+        $container = \App\Core\Container::getInstance();
+        $transformer = $this->parameterTransformer ?? ($container !== null && $container->has(RouteParameterTransformerInterface::class) ? $container->get(RouteParameterTransformerInterface::class) : null);
         if ($transformer !== null) {
             $pathTemplate = $transformer->transform($pathTemplate, $params);
         }
@@ -214,8 +216,9 @@ final class LocalizedPathResolver
 
     private function resolveCurrentTenantId(): string
     {
-        if (function_exists('app') && app()->has('tenant_id')) {
-            return (string)app()->get('tenant_id');
+        $container = \App\Core\Container::getInstance();
+        if ($container !== null && $container->has('tenant_id')) {
+            return (string)$container->get('tenant_id');
         }
 
         return 'default';

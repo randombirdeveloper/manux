@@ -1,0 +1,729 @@
+# 10. HTTP Rota Kataloğu (`routes.manifest.json`) ve CLI Komut Haritası (`CoreCommandMap`)
+
+
+### 10.1 CLI Komut Haritası (`app/Console/CoreCommandMap.php`)
+
+### 10.2 Tüm HTTP Rotaları (`routes.manifest.json` — 721 Rota)
+- **`GET /`** (Rota Adı: `forum.index`, Kapsam: `web`) -> Hedef: `Closure`
+- **`POST /2fa/disable`** (Rota Adı: `2fa.disable`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /2fa/setup`** (Rota Adı: `2fa.setup`, Kapsam: `web`) -> Hedef: `Closure`
+- **`POST /2fa/verify`** (Rota Adı: `2fa.verify`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /admin`** (Rota Adı: `admin.dashboard`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `system.admin_access`]
+- **`GET /admin/ai-assistant`** (Rota Adı: `admin.ai_assistant`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/ai-assistant`** (Rota Adı: `admin.ai_assistant.save`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /admin/analytics`** (Rota Adı: `admin.analytics`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `system.logs`]
+- **`GET /admin/analytics/data`** (Rota Adı: `admin.analytics.data`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `system.logs`]
+- **`GET /admin/analytics/export.csv`** (Rota Adı: `admin.analytics.csv`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `system.logs`]
+- **`GET /admin/anime-emotes`** (Rota Adı: `admin.anime_emotes.index`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`GET /admin/anime-emotes/categories`** (Rota Adı: `admin.anime_emotes.categories`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`DELETE /admin/anime-emotes/categories/delete/{id}`** (Rota Adı: `admin.anime_emotes.categories.delete`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`POST /admin/anime-emotes/categories/store`** (Rota Adı: `admin.anime_emotes.categories.store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`GET /admin/anime-emotes/create`** (Rota Adı: `admin.anime_emotes.create`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`DELETE /admin/anime-emotes/delete/{id}`** (Rota Adı: `admin.anime_emotes.delete`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`GET /admin/anime-emotes/edit/{id}`** (Rota Adı: `admin.anime_emotes.edit`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`POST /admin/anime-emotes/reorder`** (Rota Adı: `admin.anime_emotes.reorder`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`POST /admin/anime-emotes/store`** (Rota Adı: `admin.anime_emotes.store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`POST /admin/anime-emotes/update/{id}`** (Rota Adı: `admin.anime_emotes.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`GET /admin/announcements`** (Rota Adı: `admin.announcements`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/announcements/bulk`** (Rota Adı: `admin.announcements.bulk`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/announcements/create`** (Rota Adı: `admin.announcements.create`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`DELETE /admin/announcements/delete/{id}`** (Rota Adı: `admin.announcements.delete`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /admin/antispam`** (Rota Adı: `admin.antispam`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`POST /admin/antispam`** (Rota Adı: `admin.antispam.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`GET /admin/attachments/settings`** (Rota Adı: `admin.attachments.settings`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`POST /admin/attachments/settings`** (Rota Adı: `admin.attachments.settings.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`GET /admin/audit`** (Rota Adı: `admin.audit`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `system.logs`]
+- **`GET /admin/audit/view/{id}`** (Rota Adı: `admin.audit.view`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `system.logs`]
+- **`GET /admin/avatar-frames`** (Rota Adı: `admin.avatar_frames`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/avatar-frames`** (Rota Adı: `admin.avatar_frames.store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`DELETE /admin/avatar-frames/delete/{id}`** (Rota Adı: `admin.avatar_frames.delete`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /admin/avatar-frames/edit/{id}`** (Rota Adı: `admin.avatar_frames.edit`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/avatar-frames/update/{id}`** (Rota Adı: `admin.avatar_frames.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /admin/backups`** (Rota Adı: `admin.backups`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `system.backups`]
+- **`POST /admin/backups`** (Rota Adı: `admin.backups.store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `system.backups`]
+- **`GET /admin/backups/add`** (Rota Adı: `admin.backups.add`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `system.backups`]
+- **`DELETE /admin/backups/delete/{file}`** (Rota Adı: `admin.backups.delete`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `system.backups`]
+- **`GET /admin/backups/download/{file}`** (Rota Adı: `admin.backups.download`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `system.backups`]
+- **`POST /admin/backups/schedule`** (Rota Adı: `admin.backups.schedule`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `system.backups`]
+- **`GET /admin/badges`** (Rota Adı: `admin.badges`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/badges`** (Rota Adı: `admin.badges.store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `member.edit`]
+- **`GET /admin/badges/add`** (Rota Adı: `admin.badges.add`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `member.edit`]
+- **`POST /admin/badges/bulk`** (Rota Adı: `admin.badges.bulk`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `member.edit`]
+- **`DELETE /admin/badges/delete/{id}`** (Rota Adı: `admin.badges.delete`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `member.edit`]
+- **`GET /admin/badges/edit/{id}`** (Rota Adı: `admin.badges.edit`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `member.edit`]
+- **`POST /admin/badges/update/{id}`** (Rota Adı: `admin.badges.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `member.edit`]
+- **`GET /admin/blocks/settings`** (Rota Adı: `admin.blocks.settings`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/blocks/settings`** (Rota Adı: `admin.blocks.settings.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /admin/bot-notifications`** (Rota Adı: `admin.bot_notifications`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/bot-notifications/save`** (Rota Adı: `admin.bot_notifications.save`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/bot-notifications/test`** (Rota Adı: `admin.bot_notifications.test`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /admin/builder/{slug}`** (Rota Adı: `admin.builder`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `theme.pagebuilder.use`]
+- **`GET /admin/categories`** (Rota Adı: `admin.categories`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `category.view`]
+- **`POST /admin/categories`** (Rota Adı: `admin.categories.store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `category.create`]
+- **`GET /admin/categories/add`** (Rota Adı: `admin.categories.add`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `category.create`]
+- **`POST /admin/categories/bulk`** (Rota Adı: `admin.categories.bulk`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `category.edit`]
+- **`DELETE /admin/categories/delete/{id}`** (Rota Adı: `admin.categories.delete`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `category.delete`]
+- **`GET /admin/categories/edit/{id}`** (Rota Adı: `admin.categories.edit`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `category.edit`]
+- **`POST /admin/categories/move-down/{id}`** (Rota Adı: `admin.categories.move_down`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `category.edit`]
+- **`POST /admin/categories/move-up/{id}`** (Rota Adı: `admin.categories.move_up`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `category.edit`]
+- **`POST /admin/categories/reorder`** (Rota Adı: `admin.categories.reorder_ajax`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `category.edit`]
+- **`POST /admin/categories/update/{id}`** (Rota Adı: `admin.categories.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `category.edit`]
+- **`GET /admin/conceal/settings`** (Rota Adı: `admin.conceal.settings`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`POST /admin/conceal/settings`** (Rota Adı: `admin.conceal.settings.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`GET /admin/contact`** (Rota Adı: `admin.contact`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/contact`** (Rota Adı: `admin.contact.store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.edit`]
+- **`GET /admin/content-shield`** (Rota Adı: `admin.content_shield.index`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`POST /admin/content-shield/incidents/confirm/{id}`** (Rota Adı: `admin.content_shield.incidents.confirm`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`POST /admin/content-shield/incidents/dismiss/{id}`** (Rota Adı: `admin.content_shield.incidents.dismiss`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`GET /admin/content-shield/rules`** (Rota Adı: `admin.content_shield.rules`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`DELETE /admin/content-shield/rules/delete/{id}`** (Rota Adı: `admin.content_shield.rules.delete`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`POST /admin/content-shield/rules/store`** (Rota Adı: `admin.content_shield.rules.store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`GET /admin/content-shield/sandbox`** (Rota Adı: `admin.content_shield.sandbox`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`GET /admin/content-shield/whitelist`** (Rota Adı: `admin.content_shield.whitelist`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`DELETE /admin/content-shield/whitelist/delete/{id}`** (Rota Adı: `admin.content_shield.whitelist.delete`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`POST /admin/content-shield/whitelist/store`** (Rota Adı: `admin.content_shield.whitelist.store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`GET /admin/custom-pages`** (Rota Adı: `admin.custom_pages`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/custom-pages`** (Rota Adı: `admin.custom_pages.store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /admin/custom-pages/add`** (Rota Adı: `admin.custom_pages.add`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/custom-pages/bulk`** (Rota Adı: `admin.custom_pages.bulk`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`DELETE /admin/custom-pages/delete/{id}`** (Rota Adı: `admin.custom_pages.delete`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /admin/custom-pages/edit/{id}`** (Rota Adı: `admin.custom_pages.edit`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/custom-pages/update/{id}`** (Rota Adı: `admin.custom_pages.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /admin/drafts/settings`** (Rota Adı: `admin.drafts.settings`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`POST /admin/drafts/settings`** (Rota Adı: `admin.drafts.settings.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`POST /admin/forgot-password`** (Rota Adı: `admin.password.email`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /admin/forgot-password`** (Rota Adı: `admin.password.request`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /admin/honeypot`** (Rota Adı: `admin.honeypot`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/honeypot/clear`** (Rota Adı: `admin.honeypot.clear`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `system.logs`]
+- **`GET /admin/languages`** (Rota Adı: `admin.languages`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `language.view`]
+- **`POST /admin/languages`** (Rota Adı: `admin.languages.store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `language.edit`]
+- **`GET /admin/languages/add`** (Rota Adı: `admin.languages.add`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `language.edit`]
+- **`POST /admin/languages/bulk`** (Rota Adı: `admin.languages.bulk`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `language.edit`]
+- **`POST /admin/languages/default/{id}`** (Rota Adı: `admin.languages.default`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `language.edit`]
+- **`GET /admin/languages/edit/{id}`** (Rota Adı: `admin.languages.edit`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `language.edit`]
+- **`POST /admin/languages/update/{id}`** (Rota Adı: `admin.languages.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `language.edit`]
+- **`GET /admin/localization`** (Rota Adı: `admin.localization.index`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/localization`** (Rota Adı: `admin.localization.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.edit`]
+- **`POST /admin/localization/preview`** (Rota Adı: `admin.localization.preview`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/localization/restore`** (Rota Adı: `admin.localization.restore`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.edit`]
+- **`GET /admin/login`** (Rota Adı: `admin.login`, Kapsam: `web`) -> Hedef: `Closure`
+- **`POST /admin/login`** (Rota Adı: `admin.login.post`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET|POST /admin/logout`** (Rota Adı: `admin.logout`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /admin/logs`** (Rota Adı: `admin.logs`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `system.logs`]
+- **`GET /admin/logs/download`** (Rota Adı: `admin.logs.download`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `system.logs`]
+- **`GET /admin/mail-templates`** (Rota Adı: `admin.mail_templates`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/mail-templates`** (Rota Adı: `admin.mail_templates.create`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/mail-templates/assign`** (Rota Adı: `admin.mail_templates.assign`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/mail-templates/preview`** (Rota Adı: `admin.mail_templates.preview`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/mail-templates/test-send`** (Rota Adı: `admin.mail_templates.send_test`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`DELETE /admin/mail-templates/{id}/delete`** (Rota Adı: `admin.mail_templates.delete`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/mail-templates/{id}/draft`** (Rota Adı: `admin.mail_templates.draft`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/mail-templates/{id}/duplicate`** (Rota Adı: `admin.mail_templates.duplicate`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /admin/mail-templates/{id}/edit`** (Rota Adı: `admin.mail_templates.edit`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/mail-templates/{id}/publish`** (Rota Adı: `admin.mail_templates.publish`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /admin/mail-test`** (Rota Adı: `admin.mail_test`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/mail-test/send`** (Rota Adı: `admin.mail_test.send`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /admin/maintenance`** (Rota Adı: `admin.maintenance`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/maintenance/cache`** (Rota Adı: `admin.maintenance.cache`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/maintenance/optimize`** (Rota Adı: `admin.maintenance.optimize`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`DELETE /admin/maintenance/poster/delete`** (Rota Adı: `admin.maintenance.poster.delete`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/maintenance/poster/reset`** (Rota Adı: `admin.maintenance.poster.reset`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/maintenance/poster/upload`** (Rota Adı: `admin.maintenance.poster.upload`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /admin/maintenance/preview`** (Rota Adı: `admin.maintenance.preview`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/maintenance/prune`** (Rota Adı: `admin.maintenance.prune`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/maintenance/toggle`** (Rota Adı: `admin.maintenance.toggle`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /admin/media`** (Rota Adı: `admin.media`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/media/clean`** (Rota Adı: `admin.media.clean`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`DELETE /admin/media/delete`** (Rota Adı: `admin.media.delete`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /admin/media/presets`** (Rota Adı: `admin.media.presets`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`DELETE /admin/media/presets/delete`** (Rota Adı: `admin.media.presets.delete`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/media/presets/store`** (Rota Adı: `admin.media.presets.store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/media/presets/toggle`** (Rota Adı: `admin.media.presets.toggle`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET|POST /admin/media/providers`** (Rota Adı: `admin.media.providers`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `media.manage`]
+- **`GET /admin/media/providers/test`** (Rota Adı: `api.v1.admin.media.providers.test`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `system.admin_access`]
+- **`GET /admin/media/templates`** (Rota Adı: `admin.media.templates`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `media.manage`]
+- **`GET|POST /admin/media/templates/{id}/review`** (Rota Adı: `admin.media.templates.review`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `media.manage`]
+- **`GET /admin/members`** (Rota Adı: `admin.members`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `member.view`]
+- **`POST /admin/members`** (Rota Adı: `admin.members.store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `member.create`]
+- **`GET /admin/members/add`** (Rota Adı: `admin.members.add`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `member.create`]
+- **`POST /admin/members/ban/{id}`** (Rota Adı: `admin.members.ban`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `member.edit`]
+- **`POST /admin/members/bulk`** (Rota Adı: `admin.members.bulk`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `member.edit`]
+- **`DELETE /admin/members/delete/{id}`** (Rota Adı: `admin.members.delete`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `member.delete`]
+- **`GET /admin/members/edit/{id}`** (Rota Adı: `admin.members.edit`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `member.edit`]
+- **`POST /admin/members/impersonate/{id}`** (Rota Adı: `admin.members.impersonate`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `member.edit`]
+- **`POST /admin/members/unban/{id}`** (Rota Adı: `admin.members.unban`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `member.edit`]
+- **`POST /admin/members/update/{id}`** (Rota Adı: `admin.members.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `member.edit`]
+- **`GET /admin/migration`** (Rota Adı: `admin.migration`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `migration.manage`]
+- **`GET /admin/migration/report/{uuid}`** (Rota Adı: `admin.migration.report`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `migration.manage`]
+- **`GET /admin/migration/wizard`** (Rota Adı: `admin.migration.wizard`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `migration.manage`]
+- **`GET /admin/moderation`** (Rota Adı: `admin.moderation`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.view`]
+- **`POST /admin/moderation/dismiss/{id}`** (Rota Adı: `admin.moderation.dismiss`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.act`]
+- **`GET /admin/moderation/edit/{id}`** (Rota Adı: `admin.moderation.edit`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.act`]
+- **`POST /admin/moderation/resolve/{id}`** (Rota Adı: `admin.moderation.resolve`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.act`]
+- **`GET /admin/newsletter`** (Rota Adı: `admin.newsletter`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/newsletter/dispatch`** (Rota Adı: `admin.newsletter.dispatch`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /admin/notification-templates`** (Rota Adı: `admin.notification_templates`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/notification-templates`** (Rota Adı: `admin.notification_templates.store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /admin/notification-templates/add`** (Rota Adı: `admin.notification_templates.add`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`DELETE /admin/notification-templates/delete/{id}`** (Rota Adı: `admin.notification_templates.delete`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /admin/notification-templates/edit/{id}`** (Rota Adı: `admin.notification_templates.edit`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/notification-templates/update/{id}`** (Rota Adı: `admin.notification_templates.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /admin/outbox`** (Rota Adı: `admin.outbox`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `system.logs`]
+- **`GET /admin/outbox/dead-letter`** (Rota Adı: `admin.outbox.dead_letter`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `system.logs`]
+- **`DELETE /admin/outbox/dead-letter/delete/{id}`** (Rota Adı: `admin.outbox.dead_letter.delete`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `system.logs`]
+- **`POST /admin/outbox/dead-letter/retry-all`** (Rota Adı: `admin.outbox.dead_letter.retry_all`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `system.logs`]
+- **`POST /admin/outbox/dead-letter/retry/{id}`** (Rota Adı: `admin.outbox.dead_letter.retry`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `system.logs`]
+- **`POST /admin/outbox/purge`** (Rota Adı: `admin.outbox.purge`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `system.logs`]
+- **`POST /admin/outbox/retry/{id}`** (Rota Adı: `admin.outbox.retry`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `system.logs`]
+- **`GET /admin/plugins`** (Rota Adı: `admin.plugins`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.view`]
+- **`POST /admin/plugins`** (Rota Adı: `admin.plugins.store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`GET|POST /admin/plugins/add`** (Rota Adı: `admin.plugins.add`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`GET /admin/plugins/blog`** (Rota Adı: `admin.blog.overview`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `blog.manage_settings`]
+- **`GET /admin/plugins/blog/categories`** (Rota Adı: `admin.blog.categories`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `blog.manage_categories`]
+- **`POST /admin/plugins/blog/categories`** (Rota Adı: `admin.blog.categories.save`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `blog.manage_categories`]
+- **`DELETE /admin/plugins/blog/categories/delete`** (Rota Adı: `admin.blog.categories.delete`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `blog.manage_categories`]
+- **`GET /admin/plugins/blog/comments`** (Rota Adı: `admin.blog.comments`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `blog.moderate_comments`]
+- **`POST /admin/plugins/blog/comments/moderate`** (Rota Adı: `admin.blog.comments.moderate`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `blog.moderate_comments`]
+- **`GET /admin/plugins/blog/posts`** (Rota Adı: `admin.blog.posts`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `blog.edit_any`]
+- **`POST /admin/plugins/blog/review/approve`** (Rota Adı: `admin.blog.review.approve`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `blog.publish`]
+- **`POST /admin/plugins/blog/review/reject`** (Rota Adı: `admin.blog.review.reject`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `blog.publish`]
+- **`GET /admin/plugins/blog/review/{post_id}/{rev_id}`** (Rota Adı: `admin.blog.review`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `blog.publish`]
+- **`GET /admin/plugins/blog/settings`** (Rota Adı: `admin.blog.settings`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `blog.manage_settings`]
+- **`POST /admin/plugins/blog/settings`** (Rota Adı: `admin.blog.settings.save`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `blog.manage_settings`]
+- **`GET /admin/plugins/blog/tags`** (Rota Adı: `admin.blog.tags`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `blog.manage_tags`]
+- **`POST /admin/plugins/blog/tags`** (Rota Adı: `admin.blog.tags.save`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `blog.manage_tags`]
+- **`DELETE /admin/plugins/blog/tags/delete`** (Rota Adı: `admin.blog.tags.delete`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `blog.manage_tags`]
+- **`POST /admin/plugins/bulk`** (Rota Adı: `admin.plugins.bulk`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`POST /admin/plugins/check-updates`** (Rota Adı: `admin.plugins.check_updates`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`GET /admin/plugins/edit/{id}`** (Rota Adı: `admin.plugins.edit`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`GET /admin/plugins/forum-overview`** (Rota Adı: `admin.plugins.forum_overview`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`POST /admin/plugins/forum-overview`** (Rota Adı: `admin.plugins.forum_overview.save`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`DELETE|POST /admin/plugins/forum-overview/settings`** (Rota Adı: `admin.plugins.forum_overview.reset`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`GET /admin/plugins/mal`** (Rota Adı: `admin.mal`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/plugins/mal`** (Rota Adı: `admin.mal.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/plugins/marketplace/install`** (Rota Adı: `admin.plugins.marketplace_install`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`POST /admin/plugins/marketplace/update`** (Rota Adı: `admin.plugins.marketplace_update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`GET /admin/plugins/multi-language/settings`** (Rota Adı: `admin.plugins.multi_lang.settings`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`POST /admin/plugins/multi-language/settings`** (Rota Adı: `admin.plugins.multi_lang.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`GET /admin/plugins/oauth/{provider}`** (Rota Adı: `admin.oauth.settings`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`POST /admin/plugins/oauth/{provider}`** (Rota Adı: `admin.oauth.settings.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`GET /admin/plugins/site-seo`** (Rota Adı: `admin.plugins.site_seo`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`POST /admin/plugins/site-seo`** (Rota Adı: `admin.plugins.site_seo.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`GET /admin/plugins/spa-navigation`** (Rota Adı: `admin.spa`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`POST /admin/plugins/spa-navigation`** (Rota Adı: `admin.spa.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`POST /admin/plugins/test-connection`** (Rota Adı: `admin.plugins.test_connection`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`POST /admin/plugins/toggle/{id}`** (Rota Adı: `admin.plugins.toggle`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`DELETE /admin/plugins/uninstall/{id}`** (Rota Adı: `admin.plugins.uninstall`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`POST /admin/plugins/update/{id}`** (Rota Adı: `admin.plugins.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`GET /admin/polls`** (Rota Adı: `admin.polls`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/polls`** (Rota Adı: `admin.polls.store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `thread.create`]
+- **`GET /admin/polls/add`** (Rota Adı: `admin.polls.add`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `thread.create`]
+- **`DELETE /admin/polls/delete/{id}`** (Rota Adı: `admin.polls.delete`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `thread.delete_any`]
+- **`GET /admin/polls/edit/{id}`** (Rota Adı: `admin.polls.edit`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `thread.edit_any`]
+- **`POST /admin/polls/update/{id}`** (Rota Adı: `admin.polls.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `thread.edit_any`]
+- **`GET /admin/post-revisions`** (Rota Adı: `admin.post_revisions`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.view`]
+- **`POST /admin/post-revisions/revert/{id}`** (Rota Adı: `admin.post_revisions.revert`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.act`]
+- **`GET /admin/post-revisions/view/{id}`** (Rota Adı: `admin.post_revisions.view`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.view`]
+- **`GET /admin/prefixes`** (Rota Adı: `admin.prefixes`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `thread.create`]
+- **`POST /admin/prefixes`** (Rota Adı: `admin.prefixes.store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `thread.create`]
+- **`GET /admin/prefixes/add`** (Rota Adı: `admin.prefixes.add`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `thread.create`]
+- **`POST /admin/prefixes/bulk`** (Rota Adı: `admin.prefixes.bulk`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `thread.create`]
+- **`DELETE /admin/prefixes/delete/{id}`** (Rota Adı: `admin.prefixes.delete`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `thread.create`]
+- **`GET /admin/prefixes/edit/{id}`** (Rota Adı: `admin.prefixes.edit`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `thread.create`]
+- **`POST /admin/prefixes/update/{id}`** (Rota Adı: `admin.prefixes.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `thread.create`]
+- **`GET /admin/private-messages`** (Rota Adı: `admin.private_messages`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `pm.view_all`]
+- **`GET /admin/private-messages/view/{id}`** (Rota Adı: `admin.private_messages.view`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `pm.view_all`]
+- **`GET /admin/queue`** (Rota Adı: `admin.queue`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/queue/bulk`** (Rota Adı: `admin.queue.bulk`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`DELETE /admin/queue/delete/{id}`** (Rota Adı: `admin.queue.delete`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/queue/purge`** (Rota Adı: `admin.queue.purge`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/queue/retry/{id}`** (Rota Adı: `admin.queue.retry`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /admin/queue/view/{id}`** (Rota Adı: `admin.queue.view`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /admin/reputation-store`** (Rota Adı: `admin.reputation_store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/reputation-store/items`** (Rota Adı: `admin.reputation_store.items.create`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/reputation-store/quests`** (Rota Adı: `admin.reputation_store.quests.create`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/reputation-store/{resource}/{id}/toggle`** (Rota Adı: `admin.reputation_store.toggle`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /admin/roles`** (Rota Adı: `admin.roles`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `role.view`]
+- **`GET|POST /admin/roles/create`** (Rota Adı: `admin.roles.create`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `role.create`]
+- **`DELETE /admin/roles/delete/{id}`** (Rota Adı: `admin.roles.delete`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `role.delete`]
+- **`GET /admin/roles/edit/{id}`** (Rota Adı: `admin.roles.edit`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `role.edit`]
+- **`POST /admin/roles/permissions`** (Rota Adı: `admin.roles.store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `role.edit`]
+- **`POST /admin/roles/update`** (Rota Adı: `admin.roles.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `role.edit`]
+- **`GET /admin/search`** (Rota Adı: `admin.search`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /admin/search/live`** (Rota Adı: `admin.search.live`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `member.view`]
+- **`POST /admin/search/reindex`** (Rota Adı: `admin.search.reindex`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /admin/security`** (Rota Adı: `admin.security`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/security/ban`** (Rota Adı: `admin.security.ban`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/security/unban/{id}`** (Rota Adı: `admin.security.unban`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /admin/settings`** (Rota Adı: `admin.settings`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/settings`** (Rota Adı: `admin.settings.store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.edit`]
+- **`GET /admin/social`** (Rota Adı: `admin.social`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/social`** (Rota Adı: `admin.social.store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.edit`]
+- **`GET /admin/social/add`** (Rota Adı: `admin.social.add`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.edit`]
+- **`POST /admin/social/bulk`** (Rota Adı: `admin.social.bulk`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.edit`]
+- **`DELETE /admin/social/delete/{id}`** (Rota Adı: `admin.social.delete`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.edit`]
+- **`GET /admin/social/edit/{id}`** (Rota Adı: `admin.social.edit`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.edit`]
+- **`POST /admin/social/reorder`** (Rota Adı: `admin.social.reorder`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.edit`]
+- **`POST /admin/social/reorder-ajax`** (Rota Adı: `admin.social.reorder_ajax`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.edit`]
+- **`POST /admin/social/update/{id}`** (Rota Adı: `admin.social.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.edit`]
+- **`GET /admin/system`** (Rota Adı: `admin.system`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /admin/tags`** (Rota Adı: `admin.tags`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `category.view`]
+- **`POST /admin/tags`** (Rota Adı: `admin.tags.store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `category.create`]
+- **`GET /admin/tags/add`** (Rota Adı: `admin.tags.add`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `category.create`]
+- **`POST /admin/tags/bulk`** (Rota Adı: `admin.tags.bulk`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `category.delete`]
+- **`DELETE /admin/tags/delete/{id}`** (Rota Adı: `admin.tags.delete`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `category.delete`]
+- **`GET /admin/tags/edit/{id}`** (Rota Adı: `admin.tags.edit`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `category.edit`]
+- **`POST /admin/tags/update/{id}`** (Rota Adı: `admin.tags.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `category.edit`]
+- **`GET /admin/themes`** (Rota Adı: `admin.themes`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `theme.view`]
+- **`POST /admin/themes`** (Rota Adı: `admin.themes.store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `theme.install`]
+- **`POST /admin/themes/activate/{id}`** (Rota Adı: `admin.themes.activate`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `theme.customize`]
+- **`GET /admin/themes/add`** (Rota Adı: `admin.themes.add`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `theme.install`]
+- **`POST /admin/themes/bulk`** (Rota Adı: `admin.themes.bulk`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `theme.customize`]
+- **`GET /admin/themes/customize`** (Rota Adı: `admin.themes.customize`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `theme.customize`]
+- **`GET /admin/themes/edit/{id}`** (Rota Adı: `admin.themes.edit`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `theme.customize`]
+- **`GET /admin/themes/layout`** (Rota Adı: `admin.themes.layout`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `theme.customize`]
+- **`POST /admin/themes/layout`** (Rota Adı: `admin.themes.layout.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `theme.customize`]
+- **`GET|POST /admin/themes/layout/preview`** (Rota Adı: `admin.themes.layout.preview`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `theme.customize`]
+- **`GET /admin/themes/login-appearance`** (Rota Adı: `admin.login_appearance.index`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `theme.customize`]
+- **`POST /admin/themes/login-appearance`** (Rota Adı: `admin.login_appearance.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `theme.customize`]
+- **`POST /admin/themes/login-appearance/delete-poster`** (Rota Adı: `admin.login_appearance.delete_poster`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `theme.customize`]
+- **`GET /admin/themes/login-appearance/preview`** (Rota Adı: `admin.login_appearance.preview`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `theme.customize`]
+- **`POST /admin/themes/login-appearance/reset`** (Rota Adı: `admin.login_appearance.reset`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `theme.customize`]
+- **`POST /admin/themes/login-appearance/upload-poster`** (Rota Adı: `admin.login_appearance.upload_poster`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `theme.customize`]
+- **`POST /admin/themes/update/{id}`** (Rota Adı: `admin.themes.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `theme.customize`]
+- **`GET /admin/tokens`** (Rota Adı: `admin.tokens`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`DELETE /admin/tokens/revoke/{id}`** (Rota Adı: `admin.tokens.revoke`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /admin/topics`** (Rota Adı: `admin.topics`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `thread.view`]
+- **`POST /admin/topics`** (Rota Adı: `admin.topics.store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `thread.create`]
+- **`GET /admin/topics/add`** (Rota Adı: `admin.topics.add`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `thread.create`]
+- **`POST /admin/topics/bulk`** (Rota Adı: `admin.topics.bulk`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `thread.edit_any`]
+- **`DELETE /admin/topics/delete/{id}`** (Rota Adı: `admin.topics.delete`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `thread.delete_any`]
+- **`GET /admin/topics/edit/{id}`** (Rota Adı: `admin.topics.edit`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `thread.edit_any`]
+- **`POST /admin/topics/lock/{id}`** (Rota Adı: `admin.topics.lock`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `thread.lock`]
+- **`POST /admin/topics/unlock/{id}`** (Rota Adı: `admin.topics.unlock`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `thread.lock`]
+- **`POST /admin/topics/update/{id}`** (Rota Adı: `admin.topics.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `thread.edit_any`]
+- **`GET /admin/ui-showcase`** (Rota Adı: `admin.ui_showcase`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `theme.view`]
+- **`GET /admin/warnings`** (Rota Adı: `admin.warnings`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`POST /admin/warnings/reasons`** (Rota Adı: `admin.warnings.reasons.store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`DELETE /admin/warnings/reasons/delete/{id}`** (Rota Adı: `admin.warnings.reasons.delete`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`GET /admin/warnings/reasons/edit/{id}`** (Rota Adı: `admin.warnings.reasons.edit`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`POST /admin/warnings/reasons/update/{id}`** (Rota Adı: `admin.warnings.reasons.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `plugin.manage`]
+- **`GET /admin/webhook-deliveries`** (Rota Adı: `admin.webhook_deliveries`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /admin/webhooks`** (Rota Adı: `admin.webhooks`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/webhooks`** (Rota Adı: `admin.webhooks.store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /admin/webhooks/add`** (Rota Adı: `admin.webhooks.add`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/webhooks/bulk`** (Rota Adı: `admin.webhooks.bulk`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`DELETE /admin/webhooks/delete/{id}`** (Rota Adı: `admin.webhooks.delete`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /admin/webhooks/edit/{id}`** (Rota Adı: `admin.webhooks.edit`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/webhooks/test/{id}`** (Rota Adı: `admin.webhooks.test`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`POST /admin/webhooks/update/{id}`** (Rota Adı: `admin.webhooks.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `settings.view`]
+- **`GET /api/docs`** (Rota Adı: `docs.index`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/docs/spec`** (Rota Adı: `docs.spec`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/health`** (Rota Adı: `api.v1.health`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/activities/feed`** (Rota Adı: `api.v1.get.activities.feed`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/admin/audit-logs`** (Rota Adı: `api.v1.get.admin.audit_logs`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `system.admin_access`]
+- **`GET /api/v1/admin/spotlight`** (Rota Adı: `api.admin.spotlight`, Kapsam: `web`) -> Hedef: `Closure`
+- **`POST /api/v1/attachments`** (Rota Adı: `api.v1.attachments.store`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/attachments/delete/{id}`** (Rota Adı: `api.v1.attachments.delete`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/attachments/import`** (Rota Adı: `api.v1.attachments.import`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/attachments/upload`** (Rota Adı: `api.v1.attachments.upload`, Kapsam: `api`) -> Hedef: `Closure`
+- **`DELETE /api/v1/attachments/{id}`** (Rota Adı: `api.v1.attachments.destroy`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/auth/2fa/verify`** (Rota Adı: `api.v1.post.auth.2fa.verify`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/auth/forgot-password`** (Rota Adı: `api.v1.post.auth.forgot.password`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/auth/guest-nickname`** (Rota Adı: `api.v1.post.auth.guest_nickname`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/auth/login`** (Rota Adı: `api.v1.post.auth.login`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/auth/logout`** (Rota Adı: `api.v1.post.auth.logout`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/auth/me`** (Rota Adı: `api.v1.get.auth.me`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/auth/passkey/login/options`** (Rota Adı: `api.v1.post.auth.passkey.login.options`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/auth/passkey/login/verify`** (Rota Adı: `api.v1.post.auth.passkey.login.verify`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/auth/passkey/register/options`** (Rota Adı: `api.v1.post.auth.passkey.register.options`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/auth/passkey/register/verify`** (Rota Adı: `api.v1.post.auth.passkey.register.verify`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/auth/passkeys`** (Rota Adı: `api.v1.get.auth.passkeys`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`DELETE /api/v1/auth/passkeys/{id}`** (Rota Adı: `api.v1.delete.auth.passkeys.id`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/auth/register`** (Rota Adı: `api.v1.post.auth.register`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/auth/reset-password`** (Rota Adı: `api.v1.post.auth.reset.password`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/auth/revoke-token`** (Rota Adı: `api.v1.post.auth.revoke.token`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/badges`** (Rota Adı: `api.v1.get.badges`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/blocks`** (Rota Adı: `api.v1.get.blocks`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/blocks/block`** (Rota Adı: `api.v1.post.blocks.block`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/blocks/unblock/{id}`** (Rota Adı: `api.v1.post.blocks.unblock.id`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/blog/autosave`** (Rota Adı: `api.v1.blog.autosave`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/blog/media/upload`** (Rota Adı: `api.v1.blog.media.upload`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/blog/posts/{id}/comments`** (Rota Adı: `api.v1.blog.comments.add`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/blog/preview`** (Rota Adı: `api.v1.blog.preview`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/builder/components`** (Rota Adı: `api.v1.get.builder.components`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `theme.pagebuilder.use`]
+- **`GET /api/v1/builder/layouts`** (Rota Adı: `api.v1.get.builder.layouts`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `theme.pagebuilder.use`]
+- **`POST /api/v1/builder/layouts`** (Rota Adı: `api.v1.post.builder.layouts`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `theme.pagebuilder.publish`]
+- **`DELETE /api/v1/builder/layouts/{slug}`** (Rota Adı: `api.v1.delete.builder.layouts.slug`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `theme.pagebuilder.publish`]
+- **`GET /api/v1/builder/layouts/{slug}`** (Rota Adı: `api.v1.get.builder.layouts.slug`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `theme.pagebuilder.use`]
+- **`POST /api/v1/builder/preview`** (Rota Adı: `api.v1.post.builder.preview`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `theme.pagebuilder.use`]
+- **`GET /api/v1/captcha/generate`** (Rota Adı: `api.v1.get.captcha.generate`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/captcha/verify`** (Rota Adı: `api.v1.post.captcha.verify`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/categories`** (Rota Adı: `api.v1.get.categories`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/categories`** (Rota Adı: `api.v1.post.categories`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `category.create`]
+- **`DELETE /api/v1/categories/{id}`** (Rota Adı: `api.v1.delete.categories.id`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `category.delete`]
+- **`GET /api/v1/categories/{id}`** (Rota Adı: `api.v1.get.categories.id`, Kapsam: `api`) -> Hedef: `Closure`
+- **`PUT /api/v1/categories/{id}`** (Rota Adı: `api.v1.put.categories.id`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `category.edit`]
+- **`POST /api/v1/collections`** (Rota Adı: `api.v1.collections.create`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/collections`** (Rota Adı: `api.v1.collections.index`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/collections/users/{userId}`** (Rota Adı: `api.v1.collections.user`, Kapsam: `api`) -> Hedef: `Closure`
+- **`DELETE /api/v1/collections/{id}`** (Rota Adı: `api.v1.collections.delete`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/collections/{id}`** (Rota Adı: `api.v1.collections.show`, Kapsam: `api`) -> Hedef: `Closure`
+- **`PUT /api/v1/collections/{id}`** (Rota Adı: `api.v1.collections.update`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/collections/{id}/duplicate`** (Rota Adı: `api.v1.collections.duplicate`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/collections/{id}/items`** (Rota Adı: `api.v1.collections.add_item`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`PUT /api/v1/collections/{id}/items/reorder`** (Rota Adı: `api.v1.collections.reorder`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`DELETE /api/v1/collections/{id}/items/{mediaItemId}`** (Rota Adı: `api.v1.collections.remove_item`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/content-shield/analyze`** (Rota Adı: `api.v1.content_shield.analyze`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/content-shield/incidents/{id}/action`** (Rota Adı: `api.v1.content_shield.incidents.action`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/conversations`** (Rota Adı: `api.v1.get.conversations`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/conversations`** (Rota Adı: `api.v1.post.conversations`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/conversations/mark-all-read`** (Rota Adı: `api.v1.post.conversations.mark_all_read`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/conversations/unread-count`** (Rota Adı: `api.v1.get.conversations.unread_count`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/conversations/{id}/messages`** (Rota Adı: `api.v1.get.conversations.id.messages`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/conversations/{id}/messages`** (Rota Adı: `api.v1.post.conversations.id.messages`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/csrf-token`** (Rota Adı: `api.v1.csrf_token`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/decorations/banner`** (Rota Adı: `api.v1.decorations.banner`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/decorations/equip-frame`** (Rota Adı: `api.v1.decorations.equip_frame`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/decorations/frames`** (Rota Adı: `api.v1.decorations.frames`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/dm/conversations`** (Rota Adı: `api.v1.get.dm.conversations`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/dm/delete`** (Rota Adı: `api.v1.post.dm.delete`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/dm/delete/{id}`** (Rota Adı: `api.v1.post.dm.delete.id`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/dm/messages`** (Rota Adı: `api.v1.get.dm.messages`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/dm/messages/{id}`** (Rota Adı: `api.v1.get.dm.messages.id`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/dm/read`** (Rota Adı: `api.v1.post.dm.read`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/dm/read/{id}`** (Rota Adı: `api.v1.post.dm.read.id`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/dm/recipients`** (Rota Adı: `api.v1.get.dm.recipients`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/dm/seen`** (Rota Adı: `api.v1.post.dm.seen`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/dm/seen/{id}`** (Rota Adı: `api.v1.post.dm.seen.id`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/dm/send`** (Rota Adı: `api.v1.post.dm.send`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/dm/status/{id}`** (Rota Adı: `api.v1.get.dm.status.id`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/dm/typing`** (Rota Adı: `api.v1.post.dm.typing`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/dm/typing/{id}`** (Rota Adı: `api.v1.post.dm.typing.id`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/drafts/delete`** (Rota Adı: `api.v1.post.drafts.delete`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/drafts/get`** (Rota Adı: `api.v1.get.drafts`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/drafts/save`** (Rota Adı: `api.v1.post.drafts.save`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/emojis`** (Rota Adı: `api.v1.get.emojis`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/emotes/catalog`** (Rota Adı: `api.v1.emotes.catalog`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/emotes/search`** (Rota Adı: `api.v1.emotes.search`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/feed/discover`** (Rota Adı: `api.v1.get.feed.discover`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/feed/events`** (Rota Adı: `api.v1.post.feed.events`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/feed/feedback`** (Rota Adı: `api.v1.post.feed.feedback`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/forum-design/catalog`** (Rota Adı: `api.v1.get.forum-design.catalog`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `theme.customize`]
+- **`GET /api/v1/forum-design/drafts`** (Rota Adı: `api.v1.get.forum-design.drafts`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `theme.customize`]
+- **`POST /api/v1/forum-design/drafts`** (Rota Adı: `api.v1.post.forum-design.drafts`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `theme.customize`]
+- **`GET /api/v1/forum-design/drafts/{id}`** (Rota Adı: `api.v1.get.forum-design.drafts.show`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `theme.customize`]
+- **`PUT /api/v1/forum-design/drafts/{id}`** (Rota Adı: `api.v1.put.forum-design.drafts.update`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `theme.customize`]
+- **`POST /api/v1/forum-design/drafts/{id}/preview`** (Rota Adı: `api.v1.post.forum-design.drafts.preview`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `theme.customize`]
+- **`POST /api/v1/forum-design/drafts/{id}/publish`** (Rota Adı: `api.v1.post.forum-design.drafts.publish`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `theme.pagebuilder.publish`]
+- **`POST /api/v1/forum-design/preview-fragment`** (Rota Adı: `api.v1.post.forum-design.preview-fragment`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `theme.customize`]
+- **`GET /api/v1/forum-design/releases`** (Rota Adı: `api.v1.get.forum-design.releases`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `theme.customize`]
+- **`POST /api/v1/forum-design/releases/{id}/restore-draft`** (Rota Adı: `api.v1.post.forum-design.releases.restore-draft`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `theme.customize`]
+- **`POST /api/v1/library`** (Rota Adı: `api.v1.library.add`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/library`** (Rota Adı: `api.v1.library.index`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/library/stats`** (Rota Adı: `api.v1.library.stats`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/library/users/{userId}`** (Rota Adı: `api.v1.library.user`, Kapsam: `api`) -> Hedef: `Closure`
+- **`DELETE /api/v1/library/{id}`** (Rota Adı: `api.v1.library.delete`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`PUT|POST /api/v1/library/{id}`** (Rota Adı: `api.v1.library.update`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/lists`** (Rota Adı: `api.v1.lists.index`, Kapsam: `api`) -> Hedef: `Closure`
+- **`PUT /api/v1/lists/{kind}/{id}/like`** (Rota Adı: `api.v1.lists.like`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`DELETE /api/v1/lists/{kind}/{id}/like`** (Rota Adı: `api.v1.lists.unlike`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/maintenance/bypass`** (Rota Adı: `api.v1.post.maintenance.bypass`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/maintenance/status`** (Rota Adı: `api.v1.get.maintenance.status`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/mal/link`** (Rota Adı: `api.v1.mal.link`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/mal/profile/{id}`** (Rota Adı: `api.v1.mal.profile`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/mal/sync`** (Rota Adı: `api.v1.mal.sync`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/markdown/preview`** (Rota Adı: `api.v1.post.markdown.preview`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/media/import`** (Rota Adı: `api.v1.media.import`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/media/search`** (Rota Adı: `api.v1.media.search`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/media/{id}`** (Rota Adı: `api.v1.media.details`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/migration/analyze`** (Rota Adı: `api.v1.post.migration.analyze`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `migration.manage`]
+- **`POST /api/v1/migration/runs`** (Rota Adı: `api.v1.post.migration.runs`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `migration.manage`]
+- **`POST /api/v1/migration/runs/{uuid}/cutover`** (Rota Adı: `api.v1.post.migration.runs.uuid.cutover`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `migration.manage`]
+- **`POST /api/v1/migration/runs/{uuid}/rollback`** (Rota Adı: `api.v1.post.migration.runs.uuid.rollback`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `migration.manage`]
+- **`POST /api/v1/migration/runs/{uuid}/selection`** (Rota Adı: `api.v1.post.migration.runs.uuid.selection`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `migration.manage`]
+- **`POST /api/v1/migration/runs/{uuid}/start`** (Rota Adı: `api.v1.post.migration.runs.uuid.start`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `migration.manage`]
+- **`GET /api/v1/migration/runs/{uuid}/status`** (Rota Adı: `api.v1.get.migration.runs.uuid.status`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `migration.manage`]
+- **`POST /api/v1/migration/runs/{uuid}/validate`** (Rota Adı: `api.v1.post.migration.runs.uuid.validate`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `migration.manage`]
+- **`POST /api/v1/moderation/ai/check`** (Rota Adı: `api.v1.moderation.ai.check`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/moderation/ai/feedback`** (Rota Adı: `api.v1.moderation.ai.feedback`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/moderation/ai/quarantine`** (Rota Adı: `api.v1.moderation.ai.quarantine`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/moderation/ai/quarantine/resolve`** (Rota Adı: `api.v1.moderation.ai.quarantine.resolve`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/newsletter/subscribe`** (Rota Adı: `api.v1.newsletter.subscribe`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/newsletter/unsubscribe/{token}`** (Rota Adı: `api.v1.newsletter.unsubscribe`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/notifications`** (Rota Adı: `api.v1.get.notifications`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/notifications/mark-all-read`** (Rota Adı: `api.v1.post.notifications.mark_all_read`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/notifications/preferences`** (Rota Adı: `api.v1.get.notifications.preferences`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/notifications/preferences`** (Rota Adı: `api.v1.post.notifications.preferences`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/notifications/unread-count`** (Rota Adı: `api.v1.get.notifications.unread_count`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/notifications/{id}/read`** (Rota Adı: `api.v1.post.notifications.id.read`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/polls/{id}`** (Rota Adı: `api.v1.get.polls.id`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/polls/{id}/results`** (Rota Adı: `api.v1.get.polls.id.results`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/polls/{id}/vote`** (Rota Adı: `api.v1.post.polls.id.vote`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`DELETE /api/v1/posts/{id}`** (Rota Adı: `api.v1.delete.posts.id`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/posts/{id}`** (Rota Adı: `api.v1.get.posts.id`, Kapsam: `api`) -> Hedef: `Closure`
+- **`PUT /api/v1/posts/{id}`** (Rota Adı: `api.v1.put.posts.id`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/posts/{id}/reactions`** (Rota Adı: `api.v1.get.posts.id.reactions`, Kapsam: `api`) -> Hedef: `Closure`
+- **`DELETE /api/v1/posts/{id}/reactions/{type}`** (Rota Adı: `api.v1.delete.posts.id.reactions.type`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `post.react`]
+- **`PUT /api/v1/posts/{id}/reactions/{type}`** (Rota Adı: `api.v1.put.posts.id.reactions.type`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `post.react`]
+- **`GET /api/v1/posts/{id}/revisions`** (Rota Adı: `api.v1.get.posts.id.revisions`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/posts/{id}/revisions/{revId}`** (Rota Adı: `api.v1.get.posts.id.revisions.rev_id`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/posts/{postId}/vote`** (Rota Adı: `api.v1.post.posts.post_id.vote`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/profile/{id}/ban`** (Rota Adı: `api.v1.post.profile.ban`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/profile/{id}/change-role`** (Rota Adı: `api.v1.post.profile.change_role`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/profile/{id}/moderation-info`** (Rota Adı: `api.v1.get.profile.moderation_info`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/profile/{id}/revoke-ban/{banId}`** (Rota Adı: `api.v1.post.profile.revoke_ban`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/profile/{id}/revoke-warning/{warningId}`** (Rota Adı: `api.v1.post.profile.revoke_warning`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/profile/{id}/warn`** (Rota Adı: `api.v1.post.profile.warn`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/push/key`** (Rota Adı: `api.v1.get.push.key`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/push/subscribe`** (Rota Adı: `api.v1.post.push.subscribe`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/push/unsubscribe`** (Rota Adı: `api.v1.post.push.unsubscribe`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/pwa/cache-manifest`** (Rota Adı: `api.v1.pwa.cache_manifest`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/pwa/storage-stats`** (Rota Adı: `api.v1.pwa.storage_stats`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/pwa/sync`** (Rota Adı: `api.v1.pwa.sync`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/realtime/events/{channel}`** (Rota Adı: `api.v1.get.realtime.events`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/realtime/stream/{channel}`** (Rota Adı: `api.v1.get.realtime.stream`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/realtime/typing`** (Rota Adı: `api.v1.post.realtime.typing`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/reports`** (Rota Adı: `api.v1.post.reports`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/reputation-store`** (Rota Adı: `api.v1.get.reputation_store`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/reputation-store/items/{id}/purchase`** (Rota Adı: `api.v1.post.reputation_store.purchase`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/reputation/balance`** (Rota Adı: `api.v1.get.reputation.balance`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/reputation/purchase`** (Rota Adı: `api.v1.post.reputation.purchase`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/search/instant`** (Rota Adı: `api.v1.get.search.instant`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/season-hub/calendar.ics`** (Rota Adı: `api.v1.season_hub.calendar_ics`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/season-hub/current`** (Rota Adı: `api.v1.season_hub.current`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/season-hub/schedule`** (Rota Adı: `api.v1.season_hub.schedule`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/season-hub/watchlist`** (Rota Adı: `api.v1.season_hub.watchlist.get`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/season-hub/watchlist`** (Rota Adı: `api.v1.season_hub.watchlist.update`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/security/sessions`** (Rota Adı: `api.v1.get.security.sessions`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`DELETE /api/v1/security/sessions/{hash}`** (Rota Adı: `api.v1.delete.security.sessions.hash`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/social/avatar/preset`** (Rota Adı: `api.v1.post.social.avatar.preset`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/social/avatar/upload`** (Rota Adı: `api.v1.post.social.avatar.upload`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/social/birthday`** (Rota Adı: `api.v1.post.social.birthday`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`PUT|POST /api/v1/social/cover`** (Rota Adı: `api.v1.put.social.cover`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/social/cover/preset`** (Rota Adı: `api.v1.post.social.cover.preset`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/social/cover/upload`** (Rota Adı: `api.v1.post.social.cover.upload`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/social/follow/{id}`** (Rota Adı: `api.v1.post.social.follow`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/social/followers/{id}`** (Rota Adı: `api.v1.get.social.followers`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/social/following/{id}`** (Rota Adı: `api.v1.get.social.following`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/social/friend-accept/{id}`** (Rota Adı: `api.v1.post.social.friend_accept`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/social/friend-reject/{id}`** (Rota Adı: `api.v1.post.social.friend_reject`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/social/friend-remove/{id}`** (Rota Adı: `api.v1.post.social.friend_remove`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/social/friend-request/{id}`** (Rota Adı: `api.v1.post.social.friend_request`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/social/friends/{id}`** (Rota Adı: `api.v1.get.social.friends`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/social/media/presets`** (Rota Adı: `api.v1.get.social.media.presets`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/social/pending-requests`** (Rota Adı: `api.v1.get.social.pending_requests`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/social/privacy`** (Rota Adı: `api.v1.get.social.privacy`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/social/privacy`** (Rota Adı: `api.v1.post.social.privacy`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/social/relationship/{id}`** (Rota Adı: `api.v1.get.social.relationship`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/social/unfollow/{id}`** (Rota Adı: `api.v1.post.social.unfollow`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/social/visitors/{id}`** (Rota Adı: `api.v1.get.social.visitors`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/tags`** (Rota Adı: `api.v1.get.tags`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/tags`** (Rota Adı: `api.v1.post.tags`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `category.create`]
+- **`POST /api/v1/telemetry/web-vitals`** (Rota Adı: `api.v1.post.telemetry.web_vitals`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/theme/available`** (Rota Adı: `api.v1.get.theme.available`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/theme/compile`** (Rota Adı: `api.v1.post.theme.compile`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `theme.install`]
+- **`GET /api/v1/theme/customize`** (Rota Adı: `api.v1.get.theme.customize`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `theme.customize`]
+- **`POST /api/v1/theme/customize`** (Rota Adı: `api.v1.post.theme.customize`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `theme.customize`]
+- **`POST /api/v1/theme/license/verify`** (Rota Adı: `api.v1.post.theme.license.verify`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `theme.install`]
+- **`GET /api/v1/theme/live-sync`** (Rota Adı: `api.v1.get.theme.live.sync`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `theme.customize`]
+- **`GET /api/v1/theme/marketplace`** (Rota Adı: `api.v1.get.theme.marketplace`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/theme/presets`** (Rota Adı: `api.v1.get.theme.presets`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/theme/presets/apply`** (Rota Adı: `api.v1.post.theme.presets.apply`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `theme.customize`]
+- **`POST /api/v1/theme/reset`** (Rota Adı: `api.v1.post.theme.reset`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `theme.customize`]
+- **`POST /api/v1/theme/switch`** (Rota Adı: `api.v1.post.theme.switch`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `theme.customize`]
+- **`GET /api/v1/threads`** (Rota Adı: `api.v1.get.threads`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/threads`** (Rota Adı: `api.v1.post.threads`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`DELETE /api/v1/threads/{id}`** (Rota Adı: `api.v1.delete.threads.id`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/threads/{id}`** (Rota Adı: `api.v1.get.threads.id`, Kapsam: `api`) -> Hedef: `Closure`
+- **`PUT /api/v1/threads/{id}`** (Rota Adı: `api.v1.put.threads.id`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/threads/{id}/live-vote`** (Rota Adı: `api.v1.post.threads.id.live_vote`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/threads/{id}/lock`** (Rota Adı: `api.v1.post.threads.id.lock`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `thread.lock`]
+- **`GET /api/v1/threads/{id}/offline`** (Rota Adı: `api.v1.get.threads.offline`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/threads/{id}/pin`** (Rota Adı: `api.v1.post.threads.id.pin`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `thread.pin`]
+- **`DELETE /api/v1/threads/{id}/presence`** (Rota Adı: `api.v1.delete.threads.id.presence`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/threads/{id}/presence`** (Rota Adı: `api.v1.post.threads.id.presence`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/threads/{id}/typing`** (Rota Adı: `api.v1.post.threads.id.typing`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/threads/{threadId}/bookmark`** (Rota Adı: `api.v1.post.threads.thread_id.bookmark`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`DELETE /api/v1/threads/{threadId}/poll`** (Rota Adı: `api.v1.delete.threads.id.poll`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/threads/{threadId}/poll`** (Rota Adı: `api.v1.get.threads.id.poll`, Kapsam: `api`) -> Hedef: `Closure`
+- **`PATCH /api/v1/threads/{threadId}/poll`** (Rota Adı: `api.v1.patch.threads.id.poll`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/threads/{threadId}/poll`** (Rota Adı: `api.v1.post.threads.id.poll`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/threads/{threadId}/poll/close`** (Rota Adı: `api.v1.post.threads.id.poll.close`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/threads/{threadId}/poll/reopen`** (Rota Adı: `api.v1.post.threads.id.poll.reopen`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/threads/{threadId}/posts`** (Rota Adı: `api.v1.get.threads.thread_id.posts`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/threads/{threadId}/posts`** (Rota Adı: `api.v1.post.threads.thread_id.posts`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/threads/{threadId}/ratings`** (Rota Adı: `api.v1.get.threads.thread_id.ratings`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/threads/{threadId}/ratings`** (Rota Adı: `api.v1.post.threads.thread_id.ratings`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/threads/{threadId}/subscribe`** (Rota Adı: `api.v1.post.threads.thread_id.subscribe`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/threads/{threadId}/subscription`** (Rota Adı: `api.v1.get.threads.thread_id.subscription`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`PUT /api/v1/threads/{threadId}/subscription`** (Rota Adı: `api.v1.put.threads.thread_id.subscription`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/threads/{threadId}/vote`** (Rota Adı: `api.v1.post.threads.thread_id.vote`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/tier-lists`** (Rota Adı: `api.v1.tierlists.create`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/tier-lists`** (Rota Adı: `api.v1.tierlists.index`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/tier-lists/users/{userId}`** (Rota Adı: `api.v1.tierlists.user`, Kapsam: `api`) -> Hedef: `Closure`
+- **`DELETE /api/v1/tier-lists/{id}`** (Rota Adı: `api.v1.tierlists.delete`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/tier-lists/{id}`** (Rota Adı: `api.v1.tierlists.show`, Kapsam: `api`) -> Hedef: `Closure`
+- **`PUT|POST /api/v1/tier-lists/{id}`** (Rota Adı: `api.v1.tierlists.update`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/tier-lists/{id}/duplicate`** (Rota Adı: `api.v1.tierlists.duplicate`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/tier-templates`** (Rota Adı: `api.v1.templates.create`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/tier-templates`** (Rota Adı: `api.v1.templates.index`, Kapsam: `api`) -> Hedef: `Closure`
+- **`DELETE /api/v1/tier-templates/{id}`** (Rota Adı: `api.v1.templates.delete`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/tier-templates/{id}`** (Rota Adı: `api.v1.templates.show`, Kapsam: `api`) -> Hedef: `Closure`
+- **`PUT /api/v1/tier-templates/{id}`** (Rota Adı: `api.v1.templates.update`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/tier-templates/{id}/approve`** (Rota Adı: `api.v1.templates.approve`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `system.admin_access`]
+- **`POST /api/v1/tier-templates/{id}/reject`** (Rota Adı: `api.v1.templates.reject`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `system.admin_access`]
+- **`POST /api/v1/tier-templates/{id}/submit`** (Rota Adı: `api.v1.templates.submit`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/topics/similar`** (Rota Adı: `api.v1.get.topics.similar`, Kapsam: `api`) -> Hedef: `Closure`
+- **`DELETE /api/v1/translations/overrides`** (Rota Adı: `api.v1.delete.translations.overrides`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `theme.customize`]
+- **`GET /api/v1/translations/overrides`** (Rota Adı: `api.v1.get.translations.overrides`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `theme.customize`]
+- **`POST /api/v1/translations/overrides`** (Rota Adı: `api.v1.post.translations.overrides`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu] [İzin: `theme.customize`]
+- **`POST /api/v1/upload`** (Rota Adı: `api.v1.post.upload`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/uploads`** (Rota Adı: `api.v1.post.uploads`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/user-blocks`** (Rota Adı: `api.v1.get.user_blocks`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/user-blocks`** (Rota Adı: `api.v1.post.user_blocks`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`DELETE /api/v1/user-blocks/{id}`** (Rota Adı: `api.v1.delete.user_blocks.id`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`DELETE /api/v1/user/avatar`** (Rota Adı: `api.v1.delete.user.avatar`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`DELETE /api/v1/user/cover`** (Rota Adı: `api.v1.delete.user.cover`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/user/email-change/cancel`** (Rota Adı: `api.v1.post.user.email_change.cancel`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/user/email-change/request`** (Rota Adı: `api.v1.post.user.email_change.request`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/user/email-change/resend`** (Rota Adı: `api.v1.post.user.email_change.resend`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/user/feed-preferences`** (Rota Adı: `api.v1.get.user.feed-preferences`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`PUT /api/v1/user/feed-preferences`** (Rota Adı: `api.v1.put.user.feed-preferences`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`POST /api/v1/user/feed-preferences/reset-learning`** (Rota Adı: `api.v1.post.user.feed-preferences.reset-learning`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`PUT /api/v1/user/password`** (Rota Adı: `api.v1.put.user.password`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`PATCH /api/v1/user/profile`** (Rota Adı: `api.v1.patch.user.profile`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/user/theme-preferences`** (Rota Adı: `api.v1.get.user.theme.preferences`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`PUT /api/v1/user/theme-preferences`** (Rota Adı: `api.v1.put.user.theme.preferences`, Kapsam: `api`) -> Hedef: `Closure` [Kimlik Doğrulama Zorunlu]
+- **`GET /api/v1/users/mention-search`** (Rota Adı: `api.v1.get.users.mention_search`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/users/{userId}/activities`** (Rota Adı: `api.v1.get.users.activities`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/users/{userId}/badges`** (Rota Adı: `api.v1.get.users.user_id.badges`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/users/{userId}/badges/progress`** (Rota Adı: `api.v1.get.users.user_id.badges.progress`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/warnings/issue`** (Rota Adı: `api.v1.post.warnings.issue`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/warnings/reasons`** (Rota Adı: `api.v1.get.warnings.reasons`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/warnings/revoke/{id}`** (Rota Adı: `api.v1.post.warnings.revoke`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v1/warnings/user/{id}`** (Rota Adı: `api.v1.get.warnings.user`, Kapsam: `api`) -> Hedef: `Closure`
+- **`POST /api/v1/webhooks/inbound-reply`** (Rota Adı: `api.v1.post.webhooks.inbound_reply`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /api/v2/version`** (Rota Adı: `api.v2.get.version`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /assets/{path:.*}`** (Rota Adı: `static.assets`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /attachments/private/{id}/download`** (Rota Adı: `attachments.private.download`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /attachments/{id}/download`** (Rota Adı: `api.attachments.download`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /attachments/{id}/image/{variant}`** (Rota Adı: `attachments.image`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /auth/oauth/{provider}`** (Rota Adı: `auth.oauth.redirect`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /auth/oauth/{provider}/callback`** (Rota Adı: `auth.oauth.callback`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /blog`** (Rota Adı: `blog.index`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /blog/duzenle/{id}`** (Rota Adı: `blog.author.edit`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /blog/etiket/{slug}`** (Rota Adı: `blog.tag`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /blog/kategori/{slug}`** (Rota Adı: `blog.category`, Kapsam: `web`) -> Hedef: `Closure`
+- **`POST /blog/kaydet`** (Rota Adı: `blog.author.save`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /blog/media/{id}`** (Rota Adı: `blog.media`, Kapsam: `web`) -> Hedef: `Closure`
+- **`POST /blog/onaya-gonder/{id}`** (Rota Adı: `blog.author.submit`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /blog/yazar/{id}`** (Rota Adı: `blog.author`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /blog/yazi/{slug}`** (Rota Adı: `blog.show`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /blog/yazilarim`** (Rota Adı: `blog.author.my_posts`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /blog/yeni`** (Rota Adı: `blog.author.create`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /bookmarks`** (Rota Adı: `bookmarks.index`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /categories`** (Rota Adı: `categories.index`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /categories/{id}`** (Rota Adı: `categories.show`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /collections`** (Rota Adı: `media.collections`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /collections/{id}`** (Rota Adı: `media.collections.show`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /discover`** (Rota Adı: `discovery.index`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /feed`** (Rota Adı: `feed.index`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /feed/category/{slug}`** (Rota Adı: `feed.category`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /feed/rss`** (Rota Adı: `feed.rss`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /feed/thread/{id}`** (Rota Adı: `feed.thread`, Kapsam: `web`) -> Hedef: `Closure`
+- **`POST /forgot-password`** (Rota Adı: `password.email`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /forgot-password`** (Rota Adı: `password.request`, Kapsam: `web`) -> Hedef: `Closure`
+- **`POST|GET /graphql`** (Rota Adı: `graphql`, Kapsam: `api`) -> Hedef: `Closure`
+- **`GET /healthz`** (Rota Adı: `healthz`, Kapsam: `web`) -> Hedef: `Closure`
+- **`POST /impersonation/leave`** (Rota Adı: `impersonation.leave`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /leaderboard`** (Rota Adı: `leaderboard.index`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /library`** (Rota Adı: `media.library`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /library/{username}`** (Rota Adı: `media.library.user`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /lists`** (Rota Adı: `media.lists.index`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /lists/mine`** (Rota Adı: `media.lists.mine`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /login`** (Rota Adı: `login`, Kapsam: `web`) -> Hedef: `Closure`
+- **`POST /login`** (Rota Adı: `login.post`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET|POST /logout`** (Rota Adı: `logout`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /media/catalog`** (Rota Adı: `media.catalog`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /messages`** (Rota Adı: `messages.index`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /metrics`** (Rota Adı: `metrics`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /moderation`** (Rota Adı: `moderation.dashboard`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.panel_access`]
+- **`GET /moderation/audit`** (Rota Adı: `moderation.audit`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.view_audit`]
+- **`GET /moderation/bans`** (Rota Adı: `moderation.bans`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.panel_access`]
+- **`POST /moderation/bans`** (Rota Adı: `moderation.bans.store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.panel_access`]
+- **`POST /moderation/bans/{id}/revoke`** (Rota Adı: `moderation.bans.revoke`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.panel_access`]
+- **`GET /moderation/posts`** (Rota Adı: `moderation.posts`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.panel_access`]
+- **`POST /moderation/posts/batch`** (Rota Adı: `moderation.posts.batch`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.panel_access`]
+- **`POST /moderation/posts/{id}/delete`** (Rota Adı: `moderation.posts.delete`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.delete_post`]
+- **`GET /moderation/posts/{id}/edit`** (Rota Adı: `moderation.posts.edit`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.edit_post`]
+- **`POST /moderation/posts/{id}/edit`** (Rota Adı: `moderation.posts.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.edit_post`]
+- **`POST /moderation/posts/{id}/restore`** (Rota Adı: `moderation.posts.restore`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.delete_post`]
+- **`GET /moderation/reports`** (Rota Adı: `moderation.reports`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.panel_access`]
+- **`GET /moderation/reports/{id}`** (Rota Adı: `moderation.reports.show`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.panel_access`]
+- **`POST /moderation/reports/{id}`** (Rota Adı: `moderation.reports.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.panel_access`]
+- **`GET /moderation/threads`** (Rota Adı: `moderation.threads`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.panel_access`]
+- **`POST /moderation/threads/batch`** (Rota Adı: `moderation.threads.batch`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.panel_access`]
+- **`POST /moderation/threads/{id}/delete`** (Rota Adı: `moderation.threads.delete`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.delete_thread`]
+- **`GET /moderation/threads/{id}/edit`** (Rota Adı: `moderation.threads.edit`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.edit_thread`]
+- **`POST /moderation/threads/{id}/edit`** (Rota Adı: `moderation.threads.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.edit_thread`]
+- **`POST /moderation/threads/{id}/move`** (Rota Adı: `moderation.threads.move`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.move_thread`]
+- **`POST /moderation/threads/{id}/restore`** (Rota Adı: `moderation.threads.restore`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.delete_thread`]
+- **`GET /moderation/warnings`** (Rota Adı: `moderation.warnings`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.warn_user`]
+- **`POST /moderation/warnings`** (Rota Adı: `moderation.warnings.store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.warn_user`]
+- **`POST /moderation/warnings/{id}/revoke`** (Rota Adı: `moderation.warnings.revoke`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `moderation.warn_user`]
+- **`GET /notifications`** (Rota Adı: `notifications.index`, Kapsam: `web`) -> Hedef: `Closure`
+- **`POST /notifications/mark-all-read`** (Rota Adı: `notifications.mark_all_read`, Kapsam: `web`) -> Hedef: `Closure`
+- **`POST /notifications/mark-read/{id}`** (Rota Adı: `notifications.mark_read`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /og/thread/{id}`** (Rota Adı: `og.thread`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /overview/fragment`** (Rota Adı: `forum_overview.fragment`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /pages/{slug}`** (Rota Adı: `custom_pages.show`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /readyz`** (Rota Adı: `readyz`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /register`** (Rota Adı: `register`, Kapsam: `web`) -> Hedef: `Closure`
+- **`POST /register`** (Rota Adı: `register.post`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET|POST /register/account`** (Rota Adı: `register.account`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET|POST /register/security`** (Rota Adı: `register.security`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /reset-password`** (Rota Adı: `password.reset`, Kapsam: `web`) -> Hedef: `Closure`
+- **`POST /reset-password`** (Rota Adı: `password.update`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /robots.txt`** (Rota Adı: `seo.robots`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /search`** (Rota Adı: `search.results`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /shop`** (Rota Adı: `shop.index`, Kapsam: `web`) -> Hedef: `Closure`
+- **`POST /shop/purchase/{id}`** (Rota Adı: `shop.purchase`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /sitemap.xml`** (Rota Adı: `seo.sitemap`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /subscriptions`** (Rota Adı: `subscriptions.index`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /themes/{path:.*}`** (Rota Adı: `static.themes`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /threads`** (Rota Adı: `threads.index`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /threads/create`** (Rota Adı: `threads.create`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `thread.create`]
+- **`POST /threads/create`** (Rota Adı: `threads.store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `thread.create`]
+- **`GET /threads/{id}/edit`** (Rota Adı: `threads.edit`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `thread.edit`]
+- **`POST /threads/{id}/edit`** (Rota Adı: `threads.update`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `thread.edit`]
+- **`POST /threads/{id}/summarize`** (Rota Adı: `threads.summarize`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /threads/{slug}`** (Rota Adı: `threads.show`, Kapsam: `web`) -> Hedef: `Closure`
+- **`POST /threads/{threadId}/reply`** (Rota Adı: `posts.store`, Kapsam: `web`) -> Hedef: `Closure` [İzin: `post.create`]
+- **`POST /threads/{threadId}/solution/{postId}`** (Rota Adı: `posts.accept_solution`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /tier-lists`** (Rota Adı: `media.tierlists`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /tier-lists/new`** (Rota Adı: `media.tierlists.new`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /tier-lists/{id}`** (Rota Adı: `media.tierlists.show`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /tier-lists/{id}/edit`** (Rota Adı: `media.tierlists.edit`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /tier-templates`** (Rota Adı: `media.templates`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /tier-templates/new`** (Rota Adı: `media.templates.new`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /tier-templates/{id}/edit`** (Rota Adı: `media.templates.edit`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /u/{username}-{id}`** (Rota Adı: `user.profile`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /user/email-change/confirm/{token}`** (Rota Adı: `user.email_change.confirm`, Kapsam: `web`) -> Hedef: `Closure`
+- **`POST /user/email-change/confirm/{token}`** (Rota Adı: `user.email_change.confirm.post`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /user/sessions`** (Rota Adı: `user.sessions.index`, Kapsam: `web`) -> Hedef: `Closure`
+- **`POST /user/sessions/destroy-others`** (Rota Adı: `user.sessions.destroy_others`, Kapsam: `web`) -> Hedef: `Closure`
+- **`POST /user/sessions/destroy/{id}`** (Rota Adı: `user.sessions.destroy`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /user/settings`** (Rota Adı: `user.settings.index`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /user/settings/appearance`** (Rota Adı: `user.settings.appearance`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /user/settings/friends`** (Rota Adı: `user.settings.friends`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /user/settings/general`** (Rota Adı: `user.settings.general`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /user/settings/preferences`** (Rota Adı: `user.settings.preferences`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /user/settings/privacy`** (Rota Adı: `user.settings.privacy`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /user/settings/security`** (Rota Adı: `user.settings.security`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /verification-notice`** (Rota Adı: `verification.notice`, Kapsam: `web`) -> Hedef: `Closure`
+- **`POST /verification-resend`** (Rota Adı: `verification.resend`, Kapsam: `web`) -> Hedef: `Closure`
+- **`POST /verify-email/{token}`** (Rota Adı: `verification.confirm`, Kapsam: `web`) -> Hedef: `Closure`
+- **`GET /verify-email/{token}`** (Rota Adı: `verification.show`, Kapsam: `web`) -> Hedef: `Closure`
+
+---

@@ -69,14 +69,30 @@ final class AppBootCoordinator
 
         $compiledSnapshot = $this->coordinator->getCompiledSnapshot();
         $selectedTheme = $compiledSnapshot?->getSelectedTheme() ?? \App\View\Theme\ThemeManifest::BASE_ID;
+        if (
+            $selectedTheme === \App\View\Theme\ThemeManifest::BASE_ID
+            && $stateRepo instanceof \Framework\Adapter\State\DatabaseExtensionStateStore
+            && $container->hasBindingOrInstance(\App\Application\Contracts\ThemeSelectionRepositoryInterface::class)
+        ) {
+            $selectionRepo = $container->get(\App\Application\Contracts\ThemeSelectionRepositoryInterface::class);
+            if ($selectionRepo instanceof \App\Infrastructure\Persistence\DatabaseExtensionSelectionRepository) {
+                $persistedTheme = $selectionRepo->getSelectedTheme();
+                if ($persistedTheme !== null && $persistedTheme !== '') {
+                    $selectedTheme = $persistedTheme;
+                }
+            }
+        }
         $selectedManifest = $compiledSnapshot?->getManifest($selectedTheme);
         $themeData = $selectedManifest?->getTheme();
         $selectedSlug = is_array($themeData) && is_string($themeData['slug'] ?? null)
             ? (string)$themeData['slug']
             : (str_starts_with($selectedTheme, 'theme_') ? substr($selectedTheme, 6) : $selectedTheme);
         $themeManager = new \App\View\ThemeManager($selectedSlug);
-        if ($themeManager->getThemeManifest($selectedSlug) === null) {
+        $resolvedManifest = $themeManager->getThemeManifest($selectedSlug);
+        if ($resolvedManifest === null) {
             $themeManager = new \App\View\ThemeManager();
+        } else {
+            $themeManager->setActiveTheme($resolvedManifest->slug);
         }
         $previewToken = $_GET['theme_preview'] ?? ($GLOBALS['_GET']['theme_preview'] ?? null);
         if (is_string($previewToken) && $previewToken !== '') {

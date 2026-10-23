@@ -19,8 +19,8 @@ class BookmarkApiController extends ApiController
         ?BookmarkRepositoryInterface $bookmarks = null,
         ?Translator $translator = null
     ) {
-        $this->bookmarks = $bookmarks ?? app(BookmarkRepositoryInterface::class);
-        $this->translator = $translator ?? app(Translator::class);
+        $this->bookmarks = $bookmarks ?? $this->resolveService(BookmarkRepositoryInterface::class);
+        $this->translator = $translator ?? $this->resolveService(Translator::class);
     }
 
     public function toggle(Psr7Request $request, int $threadId): Psr7Response

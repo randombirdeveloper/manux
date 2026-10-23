@@ -109,8 +109,8 @@ final class ForumRepositoryRegistrar
 
         $context->singleton(\App\Modules\Forum\Application\Service\ThreadDenormalizationService::class, function () use ($context) {
             return new \App\Modules\Forum\Application\Service\ThreadDenormalizationService(
-                $context->has(\App\Domain\Repositories\ThreadRepositoryInterface::class) ? $context->get(\App\Domain\Repositories\ThreadRepositoryInterface::class) : null,
-                $context->has(\App\Domain\Repositories\PostRepositoryInterface::class) ? $context->get(\App\Domain\Repositories\PostRepositoryInterface::class) : null,
+                $context->has(ThreadRepositoryInterface::class) ? $context->get(ThreadRepositoryInterface::class) : null,
+                $context->has(PostRepositoryInterface::class) ? $context->get(PostRepositoryInterface::class) : null,
                 $context->get(CategoryRepositoryInterface::class),
                 $context->get(EntityStoreInterface::class)
             );
@@ -126,8 +126,8 @@ final class ForumRepositoryRegistrar
 
         $context->singleton(\App\Modules\Forum\Application\Service\ThreadTypeAndFieldService::class, function () use ($context) {
             return new \App\Modules\Forum\Application\Service\ThreadTypeAndFieldService(
-                $context->has(\App\Domain\Repositories\ThreadRepositoryInterface::class) ? $context->get(\App\Domain\Repositories\ThreadRepositoryInterface::class) : null,
-                $context->has(\App\Domain\Repositories\PostRepositoryInterface::class) ? $context->get(\App\Domain\Repositories\PostRepositoryInterface::class) : null,
+                $context->has(ThreadRepositoryInterface::class) ? $context->get(ThreadRepositoryInterface::class) : null,
+                $context->has(PostRepositoryInterface::class) ? $context->get(PostRepositoryInterface::class) : null,
                 $context->get(EntityStoreInterface::class)
             );
         });
@@ -138,7 +138,7 @@ final class ForumRepositoryRegistrar
 
         $context->singleton(\App\Modules\Forum\Application\Service\ThreadViewBufferService::class, function () use ($context) {
             return new \App\Modules\Forum\Application\Service\ThreadViewBufferService(
-                $context->has(\App\Domain\Repositories\ThreadRepositoryInterface::class) ? $context->get(\App\Domain\Repositories\ThreadRepositoryInterface::class) : null,
+                $context->has(ThreadRepositoryInterface::class) ? $context->get(ThreadRepositoryInterface::class) : null,
                 $context->get(EntityStoreInterface::class)
             );
         });
@@ -149,6 +149,30 @@ final class ForumRepositoryRegistrar
 
         $context->singleton(\App\Modules\Forum\Application\Service\MultiQuoteService::class, function () {
             return new \App\Modules\Forum\Application\Service\MultiQuoteService();
+        });
+
+        $context->singleton(\App\Domain\Repositories\ReadPositionRepositoryInterface::class, function () use ($context) {
+            return new \App\Infrastructure\Persistence\EntityManagerReadPositionRepository(
+                $context->has(EntityStoreInterface::class) ? $context->get(EntityStoreInterface::class) : null
+            );
+        });
+
+        $context->singleton(\App\Domain\Repositories\CategoryModeratorRepositoryInterface::class, function () use ($context) {
+            return new \App\Infrastructure\Persistence\EntityManagerCategoryModeratorRepository(
+                $context->has(EntityStoreInterface::class) ? $context->get(EntityStoreInterface::class) : null
+            );
+        });
+
+        $context->singleton(\App\Domain\Repositories\BookmarkRepositoryInterface::class, function () use ($context) {
+            return new \App\Infrastructure\Persistence\EntityManagerBookmarkRepository(
+                $context->has(EntityStoreInterface::class) ? $context->get(EntityStoreInterface::class) : null
+            );
+        });
+
+        $context->singleton(\App\Domain\Repositories\SubscriptionRepositoryInterface::class, function () use ($context) {
+            return new \App\Infrastructure\Persistence\EntityManagerSubscriptionRepository(
+                $context->has(EntityStoreInterface::class) ? $context->get(EntityStoreInterface::class) : null
+            );
         });
     }
 }

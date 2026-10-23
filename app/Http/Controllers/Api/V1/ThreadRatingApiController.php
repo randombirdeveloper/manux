@@ -26,10 +26,10 @@ class ThreadRatingApiController extends ApiController
         ?ThreadRatingRepositoryInterface $ratings = null,
         ?Translator $translator = null
     ) {
-        $this->handler = $handler ?? (function_exists('app') && app()->has(RateThreadHandler::class) ? app(RateThreadHandler::class) : new RateThreadHandler());
-        $this->threads = $threads ?? app(ThreadRepositoryInterface::class);
-        $this->ratings = $ratings ?? app(ThreadRatingRepositoryInterface::class);
-        $this->translator = $translator ?? app(Translator::class);
+        $this->handler = $handler ?? ($this->resolveOptionalService(RateThreadHandler::class) ?: new RateThreadHandler());
+        $this->threads = $threads ?? $this->resolveService(ThreadRepositoryInterface::class);
+        $this->ratings = $ratings ?? $this->resolveService(ThreadRatingRepositoryInterface::class);
+        $this->translator = $translator ?? $this->resolveService(Translator::class);
     }
 
     public function rate(Psr7Request $request, int $threadId): Psr7Response

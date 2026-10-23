@@ -5,6 +5,8 @@
 
     RewriteEngine On
 
+    RewriteRule (^|/)\. - [F,L]
+    RewriteRule ^(uploads|assets/uploads|storage/uploads)/.*\.(php|phtml|php3|php4|php5|php7|php8|phar|phps|pht|pgif|shtml|inc)$ - [F,L,NC]
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
     RewriteCond %{REQUEST_FILENAME} !-d

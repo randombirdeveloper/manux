@@ -4,142 +4,183 @@ declare(strict_types=1);
 
 namespace App\Plugins\MediaLibraryPlugin\Infrastructure\Persistence;
 
+use App\Database\Query\Expression;
+use App\Database\Query\QueryBuilder;
 use App\Plugins\MediaLibraryPlugin\Application\DTOs\MediaListDiscoveryFilters;
 
 final class MediaListDiscoveryQueryBuilder
 {
-    public static function buildWhere(
+    public static function applyWhere(
+        QueryBuilder $qb,
         MediaListDiscoveryFilters $filters,
         int $viewerUserId,
         ?int $ownerUserId,
         string $tenantId,
         bool $tierListsAvailable
-    ): array {
-        $where = [
-            'idx.tenant_id = :tenant_id',
-            'u.id IS NOT NULL',
-        ];
-
-        $params = [
-            'tenant_id' => $tenantId,
-        ];
+    ): void {
+        $qb->where('idx.tenant_id', '=', $tenantId)
+           ->whereNotNull('u.id');
 
         if ($ownerUserId !== null) {
-            $where[] = 'idx.owner_user_id = :owner_user_id';
-            $params['owner_user_id'] = $ownerUserId;
+            $qb->where('idx.owner_user_id', '=', $ownerUserId);
         } else {
-            $where[] = "idx.visibility != 'private'";
-            $where[] = 'u.deleted_at IS NULL';
-            $where[] = '(u.status = 1 OR u.is_active = 1)';
+            $qb->where('idx.visibility', '!=', 'private')
+               ->whereNull('u.deleted_at')
+               ->where(function (QueryBuilder $q): void {
+                   $q->where('u.status', '=', 1)->orWhere('u.is_active', '=', 1);
+               });
         }
 
         if ($filters->getKind() === 'collection') {
-            $where[] = "idx.list_kind = 'collection'";
+            $qb->where('idx.list_kind', '=', 'collection');
         } elseif ($filters->getKind() === 'tier') {
-            $where[] = "idx.list_kind = 'tier'";
+            $qb->where('idx.list_kind', '=', 'tier');
         } elseif (!$tierListsAvailable) {
-            $where[] = "idx.list_kind = 'collection'";
+            $qb->where('idx.list_kind', '=', 'collection');
         }
 
         if ($filters->getMediaProfile() === 'anime') {
-            $where[] = 'idx.anime_count > idx.manga_count';
+            $qb->whereColumn('idx.anime_count', '>', 'idx.manga_count');
         } elseif ($filters->getMediaProfile() === 'manga') {
-            $where[] = 'idx.manga_count > idx.anime_count';
+            $qb->whereColumn('idx.manga_count', '>', 'idx.anime_count');
         } elseif ($filters->getMediaProfile() === 'mixed') {
-            $where[] = 'idx.anime_count = idx.manga_count AND idx.anime_count > 0';
+            $qb->whereColumn('idx.anime_count', '=', 'idx.manga_count')
+               ->where('idx.anime_count', '>', 0);
         } elseif ($filters->getMediaProfile() === 'empty') {
-            $where[] = 'idx.anime_count = 0 AND idx.manga_count = 0';
+            $qb->where('idx.anime_count', '=', 0)
+               ->where('idx.manga_count', '=', 0);
         }
 
         if ($filters->getVisibility() === 'public') {
-            $where[] = "idx.visibility = 'public'";
+            $qb->where('idx.visibility', '=', 'public');
         } elseif ($filters->getVisibility() === 'friends_only') {
-            $where[] = "idx.visibility = 'friends_only'";
+            $qb->where('idx.visibility', '=', 'friends_only');
         }
 
         $query = $filters->getQuery();
         if ($query !== null && trim($query) !== '') {
             $qVal = '%' . trim($query) . '%';
             if ($ownerUserId !== null) {
-                $where[] = '(idx.title LIKE :query_1 OR idx.description LIKE :query_2)';
-                $params['query_1'] = $qVal;
-                $params['query_2'] = $qVal;
+                $qb->where(function (QueryBuilder $q) use ($qVal): void {
+                    $q->where('idx.title', 'LIKE', $qVal)
+                      ->orWhere('idx.description', 'LIKE', $qVal);
+                });
             } else {
-                $where[] = '(idx.title LIKE :query_1 OR idx.description LIKE :query_2 OR u.username LIKE :query_3)';
-                $params['query_1'] = $qVal;
-                $params['query_2'] = $qVal;
-                $params['query_3'] = $qVal;
+                $qb->where(function (QueryBuilder $q) use ($qVal): void {
+                    $q->where('idx.title', 'LIKE', $qVal)
+                      ->orWhere('idx.description', 'LIKE', $qVal)
+                      ->orWhere('u.username', 'LIKE', $qVal);
+                });
             }
         }
 
         if ($ownerUserId === null) {
             if ($viewerUserId <= 0) {
-                $where[] = "idx.visibility = 'public'";
-                $where[] = "COALESCE(ups.profile_visibility, 'everyone') = 'everyone'";
+                $qb->where('idx.visibility', '=', 'public')
+                   ->where(function (QueryBuilder $pQ): void {
+                       $pQ->whereNull('ups.profile_visibility')
+                          ->orWhere('ups.profile_visibility', '=', 'everyone');
+                   });
             } else {
-                $params['viewer_user_id_1'] = $viewerUserId;
-                $params['viewer_user_id_2'] = $viewerUserId;
-                $params['viewer_user_id_3'] = $viewerUserId;
-                $where[] = "(
-                    idx.owner_user_id = :viewer_user_id_1
-                    OR
-                    (
-                        COALESCE(ups.profile_visibility, 'everyone') != 'nobody'
-                        AND (
-                            (idx.visibility = 'public' AND COALESCE(ups.profile_visibility, 'everyone') = 'everyone')
-                            OR
-                            (
-                                EXISTS (
-                                    SELECT 1 FROM user_friendships uf
-                                    WHERE ((uf.requester_id = :viewer_user_id_2 AND uf.addressee_id = idx.owner_user_id)
-                                       OR (uf.requester_id = idx.owner_user_id AND uf.addressee_id = :viewer_user_id_3))
-                                      AND (uf.status = 1 OR uf.status = 'accepted')
-                                )
-                                AND idx.visibility IN ('public', 'friends_only')
-                                AND COALESCE(ups.profile_visibility, 'everyone') IN ('everyone', 'friends')
-                            )
-                        )
-                    )
-                )";
+                $qb->where(function (QueryBuilder $q) use ($viewerUserId): void {
+                    $q->where('idx.owner_user_id', '=', $viewerUserId)
+                      ->orWhere(function (QueryBuilder $sub) use ($viewerUserId): void {
+                          $sub->where(function (QueryBuilder $pQ): void {
+                              $pQ->whereNull('ups.profile_visibility')
+                                 ->orWhere('ups.profile_visibility', '!=', 'nobody');
+                          })->where(function (QueryBuilder $vQ) use ($viewerUserId): void {
+                              $vQ->where(function (QueryBuilder $pubQ): void {
+                                  $pubQ->where('idx.visibility', '=', 'public')
+                                       ->where(function (QueryBuilder $pQ): void {
+                                           $pQ->whereNull('ups.profile_visibility')
+                                              ->orWhere('ups.profile_visibility', '=', 'everyone');
+                                       });
+                              })->orWhere(function (QueryBuilder $frQ) use ($viewerUserId): void {
+                                  $frQ->whereExists(function (QueryBuilder $exQ) use ($viewerUserId): void {
+                                      $exQ->table('user_friendships', 'uf')
+                                          ->select(new Expression('1'))
+                                          ->where(function (QueryBuilder $pairQ) use ($viewerUserId): void {
+                                              $pairQ->where(function (QueryBuilder $dir1) use ($viewerUserId): void {
+                                                  $dir1->where('uf.requester_id', '=', $viewerUserId)
+                                                       ->whereColumn('uf.addressee_id', '=', 'idx.owner_user_id');
+                                              })->orWhere(function (QueryBuilder $dir2) use ($viewerUserId): void {
+                                                  $dir2->whereColumn('uf.requester_id', '=', 'idx.owner_user_id')
+                                                       ->where('uf.addressee_id', '=', $viewerUserId);
+                                              });
+                                          })
+                                          ->where(function (QueryBuilder $stQ): void {
+                                              $stQ->where('uf.status', '=', 1)
+                                                  ->orWhere('uf.status', '=', 'accepted');
+                                          });
+                                  })
+                                  ->whereIn('idx.visibility', ['public', 'friends_only'])
+                                  ->where(function (QueryBuilder $pQ): void {
+                                      $pQ->whereNull('ups.profile_visibility')
+                                         ->orWhereIn('ups.profile_visibility', ['everyone', 'friends']);
+                                  });
+                              });
+                          });
+                      });
+                });
             }
         } elseif ($viewerUserId !== $ownerUserId) {
-            $where[] = "idx.visibility != 'private'";
+            $qb->where('idx.visibility', '!=', 'private');
             if ($viewerUserId <= 0) {
-                $where[] = "idx.visibility = 'public'";
-                $where[] = "COALESCE(ups.profile_visibility, 'everyone') = 'everyone'";
+                $qb->where('idx.visibility', '=', 'public')
+                   ->where(function (QueryBuilder $pQ): void {
+                       $pQ->whereNull('ups.profile_visibility')
+                          ->orWhere('ups.profile_visibility', '=', 'everyone');
+                   });
             } else {
-                $params['viewer_user_id_1'] = $viewerUserId;
-                $params['viewer_user_id_2'] = $viewerUserId;
-                $where[] = "(
-                    COALESCE(ups.profile_visibility, 'everyone') != 'nobody'
-                    AND (
-                        (idx.visibility = 'public' AND COALESCE(ups.profile_visibility, 'everyone') = 'everyone')
-                        OR
-                        (
-                            EXISTS (
-                                SELECT 1 FROM user_friendships uf
-                                WHERE ((uf.requester_id = :viewer_user_id_1 AND uf.addressee_id = idx.owner_user_id)
-                                   OR (uf.requester_id = idx.owner_user_id AND uf.addressee_id = :viewer_user_id_2))
-                                  AND (uf.status = 1 OR uf.status = 'accepted')
-                            )
-                            AND idx.visibility IN ('public', 'friends_only')
-                            AND COALESCE(ups.profile_visibility, 'everyone') IN ('everyone', 'friends')
-                        )
-                    )
-                )";
+                $qb->where(function (QueryBuilder $sub) use ($viewerUserId): void {
+                    $sub->where(function (QueryBuilder $pQ): void {
+                        $pQ->whereNull('ups.profile_visibility')
+                           ->orWhere('ups.profile_visibility', '!=', 'nobody');
+                    })->where(function (QueryBuilder $vQ) use ($viewerUserId): void {
+                        $vQ->where(function (QueryBuilder $pubQ): void {
+                            $pubQ->where('idx.visibility', '=', 'public')
+                                 ->where(function (QueryBuilder $pQ): void {
+                                     $pQ->whereNull('ups.profile_visibility')
+                                        ->orWhere('ups.profile_visibility', '=', 'everyone');
+                                 });
+                        })->orWhere(function (QueryBuilder $frQ) use ($viewerUserId): void {
+                            $frQ->whereExists(function (QueryBuilder $exQ) use ($viewerUserId): void {
+                                $exQ->table('user_friendships', 'uf')
+                                    ->select(new Expression('1'))
+                                    ->where(function (QueryBuilder $pairQ) use ($viewerUserId): void {
+                                        $pairQ->where(function (QueryBuilder $dir1) use ($viewerUserId): void {
+                                            $dir1->where('uf.requester_id', '=', $viewerUserId)
+                                                 ->whereColumn('uf.addressee_id', '=', 'idx.owner_user_id');
+                                        })->orWhere(function (QueryBuilder $dir2) use ($viewerUserId): void {
+                                            $dir2->whereColumn('uf.requester_id', '=', 'idx.owner_user_id')
+                                                 ->where('uf.addressee_id', '=', $viewerUserId);
+                                        });
+                                    })
+                                    ->where(function (QueryBuilder $stQ): void {
+                                        $stQ->where('uf.status', '=', 1)
+                                            ->orWhere('uf.status', '=', 'accepted');
+                                    });
+                            })
+                            ->whereIn('idx.visibility', ['public', 'friends_only'])
+                            ->where(function (QueryBuilder $pQ): void {
+                                $pQ->whereNull('ups.profile_visibility')
+                                   ->orWhereIn('ups.profile_visibility', ['everyone', 'friends']);
+                            });
+                        });
+                    });
+                });
             }
         }
-
-        return [implode(' AND ', $where), $params];
     }
 
-    public static function buildSort(string $sort): string
+    public static function applySort(QueryBuilder $qb, string $sort): void
     {
-        return match ($sort) {
-            'created_desc' => 'idx.created_at DESC, idx.id DESC',
-            'likes_desc' => 'idx.like_count DESC, idx.updated_at DESC, idx.id DESC',
-            'items_desc' => 'idx.entries_count DESC, idx.updated_at DESC, idx.id DESC',
-            default => 'idx.updated_at DESC, idx.id DESC',
+        match ($sort) {
+            'created_desc' => $qb->orderBy('idx.created_at', 'DESC')->orderBy('idx.id', 'DESC'),
+            'likes_desc' => $qb->orderBy('idx.like_count', 'DESC')->orderBy('idx.updated_at', 'DESC')->orderBy('idx.id', 'DESC'),
+            'items_desc' => $qb->orderBy('idx.entries_count', 'DESC')->orderBy('idx.updated_at', 'DESC')->orderBy('idx.id', 'DESC'),
+            default => $qb->orderBy('idx.updated_at', 'DESC')->orderBy('idx.id', 'DESC'),
         };
     }
 }
+

@@ -10,5 +10,8 @@ return [
         'sync_now' => 'Kitsu\'dan İçe Aktar',
         'sync_success' => 'Liste Kitsu üzerinden başarıyla içe aktarıldı.',
         'username_placeholder' => 'Kitsu Kullanıcı Adı',
+        'provider_name' => 'Kitsu',
+        'invalid_username' => 'Geçersiz Kitsu kullanıcı adı.',
+        'item_fallback' => 'Kitsu #:id',
     ],
 ];

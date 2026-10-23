@@ -1,0 +1,32 @@
+<div class='thread-posts-flow' id='thread-posts-flow' data-postbit-list data-orientation='{{ orientation }}' data-preference-key='{{ preference_key }}' data-user-override-allowed='{{ allow_override_attr }}'>
+    {% if solution_alert_html != '' %}
+        <div class='mb-2'>{{ solution_alert_html|raw }}</div>
+    {% endif %}
+    {% if jump_to_unread_url != '' %}
+        <div class='mb-3 flex justify-end'><a href='{{ jump_to_unread_url }}' class='btn btn--outline btn--sm text-brand-400 border-brand-500/30 hover:bg-brand-500/10'><i class='fa-solid fa-arrow-down mr-1.5' aria-hidden='true'></i>{{ jump_unread_text }}</a></div>
+    {% endif %}
+    {% for post_html in post_items_html %}
+        {{ post_html|raw }}
+    {% endfor %}
+</div>
+{% if pagination is not null %}
+    <nav class='flex items-center justify-center gap-2 py-4' aria-label='{{ pagination.nav_label }}'>
+        {% if pagination.prev_url != '' %}
+            <a href='{{ pagination.prev_url }}' class='btn btn--sm btn--outline'>
+                <i class='fa-solid fa-chevron-left mr-1'></i>{{ pagination.prev_label }}
+            </a>
+        {% endif %}
+        {% for item in pagination.items %}
+            {% if item.type == 'ellipsis' %}
+                <span class='text-xs text-dark-muted px-1'>&hellip;</span>
+            {% else %}
+                <a href='{{ item.url }}' class='btn btn--sm {{ item.active_class }}'>{{ item.page }}</a>
+            {% endif %}
+        {% endfor %}
+        {% if pagination.next_url != '' %}
+            <a href='{{ pagination.next_url }}' class='btn btn--sm btn--outline'>
+                {{ pagination.next_label }}<i class='fa-solid fa-chevron-right ml-1'></i>
+            </a>
+        {% endif %}
+    </nav>
+{% endif %}

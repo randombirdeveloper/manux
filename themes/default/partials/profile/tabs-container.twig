@@ -9,8 +9,10 @@
 {% set canViewFriends = (canViewFriends is not empty) %}
 {% set showVisitorsTab = (showVisitorsTab is not empty) %}
 {% set visitorCount = (visitorCount ?? 0) %}
+{% set externalMediaAccounts = is_array(externalMediaAccounts ?? null) ? externalMediaAccounts : [] %}
+{% set externalMediaCount = (externalMediaCount ?? count(externalMediaAccounts)) %}
 {% set activeTab = (activeTab ?? 'threads') %}
-{% set allowedTabs = ['threads', 'posts', 'followers', 'friends', 'visitors', 'about'] %}
+{% set allowedTabs = ['threads', 'posts', 'lists', 'followers', 'friends', 'visitors', 'about'] %}
 {% if not in_array(activeTab, allowedTabs, true) %}
 {% set activeTab = 'threads' %}
 {% endif %}
@@ -32,6 +34,13 @@
                     <i class="fa-solid fa-pen-nib text-xs"></i>
                     <span>{{ sanitize(__('theme.profile.posts')) }}</span>
                     <span class="tab-count">{{ count(userPosts) }}</span>
+                </button>
+            </li>
+            <li class="tab-item">
+                <button type="button" class="tab-link {{ (activeTab == 'lists') ? 'tab-link--active' : '' }}" data-target="#tab-lists" data-tab="lists" role="tab" aria-selected="{{ (activeTab == 'lists') ? 'true' : 'false' }}">
+                    <i class="fa-solid fa-film text-xs"></i>
+                    <span>{{ sanitize(__('theme.profile.lists')) }}</span>
+                    <span class="tab-count">{{ externalMediaCount }}</span>
                 </button>
             </li>
             <li class="tab-item">
@@ -81,6 +90,14 @@
         <div class="tab-pane {{ (activeTab == 'posts') ? 'active' : '' }}" id="tab-posts" data-tab="posts" data-loaded="{{ (activeTab == 'posts') ? '1' : '0' }}" data-error-text="{{ sanitize(__('theme.profile.tab_error')) }}" role="tabpanel">
             {% if activeTab == 'posts' %}
                 {{ render_partial('user/partials/tabs/tab-posts', _context) }}
+            {% else %}
+                {{ render_partial('user/partials/tabs/tab-skeleton', _context) }}
+            {% endif %}
+        </div>
+
+        <div class="tab-pane {{ (activeTab == 'lists') ? 'active' : '' }}" id="tab-lists" data-tab="lists" data-loaded="{{ (activeTab == 'lists') ? '1' : '0' }}" data-error-text="{{ sanitize(__('theme.profile.tab_error')) }}" role="tabpanel">
+            {% if activeTab == 'lists' %}
+                {{ render_partial('user/partials/tabs/tab-lists', _context) }}
             {% else %}
                 {{ render_partial('user/partials/tabs/tab-skeleton', _context) }}
             {% endif %}

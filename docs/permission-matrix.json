@@ -1,8 +1,8 @@
 {
     "version": "1.0.0",
-    "generated_at": "2026-10-12T20:41:13Z",
+    "generated_at": "2026-10-18T08:34:55Z",
     "total_permissions": 54,
-    "total_secured_routes": 507,
+    "total_secured_routes": 513,
     "permissions": [
         {
             "permission": "blog.edit_any",
@@ -465,7 +465,10 @@
                 "admin.content_shield.whitelist.delete",
                 "admin.content_shield.sandbox",
                 "admin.content_shield.incidents.confirm",
-                "admin.content_shield.incidents.dismiss"
+                "admin.content_shield.incidents.dismiss",
+                "admin.cookie_consent.index",
+                "admin.cookie_consent.settings.update",
+                "admin.cookie_consent.logs.delete"
             ],
             "scopes": [
                 "web"
@@ -482,7 +485,8 @@
                 "topic_draft",
                 "warning_system",
                 "anime_emotes",
-                "content_shield"
+                "content_shield",
+                "cookie_consent"
             ]
         },
         {
@@ -1109,6 +1113,41 @@
             ]
         },
         {
+            "name": "api.v3.get.bootstrap",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v3.get.categories",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v3.get.categories.id",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v3.get.threads",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v3.get.threads.id",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
             "name": "admin.login",
             "scope": "web",
             "methods": [
@@ -1456,6 +1495,13 @@
             ]
         },
         {
+            "name": "api.v1.get.user.external_lists",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
             "name": "shop.index",
             "scope": "web",
             "methods": [
@@ -1720,6 +1766,20 @@
             "scope": "api",
             "methods": [
                 "POST"
+            ]
+        },
+        {
+            "name": "system.cron",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "system.realtime.poll",
+            "scope": "api",
+            "methods": [
+                "GET"
             ]
         },
         {
@@ -2025,6 +2085,13 @@
         },
         {
             "name": "media.catalog",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "media.catalog.show",
             "scope": "web",
             "methods": [
                 "GET"
@@ -2490,6 +2557,48 @@
             "scope": "api",
             "methods": [
                 "POST"
+            ]
+        },
+        {
+            "name": "legal.kvkk",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "legal.cookies",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "legal.privacy",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "legal.terms",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ]
+        },
+        {
+            "name": "api.v1.cookie_consent.save",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ]
+        },
+        {
+            "name": "api.v1.cookie_consent.status",
+            "scope": "api",
+            "methods": [
+                "GET"
             ]
         }
     ]

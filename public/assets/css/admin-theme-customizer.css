@@ -5,7 +5,7 @@
     transition: opacity 0.3s ease;
 }
 
-#theme-customizer-panel :is([data-theme-mode], [data-nav-mode])[aria-pressed="true"] {
+#theme-customizer-panel :is([data-theme-mode], [data-nav-mode], [data-font-preset])[aria-pressed="true"] {
     background-color: var(--brand-muted-bg);
     border-color: var(--brand-primary);
     color: var(--brand-primary);

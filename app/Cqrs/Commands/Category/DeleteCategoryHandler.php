@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Commands\Category;
 
+use App\Core\Container;
 use App\Cqrs\CommandHandlerInterface;
-use App\Domain\Repositories\CategoryRepositoryInterface;
 use App\Exceptions\NotFoundException;
+use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
 
 class DeleteCategoryHandler implements CommandHandlerInterface
 {
@@ -14,7 +15,8 @@ class DeleteCategoryHandler implements CommandHandlerInterface
 
     public function __construct(?CategoryRepositoryInterface $categories = null)
     {
-        $this->categories = $categories ?? app(CategoryRepositoryInterface::class);
+        $container = Container::getInstance();
+        $this->categories = $categories ?? $container->get(CategoryRepositoryInterface::class);
     }
 
     public function handle(object $command): bool
@@ -30,8 +32,9 @@ class DeleteCategoryHandler implements CommandHandlerInterface
 
         $this->categories->delete($category);
 
-        if (function_exists('app') && app()->has(\App\Cache\HybridCacheManager::class)) {
-            app(\App\Cache\HybridCacheManager::class)->flushTags(['categories']);
+        $container = Container::getInstance();
+        if ($container !== null && $container->has(\App\Cache\HybridCacheManager::class)) {
+            $container->get(\App\Cache\HybridCacheManager::class)->flushTags(['categories']);
         }
 
         return true;

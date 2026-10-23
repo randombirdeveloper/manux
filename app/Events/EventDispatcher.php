@@ -29,12 +29,16 @@ class EventDispatcher implements EventDispatcherInterface
                 break;
             }
 
-            if ($listener instanceof AsyncListenerInterface) {
-
-                $listener->queue($event);
-            } else {
-                $listener($event);
-            }
+            \App\Core\Isolation\PluginExecutionSandbox::executeListener(
+                $eventClass,
+                static function () use ($listener, $event): void {
+                    if ($listener instanceof AsyncListenerInterface) {
+                        $listener->queue($event);
+                    } else {
+                        $listener($event);
+                    }
+                }
+            );
         }
 
         return $event;

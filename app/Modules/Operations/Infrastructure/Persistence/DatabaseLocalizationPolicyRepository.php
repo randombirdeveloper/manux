@@ -17,6 +17,7 @@ class DatabaseLocalizationPolicyRepository implements LocalizationPolicyReposito
 {
     private EntityStoreInterface $entityStore;
     private Connection $connection;
+    private static ?\WeakMap $policyCache = null;
 
     public function __construct(EntityStoreInterface|Connection|null $entityStoreOrConnection = null)
     {
@@ -45,18 +46,30 @@ class DatabaseLocalizationPolicyRepository implements LocalizationPolicyReposito
 
     public function findByTenantId(string $tenantId): ?LocalizationPolicy
     {
+        self::$policyCache ??= new \WeakMap();
+        $storeCache = self::$policyCache[$this->entityStore] ?? [];
+        if (array_key_exists($tenantId, $storeCache)) {
+            return $storeCache[$tenantId];
+        }
+
         try {
             $result = $this->entityStore->findOneBy(LocalizationPolicy::class, ['tenant_id' => $tenantId]);
-            return $result instanceof LocalizationPolicy ? $result : null;
+            $policy = $result instanceof LocalizationPolicy ? $result : null;
         } catch (Throwable) {
-            return null;
+            $policy = null;
         }
+
+        $storeCache[$tenantId] = $policy;
+        self::$policyCache[$this->entityStore] = $storeCache;
+
+        return $policy;
     }
 
     public function save(LocalizationPolicy $policy): void
     {
         $policy->updated_at = date('Y-m-d H:i:s');
         $this->entityStore->save($policy);
+        self::$policyCache = new \WeakMap();
     }
 
     public function findAliases(string $tenantId, bool $activeOnly = true): array
@@ -91,16 +104,14 @@ class DatabaseLocalizationPolicyRepository implements LocalizationPolicyReposito
     {
         try {
             $aliases = $this->entityStore->findBy(RouteAlias::class, ['tenant_id' => $tenantId]);
-            foreach ($aliases as $alias) {
-                if ($alias instanceof RouteAlias) {
-                    if (empty($patterns) || in_array($alias->source_path_pattern, $patterns, true)) {
-                        $alias->is_active = 0;
-                        $this->entityStore->save($alias);
-                    }
-                }
-            }
         } catch (Throwable) {
-            return;
+            $aliases = [];
+        }
+        foreach ($aliases as $alias) {
+            if ($alias instanceof RouteAlias && (empty($patterns) || in_array($alias->source_path_pattern, $patterns, true))) {
+                $alias->is_active = 0;
+                $this->entityStore->save($alias);
+            }
         }
     }
 }

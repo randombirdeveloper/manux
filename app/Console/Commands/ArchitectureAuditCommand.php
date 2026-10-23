@@ -52,14 +52,8 @@ class ArchitectureAuditCommand implements CommandInterface
         return 1;
     }
 
-    private const array ALLOWLIST = [
-        'app/Http/Controllers/Web/Forum/ThreadDetailPresenter.php' => true,
-        'app/View/Components/Forum/DiscussionToolbarRenderer.php' => true,
-    ];
-
     private function checkFileSizeLimits(string $path, array &$violations): void
     {
-        $root = \App\Core\Path::base();
         $iterator = new \RecursiveIteratorIterator(
             new \RecursiveDirectoryIterator($path, \RecursiveDirectoryIterator::SKIP_DOTS)
         );
@@ -80,17 +74,8 @@ class ArchitectureAuditCommand implements CommandInterface
                 continue;
             }
 
-            $relativePath = str_replace($root, '', $pathname);
-            if (!is_string($relativePath)) {
-                continue;
-            }
-            $relative = ltrim($relativePath, '/');
-            if (isset(self::ALLOWLIST[$relative])) {
-                continue;
-            }
-
-            $content = (string)file_get_contents($pathname);
-            $lines = count(explode("\n", $content));
+            $fileLines = file($pathname);
+            $lines = $fileLines !== false ? count($fileLines) : 0;
             if ($lines > 300) {
                 $violations[] = "[Size Limit >300 lines] " . $file->getFilename() . " ({$lines} lines)";
             }

@@ -65,10 +65,11 @@
 {% set purposeName = purposeObj ? purposeObj.getName() : tpl.purpose %}
 {% set layoutObj = layouts[tpl.layout_id] ?? null %}
 {% set layoutName = layoutObj ? layoutObj.getName() : tpl.layout_id %}
+{% set tplDisplayName = (tpl.isSystem() and purposeObj) ? purposeName : __(tpl.name) %}
                                 <tr>
                                     <td class="text-left font-semibold">
                                         <a href="{{ route('admin.mail_templates.edit', {'id': tpl.id}) }}" class="text-inherit">
-                                            {{ sanitize(tpl.name) }}
+                                            {{ sanitize(tplDisplayName) }}
                                         </a>
                                         {% if tpl.isSystem() %}
                                             <span class="mail-status-badge--system">
@@ -162,8 +163,9 @@
                             </label>
                             <select name="assignments[{{ sanitize(purposeId) }}]" class="admin-form-input w-full">
                                 {% for pTpl in purposeTemplates %}
+                                    {% set pTplName = pTpl.isSystem() ? purpose.getName() : __(pTpl.name) %}
                                     <option value="{{ pTpl.id }}" {{ assignedTemplateId == pTpl.id ? 'selected' : '' }}>
-                                        {{ sanitize(pTpl.name) }} {{ pTpl.isSystem() ? '('  ~  __('mail_templates.status_system')  ~  ')' : '' }}
+                                        {{ sanitize(pTplName) }} {{ pTpl.isSystem() ? '('  ~  __('mail_templates.status_system')  ~  ')' : '' }}
                                     </option>
                                 {% endfor %}
                             </select>

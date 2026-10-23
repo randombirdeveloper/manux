@@ -31,7 +31,7 @@
 {% set flagUrl = (lang['flag'] ?? '') %}
 {% set langLabel = (lang['label'] ?? strtoupper((lang['code'] ?? ''))) %}
 {% set langName = (lang['name'] ?? langLabel) %}
-{% set langUrl = (lang['url'] ?? '?lang='  ~  (lang['code'] ?? 'tr')) %}
+{% set langUrl = (lang['url'] ?? ('?lang=' ~ (lang['code'] ?? 'tr'))) %}
 {% if str_contains(langUrl, '{') or str_contains(langUrl, '%7B') or str_contains(langUrl, '}') %}
 {% set langUrl = '?lang='  ~  rawurlencode((lang['code'] ?? 'tr')) %}
 {% endif %}

@@ -84,8 +84,9 @@ export function initProfileTabsScroller(root = document) {
   const tracks = container.querySelectorAll('.profile-tabs-track, [data-profile-tabs-track]');
 
   tracks.forEach((track) => {
-    if (track.dataset.scrollerBound === '1') return;
     track.dataset.scrollerBound = '1';
+    if (track.__scrollerBound) return;
+    track.__scrollerBound = true;
 
     const nav = track.querySelector('.profile-tabs-nav, .tabs-nav');
     const prevBtn = track.querySelector('[data-profile-tabs-nav="prev"]');

@@ -1,19 +1,19 @@
 {% for thread in threads %}
     {% set threadId = thread.id %}
-{% set authorName = ((thread.author_name is not empty) ? thread.author_name : ((thread.username is not empty) ? thread.username : __('threads.anonymous_author'))) %}
-{% set authorAvatar = avatar_url((thread.author_avatar ?? (thread.avatar ?? ''))) %}
-{% set initials = mb_strtoupper(mb_substr(authorName != '' ? authorName : 'M', 0, 2, 'UTF-8'), 'UTF-8') %}
-{% set createdAt = true ? format_localized_date(thread.created_at) : substr(thread.created_at, 0, 10) %}
-{% set views = thread.views %}
-{% set replyCount = (thread.reply_count ?? (thread.posts_count ?? 0)) %}
-{% set threadUrl = thread_url(thread) %}
-{% set isPinned = (thread.is_pinned is not empty) %}
-{% set isLocked = (thread.is_locked is not empty) %}
-{% set isSolved = (thread.is_solved is not empty) or (thread.has_solution is not empty) %}
-    <div class="thread-row {{ isPinned ? 'thread-row--pinned' : '' }}">
+    {% set authorName = ((thread.author_name is not empty) ? thread.author_name : ((thread.username is not empty) ? thread.username : __('threads.anonymous_author'))) %}
+    {% set authorAvatar = avatar_url((thread.author_avatar ?? (thread.avatar ?? ''))) %}
+    {% set initials = mb_strtoupper(mb_substr(authorName != '' ? authorName : 'M', 0, 2, 'UTF-8'), 'UTF-8') %}
+    {% set createdAt = true ? format_localized_date(thread.created_at) : substr(thread.created_at, 0, 10) %}
+    {% set views = thread.views ?? 0 %}
+    {% set replyCount = (thread.reply_count ?? (thread.posts_count ?? 0)) %}
+    {% set threadUrl = thread_url(thread) %}
+    {% set isPinned = (thread.is_pinned is not empty) %}
+    {% set isLocked = (thread.is_locked is not empty) %}
+    {% set isSolved = (thread.is_solved is not empty) or (thread.has_solution is not empty) %}
+    <div class="thread-row {{ isPinned ? 'thread-row--pinned' : '' }}" data-thread-id="{{ threadId }}">
         <div class="thread-row__avatar-col user-avatar-wrap" title="{{ sanitize(authorName) }}" data-tooltip="{{ sanitize(authorName) }}" data-username="{{ sanitize(authorName) }}">
             {% if authorAvatar != '' %}
-                <img src="{{ sanitize(authorAvatar) }}" alt="{{ sanitize(authorName) }}" title="{{ sanitize(authorName) }}" data-tooltip="{{ sanitize(authorName) }}" data-username="{{ sanitize(authorName) }}" class="thread-row__avatar user-avatar-img avatar" data-media-type="avatar" data-avatar-img />
+                <img src="{{ sanitize(authorAvatar) }}" alt="{{ sanitize(authorName) }}" title="{{ sanitize(authorName) }}" data-tooltip="{{ sanitize(authorName) }}" data-username="{{ sanitize(authorName) }}" class="thread-row__avatar user-avatar-img avatar" width="36" height="36" loading="lazy" data-media-type="avatar" data-avatar-img />
                 <span class="avatar-fallback avatar-fallback--md hidden" data-avatar-fallback aria-hidden="true">{{ sanitize(initials) }}</span>
             {% else %}
                 <span class="avatar-fallback avatar-fallback--md" data-avatar-fallback title="{{ sanitize(authorName) }}" data-tooltip="{{ sanitize(authorName) }}" data-username="{{ sanitize(authorName) }}">{{ sanitize(initials) }}</span>
@@ -23,23 +23,23 @@
             <div class="thread-row__title-wrap">
                 {% if isPinned %}
                     <span class="badge badge--primary text-[10px]">
-                        <i class="fa-solid fa-thumbtack mr-1"></i>{{ sanitize(__('messages.pinned')) }}
+                        <i class="fa-solid fa-thumbtack mr-1" aria-hidden="true"></i>{{ sanitize(__('messages.pinned')) }}
                     </span>
                 {% endif %}
                 {% if (thread.prefix_id is not empty) %}
-                    {{ render_partial('thread_prefix', array_merge(_context, {'prefixId': thread.prefix_id})) }}
+                    {{ render_partial('thread_prefix', array_merge(_context, {'prefixId': thread.prefix_id, 'thread': thread})) }}
                 {% endif %}
                 <h3 class="thread-row__title">
                     <a href="{{ sanitize(threadUrl) }}">{{ sanitize(localized_value(thread.title)) }}</a>
                 </h3>
                 {% if isSolved %}
                     <span class="badge badge--success text-[10px]">
-                        <i class="fa-solid fa-check mr-1"></i>{{ sanitize(__('threads.solution_badge')) }}
+                        <i class="fa-solid fa-check mr-1" aria-hidden="true"></i>{{ sanitize(__('threads.solution_badge')) }}
                     </span>
                 {% endif %}
                 {% if isLocked %}
                     <span class="badge badge--warning text-[10px]">
-                        <i class="fa-solid fa-lock mr-1"></i>{{ sanitize(__('theme.thread.locked')) }}
+                        <i class="fa-solid fa-lock mr-1" aria-hidden="true"></i>{{ sanitize(__('theme.thread.locked')) }}
                     </span>
                 {% endif %}
             </div>
@@ -47,7 +47,7 @@
                 <span>{{ sanitize(authorName) }}</span>
                 <span>&bull;</span>
                 <span>{{ sanitize(createdAt) }}</span>
-                <span class="thread-row__mobile-stats"><i class="fa-regular fa-comment text-[10px]"></i> {{ number_format(replyCount) }}</span>
+                <span class="thread-row__mobile-stats"><i class="fa-regular fa-comment text-[10px]" aria-hidden="true"></i> {{ number_format(replyCount) }}</span>
             </div>
         </div>
         <div class="forum-row__stats">
@@ -63,9 +63,9 @@
         </div>
     </div>
 {% endfor %}
-{% if hasMore %}
+{% if hasMore is defined and hasMore %}
     <div class="py-3 text-center text-xs text-muted"
-         hx-get="{{ sanitize(route('forum.index')  ~  '?page='  ~  (page + 1)) }}"
+         hx-get="{{ sanitize(route('forum.index') ~ '?page=' ~ ((page ?? 1) + 1)) }}"
          hx-trigger="revealed"
          hx-swap="outerHTML"
          hx-indicator="this"

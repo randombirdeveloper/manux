@@ -14,7 +14,7 @@ final class DmChatApiController extends ApiController
 
     public function __construct(?DirectMessageManagerInterface $manager = null)
     {
-        $this->manager = $manager ?? app(DirectMessageManagerInterface::class);
+        $this->manager = $manager ?? $this->resolveService(DirectMessageManagerInterface::class);
     }
 
     public function recipients(ServerRequestInterface $request): Psr7Response
@@ -34,10 +34,8 @@ final class DmChatApiController extends ApiController
             ]);
         }
 
-        $tenantId = (int)$request->getAttribute('tenant_id', 0);
-        $userRepo = function_exists('app') && app()->has(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class)
-            ? app(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class)
-            : null;
+        $tenantId = $this->resolveTenantId($request);
+        $userRepo = $this->resolveOptionalService(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class);
 
         $results = [];
         if ($userRepo !== null) {
@@ -81,7 +79,7 @@ final class DmChatApiController extends ApiController
             return $this->jsonError('errors.unauthorized', 401);
         }
 
-        $tenantId = (int)$request->getAttribute('tenant_id', 0);
+        $tenantId = $this->resolveTenantId($request);
         $conversations = $this->manager->getConversations($userId, 20, $tenantId);
 
         return $this->jsonResponse([
@@ -98,7 +96,7 @@ final class DmChatApiController extends ApiController
         }
 
         $cId = (int)$id ?: (int)($request->getQueryParams()['id'] ?? $request->getQueryParams()['conversation_id'] ?? 0);
-        $tenantId = (int)$request->getAttribute('tenant_id', 0);
+        $tenantId = $this->resolveTenantId($request);
 
         if (method_exists($this->manager, 'isParticipant') && !$this->manager->isParticipant($cId, $userId)) {
             return $this->jsonError('plugins.direct_message.unauthorized', 403);
@@ -133,7 +131,7 @@ final class DmChatApiController extends ApiController
             return $this->jsonError('validation.required', 422, ['field' => 'content']);
         }
 
-        $tenantId = (int)$request->getAttribute('tenant_id', 0);
+        $tenantId = $this->resolveTenantId($request);
         $result = $this->manager->sendMessage($userId, $recipientId, $conversationId, $messageText, $tenantId);
 
         if (!empty($result['error'])) {
@@ -159,7 +157,7 @@ final class DmChatApiController extends ApiController
 
         $body = (array)$request->getParsedBody();
         $cId = (int)$id ?: (int)($body['conversation_id'] ?? $body['id'] ?? 0);
-        $tenantId = (int)$request->getAttribute('tenant_id', 0);
+        $tenantId = $this->resolveTenantId($request);
 
         if (method_exists($this->manager, 'isParticipant') && !$this->manager->isParticipant($cId, $userId)) {
             return $this->jsonError('plugins.direct_message.unauthorized', 403);
@@ -235,6 +233,16 @@ final class DmChatApiController extends ApiController
         $cId = (int)$id;
         $status = $this->manager->getConversationStatus($cId, $userId);
         return $this->jsonResponse($status);
+    }
+
+    private function resolveTenantId(ServerRequestInterface $request): int
+    {
+        $dbId = (int)$request->getAttribute('tenant_database_id', 0);
+        if ($dbId > 0) {
+            return $dbId;
+        }
+        $raw = $request->getAttribute('tenant_id', 0);
+        return is_numeric($raw) ? (int)$raw : 0;
     }
 
     private function resolveUserId(ServerRequestInterface $request): int

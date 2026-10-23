@@ -1,20 +1,20 @@
 {
     "status": "success",
     "version": "1.0.0",
-    "total_routes": 721,
+    "total_routes": 742,
     "summary": {
-        "api_total": 290,
-        "api_v1": 284,
+        "api_total": 303,
+        "api_v1": 290,
         "api_v2": 1,
-        "api_v3": 0,
-        "api_other": 5,
-        "web_total": 431,
-        "authenticated_total": 175,
-        "with_permission_total": 379,
+        "api_v3": 5,
+        "api_other": 7,
+        "web_total": 439,
+        "authenticated_total": 178,
+        "with_permission_total": 382,
         "methods": {
-            "GET": 332,
-            "POST": 334,
-            "DELETE": 51,
+            "GET": 347,
+            "POST": 339,
+            "DELETE": 52,
             "PUT": 16,
             "PATCH": 2
         }
@@ -1207,6 +1207,30 @@
                 "authenticated": true,
                 "permission": "theme.customize",
                 "plugin": null,
+                "policy_type": "stable_machine"
+            },
+            {
+                "name": "api.v1.cookie_consent.save",
+                "path": "/api/v1/kvkk-compliance/save",
+                "scope": "api",
+                "methods": [
+                    "POST"
+                ],
+                "authenticated": false,
+                "permission": null,
+                "plugin": "cookie_consent",
+                "policy_type": "stable_machine"
+            },
+            {
+                "name": "api.v1.cookie_consent.status",
+                "path": "/api/v1/kvkk-compliance/status",
+                "scope": "api",
+                "methods": [
+                    "GET"
+                ],
+                "authenticated": false,
+                "permission": null,
+                "plugin": "cookie_consent",
                 "policy_type": "stable_machine"
             },
             {
@@ -3241,6 +3265,42 @@
                 "policy_type": "stable_machine"
             },
             {
+                "name": "api.v1.post.user.external_lists.link",
+                "path": "/api/v1/user/external-lists/link",
+                "scope": "api",
+                "methods": [
+                    "POST"
+                ],
+                "authenticated": true,
+                "permission": null,
+                "plugin": null,
+                "policy_type": "stable_machine"
+            },
+            {
+                "name": "api.v1.post.user.external_lists.sync",
+                "path": "/api/v1/user/external-lists/sync",
+                "scope": "api",
+                "methods": [
+                    "POST"
+                ],
+                "authenticated": true,
+                "permission": null,
+                "plugin": null,
+                "policy_type": "stable_machine"
+            },
+            {
+                "name": "api.v1.post.user.external_lists.unlink",
+                "path": "/api/v1/user/external-lists/unlink",
+                "scope": "api",
+                "methods": [
+                    "POST"
+                ],
+                "authenticated": true,
+                "permission": null,
+                "plugin": null,
+                "policy_type": "stable_machine"
+            },
+            {
                 "name": "api.v1.get.user.feed-preferences",
                 "path": "/api/v1/user/feed-preferences",
                 "scope": "api",
@@ -3320,6 +3380,18 @@
                     "PUT"
                 ],
                 "authenticated": true,
+                "permission": null,
+                "plugin": null,
+                "policy_type": "stable_machine"
+            },
+            {
+                "name": "api.v1.get.user.external_lists",
+                "path": "/api/v1/user/{id}/external-lists",
+                "scope": "api",
+                "methods": [
+                    "GET"
+                ],
+                "authenticated": false,
                 "permission": null,
                 "plugin": null,
                 "policy_type": "stable_machine"
@@ -3447,7 +3519,68 @@
                 "policy_type": "stable_machine"
             }
         ],
-        "v3": [],
+        "v3": [
+            {
+                "name": "api.v3.get.bootstrap",
+                "path": "/api/v3/bootstrap",
+                "scope": "api",
+                "methods": [
+                    "GET"
+                ],
+                "authenticated": false,
+                "permission": null,
+                "plugin": null,
+                "policy_type": "stable_machine"
+            },
+            {
+                "name": "api.v3.get.categories",
+                "path": "/api/v3/categories",
+                "scope": "api",
+                "methods": [
+                    "GET"
+                ],
+                "authenticated": false,
+                "permission": null,
+                "plugin": null,
+                "policy_type": "stable_machine"
+            },
+            {
+                "name": "api.v3.get.categories.id",
+                "path": "/api/v3/categories/{id}",
+                "scope": "api",
+                "methods": [
+                    "GET"
+                ],
+                "authenticated": false,
+                "permission": null,
+                "plugin": null,
+                "policy_type": "stable_machine"
+            },
+            {
+                "name": "api.v3.get.threads",
+                "path": "/api/v3/threads",
+                "scope": "api",
+                "methods": [
+                    "GET"
+                ],
+                "authenticated": false,
+                "permission": null,
+                "plugin": null,
+                "policy_type": "stable_machine"
+            },
+            {
+                "name": "api.v3.get.threads.id",
+                "path": "/api/v3/threads/{id}",
+                "scope": "api",
+                "methods": [
+                    "GET"
+                ],
+                "authenticated": false,
+                "permission": null,
+                "plugin": null,
+                "policy_type": "stable_machine"
+            }
+        ],
         "other_api": [
             {
                 "name": "api.v1.admin.media.providers.test",
@@ -3503,6 +3636,30 @@
                 "scope": "api",
                 "methods": [
                     "POST",
+                    "GET"
+                ],
+                "authenticated": false,
+                "permission": null,
+                "plugin": null,
+                "policy_type": "stable_machine"
+            },
+            {
+                "name": "system.cron",
+                "path": "/system/cron",
+                "scope": "api",
+                "methods": [
+                    "GET"
+                ],
+                "authenticated": false,
+                "permission": null,
+                "plugin": null,
+                "policy_type": "stable_machine"
+            },
+            {
+                "name": "system.realtime.poll",
+                "path": "/system/realtime/poll",
+                "scope": "api",
+                "methods": [
                     "GET"
                 ],
                 "authenticated": false,

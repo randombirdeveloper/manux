@@ -2,15 +2,34 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/../bootstrap/autoload.php';
 
+use App\Core\CliBootstrap;
 use App\Database\Connection;
 use App\Database\MigrationRunner;
 use App\Database\Query\QueryBuilder;
+use App\Security\ShellGuard;
 
 $tempBackupFile = sys_get_temp_dir() . '/verify_backup_' . uniqid('', true) . '.json';
-$backupCmd = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/backup.php') . ' ' . escapeshellarg($tempBackupFile);
-exec($backupCmd, $backupOutput, $backupExit);
+$backupExit = 0;
+
+if (ShellGuard::isFunctionAvailable('exec')) {
+    $backupCmd = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/backup.php') . ' ' . escapeshellarg($tempBackupFile);
+    exec($backupCmd, $backupOutput, $backupExit);
+} else {
+    $container = CliBootstrap::init();
+    $srcConn = $container->get(Connection::class);
+    $srcQb = new QueryBuilder($srcConn);
+    $dump = ['created_at' => date('c'), 'tables' => []];
+    foreach (['categories', 'users', 'threads', 'posts', 'badges'] as $tbl) {
+        try {
+            $dump['tables'][$tbl] = $srcQb->newQuery()->table($tbl)->get();
+        } catch (Throwable) {
+            $dump['tables'][$tbl] = [];
+        }
+    }
+    file_put_contents($tempBackupFile, json_encode($dump, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+}
 
 if ($backupExit !== 0 || !is_file($tempBackupFile)) {
     fwrite(STDERR, "Backup verification failed: unable to create backup file" . PHP_EOL);

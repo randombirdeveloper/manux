@@ -21,5 +21,8 @@ return [
             'endpoint' => $_ENV['OLLAMA_ENDPOINT'] ?? 'http://127.0.0.1:11434/api/generate',
             'model' => $_ENV['OLLAMA_MODEL'] ?? 'llama3.2',
         ],
+        'local' => [
+            'max_sentences' => (int)($_ENV['AI_LOCAL_MAX_SENTENCES'] ?? 3),
+        ],
     ],
 ];

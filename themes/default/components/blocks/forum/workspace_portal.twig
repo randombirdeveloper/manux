@@ -1,0 +1,126 @@
+<section class="studio-portal-grid" id="widget-{{ sanitize(widget_id ?? 'wp') }}" data-widget-id="{{ sanitize(widget_id ?? 'wp') }}" aria-label="{{ sanitize(title ?? __('theme.discussions.title')) }}">
+    <div class="studio-main-table">
+        <div class="studio-toolbar flex-wrap gap-2">
+            <div class="flex items-center gap-2">
+                <span class="studio-cat-dot" aria-hidden="true"></span>
+                <span class="text-xs font-semibold text-white">{{ sanitize(title ?? __('theme.discussions.title')) }}</span>
+                <span class="badge">{{ total_count ?? count(items ?? []) }}</span>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+                {% if show_filters ?? true %}
+                <div class="aurora-filter-pills">
+                    <a href="{{ sanitize(all_url ?? route('threads.index')) }}" class="aurora-filter-pill {{ (is_all_active ?? true) ? 'is-active' : '' }}">{{ sanitize(filter_all_label ?? __('theme.discussions.status_all')) }}</a>
+                    <a href="{{ sanitize(popular_url ?? (route('threads.index') ~ '?sort=popular')) }}" class="aurora-filter-pill {{ (active_sort ?? '') == 'popular' ? 'is-active' : '' }}">{{ sanitize(filter_popular_label ?? __('theme.sidebar_nav.popular')) }}</a>
+                    <a href="{{ sanitize(solved_url ?? (route('threads.index') ~ '?status=solved')) }}" class="aurora-filter-pill {{ (active_status ?? '') == 'solved' ? 'is-active' : '' }}">{{ sanitize(filter_solved_label ?? __('theme.discussions.status_solved')) }}</a>
+                    <a href="{{ sanitize(unanswered_url ?? (route('threads.index') ~ '?unanswered=1')) }}" class="aurora-filter-pill {{ (active_unanswered ?? '') != '' ? 'is-active' : '' }}">{{ sanitize(filter_unanswered_label ?? __('theme.discussions.chip_unanswered')) }}</a>
+                </div>
+                {% endif %}
+                {% if show_view_switcher ?? true %}
+                <div class="studio-view-switcher" role="group" aria-label="{{ sanitize(layout_selector_label ?? __('theme.layout_selector.title')) }}">
+                    <a href="?view=list" class="studio-view-switcher__btn {{ (active_view_mode ?? 'list') == 'list' ? 'is-active' : '' }}">
+                        <i class="fa-solid fa-list text-[10px]" aria-hidden="true"></i>
+                        <span>{{ sanitize(view_single_label ?? __('theme.discussions.view_single')) }}</span>
+                    </a>
+                    <a href="?view=split" class="studio-view-switcher__btn {{ (active_view_mode ?? 'list') == 'split' ? 'is-active' : '' }}">
+                        <i class="fa-solid fa-table-columns text-[10px]" aria-hidden="true"></i>
+                        <span>{{ sanitize(view_double_label ?? __('theme.discussions.view_double')) }}</span>
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        <div>
+            {% for item in (items ?? []) %}
+                <div class="studio-discussion-row {{ loop.first ? 'is-selected' : '' }} {{ item.is_pinned ? 'studio-discussion-row--pinned' : '' }}"
+                     data-thread-id="{{ item.id }}"
+                     data-thread-title="{{ sanitize(item.title, 'attr') }}"
+                     data-thread-author="{{ sanitize(item.author_name, 'attr') }}"
+                     data-thread-replies="{{ sanitize(item.reply_count_formatted ~ ' ' ~ (replies_label ?? __('messages.replies')), 'attr') }}"
+                     data-thread-views="{{ sanitize(item.views_formatted ~ ' ' ~ (views_label ?? __('messages.views')), 'attr') }}"
+                     data-thread-excerpt="{{ sanitize(item.excerpt, 'attr') }}"
+                     data-thread-url="{{ sanitize(item.thread_url, 'attr') }}"
+                     data-thread-solved="{{ item.is_solved ? '1' : '0' }}">
+                    <div class="user-avatar-wrap shrink-0" title="{{ sanitize(item.author_name) }}" data-tooltip="{{ sanitize(item.author_name) }}" data-username="{{ sanitize(item.author_name) }}">
+                        {% if item.author_avatar != '' %}
+                            <img src="{{ sanitize(item.author_avatar) }}" alt="{{ sanitize(item.author_name) }}" title="{{ sanitize(item.author_name) }}" data-tooltip="{{ sanitize(item.author_name) }}" data-username="{{ sanitize(item.author_name) }}" class="thread-row__avatar user-avatar-img avatar" width="32" height="32" loading="lazy" data-media-type="avatar" data-avatar-img />
+                        {% else %}
+                            <span class="avatar-fallback avatar-fallback--sm" data-avatar-fallback title="{{ sanitize(item.author_name) }}" data-tooltip="{{ sanitize(item.author_name) }}" data-username="{{ sanitize(item.author_name) }}">{{ sanitize(item.initials) }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2 mb-1 flex-wrap">
+                            {% if item.is_pinned %}
+                                <span class="badge badge--primary"><i class="fa-solid fa-thumbtack" aria-hidden="true"></i><span>{{ sanitize(pinned_label ?? __('messages.pinned')) }}</span></span>
+                            {% endif %}
+                            {% if (item.prefix_id ?? 0) > 0 %}
+                                {{ render_partial('thread_prefix', array_merge(_context, {'prefixId': item.prefix_id, 'thread': item.raw_thread ?? item})) }}
+                            {% else %}
+                                <span class="badge">{{ sanitize(forum_badge_label ?? __('feeds.badge_forum')) }}</span>
+                            {% endif %}
+                            {% if item.is_solved %}
+                                <span class="badge badge--success"><i class="fa-solid fa-check" aria-hidden="true"></i><span>{{ sanitize(solved_label ?? __('threads.solution_badge')) }}</span></span>
+                            {% endif %}
+                            {% if item.is_locked %}
+                                <span class="badge badge--warning"><i class="fa-solid fa-lock" aria-hidden="true"></i><span>{{ sanitize(locked_label ?? __('theme.thread.locked')) }}</span></span>
+                            {% endif %}
+                            <a href="{{ sanitize(item.thread_url) }}" class="text-sm font-semibold text-white truncate hover:text-primary">{{ sanitize(item.title) }}</a>
+                        </div>
+                        <div class="text-xs text-muted flex items-center gap-2">
+                            <span>{{ sanitize(item.author_name) }}</span>
+                            <span>&bull;</span>
+                            <span>{{ item.reply_count_formatted }} {{ sanitize(replies_label ?? __('messages.replies')) }}</span>
+                            <span>&bull;</span>
+                            <span>{{ item.views_formatted }} {{ sanitize(views_label ?? __('messages.views')) }}</span>
+                        </div>
+                    </div>
+                    <a href="{{ sanitize(item.thread_url) }}" class="btn btn--ghost btn--sm" data-instant-preview="{{ item.id }}" title="{{ sanitize(instant_view_label ?? __('threads.instant_view')) }}" aria-label="{{ sanitize(instant_view_label ?? __('threads.instant_view')) }}">
+                        <i class="fa-solid fa-eye text-xs" aria-hidden="true"></i>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if show_preview_drawer ?? true %}
+    {% set preview_item = preview_item ?? selected_item ?? (items|first|default(null)) %}
+    <aside class="studio-right-drawer" aria-label="{{ sanitize(preview_panel_label ?? __('threads.preview_panel_label')) }}">
+        <div class="studio-drawer-card" data-inspector-thread-id="{{ preview_item.id ?? '' }}">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-white flex items-center gap-1.5">
+                    <span class="studio-cat-dot studio-cat-dot--emerald" aria-hidden="true"></span>
+                    <span>{{ sanitize(preview_title ?? __('threads.preview_title')) }}</span>
+                </span>
+                <span class="badge studio-badge--emerald">{{ sanitize(instant_view_label ?? __('threads.instant_view')) }}</span>
+            </div>
+            {% if preview_item is defined and preview_item != null %}
+                <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
+                    <span class="aurora-kbd" data-inspector-id-badge data-prefix="{{ sanitize(topic_id_prefix ?? __('theme.sidebar_nav.topic_id_prefix'), 'attr') }}">{{ sanitize(topic_id_prefix ?? __('theme.sidebar_nav.topic_id_prefix')) }} #{{ preview_item.id }}</span>
+                    <span class="badge badge--success {{ (preview_item.is_solved ?? false) ? '' : 'hidden' }}" data-inspector-solved><i class="fa-solid fa-check" aria-hidden="true"></i><span>{{ sanitize(solved_label ?? __('threads.solution_badge')) }}</span></span>
+                </div>
+                <h3 class="text-sm font-bold text-white mb-2" data-inspector-title>{{ sanitize(preview_item.title) }}</h3>
+                <div class="aurora-inspector-metrics mb-2">
+                    <div class="aurora-inspector-metric">
+                        <span class="aurora-inspector-metric__label">{{ sanitize(author_label ?? __('theme.sidebar_nav.author_label')) }}</span>
+                        <span class="aurora-inspector-metric__value" data-inspector-author>{{ sanitize(preview_item.author_name ?? '') }}</span>
+                    </div>
+                    <div class="aurora-inspector-metric">
+                        <span class="aurora-inspector-metric__label">{{ sanitize(replies_label ?? __('messages.replies')) }}</span>
+                        <span class="aurora-inspector-metric__value" data-inspector-replies>{{ preview_item.reply_count_formatted ?? '0' }} {{ sanitize(replies_label ?? __('messages.replies')) }}</span>
+                    </div>
+                    <div class="aurora-inspector-metric">
+                        <span class="aurora-inspector-metric__label">{{ sanitize(views_label ?? __('messages.views')) }}</span>
+                        <span class="aurora-inspector-metric__value" data-inspector-views>{{ preview_item.views_formatted ?? '0' }} {{ sanitize(views_label ?? __('messages.views')) }}</span>
+                    </div>
+                </div>
+                <p class="text-xs text-muted leading-relaxed mb-3" data-inspector-excerpt>{{ sanitize(preview_item.excerpt) }}</p>
+                <div class="flex items-center gap-2">
+                    <a href="{{ sanitize(preview_item.thread_url) }}" class="btn btn--primary btn--sm flex-1 justify-center" data-inspector-url>{{ sanitize(continue_reading_label ?? __('feeds.continue_reading')) }}</a>
+                    <a href="{{ sanitize(create_url ?? route('threads.create')) }}" class="btn btn--secondary btn--sm" title="{{ sanitize(create_topic_label ?? __('threads.create_topic')) }}">
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </aside>
+    {% endif %}
+</section>

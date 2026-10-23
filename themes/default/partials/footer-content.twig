@@ -97,6 +97,7 @@
                 <span>{{ '&copy; '  ~  date('Y')  ~  ' '  ~  sanitize(appName)  ~  '. '  ~  sanitize(footerRights) }}</span>
             </div>
             <div class="site-footer__bottom-actions">
+                {{ hook('cookie_consent_footer_action') }}
                 <a href="{{ true and true ? route('feed.rss') : '/feed/rss' }}" class="site-footer__rss-link" title="{{ sanitize(__('theme.footer.rss_feed')) }}" aria-label="{{ sanitize(__('theme.footer.rss_feed')) }}" data-tooltip="{{ sanitize(__('theme.footer.rss_feed')) }}">
                     <i class="fa-solid fa-rss text-amber-500" aria-hidden="true"></i>
                     <span>{{ sanitize(__('theme.footer.rss_feed')) }}</span>

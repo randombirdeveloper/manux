@@ -51,10 +51,7 @@ class CustomCardComponent extends AbstractComponent
     {
         $p = $this->mergeProps($props);
 
-        $title = $this->sanitize((string)($p['title'] ?? ''));
-        $content = $this->sanitize((string)($p['content'] ?? ''));
         $imageUrl = filter_var((string)($p['image_url'] ?? ''), FILTER_VALIDATE_URL) ? (string)$p['image_url'] : '';
-        $badge = $this->sanitize((string)($p['badge'] ?? ''));
         $linkUrl = filter_var((string)($p['link_url'] ?? ''), FILTER_VALIDATE_URL) ? (string)$p['link_url'] : '';
 
         $variantClass = match ($p['variant'] ?? 'default') {
@@ -63,20 +60,13 @@ class CustomCardComponent extends AbstractComponent
             default => 'bg-surface border border-border shadow-sm text-text-main',
         };
 
-        $imageHtml = $imageUrl !== ''
-            ? "<div class='w-full h-44 overflow-hidden rounded-t-xl mb-4 bg-surface-alt'><img src='{$this->sanitize($imageUrl)}' alt='{$title}' class='w-full h-full object-cover' loading='lazy' decoding='async' /></div>"
-            : '';
-
-        $badgeHtml = $badge !== ''
-            ? "<span class='inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20 mb-3'>{$badge}</span>"
-            : '';
-
-        $bodyHtml = "<div class='p-5'>{$badgeHtml}<h3 class='text-lg font-bold mb-2 text-text-main'>{$title}</h3><p class='text-sm text-text-muted leading-relaxed mb-0'>{$content}</p></div>";
-
-        if ($linkUrl !== '') {
-            return "<a href='{$this->sanitize($linkUrl)}' class='block rounded-xl overflow-hidden mb-4 no-underline {$variantClass}'>{$imageHtml}{$bodyHtml}</a>";
-        }
-
-        return "<div class='rounded-xl overflow-hidden mb-4 {$variantClass}'>{$imageHtml}{$bodyHtml}</div>";
+        return $this->renderView('theme.default.block.custom.card', [
+            'title' => $this->sanitize((string)($p['title'] ?? '')),
+            'content' => $this->sanitize((string)($p['content'] ?? '')),
+            'imageUrl' => $imageUrl !== '' ? $this->sanitize($imageUrl) : '',
+            'badge' => $this->sanitize((string)($p['badge'] ?? '')),
+            'linkUrl' => $linkUrl !== '' ? $this->sanitize($linkUrl) : '',
+            'variantClass' => $variantClass,
+        ]);
     }
 }

@@ -35,11 +35,11 @@ class PostApiController extends ApiController
         ?ThreadRepositoryInterface $threads = null,
         ?PostRevisionRepositoryInterface $revisions = null
     ) {
-        $this->posts = $posts ?? app(PostRepositoryInterface::class);
-        $this->translator = $translator ?? app(Translator::class);
-        $this->authorization = $authorization ?? app(PrincipalAuthorizationInterface::class);
+        $this->posts = $posts ?? $this->resolveService(PostRepositoryInterface::class);
+        $this->translator = $translator ?? $this->resolveService(Translator::class);
+        $this->authorization = $authorization ?? $this->resolveService(PrincipalAuthorizationInterface::class);
         $diffClass = implode('\\', ['App', 'Infrastructure', 'Services', 'DiffRenderer']);
-        $this->diffRenderer = $diffRenderer ?? (function_exists('app') && app()->has(DiffRendererInterface::class) ? app(DiffRendererInterface::class) : (class_exists($diffClass) ? new $diffClass() : new class () implements DiffRendererInterface {
+        $this->diffRenderer = $diffRenderer ?? ($this->resolveOptionalService(DiffRendererInterface::class) ?: (class_exists($diffClass) ? new $diffClass() : new class () implements DiffRendererInterface {
             public function renderLineDiff(string $oldText, string $newText): string
             {
                 return htmlspecialchars($newText);
@@ -49,8 +49,8 @@ class PostApiController extends ApiController
                 return htmlspecialchars($newText);
             }
         }));
-        $this->threads = $threads ?? app(ThreadRepositoryInterface::class);
-        $this->revisions = $revisions ?? app(PostRevisionRepositoryInterface::class);
+        $this->threads = $threads ?? $this->resolveService(ThreadRepositoryInterface::class);
+        $this->revisions = $revisions ?? $this->resolveService(PostRevisionRepositoryInterface::class);
     }
 
     public function index(Psr7Request $request, int $threadId): Psr7Response
@@ -148,10 +148,8 @@ class PostApiController extends ApiController
         $post->updated_at = date('Y-m-d H:i:s');
         $this->posts->save($post);
 
-        if (function_exists('app')) {
-            $notificationService = app()->has(\App\Services\FollowerNotificationService::class) ? app(\App\Services\FollowerNotificationService::class) : new \App\Services\FollowerNotificationService();
-            $notificationService->notifyFollowersAboutPost((int)$post->user_id, (int)$post->thread_id, (int)$post->id);
-        }
+        $notificationService = $this->resolveOptionalService(\App\Services\FollowerNotificationService::class) ?: new \App\Services\FollowerNotificationService();
+        $notificationService->notifyFollowersAboutPost((int)$post->user_id, (int)$post->thread_id, (int)$post->id);
 
         return $this->jsonResponse([
             'message' => $this->translator->trans('messages.post_created'),

@@ -20,8 +20,8 @@ class SubscriptionApiController extends ApiController
         ?SubscriptionRepositoryInterface $subscriptions = null,
         ?Translator $translator = null
     ) {
-        $this->subscriptions = $subscriptions ?? app(SubscriptionRepositoryInterface::class);
-        $this->translator = $translator ?? app(Translator::class);
+        $this->subscriptions = $subscriptions ?? $this->resolveService(SubscriptionRepositoryInterface::class);
+        $this->translator = $translator ?? $this->resolveService(Translator::class);
     }
 
     public function toggle(Psr7Request $request, int $threadId): Psr7Response

@@ -7,15 +7,15 @@
             </span>
             <span class="thread-composer__option-text">{{ sanitize(__('messages.pinned')) }}</span>
         </label>
-    {% endif %}
 
-    <label class="thread-composer__checkbox-label thread-composer__option-card {{ valLocked ? 'is-locked-checked' : '' }}">
-        <input type="checkbox" id="toggleLocked" name="is_locked" value="1" class="form-checkbox thread-composer__checkbox" {{ valLocked ? 'checked' : '' }} />
-        <span class="thread-composer__option-icon thread-composer__option-icon--locked" aria-hidden="true">
-            <i class="fa-solid fa-lock"></i>
-        </span>
-        <span class="thread-composer__option-text">{{ sanitize(__('theme.thread.locked')) }}</span>
-    </label>
+        <label class="thread-composer__checkbox-label thread-composer__option-card {{ valLocked ? 'is-locked-checked' : '' }}">
+            <input type="checkbox" id="toggleLocked" name="is_locked" value="1" class="form-checkbox thread-composer__checkbox" {{ valLocked ? 'checked' : '' }} />
+            <span class="thread-composer__option-icon thread-composer__option-icon--locked" aria-hidden="true">
+                <i class="fa-solid fa-lock"></i>
+            </span>
+            <span class="thread-composer__option-text">{{ sanitize(__('theme.thread.locked')) }}</span>
+        </label>
+    {% endif %}
 
     <label class="thread-composer__checkbox-label thread-composer__option-card {{ valAdult ? 'is-adult-checked' : '' }}">
         <input type="checkbox" id="toggleAdult" name="is_adult" value="1" class="form-checkbox thread-composer__checkbox" {{ valAdult ? 'checked' : '' }} />
@@ -26,7 +26,9 @@
     </label>
 </div>
 
-{{ hook('thread_form_seo', ((thread.id is defined and thread.id is not null)) ? [thread.id] : []) }}
+{% if (isGuest is empty) %}
+    {{ hook('thread_form_seo', ((thread.id is defined and thread.id is not null)) ? [thread.id] : []) }}
+{% endif %}
 
 <div class="thread-composer__actions">
     <a href="{{ sanitize(cancelUrl) }}" class="thread-composer__btn thread-composer__btn--cancel">

@@ -182,7 +182,9 @@ return  [
   '179_enable_guest_content_creation_permissions.php' => '49748f28d8cbb9cef7ac78c464b2a7ea0094c52e73d790d859a24b11b8262340',
   '180_add_author_name_to_threads_and_posts_tables.php' => 'a4eabc5a2ba6606ab08b546259a5cc1f09ea2135c271251bb185493fbb7b4a42',
   '181_migrate_extension_platform_v4.php' => '4953a390e0a2a1c073df45f6bb5c3d70f97961e53d785e724bbe945b2de86981',
-  '182_xenforo_denormalization_and_read_marking.php' => '7d09bc71b48f3a02eec2b4b17d1a24fc05ea5c519ec72724cd245af9cd5ffda7',
+  '182_xenforo_denormalization_and_read_marking.php' => 'd6f31701e763538f70a465a2b5b46530d312bc5f38b28bfbdc2d355d8bee9c81',
   '183_xenforo_secondary_roles_compiled_permissions_and_custom_fields.php' => 'bc7af7b9f344c5a4634f7775d5c2750280a2fcdcb7449e75a3b1ff0919bd0522',
   '184_xenforo_spam_cleaner_warning_actions_unfurl_and_upgrades.php' => 'ccc63b5bb6e693dca35d4e1fc890a84ac12fe79e5cd72873f3f7d5efe888c5cf',
+  '185_drop_reconciled_legacy_shadow_tables.php' => 'a8af60d0701ff598c91362b28a888f710cf5e192da1abd626be35a532bb5cd6f',
 ];
+

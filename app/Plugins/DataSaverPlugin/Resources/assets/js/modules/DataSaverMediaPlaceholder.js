@@ -12,13 +12,15 @@ export function isAvatarImage(img) {
         || img.classList.contains('blog-hero-slide__author-avatar')
         || img.classList.contains('blog-article__author-avatar')
         || img.classList.contains('blog-comment__avatar')
+        || img.classList.contains('media-card-author-avatar')
+        || img.classList.contains('media-detail-author-avatar')
         || img.dataset.mediaType === 'avatar'
         || (typeof img.className === 'string' && img.className.includes('avatar'))
-        || Boolean(img.closest('.discussion-row__avatar-col, .thread-card__avatar, .thread-row__avatar, .feed-card__avatar-link, .postbit__avatar-wrap, .hero-card__avatar-wrap, .hero-card__lead, .profile-thread-item__avatar, .profile-user-card__avatar, .user-avatar-wrap, .blog-card__author, .blog-article__author, .blog-comment__avatar-wrap, .blog-hero-slide__author, [data-user-avatar], [class*="avatar"]'));
+        || Boolean(img.closest('.discussion-row__avatar-col, .thread-card__avatar, .thread-row__avatar, .feed-card__avatar-link, .postbit__avatar-wrap, .hero-card__avatar-wrap, .hero-card__lead, .profile-thread-item__avatar, .profile-user-card__avatar, .user-avatar-wrap, .blog-card__author, .blog-article__author, .blog-comment__avatar-wrap, .blog-hero-slide__author, .media-card-author, .media-detail-author, [data-user-avatar], [class*="avatar"]'));
 }
 
 export function findAvatarWrap(img) {
-    const matched = img.closest('.thread-card__avatar-col, .thread-row__avatar-col, .discussion-row__avatar-col, .user-avatar-wrap, .profile-avatar-wrap, .profile-thread-item__avatar, .profile-user-card__avatar, .blog-card__author, .blog-article__author, .blog-comment__avatar-wrap, .blog-hero-slide__author, .postbit__avatar-wrap, .postbit__avatar-frame, .postbit__avatar-link, .feed-card__avatar-link, .hero-card__avatar-wrap, .hero-card__lead, [class*="avatar-wrap"], [data-user-avatar]');
+    const matched = img.closest('.thread-card__avatar-col, .thread-row__avatar-col, .discussion-row__avatar-col, .user-avatar-wrap, .profile-avatar-wrap, .profile-thread-item__avatar, .profile-user-card__avatar, .blog-card__author, .blog-article__author, .blog-comment__avatar-wrap, .blog-hero-slide__author, .media-card-author, .media-detail-author, .postbit__avatar-wrap, .postbit__avatar-frame, .postbit__avatar-link, .feed-card__avatar-link, .hero-card__avatar-wrap, .hero-card__lead, [class*="avatar-wrap"], [data-user-avatar]');
     if (matched) return matched;
     const parent = img.parentElement;
     if (parent && !parent.classList.contains('thread-card__body') && !parent.classList.contains('thread-row') && !parent.classList.contains('thread-card')) {
@@ -28,7 +30,7 @@ export function findAvatarWrap(img) {
 }
 
 export function findAvatarFallback(wrap) {
-    return wrap?.querySelector('[data-avatar-fallback], .avatar-fallback, .user-avatar-fallback, .blog-card__author-avatar--initial, .blog-hero-slide__author-avatar--initial, .blog-article__author-avatar--initial, .blog-comment__avatar--initial') || null;
+    return wrap?.querySelector('[data-avatar-fallback], .avatar-fallback, .user-avatar-fallback, .blog-card__author-avatar--initial, .blog-hero-slide__author-avatar--initial, .blog-article__author-avatar--initial, .blog-comment__avatar--initial, .media-card-author-avatar--initial, .media-detail-author-avatar--initial') || null;
 }
 
 export function isCategoryIconImage(img) {

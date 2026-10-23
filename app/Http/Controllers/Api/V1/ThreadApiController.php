@@ -37,7 +37,12 @@ class ThreadApiController extends ApiController
 
     public function index(Psr7Request $request): Psr7Response
     {
-        $threads = $this->threads->findBy([], ['id' => 'DESC'], 20);
+        $currentUserId = $this->currentUserId($request);
+        $accessHelper = new \App\Http\Controllers\Web\Forum\ThreadDetailAccessHelper();
+        $threads = array_values(array_filter(
+            $this->threads->findBy([], ['id' => 'DESC'], 20),
+            fn ($thread) => $thread instanceof Thread && $accessHelper->canAccessPrivateThread($thread, $this->authorization, $currentUserId)
+        ));
         return $this->jsonResponse(ThreadResource::collection($threads));
     }
 
@@ -49,14 +54,8 @@ class ThreadApiController extends ApiController
         }
         if (!empty($thread->is_private)) {
             $currentUserId = $this->currentUserId($request);
-            $participantIds = [];
-            if (!empty($thread->participants)) {
-                $decoded = json_decode($thread->participants, true);
-                if (is_array($decoded)) {
-                    $participantIds = array_map('intval', $decoded);
-                }
-            }
-            if ($thread->user_id !== $currentUserId && !in_array($currentUserId, $participantIds, true) && ($this->authorization !== null && !$this->authorization->allows($currentUserId, \App\Domain\Enums\SystemCapability::THREAD_MANAGE))) {
+            $accessHelper = new \App\Http\Controllers\Web\Forum\ThreadDetailAccessHelper();
+            if (!$accessHelper->canAccessPrivateThread($thread, $this->authorization, $currentUserId)) {
                 return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
             }
         }

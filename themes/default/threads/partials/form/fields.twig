@@ -34,9 +34,7 @@
                     {% set cId = (cat.id ?? (cat['id'] ?? 0)) %}
 {% set rawName = cat.name ?? (cat['name'] ?? '') %}
 {% set cName = localized_value(rawName) %}
-                    <option value="{{ cId }}" {{ valCategoryId == cId ? 'selected' : '' }}>
-                        {{ sanitize(cName) }}
-                    </option>
+                    <option value="{{ cId }}" {{ valCategoryId == cId ? 'selected' : '' }}>{{ sanitize(cName) }}</option>
                 {% endfor %}
             </select>
         </div>
@@ -53,9 +51,7 @@
                 {% for prf in prefixes %}
                     {% set pId = (prf.id ?? (prf['id'] ?? 0)) %}
 {% set pName = (prf.name ?? (prf['name'] ?? '')) %}
-                    <option value="{{ pId }}" {{ valPrefixId == pId ? 'selected' : '' }}>
-                        {{ sanitize(pName) }}
-                    </option>
+                    <option value="{{ pId }}" {{ valPrefixId == pId ? 'selected' : '' }}>{{ sanitize(pName) }}</option>
                 {% endfor %}
             </select>
         </div>

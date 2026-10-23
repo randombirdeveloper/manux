@@ -7,7 +7,7 @@ namespace App\Modules\Operations\Application\Service;
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Thread;
 use App\Domain\Entities\User;
-use App\Domain\Repositories\ThreadRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\Security\AuditLoggerInterface;
 use Throwable;

@@ -1,0 +1,6 @@
+public/build/
+public/assets/dist/
+storage/
+vendor/
+node_modules/
+tests/Fixtures/snapshots/

@@ -31,6 +31,16 @@ final class DebugToolbarMiddleware implements MiddlewareInterface
             return $handler->handle($request);
         }
 
+        if ($this->forceEnabled === null && PHP_SAPI !== 'cli') {
+            if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+                @session_start();
+            }
+            $userId = (int)($request->getAttribute('auth_user_id') ?? ($_SESSION['user_id'] ?? 0));
+            if (empty($_SESSION['is_admin']) && !\App\Security\SuperAdminGuard::isSuperAdmin($userId)) {
+                return $handler->handle($request);
+            }
+        }
+
         $method = strtoupper($request->getMethod());
         if ($method === 'HEAD' || str_starts_with($request->getUri()->getPath(), '/api/')) {
             return $handler->handle($request);

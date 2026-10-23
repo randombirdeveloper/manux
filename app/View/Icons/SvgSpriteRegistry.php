@@ -65,35 +65,28 @@ final class SvgSpriteRegistry
             $attrStr .= " {$safeKey}=\"{$safeVal}\"";
         }
 
-        if (isset($this->icons[$normalized])) {
-            return "<svg class=\"{$safeClass}\" aria-hidden=\"true\" focusable=\"false\"{$attrStr}><use href=\"#icon-{$normalized}\"></use></svg>";
-        }
-
-        return "<i class=\"fa-solid fa-{$normalized} {$safeClass}\" aria-hidden=\"true\"{$attrStr}></i>";
+        return trim(\App\Core\FileLoader::capture('theme.default.ui.svg_icon', [
+            'isRegistered' => isset($this->icons[$normalized]),
+            'normalized' => $normalized,
+            'safeClass' => $safeClass,
+            'attrStr' => $attrStr,
+        ]));
     }
 
     public function renderSprite(): string
     {
-        $symbols = '';
-        foreach ($this->icons as $name => $data) {
-            $viewBox = htmlspecialchars($data['viewBox'], ENT_QUOTES, 'UTF-8');
-            $path = $data['path'];
-            $symbols .= "<symbol id=\"icon-{$name}\" viewBox=\"{$viewBox}\"><path fill=\"currentColor\" d=\"{$path}\"/></symbol>";
-        }
-
-        return "<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"svg-sprite-container hidden\" style=\"display:none;\" aria-hidden=\"true\"><defs>{$symbols}</defs></svg>";
+        return trim(\App\Core\FileLoader::capture('theme.default.ui.svg_sprite', [
+            'exportMode' => false,
+            'icons' => $this->icons,
+        ]));
     }
 
     public function exportSpriteSvg(): string
     {
-        $symbols = '';
-        foreach ($this->icons as $name => $data) {
-            $viewBox = htmlspecialchars($data['viewBox'], ENT_QUOTES, 'UTF-8');
-            $path = $data['path'];
-            $symbols .= "  <symbol id=\"icon-{$name}\" viewBox=\"{$viewBox}\">\n    <path fill=\"currentColor\" d=\"{$path}\"/>\n  </symbol>\n";
-        }
-
-        return "<svg xmlns=\"http://www.w3.org/2000/svg\">\n<defs>\n{$symbols}</defs>\n</svg>\n";
+        return \App\Core\FileLoader::capture('theme.default.ui.svg_sprite', [
+            'exportMode' => true,
+            'icons' => $this->icons,
+        ]);
     }
 
     public function normalizeName(string $name): string

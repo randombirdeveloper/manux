@@ -1,0 +1,55 @@
+<div class='card mb-6 overflow-hidden' data-component='leaderboard'>
+    <div class='card-header flex items-center justify-between p-4 border-b border-border'>
+        <div class='flex items-center gap-2.5'>
+            <i class='fa-solid fa-trophy text-primary'></i>
+            <h3 class='font-bold text-sm text-heading m-0'>{{ title }}</h3>
+        </div>
+        <a href='{{ leaderboard_url }}' class='text-xs text-muted hover:text-primary transition-colors flex items-center gap-1'>
+            <span>{{ view_all_label }}</span>
+        </a>
+    </div>
+    {% if rows is empty %}
+        <div class='p-6 text-center text-muted text-sm'>{{ no_results }}</div>
+    {% else %}
+        {% if podium is not empty %}
+            <div class='grid grid-cols-3 gap-2 p-3 bg-surface/50 border-b border-border text-center'>
+                {% for item in podium %}
+                    <div class='flex flex-col items-center p-2 rounded-lg bg-surface border border-border/50'>
+                        <div class='text-sm mb-1 {{ item.crown_class }}'><i class='fa-solid fa-crown'></i></div>
+                        <div class='w-8 h-8 rounded-full bg-surface-hover flex items-center justify-center font-bold text-xs mb-1'>{{ item.initials }}</div>
+                        <div class='text-xs font-semibold truncate max-w-full'>{{ item.username }}</div>
+                        <div class='text-[10px] font-mono text-muted'>{{ item.points }} {{ points_label }}</div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        <ul class='divide-y divide-border m-0 p-0 list-none'>
+            {% for row in rows %}
+                <li class='flex items-center justify-between p-3 hover:bg-surface-hover transition-colors'>
+                    <div class='flex items-center gap-3 min-w-0'>
+                        {% if row.rank <= 3 %}
+                            <span class='leaderboard-rank-medal leaderboard-rank-medal--{{ row.rank }}'>{{ row.rank }}</span>
+                        {% else %}
+                            <span class='text-muted font-mono font-bold text-xs w-6 text-center'>{{ row.rank }}</span>
+                        {% endif %}
+                        <div class='w-7 h-7 rounded-lg bg-surface-hover border border-border flex items-center justify-center text-xs font-bold shrink-0'>{{ row.initials }}</div>
+                        <div class='min-w-0 flex items-center gap-1.5'>
+                            {% if row.is_anonymous %}
+                                <span class='text-muted text-xs font-medium truncate'>{{ row.username }}</span>
+                            {% else %}
+                                <a href='{{ row.profile_url }}' class='text-xs font-medium text-heading hover:text-primary transition-colors truncate'>{{ row.username }}</a>
+                            {% endif %}
+                            {% if row.title_badge != '' %}
+                                <span class='leaderboard-badge text-[10px] hidden sm:inline-flex'>{{ row.title_badge }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class='flex items-center gap-1 font-mono font-bold text-xs text-primary shrink-0'>
+                        <i class='fa-solid fa-coins text-warning text-[10px]'></i>
+                        <span>{{ row.points }}</span>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</div>

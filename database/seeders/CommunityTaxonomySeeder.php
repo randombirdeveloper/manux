@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Database\EntityManager;
-use App\Database\MemoryPdo;
 use App\Database\Seeder;
-use PDO;
 
 final class CommunityTaxonomySeeder extends Seeder
 {
@@ -15,21 +13,16 @@ final class CommunityTaxonomySeeder extends Seeder
 
     public function run(EntityManager $em): void
     {
-        $pdo = $em->getConnection()->getPdo();
         $config = require dirname(__DIR__, 2) . '/config/community_taxonomy.php';
-        $this->seedSections($pdo, $config['sections']);
-        $categoryIds = $this->seedCategories($pdo, $config['categories']);
-        $this->migrateLegacyCategories($pdo, $categoryIds);
-        $this->seedCommunitySettings($pdo);
+        $this->seedSections($em, $config['sections']);
+        $categoryIds = $this->seedCategories($em, $config['categories']);
+        $this->migrateLegacyCategories($em, $categoryIds);
+        $this->seedCommunitySettings($em);
     }
 
-    private function seedSections(PDO|MemoryPdo $pdo, array $sections): void
+    private function seedSections(EntityManager $em, array $sections): void
     {
         $now = date('Y-m-d H:i:s');
-        $find = $pdo->prepare('SELECT id FROM category_sections WHERE stable_key = :stable_key LIMIT 1');
-        $insert = $pdo->prepare('INSERT INTO category_sections (stable_key,name,description,order_position,is_active,created_at,updated_at) VALUES (:stable_key,:name,:description,:order_position,1,:created_at,:updated_at)');
-        $update = $pdo->prepare('UPDATE category_sections SET name=:name,description=:description,order_position=:order_position,is_active=1,updated_at=:updated_at WHERE stable_key=:stable_key');
-
         foreach ($sections as $stableKey => $definition) {
             $values = [
                 'stable_key' => $stableKey,
@@ -38,21 +31,17 @@ final class CommunityTaxonomySeeder extends Seeder
                 'order_position' => (int)$definition['order'],
                 'updated_at' => $now,
             ];
-            $find->execute(['stable_key' => $stableKey]);
-            if ($find->fetchColumn() === false) {
-                $insert->execute($values + ['created_at' => $now]);
+            $exists = $em->query('category_sections')->where('stable_key', $stableKey)->exists();
+            if (!$exists) {
+                $em->query('category_sections')->insert($values + ['is_active' => 1, 'created_at' => $now]);
             } else {
-                $update->execute($values);
+                $em->query('category_sections')->where('stable_key', $stableKey)->update($values + ['is_active' => 1]);
             }
         }
     }
 
-    private function seedCategories(PDO|MemoryPdo $pdo, array $definitions): array
+    private function seedCategories(EntityManager $em, array $definitions): array
     {
-        $findByKey = $pdo->prepare('SELECT id,slug FROM categories WHERE stable_key=:stable_key LIMIT 1');
-        $findBySlug = $pdo->prepare('SELECT id,slug FROM categories WHERE slug=:slug AND (stable_key IS NULL OR stable_key=\'\') LIMIT 1');
-        $insert = $pdo->prepare('INSERT INTO categories (stable_key,section_key,name,slug,description,parent_id,icon,icon_type,layout_type,order_position,is_active,access_type,image,banner_image,image_alt,allowed_content_types,is_adult,is_qa_mode,is_popular,auto_close_after_days,created_at,updated_at) VALUES (:stable_key,:section_key,:name,:slug,:description,NULL,:icon,:icon_type,:layout_type,:order_position,1,\'whitelist\',:image,:banner_image,:image_alt,\'forum,blog,list\',0,0,:is_popular,0,:created_at,:updated_at)');
-        $update = $pdo->prepare('UPDATE categories SET stable_key=:stable_key,section_key=:section_key,name=:name,slug=:slug,description=:description,parent_id=NULL,icon=:icon,icon_type=:icon_type,layout_type=:layout_type,order_position=:order_position,is_active=1,image=:image,banner_image=:banner_image,image_alt=:image_alt,allowed_content_types=\'forum,blog,list\',is_adult=0,is_popular=:is_popular,updated_at=:updated_at WHERE id=:id');
         $ids = [];
         $sectionPositions = [];
         $now = date('Y-m-d H:i:s');
@@ -83,37 +72,49 @@ final class CommunityTaxonomySeeder extends Seeder
                 'updated_at' => $now,
             ];
 
-            $findByKey->execute(['stable_key' => $stableKey]);
-            $existing = $findByKey->fetch(PDO::FETCH_ASSOC);
-            if ($existing === false) {
-                $findBySlug->execute(['slug' => $slug]);
-                $existing = $findBySlug->fetch(PDO::FETCH_ASSOC);
+            $existing = $em->query('categories')->where('stable_key', $stableKey)->first();
+            if ($existing === null) {
+                $existing = $em->query('categories')
+                    ->where('slug', $slug)
+                    ->where(function ($qb) {
+                        $qb->whereNull('stable_key')->orWhere('stable_key', '');
+                    })
+                    ->first();
             }
 
-            if ($existing === false) {
-                $insert->execute($values + ['created_at' => $now]);
-                $categoryId = (int)$pdo->lastInsertId();
+            if ($existing === null) {
+                $categoryId = (int)$em->query('categories')->insertGetId($values + [
+                    'parent_id' => null,
+                    'is_active' => 1,
+                    'access_type' => 'whitelist',
+                    'allowed_content_types' => 'forum,blog,list',
+                    'is_adult' => 0,
+                    'is_qa_mode' => 0,
+                    'auto_close_after_days' => 0,
+                    'created_at' => $now,
+                ]);
             } else {
                 $categoryId = (int)$existing['id'];
                 if ((string)$existing['slug'] !== $slug) {
-                    $this->seedSlugAlias($pdo, $categoryId, (string)$existing['slug'], null, $now);
+                    $this->seedSlugAlias($em, $categoryId, (string)$existing['slug'], null, $now);
                 }
-                $update->execute($values + ['id' => $categoryId]);
+                $em->query('categories')->where('id', $categoryId)->update($values + [
+                    'parent_id' => null,
+                    'is_active' => 1,
+                    'allowed_content_types' => 'forum,blog,list',
+                    'is_adult' => 0,
+                ]);
             }
 
             $ids[$stableKey] = $categoryId;
-            $this->seedTranslations($pdo, $categoryId, $translations, $fallbackSlug, $now);
+            $this->seedTranslations($em, $categoryId, $translations, $fallbackSlug, $now);
         }
 
         return $ids;
     }
 
-    private function seedTranslations(PDO|MemoryPdo $pdo, int $categoryId, array $translations, string $fallbackSlug, string $now): void
+    private function seedTranslations(EntityManager $em, int $categoryId, array $translations, string $fallbackSlug, string $now): void
     {
-        $find = $pdo->prepare('SELECT id FROM category_translations WHERE category_id=:category_id AND locale=:locale LIMIT 1');
-        $insert = $pdo->prepare('INSERT INTO category_translations (category_id,locale,name,description,slug,seo_title,seo_description,image_alt,created_at,updated_at) VALUES (:category_id,:locale,:name,:description,:slug,:seo_title,:seo_description,:image_alt,:created_at,:updated_at)');
-        $update = $pdo->prepare('UPDATE category_translations SET name=:name,description=:description,slug=:slug,seo_title=:seo_title,seo_description=:seo_description,image_alt=:image_alt,updated_at=:updated_at WHERE category_id=:category_id AND locale=:locale');
-
         foreach ($translations as $locale => $translation) {
             $slug = $this->slugify($translation['name'], $fallbackSlug);
             $values = [
@@ -127,31 +128,41 @@ final class CommunityTaxonomySeeder extends Seeder
                 'image_alt' => $translation['image_alt'],
                 'updated_at' => $now,
             ];
-            $find->execute(['category_id' => $categoryId, 'locale' => $locale]);
-            if ($find->fetchColumn() === false) {
-                $insert->execute($values + ['created_at' => $now]);
+            $exists = $em->query('category_translations')
+                ->where('category_id', $categoryId)
+                ->where('locale', $locale)
+                ->exists();
+
+            if (!$exists) {
+                $em->query('category_translations')->insert($values + ['created_at' => $now]);
             } else {
-                $update->execute($values);
+                $em->query('category_translations')
+                    ->where('category_id', $categoryId)
+                    ->where('locale', $locale)
+                    ->update($values);
             }
-            $this->seedSlugAlias($pdo, $categoryId, $slug, $locale, $now);
+            $this->seedSlugAlias($em, $categoryId, $slug, $locale, $now);
         }
     }
 
-    private function seedSlugAlias(PDO|MemoryPdo $pdo, int $categoryId, string $slug, ?string $locale, string $now): void
+    private function seedSlugAlias(EntityManager $em, int $categoryId, string $slug, ?string $locale, string $now): void
     {
-        if ($slug === '' || !$this->tableExists($pdo, 'category_slug_aliases')) {
+        if ($slug === '' || !$em->hasTable('category_slug_aliases')) {
             return;
         }
-        $find = $pdo->prepare('SELECT id FROM category_slug_aliases WHERE slug=:slug LIMIT 1');
-        $find->execute(['slug' => $slug]);
-        if ($find->fetchColumn() !== false) {
+        $exists = $em->query('category_slug_aliases')->where('slug', $slug)->exists();
+        if ($exists) {
             return;
         }
-        $insert = $pdo->prepare('INSERT INTO category_slug_aliases (category_id,slug,locale,created_at) VALUES (:category_id,:slug,:locale,:created_at)');
-        $insert->execute(['category_id' => $categoryId, 'slug' => $slug, 'locale' => $locale, 'created_at' => $now]);
+        $em->query('category_slug_aliases')->insert([
+            'category_id' => $categoryId,
+            'slug' => $slug,
+            'locale' => $locale,
+            'created_at' => $now,
+        ]);
     }
 
-    private function migrateLegacyCategories(PDO|MemoryPdo $pdo, array $categoryIds): void
+    private function migrateLegacyCategories(EntityManager $em, array $categoryIds): void
     {
         $map = [
             'general-discussion' => 'community.general',
@@ -180,25 +191,25 @@ final class CommunityTaxonomySeeder extends Seeder
             'cizim-yaratici-tasarim' => 'anime.fanworks',
         ];
         $now = date('Y-m-d H:i:s');
-        $find = $pdo->prepare('SELECT id,stable_key FROM categories WHERE slug=:slug LIMIT 1');
-        $moveThreads = $pdo->prepare('UPDATE threads SET category_id=:new_id WHERE category_id=:old_id');
-        $deactivate = $pdo->prepare('UPDATE categories SET is_active=0,deleted_at=NULL,updated_at=:updated_at WHERE id=:id');
 
         foreach ($map as $legacySlug => $stableKey) {
-            $find->execute(['slug' => $legacySlug]);
-            $legacy = $find->fetch(PDO::FETCH_ASSOC);
+            $legacy = $em->query('categories')->where('slug', $legacySlug)->first();
             $targetId = $categoryIds[$stableKey] ?? null;
-            if ($legacy === false || $targetId === null || (int)$legacy['id'] === $targetId || (string)($legacy['stable_key'] ?? '') !== '') {
+            if ($legacy === null || $targetId === null || (int)$legacy['id'] === $targetId || (string)($legacy['stable_key'] ?? '') !== '') {
                 continue;
             }
             $legacyId = (int)$legacy['id'];
-            $moveThreads->execute(['new_id' => $targetId, 'old_id' => $legacyId]);
-            $this->seedSlugAlias($pdo, $targetId, $legacySlug, 'tr', $now);
-            $deactivate->execute(['updated_at' => $now, 'id' => $legacyId]);
+            $em->query('threads')->where('category_id', $legacyId)->update(['category_id' => $targetId]);
+            $this->seedSlugAlias($em, $targetId, $legacySlug, 'tr', $now);
+            $em->query('categories')->where('id', $legacyId)->update([
+                'is_active' => 0,
+                'deleted_at' => null,
+                'updated_at' => $now,
+            ]);
         }
     }
 
-    private function seedCommunitySettings(PDO|MemoryPdo $pdo): void
+    private function seedCommunitySettings(EntityManager $em): void
     {
         $settings = [
             'community_hero_image' => '/assets/images/community/anime-community-hero.webp',
@@ -206,13 +217,14 @@ final class CommunityTaxonomySeeder extends Seeder
             'category_promotion_threshold' => '25',
             'category_default_content_types' => 'forum,blog,list',
         ];
-        $find = $pdo->prepare('SELECT key_name FROM system_settings WHERE key_name=:key_name LIMIT 1');
-        $insert = $pdo->prepare('INSERT INTO system_settings (key_name,value_text,updated_at) VALUES (:key_name,:value_text,:updated_at)');
-        $update = $pdo->prepare('UPDATE system_settings SET value_text=:value_text,updated_at=:updated_at WHERE key_name=:key_name');
         foreach ($settings as $key => $value) {
             $data = ['key_name' => $key, 'value_text' => $value, 'updated_at' => date('Y-m-d H:i:s')];
-            $find->execute(['key_name' => $key]);
-            ($find->fetchColumn() === false ? $insert : $update)->execute($data);
+            $exists = $em->query('system_settings')->where('key_name', $key)->exists();
+            if (!$exists) {
+                $em->query('system_settings')->insert($data);
+            } else {
+                $em->query('system_settings')->where('key_name', $key)->update($data);
+            }
         }
     }
 
@@ -264,19 +276,5 @@ final class CommunityTaxonomySeeder extends Seeder
         $normalized = strtolower((string)preg_replace('/[^a-zA-Z0-9]+/', '-', (string)$ascii));
         $slug = trim($normalized, '-');
         return $slug !== '' ? $slug : $fallback;
-    }
-
-    private function tableExists(PDO|MemoryPdo $pdo, string $table): bool
-    {
-        if ($pdo instanceof MemoryPdo) {
-            return $pdo->hasTable($table);
-        }
-
-        try {
-            $pdo->query('SELECT 1 FROM `' . $table . '` WHERE 1=0');
-            return true;
-        } catch (\Throwable) {
-            return false;
-        }
     }
 }

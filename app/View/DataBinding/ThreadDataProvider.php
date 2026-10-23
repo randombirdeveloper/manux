@@ -62,6 +62,25 @@ class ThreadDataProvider implements DataProviderInterface
         $limit = max(1, min($limit, 100));
 
         $currentUserId = function_exists('current_user_id') ? (current_user_id() ?? 0) : (WebAuthHelper::getUserId() ?? 0);
+        $isRuntimeHttp = !defined('PHPUNIT_COMPOSER_INSTALL')
+            && !defined('__PHPUNIT_PHAR__')
+            && ((string)($_ENV['APP_ENV'] ?? getenv('APP_ENV') ?: 'production')) !== 'testing';
+        $locale = function_exists('app') && app()->has(\App\I18n\Translator::class)
+            ? app(\App\I18n\Translator::class)->getLocale()
+            : 'tr';
+        $cacheKey = 'threads:provider:v2:' . $locale . ':' . md5((string)json_encode($params));
+
+        if ($isRuntimeHttp && $currentUserId === 0 && function_exists('app') && app()->has(\App\Cache\HybridCacheManager::class)) {
+            try {
+                $cached = app(\App\Cache\HybridCacheManager::class)->get($cacheKey);
+                if (is_array($cached)) {
+                    return $cached;
+                }
+            } catch (Throwable) {
+                $cached = null;
+            }
+        }
+
         $auth = $this->resolveAuthorization();
         $canManageThreads = $auth !== null && $currentUserId > 0 && $auth->allows($currentUserId, \App\Domain\Enums\SystemCapability::THREAD_MANAGE);
         $canManageCategories = $auth !== null && $currentUserId > 0 && $auth->allows($currentUserId, \App\Domain\Enums\SystemCapability::CATEGORY_MANAGE);
@@ -132,7 +151,14 @@ class ThreadDataProvider implements DataProviderInterface
                 $users = app()->has(\App\Domain\Repositories\UserRepositoryInterface::class) ? app(\App\Domain\Repositories\UserRepositoryInterface::class) : null;
                 $prefixes = app()->has(\App\Modules\Forum\Domain\Repository\ThreadPrefixRepositoryInterface::class) ? app(\App\Modules\Forum\Domain\Repository\ThreadPrefixRepositoryInterface::class) : null;
                 $posts = app()->has(\App\Modules\Forum\Domain\Repository\PostRepositoryInterface::class) ? app(\App\Modules\Forum\Domain\Repository\PostRepositoryInterface::class) : null;
-                return \App\Services\ThreadListEnricher::enrich($threads, $translator, $users, $prefixes, $posts, $categoryRepo);
+                $threads = \App\Services\ThreadListEnricher::enrich($threads, $translator, $users, $prefixes, $posts, $categoryRepo);
+            }
+            if ($isRuntimeHttp && $currentUserId === 0 && function_exists('app') && app()->has(\App\Cache\HybridCacheManager::class)) {
+                try {
+                    app(\App\Cache\HybridCacheManager::class)->set($cacheKey, $threads, 30, ['threads', 'categories']);
+                } catch (Throwable) {
+                    $isRuntimeHttp = false;
+                }
             }
             return $threads;
         } catch (Throwable $e) {

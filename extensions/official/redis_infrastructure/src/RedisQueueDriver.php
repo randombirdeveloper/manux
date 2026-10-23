@@ -20,7 +20,8 @@ final class RedisQueueDriver implements QueueInterface, AckableQueueInterface
     public function __construct(array $config = [], ?JobSerializerInterface $serializer = null)
     {
         $this->config = $config;
-        $this->serializer = $serializer ?? (function_exists('app') && app()->has(JobSerializerInterface::class) ? app(JobSerializerInterface::class) : new \App\Queue\PhpJobSerializer());
+        $container = class_exists(\App\Core\Container::class) ? \App\Core\Container::getInstance() : null;
+        $this->serializer = $serializer ?? ($container !== null && $container->has(JobSerializerInterface::class) ? $container->get(JobSerializerInterface::class) : new \App\Queue\PhpJobSerializer());
         $host = (string)($config['host'] ?? '127.0.0.1');
         $port = (int)($config['port'] ?? 6379);
 

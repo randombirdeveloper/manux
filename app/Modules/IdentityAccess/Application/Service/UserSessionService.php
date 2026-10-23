@@ -62,11 +62,11 @@ class UserSessionService
     private function detectDevice(string $userAgent): string
     {
         if (str_contains($userAgent, 'Mobile') || str_contains($userAgent, 'Android') || str_contains($userAgent, 'iPhone')) {
-            return 'Mobile';
+            return function_exists('__') ? __('sessions.device_mobile') : 'Mobile';
         }
         if (str_contains($userAgent, 'Tablet') || str_contains($userAgent, 'iPad')) {
-            return 'Tablet';
+            return function_exists('__') ? __('sessions.device_tablet') : 'Tablet';
         }
-        return 'Desktop';
+        return function_exists('__') ? __('sessions.device_desktop') : 'Desktop';
     }
 }

@@ -125,6 +125,7 @@ class AttachmentApiController extends ApiController
             'Content-Type' => $attachment->mime_type,
             'Content-Disposition' => 'attachment; filename="' . $attachment->file_name . '"',
             'Content-Length' => (string)filesize($path),
+            'X-Content-Type-Options' => 'nosniff',
         ], (string)$content);
     }
 
@@ -135,6 +136,29 @@ class AttachmentApiController extends ApiController
 
     public function delete(Psr7Request $request, int $id): Psr7Response
     {
+        $userId = $this->authenticatedUserId($request);
+        if ($userId <= 0) {
+            return $this->jsonError('errors.unauthorized', 401);
+        }
+
+        $attachment = $this->service->getAttachment($id);
+        if (!$attachment instanceof Attachment) {
+            return $this->jsonError('plugins.attachment.not_found', 404);
+        }
+
+        $container = Container::getInstance();
+        $authz = $container->has(\App\Application\Contracts\PrincipalAuthorizationInterface::class)
+            ? $container->get(\App\Application\Contracts\PrincipalAuthorizationInterface::class)
+            : null;
+        $canManage = $authz !== null && (
+            $authz->allows($userId, \App\Domain\Enums\SystemCapability::THREAD_MANAGE)
+            || $authz->allows($userId, \App\Domain\Enums\SystemCapability::ADMIN_ACCESS)
+        );
+
+        if ((int)$attachment->user_id !== $userId && !$canManage) {
+            return $this->jsonError('errors.forbidden', 403);
+        }
+
         $success = $this->service->deleteAttachment($id);
         if (!$success) {
             return $this->jsonError('plugins.attachment.not_found', 404);
@@ -167,6 +191,7 @@ class AttachmentApiController extends ApiController
             'Content-Type' => $mime,
             'Content-Disposition' => 'inline; filename="' . basename($path) . '"',
             'Cache-Control' => 'public, max-age=31536000, immutable',
+            'X-Content-Type-Options' => 'nosniff',
         ], (string)file_get_contents($path));
     }
 }

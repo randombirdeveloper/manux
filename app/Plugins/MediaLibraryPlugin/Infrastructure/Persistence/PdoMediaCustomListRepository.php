@@ -78,14 +78,18 @@ class PdoMediaCustomListRepository implements MediaCustomListRepositoryInterface
         return $list;
     }
 
-    public function findBySlug(string $slug, int $userId, string $tenantId = 'default'): ?MediaCustomList
+    public function findBySlug(string $slug, ?int $userId = null, string $tenantId = 'default'): ?MediaCustomList
     {
-        $row = (new QueryBuilder($this->pdo))
+        $query = (new QueryBuilder($this->pdo))
             ->table('media_custom_lists')
             ->where('tenant_id', '=', $tenantId)
-            ->where('user_id', '=', $userId)
-            ->where('slug', '=', $slug)
-            ->first();
+            ->where('slug', '=', $slug);
+
+        if ($userId !== null && $userId > 0) {
+            $query->where('user_id', '=', $userId);
+        }
+
+        $row = $query->first();
 
         if (!$row) {
             return null;

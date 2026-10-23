@@ -18,6 +18,16 @@ abstract class AbstractComponent implements ComponentInterface
         return TextPresenter::safeText($value);
     }
 
+    protected function sanitizeUrl(string $value): string
+    {
+        return \App\Security\Sanitizer::clean($value, 'url');
+    }
+
+    protected function renderView(string $alias, array $context = []): string
+    {
+        return trim(\App\Core\FileLoader::capture($alias, $context));
+    }
+
     public function renderEditor(array $props = []): string
     {
         return $this->render($props);

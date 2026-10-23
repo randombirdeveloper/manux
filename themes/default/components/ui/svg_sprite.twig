@@ -1,0 +1,8 @@
+{% if exportMode is not empty %}<svg xmlns="http://www.w3.org/2000/svg">
+<defs>
+{% for name, data in (icons ?? []) %}  <symbol id="icon-{{ name }}" viewBox="{{ sanitize(data.viewBox ?? '0 0 24 24') }}">
+    <path fill="currentColor" d="{{ data.path }}"/>
+  </symbol>
+{% endfor %}</defs>
+</svg>
+{% else %}<svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite-container hidden" aria-hidden="true"><defs>{% for name, data in (icons ?? []) %}<symbol id="icon-{{ name }}" viewBox="{{ sanitize(data.viewBox ?? '0 0 24 24') }}"><path fill="currentColor" d="{{ data.path }}"/></symbol>{% endfor %}</defs></svg>{% endif %}

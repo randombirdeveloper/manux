@@ -30,9 +30,9 @@ class ShortcodeEngine
             }
 
             $params = self::parseAttributes($attrStr);
-            $result = call_user_func(self::$shortcodes[$name], $params);
+            $result = \App\Core\Isolation\PluginExecutionSandbox::executeShortcode($name, self::$shortcodes[$name], $params);
 
-            return XssFilter::sanitize((string)$result);
+            return XssFilter::sanitize($result);
         }, $content);
     }
 

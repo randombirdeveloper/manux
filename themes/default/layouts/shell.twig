@@ -1,0 +1,43 @@
+<div class="default-shell" data-theme-shell="{{ sanitize(_theme.slug ?? 'default') }}" data-density="{{ sanitize(_theme.settings.density ?? 'comfortable') }}" data-view-mode="{{ sanitize(_theme.settings.view_mode ?? 'list') }}">
+    {% block header %}
+        {{ partial('header', _context) }}
+    {% endblock %}
+
+    {% block before_content %}
+        {{ hook('before_content') }}
+        {{ slot('layout.before_content') }}
+    {% endblock %}
+
+    <main class="site-main" id="main-content" data-shell-section="shell-main" data-theme="{{ _theme.slug ?? 'default' }}">
+        {% block content %}
+            {{ (content is defined and content is not empty) ? content : content() }}
+        {% endblock %}
+    </main>
+
+    {% block stats %}
+        {% if hideGlobalStats is not defined or not hideGlobalStats %}
+            <div class="site-container layout-sidebar__info-widgets" data-shell-section="shell-stats">
+                {{ partial('forum-statistics', _context) }}
+            </div>
+        {% endif %}
+    {% endblock %}
+
+    {% block after_content %}
+        {{ hook('after_content') }}
+        {{ slot('layout.after_content') }}
+    {% endblock %}
+
+    {% block modals %}
+        {{ partial('theme-customizer', _context) }}
+        {{ partial('live-designer', _context) }}
+        {{ partial('mobile-bottom-bar', _context) }}
+        {{ partial('spotlight-modal', _context) }}
+        {{ partial('notification-drawer', _context) }}
+        {{ partial('guest-nickname-modal', _context) }}
+        {{ partial('user-hover-card', _context) }}
+    {% endblock %}
+
+    {% block footer %}
+        {{ partial('footer', _context) }}
+    {% endblock %}
+</div>

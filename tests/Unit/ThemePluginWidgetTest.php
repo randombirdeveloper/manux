@@ -26,8 +26,8 @@ class ThemePluginWidgetTest extends TestCase
         $manager = new ThemeManager('default', __DIR__ . '/../../themes');
         self::assertSame('default', $manager->getActiveTheme());
 
-        $manager->setPreviewTheme('light');
-        self::assertSame('light', $manager->getActiveTheme());
+        $manager->setPreviewTheme('default');
+        self::assertSame('default', $manager->getActiveTheme());
     }
 
     public function testShortcodeEngineParsing(): void

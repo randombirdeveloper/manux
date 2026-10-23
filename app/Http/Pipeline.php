@@ -39,7 +39,18 @@ class Pipeline implements RequestHandlerInterface
 
     public function pipe(MiddlewareInterface $middleware): self
     {
+        $className = $middleware instanceof LazyMiddleware ? $middleware->getServiceId() : $middleware::class;
+        if (str_starts_with($className, 'App\\Plugins\\') || str_starts_with($className, 'Plugins\\')) {
+            $middleware = MiddlewareIsolationGuard::wrapIfIsolatable($middleware, null, $className);
+        }
         $this->middlewares[] = $middleware;
+        $this->compiledChain = null;
+        return $this;
+    }
+
+    public function pipeIsolated(MiddlewareInterface $middleware, string $ownerId = 'plugin'): self
+    {
+        $this->middlewares[] = new MiddlewareIsolationGuard($middleware, $ownerId);
         $this->compiledChain = null;
         return $this;
     }

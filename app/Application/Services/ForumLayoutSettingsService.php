@@ -32,6 +32,9 @@ class ForumLayoutSettingsService
         }
 
         $data = $this->repository->getLayout($themeName, $tenantId);
+        if ($data === null && $themeName !== 'default') {
+            $data = $this->repository->getLayout('default', $tenantId);
+        }
         if ($data === null) {
             $context = new ForumLayoutContext(
                 tenantId: $tenantId,

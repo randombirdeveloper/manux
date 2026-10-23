@@ -9,7 +9,7 @@ use App\Plugins\MediaLibraryPlugin\Domain\Entities\MediaTierList;
 interface MediaTierListRepositoryInterface
 {
     public function findById(int $id): ?MediaTierList;
-    public function findBySlug(string $slug, int $userId, string $tenantId = 'default'): ?MediaTierList;
+    public function findBySlug(string $slug, ?int $userId = null, string $tenantId = 'default'): ?MediaTierList;
     public function save(MediaTierList $tierList): int;
     public function update(MediaTierList $tierList): bool;
     public function delete(int $id): bool;

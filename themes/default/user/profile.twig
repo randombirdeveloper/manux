@@ -8,7 +8,19 @@
 {% set uName = (user.username ?? (session_get('username') ?? __('components.forum.author'))) %}
 {% set uEmail = (user.email ?? '') %}
 {% set uRoleId = (user.role_id ?? 5) %}
-{% set uRole = (user.role ?? (user.role_name ?? __('components.navbar.members'))) %}
+{% set badgeClass = 'badge--primary' %}
+{% set defaultRoleLabel = __('seed.roles.member.name') %}
+{% if uRoleId == 1 or current_user_has_capability('system.root', userId) %}
+{% set badgeClass = 'badge--danger' %}
+{% set defaultRoleLabel = __('seed.roles.super_admin.name') %}
+{% elseif uRoleId == 2 or current_user_has_capability('admin.access', userId) %}
+{% set badgeClass = 'badge--danger' %}
+{% set defaultRoleLabel = __('seed.roles.administrator.name') %}
+{% elseif uRoleId == 3 or current_user_has_capability('forum.moderate_all', userId) %}
+{% set badgeClass = 'badge--warning' %}
+{% set defaultRoleLabel = __('seed.roles.moderator.name') %}
+{% endif %}
+{% set uRole = (user.role ?? (user.role_name ?? defaultRoleLabel)) %}
 {% set uRep = (user.reputation ?? (session_get('reputation') ?? 0)) %}
 {% set uAvatar = (user.avatar ?? '') %}
 {% set uJoined = (user.created_at ?? '') %}
@@ -16,12 +28,6 @@
 {% set uSignature = (user.signature ?? '') %}
 {% set uPostCount = (user.post_count ?? 0) %}
 {% set initials = mb_strtoupper(mb_substr(uName != '' ? uName : 'M', 0, 2, 'UTF-8'), 'UTF-8') %}
-{% set badgeClass = 'badge--primary' %}
-{% if current_user_has_capability('admin.access', userId) or current_user_has_capability('system.root', userId) %}
-{% set badgeClass = 'badge--danger' %}
-{% elseif current_user_has_capability('forum.moderate_all', userId) %}
-{% set badgeClass = 'badge--warning' %}
-{% endif %}
 {% set userThreads = is_array(threads ?? null) ? threads : [] %}
 {% set userPosts = is_array(posts ?? null) ? posts : [] %}
 {% set userFollowers = is_array(followers ?? null) ? followers : [] %}

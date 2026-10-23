@@ -26,10 +26,10 @@ class BadgeApiController extends ApiController
         ?UserRepositoryInterface $users = null,
         ?BadgeEngine $badgeEngine = null
     ) {
-        $this->badges = $badges ?? app(BadgeRepositoryInterface::class);
-        $this->translator = $translator ?? app(Translator::class);
-        $this->users = $users ?? (function_exists('app') && app()->has(UserRepositoryInterface::class) ? app(UserRepositoryInterface::class) : null);
-        $this->badgeEngine = $badgeEngine ?? app(BadgeEngine::class);
+        $this->badges = $badges ?? $this->resolveService(BadgeRepositoryInterface::class);
+        $this->translator = $translator ?? $this->resolveService(Translator::class);
+        $this->users = $users ?? $this->resolveOptionalService(UserRepositoryInterface::class);
+        $this->badgeEngine = $badgeEngine ?? $this->resolveService(BadgeEngine::class);
     }
 
     public function getTranslator(): Translator

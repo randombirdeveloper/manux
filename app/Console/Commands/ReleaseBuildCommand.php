@@ -26,7 +26,12 @@ final class ReleaseBuildCommand implements CommandInterface
             return 1;
         }
 
-        passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($script), $returnCode);
-        return $returnCode;
+        try {
+            \App\Core\FileLoader::load($script);
+            return 0;
+        } catch (\Throwable $e) {
+            echo __('cli.output_line', ['prefix' => __('cli.prefix_error'), 'message' => $e->getMessage()]) . PHP_EOL;
+            return 1;
+        }
     }
 }

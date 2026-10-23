@@ -22,13 +22,14 @@
     <div class="overview-item__primary">
         <div class="overview-item__identity overview-item__identity--start">
             {% if showAvatar %}
+                {% set authorAvatar = (row['author_avatar'] ?? (row['avatar'] ?? null)) %}
                 <div class="overview-avatar-wrap">
                     {% if userUrl != '' %}
                         <a href="{{ sanitize(userUrl) }}" class="overview-avatar-link" title="{{ htmlspecialchars(displayUsername) }}" data-tooltip="{{ htmlspecialchars(displayUsername) }}" data-username="{{ htmlspecialchars(displayUsername) }}">
-                            {{ avatarProvider.getAvatar(userId, displayUsername, settings.avatarSize) }}
+                            {{ avatarProvider.getAvatar(userId, displayUsername, settings.avatarSize, authorAvatar) }}
                         </a>
                     {% else %}
-                        {{ avatarProvider.getAvatar(userId, displayUsername, settings.avatarSize) }}
+                        {{ avatarProvider.getAvatar(userId, displayUsername, settings.avatarSize, authorAvatar) }}
                     {% endif %}
                 </div>
             {% endif %}

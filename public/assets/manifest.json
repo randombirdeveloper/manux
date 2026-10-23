@@ -56,10 +56,10 @@
             "bytes": 678
         },
         "css/admin-theme-customizer.css": {
-            "file": "dist/css/admin-theme-customizer.f2c35d8aa563.css",
-            "integrity": "sha384-qkN94/KceBEFcTX+/CK5dVUb3AqjhyjULjmyc6SZlwpZmZdtM4vhuxRsHgU5oS4w",
-            "sha256": "f2c35d8aa563590f42552bef89281277418b5b0047f4b1bce6ad949676f7930f",
-            "bytes": 3449
+            "file": "dist/css/admin-theme-customizer.8dcff8e9ba85.css",
+            "integrity": "sha384-OdQtBpnwri12lb0y3PdUkUMuUSv9bJTETRu8HzFVGTTsLVBhaWf+QeyQNquc2S+B",
+            "sha256": "8dcff8e9ba85305d0b7cf759fcfcbc178b6b5cb6c8f3d1ef2a4b8ecb193a323f",
+            "bytes": 10592
         },
         "css/admin-tokens.css": {
             "file": "dist/css/admin-tokens.197856772b5d.css",
@@ -134,10 +134,10 @@
             "bytes": 10792
         },
         "css/error-page.css": {
-            "file": "dist/css/error-page.8d91d144522f.css",
-            "integrity": "sha384-CC6H/Bwd6tLhMWOhIz1Tuz5obTIw3132h2vI8nJRd2SUHUmf4/TubjHhgJBuSws2",
-            "sha256": "8d91d144522f20bcf22b3515c0ad31703d5eb008c4b87dd82341c8279124e8ff",
-            "bytes": 48303
+            "file": "dist/css/error-page.91ce39268e7e.css",
+            "integrity": "sha384-crYxfI9Kg4LRQhd8OHtDQ21M2WVQZXsnYYqWvKXDBPxnhw2kOAH+4BbMFYaNel20",
+            "sha256": "91ce39268e7e2af97c2ccfbba1604eb675f7301f9e13184cf5e1186ca843a78b",
+            "bytes": 48294
         },
         "css/error/buttons-actions.css": {
             "file": "dist/css/error/buttons-actions.cc91d1c139fb.css",
@@ -170,10 +170,10 @@
             "bytes": 11088
         },
         "css/error/variables.css": {
-            "file": "dist/css/error/variables.5fe5ac8200c9.css",
-            "integrity": "sha384-ct2lBNa4J3b8QD7jA37bDUWJrOgpGZvlFpjrhnM7vmGBlgASxPZVSOe8QuUXnm7O",
-            "sha256": "5fe5ac8200c9cd0f8b10f96f32bad378361d720a22680a69cfe43bdd7479fa95",
-            "bytes": 4641
+            "file": "dist/css/error/variables.c4d8e25df9e9.css",
+            "integrity": "sha384-9y+HL9/InlbcNMp1c8LTaKYy9C0R8PFq7y32m1YPlEAU5v6cBjBXPI5IhhktPOdm",
+            "sha256": "c4d8e25df9e95441918e0046d7958f9ac6cd444df32a506168649024819daee9",
+            "bytes": 4632
         },
         "css/error/wall-canvas.css": {
             "file": "dist/css/error/wall-canvas.a78293190a17.css",
@@ -260,10 +260,10 @@
             "bytes": 6963
         },
         "js/admin-login-appearance-editor.js": {
-            "file": "dist/js/admin-login-appearance-editor.3d0b45043ca7.js",
-            "integrity": "sha384-kmg8i2hhMUazRxgy32xi4EX1+mhYMtyZ6GIKBidDr455nMXk77HaXrczXI0+nJ5q",
-            "sha256": "3d0b45043ca7f1d82e5d12aab2f04dd37e79b394ae34f8ea365d1aadb85c72b3",
-            "bytes": 13156
+            "file": "dist/js/admin-login-appearance-editor.7bbf67e75725.js",
+            "integrity": "sha384-KpjEVouCfWBJ3ezhIcodHMloqbd6mPIrlOM0KliAh9XJXRoav0Mv5O0uJsZyZdnZ",
+            "sha256": "7bbf67e7572506cda9c49e8af76dd750d33dc458ecb4964b5e5564bda80053bd",
+            "bytes": 13248
         },
         "js/admin-login.js": {
             "file": "dist/js/admin-login.3a43f671397f.js",
@@ -314,10 +314,10 @@
             "bytes": 6150
         },
         "js/admin-spa-navigation.js": {
-            "file": "dist/js/admin-spa-navigation.478f08a75f04.js",
-            "integrity": "sha384-FI+//Msqpj+Q6qyxMRK+23K9yHd/9xEK9bOkPE2H867V5yDLx2NPR6EjSzsofgqA",
-            "sha256": "478f08a75f04913c66b50c14d1f75cee3fec57779529ab009359388182590f7e",
-            "bytes": 19213
+            "file": "dist/js/admin-spa-navigation.6e0b831cdd28.js",
+            "integrity": "sha384-8x8pkuWzhpvzyxyHV2sD4dUijPi+nbTCuCDQpWY2uRRea/EAtI9JV1aWRDeQz/xo",
+            "sha256": "6e0b831cdd287691eaeb4796acca1894bf5e755aaee5364381481749f8c5be13",
+            "bytes": 19607
         },
         "js/admin-table-export.js": {
             "file": "dist/js/admin-table-export.75f979e875b3.js",
@@ -332,16 +332,16 @@
             "bytes": 16534
         },
         "js/admin-theme-bootstrap.js": {
-            "file": "dist/js/admin-theme-bootstrap.c16f93f859cd.js",
-            "integrity": "sha384-A6B+WbGqUtRRUJAO3XHwzZaSoaFdS7hxSiYJ4qMihjFOaBdMS/l8BE2tsNTTGw2/",
-            "sha256": "c16f93f859cd28b8ad24df1caf947b2189e3dcf75dcb0fbe25d280a7a3ee1def",
-            "bytes": 2188
+            "file": "dist/js/admin-theme-bootstrap.eca1c233e301.js",
+            "integrity": "sha384-MlYs225q/JbhIo/37kaeuUISUZeA7QTwOcp2w+Kw7vld10qTg3ddEmSTPuE7mlDQ",
+            "sha256": "eca1c233e30113abcaedf5840814b80c894327dca91c14b1dadb9f3630b0b1b1",
+            "bytes": 3592
         },
         "js/admin-theme-customizer.js": {
-            "file": "dist/js/admin-theme-customizer.960a6a866fe0.js",
-            "integrity": "sha384-shZezmMV5xxya+jiRVTEyBvQQgk36G0INjjMWSvtBuHxYJKRbo7OINGMCMi8zFKw",
-            "sha256": "960a6a866fe026637da948f03763b0a86c2acd427e467d51c98f8febf3a87009",
-            "bytes": 7036
+            "file": "dist/js/admin-theme-customizer.703a41c33f17.js",
+            "integrity": "sha384-bjBzsOVCYQX0/Rp1apOHceKMZk01ghnRRsfAsuxayrryVCgdqxvxVAx/X2MjV4o+",
+            "sha256": "703a41c33f17017414029acabd123b0fe4dcb1dbd7a3fee80af11376d2e91c6f",
+            "bytes": 14772
         },
         "js/admin-theme-edit.js": {
             "file": "dist/js/admin-theme-edit.34fec8f3a349.js",
@@ -410,10 +410,10 @@
             "bytes": 707
         },
         "js/htmx-extensions.js": {
-            "file": "dist/js/htmx-extensions.a7b98215a9a4.js",
-            "integrity": "sha384-gprSPL6ipSobcSVQmh07GaGqacmxuNc3aUQEgHpYDTE/us9y9LvEtN4E0Y1ic8kS",
-            "sha256": "a7b98215a9a44743ab4dc0b58bad4a6ec1331de3e9cf8e91468bab03b14c58c7",
-            "bytes": 5153
+            "file": "dist/js/htmx-extensions.a6ef2dcf8a80.js",
+            "integrity": "sha384-ZpsIeKpKdAgvw1S/yZMqReHcQv2hNrcYfAH2+uTO71kN4TsLV/Cv4/7NoEFtj9Xh",
+            "sha256": "a6ef2dcf8a80187539d8a52e8d49973f2fdf196de866aa19d8d39c1827a1e2e8",
+            "bytes": 5516
         },
         "js/live-interactions.js": {
             "file": "dist/js/live-interactions.f97c8a99db3a.js",
@@ -428,10 +428,10 @@
             "bytes": 2962
         },
         "js/modules/command-palette.js": {
-            "file": "dist/js/modules/command-palette.254e8d295d88.js",
-            "integrity": "sha384-DdHRe1x7EJALsRMbNXmiM2p7jCqGZD7WDs9Hj3kEz3FK+YiJ9l5UcJpQOy+n4IK9",
-            "sha256": "254e8d295d882d5320bce93fb3534746cf94cb8025b39a04b415d18bd4f7730f",
-            "bytes": 7980
+            "file": "dist/js/modules/command-palette.3f32a49eeb9f.js",
+            "integrity": "sha384-+4q8lGb3lGSN6R+O3VQfOapziMhMZU0r7sevs3TthLPeemj8KuysDVFtqNJ1m59k",
+            "sha256": "3f32a49eeb9f3d6cfe38a1ebea8d31085ba467eaa7696c760c56f4a375dd2761",
+            "bytes": 10690
         },
         "js/modules/floating-composer.js": {
             "file": "dist/js/modules/floating-composer.9bfbbff7eb44.js",
@@ -440,16 +440,16 @@
             "bytes": 2604
         },
         "js/modules/user-popcard.js": {
-            "file": "dist/js/modules/user-popcard.e42e38897783.js",
-            "integrity": "sha384-KTwxHP9wSp7lcrRZ5yFIbJxlrrElpNJJKJlUhXQPl4Cr9JWv5c4X+4hi0XhkYPvN",
-            "sha256": "e42e38897783734e39f0e4b3eed01e827cfdc27b54d2fff197f424afb166f69c",
-            "bytes": 5620
+            "file": "dist/js/modules/user-popcard.c100083f539c.js",
+            "integrity": "sha384-sPy/4Ytw53nMHr+rZ539p7ZQsrFSNhQG9hQtuWixf56wpikztrRFzWFujtQgGeWY",
+            "sha256": "c100083f539c6e5bbfb037dbd4032b3183b26266d3721f71f26ae973d511f3b6",
+            "bytes": 6209
         },
         "js/page-ready.js": {
-            "file": "dist/js/page-ready.2831da5723c8.js",
-            "integrity": "sha384-u04ljsdiEvPFy8MqA43Hxhaa7xeXww7j0l0EC4J+TLY/yVb9fwe2ZqX8aO+OE3Hw",
-            "sha256": "2831da5723c866e089aec3d1b2d42ac97c9a93ad95bd37fa36e150b3cecfcd99",
-            "bytes": 2786
+            "file": "dist/js/page-ready.196e4844140f.js",
+            "integrity": "sha384-85LJcWMFknO2mQ3cDmfYwdLLCPmXzoS9XEkx/IYaX7nj2GbirmZYcqT935eveL+7",
+            "sha256": "196e4844140faed47eda500d407ce240cf3af6a2da3803f0d01ae21ca577712d",
+            "bytes": 6471
         },
         "js/pwa.js": {
             "file": "dist/js/pwa.f978579f6aa6.js",
@@ -458,10 +458,10 @@
             "bytes": 6334
         },
         "js/rich-editor-lazy.js": {
-            "file": "dist/js/rich-editor-lazy.e33a074d37c5.js",
-            "integrity": "sha384-gYKItgTlthy/2v4jrAhkVw2vGMo3wusr5Q+zZ/s2CfpeSpk9Ei7Dk3CZ2v2LkyOJ",
-            "sha256": "e33a074d37c53dea1eb178d285abd118458785ee91c3977dbd13a8edfd1bb141",
-            "bytes": 6647
+            "file": "dist/js/rich-editor-lazy.472df6ff2000.js",
+            "integrity": "sha384-Rae3epKUu9Jp2z/Zj2pEsRhX//+alkMYoamEF/gxbbeL+clpzttPcTluiL5fjAvg",
+            "sha256": "472df6ff200084a06bae63295df13be6eeb01dd355a39b94105489ae1134bdd0",
+            "bytes": 7912
         },
         "js/rich-editor.js": {
             "file": "dist/js/rich-editor.0738796d0c54.js",
@@ -488,10 +488,10 @@
             "bytes": 26055
         },
         "js/theme-customizer.js": {
-            "file": "dist/js/theme-customizer.b194012a9d65.js",
-            "integrity": "sha384-dQF5DDxmc72zJaL22lT+rkP6E+9EnG0vS7rN0py9bihokl8OAc2nTIFdiTVMzGgK",
-            "sha256": "b194012a9d65bb9fbce1a02b19313a484f80350a4022fdb887b032ca9e0906d4",
-            "bytes": 40635
+            "file": "dist/js/theme-customizer.462d0bee2c52.js",
+            "integrity": "sha384-Fp4U2POk6Gux3wZmZWA5wSQOz7YN1KYyi5hNHbbIr9AQh3N7V0gSXDlj6s8EHR5g",
+            "sha256": "462d0bee2c52fd9ddde3f6e7d74d2b4b830ae4a97dee7f3bd0bf8717cd7691df",
+            "bytes": 40972
         },
         "js/threads-form.js": {
             "file": "dist/js/threads-form.06378e27f3c9.js",

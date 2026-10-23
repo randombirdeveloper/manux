@@ -49,6 +49,11 @@ class WarningApiController extends ApiController
 
     public function userWarnings(Psr7Request $request, int $userId): Psr7Response
     {
+        $currentUserId = $this->authenticatedUserId($request);
+        if ($currentUserId !== $userId && !$this->isAuthorizedModerator($request, $currentUserId)) {
+            return $this->jsonError('errors.forbidden', 403);
+        }
+
         $warnings = $this->warningRepository->findByUser($userId);
         $activePoints = $this->engine->getUserActiveWarningPoints($userId);
 
@@ -77,6 +82,9 @@ class WarningApiController extends ApiController
     public function issue(Psr7Request $request): Psr7Response
     {
         $currentUserId = $this->authenticatedUserId($request);
+        if (!$this->isAuthorizedModerator($request, $currentUserId)) {
+            return $this->jsonError('errors.forbidden', 403);
+        }
         $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
 
         $targetUserId = (int)($body['user_id'] ?? 0);
@@ -111,6 +119,9 @@ class WarningApiController extends ApiController
     public function revoke(Psr7Request $request, int $id): Psr7Response
     {
         $currentUserId = $this->authenticatedUserId($request);
+        if (!$this->isAuthorizedModerator($request, $currentUserId)) {
+            return $this->jsonError('errors.forbidden', 403);
+        }
         $success = $this->engine->revokeWarning($id, $currentUserId);
 
         if (!$success) {
@@ -118,5 +129,28 @@ class WarningApiController extends ApiController
         }
 
         return $this->jsonResponse(['message' => __('plugins.warning_system.revoked_success')]);
+    }
+
+    private function isAuthorizedModerator(Psr7Request $request, int $userId): bool
+    {
+        if ($userId === 1) {
+            return true;
+        }
+
+        $roleId = (int)($request->getAttribute('role_id') ?? ($_SESSION['role_id'] ?? ($_SESSION['user']['role_id'] ?? 0)));
+        if (in_array($roleId, [1, 3], true)) {
+            return true;
+        }
+
+        if (function_exists('app') && app()->has(\App\Application\Contracts\PrincipalAuthorizationInterface::class)) {
+            $auth = app(\App\Application\Contracts\PrincipalAuthorizationInterface::class);
+            $tenantDbId = (int)($request->getAttribute('tenant_database_id') ?? 1);
+            return $auth->hasCapability($userId, \App\Domain\Enums\SystemCapability::ROOT, $tenantDbId)
+                || $auth->allows($userId, \App\Domain\Enums\SystemCapability::MODERATION_VIEW, $tenantDbId)
+                || $auth->allows($userId, \App\Domain\Enums\SystemCapability::REVIEW_MODERATION, $tenantDbId)
+                || $auth->allows($userId, \App\Domain\Enums\SystemCapability::ADMIN_ACCESS, $tenantDbId);
+        }
+
+        return false;
     }
 }

@@ -68,22 +68,44 @@ final class PasskeyApiController extends ApiController
 
         $credentialId = trim((string)($body['credential_id'] ?? ''));
         $challenge = trim((string)($body['challenge'] ?? ''));
+        $signature = isset($body['signature']) && $body['signature'] !== '' ? (string)$body['signature'] : null;
+        $authenticatorData = isset($body['authenticator_data']) && $body['authenticator_data'] !== ''
+            ? (string)$body['authenticator_data']
+            : (isset($body['authenticatorData']) && $body['authenticatorData'] !== '' ? (string)$body['authenticatorData'] : null);
+        $clientDataJSON = isset($body['client_data_json']) && $body['client_data_json'] !== ''
+            ? (string)$body['client_data_json']
+            : (isset($body['clientDataJSON']) && $body['clientDataJSON'] !== '' ? (string)$body['clientDataJSON'] : null);
 
         if ($credentialId === '' || $challenge === '') {
             return $this->jsonError('validation.required', 422);
         }
 
         try {
-            $result = $this->passkeyService->verifyLoginAssertion($credentialId, $challenge, $tenantId);
+            $result = $this->passkeyService->verifyLoginAssertion(
+                $credentialId,
+                $challenge,
+                $tenantId,
+                $signature,
+                $authenticatorData,
+                $clientDataJSON
+            );
+
+            $userId = (int)($result['user_id'] ?? 0);
+            if ($userId > 0 && function_exists('app') && app()->has(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class)) {
+                $user = app(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class)->find($userId);
+                if ($user instanceof \App\Domain\Entities\User && (!$user->isActive() || $user->isBanned() || $user->deleted_at !== null)) {
+                    return $this->jsonError('errors.account_banned_or_inactive', 403);
+                }
+            }
 
             $token = null;
             if ($this->jwtManager !== null) {
-                $token = $this->jwtManager->generateToken($result['user_id']);
+                $token = $this->jwtManager->generateToken($userId);
             }
 
             return $this->jsonResponse([
                 'success' => true,
-                'user_id' => $result['user_id'],
+                'user_id' => $userId,
                 'token' => $token,
             ]);
         } catch (\InvalidArgumentException $e) {

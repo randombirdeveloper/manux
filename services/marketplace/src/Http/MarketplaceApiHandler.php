@@ -99,6 +99,11 @@ final class MarketplaceApiHandler
                 'status' => 404,
                 'body' => ProblemDetails::create('Not Found', 404, "Route '{$method} {$path}' not found"),
             ];
+        } catch (\PDOException $e) {
+            return [
+                'status' => 500,
+                'body' => ProblemDetails::create('Internal Server Error', 500, 'A database error occurred while processing the request.'),
+            ];
         } catch (Throwable $e) {
             return [
                 'status' => 400,
@@ -144,7 +149,23 @@ final class MarketplaceApiHandler
         }
 
         $name = (string)($body['name'] ?? 'API Token');
-        $scopes = (array)($body['scopes'] ?? ['catalog:read']);
+        $requestedScopes = array_values(array_filter(array_map('strval', (array)($body['scopes'] ?? ['catalog:read']))));
+        $callerScopes = (array)($user['scopes'] ?? []);
+        $callerHasWildcard = in_array('*', $callerScopes, true);
+        $allowedBaseScopes = ['catalog:read', 'extension:submit', 'extension:publish'];
+
+        foreach ($requestedScopes as $scope) {
+            if ($callerHasWildcard) {
+                continue;
+            }
+            if (!in_array($scope, $callerScopes, true) && !in_array($scope, $allowedBaseScopes, true)) {
+                return [
+                    'status' => 403,
+                    'body' => ProblemDetails::create('Forbidden', 403, "Insufficient privileges to grant scope '{$scope}'"),
+                ];
+            }
+        }
+        $scopes = $requestedScopes !== [] ? $requestedScopes : ['catalog:read'];
         $ttl = isset($body['ttl_seconds']) ? (int)$body['ttl_seconds'] : null;
 
         $token = $this->authService->createToken($user['user_id'], $user['publisher_id'], $name, $scopes, $ttl);
@@ -195,6 +216,12 @@ final class MarketplaceApiHandler
                 'body' => ProblemDetails::create('Unauthorized', 401, 'Moderator authentication required'),
             ];
         }
+        if (!$this->isModerator($user)) {
+            return [
+                'status' => 403,
+                'body' => ProblemDetails::create('Forbidden', 403, 'Moderator permission required'),
+            ];
+        }
 
         $result = $this->catalogService->approveSubmission($submissionId, $user['user_id']);
         return ['status' => 200, 'body' => ['data' => $result]];
@@ -207,6 +234,12 @@ final class MarketplaceApiHandler
             return [
                 'status' => 401,
                 'body' => ProblemDetails::create('Unauthorized', 401, 'Moderator authentication required'),
+            ];
+        }
+        if (!$this->isModerator($user)) {
+            return [
+                'status' => 403,
+                'body' => ProblemDetails::create('Forbidden', 403, 'Moderator permission required'),
             ];
         }
 
@@ -224,10 +257,22 @@ final class MarketplaceApiHandler
                 'body' => ProblemDetails::create('Unauthorized', 401, 'Moderator authentication required'),
             ];
         }
+        if (!$this->isModerator($user)) {
+            return [
+                'status' => 403,
+                'body' => ProblemDetails::create('Forbidden', 403, 'Moderator permission required'),
+            ];
+        }
 
         $reason = (string)($body['reason'] ?? 'Security advisory or critical regression');
         $result = $this->catalogService->yankVersion($versionId, $user['user_id'], $reason);
         return ['status' => 200, 'body' => ['data' => $result]];
+    }
+
+    private function isModerator(array $user): bool
+    {
+        $scopes = (array)($user['scopes'] ?? []);
+        return in_array('moderation:write', $scopes, true) || in_array('*', $scopes, true);
     }
 
     private function authenticateUser(array $headers): ?array

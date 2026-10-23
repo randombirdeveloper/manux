@@ -8,19 +8,30 @@ final class EnvironmentWriter
 {
     public function generate(array $params, string $targetFile): bool
     {
+        $cleanSingleLine = static fn (string $val): string => str_replace(["\r", "\n", "\0"], '', $val);
+        $cleanQuoted = static fn (string $val): string => addcslashes($cleanSingleLine($val), '"\\');
+
         $appKey = 'base64:' . base64_encode(random_bytes(32));
         $jwtSecret = bin2hex(random_bytes(32));
+        $cronToken = $cleanQuoted((string)($params['cron_token'] ?? bin2hex(random_bytes(16))));
 
-        $appName = addcslashes((string)($params['app_name'] ?? 'Manux Forum'), '"');
-        $appUrl = rtrim((string)($params['app_url'] ?? 'http://127.0.0.1:8000'), '/');
-        $appLocale = (string)($params['locale'] ?? 'en');
+        $appName = $cleanQuoted((string)($params['app_name'] ?? 'Manux Forum'));
+        $appUrl = $cleanQuoted(rtrim((string)($params['app_url'] ?? 'http://127.0.0.1:8000'), '/'));
+        $appLocale = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($params['locale'] ?? 'en')) ?: 'en';
 
-        $dbConnection = (string)($params['db_connection'] ?? 'mariadb');
-        $dbHost = (string)($params['db_host'] ?? '127.0.0.1');
+        $dbConnection = strtolower(trim((string)($params['db_connection'] ?? 'mariadb')));
+        if (!in_array($dbConnection, ['mariadb', 'mysql', 'sqlite'], true)) {
+            $dbConnection = 'mariadb';
+        }
+        $dbHost = preg_replace('/[^a-zA-Z0-9._:-]/', '', (string)($params['db_host'] ?? '127.0.0.1')) ?: '127.0.0.1';
         $dbPort = (int)($params['db_port'] ?? 3306);
-        $dbName = (string)($params['db_name'] ?? 'forum_db');
-        $dbUser = (string)($params['db_user'] ?? 'forum_user');
-        $dbPass = (string)($params['db_pass'] ?? '');
+        $dbName = $cleanSingleLine(trim((string)($params['db_name'] ?? 'forum_db')));
+        if ($dbConnection === 'sqlite' && ($dbName === '' || $dbName === 'forum_db')) {
+            $dbName = 'storage/database.sqlite';
+        }
+        $dbUser = $cleanSingleLine((string)($params['db_user'] ?? ($dbConnection === 'sqlite' ? '' : 'forum_user')));
+        $dbPass = $cleanQuoted((string)($params['db_pass'] ?? ''));
+        $mailDriver = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($params['mail_driver'] ?? 'native')) ?: 'native';
 
         $lines = [
             "APP_NAME=\"{$appName}\"",
@@ -45,6 +56,7 @@ final class EnvironmentWriter
             "SEARCH_DRIVER=sql",
             "SEARCH_FALLBACK_TO_SQL=true",
             "BROADCAST_DRIVER=disabled",
+            "FILESYSTEM_DRIVER=local",
             "FILESYSTEM_DISK=local",
             "",
             "SESSION_DRIVER=file",
@@ -53,8 +65,10 @@ final class EnvironmentWriter
             "",
             "JWT_SECRET=\"{$jwtSecret}\"",
             "JWT_TTL=86400",
+            "CRON_SECRET_TOKEN=\"{$cronToken}\"",
             "",
-            "MAIL_MAILER=log",
+            "MAIL_DRIVER={$mailDriver}",
+            "MAIL_MAILER={$mailDriver}",
             "",
             "CORS_ALLOWED_ORIGINS=\"{$appUrl}\"",
             "CORS_SUPPORTS_CREDENTIALS=true",

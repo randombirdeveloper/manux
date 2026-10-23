@@ -10,7 +10,9 @@ RUN apk add --no-cache \
 
 WORKDIR /var/www/marketplace
 
-COPY . /var/www/marketplace
+COPY --chown=www-data:www-data . /var/www/marketplace
+
+USER www-data
 
 EXPOSE 8082
 

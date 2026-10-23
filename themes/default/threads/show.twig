@@ -1,5 +1,8 @@
 {% do enqueue_style('theme_postbit_js') %}{% do enqueue_style('theme_thread_sidebar_js') %}{% do enqueue_style('theme_code_highlight_js') %}{% do enqueue_style('poll_css') %}{% do enqueue_style('poll_js') %}
 {% do hook('thread_detail_head') %}
+{% if has_content() or (content is defined and content is not empty) %}
+{{ (content is defined and content is not empty) ? content : render_content() }}
+{% else %}
 {% set postbitOrientation = (postbitOrientation ?? 'vertical') %}
 {% set postbitOrientation = in_array(postbitOrientation, ['horizontal', 'vertical'], true) ? postbitOrientation : 'vertical' %}
 {% set displayPosts = posts ?? [] %}
@@ -15,62 +18,73 @@
 {% endif %}
 {% endfor %}
 {% endif %}
-{% if solutionPost != null %}
-{% if is_object(thread) %}
-{% do object_set(thread, 'is_solved', true) %}
-{% elseif is_array(thread) %}
+{% if solutionPost != null and is_array(thread) %}
 {% set thread = array_set(thread ?? {}, 'is_solved', true) %}
-{% endif %}
 {% endif %}
 {% set threadId = (thread.id ?? 0) %}
 {% set threadUrl = thread_url(thread) %}
 {% set componentSlots = {'thread': thread, 'category': category ?? null, 'posts': displayPosts, 'solutionPost': solutionPost, 'solutionJumpUrl': solutionJumpUrl ?? null, 'postbitOrientation': postbitOrientation, 'totalReplies': totalReplies ?? count(displayPosts), 'reactions': reactions ?? [], 'aiSummary': aiSummary ?? null, 'aiEnabled': aiEnabled ?? false, 'title': localized_value((thread.title ?? '')), 'threadUrl': threadUrl, 'replyAvailability': replyAvailability ?? [], 'postsPermissions': postsPermissions ?? [], 'pagination': pagination ?? [], 'postbitConfig': postbitConfig ?? [], 'postbitPreferenceKey': postbitPreferenceKey ?? '', 'lastReadPostId': lastReadPostId ?? null, 'jumpToUnreadUrl': jumpToUnreadUrl ?? null, 'isThreadDetail': true, 'similarTopics': similarTopics ?? null} %}
-<div class="site-container py-6 max-w-[1440px] mx-auto w-full px-4 sm:px-6 lg:px-8 thread-page-shell">
-    <div class="thread-detail-stream w-full flex flex-col gap-6" data-live-thread="{{ threadId }}" data-presence-url="{{ sanitize(route('api.v1.post.threads.id.presence', {'id': threadId}), 'url') }}" data-typing-url="{{ sanitize(route('api.v1.post.threads.id.typing', {'id': threadId}), 'url') }}">
-        <div class="thread-detail__breadcrumb w-full">
-            {{ render_component('breadcrumb', [], componentSlots) }}
-        </div>
-
-        <div class="thread-view-grid">
-            <div class="thread-detail__header w-full">
-                {{ render_component('thread-header', {'show_badges': true, 'show_actions': true, 'show_search': true}, componentSlots) }}
+<section class="builder-section builder-section--bg-transparent" data-builder-section="sec-thread-detail" data-builder-theme="{{ _theme.slug ?? 'default' }}">
+    <div class="site-container py-6 max-w-[1440px] mx-auto w-full px-4 sm:px-6 lg:px-8 thread-page-shell" data-workspace-detail="{{ _theme.slug ?? 'default' }}">
+        <div class="thread-detail-stream w-full flex flex-col gap-6" data-live-thread="{{ threadId }}" data-presence-url="{{ sanitize(route('api.v1.post.threads.id.presence', {'id': threadId}), 'url') }}" data-typing-url="{{ sanitize(route('api.v1.post.threads.id.typing', {'id': threadId}), 'url') }}">
+            <div class="builder-row" data-builder-row="row-thread-detail-breadcrumb">
+                <div class="builder-column thread-detail__breadcrumb w-full" data-shell-container="col-thread-detail-breadcrumb" data-builder-col="col-thread-detail-breadcrumb">
+                    <div class="builder-widget-wrapper" data-shell-widget="w-breadcrumb" data-widget-id="w-breadcrumb" data-component="breadcrumb">
+                        {{ render_component('breadcrumb', [], componentSlots) }}
+                    </div>
+                </div>
             </div>
 
-            <aside class="thread-view__sidebar" id="thread-topic-info-container">
-                {{ render_component('thread-sidebar', [], componentSlots) }}
-            </aside>
+            <div class="thread-view-grid builder-row" data-builder-row="row-thread-detail-body">
+                <div class="thread-detail__header w-full builder-widget-wrapper" data-shell-widget="w-thread-header" data-widget-id="w-thread-header" data-component="thread-header">
+                    {{ render_component('thread-header', {'show_badges': true, 'show_actions': true, 'show_search': true}, componentSlots) }}
+                </div>
 
-            <main class="thread-view__main">
-                {% if (aiEnabled is not empty) and (aiSummary is not empty) %}
-                    <div class="ai-summary-card card p-5 rounded-2xl border border-white/10 bg-surface-elevated">
-                        <div class="ai-summary-card__header flex items-center gap-2 text-primary text-sm font-semibold mb-2">
-                            <i class="fa-solid fa-robot" aria-hidden="true"></i>
-                            <span>{{ sanitize(__('threads.ai_summary_title')) }}</span>
-                        </div>
-                        <div class="ai-summary-card__body text-sm text-muted leading-relaxed">
-                            {{ nl2br(sanitize((aiSummary.summary ?? ''))) }}
-                        </div>
+                <aside class="thread-view__sidebar builder-column" id="thread-topic-info-container" data-shell-container="col-thread-sidebar" data-builder-col="col-thread-sidebar">
+                    <div class="builder-widget-wrapper" data-shell-widget="w-thread-sidebar" data-widget-id="w-thread-sidebar" data-component="thread-sidebar">
+                        {{ render_component('thread-sidebar', [], componentSlots) }}
                     </div>
-                {% endif %}
+                </aside>
 
-                {{ render_slot('thread.detail.before_posts', {'thread': thread, 'thread_id': threadId}) }}
+                <main class="thread-view__main builder-column" data-shell-container="col-thread-content" data-builder-col="col-thread-content">
+                    {% if (aiEnabled is not empty) and (aiSummary is not empty) %}
+                        <div class="ai-summary-card card p-5 rounded-2xl border border-white/10 bg-surface-elevated">
+                            <div class="ai-summary-card__header flex items-center gap-2 text-primary text-sm font-semibold mb-2">
+                                <i class="fa-solid fa-robot" aria-hidden="true"></i>
+                                <span>{{ sanitize(__('threads.ai_summary_title')) }}</span>
+                            </div>
+                            <div class="ai-summary-card__body text-sm text-muted leading-relaxed">
+                                {{ nl2br(sanitize((aiSummary.summary ?? ''))) }}
+                            </div>
+                        </div>
+                    {% endif %}
 
-                <div class="thread-detail__posts w-full">
-                    {{ render_component('post-list', {'postbit_orientation': postbitOrientation}, array_merge(componentSlots, {'hide_postbit_switch': true})) }}
-                </div>
+                    {{ render_slot('thread.detail.before_posts', {'thread': thread, 'thread_id': threadId}) }}
 
-                <div class="thread-detail__reply w-full">
-                    {{ render_component('reply-editor', {'show_preview': true, 'show_attachments': true}, componentSlots) }}
-                </div>
-            </main>
+                    <div class="thread-detail__posts w-full builder-widget-wrapper" data-shell-widget="w-post-list" data-widget-id="w-post-list" data-component="post-list">
+                        {{ render_component('post-list', {'postbit_orientation': postbitOrientation}, array_merge(componentSlots, {'hide_postbit_switch': true})) }}
+                    </div>
+
+                    <div class="thread-detail__reply w-full builder-widget-wrapper" data-shell-widget="w-reply-editor" data-widget-id="w-reply-editor" data-component="reply-editor">
+                        {{ render_component('reply-editor', {'show_preview': true, 'show_attachments': true}, componentSlots) }}
+                    </div>
+                </main>
+            </div>
         </div>
     </div>
-</div>
+</section>
 
-<div class="site-container pb-6 mx-auto w-full">
-    <div class="thread-detail__stats w-full">
-        {{ render_component('forum-stats', {'scope': 'global', 'compact': true}, componentSlots) }}
+<section class="builder-section builder-section--bg-transparent" data-builder-section="sec-thread-stats" data-builder-theme="{{ _theme.slug ?? 'default' }}">
+    <div class="site-container pb-6 mx-auto w-full">
+        <div class="builder-row" data-builder-row="row-thread-stats">
+            <div class="builder-column thread-detail__stats w-full" data-shell-container="col-thread-stats" data-builder-col="col-thread-stats">
+                <div class="builder-widget-wrapper" data-shell-widget="w-thread-stats" data-widget-id="w-thread-stats" data-component="forum-stats">
+                    {{ render_component('forum-stats', {'scope': 'global', 'compact': true}, componentSlots) }}
+                </div>
+            </div>
+        </div>
     </div>
-</div>
+</section>
 
 {{ render_slot('thread.detail.modals', {'thread': thread, 'thread_id': threadId}) }}
+{% endif %}

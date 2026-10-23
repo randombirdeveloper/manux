@@ -86,7 +86,8 @@ final class RouteRegistrar
                     $resolved[] = new $middleware();
                     continue;
                 }
-                $auth = $this->authorization ?? (function_exists('app') && app()->has(PrincipalAuthorizationInterface::class) ? app(PrincipalAuthorizationInterface::class) : null);
+                $container = \App\Core\Container::getInstance();
+                $auth = $this->authorization ?? ($container !== null && $container->has(PrincipalAuthorizationInterface::class) ? $container->get(PrincipalAuthorizationInterface::class) : null);
                 if ($auth !== null && $constructor->getNumberOfRequiredParameters() === 1) {
                     $firstParam = $constructor->getParameters()[0];
                     $type = $firstParam->getType();
@@ -107,8 +108,9 @@ final class RouteRegistrar
             return $this->featureAvailability->isFeatureActive($feature);
         }
 
-        if (function_exists('app') && app()->has(FeatureAvailabilityInterface::class)) {
-            return app(FeatureAvailabilityInterface::class)->isFeatureActive($feature);
+        $container = \App\Core\Container::getInstance();
+        if ($container !== null && $container->has(FeatureAvailabilityInterface::class)) {
+            return $container->get(FeatureAvailabilityInterface::class)->isFeatureActive($feature);
         }
 
         return true;
@@ -133,6 +135,8 @@ final class RouteRegistrar
                 '/api/v1/auth/guest-nickname',
                 '/api/v1/telemetry/web-vitals',
                 '/api/v1/feed/events',
+                '/api/v1/newsletter/subscribe',
+                '/api/v1/newsletter/unsubscribe',
             ];
             $path = $route->getPath() ?? '';
             $isMutation = false;
@@ -156,8 +160,9 @@ final class RouteRegistrar
             $permission = $route->getPermission();
             if ($permission !== null && $permission !== '') {
                 $auth = $this->authorization;
-                if ($auth === null && function_exists('app') && app()->has(PrincipalAuthorizationInterface::class)) {
-                    $auth = app(PrincipalAuthorizationInterface::class);
+                $container = \App\Core\Container::getInstance();
+                if ($auth === null && $container !== null && $container->has(PrincipalAuthorizationInterface::class)) {
+                    $auth = $container->get(PrincipalAuthorizationInterface::class);
                 }
                 if ($auth !== null) {
                     $middlewares[] = new ApiPermissionMiddleware($permission, $auth);

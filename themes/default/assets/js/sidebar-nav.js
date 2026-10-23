@@ -130,7 +130,10 @@ export function initSidebarNav(root = document) {
   if (!layoutEl || !navEl) return;
 
   var isMobile = window.innerWidth <= 1023;
-  if (!isMobile) {
+  if (isMobile) {
+    document.body.removeAttribute('data-mobile-sidebar-open');
+    layoutEl.removeAttribute('data-mobile-sidebar-open');
+  } else {
     var savedState = getStoredState();
     applyDesktopState(layoutEl, navEl, toggleBtn, savedState);
   }

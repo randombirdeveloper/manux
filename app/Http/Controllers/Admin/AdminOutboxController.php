@@ -66,12 +66,13 @@ class AdminOutboxController extends AbstractAdminController
                 </div>";
             }, 'right');
 
+        $eventAggregateLabel = $this->trans('admin.modules.outbox.event_type');
         foreach ($messages as $m) {
             if ($m instanceof OutboxMessage) {
                 $tableBuilder->addRow([
                     'id' => $m->id,
                     'event_type' => $m->event_name !== '' ? $m->event_name : $m->event_type,
-                    'aggregate_type' => 'Event',
+                    'aggregate_type' => $eventAggregateLabel,
                     'aggregate_id' => (string)$m->id,
                     'processed' => !empty($m->processed_at),
                     'occurred_on' => $m->created_at,

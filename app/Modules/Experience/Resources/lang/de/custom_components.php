@@ -17,6 +17,7 @@ return [
     'alert_title' => 'Information',
     'alert_message' => 'Wichtige Community-Ankündigung oder Informationstext steht hier.',
     'video_caption' => 'Vorstellungsvideo',
+    'video_placeholder' => 'Video-URL eingeben',
     'countdown_title' => 'Spezial-Event Countdown',
     'countdown_description' => 'Verbleibende Zeit bis zum Start des Events.',
     'progress_label' => 'Community-Ziel',

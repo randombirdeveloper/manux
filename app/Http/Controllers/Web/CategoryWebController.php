@@ -211,7 +211,7 @@ class CategoryWebController
             'category' => $category,
             'subcategories' => $subcategories,
             'pinned_threads' => $pinnedViews,
-            'threads' => $combinedThreads,
+            'threads' => $nonPinnedThreadViews,
             'title' => localized_value($category->name),
             'prefixes' => $catPrefixes,
             'selectedPrefixId' => $queryResult->prefixId ?? 0,

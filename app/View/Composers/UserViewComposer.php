@@ -107,11 +107,15 @@ final class UserViewComposer
     {
         $user = $data['user'] ?? null;
         $userId = is_object($user) ? (int)($user->id ?? 0) : (int)($_SESSION['user_id'] ?? 0);
+        $userRoleId = is_object($user) ? (int)($user->role_id ?? 0) : 0;
         $userGender = is_object($user) ? (string)($user->gender ?? 'unspecified') : 'unspecified';
         $canUploadCover = true;
         $canUploadAvatar = true;
         $container = Container::getInstance();
-        if ($userId > 0 && $container !== null && $container->has(RbacEngine::class)) {
+        if ($userRoleId === 1 || $userId === 1) {
+            $canUploadCover = true;
+            $canUploadAvatar = true;
+        } elseif ($userId > 0 && $container !== null && $container->has(RbacEngine::class)) {
             try {
                 $rbac = $container->get(RbacEngine::class);
                 $canUploadCover = $rbac->userHasCapability($userId, 'profile.upload_cover');

@@ -1,0 +1,33 @@
+{% set p = props ?? _context %}
+{% set resolvedVariant = p.variant ?? p.type ?? 'info' %}
+{% set resolvedClass = classAttr ?? ('card status-card status-card--' ~ sanitize(resolvedVariant) ~ ' badge--' ~ sanitize(resolvedVariant) ~ ((p.class ?? '') != '' ? ' ' ~ sanitize(p.class) : '') ~ ((p.compact ?? false) ? ' status-card--compact' : '') ~ ((p.minimal ?? false) ? ' status-card--minimal' : '')) %}
+{% set resolvedIdAttr = idAttr ?? ((p.id ?? '') != '' ? " id='" ~ sanitize(p.id) ~ "'" : '') %}
+{% set resolvedIcon = iconClass ?? (p.icon ?? 'fa-solid fa-circle-info') %}
+{% set resolvedTitle = titleText ?? (p.title ?? '') %}
+{% set resolvedMsg = messageRaw ?? (p.message ?? (p.content ?? '')) %}
+{% set resolvedShowMsg = showMessage is defined ? showMessage : (resolvedMsg != '' or resolvedTitle == '') %}
+{% set resolvedSecondary = secondaryRaw ?? (p.secondaryText ?? (p.secondary_text ?? '')) %}
+<div{{ resolvedIdAttr }} class='{{ resolvedClass }}' role='{{ sanitize(role ?? (p.role ?? 'status')) }}'{{ extraAttrs ?? '' }}>
+    <div class='status-card__icon-wrap' aria-hidden='true'>
+        <i class='{{ sanitize(resolvedIcon) }}'></i>
+    </div>
+    <div class='status-card__content'>
+        {% if resolvedTitle is not empty %}
+            <h4 class='status-card__title'>{{ sanitize(resolvedTitle) }}</h4>
+        {% endif %}
+        {% if resolvedShowMsg %}
+            <div{{ msgIdAttr ?? '' }} class='status-card__message'>{{ sanitize(resolvedMsg) }}</div>
+        {% endif %}
+        {% if resolvedSecondary is not empty %}
+            <div class='status-card__secondary'>{{ sanitize(resolvedSecondary) }}</div>
+        {% endif %}
+    </div>
+    {% if actionsRawHtml is defined and actionsRawHtml is not empty %}
+        <div class='status-card__actions'>{{ actionsRawHtml }}</div>
+    {% elseif actionItems is defined and actionItems is not empty %}
+        <div class='status-card__actions'>{% for act in actionItems %}{% if act.raw is defined %}{{ act.raw }}{% else %}<a href='{{ act.url }}' class='{{ act.btnClass }}'>{% if act.icon is not empty %}<i class='{{ act.icon }} mr-1.5' aria-hidden='true'></i>{% endif %}{{ act.label }}</a>{% endif %}{% endfor %}</div>
+    {% endif %}
+    {% if dismissible is defined and dismissible %}
+        <button type='button' class='status-card__close' aria-label='{{ sanitize(closeLabel ?? __('theme.search.clear')) }}' data-dismiss='alert'><i class='fa-solid fa-xmark'></i></button>
+    {% endif %}
+</div>

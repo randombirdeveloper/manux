@@ -7,7 +7,6 @@ namespace App\View\Components\Forum;
 use App\Domain\Enums\ThreadFilterStatus;
 use App\Domain\Enums\ThreadSortMode;
 use App\Services\DiscussionQueryResult;
-use App\Services\TextPresenter;
 use App\View\Components\AbstractComponent;
 
 class ThreadListComponent extends AbstractComponent
@@ -60,7 +59,7 @@ class ThreadListComponent extends AbstractComponent
         $bodyId = "threads-section-body-{$widgetId}";
 
         $defaultTitle = (string)__('components.forum.thread_list');
-        $title = !empty($p['title']) ? $this->sanitize((string)$p['title']) : $defaultTitle;
+        $title = !empty($p['title']) ? (string)$p['title'] : $defaultTitle;
 
         $catId = (int)($p['category_id'] ?? 0);
         if ($catId === 0 && isset($slots['category'])) {
@@ -111,11 +110,13 @@ class ThreadListComponent extends AbstractComponent
 
         $noThreadsMsg = (string)__('components.forum.no_threads');
         $topicsLabel = (string)__('admin.nav.topics');
-        $totalCount = isset($slots['pagination']['total']) ? (int)$slots['pagination']['total'] : count($threads);
-
         $presentation = (string)($p['presentation'] ?? 'default');
+        $totalCount = isset($slots['pagination']['total']) ? (int)$slots['pagination']['total'] : count($threads);
+        if ($presentation !== 'discussion-index' && !empty($slots['pinned_threads']) && is_array($slots['pinned_threads']) && empty($slots['selectedStatus'])) {
+            $totalCount = max(count($threads), $totalCount - count($slots['pinned_threads']));
+        }
         if ($presentation === 'discussion-index') {
-            return $this->renderDiscussionIndex(
+            return (new DiscussionIndexRenderer())->render(
                 $p,
                 $slots,
                 $threads,
@@ -154,31 +155,10 @@ class ThreadListComponent extends AbstractComponent
             );
         }
 
-        $collapseLabel = (string)__('theme.sections.collapse');
-        $expandLabel = (string)__('theme.sections.expand');
-        $contextKey = $catId > 0 ? "cat_{$catId}" : 'home';
-        $storageKey = "collapse_{$contextKey}_{$widgetId}";
-
-        $html = "<div id='thread-list-region' class='thread-list-region w-full'>";
-        $html .= "<section class='panel thread-section forum-card' id='widget-{$widgetId}'>
-            <div class='panel__header'>
-                <h2 class='panel__title'>
-                    <span class='panel__title-icon'>
-                        <i class='fa-solid fa-comments'></i>
-                    </span>
-                    <span>{$title}</span>
-                </h2>
-                <div class='panel__actions'>
-                    <span class='badge badge--secondary'>{$totalCount} {$topicsLabel}</span>
-                    <button type='button' class='panel__collapse-btn' data-collapse-target='#{$bodyId}' aria-controls='{$bodyId}' data-collapse-storage='{$storageKey}' aria-expanded='true' aria-label='{$collapseLabel}' data-collapse-expand-label='{$expandLabel}' data-collapse-collapse-label='{$collapseLabel}'>
-                        <i class='fa-solid fa-chevron-up panel__collapse-icon'></i>
-                    </button>
-                </div>
-            </div>";
-
+        $toolbarHtml = '';
         if (!empty($p['show_filters']) && $catBaseUrl !== '') {
             $toolbarRenderer = new DiscussionToolbarRenderer();
-            $html .= $toolbarRenderer->render(
+            $toolbarHtml = $toolbarRenderer->render(
                 $catBaseUrl,
                 $result,
                 $prefixes,
@@ -192,13 +172,14 @@ class ThreadListComponent extends AbstractComponent
             );
         }
 
+        $cardsHtml = [];
+        $emptyCardHtml = '';
         if (empty($threads)) {
-            $createFirst = (string)__('theme.empty.create_first_thread');
             $statusCardProps = [
                 'variant' => 'info',
                 'icon' => 'fa-solid fa-folder-open',
                 'title' => $noThreadsMsg,
-                'message' => $createFirst,
+                'message' => (string)__('theme.empty.create_first_thread'),
             ];
 
             if (function_exists('route')) {
@@ -213,76 +194,76 @@ class ThreadListComponent extends AbstractComponent
                 ];
             }
 
-            $cardHtml = function_exists('render_status_card')
+            $emptyCardHtml = function_exists('render_status_card')
                 ? render_status_card($statusCardProps)
-                : "<p class='text-muted p-6 text-center text-sm'>{$noThreadsMsg}</p>";
-
-            $html .= "<div id='{$bodyId}' class='profile-thread-list w-full p-4'>{$cardHtml}</div>";
+                : '';
         } else {
-            $html .= "<div id='{$bodyId}' class='profile-thread-list w-full'>";
             $cardRenderer = new ThreadCardRenderer();
             foreach ($threads as $thread) {
-                $html .= $cardRenderer->renderCard($thread);
+                $cardsHtml[] = $cardRenderer->renderCard($thread);
             }
-            $html .= "</div>";
         }
 
         $totalPages = $result->totalPages;
         $curPage = $result->page;
-
+        $pagination = null;
         if ($totalPages > 1) {
             $buildPageUrl = static function (int $pNum) use ($catBaseUrl, $result): string {
                 $args = array_merge($result->toQueryParameters(false), ['page' => $pNum]);
                 $query = http_build_query($args);
-                return TextPresenter::safeText($catBaseUrl . (str_contains($catBaseUrl, '?') ? '&' : '?') . $query);
+                return $catBaseUrl . (str_contains($catBaseUrl, '?') ? '&' : '?') . $query;
             };
 
-            $navLabel = $this->sanitize((string)__('admin.nav.topics'));
-            $prevLabel = $this->sanitize((string)__('messages.previous'));
-            $nextLabel = $this->sanitize((string)__('messages.next'));
-
-            $html .= "<nav class='pagination-nav' aria-label='{$navLabel}'>";
-            if ($curPage > 1) {
-                $prevUrl = $buildPageUrl($curPage - 1);
-                $html .= "<a href='{$prevUrl}' class='btn btn--sm btn--outline' hx-get='{$prevUrl}' hx-target='#thread-list-region' hx-swap='outerHTML' hx-push-url='true' data-pagination-nav='true'><i class='fa-solid fa-chevron-left mr-1'></i>{$prevLabel}</a>";
-            }
+            $items = [];
             for ($pNum = 1; $pNum <= $totalPages; $pNum++) {
                 if ($pNum === 1 || $pNum === $totalPages || abs($pNum - $curPage) <= 2) {
-                    $pUrl = $buildPageUrl($pNum);
-                    $btnClass = $pNum === $curPage ? 'btn--primary' : 'btn--outline';
-                    $html .= "<a href='{$pUrl}' class='btn btn--sm {$btnClass}' hx-get='{$pUrl}' hx-target='#thread-list-region' hx-swap='outerHTML' hx-push-url='true' data-pagination-nav='true'>{$pNum}</a>";
+                    $items[] = [
+                        'type' => 'page',
+                        'page' => $pNum,
+                        'url' => $buildPageUrl($pNum),
+                        'btn_class' => $pNum === $curPage ? 'btn--primary' : 'btn--outline',
+                    ];
                 } elseif (abs($pNum - $curPage) === 3) {
-                    $html .= "<span class='text-xs text-muted px-1'>&hellip;</span>";
+                    $items[] = ['type' => 'ellipsis'];
                 }
             }
-            if ($curPage < $totalPages) {
-                $nextUrl = $buildPageUrl($curPage + 1);
-                $html .= "<a href='{$nextUrl}' class='btn btn--sm btn--outline' hx-get='{$nextUrl}' hx-target='#thread-list-region' hx-swap='outerHTML' hx-push-url='true' data-pagination-nav='true'>{$nextLabel}<i class='fa-solid fa-chevron-right ml-1'></i></a>";
-            }
-            $html .= "</nav>";
+
+            $pagination = [
+                'nav_label' => (string)__('admin.nav.topics'),
+                'prev_url' => $curPage > 1 ? $buildPageUrl($curPage - 1) : '',
+                'prev_label' => (string)__('messages.previous'),
+                'next_url' => $curPage < $totalPages ? $buildPageUrl($curPage + 1) : '',
+                'next_label' => (string)__('messages.next'),
+                'items' => $items,
+            ];
         }
 
+        $loadMoreUrl = '';
         if (!empty($slots['has_more_threads'])) {
             $curPage = max(1, (int)($slots['thread_page'] ?? ($slots['pagination']['page'] ?? 1)));
             $nextPage = $curPage + 1;
-            $url = $catBaseUrl !== '' ? $this->sanitize($catBaseUrl . '?page=' . $nextPage) : (function_exists('route') ? route('forum.index') . '?page=' . $nextPage : '/?page=' . $nextPage);
-            $html .= "<div class='py-3 text-center text-xs text-muted' hx-get='{$url}' hx-trigger='revealed' hx-swap='outerHTML' hx-indicator='this' aria-live='polite'><span class='htmx-indicator'>" . $this->sanitize((string)__('messages.loading')) . "</span></div>";
+            $loadMoreUrl = $catBaseUrl !== ''
+                ? $catBaseUrl . '?page=' . $nextPage
+                : (function_exists('route') ? route('forum.index') . '?page=' . $nextPage : '/?page=' . $nextPage);
         }
 
-        return $html . "</section></div>";
-    }
+        $contextKey = $catId > 0 ? "cat_{$catId}" : 'home';
 
-    private function renderDiscussionIndex(
-        array $p,
-        array $slots,
-        array $threads,
-        array $prefixes,
-        string $widgetId,
-        mixed $cat,
-        string $catBaseUrl,
-        int $selectedPrefixId,
-        int $totalCount
-    ): string {
-        return (new DiscussionIndexRenderer())->render($p, $slots, $threads, $prefixes, $widgetId, $cat, $catBaseUrl, $selectedPrefixId, $totalCount);
+        return $this->renderView('theme.default.block.forum.thread_list', [
+            'widget_id' => $widgetId,
+            'body_id' => $bodyId,
+            'storage_key' => "collapse_{$contextKey}_{$widgetId}",
+            'title' => $title,
+            'total_count' => $totalCount,
+            'topics_label' => $topicsLabel,
+            'collapse_label' => (string)__('theme.sections.collapse'),
+            'expand_label' => (string)__('theme.sections.expand'),
+            'toolbar_html' => $toolbarHtml,
+            'cards_html' => $cardsHtml,
+            'empty_card_html' => $emptyCardHtml,
+            'pagination' => $pagination,
+            'load_more_url' => $loadMoreUrl,
+            'loading_text' => (string)__('messages.loading'),
+        ]);
     }
 }

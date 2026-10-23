@@ -24,14 +24,13 @@ final class S3StorageProvider implements
 {
     public function register(RegistrationContext $context): void
     {
-        $container = $context->getContainer();
         $config = $this->resolveConfig();
         $filesystemDriver = strtolower((string)($_ENV['FILESYSTEM_DRIVER'] ?? getenv('FILESYSTEM_DRIVER') ?: 'local'));
 
-        if ($filesystemDriver === 's3' && method_exists($container, 'singleton')) {
-            $container->singleton(FilesystemInterface::class, function () use ($config, $container): FilesystemInterface {
-                $httpClient = $container->has(HttpClientInterface::class)
-                    ? $container->get(HttpClientInterface::class)
+        if ($filesystemDriver === 's3') {
+            $context->singleton(FilesystemInterface::class, function () use ($config, $context): FilesystemInterface {
+                $httpClient = $context->has(HttpClientInterface::class)
+                    ? $context->get(HttpClientInterface::class)
                     : new \App\Infrastructure\Http\CurlHttpClient();
                 return new S3CompatibleDriver($config, $httpClient);
             });

@@ -4,20 +4,21 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Commands\Conversation;
 
+use App\Core\Container;
 use App\Cqrs\CommandHandlerInterface;
 use App\Domain\Entities\Conversation;
 use App\Domain\Entities\ConversationMessage;
-use App\Domain\Repositories\ConversationRepositoryInterface;
-use App\Domain\Repositories\UserRepositoryInterface;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\Modules\Messaging\Domain\Repository\ConversationMessageRepositoryInterface;
+use App\Modules\Messaging\Domain\Repository\ConversationRepositoryInterface;
 use App\Validation\Validator;
 
 class StartConversationHandler implements CommandHandlerInterface
 {
     private ConversationRepositoryInterface $conversations;
-    private UserRepositoryInterface $users;
+    private ?UserRepositoryInterface $users;
     private ConversationMessageRepositoryInterface $messages;
     private Validator $validator;
 
@@ -27,9 +28,10 @@ class StartConversationHandler implements CommandHandlerInterface
         ?ConversationMessageRepositoryInterface $messages = null,
         ?Validator $validator = null
     ) {
-        $this->conversations = $conversations ?? app(ConversationRepositoryInterface::class);
-        $this->users = $users ?? app(UserRepositoryInterface::class);
-        $this->messages = $messages ?? app(ConversationMessageRepositoryInterface::class);
+        $container = Container::getInstance();
+        $this->conversations = $conversations ?? $container->get(ConversationRepositoryInterface::class);
+        $this->users = $users ?? ($container !== null && $container->has(UserRepositoryInterface::class) ? $container->get(UserRepositoryInterface::class) : null);
+        $this->messages = $messages ?? $container->get(ConversationMessageRepositoryInterface::class);
         $this->validator = $validator ?? new Validator();
     }
 
@@ -39,21 +41,23 @@ class StartConversationHandler implements CommandHandlerInterface
             throw new \InvalidArgumentException('Expected instance of ' . StartConversationCommand::class);
         }
 
-        $errors = $this->validator->validate([
-            'title' => $command->title,
-            'message' => $command->initialMessage,
-        ], [
-            'title' => 'required|min:3|max:255',
-            'message' => 'required|min:1',
-        ]);
+        if ($command->requireRecipient) {
+            $errors = $this->validator->validate([
+                'title' => $command->title,
+                'message' => $command->initialMessage,
+            ], [
+                'title' => 'required|min:3|max:255',
+                'message' => 'required|min:1',
+            ]);
 
-        if (!empty($errors)) {
-            throw new ValidationException($errors);
-        }
+            if (!empty($errors)) {
+                throw new ValidationException($errors);
+            }
 
-        $recipient = $this->users->find($command->recipientId);
-        if ($recipient === null) {
-            throw new NotFoundException(__('errors.not_found'));
+            $recipient = $this->users?->find($command->recipientId);
+            if ($recipient === null) {
+                throw new NotFoundException(__('errors.not_found'));
+            }
         }
 
         $conversation = new Conversation();

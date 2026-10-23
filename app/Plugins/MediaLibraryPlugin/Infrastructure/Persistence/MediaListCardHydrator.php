@@ -21,7 +21,11 @@ final class MediaListCardHydrator
 
         $ownerId = (int)$row['owner_user_id'];
         $username = (string)$row['username'];
-        $avatar = !empty($row['user_avatar']) ? (string)$row['user_avatar'] : null;
+        $rawAvatar = !empty($row['user_avatar']) ? trim((string)$row['user_avatar']) : '';
+        $avatar = $rawAvatar !== '' ? \App\Core\UploadPathConfig::getAvatarUrl($rawAvatar) : null;
+        if ($avatar === '') {
+            $avatar = null;
+        }
 
         $profileUrl = function_exists('route')
             ? route('user.profile', ['username' => $username, 'id' => $ownerId])
@@ -56,12 +60,15 @@ final class MediaListCardHydrator
             [
                 'id' => $ownerId,
                 'username' => $username,
+                'avatar' => $rawAvatar !== '' ? $rawAvatar : null,
                 'avatar_url' => $avatar,
                 'profile_url' => $profileUrl,
             ],
             $detailUrl,
             (string)$row['created_at'],
-            (string)$row['updated_at']
+            (string)$row['updated_at'],
+            isset($row['preview_posters']) && is_array($row['preview_posters']) ? $row['preview_posters'] : [],
+            !empty($row['has_custom_banner'])
         );
     }
 }

@@ -15,6 +15,18 @@ return [
         'middlewares' => [],
         'plugin' => 'media-library',
     ],
+    'media.catalog.show' => [
+        'name' => 'media.catalog.show',
+        'callback' => [
+            'App\\Plugins\\MediaLibraryPlugin\\HTTP\\Controllers\\Web\\MediaLibraryWebController',
+            'itemDetail',
+        ],
+        'methods' => ['GET'],
+        'slug' => '/media/catalog/{id}',
+        'path' => '/media/catalog/{id}',
+        'middlewares' => [],
+        'plugin' => 'media-library',
+    ],
     'media.library' => [
         'name' => 'media.library',
         'callback' => [

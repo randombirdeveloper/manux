@@ -30,11 +30,11 @@ class FriendshipApiController extends ApiController
         ?Translator $translator = null
     ) {
         parent::__construct();
-        $this->friendships = $friendships ?? app(UserFriendshipRepositoryInterface::class);
-        $this->privacySettings = $privacySettings ?? app(UserPrivacySettingRepositoryInterface::class);
-        $this->users = $users ?? app(UserRepositoryInterface::class);
-        $this->notifications = $notifications ?? app(NotificationRepositoryInterface::class);
-        $this->translator = $translator ?? app(Translator::class);
+        $this->friendships = $friendships ?? $this->resolveService(UserFriendshipRepositoryInterface::class);
+        $this->privacySettings = $privacySettings ?? $this->resolveService(UserPrivacySettingRepositoryInterface::class);
+        $this->users = $users ?? $this->resolveService(UserRepositoryInterface::class);
+        $this->notifications = $notifications ?? $this->resolveService(NotificationRepositoryInterface::class);
+        $this->translator = $translator ?? $this->resolveService(Translator::class);
     }
 
     public function sendFriendRequest(ServerRequestInterface $request, int|string $id): Psr7Response
@@ -172,9 +172,8 @@ class FriendshipApiController extends ApiController
             return;
         }
 
-        $cache = function_exists('app') && app()->has(\App\Cache\HybridCacheManager::class)
-            ? app(\App\Cache\HybridCacheManager::class)
-            : (function_exists('app') && app()->has(\Psr\SimpleCache\CacheInterface::class) ? app(\Psr\SimpleCache\CacheInterface::class) : null);
+        $cache = $this->resolveOptionalService(\App\Cache\HybridCacheManager::class)
+            ?? $this->resolveOptionalService(\Psr\SimpleCache\CacheInterface::class);
 
         if ($cache !== null) {
             $cache->delete("user_profile_aggregates_{$userId}");

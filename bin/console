@@ -4,11 +4,7 @@
 declare(strict_types=1);
 
 $baseDir = dirname(__DIR__);
-$autoloadPath = $baseDir . '/vendor/autoload.php';
-if (file_exists($autoloadPath)) {
-    require_once $autoloadPath;
-}
-require_once $baseDir . '/app/helpers.php';
+require_once $baseDir . '/bootstrap/autoload.php';
 
 use App\Core\Bootstrap\ApplicationBootstrap;
 

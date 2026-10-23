@@ -66,28 +66,22 @@ final class HeaderComponent extends AbstractComponent
             'header_show_search' => $showSearch,
         ]);
 
-        ob_start();
-        try {
-            if (function_exists('load_partial')) {
-                load_partial('header-nav', $renderSlots);
-                if ($headerType !== 'minimal') {
-                    load_partial('mini-header', $renderSlots);
-                }
-                load_partial('header-mobile-menu', $renderSlots);
+        $innerHtml = '';
+        if (function_exists('render_partial')) {
+            $innerHtml .= render_partial('header-nav', $renderSlots);
+            if ($headerType !== 'minimal') {
+                $innerHtml .= render_partial('mini-header', $renderSlots);
             }
-            $innerHtml = (string)ob_get_clean();
-        } catch (\Throwable $e) {
-            ob_end_clean();
-            throw $e;
+            $innerHtml .= render_partial('header-mobile-menu', $renderSlots);
         }
 
-        $skipText = (string)__('theme.skip_to_content');
-
-        return "<a href='#main-content' class='sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-brand-600 focus:text-white focus:rounded-lg focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-white'>
-            " . sanitize($skipText) . "
-        </a>
-        <header class='site-header navbar header-navbar w-full bg-dark-surface/95 backdrop-blur-md border-b border-white/10 {$stickyClass} {$headerTypeClass} transition-all duration-200' id='site-header' data-header-type='{$headerType}' data-search-enabled='" . ($showSearch ? 'true' : 'false') . "'>
-            {$innerHtml}
-        </header>";
+        return $this->renderView('theme.default.block.forum.header', [
+            'skip_text' => (string)__('theme.skip_to_content'),
+            'sticky_class' => $stickyClass,
+            'header_type_class' => $headerTypeClass,
+            'header_type' => $headerType,
+            'show_search' => $showSearch,
+            'inner_html' => $innerHtml,
+        ]);
     }
 }

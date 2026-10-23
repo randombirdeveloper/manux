@@ -74,7 +74,7 @@ class MemoryPdo
 
     public function exec(string $statement): int
     {
-        if (preg_match('/CREATE TABLE IF NOT EXISTS ([a-zA-Z0-9_]+)/i', $statement, $m)) {
+        if (preg_match('/CREATE TABLE IF NOT EXISTS `?([a-zA-Z0-9_]+)`?/i', $statement, $m)) {
             $tableName = $m[1];
             if (!isset($this->tables[$tableName])) {
                 $this->tables[$tableName] = [];
@@ -83,7 +83,7 @@ class MemoryPdo
             return 0;
         }
 
-        if (preg_match('/DROP TABLE IF EXISTS ([a-zA-Z0-9_]+)/i', $statement, $m)) {
+        if (preg_match('/DROP TABLE IF EXISTS `?([a-zA-Z0-9_]+)`?/i', $statement, $m)) {
             unset($this->tables[$m[1]]);
             $this->saveToDisk();
             return 0;
@@ -98,28 +98,28 @@ class MemoryPdo
             return new MemoryPdoStatement([['acquired' => 1, 'released' => 1]]);
         }
 
-        if (preg_match('/INSERT INTO ([a-zA-Z0-9_]+)\s*\(([^)]+)\)\s*VALUES\s*\(([^)]+)\)/i', $statement, $m)) {
+        if (preg_match('/INSERT INTO `?([a-zA-Z0-9_]+)`?\s*\(([^)]+)\)\s*VALUES\s*\(([^)]+)\)/i', $statement, $m)) {
             $tableName = $m[1];
-            $cols = array_map('trim', explode(',', $m[2]));
+            $cols = array_map(static fn (string $c): string => trim($c, " `\t\n\r\0\x0B"), explode(',', $m[2]));
 
             return new MemoryInsertStatement($this, $tableName, $cols);
         }
 
-        if (preg_match('/SELECT\s+(.+?)\s+FROM\s+([a-zA-Z0-9_]+)/i', $statement, $m)) {
-            $selectedColRaw = trim($m[1]);
+        if (preg_match('/SELECT\s+(.+?)\s+FROM\s+`?([a-zA-Z0-9_]+)`?/i', $statement, $m)) {
+            $selectedColRaw = trim($m[1], " `");
             $tableName = $m[2];
             $selectedCol = preg_match('/^[a-zA-Z0-9_]+$/', $selectedColRaw) ? $selectedColRaw : null;
 
             return new MemorySelectStatement($this, $tableName, $statement, $selectedCol);
         }
 
-        if (preg_match('/UPDATE ([a-zA-Z0-9_]+) SET/i', $statement, $m)) {
+        if (preg_match('/UPDATE `?([a-zA-Z0-9_]+)`? SET/i', $statement, $m)) {
             $tableName = $m[1];
 
             return new MemoryUpdateStatement($this, $tableName, $statement);
         }
 
-        if (preg_match('/DELETE FROM ([a-zA-Z0-9_]+)/i', $statement, $m)) {
+        if (preg_match('/DELETE FROM `?([a-zA-Z0-9_]+)`?/i', $statement, $m)) {
             $tableName = $m[1];
 
             return new MemoryDeleteStatement($this, $tableName);

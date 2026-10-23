@@ -74,6 +74,10 @@ final class EpisodeDiscussionPluginServiceProvider implements FeatureProviderInt
             return new AniListAiringSource($http, $logger);
         });
 
+        $context->singleton(\App\Plugins\EpisodeDiscussionPlugin\ReleaseSources\LocalScheduleReleaseSource::class, static function (): \App\Plugins\EpisodeDiscussionPlugin\ReleaseSources\LocalScheduleReleaseSource {
+            return new \App\Plugins\EpisodeDiscussionPlugin\ReleaseSources\LocalScheduleReleaseSource();
+        });
+
         $context->singleton(EpisodeDiscussionAutomationService::class, function (Container $c): EpisodeDiscussionAutomationService {
             $repo = $c->get(EpisodeReleaseRepositoryInterface::class);
             $handler = $c->has(CreateThreadHandler::class) ? $c->get(CreateThreadHandler::class) : null;
@@ -81,6 +85,9 @@ final class EpisodeDiscussionPluginServiceProvider implements FeatureProviderInt
             $logger = $c->has(\Psr\Log\LoggerInterface::class) ? $c->get(\Psr\Log\LoggerInterface::class) : null;
 
             $service = new EpisodeDiscussionAutomationService($repo, $handler, $settings, $logger);
+            if ($c->has(\App\Plugins\EpisodeDiscussionPlugin\ReleaseSources\LocalScheduleReleaseSource::class)) {
+                $service->addSource($c->get(\App\Plugins\EpisodeDiscussionPlugin\ReleaseSources\LocalScheduleReleaseSource::class));
+            }
             if ($c->has(AniListAiringSource::class)) {
                 $service->addSource($c->get(AniListAiringSource::class));
             }

@@ -64,7 +64,7 @@ class DatabaseShopRepository implements ShopRepositoryInterface, LegacyShopRepos
             return ['success' => false, 'error' => 'item_not_found'];
         }
 
-        $cost = (int)$item->cost;
+        $cost = max(0, (int)$item->cost);
 
         $user = $this->em->find(User::class, $userId);
         if (!($user instanceof User)) {
@@ -77,13 +77,14 @@ class DatabaseShopRepository implements ShopRepositoryInterface, LegacyShopRepos
         }
 
         $type = (string)$item->type;
-        if ($type === 'title') {
-            if ($this->em->exists(ReputationPurchase::class, ['user_id' => $userId, 'item_id' => $itemId])) {
-                return ['success' => false, 'error' => 'already_owned'];
-            }
-        }
 
         return $this->em->transactional(function () use ($userId, $itemId, $cost, $type, $item): array {
+            if ($type === 'title') {
+                if ($this->em->exists(ReputationPurchase::class, ['user_id' => $userId, 'item_id' => $itemId])) {
+                    return ['success' => false, 'error' => 'already_owned'];
+                }
+            }
+
             $deducted = $this->em->decrement(User::class, 'reputation', $cost, [
                 'id' => $userId,
                 'reputation' => ['>=', $cost],

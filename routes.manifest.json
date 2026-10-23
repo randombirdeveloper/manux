@@ -1,7 +1,7 @@
 {
     "version": "1.0.0",
-    "generated_at": "2026-10-12T20:41:13Z",
-    "total_routes": 721,
+    "generated_at": "2026-10-18T08:34:55Z",
+    "total_routes": 742,
     "routes": [
         {
             "name": "forum.index",
@@ -940,6 +940,42 @@
             "authenticated": false,
             "permission": "plugin.manage",
             "plugin": "content_shield",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.cookie_consent.index",
+            "path": "/admin/cookie-consent",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "cookie_consent",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.cookie_consent.logs.delete",
+            "path": "/admin/cookie-consent/logs/delete",
+            "scope": "web",
+            "methods": [
+                "DELETE"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "cookie_consent",
+            "policy_type": "stable_admin"
+        },
+        {
+            "name": "admin.cookie_consent.settings.update",
+            "path": "/admin/cookie-consent/settings",
+            "scope": "web",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": "plugin.manage",
+            "plugin": "cookie_consent",
             "policy_type": "stable_admin"
         },
         {
@@ -4996,6 +5032,30 @@
             "policy_type": "stable_machine"
         },
         {
+            "name": "api.v1.cookie_consent.save",
+            "path": "/api/v1/kvkk-compliance/save",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "cookie_consent",
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.cookie_consent.status",
+            "path": "/api/v1/kvkk-compliance/status",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "cookie_consent",
+            "policy_type": "stable_machine"
+        },
+        {
             "name": "api.v1.library.add",
             "path": "/api/v1/library",
             "scope": "api",
@@ -7027,6 +7087,42 @@
             "policy_type": "stable_machine"
         },
         {
+            "name": "api.v1.post.user.external_lists.link",
+            "path": "/api/v1/user/external-lists/link",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": true,
+            "permission": null,
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.post.user.external_lists.sync",
+            "path": "/api/v1/user/external-lists/sync",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": true,
+            "permission": null,
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.post.user.external_lists.unlink",
+            "path": "/api/v1/user/external-lists/unlink",
+            "scope": "api",
+            "methods": [
+                "POST"
+            ],
+            "authenticated": true,
+            "permission": null,
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
             "name": "api.v1.get.user.feed-preferences",
             "path": "/api/v1/user/feed-preferences",
             "scope": "api",
@@ -7106,6 +7202,18 @@
                 "PUT"
             ],
             "authenticated": true,
+            "permission": null,
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v1.get.user.external_lists",
+            "path": "/api/v1/user/{id}/external-lists",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
             "permission": null,
             "plugin": null,
             "policy_type": "stable_machine"
@@ -7221,6 +7329,66 @@
         {
             "name": "api.v2.get.version",
             "path": "/api/v2/version",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v3.get.bootstrap",
+            "path": "/api/v3/bootstrap",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v3.get.categories",
+            "path": "/api/v3/categories",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v3.get.categories.id",
+            "path": "/api/v3/categories/{id}",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v3.get.threads",
+            "path": "/api/v3/threads",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "api.v3.get.threads.id",
+            "path": "/api/v3/threads/{id}",
             "scope": "api",
             "methods": [
                 "GET"
@@ -7630,6 +7798,54 @@
             "policy_type": "localized_public"
         },
         {
+            "name": "legal.cookies",
+            "path": "/legal/cookies",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "cookie_consent",
+            "policy_type": "localized_public"
+        },
+        {
+            "name": "legal.kvkk",
+            "path": "/legal/kvkk",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "cookie_consent",
+            "policy_type": "localized_public"
+        },
+        {
+            "name": "legal.privacy",
+            "path": "/legal/privacy",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "cookie_consent",
+            "policy_type": "localized_public"
+        },
+        {
+            "name": "legal.terms",
+            "path": "/legal/terms",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "cookie_consent",
+            "policy_type": "localized_public"
+        },
+        {
             "name": "media.library",
             "path": "/library",
             "scope": "web",
@@ -7718,6 +7934,18 @@
         {
             "name": "media.catalog",
             "path": "/media/catalog",
+            "scope": "web",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": "media-library",
+            "policy_type": "localized_public"
+        },
+        {
+            "name": "media.catalog.show",
+            "path": "/media/catalog/{id}",
             "scope": "web",
             "methods": [
                 "GET"
@@ -8269,6 +8497,30 @@
             "permission": null,
             "plugin": null,
             "policy_type": "localized_public"
+        },
+        {
+            "name": "system.cron",
+            "path": "/system/cron",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": null,
+            "policy_type": "stable_machine"
+        },
+        {
+            "name": "system.realtime.poll",
+            "path": "/system/realtime/poll",
+            "scope": "api",
+            "methods": [
+                "GET"
+            ],
+            "authenticated": false,
+            "permission": null,
+            "plugin": null,
+            "policy_type": "stable_machine"
         },
         {
             "name": "static.themes",

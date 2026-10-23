@@ -93,6 +93,8 @@ final class ErrorPageFixesTest extends TestCase
         self::assertStringContainsString('error-copy-btn', $body);
         self::assertStringContainsString('class="card-copy-icon fa-solid fa-copy"', $body);
         self::assertStringContainsString('error-hero-watermark', $body);
+        self::assertStringContainsString('id="style-error_page_css"', $body);
+        self::assertStringContainsString('id="script-error_page_js"', $body);
     }
 
     public function testExceptionHandlerUsesMaintenanceConfigAndThemesWhenAvailable(): void

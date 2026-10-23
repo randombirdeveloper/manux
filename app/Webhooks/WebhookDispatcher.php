@@ -38,6 +38,29 @@ class WebhookDispatcher
             $timestamp = (string)time();
             $deliveryId = bin2hex(random_bytes(16));
             $signature = self::generateSignature($payload, $secret);
+            $headers = [
+                'Content-Type: application/json',
+                'X-Forum-Signature: ' . $signature,
+                'X-Forum-Event: ' . ($eventData['event'] ?? 'general'),
+                'X-Forum-Timestamp: ' . $timestamp,
+                'X-Forum-Delivery: ' . $deliveryId,
+            ];
+
+            if (!\App\Security\ShellGuard::isFunctionAvailable('curl_init') || !\App\Security\ShellGuard::isFunctionAvailable('curl_exec')) {
+                $response = (new \App\Infrastructure\Http\StreamHttpClient())->requestPinnedHttps(
+                    'POST',
+                    $target['url'],
+                    $target['ip'],
+                    $headers,
+                    $payload,
+                    5,
+                    65536
+                );
+                $durationMs = (int)round((microtime(true) - $startTime) * 1000);
+                $this->recordDelivery($targetUrl, (string)($eventData['event'] ?? 'general'), $response->statusCode, $durationMs, $payload, $response->body);
+                return $response->statusCode >= 200 && $response->statusCode < 300;
+            }
+
             $ch = curl_init($target['url']);
             $responseBytes = 0;
             $responseBody = '';
@@ -45,13 +68,7 @@ class WebhookDispatcher
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_POST => true,
                 CURLOPT_POSTFIELDS => $payload,
-                CURLOPT_HTTPHEADER => [
-                    'Content-Type: application/json',
-                    'X-Forum-Signature: ' . $signature,
-                    'X-Forum-Event: ' . ($eventData['event'] ?? 'general'),
-                    'X-Forum-Timestamp: ' . $timestamp,
-                    'X-Forum-Delivery: ' . $deliveryId,
-                ],
+                CURLOPT_HTTPHEADER => $headers,
                 CURLOPT_CONNECTTIMEOUT => 3,
                 CURLOPT_TIMEOUT => 5,
                 CURLOPT_FOLLOWLOCATION => false,

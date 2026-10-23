@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Commands\Category;
 
+use App\Core\Container;
 use App\Cqrs\CommandHandlerInterface;
 use App\Domain\Entities\Category;
-use App\Domain\Repositories\CategoryRepositoryInterface;
 use App\Exceptions\ValidationException;
+use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
 use App\Validation\Validator;
 
 class CreateCategoryHandler implements CommandHandlerInterface
@@ -17,7 +18,8 @@ class CreateCategoryHandler implements CommandHandlerInterface
 
     public function __construct(?CategoryRepositoryInterface $categories = null, ?Validator $validator = null)
     {
-        $this->categories = $categories ?? app(CategoryRepositoryInterface::class);
+        $container = Container::getInstance();
+        $this->categories = $categories ?? $container->get(CategoryRepositoryInterface::class);
         $this->validator = $validator ?? new Validator();
     }
 
@@ -27,20 +29,24 @@ class CreateCategoryHandler implements CommandHandlerInterface
             throw new \InvalidArgumentException('Expected instance of ' . CreateCategoryCommand::class);
         }
 
-        $errors = $this->validator->validate([
-            'name' => $command->name,
-        ], [
-            'name' => 'required|min:2|max:100',
-        ]);
+        if ($command->enforceUniqueSlug) {
+            $errors = $this->validator->validate([
+                'name' => $command->name,
+            ], [
+                'name' => 'required|min:2|max:100',
+            ]);
 
-        if (!empty($errors)) {
-            throw new ValidationException($errors);
+            if (!empty($errors)) {
+                throw new ValidationException($errors);
+            }
         }
 
         $slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $command->name), '-'));
-        $existing = $this->categories->findBySlug($slug);
-        if ($existing !== null) {
-            throw new ValidationException(['name' => [__('validation.unique')]]);
+        if ($command->enforceUniqueSlug) {
+            $existing = $this->categories->findBySlug($slug);
+            if ($existing !== null) {
+                throw new ValidationException(['name' => [__('validation.unique')]]);
+            }
         }
 
         $category = new Category();
@@ -51,11 +57,18 @@ class CreateCategoryHandler implements CommandHandlerInterface
         $category->sort_order = $command->sortOrder;
         $category->color = $command->color;
         $category->icon = $command->icon;
+        if ($command->image !== null) {
+            $category->image = $command->image;
+        }
+        if ($command->bannerImage !== null) {
+            $category->banner_image = $command->bannerImage;
+        }
 
         $this->categories->save($category);
 
-        if (function_exists('app') && app()->has(\App\Cache\HybridCacheManager::class)) {
-            app(\App\Cache\HybridCacheManager::class)->flushTags(['categories']);
+        $container = Container::getInstance();
+        if ($container !== null && $container->has(\App\Cache\HybridCacheManager::class)) {
+            $container->get(\App\Cache\HybridCacheManager::class)->flushTags(['categories']);
         }
 
         return $category;

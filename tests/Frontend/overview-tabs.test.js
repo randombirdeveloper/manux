@@ -291,4 +291,29 @@ describe('overview-tabs', () => {
         lastTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
         expect(firstTab.getAttribute('aria-selected')).toBe('true');
     });
+
+    it('opens topic preview only after 1.5s hover and closes on mouseout', () => {
+        vi.useFakeTimers();
+        try {
+            const pane = document.getElementById('overview-test-panel-recent_topics');
+            pane.innerHTML = `
+                <div class="overview-item" data-overview-preview-item>
+                    <p class="overview-item__excerpt overview-item__excerpt--preview">Preview text</p>
+                </div>
+            `;
+            const item = pane.querySelector('[data-overview-preview-item]');
+
+            item.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+            vi.advanceTimersByTime(1000);
+            expect(item.classList.contains('is-preview-open')).toBe(false);
+
+            vi.advanceTimersByTime(500);
+            expect(item.classList.contains('is-preview-open')).toBe(true);
+
+            item.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: document.body }));
+            expect(item.classList.contains('is-preview-open')).toBe(false);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
 });

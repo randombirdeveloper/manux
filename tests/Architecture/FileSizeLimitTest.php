@@ -12,17 +12,14 @@ final class FileSizeLimitTest extends TestCase
 {
     private const int MAX_LINE_COUNT = 300;
 
-    private const ALLOWLIST = [
-        'app/Http/Controllers/Web/Forum/ThreadDetailPresenter.php' => ['reason' => 'Discussion presentation pipeline'],
-        'app/View/Components/Forum/DiscussionToolbarRenderer.php' => ['reason' => 'Discussion toolbar template renderer'],
-    ];
+    private const ALLOWLIST = [];
 
     public function testFirstPartySourceFilesDoNotExceedLineLimit(): void
     {
         $violations = [];
         $root = dirname(__DIR__, 2);
 
-        foreach (['app', 'framework'] as $dirName) {
+        foreach (['app', 'framework', 'extensions', 'services/marketplace/src'] as $dirName) {
             $dirPath = $root . '/' . $dirName;
             if (!is_dir($dirPath)) {
                 continue;

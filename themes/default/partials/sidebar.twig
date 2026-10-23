@@ -54,10 +54,10 @@
                         {{ sanitize(__('theme.sidebar.guest_desc')) }}
                     </p>
                     <div class="guest-welcome-card__actions">
-                        <a href="{{ sanitize(route('login')) }}" class="btn btn--outline btn--sm btn--block">
+                        <a href="{{ sanitize(route('login')) }}" class="btn btn--outline btn--sm btn--block" hx-boost="false">
                             <i class="fa-solid fa-right-to-bracket mr-1"></i>{{ sanitize(__('components.navbar.login')) }}
                         </a>
-                        <a href="{{ sanitize(route('register')) }}" class="btn btn--primary btn--sm btn--block">
+                        <a href="{{ sanitize(route('register')) }}" class="btn btn--primary btn--sm btn--block" hx-boost="false">
                             <i class="fa-solid fa-user-plus mr-1"></i>{{ sanitize(__('components.navbar.register')) }}
                         </a>
                     </div>
@@ -121,11 +121,12 @@
             {% if (onlineMembersList is not empty) %}
                 <div class="online-members-list">
                     {% for mem in onlineMembersList %}
-                        {% set mName = (mem['username'] ?? '') %}
-{% set mAvatar = avatar_url((mem['avatar'] ?? '')) %}
-{% set mInitials = mb_strtoupper(mb_substr(mName != '' ? mName : 'M', 0, 2, 'UTF-8'), 'UTF-8') %}
-{% set mId = (mem['id'] ?? 0) %}
-{% set mUrl = route('user.profile', {'username': mName, 'id': mId}) %}
+                        {% set isObj = is_object(mem) %}
+                        {% set mName = isObj ? (mem.username ?? '') : (mem['username'] ?? '') %}
+                        {% set mAvatar = avatar_url(isObj ? (mem.avatar ?? '') : (mem['avatar'] ?? '')) %}
+                        {% set mInitials = mb_strtoupper(mb_substr(mName != '' ? mName : 'M', 0, 2, 'UTF-8'), 'UTF-8') %}
+                        {% set mId = isObj ? (mem.id ?? 0) : (mem['id'] ?? 0) %}
+                        {% set mUrl = route('user.profile', {'username': mName, 'id': mId}) %}
                         <a href="{{ sanitize(mUrl) }}" class="inline-block" title="{{ sanitize(mName) }}" data-tooltip="{{ sanitize(mName) }}" data-username="{{ sanitize(mName) }}">
                             {% if mAvatar != '' %}
                                 <img src="{{ sanitize(mAvatar) }}" alt="{{ sanitize(mName) }}" title="{{ sanitize(mName) }}" data-tooltip="{{ sanitize(mName) }}" data-username="{{ sanitize(mName) }}" class="online-member-avatar" />

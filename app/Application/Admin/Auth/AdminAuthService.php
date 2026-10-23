@@ -23,7 +23,7 @@ final class AdminAuthService
         $user = $this->users->findByEmail($usernameOrEmail)
             ?? $this->users->findByUsername($usernameOrEmail);
 
-        if (!$user instanceof User) {
+        if (!$user instanceof User || $user->isBanned() || $user->isSuspended()) {
             return null;
         }
 

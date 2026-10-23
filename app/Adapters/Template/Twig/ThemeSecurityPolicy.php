@@ -48,7 +48,7 @@ final class ThemeSecurityPolicy implements SecurityPolicyInterface
                 'localized', 'localized_value',
                 'format_date', 'format_localized_date', 'format_date_role', 'format_date_semantic',
                 'route', 'route_path', 'thread_url', 'site_url', 'url',
-                'admin_url', 'admin_prefix', 'admin_dir', 'endpoint_url', 'universal',
+                'admin_url', 'admin_prefix', 'admin_dir', 'endpoint_url', 'endpoint_resolve', 'service_endpoint', 'universal',
                 'asset', 'asset_integrity', 'theme_asset', 'theme_asset_integrity',
                 'csrf_token', 'csrf_field', 'confirmation_dataset', 'csp_nonce',
                 'svg_icon', 'svg_sprite', 'fa_icon', 'normalize_fa_icon', 'is_fa_icon',
@@ -76,7 +76,7 @@ final class ThemeSecurityPolicy implements SecurityPolicyInterface
                 'sanitize', 'e', 'json_decode', 'md5', 'ceil', 'floor', 'strtotime', 'time',
                 'http_build_query', 'str_starts_with', 'str_ends_with', 'str_contains',
                 'in_array', 'is_array', 'is_string', 'is_numeric', 'is_object', 'preg_match', 'preg_replace',
-                'config', 'shared_get', 'session_get', 'request_get', 'cookie_get', 'server_get',
+                'shared_get', 'request_get', 'server_get', 'session_get', 'cookie_get', 'config',
                 'substr', 'mb_substr', 'str_replace', 'sprintf', 'explode', 'implode', 'count',
                 'intval', 'floatval', 'strval', 'boolval', 'rawurlencode', 'urlencode', 'urldecode',
                 'ucfirst', 'strtolower', 'mb_strtolower', 'strtoupper', 'mb_strtoupper',
@@ -89,12 +89,12 @@ final class ThemeSecurityPolicy implements SecurityPolicyInterface
                 'is_bool', 'is_int', 'is_scalar', 'preg_split', 'array_diff_key', 'str_repeat',
                 'uniqid', 'dirname', 'ucwords', 'random_bytes', 'bin2hex', 'substr_count',
                 'is_callable', 'html_entity_decode', 'path_app', 'path_public', 'path_themes',
-                'file_exists', 'is_file', 'hash', 'object_set', 'formatTurkishInitials',
-                'parent', 'block', 'attribute', 'range', 'min', 'max', 'cycle', 'constant', 'random', 'date', 'include', 'source',
+                'file_exists', 'is_file', 'hash', 'formatTurkishInitials',
+                'parent', 'block', 'attribute', 'range', 'min', 'max', 'cycle', 'random', 'date', 'include',
             ],
             [
                 'defined', 'empty', 'even', 'odd', 'iterable', 'null',
-                'same as', 'divisible by', 'constant',
+                'same as', 'divisible by',
             ]
         );
     }
@@ -113,7 +113,7 @@ final class ThemeSecurityPolicy implements SecurityPolicyInterface
             || $obj instanceof Connection
             || $obj instanceof Container
             || (str_starts_with($methodName, '__') && $lowerMethod !== '__tostring')
-            || in_array($lowerMethod, ['query', 'exec', 'prepare', 'execute'], true)
+            || in_array($lowerMethod, ['query', 'exec', 'prepare', 'execute', 'delete', 'drop', 'truncate', 'save', 'update', 'insert', 'destroy', 'getpdo', 'getconnection'], true)
         ) {
             $class = $obj::class;
             throw new SecurityNotAllowedMethodError(

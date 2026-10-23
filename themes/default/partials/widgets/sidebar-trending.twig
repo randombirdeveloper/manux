@@ -14,12 +14,16 @@
                 {% for index, item in trendingThreadsList %}
                     {% set rank = index + 1 %}
 {% set badgeClass = badgeColors[rank] ?? 'sidebar-trending-badge--default' %}
-{% set tId = (item['id'] ?? 0) %}
-{% set tTitle = localized_value((item['title'] ?? '')) %}
-{% set tSlug = (item['slug'] ?? tId) %}
-{% set tScore = ((item['score'] is defined and item['score'] is not null))
-                        ? item['score']
-                        : number_format((((item['reply_count'] ?? 0)) * 2 + ((item['views'] ?? (item['view_count'] ?? 0))) * 0.1) / 10, 1) %}
+{% set isObj = is_object(item) %}
+{% set tId = isObj ? (item.id ?? 0) : (item['id'] ?? 0) %}
+{% set tTitle = localized_value(isObj ? (item.title ?? '') : (item['title'] ?? '')) %}
+{% set tSlug = isObj ? (item.slug ?? tId) : (item['slug'] ?? tId) %}
+{% set tReplies = isObj ? (item.reply_count ?? 0) : (item['reply_count'] ?? 0) %}
+{% set tViews = isObj ? (item.views ?? 0) : (item['views'] ?? (item['view_count'] ?? 0)) %}
+{% set rawScore = isObj ? null : (item['score'] ?? null) %}
+{% set tScore = (rawScore is not null)
+                        ? rawScore
+                        : number_format((tReplies * 2 + tViews * 0.1) / 10, 1) %}
 {% set tUrl = true ? thread_url(item) : route('threads.show', {'slug': tSlug, 'id': tId}) %}
                     <div class="sidebar-trending-item">
                         <div class="sidebar-trending-badge {{ badgeClass }}">

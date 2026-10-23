@@ -54,6 +54,13 @@ document.addEventListener('DOMContentLoaded', () => {
         roleEl.className = 'user-popcard-role';
         roleEl.textContent = role;
 
+        const lang = (document.documentElement.lang || 'tr').toLowerCase().slice(0, 2);
+        const labels = {
+            tr: { posts: 'Gönderiler', reputation: 'İtibar', viewProfile: 'Profili Gör', message: 'Mesaj' },
+            de: { posts: 'Beiträge', reputation: 'Reputation', viewProfile: 'Profil ansehen', message: 'Nachricht' },
+            en: { posts: 'Posts', reputation: 'Reputation', viewProfile: 'View Profile', message: 'Message' }
+        }[lang] || { posts: 'Gönderiler', reputation: 'İtibar', viewProfile: 'Profili Gör', message: 'Mesaj' };
+
         const statsGrid = document.createElement('div');
         statsGrid.className = 'user-popcard-stats';
 
@@ -64,7 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
         stat1Val.textContent = postsCount;
         const stat1Lbl = document.createElement('span');
         stat1Lbl.className = 'user-popcard-stat-lbl';
-        stat1Lbl.textContent = 'Posts';
+        stat1Lbl.textContent = labels.posts;
         stat1.append(stat1Val, stat1Lbl);
 
         const stat2 = document.createElement('div');
@@ -74,7 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
         stat2Val.textContent = reputation;
         const stat2Lbl = document.createElement('span');
         stat2Lbl.className = 'user-popcard-stat-lbl';
-        stat2Lbl.textContent = 'Reputation';
+        stat2Lbl.textContent = labels.reputation;
         stat2.append(stat2Val, stat2Lbl);
 
         statsGrid.append(stat1, stat2);
@@ -85,7 +92,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const profileBtn = document.createElement('a');
         profileBtn.href = profileUrl;
         profileBtn.className = 'btn btn-secondary btn-sm';
-        profileBtn.textContent = 'View Profile';
+        profileBtn.textContent = labels.viewProfile;
 
         const dmBtn = document.createElement('a');
         dmBtn.href = dmUrl;
@@ -94,7 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
         dmIcon.className = 'fa-solid fa-paper-plane';
         dmIcon.setAttribute('aria-hidden', 'true');
         const dmSpan = document.createElement('span');
-        dmSpan.textContent = 'Message';
+        dmSpan.textContent = labels.message;
         dmBtn.append(dmIcon, dmSpan);
 
         actions.append(profileBtn, dmBtn);

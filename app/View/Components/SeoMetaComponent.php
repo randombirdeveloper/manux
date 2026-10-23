@@ -43,10 +43,6 @@ class SeoMetaComponent extends AbstractComponent
     {
         $p = $this->mergeProps($props);
 
-        $title = $this->sanitize($p['meta_title']);
-        $desc = $this->sanitize($p['meta_description']);
-        $ogType = $this->sanitize($p['og_type']);
-
         $jsonLd = json_encode([
             '@context' => 'https://schema.org',
             '@type' => 'WebPage',
@@ -54,11 +50,11 @@ class SeoMetaComponent extends AbstractComponent
             'description' => $p['meta_description'],
         ], JSON_UNESCAPED_UNICODE);
 
-        return "
-        <meta name='description' content='{$desc}'>
-        <meta property='og:title' content='{$title}'>
-        <meta property='og:description' content='{$desc}'>
-        <meta property='og:type' content='{$ogType}'>
-        <script type='application/ld+json'>{$jsonLd}</script>";
+        return $this->renderView('theme.default.block.core.seo_meta', [
+            'title' => $this->sanitize((string)$p['meta_title']),
+            'desc' => $this->sanitize((string)$p['meta_description']),
+            'ogType' => $this->sanitize((string)$p['og_type']),
+            'jsonLd' => is_string($jsonLd) ? $jsonLd : '{}',
+        ]);
     }
 }

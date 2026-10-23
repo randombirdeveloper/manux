@@ -39,4 +39,11 @@ return [
     'btn_go_to_home' => 'Forumu Görüntüle',
     'btn_migrate_community' => 'Eski Forumu Taşı',
     'already_installed' => 'Manux Forum zaten kurulu.',
+    'db_name_placeholder' => 'Örn: forum_db',
+    'ready_to_install' => 'Kuruluma Hazır',
+    'summary_database' => 'Veritabanı',
+    'summary_super_admin' => 'Süper Yönetici',
+    'db_driver_mysql' => 'MySQL / MariaDB (Standart Hosting)',
+    'db_driver_sqlite' => 'SQLite (Sıfır Kurulum — Yerel Dosya)',
+    'web_cron_instruction' => 'Otomatik Arka Plan Motoru aktif! İsteğe bağlı Web-Cron veya CLI komutu:',
 ];

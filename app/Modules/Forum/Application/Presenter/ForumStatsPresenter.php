@@ -32,7 +32,7 @@ final class ForumStatsPresenter
             new MetricCardViewModel(
                 id: 'members',
                 icon: 'users',
-                labelKey: 'admin.nav.members',
+                labelKey: 'components.navbar.members',
                 value: $dto->getMembersCount(),
                 valueFormat: 'number',
                 tone: 'neutral'

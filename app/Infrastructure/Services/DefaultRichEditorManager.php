@@ -46,14 +46,27 @@ class DefaultRichEditorManager implements RichEditorManagerInterface
             mkdir($uploadDir, 0775, true);
         }
 
+        $allowedMimeMap = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/gif' => 'gif',
+            'image/webp' => 'webp',
+        ];
+
         if ($base64Data !== null && $base64Data !== '') {
-            if (preg_match('/^data:image\/(png|jpeg|gif|webp);base64,(.+)$/', $base64Data, $matches)) {
-                $ext = $matches[1];
+            if (preg_match('/^data:image\/(png|jpeg|jpg|gif|webp);base64,(.+)$/i', $base64Data, $matches)) {
                 $decoded = base64_decode($matches[2], true);
                 if ($decoded !== false) {
                     if (strlen($decoded) > 10 * 1024 * 1024) {
                         return ['error' => 'plugins.rich_editor.file_too_large'];
                     }
+                    $finfo = new \finfo(FILEINFO_MIME_TYPE);
+                    $detectedMime = (string)$finfo->buffer($decoded);
+                    if (!isset($allowedMimeMap[$detectedMime]) || @getimagesizefromstring($decoded) === false) {
+                        return ['error' => 'plugins.rich_editor.invalid_image_type'];
+                    }
+                    $ext = $allowedMimeMap[$detectedMime];
+                    \App\Security\FileUploadSanitizer::inspectBinaryContent($decoded, $ext);
                     $fileName = bin2hex(random_bytes(16)) . '.' . $ext;
                     $targetPath = $uploadDir . '/' . $fileName;
                     file_put_contents($targetPath, $decoded);
@@ -71,7 +84,7 @@ class DefaultRichEditorManager implements RichEditorManagerInterface
 
         if (!empty($fileData['tmp_name'])) {
             $tmpPath = (string)$fileData['tmp_name'];
-            $origName = (string)($fileData['name'] ?? 'image.png');
+            $origName = \App\Security\PathSanitizer::sanitizeFilename((string)($fileData['name'] ?? 'image.png'));
             $fileSize = (int)($fileData['size'] ?? 0);
             $mimeType = (string)(mime_content_type($tmpPath) ?: 'application/octet-stream');
 
@@ -79,15 +92,15 @@ class DefaultRichEditorManager implements RichEditorManagerInterface
                 return ['error' => 'plugins.rich_editor.file_too_large'];
             }
 
-            if (!str_starts_with($mimeType, 'image/')) {
+            if (!isset($allowedMimeMap[$mimeType]) || @getimagesize($tmpPath) === false) {
                 return ['error' => 'plugins.rich_editor.invalid_image_type'];
             }
 
-            $ext = pathinfo($origName, PATHINFO_EXTENSION);
-            if ($ext === '') {
-                $ext = 'png';
-            }
-            $fileName = bin2hex(random_bytes(16)) . '.' . strtolower($ext);
+            $ext = $allowedMimeMap[$mimeType];
+            $rawContent = (string)@file_get_contents($tmpPath);
+            \App\Security\FileUploadSanitizer::inspectBinaryContent($rawContent, $ext);
+
+            $fileName = bin2hex(random_bytes(16)) . '.' . $ext;
             $targetPath = $uploadDir . '/' . $fileName;
 
             if (move_uploaded_file($tmpPath, $targetPath) || copy($tmpPath, $targetPath)) {

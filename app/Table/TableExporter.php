@@ -18,7 +18,7 @@ class TableExporter
             if ($key === 'actions') {
                 continue;
             }
-            $headers[] = $col->label;
+            $headers[] = self::escapeCsvCell((string)$col->label);
         }
         fputcsv($output, $headers, ',', '"', "\\");
 
@@ -31,10 +31,11 @@ class TableExporter
                 $val = $row[$key] ?? '';
                 if (is_array($val) || is_object($val)) {
                     $enc = json_encode($val);
-                    $line[] = is_string($enc) ? $enc : '';
+                    $cell = is_string($enc) ? $enc : '';
                 } else {
-                    $line[] = (string)$val;
+                    $cell = (string)$val;
                 }
+                $line[] = self::escapeCsvCell($cell);
             }
             fputcsv($output, $line, ',', '"', "\\");
         }
@@ -44,6 +45,15 @@ class TableExporter
         fclose($output);
 
         return is_string($csv) ? $csv : '';
+    }
+
+    private static function escapeCsvCell(string $value): string
+    {
+        if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'" . $value;
+        }
+
+        return $value;
     }
 
     public static function toJson(array $columns, array $rows): string

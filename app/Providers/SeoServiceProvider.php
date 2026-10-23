@@ -67,6 +67,9 @@ class SeoServiceProvider extends ServiceProvider
                 }
             }
 
+            $hasSiteContributor = false;
+            $hasThreadContributor = false;
+
             foreach ($seoEntries as $ownerContributions) {
                 if (is_array($ownerContributions)) {
                     foreach ($ownerContributions as $item) {
@@ -75,16 +78,41 @@ class SeoServiceProvider extends ServiceProvider
                             if ($provider !== null && class_exists($provider)) {
                                 $instance = new $provider();
                                 if ($instance instanceof SeoMetadataContributorInterface) {
+                                    if ($instance instanceof \App\Seo\Contributors\SiteSeoContributor) {
+                                        $hasSiteContributor = true;
+                                    }
+                                    if ($instance instanceof \App\Seo\Contributors\ThreadSeoContributor) {
+                                        $hasThreadContributor = true;
+                                    }
                                     $resolver->addContributor($instance);
                                 }
                             }
                         } elseif ($item instanceof SeoMetadataContributorInterface) {
+                            if ($item instanceof \App\Seo\Contributors\SiteSeoContributor) {
+                                $hasSiteContributor = true;
+                            }
+                            if ($item instanceof \App\Seo\Contributors\ThreadSeoContributor) {
+                                $hasThreadContributor = true;
+                            }
                             $resolver->addContributor($item);
                         }
                     }
                 } elseif ($ownerContributions instanceof SeoMetadataContributorInterface) {
+                    if ($ownerContributions instanceof \App\Seo\Contributors\SiteSeoContributor) {
+                        $hasSiteContributor = true;
+                    }
+                    if ($ownerContributions instanceof \App\Seo\Contributors\ThreadSeoContributor) {
+                        $hasThreadContributor = true;
+                    }
                     $resolver->addContributor($ownerContributions);
                 }
+            }
+
+            if (!$hasSiteContributor) {
+                $resolver->addContributor(new \App\Seo\Contributors\SiteSeoContributor());
+            }
+            if (!$hasThreadContributor) {
+                $resolver->addContributor(new \App\Seo\Contributors\ThreadSeoContributor());
             }
 
             return $resolver;

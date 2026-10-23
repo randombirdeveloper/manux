@@ -11,13 +11,13 @@
 {% set csrfToken = true
     ? csrf_token()
     : '' %}
-{% set swalSuccess = flash.get('success') ?? (session_get('flash_success') ?? null) %}
-{% set swalError = flash.get('error') ?? (session_get('flash_error') ?? null) %}
+{% set swalSuccess = swalSuccess ?? flash.get('success') ?? null %}
+{% set swalError = swalError ?? flash.get('error') ?? null %}
 {% set languagesList = true
     ? supported_languages(currentLocale, activeRoute ?? null, routeParams ?? [])
     : [] %}
 <!DOCTYPE html>
-<html lang="{{ sanitize(currentLocale) }}" data-theme="{{ sanitize(themeMode) }}" data-theme-accent="{{ sanitize(themeAccent) }}" class="{{ sanitize(themeMode) }} {{ themeMode == 'light' ? 'light' : 'dark' }} {{ accentClass }}" hidden>
+<html lang="{{ sanitize(currentLocale) }}" data-theme="{{ sanitize(themeMode) }}" data-theme-accent="{{ sanitize(themeAccent) }}" class="{{ sanitize(themeMode) }} {{ themeMode == 'light' ? 'light' : 'dark' }} {{ accentClass }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -60,7 +60,7 @@
                             {% set isActive = (lang['is_active'] is not empty) %}
 {% set langCode = (lang['code'] ?? 'tr') %}
 {% set langLabel = strtoupper(langCode) %}
-{% set langUrl = (lang['url'] ?? '?lang='  ~  langCode) %}
+{% set langUrl = (lang['url'] ?? ('?lang=' ~ langCode)) %}
                             <a href="{{ sanitize(langUrl) }}"
                                class="auth-lang-btn {{ isActive ? 'auth-lang-btn--active' : '' }}"
                                hx-boost="false"
@@ -101,7 +101,7 @@
             <div data-swal-type="error" data-swal-title="{{ sanitize(__('admin.common.error')) }}" data-swal-text="{{ sanitize(swalError) }}" class="hidden"></div>
         {% endif %}
 
-        {{ render_content() }}
+        {{ (content is defined and content is not empty) ? content : render_content() }}
     </main>
 
     {{ style_loader().renderScripts(true) }}

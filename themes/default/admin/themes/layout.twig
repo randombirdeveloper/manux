@@ -83,7 +83,7 @@
                     <div class="mt-4 pt-3 border-t border-dark-border/60 flex items-center justify-between text-xs text-dark-muted">
                         <div class="flex items-center gap-2">
                             <span>{{ sanitize(__('theme.layout_selector.current_selection')) }}</span>
-                            <span class="font-semibold text-white">{{ currentMode == 'classic' ? sanitize(__('theme.layout_selector.active_badge')) : '' }}</span>
+                            <span class="font-semibold {{ currentMode == 'classic' ? 'text-emerald-400' : 'text-dark-muted' }}">{{ currentMode == 'classic' ? sanitize(__('theme.layout_selector.active_badge')) : sanitize(__('admin.common.inactive')) }}</span>
                         </div>
                         <a href="{{ route('admin.themes.layout.preview') }}?mode=classic" target="_blank" class="text-brand-400 hover:text-brand-300 text-xs flex items-center gap-1.5 no-underline">
                             <i class="fa-solid fa-eye"></i>
@@ -135,7 +135,7 @@
                     <div class="mt-4 pt-3 border-t border-dark-border/60 flex items-center justify-between text-xs text-dark-muted">
                         <div class="flex items-center gap-2">
                             <span>{{ sanitize(__('theme.layout_selector.current_selection')) }}</span>
-                            <span class="font-semibold text-white">{{ currentMode == 'sidebar' ? sanitize(__('theme.layout_selector.active_badge')) : '' }}</span>
+                            <span class="font-semibold {{ currentMode == 'sidebar' ? 'text-emerald-400' : 'text-dark-muted' }}">{{ currentMode == 'sidebar' ? sanitize(__('theme.layout_selector.active_badge')) : sanitize(__('admin.common.inactive')) }}</span>
                         </div>
                         <a href="{{ route('admin.themes.layout.preview') }}?mode=sidebar" target="_blank" class="text-brand-400 hover:text-brand-300 text-xs flex items-center gap-1.5 no-underline">
                             <i class="fa-solid fa-eye"></i>

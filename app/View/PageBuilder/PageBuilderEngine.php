@@ -6,12 +6,13 @@ namespace App\View\PageBuilder;
 
 use App\View\Components\ComponentRegistry;
 use App\View\Components\Forum\{
-    ActiveMembersComponent, AnnouncementComponent, BreadcrumbComponent,
+    ActiveMembersComponent, AnnouncementComponent, BentoStripComponent, BreadcrumbComponent,
     CategoryHeaderComponent, CategoryListComponent, FooterComponent,
     ForumSidebarComponent, ForumStatsComponent, HeaderComponent,
     LastTopicsComponent, LeaderboardComponent, PinnedThreadsComponent,
     PollWidgetComponent, PostListComponent, ReplyEditorComponent,
-    SearchBoxComponent, ThreadHeaderComponent, ThreadListComponent
+    SearchBoxComponent, ThreadHeaderComponent, ThreadListComponent,
+    WorkspacePortalComponent, WorkspaceSplitComponent
 };
 use App\View\Components\HeroComponent;
 
@@ -36,25 +37,17 @@ class PageBuilderEngine
     private function registerCoreComponents(): void
     {
         $core = [
-            'hero' => HeroComponent::class,
-            'header' => HeaderComponent::class,
-            'footer' => FooterComponent::class,
-            'breadcrumb' => BreadcrumbComponent::class,
-            'category-header' => CategoryHeaderComponent::class,
-            'category-list' => CategoryListComponent::class,
-            'thread-header' => ThreadHeaderComponent::class,
-            'thread-list' => ThreadListComponent::class,
-            'last-topics' => LastTopicsComponent::class,
-            'pinned-threads' => PinnedThreadsComponent::class,
-            'post-list' => PostListComponent::class,
-            'reply-editor' => ReplyEditorComponent::class,
-            'forum-stats' => ForumStatsComponent::class,
-            'forum-sidebar' => ForumSidebarComponent::class,
-            'announcement' => AnnouncementComponent::class,
-            'active-members' => ActiveMembersComponent::class,
-            'search-box' => SearchBoxComponent::class,
-            'poll-widget' => PollWidgetComponent::class,
-            'leaderboard' => LeaderboardComponent::class,
+            'hero' => HeroComponent::class, 'header' => HeaderComponent::class, 'footer' => FooterComponent::class,
+            'breadcrumb' => BreadcrumbComponent::class, 'category-header' => CategoryHeaderComponent::class,
+            'category-list' => CategoryListComponent::class, 'thread-header' => ThreadHeaderComponent::class,
+            'thread-list' => ThreadListComponent::class, 'last-topics' => LastTopicsComponent::class,
+            'pinned-threads' => PinnedThreadsComponent::class, 'post-list' => PostListComponent::class,
+            'reply-editor' => ReplyEditorComponent::class, 'forum-stats' => ForumStatsComponent::class,
+            'forum-sidebar' => ForumSidebarComponent::class, 'announcement' => AnnouncementComponent::class,
+            'active-members' => ActiveMembersComponent::class, 'search-box' => SearchBoxComponent::class,
+            'poll-widget' => PollWidgetComponent::class, 'leaderboard' => LeaderboardComponent::class,
+            'workspace-split' => WorkspaceSplitComponent::class, 'bento-strip' => BentoStripComponent::class,
+            'workspace-portal' => WorkspacePortalComponent::class,
             'custom-card' => \App\View\Components\Custom\CustomCardComponent::class,
             'custom-accordion' => \App\View\Components\Custom\AccordionComponent::class,
             'custom-text' => \App\View\Components\Custom\CustomTextComponent::class,
@@ -140,7 +133,13 @@ class PageBuilderEngine
             return '';
         }
         $sectionId = (string)($section['id'] ?? uniqid('sec_', false));
-        return "<section class='builder-section builder-section--bg-{$style}' data-builder-section='{$sectionId}'><div class='{$containerClass}'>{$rowsHtml}</div></section>";
+        return trim(\App\Core\FileLoader::capture('theme.default.ui.page_builder', [
+            'builderMode' => 'section',
+            'style' => $style,
+            'sectionId' => $sectionId,
+            'containerClass' => $containerClass,
+            'rowsHtml' => $rowsHtml,
+        ]));
     }
 
     public function renderRow(array $row, array $contextData = []): string
@@ -179,7 +178,12 @@ class PageBuilderEngine
             return '';
         }
         $rowId = (string)($row['id'] ?? uniqid('row_', false));
-        return "<div class='builder-row {$gridClass}' data-builder-row='{$rowId}'>{$columnsHtml}</div>";
+        return trim(\App\Core\FileLoader::capture('theme.default.ui.page_builder', [
+            'builderMode' => 'row',
+            'gridClass' => $gridClass,
+            'rowId' => $rowId,
+            'columnsHtml' => $columnsHtml,
+        ]));
     }
 
     public function renderColumn(array $column, array $contextData = [], int $colCount = 1, int $colIndex = 0): string
@@ -230,7 +234,12 @@ class PageBuilderEngine
             return '';
         }
         $colId = (string)($column['id'] ?? uniqid('col_', false));
-        return "<div class='{$colClasses}' data-shell-container='{$colId}' data-builder-col='{$colId}'>{$widgetsHtml}</div>";
+        return trim(\App\Core\FileLoader::capture('theme.default.ui.page_builder', [
+            'builderMode' => 'column',
+            'colClasses' => $colClasses,
+            'colId' => $colId,
+            'widgetsHtml' => $widgetsHtml,
+        ]));
     }
 
     public function renderWidget(array $widget, array $contextData = []): string
@@ -252,26 +261,25 @@ class PageBuilderEngine
                     ? str_replace('_', '-', $componentName)
                     : null));
 
+        $wrapWidget = static fn (string $out): string => trim($out) !== ''
+            ? trim(\App\Core\FileLoader::capture('theme.default.ui.page_builder', [
+                'builderMode' => 'widget',
+                'widgetId' => $widgetId,
+                'componentName' => $componentName,
+                'rendered' => $out,
+            ]))
+            : '';
+
         if ($resolvedName === null) {
             if ($componentName === 'forum-overview' || $componentName === 'forum_overview') {
                 $fallbackName = $this->registry->has('last-topics') ? 'last-topics' : ($this->registry->has('thread-list') ? 'thread-list' : null);
                 if ($fallbackName !== null) {
-                    $out = $this->registry->render($fallbackName, $props, $slots);
-                    return trim($out) !== '' ? "<div class='builder-widget-wrapper' data-shell-widget='{$widgetId}' data-widget-id='{$widgetId}' data-component='{$componentName}'>{$out}</div>" : '';
+                    return $wrapWidget($this->registry->render($fallbackName, $props, $slots));
                 }
             }
-            if ($componentName !== '') {
-                $out = $this->registry->render($componentName, $props, $slots);
-                if (trim($out) !== '') {
-                    return "<div class='builder-widget-wrapper' data-shell-widget='{$widgetId}' data-widget-id='{$widgetId}' data-component='{$componentName}'>{$out}</div>";
-                }
-            }
-            return '';
+            return $componentName !== '' ? $wrapWidget($this->registry->render($componentName, $props, $slots)) : '';
         }
 
-        $rendered = $this->registry->render($resolvedName, $props, $slots);
-        return trim($rendered) !== ''
-            ? "<div class='builder-widget-wrapper' data-shell-widget='{$widgetId}' data-widget-id='{$widgetId}' data-component='{$componentName}'>{$rendered}</div>"
-            : '';
+        return $wrapWidget($this->registry->render($resolvedName, $props, $slots));
     }
 }

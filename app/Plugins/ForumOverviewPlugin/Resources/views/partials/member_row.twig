@@ -10,13 +10,14 @@
     <div class="overview-item__primary">
       <div class="overview-item__identity">
         {% if showAvatar %}
+            {% set memberAvatar = (row['avatar'] ?? (row['author_avatar'] ?? null)) %}
             <div class="overview-avatar-wrap">
                 {% if userUrl != '' %}
                     <a href="{{ sanitize(userUrl) }}" class="overview-avatar-link" title="{{ htmlspecialchars(displayUsername) }}">
-                        {{ avatarProvider.getAvatar(userId, displayUsername, settings.avatarSize) }}
+                        {{ avatarProvider.getAvatar(userId, displayUsername, settings.avatarSize, memberAvatar) }}
                     </a>
                 {% else %}
-                    {{ avatarProvider.getAvatar(userId, displayUsername, settings.avatarSize) }}
+                    {{ avatarProvider.getAvatar(userId, displayUsername, settings.avatarSize, memberAvatar) }}
                 {% endif %}
             </div>
         {% endif %}

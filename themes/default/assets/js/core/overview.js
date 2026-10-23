@@ -65,6 +65,33 @@ document.addEventListener('keydown', (event) => {
   activateTab(next, true, true);
 });
 
+const PREVIEW_DELAY_MS = 1500;
+const previewTimers = new WeakMap();
+
+document.addEventListener('mouseover', (event) => {
+  const item = event.target instanceof Element ? event.target.closest('[data-overview-preview-item]') : null;
+  if (!item) return;
+  if (event.relatedTarget instanceof Node && item.contains(event.relatedTarget)) return;
+
+  clearTimeout(previewTimers.get(item));
+  previewTimers.set(
+    item,
+    setTimeout(() => {
+      item.classList.add('is-preview-open');
+    }, PREVIEW_DELAY_MS)
+  );
+});
+
+document.addEventListener('mouseout', (event) => {
+  const item = event.target instanceof Element ? event.target.closest('[data-overview-preview-item]') : null;
+  if (!item) return;
+  if (event.relatedTarget instanceof Node && item.contains(event.relatedTarget)) return;
+
+  clearTimeout(previewTimers.get(item));
+  previewTimers.delete(item);
+  item.classList.remove('is-preview-open');
+});
+
 document.addEventListener('htmx:afterSwap', (event) => {
   initOverview(event.target instanceof Element ? event.target : document);
 });

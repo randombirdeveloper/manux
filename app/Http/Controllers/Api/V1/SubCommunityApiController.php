@@ -23,9 +23,9 @@ final class SubCommunityApiController extends ApiController
         ?RbacEngine $rbac = null
     ) {
         parent::__construct();
-        $this->communityService = $communityService ?? (function_exists('app') && app()->has(CommunityService::class) ? app(CommunityService::class) : new CommunityService());
-        $this->users = $users ?? (function_exists('app') && app()->has(UserRepositoryInterface::class) ? app(UserRepositoryInterface::class) : app(\App\Domain\Repositories\UserRepositoryInterface::class));
-        $this->rbac = $rbac ?? (function_exists('app') && app()->has(RbacEngine::class) ? app(RbacEngine::class) : new RbacEngine());
+        $this->communityService = $communityService ?? ($this->resolveOptionalService(CommunityService::class) ?: new CommunityService());
+        $this->users = $users ?? ($this->resolveOptionalService(UserRepositoryInterface::class) ?: $this->resolveService(\App\Domain\Repositories\UserRepositoryInterface::class));
+        $this->rbac = $rbac ?? ($this->resolveOptionalService(RbacEngine::class) ?: new RbacEngine());
     }
 
     public function index(ServerRequestInterface $request): Psr7Response

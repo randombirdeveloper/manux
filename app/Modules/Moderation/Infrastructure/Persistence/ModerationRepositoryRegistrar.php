@@ -35,8 +35,8 @@ final class ModerationRepositoryRegistrar
 
         $context->singleton(\App\Modules\Moderation\Application\Service\InlineModerationService::class, function () use ($context) {
             return new \App\Modules\Moderation\Application\Service\InlineModerationService(
-                $context->get(\App\Domain\Repositories\ThreadRepositoryInterface::class),
-                $context->get(\App\Domain\Repositories\PostRepositoryInterface::class),
+                $context->get(\App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface::class),
+                $context->get(\App\Modules\Forum\Domain\Repository\PostRepositoryInterface::class),
                 $context->has(\App\Security\AuditLoggerInterface::class) ? $context->get(\App\Security\AuditLoggerInterface::class) : null,
                 $context->has(\App\Modules\Forum\Domain\Repository\ThreadRedirectRepositoryInterface::class) ? $context->get(\App\Modules\Forum\Domain\Repository\ThreadRedirectRepositoryInterface::class) : null
             );
@@ -44,8 +44,8 @@ final class ModerationRepositoryRegistrar
 
         $context->singleton(\App\Modules\Moderation\Application\Service\SpamCleanerService::class, function () use ($context) {
             return new \App\Modules\Moderation\Application\Service\SpamCleanerService(
-                $context->has(\App\Domain\Repositories\ThreadRepositoryInterface::class) ? $context->get(\App\Domain\Repositories\ThreadRepositoryInterface::class) : null,
-                $context->has(\App\Domain\Repositories\PostRepositoryInterface::class) ? $context->get(\App\Domain\Repositories\PostRepositoryInterface::class) : null,
+                $context->has(\App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface::class) ? $context->get(\App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface::class) : null,
+                $context->has(\App\Modules\Forum\Domain\Repository\PostRepositoryInterface::class) ? $context->get(\App\Modules\Forum\Domain\Repository\PostRepositoryInterface::class) : null,
                 $context->has(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class) ? $context->get(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class) : null,
                 $context->has(\App\Security\AuditLoggerInterface::class) ? $context->get(\App\Security\AuditLoggerInterface::class) : null,
                 $context->get(EntityStoreInterface::class)
@@ -62,8 +62,8 @@ final class ModerationRepositoryRegistrar
 
         $context->singleton(\App\Modules\Moderation\Application\Service\ApprovalQueueService::class, function () use ($context) {
             return new \App\Modules\Moderation\Application\Service\ApprovalQueueService(
-                $context->has(\App\Domain\Repositories\ThreadRepositoryInterface::class) ? $context->get(\App\Domain\Repositories\ThreadRepositoryInterface::class) : null,
-                $context->has(\App\Domain\Repositories\PostRepositoryInterface::class) ? $context->get(\App\Domain\Repositories\PostRepositoryInterface::class) : null,
+                $context->has(\App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface::class) ? $context->get(\App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface::class) : null,
+                $context->has(\App\Modules\Forum\Domain\Repository\PostRepositoryInterface::class) ? $context->get(\App\Modules\Forum\Domain\Repository\PostRepositoryInterface::class) : null,
                 $context->has(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class) ? $context->get(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class) : null,
                 $context->has(\App\Security\AuditLoggerInterface::class) ? $context->get(\App\Security\AuditLoggerInterface::class) : null
             );

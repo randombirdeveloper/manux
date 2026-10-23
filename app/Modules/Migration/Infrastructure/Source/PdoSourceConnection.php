@@ -15,6 +15,9 @@ final class PdoSourceConnection implements SourceConnectionInterface
 
     public function __construct(?PDO $pdo = null, string $tablePrefix = '')
     {
+        if ($tablePrefix !== '' && !preg_match('/^[a-zA-Z0-9_]+$/', $tablePrefix)) {
+            throw new RuntimeException('Invalid migration table prefix.');
+        }
         $this->pdo = $pdo;
         $this->tablePrefix = $tablePrefix;
     }
@@ -30,6 +33,18 @@ final class PdoSourceConnection implements SourceConnectionInterface
         bool $useTls = false,
         ?string $tlsCa = null
     ): self {
+        if (!preg_match('/^[a-zA-Z0-9.\-_]+$/', $host)) {
+            throw new RuntimeException('Invalid source database host.');
+        }
+        if (!preg_match('/^[a-zA-Z0-9_\-]+$/', $database)) {
+            throw new RuntimeException('Invalid source database name.');
+        }
+        if (!preg_match('/^[a-zA-Z0-9_]+$/', $charset)) {
+            throw new RuntimeException('Invalid source database charset.');
+        }
+        if ($tablePrefix !== '' && !preg_match('/^[a-zA-Z0-9_]+$/', $tablePrefix)) {
+            throw new RuntimeException('Invalid migration table prefix.');
+        }
         $dsn = "mysql:host={$host};port={$port};dbname={$database};charset={$charset}";
         $options = [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,

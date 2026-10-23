@@ -1,14 +1,14 @@
 {
     "id": "theme_default",
-    "name": "Default Theme",
+    "name": "ManuX Default (Slate)",
     "type": "theme",
     "version": "5.0.0",
     "contractVersion": "4.0",
-    "author": "Antigravity Core Team",
-    "description": "Enterprise dark-red MyBB and XenForo inspired forum theme",
+    "description": "Default modern responsive forum theme with Slate dark mode and Crimson accents.",
+    "author": "ManuX Team",
     "activation": {
-        "mode": "opt_in",
-        "mutable": true
+        "mode": "core",
+        "mutable": false
     },
     "dependencies": {
         "required": [],
@@ -27,9 +27,80 @@
     "resources": {
         "config": null,
         "routes": [],
-        "translations": [],
-        "views": [],
-        "assets": []
+        "translations": [
+            {
+                "locale": "en",
+                "group": "theme_default",
+                "path": "resources/lang/en/theme_default.json"
+            },
+            {
+                "locale": "tr",
+                "group": "theme_default",
+                "path": "resources/lang/tr/theme_default.json"
+            },
+            {
+                "locale": "de",
+                "group": "theme_default",
+                "path": "resources/lang/de/theme_default.json"
+            }
+        ],
+        "views": [
+            {
+                "namespace": "theme_default",
+                "path": "."
+            }
+        ],
+        "assets": [
+            {
+                "handle": "theme_layout_sidebar_css",
+                "type": "asset",
+                "path": "assets/css/layout-sidebar.css",
+                "scope": "forum",
+                "dependencies": []
+            },
+            {
+                "handle": "theme_forum_css",
+                "type": "asset",
+                "path": "assets/css/forum.css",
+                "scope": "forum",
+                "dependencies": []
+            },
+            {
+                "handle": "theme_spotlight_css",
+                "type": "asset",
+                "path": "assets/css/spotlight.css",
+                "scope": "forum",
+                "dependencies": []
+            },
+            {
+                "handle": "theme_sidebar_nav_js",
+                "type": "asset",
+                "path": "assets/js/sidebar-nav.js",
+                "scope": "forum",
+                "dependencies": []
+            },
+            {
+                "handle": "theme_postbit_js",
+                "type": "asset",
+                "path": "assets/js/postbit.js",
+                "scope": "forum",
+                "dependencies": []
+            },
+            {
+                "handle": "theme_thread_sidebar_js",
+                "type": "asset",
+                "path": "assets/js/thread-sidebar.js",
+                "scope": "forum",
+                "dependencies": []
+            },
+            {
+                "handle": "theme_code_highlight_js",
+                "type": "asset",
+                "path": "assets/js/code-highlight.js",
+                "scope": "forum",
+                "dependencies": []
+            }
+        ]
     },
     "contributions": {
         "commands": [],
@@ -45,7 +116,8 @@
     },
     "capabilities": [
         "views",
-        "assets"
+        "assets",
+        "translations"
     ],
     "theme": {
         "apiVersion": "5.0",
@@ -63,43 +135,56 @@
             "custom-colors",
             "postbit-orientation",
             "header-schemas",
-            "sidebar-layout"
+            "sidebar-layout",
+            "responsive",
+            "split-workspace",
+            "instant-preview",
+            "bento-strip",
+            "quick-preview-drawer"
         ],
         "regions": [
             "header",
             "sidebar-left",
             "sidebar-right",
-            "footer",
+            "sidebar",
             "before-content",
-            "after-content"
+            "content",
+            "after-content",
+            "footer"
         ],
         "defaults": {
             "colors": {
-                "bg": "#040507",
-                "surface": "#0a0b0e",
-                "surface_elevated": "#0f1116",
-                "border": "#181a22",
-                "hover": "#13151c",
-                "primary": "#eb1536",
+                "background": "#0f172a",
+                "surface": "#1e293b",
+                "surface_elevated": "#26334d",
+                "border": "#334155",
+                "hover": "#334155",
+                "primary": "#e11d48",
                 "primary_hover": "#be123c",
                 "text": "#f8fafc",
                 "text_muted": "#94a3b8"
             },
             "typography": {
-                "font_base": "Outfit",
-                "font_heading": "Outfit"
+                "heading_font": "Outfit",
+                "body_font": "Inter",
+                "base_size": "16px"
             },
             "postbit": {
-                "orientation": "horizontal",
-                "user_override_allowed": true
+                "default_orientation": "vertical",
+                "allow_user_switch": true
             },
             "header": {
-                "header_type": "classic",
-                "sticky_behavior": "sticky"
+                "sticky": true,
+                "compact_height": "56px"
             },
-            "layout": {
-                "mode": "classic"
-            }
+            "layout": "sidebar",
+            "density": "comfortable",
+            "view_mode": "list",
+            "workspace_split": false,
+            "show_space_rail": false,
+            "show_bento_strip": false,
+            "show_preview_drawer": false,
+            "animations": true
         }
     }
 }

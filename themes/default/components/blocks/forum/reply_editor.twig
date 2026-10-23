@@ -1,0 +1,59 @@
+{% if alert_wrapper_html != '' %}
+    <div id='reply-editor' class='reply-editor-wrapper{% if is_locked_alert %} thread-locked-notice{% endif %} mb-6 w-full'>{{ alert_wrapper_html|raw }}</div>
+{% else %}
+    <div class='thread-reply-card card p-6 mb-6 w-full' id='reply-editor'>
+        <div class='thread-reply-card__header flex flex-row items-center justify-between pb-4 mb-5 border-b gap-3'>
+            <div class='thread-reply-card__title-wrap flex flex-row items-center gap-3'>
+                {% if user_avatar_html != '' %}
+                    {{ user_avatar_html|raw }}
+                {% else %}
+                    <div class='category-card__icon category-card__icon--sm text-sm flex-shrink-0'><i class='fa-solid fa-reply'></i></div>
+                {% endif %}
+                <h3 class='thread-reply-card__title page-title text-base font-bold m-0 leading-none whitespace-nowrap'>{{ reply_label }}</h3>
+            </div>
+        </div>
+        <form action='{{ reply_action }}' method='POST' enctype='multipart/form-data' class='reply-card__form flex flex-col gap-4' data-validate='true' id='reply-form' novalidate{% if is_guest_allowed %} data-require-guest-nickname='true'{% endif %}
+            data-submitting-label='{{ submitting_label }}'
+            data-swal-empty-reply='{{ empty_reply_msg }}'
+            data-swal-reply-failed='{{ reply_failed_msg }}'
+            data-swal-thread-locked-title='{{ locked_title }}'
+            data-swal-thread-locked-msg='{{ locked_writing_msg }}'
+            data-swal-thread-locked-short='{{ locked_writing_short }}'
+            data-swal-thread-locked-confirm='{{ locked_confirm_text }}'
+            data-swal-reply-error='{{ reply_error_msg }}'
+            data-swal-connection-error='{{ conn_error_msg }}'>
+            {{ csrf_field|raw }}
+            <input type='hidden' name='thread_id' value='{{ thread_id }}' />
+            {% if is_guest_allowed %}
+                <div class='form-group w-full mb-3'>
+                    <label for='guest_nickname' class='block text-xs font-medium text-muted mb-1'>{{ nick_label }} <span class='text-danger required-tooltip' aria-hidden='true' data-tooltip='{{ required_field_text }}' title='{{ required_field_text }}'>*</span></label>
+                    <div class='input-icon-wrapper'>
+                        <i class='fa-solid fa-user-pen input-icon-lead'></i>
+                        <input type='text' id='guest_nickname' name='guest_nickname' value='{{ stored_nickname }}' placeholder='{{ nick_placeholder }}' required aria-required='true' minlength='3' maxlength='30' class='form-input input-with-icon w-full' />
+                    </div>
+                    {{ nick_notice_card|raw }}
+                </div>
+            {% endif %}
+            <div id='reply-form-status-container' class='w-full'></div>
+            <div class='reply-composer-wrapper w-full'>
+                {{ rich_editor_html|raw }}
+            </div>
+            <div class='reply-composer-actions flex items-center justify-between gap-4 mt-4 pt-1 flex-wrap'>
+                <div class='reply-composer-actions__left flex items-center gap-2.5 flex-wrap'>
+                    {% if show_attachments %}
+                        <label for='reply-attachments-input' class='btn btn--outline btn--sm text-xs cursor-pointer inline-flex items-center gap-1.5' id='reply-attach-trigger'>
+                            <i class='fa-solid fa-paperclip text-xs text-primary'></i>
+                            <span>{{ attach_text }}</span>
+                            <input type='file' id='reply-attachments-input' name='attachments[]' multiple class='hidden' />
+                        </label>
+                        <span id='reply-attachments-names' class='text-xs text-muted truncate max-w-xs'></span>
+                    {% endif %}
+                </div>
+                <button type='submit' class='btn btn--primary inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold' id='reply-submit-btn' data-submitting-label='{{ submitting_label }}'>
+                    <i class='fa-solid fa-paper-plane text-xs'></i>
+                    <span>{{ submit_label }}</span>
+                </button>
+            </div>
+        </form>
+    </div>
+{% endif %}

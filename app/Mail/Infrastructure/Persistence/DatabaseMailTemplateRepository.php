@@ -38,21 +38,21 @@ class DatabaseMailTemplateRepository implements MailTemplateRepositoryInterface
         }
     }
 
-    private function query(string $table): QueryBuilder
+    private function templateQuery(string $table): QueryBuilder
     {
         return (new QueryBuilder($this->connection))->table($table);
     }
 
     public function findById(int $id): ?MailTemplate
     {
-        $row = $this->query('mail_templates')->where('id', $id)->first();
+        $row = $this->templateQuery('mail_templates')->where('id', $id)->first();
 
         return is_array($row) ? $this->mapTemplateRow($row) : null;
     }
 
     public function findByPurpose(string $purpose, string $tenantId = 'default'): array
     {
-        $rows = $this->query('mail_templates')
+        $rows = $this->templateQuery('mail_templates')
             ->where('purpose', $purpose)
             ->where('tenant_id', $tenantId)
             ->orderBy('id', 'ASC')
@@ -68,7 +68,7 @@ class DatabaseMailTemplateRepository implements MailTemplateRepositoryInterface
 
     public function findAll(string $tenantId = 'default'): array
     {
-        $rows = $this->query('mail_templates')
+        $rows = $this->templateQuery('mail_templates')
             ->where('tenant_id', $tenantId)
             ->orderBy('purpose', 'ASC')
             ->orderBy('id', 'ASC')
@@ -84,14 +84,14 @@ class DatabaseMailTemplateRepository implements MailTemplateRepositoryInterface
 
     public function findVersionById(int $versionId): ?MailTemplateVersion
     {
-        $row = $this->query('mail_template_versions')->where('id', $versionId)->first();
+        $row = $this->templateQuery('mail_template_versions')->where('id', $versionId)->first();
 
         return is_array($row) ? $this->mapVersionRow($row) : null;
     }
 
     public function findActiveVersion(int $templateId): ?MailTemplateVersion
     {
-        $row = $this->query('mail_template_versions')
+        $row = $this->templateQuery('mail_template_versions')
             ->where('template_id', $templateId)
             ->where('is_published', 1)
             ->orderBy('version', 'DESC')
@@ -102,7 +102,7 @@ class DatabaseMailTemplateRepository implements MailTemplateRepositoryInterface
 
     public function findDraftVersion(int $templateId): ?MailTemplateVersion
     {
-        $row = $this->query('mail_template_versions')
+        $row = $this->templateQuery('mail_template_versions')
             ->where('template_id', $templateId)
             ->where('is_published', 0)
             ->orderBy('version', 'DESC')
@@ -113,7 +113,7 @@ class DatabaseMailTemplateRepository implements MailTemplateRepositoryInterface
 
     public function findLatestVersionNumber(int $templateId): int
     {
-        $max = $this->query('mail_template_versions')
+        $max = $this->templateQuery('mail_template_versions')
             ->where('template_id', $templateId)
             ->max('version');
 
@@ -138,11 +138,11 @@ class DatabaseMailTemplateRepository implements MailTemplateRepositoryInterface
 
         if ($template->id === null) {
             $data['created_at'] = $template->created_at ?: $now;
-            $template->id = (int)$this->query('mail_templates')->insertGetId($data);
+            $template->id = (int)$this->templateQuery('mail_templates')->insertGetId($data);
             return $template->id;
         }
 
-        $this->query('mail_templates')->where('id', $template->id)->update($data);
+        $this->templateQuery('mail_templates')->where('id', $template->id)->update($data);
 
         return $template->id;
     }
@@ -170,19 +170,19 @@ class DatabaseMailTemplateRepository implements MailTemplateRepositoryInterface
         if ($version->id === null) {
             $data['created_by'] = $version->created_by;
             $data['created_at'] = $version->created_at ?: $now;
-            $version->id = (int)$this->query('mail_template_versions')->insertGetId($data);
+            $version->id = (int)$this->templateQuery('mail_template_versions')->insertGetId($data);
             return $version->id;
         }
 
-        $this->query('mail_template_versions')->where('id', $version->id)->update($data);
+        $this->templateQuery('mail_template_versions')->where('id', $version->id)->update($data);
 
         return $version->id;
     }
 
     public function delete(int $id): bool
     {
-        $this->query('mail_template_versions')->where('template_id', $id)->delete();
-        $deleted = $this->query('mail_templates')->where('id', $id)->delete();
+        $this->templateQuery('mail_template_versions')->where('template_id', $id)->delete();
+        $deleted = $this->templateQuery('mail_templates')->where('id', $id)->delete();
 
         return $deleted > 0;
     }

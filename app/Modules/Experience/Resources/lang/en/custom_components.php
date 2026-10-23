@@ -17,6 +17,7 @@ return [
     'alert_title' => 'Information',
     'alert_message' => 'Important community announcement or informational text goes here.',
     'video_caption' => 'Introduction Video',
+    'video_placeholder' => 'Enter Video URL',
     'countdown_title' => 'Special Event Countdown',
     'countdown_description' => 'Time remaining until the event launches.',
     'progress_label' => 'Community Goal',

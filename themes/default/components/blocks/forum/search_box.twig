@@ -1,0 +1,15 @@
+<div class='forum-card search-card w-full' data-component='search-box'>
+    <form action='{{ action_url }}' method='GET' class='search-card__form' data-error-empty='{{ error_empty }}' novalidate role='search'>
+        <label for='{{ input_id }}' class='search-card__label'>{{ label }}</label>
+        <div class='search-card__controls'>
+            <div class='search-card__input-wrap'>
+                <i class='fa-solid fa-magnifying-glass search-card__icon' aria-hidden='true'></i>
+                <input type='search' id='{{ input_id }}' name='q' class='search-card__input' placeholder='{{ placeholder }}' value='{{ cur_query }}' autocomplete='off' />
+                <button type='button' class='search-card__clear-btn' aria-label='{{ clear_text }}'{% if cur_query == '' %} hidden{% endif %}>
+                    <i class='fa-solid fa-xmark' aria-hidden='true'></i>
+                </button>
+            </div>
+            <button type='submit' class='btn btn--primary search-card__btn'>{{ button_text }}</button>
+        </div>
+    </form>
+</div>

@@ -11,8 +11,8 @@
 {% set coverPresets = profile_gradient_presets() %}
 {% set currentGradientCss = profile_gradient_css(coverGradient) %}
 {% set userRoleId = (user != null and user.role_id != null) ? user.role_id : null %}
-{% set canUploadAvatar = (userRoleId != null and rbac.roleHasPermission(userRoleId, 'profile.upload_avatar')) %}
-{% set canUploadCover = (userRoleId != null and rbac.roleHasPermission(userRoleId, 'profile.upload_cover')) %}
+{% set canUploadAvatar = (canUploadAvatar ?? false) or userRoleId == 1 or current_user_has_capability('profile.upload_avatar', user.id ?? 0) %}
+{% set canUploadCover = (canUploadCover ?? false) or userRoleId == 1 or current_user_has_capability('profile.upload_cover', user.id ?? 0) %}
 {% set maleAvatars = avatar_presets_by_gender('male') %}
 {% set femaleAvatars = avatar_presets_by_gender('female') %}
 {% set otherAvatars = avatar_presets_by_gender('other') %}

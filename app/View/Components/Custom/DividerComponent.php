@@ -43,10 +43,17 @@ class DividerComponent extends AbstractComponent
     {
         $p = $this->mergeProps($props);
 
-        $style = in_array($p['style'] ?? 'solid', ['solid', 'dashed', 'dotted'], true) ? $p['style'] : 'solid';
+        $style = in_array($p['style'] ?? 'solid', ['solid', 'dashed', 'dotted'], true) ? (string)$p['style'] : 'solid';
+        $borderStyleClass = match ($style) {
+            'dashed' => 'border-dashed',
+            'dotted' => 'border-dotted',
+            default => 'border-solid',
+        };
         $color = (string)($p['color'] ?? '');
-        $inlineStyle = $color !== '' ? "border-color: {$this->sanitize($color)};" : '';
 
-        return "<hr class='my-6 border-t border-border' style='border-top-style: {$style}; {$inlineStyle}' />";
+        return $this->renderView('theme.default.block.custom.divider', [
+            'borderStyleClass' => $borderStyleClass,
+            'colorAttr' => $color !== '' ? " data-border-color='{$this->sanitize($color)}'" : '',
+        ]);
     }
 }

@@ -55,18 +55,12 @@ class SidebarBuilder
         $dashboardUrl = route('admin.dashboard');
         $siteName = sanitize((string)(new \App\Settings\SettingsSchemaManager())->getSetting('site_name', __('admin.common.default_site_name')));
         $closeLabel = sanitize(__('admin.common.close'));
-        return "
-    <div class='sidebar-brand-header'>
-        <a href='{$dashboardUrl}' class='sidebar-brand-link'>
-            <span class='sidebar-brand-icon'>
-                <i class='fa-solid fa-fire'></i>
-            </span>
-            <span class='brand-text sidebar-brand-text'>{$siteName}</span>
-        </a>
-        <button type='button' id='sidebar-close-mobile' class='sidebar-close-btn' aria-label='{$closeLabel}' title='{$closeLabel}'>
-            <i class='fa-solid fa-xmark text-sm'></i>
-        </button>
-    </div>";
+        return trim(\App\Core\FileLoader::capture('theme.default.admin.navigation_sidebar', [
+            'sidebarMode' => 'brand',
+            'dashboardUrl' => $dashboardUrl,
+            'siteName' => $siteName,
+            'closeLabel' => $closeLabel,
+        ]));
     }
 
     public function renderUserProfile(): string
@@ -76,26 +70,17 @@ class SidebarBuilder
         $role = sanitize($this->userProfile['role']);
         $avatarUrl = !empty($this->userProfile['avatarUrl']) ? sanitize((string)$this->userProfile['avatarUrl']) : '';
 
-        $avatarContent = $avatarUrl !== ''
-            ? "<img src='{$avatarUrl}' alt='{$name}' class='sidebar-user-avatar-img admin-avatar' data-no-data-saver='true' />"
-            : "<span class='sidebar-user-initials'>{$initials}</span>";
-
-        return "
-    <div class='user-profile-container sidebar-user-profile'>
-        <div class='sidebar-user-avatar'>
-            {$avatarContent}
-            <span class='sidebar-user-status'></span>
-        </div>
-        <div class='user-profile-info sidebar-user-info'>
-            <h4 class='sidebar-user-name'>{$name}</h4>
-            <p class='sidebar-user-role'>{$role}</p>
-        </div>
-    </div>";
+        return trim(\App\Core\FileLoader::capture('theme.default.admin.navigation_sidebar', [
+            'sidebarMode' => 'profile',
+            'initials' => $initials,
+            'name' => $name,
+            'role' => $role,
+            'avatarUrl' => $avatarUrl,
+        ]));
     }
 
     public function renderNavigation(): string
     {
-        $html = "<nav class='sidebar-nav'>";
         $sections = $this->config->getSections();
 
         static $routeRegistry = null;
@@ -103,6 +88,7 @@ class SidebarBuilder
             $routeRegistry = \App\Core\ConfigLoader::loadFile(\App\Core\Path::routeRegistry());
         }
 
+        $renderedSections = [];
         foreach ($sections as $sectionKey => $section) {
             $visibleItems = [];
             foreach ($section['items'] as $item) {
@@ -137,10 +123,7 @@ class SidebarBuilder
 
             $sectionTitle = function_exists('__') ? __($section['title']) : ucfirst($sectionKey);
             $mtClass = $sectionKey !== array_key_first($sections) ? 'mt-5' : '';
-
-            $html .= "<div class='sidebar-section-title {$mtClass}'>";
-            $html .= sanitize($sectionTitle);
-            $html .= "</div>";
+            $preparedItems = [];
 
             foreach ($visibleItems as $item) {
                 $hasChildren = !empty($item['children']) && is_array($item['children']);
@@ -184,25 +167,10 @@ class SidebarBuilder
                         : '');
 
                 $circleClass = ($isSelfActive || $isChildActive) ? 'sidebar-link__icon--active' : '';
+                $sanitizedLabel = sanitize($itemLabel);
 
+                $preparedChildren = [];
                 if ($hasChildren) {
-                    $dropdownId = "dropdown-" . sanitize($item['key']);
-                    $chevronRotate = $isExpanded ? 'rotate-180' : '';
-                    $hiddenClass = $isExpanded ? '' : 'hidden';
-                    $sanitizedLabel = sanitize($itemLabel);
-
-                    $html .= "<div class='sidebar-item-group'>";
-                    $html .= "<button type='button' data-sidebar-dropdown='{$dropdownId}' data-admin-route-parent='{$item['key']}' class='sidebar-link sidebar-link--dropdown {$activeClass}' title='{$sanitizedLabel}' aria-label='{$sanitizedLabel}'>";
-                    $html .= "<div class='sidebar-link__inner'>";
-                    $html .= "<span class='sidebar-link__icon {$circleClass}'>";
-                    $html .= "<i class='fa-solid {$iconClass}'></i>";
-                    $html .= "</span>";
-                    $html .= "<span class='sidebar-link__text truncate'>{$sanitizedLabel}</span>";
-                    $html .= "</div>";
-                    $html .= "<i class='fa-solid fa-chevron-down sidebar-link__chevron {$chevronRotate}' data-sidebar-chevron></i>";
-                    $html .= "</button>";
-
-                    $html .= "<ul id='{$dropdownId}' class='sidebar-subnav {$hiddenClass}'>";
                     foreach ($item['children'] as $child) {
                         $childKeyClean = str_replace(['admin.', 'admin_'], '', $child['key']);
                         $childRouteClean = str_replace(['admin.', 'admin_'], '', $child['route']);
@@ -216,52 +184,56 @@ class SidebarBuilder
                             $subUrl = '#';
                         }
                         $subLabel = function_exists('__') ? __($child['label']) : ucfirst($child['key']);
-                        $subIcon = sanitize($child['icon'] ?? 'fa-circle-dot');
-                        $sanitizedSubLabel = sanitize($subLabel);
-
-                        $subActiveClass = $isSubActive ? 'sidebar-sublink--active' : '';
-                        $subCircleClass = $isSubActive ? 'sidebar-sublink__icon--active' : '';
-
-                        $html .= "<li>";
-                        $html .= "<a href='{$subUrl}' data-admin-route='{$child['key']}' data-admin-route-alias='{$child['route']}' data-admin-parent='{$item['key']}' class='sidebar-sublink {$subActiveClass}' title='{$sanitizedSubLabel}' aria-label='{$sanitizedSubLabel}'>";
-                        $html .= "<span class='sidebar-sublink__icon {$subCircleClass}'>";
-                        $html .= "<i class='fa-solid {$subIcon}'></i>";
-                        $html .= "</span>";
-                        $html .= "<span class='sidebar-sublink__text truncate'>{$sanitizedSubLabel}</span>";
-                        $html .= "</a>";
-                        $html .= "</li>";
+                        $preparedChildren[] = [
+                            'url' => $subUrl,
+                            'key' => $child['key'],
+                            'route' => $child['route'],
+                            'activeClass' => $isSubActive ? 'sidebar-sublink--active' : '',
+                            'circleClass' => $isSubActive ? 'sidebar-sublink__icon--active' : '',
+                            'icon' => sanitize($child['icon'] ?? 'fa-circle-dot'),
+                            'label' => sanitize($subLabel),
+                        ];
                     }
-                    $html .= "</ul>";
-                    $html .= "</div>";
-                } else {
-                    $sanitizedLabel = sanitize($itemLabel);
-                    $html .= "<div class='sidebar-item-group'>";
-                    $html .= "<a href='{$itemUrl}' data-admin-route='{$item['key']}' data-admin-route-alias='{$item['route']}' class='sidebar-link {$activeClass}' title='{$sanitizedLabel}' aria-label='{$sanitizedLabel}'>";
-                    $html .= "<div class='sidebar-link__inner'>";
-                    $html .= "<span class='sidebar-link__icon {$circleClass}'>";
-                    $html .= "<i class='fa-solid {$iconClass}'></i>";
-                    $html .= "</span>";
-                    $html .= "<span class='sidebar-link__text truncate'>{$sanitizedLabel}</span>";
-                    $html .= "</div>";
-                    $html .= "</a>";
-                    $html .= "</div>";
                 }
+
+                $preparedItems[] = [
+                    'hasChildren' => $hasChildren,
+                    'dropdownId' => 'dropdown-' . sanitize($item['key']),
+                    'key' => $item['key'],
+                    'route' => $item['route'],
+                    'url' => $itemUrl,
+                    'activeClass' => $activeClass,
+                    'circleClass' => $circleClass,
+                    'iconClass' => $iconClass,
+                    'label' => $sanitizedLabel,
+                    'chevronRotate' => $isExpanded ? 'rotate-180' : '',
+                    'hiddenClass' => $isExpanded ? '' : 'hidden',
+                    'children' => $preparedChildren,
+                ];
             }
+
+            $renderedSections[] = [
+                'mtClass' => $mtClass,
+                'title' => sanitize($sectionTitle),
+                'items' => $preparedItems,
+            ];
         }
 
-        $html .= "</nav>";
-        return $html;
+        return trim(\App\Core\FileLoader::capture('theme.default.admin.navigation_sidebar', [
+            'sidebarMode' => 'nav',
+            'renderedSections' => $renderedSections,
+        ]));
     }
 
     public function render(): string
     {
         $navAriaLabel = sanitize(__('admin.header.sidebar_label'));
-        $html = "<aside id='sidebar' class='admin-sidebar' aria-label='{$navAriaLabel}'>";
-        $html .= $this->renderBrandHeader();
-        $html .= $this->renderUserProfile();
-        $html .= $this->renderNavigation();
-        $html .= "</aside>";
-
-        return $html;
+        return trim(\App\Core\FileLoader::capture('theme.default.admin.navigation_sidebar', [
+            'sidebarMode' => 'aside',
+            'navAriaLabel' => $navAriaLabel,
+            'brandHtml' => $this->renderBrandHeader(),
+            'profileHtml' => $this->renderUserProfile(),
+            'navHtml' => $this->renderNavigation(),
+        ]));
     }
 }

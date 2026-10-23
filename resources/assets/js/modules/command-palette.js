@@ -1,4 +1,71 @@
 document.addEventListener('DOMContentLoaded', () => {
+    const lang = (document.documentElement.lang || 'tr').toLowerCase().slice(0, 2);
+    const t = {
+        tr: {
+            ariaLabel: 'Komut Paleti',
+            placeholder: 'Konu, kategori ara veya bir işleme git... (Ctrl+K)',
+            navHint: '↑↓ Gezin',
+            openHint: '↵ Aç',
+            closeHint: 'ESC Kapat',
+            empty: 'Eşleşen komut veya konu bulunamadı.',
+            createTopic: 'Yeni Konu Aç',
+            browseCategories: 'Kategorilere Göz At',
+            notifications: 'Bildirimler',
+            directMessages: 'Özel Mesajlar',
+            bookmarks: 'Yer İmleri',
+            leaderboard: 'Liderlik Tablosu ve Rozetler',
+            toggleTheme: 'Koyu / Açık Temayı Değiştir',
+            myProfile: 'Profilim'
+        },
+        de: {
+            ariaLabel: 'Befehlspalette',
+            placeholder: 'Themen, Kategorien suchen oder Aktion ausführen... (Ctrl+K)',
+            navHint: '↑↓ Navigieren',
+            openHint: '↵ Öffnen',
+            closeHint: 'ESC Schließen',
+            empty: 'Keine passenden Befehle oder Themen gefunden.',
+            createTopic: 'Neues Thema erstellen',
+            browseCategories: 'Kategorien durchsuchen',
+            notifications: 'Benachrichtigungen',
+            directMessages: 'Direktnachrichten',
+            bookmarks: 'Lesezeichen',
+            leaderboard: 'Rangliste & Abzeichen',
+            toggleTheme: 'Dunkles / Helles Design umschalten',
+            myProfile: 'Mein Profil'
+        },
+        en: {
+            ariaLabel: 'Command Palette',
+            placeholder: 'Search topics, categories or jump to action... (Ctrl+K)',
+            navHint: '↑↓ Navigate',
+            openHint: '↵ Open',
+            closeHint: 'ESC Close',
+            empty: 'No matching commands or topics found.',
+            createTopic: 'Create New Topic',
+            browseCategories: 'Browse Categories',
+            notifications: 'Notifications',
+            directMessages: 'Direct Messages',
+            bookmarks: 'Bookmarks',
+            leaderboard: 'Leaderboard & Badges',
+            toggleTheme: 'Toggle Dark / Light Theme',
+            myProfile: 'My Profile'
+        }
+    }[lang] || {
+        ariaLabel: 'Komut Paleti',
+        placeholder: 'Konu, kategori ara veya bir işleme git... (Ctrl+K)',
+        navHint: '↑↓ Gezin',
+        openHint: '↵ Aç',
+        closeHint: 'ESC Kapat',
+        empty: 'Eşleşen komut veya konu bulunamadı.',
+        createTopic: 'Yeni Konu Aç',
+        browseCategories: 'Kategorilere Göz At',
+        notifications: 'Bildirimler',
+        directMessages: 'Özel Mesajlar',
+        bookmarks: 'Yer İmleri',
+        leaderboard: 'Liderlik Tablosu ve Rozetler',
+        toggleTheme: 'Koyu / Açık Temayı Değiştir',
+        myProfile: 'Profilim'
+    };
+
     let modal = document.getElementById('command-palette-modal');
     if (!modal) {
         modal = document.createElement('div');
@@ -6,7 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
         modal.className = 'command-palette-modal hidden';
         modal.setAttribute('role', 'dialog');
         modal.setAttribute('aria-modal', 'true');
-        modal.setAttribute('aria-label', 'Command Palette');
+        modal.setAttribute('aria-label', t.ariaLabel);
 
         const backdrop = document.createElement('div');
         backdrop.className = 'command-palette-backdrop';
@@ -25,7 +92,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const input = document.createElement('input');
         input.type = 'text';
         input.className = 'command-palette-input';
-        input.placeholder = 'Search topics, categories or jump to action... (Ctrl+K)';
+        input.placeholder = t.placeholder;
         input.dataset.paletteInput = '';
         input.autocomplete = 'off';
 
@@ -46,11 +113,11 @@ document.addEventListener('DOMContentLoaded', () => {
         footerHints.className = 'command-palette-hints';
 
         const hint1 = document.createElement('span');
-        hint1.textContent = '↑↓ Navigate';
+        hint1.textContent = t.navHint;
         const hint2 = document.createElement('span');
-        hint2.textContent = '↵ Open';
+        hint2.textContent = t.openHint;
         const hint3 = document.createElement('span');
-        hint3.textContent = 'ESC Close';
+        hint3.textContent = t.closeHint;
 
         footerHints.append(hint1, hint2, hint3);
         footer.appendChild(footerHints);
@@ -65,14 +132,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const routes = window.__appConfig?.routes || {};
     const defaultActions = [
-        { label: 'Create New Topic', icon: 'fa-plus', url: routes.threadsCreate || '', shortcut: 'C' },
-        { label: 'Browse Categories', icon: 'fa-layer-group', url: routes.categories || '', shortcut: 'G C' },
-        { label: 'Notifications', icon: 'fa-bell', url: routes.notifications || '', shortcut: 'G N' },
-        { label: 'Direct Messages', icon: 'fa-envelope', url: routes.messages || '', shortcut: 'G M' },
-        { label: 'Bookmarks', icon: 'fa-bookmark', url: routes.bookmarks || '', shortcut: 'G B' },
-        { label: 'Leaderboard & Badges', icon: 'fa-trophy', url: routes.leaderboard || '', shortcut: 'G L' },
-        { label: 'Toggle Dark / Light Theme', icon: 'fa-moon', action: 'toggle-theme', shortcut: 'T' },
-        { label: 'My Profile', icon: 'fa-user', url: routes.profile || '', shortcut: 'G P' }
+        { label: t.createTopic, icon: 'fa-plus', url: routes.threadsCreate || '', shortcut: 'C' },
+        { label: t.browseCategories, icon: 'fa-layer-group', url: routes.categories || '', shortcut: 'G C' },
+        { label: t.notifications, icon: 'fa-bell', url: routes.notifications || '', shortcut: 'G N' },
+        { label: t.directMessages, icon: 'fa-envelope', url: routes.messages || '', shortcut: 'G M' },
+        { label: t.bookmarks, icon: 'fa-bookmark', url: routes.bookmarks || '', shortcut: 'G B' },
+        { label: t.leaderboard, icon: 'fa-trophy', url: routes.leaderboard || '', shortcut: 'G L' },
+        { label: t.toggleTheme, icon: 'fa-moon', action: 'toggle-theme', shortcut: 'T' },
+        { label: t.myProfile, icon: 'fa-user', url: routes.profile || '', shortcut: 'G P' }
     ];
 
     function openPalette() {
@@ -97,7 +164,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (items.length === 0) {
             const empty = document.createElement('li');
             empty.className = 'command-palette-empty';
-            empty.textContent = 'No matching commands or topics found.';
+            empty.textContent = t.empty;
             list.appendChild(empty);
             return;
         }

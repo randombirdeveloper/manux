@@ -20,7 +20,7 @@ export function loadMediaConcurrently(mediaElements, onComplete, callbacks, load
             const card = media.previousElementSibling?.classList.contains('data-saver-image-card')
                 ? media.previousElementSibling
                 : null;
-            const wrap = media.closest('.user-avatar-wrap, .profile-avatar-wrap, .profile-thread-item__avatar, .profile-user-card__avatar, [data-user-avatar], .category-card__icon, .category-header__icon-box');
+            const wrap = media.closest('.user-avatar-wrap, .profile-avatar-wrap, .profile-thread-item__avatar, .profile-user-card__avatar, .media-card-author, .media-detail-author, [data-user-avatar], .category-card__icon, .category-header__icon-box');
             activeCount++;
             const request = new Image();
             request.dataset.manuallyLoaded = '1';

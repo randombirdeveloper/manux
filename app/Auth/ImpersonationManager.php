@@ -21,13 +21,14 @@ final class ImpersonationManager
 
     public function startImpersonation(int $adminId, int $targetUserId, ?string $ipAddress = null): bool
     {
-        if ($adminId <= 0 || $targetUserId <= 0 || $adminId === $targetUserId) {
+        if ($adminId <= 0 || $targetUserId <= 0 || $adminId === $targetUserId || \App\Security\SuperAdminGuard::isSuperAdmin($targetUserId)) {
             return false;
         }
 
         if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
             @session_start();
         }
+        \App\Security\SessionManager::regenerate();
 
         $_SESSION[self::SESSION_ORIGINAL_ADMIN] = $adminId;
         $_SESSION[self::SESSION_IMPERSONATED_USER] = $targetUserId;
@@ -55,6 +56,7 @@ final class ImpersonationManager
             return null;
         }
 
+        \App\Security\SessionManager::regenerate();
         unset($_SESSION[self::SESSION_ORIGINAL_ADMIN], $_SESSION[self::SESSION_IMPERSONATED_USER]);
         $_SESSION['user_id'] = $adminId;
 

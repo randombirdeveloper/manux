@@ -138,7 +138,7 @@ class UserWebController
             $this->visitors->recordVisit($profileUserId, $currentUserId);
         }
 
-        $threads = $this->threads !== null ? $this->threads->findByUser($profileUserId, 20) : [];
+        $threads = $this->dataAssembler->resolveUserThreads($profileUserId);
         $posts = $this->dataAssembler->resolveUserPosts($profileUserId, $currentUserId);
         $counts = $this->dataAssembler->resolveAggregates($profileUserId);
 
@@ -148,10 +148,25 @@ class UserWebController
         $birthdayFormatted = $this->dataAssembler->formatBirthday($user, $privacy->canViewBirthday($isFriend, $isSelf));
 
         $modData = $this->dataAssembler->resolveModerationData($currentUserId, $profileUserId, $isSelf);
+        $externalMediaAccounts = $this->dataAssembler->resolveExternalMediaAccounts($profileUserId);
+        $userMediaLists = [];
+        if (function_exists('app') && app()->has(\App\Plugins\MediaLibraryPlugin\Domain\Repositories\MediaListDiscoveryRepositoryInterface::class)) {
+            $viewerRoleId = ($currentUserId > 0 && isset($auth)) ? $auth->roleId($currentUserId) : null;
+            $paginatedLists = app(\App\Plugins\MediaLibraryPlugin\Domain\Repositories\MediaListDiscoveryRepositoryInterface::class)->getUserLists(
+                $profileUserId,
+                new \App\Plugins\MediaLibraryPlugin\Application\DTOs\MediaListDiscoveryFilters(),
+                $currentUserId,
+                $viewerRoleId
+            );
+            $userMediaLists = $paginatedLists->getItems();
+        }
         $activeTab = \App\Services\ProfileTabService::normalizeTab((string)($request->getQueryParams()['tab'] ?? 'threads'));
 
         $viewData = array_merge([
             'user' => $user, 'threads' => $threads, 'posts' => $posts,
+            'externalMediaAccounts' => $externalMediaAccounts,
+            'userMediaLists' => $userMediaLists,
+            'externalMediaCount' => count($externalMediaAccounts) + count($userMediaLists),
             'followers' => $this->follows !== null ? $this->follows->getFollowers($profileUserId, 50) : [],
             'followerCount' => $counts['followerCount'], 'followingCount' => $counts['followingCount'],
             'friends' => ($privacy->canViewFriends($isFriend, $isSelf) && $this->friendships !== null) ? $this->friendships->getFriends($profileUserId, 50) : [],

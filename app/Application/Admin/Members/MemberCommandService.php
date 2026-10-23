@@ -25,7 +25,12 @@ final class MemberCommandService
             if (!empty($data['password'])) {
                 $user->password_hash = password_hash((string)$data['password'], PASSWORD_ARGON2ID);
             }
-            $user->role_id = isset($data['role_id']) ? (int)$data['role_id'] : (isset($data['role']) ? (int)$data['role'] : 1);
+            $actorId = isset($data['actor_id']) ? (int)$data['actor_id'] : null;
+            $requestedRole = isset($data['role_id']) ? (int)$data['role_id'] : (isset($data['role']) ? (int)$data['role'] : \App\Domain\Entities\Role::ROLE_MEMBER);
+            if ($requestedRole === \App\Domain\Entities\Role::ROLE_SUPER_ADMIN && !$this->isCurrentActorSuperAdmin($actorId)) {
+                $requestedRole = \App\Domain\Entities\Role::ROLE_MEMBER;
+            }
+            $user->role_id = $requestedRole;
             if (isset($data['status'])) {
                 $user->setStatus($data['status']);
             }
@@ -38,8 +43,17 @@ final class MemberCommandService
     public function update(int $id, array $data): ?User
     {
         return $this->transactional(function () use ($id, $data): ?User {
+            $actorId = isset($data['actor_id']) ? (int)$data['actor_id'] : null;
+            if (\App\Security\SuperAdminGuard::isSuperAdmin($id) && !$this->isCurrentActorSuperAdmin($actorId)) {
+                return null;
+            }
+
             $user = $this->users->find($id);
             if (!$user instanceof User) {
+                return null;
+            }
+
+            if ((int)$user->role_id === \App\Domain\Entities\Role::ROLE_SUPER_ADMIN && !$this->isCurrentActorSuperAdmin($actorId)) {
                 return null;
             }
 
@@ -53,7 +67,10 @@ final class MemberCommandService
                 $user->password_hash = password_hash((string)$data['password'], PASSWORD_ARGON2ID);
             }
             if (isset($data['role_id']) || isset($data['role'])) {
-                $user->role_id = (int)($data['role_id'] ?? $data['role']);
+                $newRoleId = (int)($data['role_id'] ?? $data['role']);
+                if ($newRoleId !== \App\Domain\Entities\Role::ROLE_SUPER_ADMIN || $this->isCurrentActorSuperAdmin($actorId)) {
+                    $user->role_id = $newRoleId;
+                }
             }
             if (isset($data['status'])) {
                 $user->setStatus($data['status']);
@@ -67,8 +84,12 @@ final class MemberCommandService
     public function delete(int $id): bool
     {
         return $this->transactional(function () use ($id): bool {
+            if (\App\Security\SuperAdminGuard::isSuperAdmin($id)) {
+                return false;
+            }
+
             $user = $this->users->find($id);
-            if (!$user instanceof User) {
+            if (!$user instanceof User || (int)$user->role_id === \App\Domain\Entities\Role::ROLE_SUPER_ADMIN) {
                 return false;
             }
 
@@ -83,11 +104,11 @@ final class MemberCommandService
             $count = 0;
             foreach ($ids as $rawId) {
                 $id = (int)$rawId;
-                if ($id <= 0) {
+                if ($id <= 0 || \App\Security\SuperAdminGuard::isSuperAdmin($id)) {
                     continue;
                 }
                 $user = $this->users->find($id);
-                if (!$user instanceof User) {
+                if (!$user instanceof User || (int)$user->role_id === \App\Domain\Entities\Role::ROLE_SUPER_ADMIN) {
                     continue;
                 }
 
@@ -106,6 +127,12 @@ final class MemberCommandService
             }
             return $count;
         });
+    }
+
+    private function isCurrentActorSuperAdmin(?int $explicitActorId = null): bool
+    {
+        $actorId = $explicitActorId ?? (int)($_SESSION['user_id'] ?? $_SESSION['admin_user_id'] ?? $_SESSION['user']['id'] ?? 0);
+        return $actorId > 0 && \App\Security\SuperAdminGuard::isSuperAdmin($actorId);
     }
 
     private function transactional(callable $callback): mixed

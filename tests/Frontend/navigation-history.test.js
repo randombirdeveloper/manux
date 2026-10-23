@@ -111,14 +111,14 @@ describe('Navigation and History Ownership', () => {
     expect(detail.shouldSwap).toBe(false);
   });
 
-  it('keeps navigation visibility gated while saving history', () => {
+  it('clears pending transition classes while saving history to avoid frozen snapshot', () => {
     const main = document.getElementById('main-content');
     main.classList.add('page-content-pending');
     document.body.classList.add('is-page-transitioning');
 
     document.dispatchEvent(new CustomEvent('htmx:beforeHistorySave'));
 
-    expect(main.classList.contains('page-content-pending')).toBe(true);
-    expect(document.body.classList.contains('is-page-transitioning')).toBe(true);
+    expect(main.classList.contains('page-content-pending')).toBe(false);
+    expect(document.body.classList.contains('is-page-transitioning')).toBe(false);
   });
 });

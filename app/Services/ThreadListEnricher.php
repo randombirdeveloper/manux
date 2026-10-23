@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Domain\Entities\Thread;
-use App\Domain\Repositories\UserRepositoryInterface;
 use App\I18n\Translator;
 use App\Modules\Forum\Application\Service\ReadMarkingService;
 use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\ThreadPrefixRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\Settings\SettingsSchemaManager;
 use App\View\ViewModels\ThreadListItemView;
 
@@ -87,7 +87,7 @@ final class ThreadListEnricher
         $nonDenormalizedIds = [];
         foreach ($threads as $t) {
             $tid = (int)($t->id ?? 0);
-            if ($tid > 0 && empty($t->last_post_id) && empty($t->last_post_username)) {
+            if ($tid > 0 && ((empty($t->last_post_id) && empty($t->last_post_username)) || (int)($t->reply_count ?? 0) === 0)) {
                 $nonDenormalizedIds[] = $tid;
             }
         }
@@ -132,7 +132,7 @@ final class ThreadListEnricher
             $pBg = $p !== null ? (string)($p->bg_color ?? ($p['bg_color'] ?? '')) : null;
             $pColor = $p !== null ? (string)($p->text_color ?? ($p['text_color'] ?? '')) : null;
 
-            $replyCount = $replyCounts[$tid] ?? (int)($t->reply_count ?? $t->posts_count ?? 0);
+            $replyCount = max((int)($replyCounts[$tid] ?? 0), (int)($t->reply_count ?? $t->posts_count ?? 0));
 
             $lastPostInfo = $lastPosts[$tid] ?? null;
             $lastPostAuthor = !empty($lastPostInfo['username'])
@@ -177,7 +177,8 @@ final class ThreadListEnricher
                 categorySlug: $catSlug,
                 isAdult: !empty($adultMap[$tid]),
                 isUnread: !empty($unreadMap[$tid]),
-                lastPostId: $lastPostId
+                lastPostId: $lastPostId,
+                content: localized_value((string)($t->content ?? ''))
             );
         }
 

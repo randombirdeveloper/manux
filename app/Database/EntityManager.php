@@ -25,8 +25,8 @@ class EntityManager implements EntityStoreInterface, TransactionPortInterface
     {
         if ($connection !== null) {
             $this->connection = $connection;
-        } elseif (function_exists('app') && app()->has(Connection::class)) {
-            $this->connection = app(Connection::class);
+        } elseif (\App\Core\Container::getInstance()->has(Connection::class)) {
+            $this->connection = \App\Core\Container::getInstance()->get(Connection::class);
         } elseif (Connection::getSharedInstance() !== null) {
             $this->connection = Connection::getSharedInstance();
         } else {

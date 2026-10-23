@@ -1,0 +1,34 @@
+<div class='forum-card category-header-card{{ bannerClass }} w-full'>
+    {% if catBannerImage is not empty %}
+        <img src='{{ catBannerImage }}' alt='' class='category-header__banner-image' fetchpriority='high' />
+        <div class='category-header__banner-overlay' aria-hidden='true'></div>
+    {% endif %}
+    <div class='category-header__content'>
+        <div class='category-header__left'>
+            <div class='category-header__icon-box'>
+                {% if iconMode == 'thumbnail' %}
+                    <img src='{{ catImage }}' alt='{{ catName }}' class='category-header__thumbnail' />
+                    <span class='category-header__fallback-icon' aria-hidden='true'><i class='{{ fallbackIconClass }}'></i></span>
+                {% elseif iconMode == 'url' %}
+                    <img src='{{ catIconUrl }}' alt='{{ catName }}' class='w-7 h-7 object-contain' />
+                {% else %}
+                    <i class='{{ faClass }}'></i>
+                {% endif %}
+            </div>
+            <div class='category-header__meta'>
+                <h1 class='category-header__title'>{{ catName }}</h1>
+                {% if showDescription and catDesc is not empty %}
+                    <p class='category-header__desc'>{{ catDesc }}</p>
+                {% endif %}
+            </div>
+        </div>
+        {% if showCreateAction %}
+            <div class='category-header__right'>
+                <a href='{{ createUrl }}' class='btn btn--primary category-header__action'>
+                    <i class='fa-solid fa-plus mr-1'></i>
+                    <span>{{ btnText }}</span>
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>

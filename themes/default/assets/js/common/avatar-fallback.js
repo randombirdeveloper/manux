@@ -18,8 +18,8 @@ function isDeferred(el) {
 function processAvatarImage(img) {
   if (!img || typeof img.closest !== 'function') return;
 
-  const parent = img.closest('.user-avatar-wrap, .profile-avatar-wrap, .profile-thread-item__avatar, .profile-user-card__avatar, .blog-card__author, .blog-article__author, .blog-comment__avatar-wrap, .blog-hero-slide__author, [data-user-avatar]') || img.parentElement;
-  const fallback = parent ? parent.querySelector('[data-avatar-fallback], .avatar-fallback, .user-avatar-fallback, .blog-card__author-avatar--initial, .blog-hero-slide__author-avatar--initial, .blog-article__author-avatar--initial, .blog-comment__avatar--initial') : null;
+  const parent = img.closest('.user-avatar-wrap, .profile-avatar-wrap, .profile-thread-item__avatar, .profile-user-card__avatar, .blog-card__author, .blog-article__author, .blog-comment__avatar-wrap, .blog-hero-slide__author, .media-card-author, .media-detail-author, [data-user-avatar]') || img.parentElement;
+  const fallback = parent ? parent.querySelector('[data-avatar-fallback], .avatar-fallback, .user-avatar-fallback, .blog-card__author-avatar--initial, .blog-hero-slide__author-avatar--initial, .blog-article__author-avatar--initial, .blog-comment__avatar--initial, .media-card-author-avatar--initial, .media-detail-author-avatar--initial') : null;
 
   const handleSuccess = () => {
     if (isDeferred(img)) return;
@@ -59,6 +59,10 @@ function processAvatarImage(img) {
     return;
   }
 
+  if (!img.classList.contains('is-error')) {
+    img.classList.remove('hidden');
+  }
+
   if (img.complete) {
     if (img.naturalWidth > 0 && !isDeferred(img)) {
       handleSuccess();
@@ -74,6 +78,45 @@ function processAvatarImage(img) {
 
 function processCoverImage(img) {
   if (!img || typeof img.closest !== 'function') return;
+
+  const mediaCoverWrap = img.closest('.media-card-cover-wrap');
+  if (mediaCoverWrap) {
+    const fallbackEl = mediaCoverWrap.querySelector('[data-cover-fallback], .media-card-cover-placeholder');
+    const onMediaCoverLoad = () => {
+      if (isDeferred(img)) return;
+      img.classList.remove('opacity-0', 'hidden', 'is-error');
+      img.classList.add('opacity-100', 'is-loaded');
+      if (fallbackEl) {
+        fallbackEl.classList.add('hidden');
+      }
+    };
+    const onMediaCoverError = () => {
+      if (isDeferred(img)) return;
+      img.classList.remove('opacity-100', 'is-loaded');
+      img.classList.add('hidden', 'is-error');
+      if (fallbackEl) {
+        fallbackEl.classList.remove('hidden');
+      }
+    };
+    if (!img.__mediaCoverBound) {
+      img.__mediaCoverBound = true;
+      img.addEventListener('load', onMediaCoverLoad);
+      img.addEventListener('error', onMediaCoverError);
+    }
+    if (!isDeferred(img)) {
+      if (!img.classList.contains('is-error')) {
+        img.classList.remove('hidden');
+      }
+      if (img.complete) {
+        if (img.naturalWidth > 0) {
+          onMediaCoverLoad();
+        } else if (img.src) {
+          onMediaCoverError();
+        }
+      }
+    }
+    return;
+  }
 
   const card = img.closest('.blog-card');
   const coverLink = img.closest('.blog-card__cover-link');
@@ -250,7 +293,7 @@ function processCoverImage(img) {
 
 export function initAvatarFallbacks(scope) {
   const root = (scope && typeof scope.querySelectorAll === 'function') ? scope : document;
-  const avatarImgs = root.querySelectorAll('img[data-avatar-img], img.user-avatar-img, img.profile-avatar');
+  const avatarImgs = root.querySelectorAll('img[data-avatar-img], img.user-avatar-img, img.profile-avatar, img.media-card-author-avatar, img.media-detail-author-avatar');
   const coverImgs = root.querySelectorAll('img[data-cover-img]');
 
   avatarImgs.forEach(processAvatarImage);

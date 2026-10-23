@@ -150,5 +150,17 @@ final class IdentityAccessRepositoryRegistrar
                 $context->get(EntityStoreInterface::class)
             );
         });
+
+        $context->singleton(\App\Domain\Repositories\UserPrivacySettingRepositoryInterface::class, function () use ($context) {
+            return new \App\Infrastructure\Persistence\EntityManagerUserPrivacySettingRepository(
+                $context->has(EntityStoreInterface::class) ? $context->get(EntityStoreInterface::class) : null
+            );
+        });
+
+        $context->singleton(\App\Domain\Repositories\PendingEmailChangeRepositoryInterface::class, function () use ($context) {
+            return new \App\Infrastructure\Persistence\EntityManagerPendingEmailChangeRepository(
+                $context->has(EntityStoreInterface::class) ? $context->get(EntityStoreInterface::class) : null
+            );
+        });
     }
 }

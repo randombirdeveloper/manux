@@ -55,9 +55,7 @@ class DatabaseLeaderboardQueryPort implements LeaderboardQueryPortInterface
                 ->groupBy('user_id');
 
             $builder->select(
-                'u.id',
-                'u.username',
-                'u.reputation',
+                'u.*',
                 new Expression('COALESCE(u.leaderboard_opt_out, 0) as leaderboard_opt_out'),
                 new Expression('COALESCE(t.threads_count, 0) as threads_count'),
                 new Expression('COALESCE(p.posts_count, 0) as posts_count')
@@ -66,9 +64,7 @@ class DatabaseLeaderboardQueryPort implements LeaderboardQueryPortInterface
             ->leftJoinSub($postSub, 'p', 'p.user_id', '=', 'u.id');
         } else {
             $builder->select(
-                'u.id',
-                'u.username',
-                'u.reputation',
+                'u.*',
                 new Expression('COALESCE(u.leaderboard_opt_out, 0) as leaderboard_opt_out'),
                 new Expression('0 as threads_count'),
                 new Expression('0 as posts_count')
@@ -124,9 +120,7 @@ class DatabaseLeaderboardQueryPort implements LeaderboardQueryPortInterface
         $builder = (new QueryBuilder($this->connection))
             ->table('users', 'u')
             ->select(
-                'u.id',
-                'u.username',
-                'u.reputation',
+                'u.*',
                 new Expression('COALESCE(u.leaderboard_opt_out, 0) as leaderboard_opt_out'),
                 new Expression('COALESCE(t.thread_cnt, 0) as threads_count'),
                 new Expression('COALESCE(p.post_cnt, 0) as posts_count'),
@@ -166,15 +160,24 @@ class DatabaseLeaderboardQueryPort implements LeaderboardQueryPortInterface
                 ? (int)($row['reputation'] ?? 0)
                 : (int)($row['period_reputation'] ?? $row['reputation'] ?? 0);
 
+            $rawRank = $this->reputationEngine->calculateRank($points);
+            $rankKey = 'gamification.ranks.' . strtolower(str_replace(' ', '_', $rawRank));
+            $translatedRank = (string)__($rankKey);
+            $rankTitle = ($translatedRank !== '' && $translatedRank !== $rankKey) ? $translatedRank : $rawRank;
+            $rawAvatar = $optOut ? '' : (string)($row['avatar_path'] ?? $row['avatar'] ?? '');
+            $avatarPath = $rawAvatar !== '' ? \App\Core\UploadPathConfig::getAvatarUrl($rawAvatar) : '';
+
             $results[] = [
                 'rank' => $rank++,
                 'user_id' => $optOut ? 0 : (int)$row['id'],
                 'username' => $optOut ? (string)__('gamification.leaderboard.anonymous_user') : (string)$row['username'],
+                'avatar' => $avatarPath,
+                'avatar_path' => $avatarPath,
                 'reputation' => $points,
                 'total_reputation' => (int)($row['reputation'] ?? 0),
                 'threads_count' => (int)($row['threads_count'] ?? 0),
                 'posts_count' => (int)($row['posts_count'] ?? 0),
-                'rank_title' => $this->reputationEngine->calculateRank($points),
+                'rank_title' => $rankTitle,
                 'is_anonymous' => $optOut,
                 'sort' => $sort,
             ];

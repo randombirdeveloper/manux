@@ -52,6 +52,9 @@ final class AiModeratorApiController extends ApiController
     public function quarantine(ServerRequestInterface $request): Psr7Response
     {
         $userId = $this->authenticatedUserId($request);
+        if (!$this->isAuthorizedModerator($request, $userId)) {
+            return $this->jsonError('errors.forbidden', 403);
+        }
         $tenantId = (string)($request->getAttribute('tenant_id') ?? 'default');
         $items = $this->quarantineService->getPendingQuarantine($tenantId);
 
@@ -63,6 +66,9 @@ final class AiModeratorApiController extends ApiController
     public function resolveQuarantine(ServerRequestInterface $request): Psr7Response
     {
         $userId = $this->authenticatedUserId($request);
+        if (!$this->isAuthorizedModerator($request, $userId)) {
+            return $this->jsonError('errors.forbidden', 403);
+        }
         $tenantId = (string)($request->getAttribute('tenant_id') ?? 'default');
         $body = (array)$request->getParsedBody();
 
@@ -86,6 +92,9 @@ final class AiModeratorApiController extends ApiController
     public function feedback(ServerRequestInterface $request): Psr7Response
     {
         $userId = $this->authenticatedUserId($request);
+        if (!$this->isAuthorizedModerator($request, $userId)) {
+            return $this->jsonError('errors.forbidden', 403);
+        }
         $tenantId = (string)($request->getAttribute('tenant_id') ?? 'default');
         $body = (array)$request->getParsedBody();
 
@@ -105,5 +114,28 @@ final class AiModeratorApiController extends ApiController
         return $this->jsonResponse([
             'message' => 'ai_moderation.feedback_saved',
         ]);
+    }
+
+    private function isAuthorizedModerator(ServerRequestInterface $request, int $userId): bool
+    {
+        if ($userId === 1) {
+            return true;
+        }
+
+        $roleId = (int)($request->getAttribute('role_id') ?? ($_SESSION['role_id'] ?? ($_SESSION['user']['role_id'] ?? 0)));
+        if (in_array($roleId, [1, 3], true)) {
+            return true;
+        }
+
+        if (function_exists('app') && app()->has(\App\Application\Contracts\PrincipalAuthorizationInterface::class)) {
+            $auth = app(\App\Application\Contracts\PrincipalAuthorizationInterface::class);
+            $tenantDbId = (int)($request->getAttribute('tenant_database_id') ?? 1);
+            return $auth->hasCapability($userId, \App\Domain\Enums\SystemCapability::ROOT, $tenantDbId)
+                || $auth->allows($userId, \App\Domain\Enums\SystemCapability::MODERATION_VIEW, $tenantDbId)
+                || $auth->allows($userId, \App\Domain\Enums\SystemCapability::REVIEW_MODERATION, $tenantDbId)
+                || $auth->allows($userId, \App\Domain\Enums\SystemCapability::ADMIN_ACCESS, $tenantDbId);
+        }
+
+        return false;
     }
 }

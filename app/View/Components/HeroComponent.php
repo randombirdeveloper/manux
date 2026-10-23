@@ -51,7 +51,7 @@ class HeroComponent extends AbstractComponent
         ];
     }
 
-    public function render(array $props = [], array $slots = []): string
+    public function resolveContext(array $props = [], array $slots = []): array
     {
         $p = $this->mergeProps($props);
 
@@ -73,7 +73,6 @@ class HeroComponent extends AbstractComponent
             : $this->sanitize(route('categories.index'));
 
         $stripHtml = render_partial('widgets/latest-members-strip');
-        $stripContainer = $stripHtml !== '' ? "<div class='hero-card__members-strip mt-4'>{$stripHtml}</div>" : '';
 
         if ($isLoggedIn) {
             $rawUsername = (string)($_SESSION['username'] ?? ($_SESSION['user']['username'] ?? ''));
@@ -95,9 +94,6 @@ class HeroComponent extends AbstractComponent
             $initials = $this->sanitize(mb_strtoupper(mb_substr($displayName, 0, 2, 'UTF-8'), 'UTF-8'));
             $profileUrl = $this->sanitize(route('user.profile', ['username' => $displayName, 'id' => (string)$userId]));
             $safeAvatar = $this->sanitize($avatarUrl);
-            $avatarImgHtml = $avatarUrl !== ''
-                ? "<img src='{$safeAvatar}' data-src='{$safeAvatar}' alt='{$displayName}' class='hero-card__avatar user-avatar-img' data-media-type='avatar' data-avatar-img loading='lazy' width='52' height='52' />"
-                : "";
 
             $defaultPrimaryText = (string)__('components.hero.cta_primary');
             $memberExploreText = !empty($props['cta_secondary_text'])
@@ -106,29 +102,19 @@ class HeroComponent extends AbstractComponent
                     ? $this->sanitize((string)$props['cta_primary_text'])
                     : $exploreText);
 
-            return "<section class='hero-card hero-card--member' data-hero-member>
-                <div class='hero-card__body hero-card__body--compact'>
-                    <div class='hero-card__lead'>
-                        <a href='{$profileUrl}' class='hero-card__avatar-link' aria-label='{$displayName}'>
-                            <div class='hero-card__avatar-wrap'>
-                                {$avatarImgHtml}
-                                <div class='hero-card__avatar-fallback avatar-fallback" . ($avatarUrl !== '' ? ' hidden' : '') . "'>{$initials}</div>
-                            </div>
-                        </a>
-                        <div class='hero-card__content'>
-                            <span class='hero-card__eyebrow'><span></span>{$eyebrow}</span>
-                            <h1 class='hero-card__title hero-card__title--compact'>{$greeting}</h1>
-                            <p class='hero-card__subtitle hero-card__subtitle--compact'>{$memberSubtitle}</p>
-                        </div>
-                    </div>
-                    <div class='hero-card__actions hero-card__actions--compact'>
-                        <a href='{$exploreUrl}' class='btn btn--secondary btn--sm'>
-                            <i class='fa-solid fa-compass mr-1.5' aria-hidden='true'></i><span>{$memberExploreText}</span>
-                        </a>
-                    </div>
-                    {$stripContainer}
-                </div>
-            </section>";
+            return array_merge(parent::resolveContext($props, $slots), [
+                'isLoggedIn' => true,
+                'profileUrl' => $profileUrl,
+                'displayName' => $this->sanitize($displayName),
+                'safeAvatar' => $safeAvatar,
+                'initials' => $initials,
+                'eyebrow' => $eyebrow,
+                'greeting' => $greeting,
+                'memberSubtitle' => $memberSubtitle,
+                'exploreUrl' => $exploreUrl,
+                'memberExploreText' => $memberExploreText,
+                'stripHtml' => $stripHtml,
+            ]);
         }
 
         $title = $this->sanitize((string)$p['title']);
@@ -142,38 +128,24 @@ class HeroComponent extends AbstractComponent
         $actionText = $this->sanitize($customText !== '' ? $customText : (string)__('components.hero.cta_primary'));
 
         $customImage = !empty($props['image']) ? (string)$props['image'] : (!empty($props['hero_image']) ? (string)$props['hero_image'] : '');
-        if ($customImage !== '') {
-            $safeImage = $this->sanitize($customImage);
-            $heroArtHtml = "<div class='hero-art hero-art--community' aria-hidden='true'>
-                    <img src='{$safeImage}' alt='' loading='eager' fetchpriority='high' width='1916' height='821' />
-                </div>";
-        } else {
-            $heroArtHtml = "<div class='hero-art' aria-hidden='true'>
-                    <div class='hero-art__orbit'></div>
-                    <div class='hero-art__tile hero-art__tile--back'><i class='fa-solid fa-code' aria-hidden='true'></i></div>
-                    <div class='hero-art__tile hero-art__tile--main'><i class='fa-regular fa-comments' aria-hidden='true'></i><span></span><span></span></div>
-                    <div class='hero-art__tile hero-art__tile--front'><i class='fa-solid fa-bolt' aria-hidden='true'></i></div>
-                    <span class='hero-art__spark'></span>
-                </div>";
-        }
+        $safeImage = $customImage !== '' ? $this->sanitize($customImage) : '';
 
-        return "<section class='hero-card hero-card--community' data-hero-guest>
-            <div class='hero-card__body'>
-                <div class='hero-card__content'>
-                    <span class='hero-card__eyebrow'><span></span>{$eyebrow}</span>
-                    <h1 class='hero-card__title'>{$title}</h1>
-                    <p class='hero-card__subtitle'>{$subtitle}</p>
-                    <div class='hero-card__actions'>
-                        <a href='{$actionUrl}' class='btn btn--primary'>
-                            <i class='fa-solid fa-user-plus' aria-hidden='true'></i><span>{$actionText}</span>
-                            <i class='fa-solid fa-arrow-right' aria-hidden='true'></i>
-                        </a>
-                        <a href='{$exploreUrl}' class='hero-card__link'>{$exploreText}</a>
-                    </div>
-                    {$stripContainer}
-                </div>
-                {$heroArtHtml}
-            </div>
-        </section>";
+        return array_merge(parent::resolveContext($props, $slots), [
+            'isLoggedIn' => false,
+            'eyebrow' => $eyebrow,
+            'title' => $title,
+            'subtitle' => $subtitle,
+            'actionUrl' => $actionUrl,
+            'actionText' => $actionText,
+            'exploreUrl' => $exploreUrl,
+            'exploreText' => $exploreText,
+            'stripHtml' => $stripHtml,
+            'safeImage' => $safeImage,
+        ]);
+    }
+
+    public function render(array $props = [], array $slots = []): string
+    {
+        return $this->renderView('theme.default.block.core.hero', $this->resolveContext($props, $slots));
     }
 }

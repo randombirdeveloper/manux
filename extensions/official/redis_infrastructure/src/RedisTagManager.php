@@ -52,10 +52,6 @@ final class RedisTagManager
             $allKeys[] = $tagKey;
         }
 
-        if (empty($allKeys)) {
-            return true;
-        }
-
         $uniqueKeys = array_values(array_unique($allKeys));
         if (method_exists($redis, 'del')) {
             $redis->del(...$uniqueKeys);

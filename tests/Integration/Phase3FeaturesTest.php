@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\Domain\Enums\ApiEnvelopeStatus;
+use App\Domain\Enums\ApiVersion;
 use App\Http\Controllers\Api\HealthCheckController;
+use App\Http\Controllers\Api\V3\V3ForumBootstrapApiController;
 use App\Http\Controllers\Api\V3\V3ThreadApiController;
 use App\Http\Middlewares\ApiVersionMiddleware;
 use App\Http\Psr7Request;
@@ -31,7 +34,7 @@ final class Phase3FeaturesTest extends TestCase
 
         $response = $middleware->process($request, $handler);
 
-        self::assertSame('v1', $response->getHeaderLine('X-API-Version'));
+        self::assertSame(ApiVersion::V1->value, $response->getHeaderLine('X-API-Version'));
         self::assertTrue($response->hasHeader('Deprecation'));
         self::assertTrue($response->hasHeader('Sunset'));
         self::assertStringContainsString('successor-version', $response->getHeaderLine('Link'));
@@ -40,7 +43,7 @@ final class Phase3FeaturesTest extends TestCase
     public function testApiVersionMiddlewareSetsV3Header(): void
     {
         $middleware = new ApiVersionMiddleware();
-        $request = new Psr7Request('GET', '/api/v3/threads');
+        $request = new Psr7Request('GET', route_path('api.v3.get.threads'));
         $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
@@ -50,14 +53,14 @@ final class Phase3FeaturesTest extends TestCase
 
         $response = $middleware->process($request, $handler);
 
-        self::assertSame('v3', $response->getHeaderLine('X-API-Version'));
+        self::assertSame(ApiVersion::V3->value, $response->getHeaderLine('X-API-Version'));
         self::assertFalse($response->hasHeader('Deprecation'));
     }
 
     public function testV3ThreadApiControllerReturnsEnvelopeData(): void
     {
         $controller = new V3ThreadApiController();
-        $request = new Psr7Request('GET', '/api/v3/threads');
+        $request = new Psr7Request('GET', route_path('api.v3.get.threads'));
         $response = $controller->index($request);
 
         self::assertSame(200, $response->getStatusCode());
@@ -66,9 +69,29 @@ final class Phase3FeaturesTest extends TestCase
 
         self::assertIsArray($json);
         $data = $json['data'] ?? $json;
-        self::assertSame('v3', $data['api_version']);
-        self::assertSame('success', $data['status']);
+        self::assertSame(ApiVersion::V3->value, $data['api_version']);
+        self::assertSame(ApiEnvelopeStatus::SUCCESS->value, $data['status']);
         self::assertArrayHasKey('pagination', $data['meta']);
+        self::assertArrayHasKey('links', $data);
+    }
+
+    public function testV3ForumBootstrapApiControllerReturnsThemeAndCategoriesEnvelope(): void
+    {
+        $controller = new V3ForumBootstrapApiController();
+        $request = new Psr7Request('GET', route_path('api.v3.get.bootstrap'));
+        $response = $controller->bootstrap($request);
+
+        self::assertSame(200, $response->getStatusCode());
+        $json = json_decode((string)$response->getBody(), true);
+        self::assertIsArray($json);
+        $envelope = $json['data'] ?? $json;
+        self::assertSame(ApiVersion::V3->value, $envelope['api_version']);
+        self::assertSame(ApiEnvelopeStatus::SUCCESS->value, $envelope['status']);
+        self::assertArrayHasKey('theme', $envelope['data']);
+        self::assertArrayHasKey('tokens', $envelope['data']['theme']);
+        self::assertArrayHasKey('presets', $envelope['data']['theme']);
+        self::assertArrayHasKey('categories', $envelope['data']);
+        self::assertArrayHasKey('links', $envelope);
     }
 
     public function testHealthCheckControllerHealthEndpoint(): void

@@ -73,22 +73,10 @@ final class DatabaseOutboxRepository implements OutboxRepositoryInterface, Legac
 
         $claimedIds = OutboxPdoClaimHelper::claimNext($this->getPdo(), $batchSize, $leaseSeconds, $token, $tenantId, $eventType);
         if ($claimedIds === null) {
-            $pending = $this->fetchPending($batchSize);
             $claimed = [];
-            foreach ($pending as $msg) {
-                if ($msg instanceof OutboxMessage && $msg->id !== null) {
-                    if ($tenantId !== null && (string)$msg->tenant_id !== (string)$tenantId) {
-                        continue;
-                    }
-                    if ($eventType !== null && $eventType !== '' && $msg->getEventType() !== $eventType) {
-                        continue;
-                    }
-                    if ($msg->available_at !== null && $msg->available_at > $now) {
-                        continue;
-                    }
-                    $msg->setStatus(OutboxStatus::PROCESSING);
-                    $msg->claim_token = $token;
-                    $msg->lease_expires_at = $leaseExpiresAt;
+            foreach ($this->fetchPending($batchSize) as $msg) {
+                if ($msg instanceof OutboxMessage && OutboxEntityStateMutator::canClaimPending($msg, $now, $tenantId, $eventType)) {
+                    OutboxEntityStateMutator::applyClaimState($msg, $token, $leaseExpiresAt);
                     $msg->attempts = ((int)$msg->attempts) + 1;
                     $this->save($msg);
                     $claimed[] = $msg;
@@ -102,9 +90,7 @@ final class DatabaseOutboxRepository implements OutboxRepositoryInterface, Legac
             $this->clearIdentityMap();
             $msg = $this->find($id);
             if ($msg instanceof OutboxMessage) {
-                $msg->setStatus(OutboxStatus::PROCESSING);
-                $msg->claim_token = $token;
-                $msg->lease_expires_at = $leaseExpiresAt;
+                OutboxEntityStateMutator::applyClaimState($msg, $token, $leaseExpiresAt);
                 $claimed[] = $msg;
             }
         }
@@ -124,12 +110,6 @@ final class DatabaseOutboxRepository implements OutboxRepositoryInterface, Legac
         return $pdo instanceof PDO ? $pdo : null;
     }
 
-    private function isValidClaim(OutboxMessage $message, string $claimToken): bool
-    {
-        return $message->claim_token === $claimToken
-            && $message->getStatus() === OutboxStatus::PROCESSING;
-    }
-
     public function renewLease(int $id, string $claimToken, int $leaseSeconds = 30): bool
     {
         if (($pdo = $this->getNativePdo()) !== null) {
@@ -140,7 +120,7 @@ final class DatabaseOutboxRepository implements OutboxRepositoryInterface, Legac
             return $updated;
         }
         $msg = $this->find($id);
-        if ($msg instanceof OutboxMessage && $this->isValidClaim($msg, $claimToken)) {
+        if ($msg instanceof OutboxMessage && OutboxEntityStateMutator::isValidClaim($msg, $claimToken)) {
             $msg->lease_expires_at = date('Y-m-d H:i:s', time() + $leaseSeconds);
             $this->save($msg);
             return true;
@@ -158,11 +138,8 @@ final class DatabaseOutboxRepository implements OutboxRepositoryInterface, Legac
             return $updated;
         }
         $msg = $this->find($id);
-        if ($msg instanceof OutboxMessage && $this->isValidClaim($msg, $claimToken)) {
-            $msg->setStatus(OutboxStatus::PROCESSED);
-            $msg->processed_at = date('Y-m-d H:i:s');
-            $msg->claim_token = null;
-            $msg->lease_expires_at = null;
+        if ($msg instanceof OutboxMessage && OutboxEntityStateMutator::isValidClaim($msg, $claimToken)) {
+            OutboxEntityStateMutator::markCompleted($msg);
             $this->save($msg);
             return true;
         }
@@ -184,13 +161,8 @@ final class DatabaseOutboxRepository implements OutboxRepositoryInterface, Legac
             return $updated;
         }
         $msg = $this->find($id);
-        if ($msg instanceof OutboxMessage && $this->isValidClaim($msg, $claimToken)) {
-            $msg->setStatus($isDeadLetter ? OutboxStatus::DEAD_LETTER : OutboxStatus::PENDING);
-            $msg->error = $msgStr;
-            $msg->error_class = $errCls;
-            $msg->available_at = $avail;
-            $msg->claim_token = null;
-            $msg->lease_expires_at = null;
+        if ($msg instanceof OutboxMessage && OutboxEntityStateMutator::isValidClaim($msg, $claimToken)) {
+            OutboxEntityStateMutator::markFailedState($msg, $msgStr, $errCls, $isDeadLetter, $avail);
             $this->save($msg);
             return true;
         }
@@ -211,12 +183,8 @@ final class DatabaseOutboxRepository implements OutboxRepositoryInterface, Legac
     {
         $msg = $this->entityStore->find(OutboxMessage::class, $id);
         if ($msg instanceof OutboxMessage) {
-            $msg->setStatus(OutboxStatus::PROCESSED);
-            $msg->processed_at = date('Y-m-d H:i:s');
-            $msg->claim_token = null;
-            $msg->lease_expires_at = null;
-            $this->entityStore->persist($msg);
-            $this->entityStore->flush();
+            OutboxEntityStateMutator::markCompleted($msg);
+            $this->save($msg);
         }
     }
 
@@ -228,8 +196,7 @@ final class DatabaseOutboxRepository implements OutboxRepositoryInterface, Legac
             $msg->error = $error;
             $msg->claim_token = null;
             $msg->lease_expires_at = null;
-            $this->entityStore->persist($msg);
-            $this->entityStore->flush();
+            $this->save($msg);
         }
     }
 
@@ -262,14 +229,7 @@ final class DatabaseOutboxRepository implements OutboxRepositoryInterface, Legac
             return false;
         }
 
-        $msg->processed_at = null;
-        $msg->error = null;
-        $msg->error_class = null;
-        $msg->attempts = 0;
-        $msg->claim_token = null;
-        $msg->lease_expires_at = null;
-        $msg->available_at = null;
-        $msg->setStatus(OutboxStatus::PENDING);
+        OutboxEntityStateMutator::resetForRetry($msg);
         $this->save($msg);
         return true;
     }
@@ -279,7 +239,7 @@ final class DatabaseOutboxRepository implements OutboxRepositoryInterface, Legac
         $all = $this->findBy([], ['id' => 'ASC'], $batchSize);
         $count = 0;
         foreach ($all as $msg) {
-            if ($msg instanceof OutboxMessage && (!empty($msg->processed_at) || $msg->getStatus() === OutboxStatus::PROCESSED || $msg->status === 'processed' || $msg->status === 1)) {
+            if (OutboxEntityStateMutator::isPurgeableProcessed($msg)) {
                 $this->entityStore->remove($msg);
                 $count++;
             }

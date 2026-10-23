@@ -10,10 +10,30 @@ use App\Plugins\BlogPlugin\Domain\Repositories\BlogSettingsRepositoryInterface;
 
 final class BlogHomeLayoutMigrator
 {
+    private static bool $checkedInProcess = false;
+
     public static function migrateIfNeeded(Container $container): void
     {
+        if (self::$checkedInProcess && (string)($_ENV['APP_ENV'] ?? getenv('APP_ENV') ?: 'production') !== 'testing') {
+            return;
+        }
+
         if (!$container->has(BlogSettingsRepositoryInterface::class)) {
             return;
+        }
+
+        $cache = $container->has(\Psr\SimpleCache\CacheInterface::class)
+            ? $container->get(\Psr\SimpleCache\CacheInterface::class)
+            : ($container->has(\App\Cache\Cache::class) ? $container->get(\App\Cache\Cache::class) : null);
+        if ($cache !== null && (string)($_ENV['APP_ENV'] ?? getenv('APP_ENV') ?: 'production') !== 'testing') {
+            try {
+                if ($cache->get('blog_home_layout_migrated_default') === '1') {
+                    self::$checkedInProcess = true;
+                    return;
+                }
+            } catch (\Throwable) {
+                $cache = null;
+            }
         }
 
         $settingsRepo = $container->get(BlogSettingsRepositoryInterface::class);
@@ -26,6 +46,14 @@ final class BlogHomeLayoutMigrator
             return;
         }
         if ($isMigrated === '1') {
+            self::$checkedInProcess = true;
+            if ($cache !== null && (string)($_ENV['APP_ENV'] ?? getenv('APP_ENV') ?: 'production') !== 'testing') {
+                try {
+                    $cache->set('blog_home_layout_migrated_default', '1', 86400);
+                } catch (\Throwable) {
+                    $cache = null;
+                }
+            }
             return;
         }
 
@@ -107,8 +135,8 @@ final class BlogHomeLayoutMigrator
             }
             $settingsRepo->set('default', 'home_layout_migrated', '1');
         } catch (\Throwable $e) {
-            if (function_exists('app') && app()->has(Logger::class)) {
-                app(Logger::class)->warning($e->getMessage(), ['action' => 'blog_layout_migration']);
+            if ($container->has(Logger::class)) {
+                $container->get(Logger::class)->warning($e->getMessage(), ['action' => 'blog_layout_migration']);
             }
         }
     }

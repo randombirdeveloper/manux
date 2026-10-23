@@ -116,6 +116,13 @@
     backdrop-filter: blur(4px);
     z-index: 1030;
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.20s ease;
+    transition: opacity 0.20s ease, visibility 0.20s ease;
+}
+
+@media (min-width: 1024px) {
+    .layout-sidebar__backdrop {
+        display: none !important;
+    }
 }

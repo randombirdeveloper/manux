@@ -40,7 +40,7 @@ final class BlogRegistrar
 
     public static function bootServices(mixed $container = null): void
     {
-        self::detachServices();
+        self::detachServices(false);
         self::$attached = true;
 
         $resolved = $container instanceof ContainerInterface
@@ -69,31 +69,11 @@ final class BlogRegistrar
             ],
         ], 'blog');
 
-        $sliderComponent = ($resolved instanceof ContainerInterface && $resolved->has(BlogSliderComponent::class))
-            ? $resolved->get(BlogSliderComponent::class)
-            : new BlogSliderComponent();
-
-        $searchComponent = ($resolved instanceof ContainerInterface && $resolved->has(BlogSearchComponent::class))
-            ? $resolved->get(BlogSearchComponent::class)
-            : new BlogSearchComponent();
-
-        $categoriesComponent = ($resolved instanceof ContainerInterface && $resolved->has(BlogCategoriesComponent::class))
-            ? $resolved->get(BlogCategoriesComponent::class)
-            : new BlogCategoriesComponent();
-
-        $tagsComponent = ($resolved instanceof ContainerInterface && $resolved->has(BlogTagsComponent::class))
-            ? $resolved->get(BlogTagsComponent::class)
-            : new BlogTagsComponent();
-
-        $popularComponent = ($resolved instanceof ContainerInterface && $resolved->has(BlogPopularPostsComponent::class))
-            ? $resolved->get(BlogPopularPostsComponent::class)
-            : new BlogPopularPostsComponent();
-
-        ComponentRegistry::getInstance()->register($sliderComponent, 'blog');
-        ComponentRegistry::getInstance()->register($searchComponent, 'blog');
-        ComponentRegistry::getInstance()->register($categoriesComponent, 'blog');
-        ComponentRegistry::getInstance()->register($tagsComponent, 'blog');
-        ComponentRegistry::getInstance()->register($popularComponent, 'blog');
+        ComponentRegistry::getInstance()->register(new BlogSliderComponent(), 'blog');
+        ComponentRegistry::getInstance()->register(new BlogSearchComponent(), 'blog');
+        ComponentRegistry::getInstance()->register(new BlogCategoriesComponent(), 'blog');
+        ComponentRegistry::getInstance()->register(new BlogTagsComponent(), 'blog');
+        ComponentRegistry::getInstance()->register(new BlogPopularPostsComponent(), 'blog');
 
         SlotRegistry::register(
             'layout.home.lead',
@@ -170,7 +150,7 @@ final class BlogRegistrar
         BlogHomeLayoutMigrator::migrateIfNeeded($containerForMigrator);
     }
 
-    public static function detachServices(): void
+    public static function detachServices(bool $flushCache = true): void
     {
         self::$attached = false;
         SlotRegistry::unregisterOwner('blog');
@@ -181,7 +161,7 @@ final class BlogRegistrar
             PermissionRegistry::getInstance()->unregisterOwner('blog');
         }
 
-        if (function_exists('app') && app()->has(HybridCacheManager::class)) {
+        if ($flushCache && function_exists('app') && app()->has(HybridCacheManager::class)) {
             app(HybridCacheManager::class)->flushTags(['blog_popular', 'blog']);
         }
     }

@@ -80,13 +80,15 @@ class AdminBuilderWebController
         $activeTheme = $this->themeManager->getActiveTheme();
         $customizations = $this->themeCustomizer->getCustomizations($activeTheme);
 
-        $title = __('builder.customizer');
-        $themeSettingsLabel = __('admin.modules.themes.customize') . " ({$activeTheme})";
-        $primaryLabel = __('admin.theme_widget.accent_palette');
-        $secondaryLabel = __('admin.modules.themes.name');
-        $installedThemesLabel = __('admin.nav.themes');
-        $activeText = __('admin.common.active');
+        $title = sanitize(__('builder.customizer'));
+        $safeActiveTheme = sanitize((string)$activeTheme);
+        $themeSettingsLabel = sanitize(__('admin.modules.themes.customize')) . " ({$safeActiveTheme})";
+        $primaryLabel = sanitize(__('admin.theme_widget.accent_palette'));
+        $secondaryLabel = sanitize(__('admin.modules.themes.name'));
+        $installedThemesLabel = sanitize(__('admin.nav.themes'));
+        $activeText = sanitize(__('admin.common.active'));
         $formAction = sanitize(function_exists('route') ? route('admin.themes.customize') : admin_url('themes/customize'));
+        $csrfInput = function_exists('csrf_field') ? csrf_field() : '';
 
         $customizerHtml = "<div class='container--fluid p-4'>
             <div class='card p-6 mb-6 card--glass'>
@@ -95,6 +97,7 @@ class AdminBuilderWebController
                     <div class='card p-4'>
                         <h3 class='text-lg mb-3'>{$themeSettingsLabel}</h3>
                         <form action='{$formAction}' method='POST' class='flex flex--col gap--md'>
+                            {$csrfInput}
                             <div class='form-group'>
                                 <label class='form-label'>{$primaryLabel}</label>
                                 <input type='color' name='primary' value='" . sanitize($customizations['colors']['primary'] ?? '#0284c7') . "' class='input' />

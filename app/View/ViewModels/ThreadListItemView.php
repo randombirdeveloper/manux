@@ -34,7 +34,8 @@ final class ThreadListItemView
         public readonly ?string $categorySlug = null,
         public readonly bool $isAdult = false,
         public readonly bool $isUnread = false,
-        public readonly ?int $lastPostId = null
+        public readonly ?int $lastPostId = null,
+        public readonly string $content = ''
     ) {
         $this->title = localized_value($title);
         $this->categoryName = $categoryName !== null ? localized_value($categoryName) : null;
@@ -45,6 +46,7 @@ final class ThreadListItemView
         return match ($name) {
             'id' => $this->id,
             'title' => localized_value($this->title),
+            'content' => localized_value($this->content),
             'slug' => $this->slug,
             'category_id' => $this->categoryId,
             'user_id' => $this->userId,

@@ -180,7 +180,7 @@ describe('LiveDesignerApp Modular Canvas Direct Controls', () => {
     const container = document.querySelector('#designer-properties-container');
     const breadcrumb = container.querySelector('.designer-breadcrumb');
     expect(breadcrumb).not.toBeNull();
-    expect(breadcrumb.textContent).toContain('column');
+    expect(breadcrumb.textContent.toLowerCase()).toContain('column');
   });
 
   it('shows empty properties placeholder when component has no editable properties', async () => {

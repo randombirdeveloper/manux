@@ -18,8 +18,8 @@ class NotificationApiController extends ApiController
 
     public function __construct(?NotificationRepositoryInterface $notifications = null, ?Translator $translator = null)
     {
-        $this->notifications = $notifications ?? app(NotificationRepositoryInterface::class);
-        $this->translator = $translator ?? app(Translator::class);
+        $this->notifications = $notifications ?? $this->resolveService(NotificationRepositoryInterface::class);
+        $this->translator = $translator ?? $this->resolveService(Translator::class);
     }
 
     public function index(Psr7Request $request): Psr7Response
@@ -60,13 +60,14 @@ class NotificationApiController extends ApiController
         $items = array_values(array_map(function (NotificationEntity $n) {
             $data = json_decode($n->data, true) ?? [];
             $isRead = ($n->read_at !== null) || (!empty($n->is_read) && $n->is_read == 1);
+            [$title, $text] = $this->resolveLocalizedNotificationContent((string)$n->type, $data);
             return [
                 'id' => $n->id,
                 'user_id' => $n->user_id,
                 'type' => $n->type,
                 'source_type' => $data['source_type'] ?? ($data['source'] ?? 'user'),
-                'title' => $data['title'] ?? ucfirst(str_replace('_', ' ', $n->type)),
-                'text' => $data['message'] ?? $data['text'] ?? $this->translator->trans('messages.notification_details'),
+                'title' => $title,
+                'text' => $text,
                 'url' => $data['url'] ?? $data['target_url'] ?? null,
                 'icon' => $data['icon'] ?? 'fa-bell',
                 'color' => $data['color'] ?? 'text-brand-400',
@@ -178,5 +179,57 @@ class NotificationApiController extends ApiController
         }
 
         return $this->jsonResponse(NotificationPreference::getPreferences($userId));
+    }
+
+    private function resolveLocalizedNotificationContent(string $type, array $data): array
+    {
+        $locale = function_exists('current_locale') ? (string)current_locale() : $this->translator->getLocale();
+        $rawTitle = isset($data['title']) && is_string($data['title']) ? $data['title'] : '';
+        $rawText = isset($data['message']) && is_string($data['message'])
+            ? $data['message']
+            : (isset($data['text']) && is_string($data['text']) ? $data['text'] : '');
+
+        if ($locale === 'tr' && $rawTitle !== '' && $rawText !== '' && !str_starts_with($rawTitle, 'i18n:') && !str_starts_with($rawText, 'i18n:')) {
+            return [$rawTitle, $rawText];
+        }
+
+        $actor = (string)($data['user'] ?? $data['username'] ?? $data['actor_name'] ?? $data['reactor_name'] ?? '');
+        $thread = (string)($data['thread'] ?? $data['thread_title'] ?? '');
+        if ($actor === '' && $rawText !== '' && preg_match('/^([^\s]+)\s+kullanıcısı(?:ndan)?/u', $rawText, $m)) {
+            $actor = $m[1];
+        }
+        if ($thread === '' && $rawText !== '' && preg_match('/kullanıcısı\s+(.+?)\s+konusuna/u', $rawText, $m)) {
+            $thread = $m[1];
+        }
+        $actorFallback = $actor !== '' ? $actor : $this->translator->trans('components.forum.author');
+        $threadFallback = $thread !== '' ? $thread : $this->translator->trans('messages.threads');
+        $typeKey = strtolower(basename(str_replace('\\', '/', $type)));
+
+        return match ($typeKey) {
+            'new_reply', 'thread_reply', 'reply', 'post_created' => [
+                $this->translator->trans('notifications.center.filter_replies'),
+                $this->translator->trans('notifications.new_reply', ['user' => $actorFallback, 'thread' => $threadFallback]),
+            ],
+            'new_mention', 'mention' => [
+                $this->translator->trans('notifications.center.filter_mentions'),
+                $this->translator->trans('notifications.new_mention', ['user' => $actorFallback, 'thread' => $threadFallback]),
+            ],
+            'post_reaction', 'reaction', 'thread_reaction' => [
+                $this->translator->trans('notifications.title'),
+                $this->translator->trans('notifications.post_reaction', ['user' => $actorFallback, 'thread' => $threadFallback]),
+            ],
+            'private_message', 'new_message' => [
+                $this->translator->trans('theme.header.messages'),
+                $this->translator->trans('notifications.new_message', ['user' => $actorFallback]),
+            ],
+            'system_update', 'system' => [
+                $this->translator->trans('notifications.center.filter_system'),
+                $locale === 'tr' && $rawText !== '' ? $rawText : $this->translator->trans('notifications.system'),
+            ],
+            default => [
+                $rawTitle !== '' ? (function_exists('localized_value') ? (string)localized_value($rawTitle) : $rawTitle) : ucfirst(str_replace('_', ' ', $type)),
+                $rawText !== '' ? (function_exists('localized_value') ? (string)localized_value($rawText) : $rawText) : $this->translator->trans('messages.notification_details'),
+            ],
+        };
     }
 }

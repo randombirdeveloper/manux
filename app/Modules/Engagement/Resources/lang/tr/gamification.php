@@ -47,4 +47,12 @@ return  [
     'rank_2_badge' => '#2 Gümüş',
     'rank_3_badge' => '#3 Bakır',
   ],
+  'ranks' =>
+   [
+    'newcomer' => 'Yeni Üye',
+    'active_member' => 'Aktif Üye',
+    'senior_contributor' => 'Kıdemli Katkıcı',
+    'master' => 'Usta',
+    'grand_master' => 'Büyük Usta',
+  ],
 ];

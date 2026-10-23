@@ -1,0 +1,12 @@
+<div class='card mb-4 flex gap--md items--start'>
+    <div class='avatar avatar--lg bg-surface-hover flex items--center justify--center text-bold text-primary'>
+        {{ initial }}
+    </div>
+    <div class='flex--1'>
+        <div class='flex justify--between items--center mb-2'>
+            <strong class='text-primary text-sm'>{{ author }}</strong>
+            <span class='text-xs text-dim'>{{ created_at }}</span>
+        </div>
+        <div class='text-sm text-main'>{{ content|raw }}</div>
+    </div>
+</div>

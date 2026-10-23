@@ -1,0 +1,50 @@
+<div id='thread-list-region' class='thread-list-region w-full'>
+    <section class='panel thread-section forum-card' id='widget-{{ widget_id }}'>
+        <div class='panel__header'>
+            <h2 class='panel__title'>
+                <span class='panel__title-icon'>
+                    <i class='fa-solid fa-comments'></i>
+                </span>
+                <span>{{ title }}</span>
+            </h2>
+            <div class='panel__actions'>
+                <span class='badge badge--secondary'>{{ total_count }} {{ topics_label }}</span>
+                <button type='button' class='panel__collapse-btn' data-collapse-target='#{{ body_id }}' aria-controls='{{ body_id }}' data-collapse-storage='{{ storage_key }}' aria-expanded='true' aria-label='{{ collapse_label }}' data-collapse-expand-label='{{ expand_label }}' data-collapse-collapse-label='{{ collapse_label }}'>
+                    <i class='fa-solid fa-chevron-up panel__collapse-icon'></i>
+                </button>
+            </div>
+        </div>
+        {% if toolbar_html != '' %}
+            {{ toolbar_html|raw }}
+        {% endif %}
+        {% if cards_html is empty %}
+            <div id='{{ body_id }}' class='profile-thread-list w-full p-4'>{{ empty_card_html|raw }}</div>
+        {% else %}
+            <div id='{{ body_id }}' class='profile-thread-list threads-panel--single w-full' data-threads-list>
+                {% for card_html in cards_html %}
+                    {{ card_html|raw }}
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% if pagination is not null %}
+            <nav class='pagination-nav' aria-label='{{ pagination.nav_label }}'>
+                {% if pagination.prev_url != '' %}
+                    <a href='{{ pagination.prev_url }}' class='btn btn--sm btn--outline' hx-get='{{ pagination.prev_url }}' hx-target='#thread-list-region' hx-swap='outerHTML' hx-push-url='true' data-pagination-nav='true'><i class='fa-solid fa-chevron-left mr-1'></i>{{ pagination.prev_label }}</a>
+                {% endif %}
+                {% for item in pagination.items %}
+                    {% if item.type == 'ellipsis' %}
+                        <span class='text-xs text-muted px-1'>&hellip;</span>
+                    {% else %}
+                        <a href='{{ item.url }}' class='btn btn--sm {{ item.btn_class }}' hx-get='{{ item.url }}' hx-target='#thread-list-region' hx-swap='outerHTML' hx-push-url='true' data-pagination-nav='true'>{{ item.page }}</a>
+                    {% endif %}
+                {% endfor %}
+                {% if pagination.next_url != '' %}
+                    <a href='{{ pagination.next_url }}' class='btn btn--sm btn--outline' hx-get='{{ pagination.next_url }}' hx-target='#thread-list-region' hx-swap='outerHTML' hx-push-url='true' data-pagination-nav='true'>{{ pagination.next_label }}<i class='fa-solid fa-chevron-right ml-1'></i></a>
+                {% endif %}
+            </nav>
+        {% endif %}
+        {% if load_more_url != '' %}
+            <div class='py-3 text-center text-xs text-muted' hx-get='{{ load_more_url }}' hx-trigger='revealed' hx-swap='outerHTML' hx-indicator='this' aria-live='polite'><span class='htmx-indicator'>{{ loading_text }}</span></div>
+        {% endif %}
+    </section>
+</div>

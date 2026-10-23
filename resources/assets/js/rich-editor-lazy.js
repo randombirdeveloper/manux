@@ -50,7 +50,7 @@
     });
   }
 
-  function activateLazyEditor(container) {
+  function activateLazyEditor(container, pendingActionTarget = null) {
     if (!container || container.dataset.richEditorLoaded === 'true' || container.dataset.richEditorLoading === 'true') {
       return Promise.resolve();
     }
@@ -99,9 +99,15 @@
         window.initRichEditors(container.parentElement || document);
       }
 
-      const visualEl = container.querySelector('[data-rich-editor-visual]');
-      if (visualEl) {
-        visualEl.focus();
+      const proseMirrorEl = container.querySelector('.ProseMirror') || container.querySelector('[data-rich-editor-visual]');
+      if (proseMirrorEl && typeof proseMirrorEl.focus === 'function') {
+        proseMirrorEl.focus();
+      }
+
+      if (pendingActionTarget && typeof pendingActionTarget.click === 'function' && container.contains(pendingActionTarget)) {
+        window.setTimeout(() => {
+          pendingActionTarget.click();
+        }, 0);
       }
 
       container.dispatchEvent(new CustomEvent('rich-editor:ready', { bubbles: true }));
@@ -148,13 +154,34 @@
 
   function initLazyTriggers() {
     document.querySelectorAll('[data-rich-editor-lazy="true"]').forEach(container => {
-      if (container.dataset.lazyInitialized === 'true') {
+      if (container.dataset.richEditorLoaded === 'true' && !container._richEditorInstance) {
+        container.dataset.richEditorLoaded = 'false';
+        container.dataset.richEditorLoading = 'false';
+        container.dataset.richEditorInit = 'false';
+        activateLazyEditor(container);
+      }
+
+      if (container.__lazyInitialized) {
         return;
       }
-      container.dataset.lazyInitialized = 'true';
+      container.__lazyInitialized = true;
 
-      const triggerArea = container.querySelector('[data-rich-editor-trigger]') || container;
-      triggerArea.addEventListener('click', () => activateLazyEditor(container), { once: true });
+      container.addEventListener('click', (e) => {
+        if ((container.dataset.richEditorLoaded === 'true' && container._richEditorInstance) || container.dataset.richEditorLoading === 'true') {
+          return;
+        }
+        const toolbarBtn = e.target && typeof e.target.closest === 'function'
+          ? e.target.closest('.rich-editor-toolbar button')
+          : null;
+        activateLazyEditor(container, toolbarBtn);
+      });
+
+      container.addEventListener('focusin', () => {
+        if ((container.dataset.richEditorLoaded === 'true' && container._richEditorInstance) || container.dataset.richEditorLoading === 'true') {
+          return;
+        }
+        activateLazyEditor(container);
+      });
 
       const textarea = container.querySelector('textarea');
       if (textarea) {
@@ -163,10 +190,10 @@
     });
 
     document.querySelectorAll('[data-action="reply"], a[href*="#reply-editor"], [data-reply-trigger]').forEach(btn => {
-      if (btn.dataset.replyLazyBound === 'true') {
+      if (btn.__replyLazyBound) {
         return;
       }
-      btn.dataset.replyLazyBound = 'true';
+      btn.__replyLazyBound = true;
       btn.addEventListener('click', () => {
         const targetEditor = document.querySelector('[data-rich-editor-lazy="true"]');
         if (targetEditor) {
@@ -192,6 +219,8 @@
   }
 
   window.addEventListener('htmx:afterSwap', initLazyTriggers);
+  window.addEventListener('htmx:historyRestore', initLazyTriggers);
+  document.addEventListener('app:pageReady', initLazyTriggers);
   window.addEventListener('rich-editor:load', e => {
     const target = (e && e.detail && e.detail.target) || document.querySelector('[data-rich-editor-lazy="true"]');
     if (target) {

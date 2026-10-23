@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Table;
 
+use App\Core\FileLoader;
 use App\Form\FormBuilder;
 
 final class TableToolbarRenderer
@@ -14,12 +15,9 @@ final class TableToolbarRenderer
             return '';
         }
 
-        $html = "<div class='admin-table-toolbar'>";
-        $html .= "<div class='admin-table-toolbar__primary'>";
-        $html .= "<div class='admin-table-toolbar__search'>";
-
+        $searchHtml = '';
         if ($table->isSearchWidgetEnabled()) {
-            $html .= FormBuilder::create('#', 'GET')
+            $searchHtml = FormBuilder::create('#', 'GET')
                 ->setWrapForm(false)
                 ->text('table_search', [
                     'label' => '',
@@ -29,8 +27,8 @@ final class TableToolbarRenderer
                 ])
                 ->renderFieldsOnly();
         }
-        $html .= "</div>";
 
+        $sortHtml = '';
         if ($table->isSortWidgetEnabled()) {
             $sortOptions = ['' => __('admin.common.sort_by')];
             foreach ($table->getColumns() as $col) {
@@ -40,8 +38,7 @@ final class TableToolbarRenderer
                 }
             }
 
-            $html .= "<div class='admin-table-toolbar__sort'>";
-            $html .= FormBuilder::create('#', 'GET')
+            $sortHtml = FormBuilder::create('#', 'GET')
                 ->setWrapForm(false)
                 ->select('table_sort', $sortOptions, [
                     'label' => '',
@@ -49,33 +46,13 @@ final class TableToolbarRenderer
                     'class' => 'py-2 rounded-xl text-sm data-table-sort-select',
                 ])
                 ->renderFieldsOnly();
-            $html .= "</div>";
         }
 
-        $html .= "</div>";
-
         $hasRow2 = $table->isViewToggleEnabled() || $table->isExportEnabled();
+        $exportCustomSelectHtml = '';
+        $cardColsCustomSelectHtml = '';
+
         if ($hasRow2) {
-            $html .= "<div class='admin-table-toolbar__secondary'>";
-
-            if ($table->isViewToggleEnabled()) {
-                $tableViewTitle = sanitize(__('admin.common.table_view'));
-                $cardViewTitle = sanitize(__('admin.common.card_view'));
-                $tableLabel = sanitize(__('admin.common.table'));
-                $cardsLabel = sanitize(__('admin.common.cards'));
-
-                $html .= "<div class='admin-table-view-switch'>";
-                $html .= "<button type='button' data-table-view-toggle='table' title='{$tableViewTitle}' aria-label='{$tableViewTitle}' aria-pressed='true' class='admin-table-view-btn admin-table-view-btn--active'>";
-                $html .= "<i class='fa-solid fa-table-cells-large text-xs'></i><span>{$tableLabel}</span>";
-                $html .= "</button>";
-                $html .= "<button type='button' data-table-view-toggle='cards' title='{$cardViewTitle}' aria-label='{$cardViewTitle}' aria-pressed='false' class='admin-table-view-btn'>";
-                $html .= "<i class='fa-solid fa-border-all text-xs'></i><span>{$cardsLabel}</span>";
-                $html .= "</button>";
-                $html .= "</div>";
-            }
-
-            $html .= "<div class='admin-table-toolbar__actions'>";
-
             if ($table->isExportEnabled()) {
                 $exportLabel = __('admin.common.export_formats');
                 $exportCustomSelectHtml = FormBuilder::create('#', 'GET')
@@ -94,8 +71,6 @@ final class TableToolbarRenderer
                         'class' => 'w-full data-table-export-select-field',
                     ])
                     ->renderFieldsOnly();
-
-                $html .= "<div class='data-table-export-container'>{$exportCustomSelectHtml}</div>";
             }
 
             if ($table->isViewToggleEnabled()) {
@@ -113,18 +88,23 @@ final class TableToolbarRenderer
                         'class' => 'w-full data-mobile-card-cols-field',
                     ])
                     ->renderFieldsOnly();
-
-                $cardTitle = sanitize(__('admin.common.card_layout'));
-                $html .= "<div class='data-card-cols-container hidden' title='{$cardTitle}'>{$cardColsCustomSelectHtml}</div>";
             }
-
-            $html .= "</div>";
-            $html .= "</div>";
         }
 
-        $html .= "</div>";
-
-        return $html;
+        return FileLoader::capture('theme.default.admin.table_toolbar', [
+            'toolbarMode' => 'widgets',
+            'searchHtml' => $searchHtml,
+            'sortHtml' => $sortHtml,
+            'hasRow2' => $hasRow2,
+            'isViewToggleEnabled' => $table->isViewToggleEnabled(),
+            'tableViewTitle' => sanitize(__('admin.common.table_view')),
+            'cardViewTitle' => sanitize(__('admin.common.card_view')),
+            'tableLabel' => sanitize(__('admin.common.table')),
+            'cardsLabel' => sanitize(__('admin.common.cards')),
+            'exportCustomSelectHtml' => $exportCustomSelectHtml,
+            'cardColsCustomSelectHtml' => $cardColsCustomSelectHtml,
+            'cardTitle' => sanitize(__('admin.common.card_layout')),
+        ]);
     }
 
     public function renderBulkBar(TableBuilder $table): string
@@ -132,9 +112,6 @@ final class TableToolbarRenderer
         if (!$table->isBulkEnabled() || empty($table->getBulkActions())) {
             return '';
         }
-
-        $bulkTitle = sanitize(__('admin.common.bulk_actions'));
-        $applyLabel = sanitize(__('admin.common.apply_bulk'));
 
         $confirmActions = [];
         $bulkOptions = ['' => __('admin.common.select')];
@@ -163,22 +140,13 @@ final class TableToolbarRenderer
             ])
             ->renderFieldsOnly();
 
-        $requiresConfirmation = $confirmActions !== [] ? 'true' : 'false';
-        $html = "<div class='admin-table-bulk-bar table-bulk-bar hidden' data-bulk-bar data-confirm='{$requiresConfirmation}' data-confirm-actions='{$confirmJson}'>";
-        $html .= "<div class='admin-table-bulk-bar__info'>";
-        $html .= "<i class='fa-solid fa-layer-group'></i>";
-        $html .= "<span>{$bulkTitle} (<span data-bulk-counter class='admin-table-bulk-bar__counter'>0</span>)</span>";
-        $html .= "</div>";
-
-        $html .= "<div class='admin-table-bulk-bar__actions'>";
-        $html .= "<div class='admin-table-bulk-bar__select'>{$customSelectHtml}</div>";
-
-        $html .= "<button type='button' data-bulk-apply class='admin-table-bulk-bar__apply-btn'>";
-        $html .= "<i class='fa-solid fa-play'></i><span>{$applyLabel}</span>";
-        $html .= "</button>";
-        $html .= "</div>";
-        $html .= "</div>";
-
-        return $html;
+        return FileLoader::capture('theme.default.admin.table_toolbar', [
+            'toolbarMode' => 'bulk',
+            'requiresConfirmation' => $confirmActions !== [] ? 'true' : 'false',
+            'confirmJson' => $confirmJson,
+            'bulkTitle' => sanitize(__('admin.common.bulk_actions')),
+            'applyLabel' => sanitize(__('admin.common.apply_bulk')),
+            'customSelectHtml' => $customSelectHtml,
+        ]);
     }
 }

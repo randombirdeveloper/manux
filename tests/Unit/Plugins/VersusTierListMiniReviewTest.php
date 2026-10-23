@@ -189,7 +189,7 @@ final class VersusTierListMiniReviewTest extends TestCase
                 return null;
             }
 
-            public function findBySlug(string $slug, int $userId, string $tenantId = 'default'): ?MediaTierList
+            public function findBySlug(string $slug, ?int $userId = null, string $tenantId = 'default'): ?MediaTierList
             {
                 return null;
             }
