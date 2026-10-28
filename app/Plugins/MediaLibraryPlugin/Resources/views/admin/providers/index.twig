@@ -7,6 +7,7 @@
     </div>
     <div class="p-6">
         <form method="POST" action="{{ sanitize(route('admin.media.providers')) }}" class="space-y-4 max-w-xl">
+            {{ csrf_field()|raw }}
             <div>
                 <label class="block text-sm font-medium mb-1">
                     {{ sanitize(__('media.provider.mal')) }} {{ sanitize(__('media.admin.client_id')) }}

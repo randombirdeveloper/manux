@@ -89,7 +89,7 @@ final class DatabasePasskeyRepository
     {
         $result = (new QueryBuilder($this->connection))
             ->table('user_passkey_credentials')
-            ->select(['id', 'user_id', 'counter'])
+            ->select(['id', 'user_id', 'public_key', 'counter'])
             ->where('credential_id', '=', $credentialId)
             ->where('tenant_id', '=', $tenantId)
             ->first();

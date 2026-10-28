@@ -49,9 +49,6 @@ class ConversationApiController extends ApiController
     {
         $currentUserId = $this->authenticatedUserId($request);
         $conversations = $this->conversations->findBy(['creator_id' => $currentUserId], ['id' => 'DESC'], 50);
-        if (empty($conversations)) {
-            $conversations = $this->conversations->findBy([], ['id' => 'DESC'], 50);
-        }
 
         $result = [];
         foreach ($conversations as $c) {

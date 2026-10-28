@@ -125,4 +125,3 @@ final class DatabaseExtensionSelectionRepository implements ThemeSelectionReposi
         return null;
     }
 }
-

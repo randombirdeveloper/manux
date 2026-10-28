@@ -87,7 +87,7 @@ export function applyVisitorsView(gridContainer, switcher, mode) {
 }
 
 export function switchProfileTab(tabName, pushState = true, root = document) {
-  if (!tabName) return;
+  if (!tabName || !/^[a-z0-9_-]+$/i.test(String(tabName))) return;
   var container = root || document;
   var targetPane = container.querySelector('#tab-' + tabName);
   var targetBtn = container.querySelector('.tab-link[data-tab="' + tabName + '"]');

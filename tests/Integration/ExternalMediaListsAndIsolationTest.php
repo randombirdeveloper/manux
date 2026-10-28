@@ -71,7 +71,7 @@ final class ExternalMediaListsAndIsolationTest extends TestCase
 
     public function testLinkSyncAndShowcaseAniListKitsuAndMyAnimeListOnProfile(): void
     {
-        $mockHttp = new class implements HttpClientInterface {
+        $mockHttp = new class () implements HttpClientInterface {
             public function request(string $method, string $url, array $headers = [], string $body = '', int $timeoutSeconds = 10): HttpResponse
             {
                 if (str_contains($url, 'graphql.anilist.co')) {
@@ -162,22 +162,39 @@ final class ExternalMediaListsAndIsolationTest extends TestCase
 
     public function testCoreBootCoordinatorIsolatesAndQuarantinesBrokenPlugin(): void
     {
-        $brokenProvider = new class implements ExtensionProviderInterface {
-            public function register(ContainerInterface $container): void { throw new RuntimeException('Broken plugin registration'); }
-            public function boot(ContainerInterface $container): void {}
+        $brokenProvider = new class () implements ExtensionProviderInterface {
+            public function register(ContainerInterface $container): void
+            {
+                throw new RuntimeException('Broken plugin registration');
+            }
+            public function boot(ContainerInterface $container): void
+            {
+            }
         };
-        $healthyProvider = new class implements ExtensionProviderInterface {
-            public function register(ContainerInterface $container): void {}
-            public function boot(ContainerInterface $container): void {}
+        $healthyProvider = new class () implements ExtensionProviderInterface {
+            public function register(ContainerInterface $container): void
+            {
+            }
+            public function boot(ContainerInterface $container): void
+            {
+            }
         };
 
         $manifestBroken = new ExtensionManifest('broken_plugin', ExtensionType::PLUGIN, '1.0.0', '4.0', $brokenProvider::class);
         $manifestHealthy = new ExtensionManifest('healthy_plugin', ExtensionType::PLUGIN, '1.0.0', '4.0', $healthyProvider::class);
 
         $source = new class ([$manifestBroken, $manifestHealthy]) implements ExtensionSourceInterface {
-            public function __construct(private array $manifests) {}
-            public function discover(): iterable { return $this->manifests; }
-            public function getFingerprint(): string { return 'fp'; }
+            public function __construct(private array $manifests)
+            {
+            }
+            public function discover(): iterable
+            {
+                return $this->manifests;
+            }
+            public function getFingerprint(): string
+            {
+                return 'fp';
+            }
         };
 
         $stateStore = new FileExtensionStateStore(null, ['broken_plugin', 'healthy_plugin']);
@@ -210,12 +227,27 @@ final class ExternalMediaListsAndIsolationTest extends TestCase
         $slotHtml = SlotRegistry::render('profile.sidebar');
         self::assertSame('<div>HealthyWidget</div>', $slotHtml);
 
-        $brokenComp = new class extends AbstractComponent {
-            public function getName(): string { return 'crash_box'; }
-            public function getCategory(): string { return 'test'; }
-            public function getIcon(): string { return 'fa-bug'; }
-            public function getDefaultProps(): array { return []; }
-            public function getEditableProps(): array { return []; }
+        $brokenComp = new class () extends AbstractComponent {
+            public function getName(): string
+            {
+                return 'crash_box';
+            }
+            public function getCategory(): string
+            {
+                return 'test';
+            }
+            public function getIcon(): string
+            {
+                return 'fa-bug';
+            }
+            public function getDefaultProps(): array
+            {
+                return [];
+            }
+            public function getEditableProps(): array
+            {
+                return [];
+            }
             public function render(array $props = [], array $slots = []): string
             {
                 throw new RuntimeException('Component crash');
@@ -274,7 +306,7 @@ final class ExternalMediaListsAndIsolationTest extends TestCase
 
     public function testMiddlewareIsolationGuardsExtensionMiddlewaresWhileKeepingCoreCritical(): void
     {
-        $faultyPluginMiddleware = new class implements MiddlewareInterface {
+        $faultyPluginMiddleware = new class () implements MiddlewareInterface {
             public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
             {
                 throw new RuntimeException('Plugin middleware failure');
@@ -283,7 +315,7 @@ final class ExternalMediaListsAndIsolationTest extends TestCase
 
         $pipeline = new Pipeline();
         $pipeline->pipeIsolated($faultyPluginMiddleware, 'faulty_ext');
-        $pipeline->setFallbackHandler(new class implements RequestHandlerInterface {
+        $pipeline->setFallbackHandler(new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Psr7Response(200, [], 'pipeline-survived');

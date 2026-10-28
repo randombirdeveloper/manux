@@ -89,7 +89,7 @@ final class CommunityRecapService
             $contributors = (new QueryBuilder($this->connection))
                 ->table('posts')
                 ->join('users', 'posts.user_id', '=', 'users.id')
-                ->select('users.id', 'users.username', 'COUNT(posts.id) as post_count')
+                ->select('users.id', 'users.username', QueryBuilder::raw('COUNT(posts.id) as post_count'))
                 ->where('posts.created_at', '>=', $start)
                 ->where('posts.created_at', '<=', $end)
                 ->groupBy('users.id', 'users.username')

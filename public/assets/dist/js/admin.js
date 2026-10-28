@@ -597,4 +597,18 @@ document.addEventListener('DOMContentLoaded', () => {
         if (initialBtn) initialBtn.click();
     }
 
+    const processAdminSwalAlerts = () => {
+        document.querySelectorAll('[data-swal-type]').forEach(el => {
+            const type = el.getAttribute('data-swal-type') || 'info';
+            const text = el.getAttribute('data-swal-text') || '';
+            if (text && typeof window.showAdminToast === 'function') {
+                window.showAdminToast(text, type);
+            }
+            el.remove();
+        });
+    };
+
+    processAdminSwalAlerts();
+    document.addEventListener('admin:pageReady', processAdminSwalAlerts);
+
 });

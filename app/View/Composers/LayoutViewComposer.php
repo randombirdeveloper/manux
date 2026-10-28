@@ -73,7 +73,7 @@ final class LayoutViewComposer
         $themeManager = ($data['themeManager'] ?? null) instanceof ThemeManager ? $data['themeManager'] : new ThemeManager();
         $data['themeManager'] = $themeManager;
         $container = Container::getInstance();
-        $themeResolver = $container !== null && $container->has(ThemeResolutionService::class)
+        $themeResolver = $container->has(ThemeResolutionService::class)
             ? $container->get(ThemeResolutionService::class)
             : new ThemeResolutionService();
         $userId = (int)($_SESSION['user_id'] ?? ($_SESSION['user']['id'] ?? ($_SESSION['auth_user_id'] ?? 0)));
@@ -82,7 +82,7 @@ final class LayoutViewComposer
         $defaultMode = (string)($themeDefaults['mode'] ?? 'dark');
         $defaultAccent = (string)($themeDefaults['accent'] ?? 'crimson');
         $defaultFont = (string)($themeDefaults['font_preset'] ?? 'modern');
-        $schema = $container !== null && $container->has(SettingsSchemaManager::class)
+        $schema = $container->has(SettingsSchemaManager::class)
             ? $container->get(SettingsSchemaManager::class)
             : new SettingsSchemaManager();
         $spaRaw = $schema->get('performance_spa_admin', true);
@@ -96,9 +96,17 @@ final class LayoutViewComposer
         $data['headPartial'] = Path::themes('default/admin/partials/head.twig');
         $data['mybbHeaderPartial'] = Path::themes('default/admin/partials/mybb-header.twig');
         $data['sidebarPartial'] = Path::themes('default/admin/partials/sidebar.twig');
-        $data['swalSuccess'] = $_SESSION['swal_success'] ?? null;
-        $data['swalError'] = $_SESSION['swal_error'] ?? null;
-        unset($_SESSION['swal_success'], $_SESSION['swal_error']);
+        $flashObj = $data['flash'] ?? null;
+        $flashSuccess = is_object($flashObj) && method_exists($flashObj, 'get') ? $flashObj->get('success') : null;
+        $flashError = is_object($flashObj) && method_exists($flashObj, 'get') ? $flashObj->get('error') : null;
+        $data['swalSuccess'] = $_SESSION['swal_success'] ?? $_SESSION['flash_success'] ?? $flashSuccess ?? null;
+        $data['swalError'] = $_SESSION['swal_error'] ?? $_SESSION['flash_error'] ?? $flashError ?? null;
+        unset($_SESSION['swal_success'], $_SESSION['swal_error'], $_SESSION['flash_success'], $_SESSION['flash_error']);
+        if (!isset($data['sidebarHtml'])) {
+            $data['activeRoute'] = $data['activeRouteName'];
+            $data = AdminPageViewComposer::compose('admin/partials/sidebar', $data);
+            $data = AdminPageViewComposer::compose('admin/partials/mybb-header', $data);
+        }
         return $data;
     }
 
@@ -109,7 +117,7 @@ final class LayoutViewComposer
         $siteTitle = (string)Config::get('app.name', 'Manux');
         $pageTitle = isset($data['title']) && $data['title'] !== '' ? $data['title'] . ' — ' . $siteTitle : $siteTitle;
         $container = Container::getInstance();
-        $themeService = $container !== null && $container->has(ThemeResolutionService::class)
+        $themeService = $container->has(ThemeResolutionService::class)
             ? $container->get(ThemeResolutionService::class)
             : new ThemeResolutionService();
         $resolvedTheme = $themeService->resolveThemeDefaults((string)($_SESSION['tenant_id'] ?? 'default'), (int)($_SESSION['user_id'] ?? 0));
@@ -166,7 +174,7 @@ final class LayoutViewComposer
         $config = is_array($data['config'] ?? null) ? $data['config'] : [];
         $totalThreads = $totalPosts = $totalUsers = 0;
         $container = Container::getInstance();
-        if ($container !== null && $container->has(CachedForumStatsService::class)) {
+        if ($container->has(CachedForumStatsService::class)) {
             try {
                 $stats = $container->get(CachedForumStatsService::class)->getForumStats();
                 $totalThreads = (int)($stats['total_threads'] ?? 0);

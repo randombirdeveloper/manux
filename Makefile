@@ -1,4 +1,4 @@
-.PHONY: help test migrate seed dev check build theme-compile builder-export cs cs-check phpstan test-js strip-comments-check sql-audit inline-assets-check unlocalized-text-check localize-urls-check migration-audit quality-report
+.PHONY: help test migrate seed dev check build theme-compile builder-export cs cs-check phpstan test-js strip-comments-check sql-audit inline-assets-check unlocalized-text-check localize-urls-check migration-audit quality-report package
 
 help:
 	@echo "Available commands:"
@@ -6,6 +6,7 @@ help:
 	@echo "  make migrate        - Run database migrations"
 	@echo "  make seed           - Run database seeder"
 	@echo "  make dev            - Start local development server"
+	@echo "  make package        - Build standalone shared hosting zip archive"
 	@echo "  make check          - Run linting and static checks"
 	@echo "  make cs             - Fix PHP code style with php-cs-fixer"
 	@echo "  make cs-check       - Check PHP code style with php-cs-fixer"
@@ -61,3 +62,7 @@ localize-urls-check:
 
 theme-compile:
 	php bin/console theme:compile
+
+package:
+	php -d extension=iconv -d extension=intl scripts/build-release.php --shared-hosting
+

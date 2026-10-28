@@ -56,17 +56,23 @@ class UnitOfWork
 
     public function scheduleInsert(object $entity): void
     {
-        $this->pendingInserts[] = $entity;
+        if (!in_array($entity, $this->pendingInserts, true)) {
+            $this->pendingInserts[] = $entity;
+        }
     }
 
     public function scheduleUpdate(object $entity): void
     {
-        $this->pendingUpdates[] = $entity;
+        if (!in_array($entity, $this->pendingUpdates, true)) {
+            $this->pendingUpdates[] = $entity;
+        }
     }
 
     public function scheduleDelete(object $entity): void
     {
-        $this->pendingDeletes[] = $entity;
+        if (!in_array($entity, $this->pendingDeletes, true)) {
+            $this->pendingDeletes[] = $entity;
+        }
     }
 
     public function getPendingInserts(): array

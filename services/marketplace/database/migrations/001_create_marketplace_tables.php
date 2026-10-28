@@ -18,8 +18,8 @@ final class CreateMarketplaceTables
         $boolean = $driver === 'sqlite' ? 'INTEGER' : 'TINYINT(1)';
         $timestamp = 'VARCHAR(64)';
 
-        $pdo->exec("
-            CREATE TABLE IF NOT EXISTS marketplace_users (
+        $statements = [
+            "CREATE TABLE IF NOT EXISTS marketplace_users (
                 id {$autoIncrement},
                 email VARCHAR(191) NOT NULL UNIQUE,
                 username VARCHAR(64) NOT NULL UNIQUE,
@@ -29,9 +29,8 @@ final class CreateMarketplaceTables
                 status VARCHAR(32) NOT NULL DEFAULT 'active',
                 created_at {$timestamp} NOT NULL,
                 updated_at {$timestamp} NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS publisher_organizations (
+            )",
+            "CREATE TABLE IF NOT EXISTS publisher_organizations (
                 id {$autoIncrement},
                 slug VARCHAR(64) NOT NULL UNIQUE,
                 name VARCHAR(128) NOT NULL,
@@ -41,18 +40,16 @@ final class CreateMarketplaceTables
                 is_suspended {$boolean} NOT NULL DEFAULT 0,
                 created_at {$timestamp} NOT NULL,
                 updated_at {$timestamp} NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS publisher_members (
+            )",
+            "CREATE TABLE IF NOT EXISTS publisher_members (
                 id {$autoIncrement},
                 publisher_id {$bigint} NOT NULL,
                 user_id {$bigint} NOT NULL,
                 role VARCHAR(32) NOT NULL DEFAULT 'developer',
                 created_at {$timestamp} NOT NULL,
                 UNIQUE (publisher_id, user_id)
-            );
-
-            CREATE TABLE IF NOT EXISTS api_tokens (
+            )",
+            "CREATE TABLE IF NOT EXISTS api_tokens (
                 id {$autoIncrement},
                 user_id {$bigint} NOT NULL,
                 publisher_id {$bigint} NULL,
@@ -63,9 +60,8 @@ final class CreateMarketplaceTables
                 expires_at {$timestamp} NULL,
                 revoked_at {$timestamp} NULL,
                 created_at {$timestamp} NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS extensions (
+            )",
+            "CREATE TABLE IF NOT EXISTS extensions (
                 id {$autoIncrement},
                 slug VARCHAR(64) NOT NULL UNIQUE,
                 publisher_id {$bigint} NOT NULL,
@@ -77,9 +73,8 @@ final class CreateMarketplaceTables
                 status VARCHAR(32) NOT NULL DEFAULT 'active',
                 created_at {$timestamp} NOT NULL,
                 updated_at {$timestamp} NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS extension_versions (
+            )",
+            "CREATE TABLE IF NOT EXISTS extension_versions (
                 id {$autoIncrement},
                 extension_id {$bigint} NOT NULL,
                 version VARCHAR(32) NOT NULL,
@@ -95,9 +90,8 @@ final class CreateMarketplaceTables
                 created_at {$timestamp} NOT NULL,
                 updated_at {$timestamp} NOT NULL,
                 UNIQUE (extension_id, version)
-            );
-
-            CREATE TABLE IF NOT EXISTS submissions (
+            )",
+            "CREATE TABLE IF NOT EXISTS submissions (
                 id {$autoIncrement},
                 extension_version_id {$bigint} NOT NULL,
                 submitter_id {$bigint} NOT NULL,
@@ -106,9 +100,8 @@ final class CreateMarketplaceTables
                 logs_uri VARCHAR(255) NULL,
                 created_at {$timestamp} NOT NULL,
                 updated_at {$timestamp} NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS submission_checks (
+            )",
+            "CREATE TABLE IF NOT EXISTS submission_checks (
                 id {$autoIncrement},
                 submission_id {$bigint} NOT NULL,
                 check_name VARCHAR(64) NOT NULL,
@@ -116,27 +109,24 @@ final class CreateMarketplaceTables
                 error_code VARCHAR(64) NULL,
                 details {$json} NULL,
                 created_at {$timestamp} NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS review_events (
+            )",
+            "CREATE TABLE IF NOT EXISTS review_events (
                 id {$autoIncrement},
                 submission_id {$bigint} NOT NULL,
                 reviewer_id {$bigint} NOT NULL,
                 action VARCHAR(32) NOT NULL,
                 notes {$text} NULL,
                 created_at {$timestamp} NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS signing_keys (
+            )",
+            "CREATE TABLE IF NOT EXISTS signing_keys (
                 id {$autoIncrement},
                 key_id VARCHAR(64) NOT NULL UNIQUE,
                 public_key {$text} NOT NULL,
                 is_active {$boolean} NOT NULL DEFAULT 1,
                 revoked_at {$timestamp} NULL,
                 created_at {$timestamp} NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS security_advisories (
+            )",
+            "CREATE TABLE IF NOT EXISTS security_advisories (
                 id {$autoIncrement},
                 extension_id {$bigint} NOT NULL,
                 affected_versions VARCHAR(128) NOT NULL,
@@ -146,9 +136,8 @@ final class CreateMarketplaceTables
                 description {$text} NOT NULL,
                 published_at {$timestamp} NOT NULL,
                 created_at {$timestamp} NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS download_events (
+            )",
+            "CREATE TABLE IF NOT EXISTS download_events (
                 id {$autoIncrement},
                 extension_id {$bigint} NOT NULL,
                 version_id {$bigint} NOT NULL,
@@ -156,9 +145,8 @@ final class CreateMarketplaceTables
                 ip_hash VARCHAR(64) NULL,
                 user_agent VARCHAR(255) NULL,
                 downloaded_at {$timestamp} NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS audit_logs (
+            )",
+            "CREATE TABLE IF NOT EXISTS audit_logs (
                 id {$autoIncrement},
                 actor_type VARCHAR(32) NOT NULL,
                 actor_id {$bigint} NOT NULL,
@@ -168,8 +156,12 @@ final class CreateMarketplaceTables
                 payload {$json} NULL,
                 ip_address VARCHAR(45) NULL,
                 created_at {$timestamp} NOT NULL
-            );
-        ");
+            )",
+        ];
+
+        foreach ($statements as $statement) {
+            $pdo->exec($statement);
+        }
     }
 
     public function down(PDO $pdo): void

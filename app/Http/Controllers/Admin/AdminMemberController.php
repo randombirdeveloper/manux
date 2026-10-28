@@ -128,7 +128,8 @@ class AdminMemberController extends AbstractAdminController
             }
         }
 
-        $tableBuilder->enableBulkActions(route('admin.members.bulk'));
+        $tableBuilder->enableBulkActions(route('admin.members.bulk'))
+            ->enablePagination($page, $result['totalPages'], $perPage);
 
         return $this->render('admin/members/index', [
             'pageTitle' => $this->trans('admin.modules.members.title'),

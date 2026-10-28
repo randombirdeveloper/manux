@@ -2521,12 +2521,6 @@ parameters:
 			path: app/View/Composers/LayoutViewComposer.php
 
 		-
-			message: '#^Strict comparison using \!\=\= between App\\Core\\Container and null will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 3
-			path: app/View/Composers/LayoutViewComposer.php
-
-		-
 			message: '#^Call to function is_array\(\) with array\<mixed\> will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1

@@ -59,9 +59,9 @@ class PasswordResetManager
                 if ($container->has(\App\Modules\IdentityAccess\Domain\Repository\RememberLoginTokenRepositoryInterface::class)) {
                     $container->get(\App\Modules\IdentityAccess\Domain\Repository\RememberLoginTokenRepositoryInterface::class)->deleteByUserId($uid);
                 }
-                if ($container->has(\App\Modules\IdentityAccess\Domain\Repository\PersonalAccessTokenRepositoryInterface::class)) {
-                    $patRepo = $container->get(\App\Modules\IdentityAccess\Domain\Repository\PersonalAccessTokenRepositoryInterface::class);
-                    if (method_exists($patRepo, 'revokeAllForUser')) {
+                if ($container->has(\App\Domain\Repositories\TokenRepositoryInterface::class)) {
+                    $patRepo = $container->get(\App\Domain\Repositories\TokenRepositoryInterface::class);
+                    if ($patRepo instanceof \App\Domain\Repositories\TokenRepositoryInterface) {
                         $patRepo->revokeAllForUser($uid);
                     }
                 }

@@ -105,40 +105,45 @@ import { handleKeyDown } from './spotlight/SpotlightKeyNavigator.js';
       });
     }
 
-    backdrop.addEventListener('click', (e) => {
-      if (e.target === backdrop) {
-        closeModal();
-      }
-    });
+    if (backdrop.dataset.spotlightBound !== '1') {
+      backdrop.dataset.spotlightBound = '1';
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) {
+          closeModal();
+        }
+      });
 
-    const closeBtn = document.getElementById('spotlight-close-btn');
-    if (closeBtn) {
-      closeBtn.addEventListener('click', closeModal);
+      const closeBtn = document.getElementById('spotlight-close-btn');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', closeModal);
+      }
+
+      input.addEventListener('input', () => {
+        clearTimeout(debounceTimer);
+        renderSkeleton(resultsContainer);
+        debounceTimer = setTimeout(() => {
+          performSearch(input.value.trim());
+        }, 250);
+      });
+
+      const filterBtns = backdrop.querySelectorAll('.spotlight-filter-btn');
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          filterBtns.forEach((b) => {
+            b.classList.remove('is-active');
+            b.setAttribute('aria-selected', 'false');
+          });
+          btn.classList.add('is-active');
+          btn.setAttribute('aria-selected', 'true');
+          activeFilter = btn.dataset.filter || 'all';
+          filterAndRenderResults(input.value.trim());
+        });
+      });
     }
 
-    input.addEventListener('input', () => {
-      clearTimeout(debounceTimer);
-      renderSkeleton(resultsContainer);
-      debounceTimer = setTimeout(() => {
-        performSearch(input.value.trim());
-      }, 250);
-    });
-
-    const filterBtns = backdrop.querySelectorAll('.spotlight-filter-btn');
-    filterBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        filterBtns.forEach((b) => {
-          b.classList.remove('is-active');
-          b.setAttribute('aria-selected', 'false');
-        });
-        btn.classList.add('is-active');
-        btn.setAttribute('aria-selected', 'true');
-        activeFilter = btn.dataset.filter || 'all';
-        filterAndRenderResults(input.value.trim());
-      });
-    });
-
     document.querySelectorAll('[data-action="open-spotlight"]').forEach((trigger) => {
+      if (trigger.dataset.spotlightTriggerBound === '1') return;
+      trigger.dataset.spotlightTriggerBound = '1';
       trigger.addEventListener('click', (e) => {
         e.preventDefault();
         openModal();

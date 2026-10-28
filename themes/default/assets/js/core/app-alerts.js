@@ -35,13 +35,17 @@ export const initAppAlerts = () => {
 
   document.addEventListener('submit', (e) => {
     const form = e.target;
-    const confirmMsg = form.getAttribute('data-confirm') || form.getAttribute('data-swal-confirm');
+    const submitter = e.submitter || null;
+    const confirmMsg = submitter?.getAttribute('data-confirm')
+      || submitter?.getAttribute('data-swal-confirm')
+      || form.getAttribute('data-confirm')
+      || form.getAttribute('data-swal-confirm');
     if (confirmMsg && !form.dataset.swalBypassed) {
       e.preventDefault();
-      const confirmTitle = form.getAttribute('data-swal-title') || lang.swalWarning || '';
-      const confirmButtonText = form.getAttribute('data-swal-confirm-btn') || lang.swalConfirmYes || '';
-      const cancelButtonText = form.getAttribute('data-swal-cancel-btn') || lang.swalConfirmNo || '';
-      const iconType = form.getAttribute('data-swal-type') || 'warning';
+      const confirmTitle = submitter?.getAttribute('data-swal-title') || form.getAttribute('data-swal-title') || lang.swalWarning || '';
+      const confirmButtonText = submitter?.getAttribute('data-swal-confirm-btn') || form.getAttribute('data-swal-confirm-btn') || lang.swalConfirmYes || '';
+      const cancelButtonText = submitter?.getAttribute('data-swal-cancel-btn') || form.getAttribute('data-swal-cancel-btn') || lang.swalConfirmNo || '';
+      const iconType = submitter?.getAttribute('data-swal-type') || form.getAttribute('data-swal-type') || 'warning';
 
       swal.fire({
         title: confirmTitle,
@@ -53,6 +57,13 @@ export const initAppAlerts = () => {
       }).then((result) => {
         if (result.isConfirmed) {
           form.dataset.swalBypassed = 'true';
+          if (submitter && submitter.name) {
+            const hidden = document.createElement('input');
+            hidden.type = 'hidden';
+            hidden.name = submitter.name;
+            hidden.value = submitter.value || '';
+            form.appendChild(hidden);
+          }
           form.submit();
         }
       });

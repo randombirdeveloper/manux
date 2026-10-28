@@ -24,12 +24,12 @@ class SiteSeoService
 
     public function getSettings(string $page = 'global'): ?array
     {
-        return $this->repository->findSiteSeo($page);
+        return $this->repository?->findSiteSeo($page);
     }
 
     public function saveSettings(string $page, array $data): void
     {
-        $this->repository->saveSiteSeo($page, $data);
+        $this->repository?->saveSiteSeo($page, $data);
     }
 
     public function renderHeadMeta(string $page = 'global'): string
@@ -88,10 +88,8 @@ class SiteSeoService
             ? (string)$seo['structured_data']
             : '{"@context": "https://schema.org", "@type": "WebSite", "name": "' . $siteNameVal . '", "url": "' . (string)\App\Core\Config::get('app.url', 'https://forum.example.com') . '"}';
 
-        if ($structuredData !== '') {
-            $safeStructured = str_ireplace(['</script', "\x3c!--"], ['<\/script', "\x3c\\!--"], $structuredData);
-            $html .= '<script type="application/ld+json">' . $safeStructured . '</script>' . "\n";
-        }
+        $safeStructured = str_ireplace(['</script', "\x3c!--"], ['<\/script', "\x3c\\!--"], $structuredData);
+        $html .= '<script type="application/ld+json">' . $safeStructured . '</script>' . "\n";
 
         return $html;
     }

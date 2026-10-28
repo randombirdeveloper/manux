@@ -79,6 +79,8 @@ class AdminMaintenanceController extends AbstractAdminController
                 }
             } catch (Throwable $e) {
                 error_log($e->getMessage());
+                $this->flashError($this->trans('admin.modules.maintenance.invalid_date_range'));
+                return $this->redirect(route('admin.maintenance'));
             }
         }
 

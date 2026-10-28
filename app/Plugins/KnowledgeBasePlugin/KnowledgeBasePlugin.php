@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Plugins\KnowledgeBasePlugin;
 
-
 final class KnowledgeBasePlugin
 {
     public function getName(): string

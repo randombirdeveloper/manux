@@ -66,7 +66,8 @@ final class BlogHeroAndAiBadgeTest extends TestCase
             $this->pdo->exec("DELETE FROM blog_post_daily_stats");
             $this->pdo->exec("DELETE FROM blog_post_revisions");
             $this->pdo->exec("DELETE FROM blog_posts");
-        } catch (\Throwable) {}
+        } catch (\Throwable) {
+        }
     }
 
     public function testAiBadgeRevisionFlowAndPublicVisibility(): void

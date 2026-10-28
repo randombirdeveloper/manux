@@ -28,10 +28,12 @@ final class CreateLoreEntriesTable extends Migration
                     current_revision_id INTEGER NULL,
                     created_at TEXT NOT NULL,
                     updated_at TEXT NOT NULL
-                );
-                CREATE INDEX IF NOT EXISTS idx_lore_entries_media ON lore_entries (tenant_id, media_id);
-                CREATE INDEX IF NOT EXISTS idx_lore_entries_type ON lore_entries (tenant_id, type, status);
+                )
+            ");
+            $pdo->exec("CREATE INDEX IF NOT EXISTS idx_lore_entries_media ON lore_entries (tenant_id, media_id)");
+            $pdo->exec("CREATE INDEX IF NOT EXISTS idx_lore_entries_type ON lore_entries (tenant_id, type, status)");
 
+            $pdo->exec("
                 CREATE TABLE IF NOT EXISTS lore_revisions (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     tenant_id TEXT NOT NULL DEFAULT 'default',
@@ -44,9 +46,9 @@ final class CreateLoreEntriesTable extends Migration
                     moderator_user_id INTEGER NULL,
                     reviewed_at TEXT NULL,
                     created_at TEXT NOT NULL
-                );
-                CREATE INDEX IF NOT EXISTS idx_lore_revisions_entry ON lore_revisions (tenant_id, entry_id);
+                )
             ");
+            $pdo->exec("CREATE INDEX IF NOT EXISTS idx_lore_revisions_entry ON lore_revisions (tenant_id, entry_id)");
         } else {
             $pdo->exec("
                 CREATE TABLE IF NOT EXISTS lore_entries (
@@ -63,8 +65,10 @@ final class CreateLoreEntriesTable extends Migration
                     updated_at DATETIME NOT NULL,
                     INDEX idx_lore_entries_media (tenant_id, media_id),
                     INDEX idx_lore_entries_type (tenant_id, type, status)
-                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+            ");
 
+            $pdo->exec("
                 CREATE TABLE IF NOT EXISTS lore_revisions (
                     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
                     tenant_id VARCHAR(64) NOT NULL DEFAULT 'default',
@@ -78,7 +82,7 @@ final class CreateLoreEntriesTable extends Migration
                     reviewed_at DATETIME NULL,
                     created_at DATETIME NOT NULL,
                     INDEX idx_lore_revisions_entry (tenant_id, entry_id)
-                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
             ");
         }
     }

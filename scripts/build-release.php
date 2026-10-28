@@ -42,8 +42,9 @@ if (!is_dir($extDistDir)) {
     mkdir($extDistDir, 0755, true);
 }
 
+$sharedHostingOnly = in_array('--shared-hosting', $argv, true) || in_array('--no-sign', $argv, true);
 $signingKey = getenv('MANUX_RELEASE_PRIVATE_KEY') ?: '';
-if ($signingKey === '') {
+if (!$sharedHostingOnly && $signingKey === '') {
     fwrite(STDERR, "Error: MANUX_RELEASE_PRIVATE_KEY is required for release build.\n");
     exit(1);
 }
@@ -70,6 +71,7 @@ $includeDirs = [
     'framework',
     'lang',
     'public',
+    'resources',
     'routes',
     'themes',
     'vendor',
@@ -97,6 +99,8 @@ $excludePatterns = [
     '#^app/Queue/drivers/Redis#',
     '#^app/Monitoring/Telemetry/Redis#',
     '#^app/Resilience/Redlock#',
+    '#^public/uploads/#',
+    '#^public/install\.lock$#',
     '#^vendor/(phpunit|phpstan|friendsofphp|nikic|sebastian|theseer|phar-io|myclabs|react|clue|evenement|fidry|ergebnis|bin)/#',
     '#\.sqlite#',
     '#\.tmp$#',
@@ -177,6 +181,13 @@ for ($i = 0; $i < $zip->numFiles; $i++) {
 
 $zip->close();
 $checksums[$sharedHostingZipName] = hash_file('sha256', $sharedHostingZipPath);
+
+if ($sharedHostingOnly || $signingKey === '') {
+    echo "Shared hosting release archive generated successfully:\n";
+    echo " - Archive: {$sharedHostingZipPath}\n";
+    echo " - SHA256:  {$checksums[$sharedHostingZipName]}\n";
+    exit(0);
+}
 
 require_once $baseDir . '/app/Security/ExtensionSigner.php';
 $signer = new ExtensionSigner();

@@ -64,15 +64,17 @@ final class SavedSearchScannerService
         $queryText = isset($criteria['q']) ? trim((string)$criteria['q']) : (isset($criteria['query']) ? trim((string)$criteria['query']) : '');
         $categoryId = isset($criteria['category_id']) && is_numeric($criteria['category_id']) ? (int)$criteria['category_id'] : null;
 
-        $queryCriteria = [];
+        $queryCriteria = [
+            'id' => ['>', $lastId],
+        ];
         if ($categoryId !== null && $categoryId > 0) {
             $queryCriteria['category_id'] = $categoryId;
         }
 
-        $allThreads = $this->entityStore->findBy(Thread::class, $queryCriteria, ['id' => 'ASC'], 100);
+        $allThreads = $this->entityStore->findBy(Thread::class, $queryCriteria, ['id' => 'ASC'], 50);
         $threads = [];
         foreach ($allThreads as $t) {
-            if (!$t instanceof Thread) {
+            if (!$t instanceof Thread || $t->deleted_at !== null || $t->is_private) {
                 continue;
             }
             if ((int)$t->id > $lastId) {

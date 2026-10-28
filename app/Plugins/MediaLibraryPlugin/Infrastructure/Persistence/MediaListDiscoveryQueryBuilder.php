@@ -183,4 +183,3 @@ final class MediaListDiscoveryQueryBuilder
         };
     }
 }
-

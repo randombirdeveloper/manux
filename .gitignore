@@ -46,3 +46,5 @@ tests/artifacts/
 graphify-out/
 /storage/*.json
 *.bak
+composer.phar
+

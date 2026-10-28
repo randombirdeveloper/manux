@@ -169,4 +169,3 @@ class PdoMediaListProjectionRepository implements MediaListProjectionRepositoryI
         return $qb->get();
     }
 }
-

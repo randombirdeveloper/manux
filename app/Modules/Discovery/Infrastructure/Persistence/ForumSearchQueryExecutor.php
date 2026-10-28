@@ -126,11 +126,7 @@ final class ForumSearchQueryExecutor
             });
         }
         if ($unanswered === true) {
-            $builder->whereNotExists(function (QueryBuilder $sub) {
-                $sub->table('posts', 'p_ans')
-                    ->whereColumn('p_ans.thread_id', '=', 't.id')
-                    ->whereNull('p_ans.deleted_at');
-            });
+            $builder->where('t.reply_count', '<=', 0);
         }
         if ($hasAttachments === true) {
             $builder->whereExists(function (QueryBuilder $sub) {

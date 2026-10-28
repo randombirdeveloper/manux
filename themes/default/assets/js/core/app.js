@@ -118,31 +118,6 @@ const initApp = () => {
   mountModules(document);
   initTooltips();
 
-  document.addEventListener('click', (e) => {
-    const card = e.target.closest('.category-card[data-href], .forum-row[data-href]');
-    if (card && !e.target.closest('a, button, input, textarea, select, [role="button"]')) {
-      const innerLink = card.querySelector('a');
-      if (innerLink && innerLink !== e.target) {
-        innerLink.click();
-        return;
-      }
-      const href = card.getAttribute('data-href') || card.dataset.href;
-      if (href) {
-        if (typeof window !== 'undefined' && window.htmx && typeof window.htmx.ajax === 'function') {
-          const mainTarget = document.querySelector('#main-content') ? '#main-content' : 'body';
-          window.htmx.ajax('GET', href, {
-            target: mainTarget,
-            pushUrl: true,
-            select: mainTarget,
-            headers: { 'HX-Boosted': 'true' }
-          });
-        } else {
-          window.location.href = href;
-        }
-      }
-    }
-  });
-
   initHtmxIdiomorph();
   initHtmxLifecycle();
 };
@@ -176,6 +151,31 @@ document.addEventListener('click', (e) => {
     }
   } catch (_) {}
 }, true);
+
+document.addEventListener('click', (e) => {
+  const card = e.target.closest('.category-card[data-href], .forum-row[data-href]');
+  if (!card) return;
+  if (document.body.classList.contains('live-designer-open')) return;
+  const interactive = e.target.closest('a, button, input, select, textarea, [role="button"]');
+  if (interactive && interactive !== card) return;
+  const href = card.dataset.href;
+  if (!href) return;
+  if (e.ctrlKey || e.metaKey || e.button === 1) {
+    window.open(href, '_blank');
+    return;
+  }
+  const innerLink = card.querySelector('a');
+  if (innerLink && innerLink !== e.target) {
+    innerLink.click();
+    return;
+  }
+  if (window.htmx && typeof window.htmx.ajax === 'function') {
+    const mainTarget = document.querySelector('#main-content') ? '#main-content' : 'body';
+    window.htmx.ajax('GET', href, { target: mainTarget, select: mainTarget, swap: 'innerHTML', pushUrl: true, headers: { 'HX-Boosted': 'true' } });
+  } else {
+    window.location.href = href;
+  }
+});
 
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initApp);

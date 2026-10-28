@@ -234,11 +234,26 @@ final class XenForoArchitectureCapabilitiesTest extends TestCase
     {
         return new class ($store) implements ThreadRepositoryInterface {
             private array $store;
-            public function __construct(array &$store) { $this->store = &$store; }
-            public function find(int $id): ?object { return $this->store[$id] ?? null; }
-            public function findAll(): array { return array_values($this->store); }
-            public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array { return array_values($this->store); }
-            public function findOneBy(array $criteria): ?object { return null; }
+            public function __construct(array &$store)
+            {
+                $this->store = &$store;
+            }
+            public function find(int $id): ?object
+            {
+                return $this->store[$id] ?? null;
+            }
+            public function findAll(): array
+            {
+                return array_values($this->store);
+            }
+            public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array
+            {
+                return array_values($this->store);
+            }
+            public function findOneBy(array $criteria): ?object
+            {
+                return null;
+            }
             public function save(object $entity): void
             {
                 if ($entity instanceof Thread) {
@@ -252,12 +267,29 @@ final class XenForoArchitectureCapabilitiesTest extends TestCase
                     unset($this->store[$entity->id]);
                 }
             }
-            public function findBySlug(string $slug): ?Thread { return null; }
-            public function findByCategory(int $categoryId, int $limit = 20, int $offset = 0): array { return []; }
-            public function findLatest(int $limit = 10): array { return []; }
-            public function findByUser(int $userId, int $limit = 20): array { return []; }
-            public function incrementViews(int $threadId): void {}
-            public function count(array $criteria = []): int { return count($this->store); }
+            public function findBySlug(string $slug): ?Thread
+            {
+                return null;
+            }
+            public function findByCategory(int $categoryId, int $limit = 20, int $offset = 0): array
+            {
+                return [];
+            }
+            public function findLatest(int $limit = 10): array
+            {
+                return [];
+            }
+            public function findByUser(int $userId, int $limit = 20): array
+            {
+                return [];
+            }
+            public function incrementViews(int $threadId): void
+            {
+            }
+            public function count(array $criteria = []): int
+            {
+                return count($this->store);
+            }
         };
     }
 
@@ -265,11 +297,26 @@ final class XenForoArchitectureCapabilitiesTest extends TestCase
     {
         return new class ($store) implements PostRepositoryInterface {
             private array $store;
-            public function __construct(array &$store) { $this->store = &$store; }
-            public function find(int $id): ?object { return $this->store[$id] ?? null; }
-            public function findAll(): array { return array_values($this->store); }
-            public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array { return array_values($this->store); }
-            public function findOneBy(array $criteria): ?object { return null; }
+            public function __construct(array &$store)
+            {
+                $this->store = &$store;
+            }
+            public function find(int $id): ?object
+            {
+                return $this->store[$id] ?? null;
+            }
+            public function findAll(): array
+            {
+                return array_values($this->store);
+            }
+            public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array
+            {
+                return array_values($this->store);
+            }
+            public function findOneBy(array $criteria): ?object
+            {
+                return null;
+            }
             public function save(object $entity): void
             {
                 if ($entity instanceof Post) {
@@ -277,7 +324,9 @@ final class XenForoArchitectureCapabilitiesTest extends TestCase
                     $this->store[$entity->id] = $entity;
                 }
             }
-            public function delete(object $entity): void {}
+            public function delete(object $entity): void
+            {
+            }
             public function findByThread(int $threadId, int $limit = 50, int $offset = 0): array
             {
                 return array_values(array_filter(
@@ -285,10 +334,22 @@ final class XenForoArchitectureCapabilitiesTest extends TestCase
                     static fn (Post $p): bool => $p->thread_id === $threadId && $p->deleted_at === null
                 ));
             }
-            public function findByUser(int $userId, int $limit = 20): array { return []; }
-            public function count(array $criteria = []): int { return count($this->store); }
-            public function getReplyCountsForThreads(array $threadIds): array { return []; }
-            public function getLastPostsForThreads(array $threadIds): array { return []; }
+            public function findByUser(int $userId, int $limit = 20): array
+            {
+                return [];
+            }
+            public function count(array $criteria = []): int
+            {
+                return count($this->store);
+            }
+            public function getReplyCountsForThreads(array $threadIds): array
+            {
+                return [];
+            }
+            public function getLastPostsForThreads(array $threadIds): array
+            {
+                return [];
+            }
         };
     }
 }

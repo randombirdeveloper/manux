@@ -161,7 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const base64Data = e.target.result.split(',')[1];
                     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
                     try {
-                        const uploadEndpoint = zone?.dataset?.uploadEndpoint || window.__appConfig?.api?.uploads;
+                        const uploadEndpoint = footerBgManager.dataset?.uploadEndpoint || window.__appConfig?.api?.uploads;
                         if (!uploadEndpoint) return;
                         const response = await fetch(uploadEndpoint, {
                             method: 'POST',

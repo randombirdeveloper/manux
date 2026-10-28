@@ -260,10 +260,10 @@
             "bytes": 6963
         },
         "js/admin-login-appearance-editor.js": {
-            "file": "dist/js/admin-login-appearance-editor.7bbf67e75725.js",
-            "integrity": "sha384-KpjEVouCfWBJ3ezhIcodHMloqbd6mPIrlOM0KliAh9XJXRoav0Mv5O0uJsZyZdnZ",
-            "sha256": "7bbf67e7572506cda9c49e8af76dd750d33dc458ecb4964b5e5564bda80053bd",
-            "bytes": 13248
+            "file": "dist/js/admin-login-appearance-editor.39865f41caf1.js",
+            "integrity": "sha384-C1tds4pESF2DtPNZYAUPWx2h8BDdwTqqn0NiyeJ7e0UUUVP2u5HUigC8cvIzJ+qe",
+            "sha256": "39865f41caf162877c108450773404e7942be171759238f4c24b89b5dace14b6",
+            "bytes": 13531
         },
         "js/admin-login.js": {
             "file": "dist/js/admin-login.3a43f671397f.js",
@@ -356,10 +356,10 @@
             "bytes": 9001
         },
         "js/admin-upload-fields.js": {
-            "file": "dist/js/admin-upload-fields.48571cd11d8d.js",
-            "integrity": "sha384-7UK9kmGdHGsF2tfM3KYXaEijEtEHIOCg/UOI4J85dbRXt8/yeEnUCuHiBDkW4Q2s",
-            "sha256": "48571cd11d8d34b8c7b05d296211d62feaf851c570dd07b0a8d2e7aab25cffe1",
-            "bytes": 10972
+            "file": "dist/js/admin-upload-fields.82e2af27a428.js",
+            "integrity": "sha384-BDjdPFB7C7jap0ITKZJyQ0Nob6IS2tzQ7jVfb56Djzi4pCCdAESTXTJZ0iJzS55A",
+            "sha256": "82e2af27a4289d0c9b1b0705b6895ae0be4651eb8a7fbf2a578de8cd78732e7a",
+            "bytes": 10982
         },
         "js/admin-utils.js": {
             "file": "dist/js/admin-utils.ce7a7d846f7f.js",
@@ -368,10 +368,10 @@
             "bytes": 3386
         },
         "js/admin.js": {
-            "file": "dist/js/admin.3d35cd718d08.js",
-            "integrity": "sha384-VG4tUOynhBmOGRPMOA2TCL14WS700NFM1mnHYLqEWA+lkMPRTnc87iihMtNK667+",
-            "sha256": "3d35cd718d08df6de21c359e396273d7328c87ba44d523ca8ef4684fcf261f75",
-            "bytes": 26034
+            "file": "dist/js/admin.adb17a1973bd.js",
+            "integrity": "sha384-lVc4i97T+XIPA/p/Y/60yzqgPjT8JOyYugLzvCebOpzDSkesIFcY3lln4qhfeup3",
+            "sha256": "adb17a1973bdb641a9cd042acb1b1a835d60a81dd98295b94e316cf6a0dc5f52",
+            "bytes": 26569
         },
         "js/analytics-dashboard.js": {
             "file": "dist/js/analytics-dashboard.0ee26ec15e42.js",

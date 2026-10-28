@@ -174,7 +174,7 @@ class AdminAuthController extends AbstractAdminController
         );
         session_regenerate_id(true);
         $loc = $this->translator->getLocale();
-        return $this->redirect(route('admin.login.post', [], $loc));
+        return $this->redirect(route('admin.login', [], $loc));
     }
 
     public function showForgotPassword(Psr7Request $request): Psr7Response

@@ -76,7 +76,9 @@ final class ExtensionContributionInstallersTest extends TestCase
         $calls = 0;
         $installer = new AppEventInstaller(new Container());
         $installer->install('fixture_extension', [
-            'fixture.event' => ['listener' => static function () use (&$calls): void { $calls++; }],
+            'fixture.event' => ['listener' => static function () use (&$calls): void {
+                $calls++;
+            }],
         ]);
 
         Hook::doAction('fixture.event');

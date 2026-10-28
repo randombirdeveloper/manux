@@ -10,7 +10,7 @@ return new class extends Migration {
     {
         $pdo->exec('UPDATE personal_access_tokens SET user_id = tokenable_id WHERE user_id IS NULL OR user_id = 0');
         $pdo->exec("UPDATE personal_access_tokens SET token_hash = token WHERE token_hash IS NULL OR token_hash = ''");
-        $pdo->exec('UPDATE personal_access_tokens SET abilities_json = abilities WHERE abilities_json IS NULL');
+        $pdo->exec("UPDATE personal_access_tokens SET abilities_json = COALESCE(abilities, '[]') WHERE abilities_json IS NULL");
 
         if ($this->driver($pdo) === 'sqlite') {
             $this->createTable($pdo, 'personal_access_tokens_canonical', function (Blueprint $table) {
@@ -45,7 +45,7 @@ return new class extends Migration {
         $pdo->exec('ALTER TABLE personal_access_tokens MODIFY token VARCHAR(64) NULL');
         $pdo->exec('ALTER TABLE personal_access_tokens MODIFY user_id INT NOT NULL');
         $pdo->exec('ALTER TABLE personal_access_tokens MODIFY token_hash VARCHAR(64) NOT NULL');
-        $pdo->exec("ALTER TABLE personal_access_tokens MODIFY abilities_json TEXT NOT NULL DEFAULT '[]'");
+        $pdo->exec('ALTER TABLE personal_access_tokens MODIFY abilities_json TEXT NOT NULL');
         $this->addUniqueIndex($pdo, 'personal_access_tokens', 'uq_pat_token_hash', ['token_hash']);
     }
 

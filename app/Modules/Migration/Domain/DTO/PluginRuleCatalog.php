@@ -64,4 +64,3 @@ final class PluginRuleCatalog
         return $this->rules;
     }
 }
-

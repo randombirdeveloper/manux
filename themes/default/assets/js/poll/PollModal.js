@@ -4,7 +4,8 @@ import { PollActionHandler } from './PollActionHandler.js';
 export class PollModal {
   static init() {
     const modal = document.querySelector('[data-poll-modal]');
-    if (!modal) return;
+    if (!modal || modal.dataset.pollBound === '1') return;
+    modal.dataset.pollBound = '1';
 
     let lastFocusedElement = null;
     let initialFormState = '';
@@ -74,12 +75,18 @@ export class PollModal {
           optionsContainer.innerHTML = '';
           const placeholderTpl = ':number';
           pollData.options.forEach((opt) => {
+            const safeOpt = String(opt.option_text || '')
+              .replace(/&/g, '&amp;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;')
+              .replace(/"/g, '&quot;')
+              .replace(/'/g, '&#39;');
             const row = document.createElement('div');
             row.className = 'poll-option-row flex items-center gap-2';
             row.setAttribute('data-option-row', '');
             row.innerHTML = `
               <span class='poll-option-handle text-muted cursor-grab text-xs' aria-hidden='true'><i class='fa-solid fa-grip-vertical'></i></span>
-              <input type='text' name='options[]' required maxlength='120' value='${(opt.option_text || '').replace(/'/g, '&#39;')}' class='form-input flex-1 text-sm' data-poll-modal-option-input />
+              <input type='text' name='options[]' required maxlength='120' value='${safeOpt}' class='form-input flex-1 text-sm' data-poll-modal-option-input />
               <div class='flex items-center gap-1'>
                 <button type='button' class='btn btn--ghost btn--xs p-1 text-muted hover:text-main' data-action='move-up'><i class='fa-solid fa-chevron-up text-xs'></i></button>
                 <button type='button' class='btn btn--ghost btn--xs p-1 text-muted hover:text-main' data-action='move-down'><i class='fa-solid fa-chevron-down text-xs'></i></button>

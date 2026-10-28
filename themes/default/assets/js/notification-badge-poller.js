@@ -8,10 +8,11 @@ export function initNotificationBadgePoller() {
   }
   window.__notificationBadgePollerInitialized = true;
 
+  const metaUserId = parseInt(document.querySelector('meta[name="user-id"]')?.getAttribute('content') || '0', 10);
   const hasAuth = !!(
     document.querySelector('[data-action="open-notifications-drawer"]') ||
     document.querySelector('#user-menu-button') ||
-    document.querySelector('meta[name="user-id"]')
+    metaUserId > 0
   );
 
   if (!hasAuth) {

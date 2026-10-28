@@ -63,10 +63,8 @@ final class ExperienceMigrationConsumer implements MigrationFeatureConsumerInter
 
                 if ($mappedKey !== null) {
                     $this->writer->insert('system_settings', [
-                        'key' => $mappedKey,
-                        'value' => $val,
-                        'tenant_id' => $context->tenantId,
-                        'created_at' => $now,
+                        'key_name' => $mappedKey,
+                        'value_text' => $val,
                         'updated_at' => $now,
                     ]);
                     $imported++;
@@ -83,8 +81,8 @@ final class ExperienceMigrationConsumer implements MigrationFeatureConsumerInter
     {
         $this->writer->deleteWhere(
             'system_settings',
-            "`tenant_id` = ? AND `key` IN ('site_name', 'site_url', 'site_description')",
-            [$context->tenantId]
+            "`key_name` IN ('site_name', 'site_url', 'site_description')",
+            []
         );
     }
 }

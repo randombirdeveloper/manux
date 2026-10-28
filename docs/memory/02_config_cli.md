@@ -14,10 +14,12 @@
   - **Ne İşe Yarar**: PHP-CS-Fixer kod stili standartlarını (PSR-12, `declare(strict_types=1)`, sıralı importlar vb.) yapılandırır.
 - **`CHANGELOG.md`** (610 satır)
   - **Ne İşe Yarar**: Projenin sürüm geçmişini ve her sürümde yapılan mimari/özellik değişikliklerini tutar (`ReleaseValidateCommand` tarafından doğrulanır).
+- **`LICENSE`** (21 satır)
+  - **Ne İşe Yarar**: Projenin açık kaynak lisans sözleşmesini (MIT Lisansı) içerir.
 - **`Makefile`** (63 satır)
   - **Ne İşe Yarar**: Geliştirici ve CI otomasyon komutlarını (`make test`, `make check`, `make phpstan`, `make migrate`, `make seed`, `make cs` vb.) tanımlar.
-- **`README.md`** (62 satır)
-  - **Ne İşe Yarar**: Projenin genel tanıtımını, mimari özelliklerini, kurulum adımlarını ve temel kullanım kılavuzunu içerir.
+- **`README.md`** (220 satır)
+  - **Ne İşe Yarar**: Projenin detaylı tanıtımını, mimari özelliklerini, teknoloji yığınını, hızlı başlangıç adımlarını, Docker kurulumunu, eklenti kataloğunu ve geliştirici araçlarını içerir.
 - **`agents.md`** (104 satır)
   - **Ne İşe Yarar**: Yapay zeka ajanları için zorunlu çalışma kurallarını (`memory.md` kontrol şartı, sıfır yorum, sıfır hardcoded metin, sıfır raw SQL, `BackedEnum` zorunluluğu, Clean Architecture) tanımlar.
 - **`composer.json`** (58 satır)

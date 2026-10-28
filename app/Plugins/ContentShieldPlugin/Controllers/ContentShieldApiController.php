@@ -71,7 +71,7 @@ final class ContentShieldApiController
             return Response::json(['error' => __('auth.unauthorized')], 401);
         }
 
-        $roleId = (int)($request->getAttribute('role_id') ?? ($_SESSION['role_id'] ?? ($_SESSION['user']['role_id'] ?? 0)));
+        $roleId = (int)($request->getAttribute('role_id') ?? ($_SESSION['role_id'] ?? $_SESSION['admin_role_id'] ?? ($_SESSION['user']['role_id'] ?? 0)));
         $isMod = in_array($roleId, [1, 3], true)
             || (function_exists('current_user_has_capability') && (
                 current_user_has_capability(\App\Domain\Enums\SystemCapability::MODERATION_VIEW, $userId)

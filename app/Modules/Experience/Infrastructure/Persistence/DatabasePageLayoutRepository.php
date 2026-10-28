@@ -218,12 +218,30 @@ class DatabasePageLayoutRepository implements PageLayoutRepositoryInterface, Lay
         return true;
     }
 
-    public function findByLayout(int $layoutId, int $limit = 20): array { return $this->entityStore->findBy(LayoutRevision::class, ['layout_id' => $layoutId], ['version' => 'DESC'], $limit); }
-    public function findById(int $id): ?object { return $this->entityStore->find(LayoutRevision::class, $id); }
-    public function save(object $revision): void { $this->entityStore->save($revision); }
-    public function delete(object $revision): void { $this->entityStore->delete($revision); }
-    public function getDefaultHomeLayout(): array { return $this->getDefaultLayoutForPageType('home'); }
-    public function getDefaultLayoutForPageType(string $pageType): array { return DefaultPageLayoutProvider::get($pageType); }
+    public function findByLayout(int $layoutId, int $limit = 20): array
+    {
+        return $this->entityStore->findBy(LayoutRevision::class, ['layout_id' => $layoutId], ['version' => 'DESC'], $limit);
+    }
+    public function findById(int $id): ?object
+    {
+        return $this->entityStore->find(LayoutRevision::class, $id);
+    }
+    public function save(object $revision): void
+    {
+        $this->entityStore->save($revision);
+    }
+    public function delete(object $revision): void
+    {
+        $this->entityStore->delete($revision);
+    }
+    public function getDefaultHomeLayout(): array
+    {
+        return $this->getDefaultLayoutForPageType('home');
+    }
+    public function getDefaultLayoutForPageType(string $pageType): array
+    {
+        return DefaultPageLayoutProvider::get($pageType);
+    }
 
     public function resolveLayout(string $pageType, ?string $specificKey = null, string $tenantId = 'default', string $theme = 'default'): ?array
     {

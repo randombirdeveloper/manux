@@ -3,6 +3,10 @@ export class MailApiActions {
         this.state = state;
     }
 
+    getCsrfToken() {
+        return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    }
+
     saveDraft() {
         const payload = {
             layout_id: this.state.layoutId,
@@ -17,6 +21,7 @@ export class MailApiActions {
                 'Content-Type': 'application/json',
                 'Accept': 'application/json',
                 'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': this.getCsrfToken(),
             },
             body: JSON.stringify(payload),
         })
@@ -82,6 +87,7 @@ export class MailApiActions {
                 'Content-Type': 'application/json',
                 'Accept': 'application/json',
                 'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': this.getCsrfToken(),
             },
             body: JSON.stringify(payload),
         })
@@ -134,6 +140,7 @@ export class MailApiActions {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
                         'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': this.getCsrfToken(),
                     },
                     body: JSON.stringify({
                         recipient: email,

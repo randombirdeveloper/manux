@@ -79,6 +79,8 @@ final class RouteParameterBinder
                     $val = $attributes['id'];
                 } elseif ($paramName === 'id' && isset($attributes['userId'])) {
                     $val = $attributes['userId'];
+                } elseif ($typeName === 'array' && ($paramName === 'vars' || $paramName === 'args')) {
+                    $val = $attributes;
                 }
             }
 

@@ -4,7 +4,8 @@ import { ProfileModActions } from './profile-moderation/ProfileModActions.js'
 
 export function initProfileModeration(rootEl = null) {
   const root = rootEl || document.getElementById('profile-mod-root')
-  if (!root) return
+  if (!root || root.dataset.modBound === '1') return
+  root.dataset.modBound = '1'
 
   const ds = root.dataset
   const userId = parseInt(ds.userId || '0', 10)

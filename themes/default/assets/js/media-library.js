@@ -184,7 +184,7 @@ function closeSearchModal() {
 function deleteCollection(id, btn) {
     const config = getMediaConfig();
     const baseUrl = config.collectionsUrl || '/api/v1/collections';
-    const redirectUrl = config.collectionsRedirect || '/lists/mine';
+    const redirectUrl = config.collectionsRedirect || '/';
     if (!baseUrl) return;
 
     const executeDelete = () => {
@@ -233,7 +233,7 @@ function duplicateCollection(id, btn) {
 
     const config = getMediaConfig();
     const baseUrl = (btn && btn.dataset.collectionsUrl) || config.collectionsUrl || '/api/v1/collections';
-    const redirectUrl = config.collectionsRedirect || '/lists/mine';
+    const redirectUrl = config.collectionsRedirect || '/';
     if (!baseUrl) {
         return Promise.resolve();
     }
@@ -250,10 +250,7 @@ function duplicateCollection(id, btn) {
     .then(({ ok, status, data }) => {
         const payload = (data && typeof data === 'object' && data.data) ? data.data : data;
         if (ok && payload && payload.success) {
-            const targetUrl = payload.redirect_url
-                || (payload.list && payload.list.slug ? '/collections/' + payload.list.slug : '')
-                || (payload.list && payload.list.id ? '/collections/' + payload.list.id : '')
-                || redirectUrl;
+            const targetUrl = payload.redirect_url || redirectUrl;
             if (targetUrl) {
                 window.location.href = targetUrl;
             }
@@ -375,8 +372,7 @@ function duplicateTierList(id, btn) {
         if (ok && payload && payload.success) {
             const pattern = config.editUrlPattern || '';
             const targetUrl = payload.redirect_url
-                || (pattern && payload.tier_list ? pattern.replace('999999', String(payload.tier_list.id)) : '')
-                || (payload.tier_list && payload.tier_list.id ? '/tier-lists/' + payload.tier_list.id + '/edit' : '');
+                || (pattern && payload.tier_list ? pattern.replace('999999', String(payload.tier_list.id)) : '');
             if (targetUrl) {
                 window.location.href = targetUrl;
             }

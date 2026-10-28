@@ -22,6 +22,7 @@ class GoogleProvider extends OAuthProvider
             'authorize_url' => 'https://accounts.google.com/o/oauth2/v2/auth',
             'token_url' => 'https://oauth2.googleapis.com/token',
             'user_info_url' => 'https://www.googleapis.com/oauth2/v3/userinfo',
+            'scope' => 'openid email profile',
         ], $httpClient);
     }
 }

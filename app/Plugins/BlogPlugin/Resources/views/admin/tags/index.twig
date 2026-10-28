@@ -25,6 +25,7 @@
                                 </span>
                                 <span class="text-xs text-muted-foreground font-mono">({{ tag.getPostCount() }})</span>
                                 <form action="{{ sanitize(route('admin.blog.tags.delete')) }}" method="POST" class="inline">
+                                    {{ csrf_field()|raw }}
                                     <input type="hidden" name="_method" value="DELETE" />
                                     <input type="hidden" name="id" value="{{ tag.getId() }}" />
                                     <button type="submit" class="text-xs text-red-400 hover:text-red-300 p-1" data-confirm="{{ sanitize(__('blog.admin.confirm_delete')) }}">
@@ -43,6 +44,7 @@
                 <h2 class="admin-card__title">{{ sanitize(__('blog.admin.save')) }} {{ sanitize(__('blog.admin.tags')) }}</h2>
             </div>
             <form action="{{ sanitize(route('admin.blog.tags.save')) }}" method="POST" class="p-4 space-y-4" data-tag-form="true">
+                {{ csrf_field()|raw }}
                 <div>
                     <label for="tag_name" class="admin-form-label">{{ sanitize(__('blog.admin.tag_name')) }} *</label>
                     <input type="text" name="name" id="tag_name" required class="admin-form-input" data-tag-input="name" />

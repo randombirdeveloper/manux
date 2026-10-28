@@ -127,4 +127,3 @@ final class ServiceLocatorBudgetTest extends TestCase
         return $totalCount;
     }
 }
-

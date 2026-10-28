@@ -71,7 +71,11 @@ export const bindFormValidation = (root = document) => {
     });
 
     form.addEventListener('submit', (e) => {
-      if (form.getAttribute('data-confirm') && !form.dataset.swalBypassed) {
+      const hasConfirm = form.getAttribute('data-confirm')
+        || form.getAttribute('data-swal-confirm')
+        || e.submitter?.getAttribute('data-confirm')
+        || e.submitter?.getAttribute('data-swal-confirm');
+      if (hasConfirm && !form.dataset.swalBypassed) {
         return;
       }
       let isValid = true;
@@ -348,7 +352,8 @@ export const applyStoredStates = (root = document) => {
       document.body.classList.contains('live-designer-open');
     if (isPreview) {
       startDesigner();
-    } else {
+    } else if (!designerToggle.dataset.designerBound) {
+      designerToggle.dataset.designerBound = '1';
       designerToggle.addEventListener('click', () => {
         startDesigner();
       }, { once: true });

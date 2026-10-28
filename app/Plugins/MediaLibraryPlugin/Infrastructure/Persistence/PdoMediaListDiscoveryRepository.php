@@ -258,4 +258,3 @@ class PdoMediaListDiscoveryRepository implements MediaListDiscoveryRepositoryInt
         return true;
     }
 }
-

@@ -30,10 +30,10 @@ final class CreateEpisodeReleasesTable extends Migration
                     error_message TEXT NULL,
                     created_at TEXT NOT NULL,
                     updated_at TEXT NOT NULL
-                );
-                CREATE INDEX IF NOT EXISTS idx_ep_releases_status ON episode_releases (tenant_id, status, airing_at);
-                CREATE UNIQUE INDEX IF NOT EXISTS idx_ep_releases_unique ON episode_releases (tenant_id, source_key, release_id);
+                )
             ");
+            $pdo->exec("CREATE INDEX IF NOT EXISTS idx_ep_releases_status ON episode_releases (tenant_id, status, airing_at)");
+            $pdo->exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_ep_releases_unique ON episode_releases (tenant_id, source_key, release_id)");
         } else {
             $pdo->exec("
                 CREATE TABLE IF NOT EXISTS episode_releases (

@@ -99,7 +99,7 @@ class DatabaseMigrationIdMapRepository implements MigrationIdMapRepositoryInterf
 
         if ($this->connection !== null) {
             try {
-                $this->connection->table('migration_id_map')->batchInsert($rows);
+                (new \App\Database\Query\QueryBuilder($this->connection))->table('migration_id_map')->batchInsert($rows);
             } catch (\Throwable $e) {
                 error_log('[migration] ' . $e->getMessage());
             }

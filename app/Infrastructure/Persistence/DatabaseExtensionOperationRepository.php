@@ -123,7 +123,7 @@ final class DatabaseExtensionOperationRepository implements ExtensionOperationRe
             ->select('o.*')
             ->selectSub(function (QueryBuilder $sub): void {
                 $sub->table('extension_operation_steps', 's')
-                    ->select('COUNT(*)')
+                    ->select(QueryBuilder::raw('COUNT(*)'))
                     ->whereColumn('s.operation_id', '=', 'o.id');
             }, 'step_count')
             ->orderBy('o.id', 'DESC')

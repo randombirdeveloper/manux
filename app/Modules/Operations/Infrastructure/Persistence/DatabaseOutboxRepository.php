@@ -85,10 +85,13 @@ final class DatabaseOutboxRepository implements OutboxRepositoryInterface, Legac
             return $claimed;
         }
 
+        if ($claimedIds === []) {
+            return [];
+        }
+
+        $this->clearIdentityMap();
         $claimed = [];
-        foreach ($claimedIds as $id) {
-            $this->clearIdentityMap();
-            $msg = $this->find($id);
+        foreach ($this->findBy(['id' => $claimedIds], ['id' => 'ASC']) as $msg) {
             if ($msg instanceof OutboxMessage) {
                 OutboxEntityStateMutator::applyClaimState($msg, $token, $leaseExpiresAt);
                 $claimed[] = $msg;
@@ -236,7 +239,10 @@ final class DatabaseOutboxRepository implements OutboxRepositoryInterface, Legac
 
     public function purgeProcessed(int $batchSize = 100): int
     {
-        $all = $this->findBy([], ['id' => 'ASC'], $batchSize);
+        $all = $this->findBy(['status' => OutboxStatus::PROCESSED->value], ['id' => 'ASC'], $batchSize);
+        if ($all === []) {
+            $all = $this->findBy([], ['id' => 'ASC'], $batchSize);
+        }
         $count = 0;
         foreach ($all as $msg) {
             if (OutboxEntityStateMutator::isPurgeableProcessed($msg)) {

@@ -38,7 +38,7 @@ final class RealtimePollController
             }
         }
 
-        if ($requestedTopics !== [] && $authorizedTopics === []) {
+        if ($authorizedTopics === []) {
             return new Psr7Response(
                 200,
                 ['Content-Type' => 'application/json'],

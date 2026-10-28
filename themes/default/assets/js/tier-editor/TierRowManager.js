@@ -175,12 +175,19 @@ export class TierRowManager {
     const pool = this.editor.querySelector('[data-tier-pool]');
     if (!pool) return;
 
+    const escapeHtml = (str) => String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
     const el = document.createElement('div');
     el.className = 'tier-item';
     el.dataset.itemId = item.id;
-    const itemTitle = item.title || '';
+    const itemTitle = escapeHtml(item.title || '');
+    const itemCover = escapeHtml(item.cover_image || '/themes/default/assets/images/placeholder-cover.jpg');
     el.innerHTML = `
-      <img src="${item.cover_image || '/themes/default/assets/images/placeholder-cover.jpg'}" alt="${itemTitle}" class="tier-item__cover" loading="lazy" />
+      <img src="${itemCover}" alt="${itemTitle}" class="tier-item__cover" loading="lazy" />
       <div class="tier-item__title">${itemTitle}</div>
       <button type="button" class="tier-item__remove" data-action="remove-item" aria-label="Remove">&times;</button>
     `;

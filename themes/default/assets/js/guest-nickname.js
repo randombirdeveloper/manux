@@ -15,21 +15,24 @@ export class GuestNicknameManager {
     }
 
     bindEvents() {
-        this.form?.addEventListener('submit', (e) => this.handleSubmit(e));
-        this.closeBtn?.addEventListener('click', () => this.close());
-        this.cancelBtn?.addEventListener('click', () => this.close());
+        if (this.modal && this.modal.dataset.guestModalBound !== 'true') {
+            this.modal.dataset.guestModalBound = 'true';
+            this.form?.addEventListener('submit', (e) => this.handleSubmit(e));
+            this.closeBtn?.addEventListener('click', () => this.close());
+            this.cancelBtn?.addEventListener('click', () => this.close());
 
-        this.modal?.addEventListener('click', (e) => {
-            if (e.target === this.modal) {
-                this.close();
-            }
-        });
+            this.modal.addEventListener('click', (e) => {
+                if (e.target === this.modal) {
+                    this.close();
+                }
+            });
 
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && this.isOpen()) {
-                this.close();
-            }
-        });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && this.isOpen()) {
+                    this.close();
+                }
+            });
+        }
 
         document.querySelectorAll('form[data-require-guest-nickname="true"]').forEach((form) => {
             if (form.dataset.guestFormBound === 'true') return;

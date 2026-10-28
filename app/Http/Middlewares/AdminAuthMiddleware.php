@@ -167,8 +167,8 @@ class AdminAuthMiddleware implements MiddlewareInterface
             $adminPrefix = function_exists('admin_prefix') ? admin_prefix() : 'admin';
             $isYonetim = $adminPrefix === 'yonetim' || str_contains($path, 'yonetim') || str_contains($path, 'giris');
             $currentLocale = (string)($request->getAttribute('locale') ?? ($isYonetim ? 'tr' : (function_exists('current_locale') ? current_locale() : 'tr')));
-            $fallbackPath = function_exists('route_path') ? route_path('admin.login.post', [], $currentLocale) : null;
-            $fullLoginTargetUrl = function_exists('route') ? route('admin.login.post', [], $currentLocale) : ($fallbackPath ?? ('/' . $adminPrefix));
+            $fallbackPath = function_exists('route_path') ? route_path('admin.login', [], $currentLocale) : null;
+            $fullLoginTargetUrl = function_exists('route') ? route('admin.login', [], $currentLocale) : ($fallbackPath ?? ('/' . $adminPrefix));
 
             $isHtmx = strtolower($request->getHeaderLine('HX-Request')) === 'true';
             if ($isHtmx) {

@@ -61,4 +61,3 @@ final readonly class DatabaseCategoryCountQuery implements CategoryCountQueryInt
         return $counts;
     }
 }
-

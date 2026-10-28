@@ -80,7 +80,7 @@ class CategoryWebController
                 $currentCat = $this->categories->find($matchedCatId);
                 if ($currentCat instanceof Category) {
                     $canonicalSlug = !empty($currentCat->slug) ? $currentCat->slug : (string)$currentCat->id;
-                    $targetUrl = (function_exists('route_path') ? route_path('categories.index') : '/categories') . '/' . rawurlencode($canonicalSlug);
+                    $targetUrl = route_path('categories.index') . '/' . rawurlencode($canonicalSlug);
                     $queryParams = $request->getQueryParams();
                     if (!empty($queryParams)) {
                         $targetUrl .= '?' . http_build_query($queryParams);
@@ -106,7 +106,7 @@ class CategoryWebController
 
         $canonicalSlug = !empty($category->slug) ? $category->slug : (string)$category->id;
         $requestPath = (string)parse_url((string)$request->getUri(), PHP_URL_PATH);
-        $canonicalUrl = function_exists('route_path') ? route_path('categories.show', ['slug' => $canonicalSlug, 'id' => (string)$category->id]) : ('/categories/' . rawurlencode($canonicalSlug));
+        $canonicalUrl = route_path('categories.show', ['slug' => $canonicalSlug, 'id' => (string)$category->id]);
         $canonicalPath = (string)parse_url($canonicalUrl, PHP_URL_PATH);
 
         $isHistoryRestore = (bool)$request->getAttribute('is_history_restore', false)

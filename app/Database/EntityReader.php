@@ -66,7 +66,8 @@ class EntityReader
                 $limitSql .= " OFFSET {$offsetVal}";
             }
         } elseif ($offset !== null && $offset > 0) {
-            $limitSql .= " LIMIT -1 OFFSET {$offset}";
+            $unboundedLimit = $this->connection->getDriver() === 'mysql' ? (string)PHP_INT_MAX : '-1';
+            $limitSql .= " LIMIT {$unboundedLimit} OFFSET {$offset}";
         }
 
         $sql = "SELECT * FROM {$table} WHERE 1=1{$softDeleteSql}{$whereSql}{$orderSql}{$limitSql}";
@@ -186,9 +187,11 @@ class EntityReader
 
     public function chunk(string $entityClass, int $chunkSize, callable $callback, array $criteria = []): void
     {
+        $metadata = $this->metadataRegistry->get($entityClass);
+        $pkField = $metadata->primaryKey !== '' ? $metadata->primaryKey : 'id';
         $offset = 0;
         while (true) {
-            $results = $this->findBy($entityClass, $criteria, ['id' => 'ASC'], $chunkSize, $offset);
+            $results = $this->findBy($entityClass, $criteria, [$pkField => 'ASC'], $chunkSize, $offset);
             if (empty($results)) {
                 break;
             }

@@ -178,7 +178,7 @@ class RbacEngine implements PermissionCheckerInterface
             }
         }
 
-        $implied = $this->registry->getImpliedPermissions($canonicalSlug);
+        $implied = $this->registry->getImplyingPermissions($canonicalSlug);
         if (!empty($implied)) {
             foreach ($implied as $impliedSlug) {
                 if ($this->roleHasPermissionDirect($roleIdsToCheck, $impliedSlug)) {

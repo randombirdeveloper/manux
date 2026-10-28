@@ -159,7 +159,7 @@ class V3ThreadApiController extends V3BaseApiController
             [
                 'self' => '/api/v3/threads/' . (int)$thread->id,
                 'category' => '/api/v3/categories/' . (int)$thread->category_id,
-                'web_url' => '/threads/' . $thread->slug,
+                'web_url' => thread_url($thread),
             ]
         );
     }

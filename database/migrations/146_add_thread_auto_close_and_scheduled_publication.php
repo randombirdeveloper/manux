@@ -49,5 +49,23 @@ return new class extends Migration {
 
     public function down(object $pdo): void
     {
+        if ($this->hasTable($pdo, 'announcements')) {
+            $this->dropColumn($pdo, 'announcements', 'published_at');
+            $this->dropColumn($pdo, 'announcements', 'publish_at');
+            $this->dropColumn($pdo, 'announcements', 'publication_status');
+        }
+
+        if ($this->hasTable($pdo, 'categories')) {
+            $this->dropColumn($pdo, 'categories', 'auto_close_after_days');
+        }
+
+        if ($this->hasTable($pdo, 'threads')) {
+            $this->dropColumn($pdo, 'threads', 'published_at');
+            $this->dropColumn($pdo, 'threads', 'publish_at');
+            $this->dropColumn($pdo, 'threads', 'publication_status');
+            $this->dropColumn($pdo, 'threads', 'lock_reason');
+            $this->dropColumn($pdo, 'threads', 'locked_at');
+            $this->dropColumn($pdo, 'threads', 'last_post_at');
+        }
     }
 };

@@ -106,6 +106,7 @@ final class ThreadDenormalizationService implements ThreadDenormalizationPortInt
         $solutionPost = null;
 
         foreach ($activePosts as $index => $post) {
+            $positionChanged = $post->position !== $index;
             $post->position = $index;
             if ($index === 0) {
                 $firstPost = $post;
@@ -114,7 +115,9 @@ final class ThreadDenormalizationService implements ThreadDenormalizationPortInt
             if ($post->is_solution) {
                 $solutionPost = $post;
             }
-            $this->posts?->save($post);
+            if ($positionChanged || $post->id === null) {
+                $this->posts?->save($post);
+            }
         }
 
         $totalPosts = count($activePosts);

@@ -22,24 +22,31 @@ use App\Settings\SettingsSchemaManager;
 
 class AuthApiController extends ApiController
 {
+    private UserRepositoryInterface $users;
+    private Translator $translator;
+    private TwoFactorManager $totp;
+    private PersonalAccessToken $personalAccessToken;
+    private PasswordResetManager $passwordResetManager;
+    private MailerInterface $mailer;
+
     public function __construct(
-        private ?UserRepositoryInterface $users = null,
-        private ?Translator $translator = null,
-        private ?TwoFactorManager $totp = null,
-        private ?PersonalAccessToken $personalAccessToken = null,
-        private ?PasswordResetManager $passwordResetManager = null,
-        private ?MailerInterface $mailer = null,
+        ?UserRepositoryInterface $users = null,
+        ?Translator $translator = null,
+        ?TwoFactorManager $totp = null,
+        ?PersonalAccessToken $personalAccessToken = null,
+        ?PasswordResetManager $passwordResetManager = null,
+        ?MailerInterface $mailer = null,
         private ?LoginSecurityInterface $loginSecurity = null,
         private ?SettingsSchemaManager $settings = null,
         private ?TemplatedMailSenderInterface $templatedMailSender = null,
         private ?CredentialVerificationServiceInterface $credentialVerifier = null
     ) {
-        $this->users ??= $this->resolveService(UserRepositoryInterface::class);
-        $this->translator ??= $this->resolveService(Translator::class);
-        $this->totp ??= $this->resolveService(TwoFactorManager::class);
-        $this->personalAccessToken ??= $this->resolveService(PersonalAccessToken::class);
-        $this->passwordResetManager ??= $this->resolveService(PasswordResetManager::class);
-        $this->mailer ??= $this->resolveService(MailerInterface::class);
+        $this->users = $users ?? $this->resolveService(UserRepositoryInterface::class);
+        $this->translator = $translator ?? $this->resolveService(Translator::class);
+        $this->totp = $totp ?? $this->resolveService(TwoFactorManager::class);
+        $this->personalAccessToken = $personalAccessToken ?? $this->resolveService(PersonalAccessToken::class);
+        $this->passwordResetManager = $passwordResetManager ?? $this->resolveService(PasswordResetManager::class);
+        $this->mailer = $mailer ?? $this->resolveService(MailerInterface::class);
         $this->templatedMailSender ??= $this->resolveOptionalService(TemplatedMailSenderInterface::class);
         $this->loginSecurity ??= $this->resolveOptionalService(LoginSecurityInterface::class);
         $this->settings ??= $this->resolveOptionalService(SettingsSchemaManager::class);
@@ -199,11 +206,18 @@ class AuthApiController extends ApiController
         $userId = $this->authenticatedUserId($request);
         $auth = $request->getHeaderLine('Authorization');
         $oldToken = str_starts_with($auth, 'Bearer ') ? trim(substr($auth, 7)) : '';
+        $scopes = ['*'];
+        $tenantId = null;
         if ($oldToken !== '') {
+            $verified = $this->personalAccessToken->verifyToken($oldToken);
+            if (is_array($verified)) {
+                $scopes = is_array($verified['scopes'] ?? null) && $verified['scopes'] !== [] ? $verified['scopes'] : ['*'];
+                $tenantId = isset($verified['tenant_id']) ? (int)$verified['tenant_id'] : null;
+            }
             $this->personalAccessToken->revokeToken($oldToken, $userId);
         }
 
-        $newToken = $this->personalAccessToken->issueToken($userId, 'api-refresh');
+        $newToken = $this->personalAccessToken->issueToken($userId, 'api-refresh', $scopes, 2592000, $tenantId);
         return $this->jsonResponse(['message' => $this->translator->trans('messages.token_refreshed'), 'token' => $newToken, 'access_token' => $newToken]);
     }
 

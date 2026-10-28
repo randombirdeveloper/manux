@@ -3,7 +3,7 @@ const STORAGE_KEY = 'manux_inline_mod_selection';
 export class InlineModerationBar {
   constructor(options = {}) {
     this.storageKey = options.storageKey || STORAGE_KEY;
-    this.endpoint = options.endpoint || '/moderation/threads/batch';
+    this.endpoint = options.endpoint || (typeof document !== 'undefined' && document.querySelector('[data-inline-mod-endpoint]')?.dataset.inlineModEndpoint) || '';
     this.onExecute = typeof options.onExecute === 'function' ? options.onExecute : null;
     this.bar = null;
     this.init();
@@ -166,9 +166,16 @@ export class InlineModerationBar {
     }
 
     if (typeof fetch === 'function') {
+      const csrfToken = typeof document !== 'undefined'
+        ? (document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '')
+        : '';
       const response = await fetch(this.endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+          'X-CSRF-TOKEN': csrfToken,
+        },
         body: JSON.stringify(payload),
       });
       this.clearSelection();

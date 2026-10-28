@@ -28,13 +28,13 @@ class FooterConfig
     {
         $locale = $locale ?? (function_exists('current_locale') ? (string)current_locale() : 'tr');
 
-        $threadsUrl = function_exists('route') ? route('threads.index', [], $locale) : '/threads';
+        $threadsUrl = route('threads.index', [], $locale);
         $popularSeparator = str_contains($threadsUrl, '?') ? '&' : '?';
         $popularThreadsUrl = $threadsUrl . $popularSeparator . 'sort=popular';
-        $homeUrl = function_exists('route') ? route('forum.index', [], $locale) : '/';
-        $categoriesUrl = function_exists('route') ? route('categories.index', [], $locale) : '/categories';
-        $leaderboardUrl = function_exists('route') ? route('leaderboard.index', [], $locale) : '/leaderboard';
-        $searchUrl = function_exists('route') ? route('search.results', [], $locale) : '/search';
+        $homeUrl = route('forum.index', [], $locale);
+        $categoriesUrl = route('categories.index', [], $locale);
+        $leaderboardUrl = route('leaderboard.index', [], $locale);
+        $searchUrl = route('search.results', [], $locale);
 
         $hasBlogRoute = function_exists('route')
             && class_exists(RouteCatalog::class)

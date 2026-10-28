@@ -40,10 +40,9 @@ return new class extends Migration {
         if ($this->hasTable($pdo, 'tenant_memberships') && $this->hasTable($pdo, 'users')) {
             $userStmt = $pdo->query('SELECT id, role_id, status FROM users');
             $users = $userStmt !== false ? $userStmt->fetchAll(PDO::FETCH_ASSOC) : [];
-            $memberInsert = $pdo->prepare("INSERT OR IGNORE INTO tenant_memberships (tenant_id, user_id, role_id, status, created_at) VALUES (:tid, :uid, :rid, :status, :created)");
-            if ($this->driver($pdo) !== 'sqlite') {
-                $memberInsert = $pdo->prepare("INSERT IGNORE INTO tenant_memberships (tenant_id, user_id, role_id, status, created_at) VALUES (:tid, :uid, :rid, :status, :created)");
-            }
+            $memberInsert = $this->driver($pdo) === 'sqlite'
+                ? $pdo->prepare("INSERT OR IGNORE INTO tenant_memberships (tenant_id, user_id, role_id, status, created_at) VALUES (:tid, :uid, :rid, :status, :created)")
+                : $pdo->prepare("INSERT IGNORE INTO tenant_memberships (tenant_id, user_id, role_id, status, created_at) VALUES (:tid, :uid, :rid, :status, :created)");
 
             foreach ($users as $user) {
                 $memberInsert->execute([

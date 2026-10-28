@@ -116,8 +116,7 @@ final class StyleScopeDefaults
         array &$enqueuedScripts,
         callable $enqueue,
         array &$registry = []
-    ): void
-    {
+    ): void {
         $hasRegistry = func_num_args() >= 5;
         $defaultStyleSet = array_flip(self::ALL_SCOPE_DEFAULT_STYLES);
         $defaultScriptSet = array_flip(self::ALL_SCOPE_DEFAULT_SCRIPTS);

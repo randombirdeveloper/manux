@@ -160,7 +160,7 @@ final class V3ForumBootstrapApiController extends V3BaseApiController
             [
                 'self' => '/api/v3/categories/' . (int)$category->id,
                 'threads' => '/api/v3/threads?category_id=' . (int)$category->id,
-                'web_url' => '/categories/' . $category->slug,
+                'web_url' => route_path('categories.show', ['slug' => (string)$category->slug, 'id' => (string)$category->id]),
             ]
         );
     }

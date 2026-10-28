@@ -240,6 +240,9 @@ class ThreadMutationController
         }
 
         $userId = WebAuthHelper::resolveUserId();
+        $existingThread = $this->threads->find($id);
+        $isPinned = array_key_exists('is_pinned', $body) ? !empty($body['is_pinned']) : ($existingThread instanceof Thread && $existingThread->is_pinned);
+        $isLocked = array_key_exists('is_locked', $body) ? !empty($body['is_locked']) : ($existingThread instanceof Thread && $existingThread->is_locked);
         $this->commandBus->dispatch(new UpdateThreadCommand(
             $id,
             $userId,
@@ -247,8 +250,8 @@ class ThreadMutationController
             $title,
             $content,
             $prefixId,
-            !empty($body['is_pinned']),
-            !empty($body['is_locked'])
+            $isPinned,
+            $isLocked
         ));
 
         $this->attachmentHelper->processAttachments($body, $request, $userId, $id, $this->attachmentService);

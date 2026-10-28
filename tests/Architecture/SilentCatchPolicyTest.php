@@ -74,4 +74,3 @@ final class SilentCatchPolicyTest extends TestCase
         $this->assertEmpty($violations, 'Unsafe silent swallowing found in: ' . implode(', ', $violations));
     }
 }
-

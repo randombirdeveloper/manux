@@ -29,9 +29,9 @@ final class CreateMiniReviewsTable extends Migration
                     spoiler_episode REAL NULL,
                     created_at TEXT NOT NULL,
                     updated_at TEXT NOT NULL
-                );
-                CREATE INDEX IF NOT EXISTS idx_mini_reviews_media ON mini_reviews (tenant_id, media_id);
+                )
             ");
+            $pdo->exec("CREATE INDEX IF NOT EXISTS idx_mini_reviews_media ON mini_reviews (tenant_id, media_id)");
         } else {
             $pdo->exec("
                 CREATE TABLE IF NOT EXISTS mini_reviews (

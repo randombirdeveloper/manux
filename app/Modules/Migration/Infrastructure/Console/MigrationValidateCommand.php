@@ -41,9 +41,9 @@ final class MigrationValidateCommand implements CommandInterface
 
             fwrite(STDOUT, "Validation Status: " . ($report->passed ? "PASSED" : "FAILED") . PHP_EOL);
             fwrite(STDOUT, "--- Checks ---" . PHP_EOL);
-            foreach ($report->checks as $check) {
-                $status = ($check['passed'] ?? false) ? '[OK]' : '[FAIL]';
-                fwrite(STDOUT, "  {$status} " . ($check['name'] ?? 'Check') . PHP_EOL);
+            foreach ($report->integrityChecks as $name => $passed) {
+                $status = $passed ? '[OK]' : '[FAIL]';
+                fwrite(STDOUT, "  {$status} {$name}" . PHP_EOL);
             }
 
             return $report->passed ? 0 : 1;

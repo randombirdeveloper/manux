@@ -76,6 +76,9 @@ final class AuthOAuthWebController
         try {
             $profile = $oauthProvider->fetchUserFromCode($code, $verifier !== '' ? $verifier : null);
             $user = $this->linker()->authenticate($provider, $profile, $currentUserId > 0 ? $currentUserId : null);
+            if ($user->isBanned()) {
+                return $this->loginRedirect();
+            }
 
             session_regenerate_id(true);
             $_SESSION['user_id'] = $user->id;

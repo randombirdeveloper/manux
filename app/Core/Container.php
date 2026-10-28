@@ -131,29 +131,22 @@ class Container implements ContainerInterface, ServiceBinderInterface, ScopedCon
         if ($this->lifetimeStore->has($id)) {
             return $this->lifetimeStore->get($id);
         }
-
         if ($this->lifetimeStore->hasScoped($id)) {
             return $this->lifetimeStore->getScoped($id);
         }
-
         $this->resolveDeferred($id);
-
         if (!$this->has($id)) {
             throw new EntryNotFoundException("No entry found for identifier: {$id}");
         }
-
         $this->validator->startResolving($id);
-
         try {
             $concrete = $this->registry->getConcrete($id);
             $object = $this->resolver->resolve($concrete, $this);
-
             if ($this->registry->isSingleton($id)) {
                 $this->lifetimeStore->set($id, $object);
             } elseif ($this->registry->isScoped($id)) {
                 $this->lifetimeStore->setScoped($id, $object);
             }
-
             return $object;
         } finally {
             $this->validator->finishResolving($id);
@@ -173,12 +166,7 @@ class Container implements ContainerInterface, ServiceBinderInterface, ScopedCon
         if ($this->hasBindingOrInstance($id)) {
             return true;
         }
-
-        if (class_exists($id)) {
-            return $this->resolver->canBuild($id, $this);
-        }
-
-        return false;
+        return class_exists($id) && $this->resolver->canBuild($id, $this);
     }
 
     public static function getCachePath(): string
@@ -254,13 +242,19 @@ class Container implements ContainerInterface, ServiceBinderInterface, ScopedCon
         return Path::base($relativePath);
     }
 
-    public function requireCapability(string $capability): void {}
+    public function requireCapability(string $capability): void
+    {
+    }
 
     private array $tags = [];
 
-    public function addContribution(ContributionEnvelope $contribution): void {}
+    public function addContribution(ContributionEnvelope $contribution): void
+    {
+    }
 
-    public function contribute(mixed $contribution): void {}
+    public function contribute(mixed $contribution): void
+    {
+    }
 
     public function tag(string $serviceId, string $tag, array $attributes = []): void
     {

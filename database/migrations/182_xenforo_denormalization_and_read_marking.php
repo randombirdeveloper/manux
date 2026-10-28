@@ -10,7 +10,6 @@ return new class () extends Migration {
     {
         if ($this->hasTable($pdo, 'threads')) {
             $threadColumns = [
-                'reply_count' => 'INTEGER NOT NULL DEFAULT 0',
                 'is_solved' => 'INTEGER NOT NULL DEFAULT 0',
                 'solution_post_id' => 'INTEGER NULL',
                 'thread_type' => "VARCHAR(32) NOT NULL DEFAULT 'discussion'",
@@ -39,17 +38,19 @@ return new class () extends Migration {
                 $this->addIndex($pdo, 'threads', 'idx_threads_cat_pinned_last_post', ['category_id', 'is_pinned', 'last_post_at']);
             }
 
-            if ($this->hasTable($pdo, 'posts')) {
-                try {
+            if ($this->hasTable($pdo, 'posts') && $this->hasColumn($pdo, 'posts', 'deleted_at')) {
+                if ($this->hasColumn($pdo, 'threads', 'reply_count')) {
                     $pdo->exec('UPDATE `threads` SET `reply_count` = COALESCE((SELECT CASE WHEN COUNT(*) > 1 THEN COUNT(*) - 1 ELSE 0 END FROM `posts` WHERE `posts`.`thread_id` = `threads`.`id` AND `posts`.`deleted_at` IS NULL), 0)');
-                    $pdo->exec('UPDATE `threads` SET `first_post_id` = (SELECT `id` FROM `posts` WHERE `posts`.`thread_id` = `threads`.`id` AND `posts`.`deleted_at` IS NULL ORDER BY `id` ASC LIMIT 1) WHERE `first_post_id` IS NULL');
+                }
+                $pdo->exec('UPDATE `threads` SET `first_post_id` = (SELECT `id` FROM `posts` WHERE `posts`.`thread_id` = `threads`.`id` AND `posts`.`deleted_at` IS NULL ORDER BY `id` ASC LIMIT 1) WHERE `first_post_id` IS NULL');
+                if ($this->hasColumn($pdo, 'posts', 'is_solution')) {
                     $pdo->exec('UPDATE `threads` SET `is_solved` = CASE WHEN EXISTS (SELECT 1 FROM `posts` WHERE `posts`.`thread_id` = `threads`.`id` AND `posts`.`is_solution` = 1 AND `posts`.`deleted_at` IS NULL) THEN 1 ELSE `is_solved` END');
                     $pdo->exec('UPDATE `threads` SET `solution_post_id` = (SELECT `id` FROM `posts` WHERE `posts`.`thread_id` = `threads`.`id` AND `posts`.`is_solution` = 1 AND `posts`.`deleted_at` IS NULL ORDER BY `id` DESC LIMIT 1) WHERE `solution_post_id` IS NULL');
-                    $pdo->exec('UPDATE `threads` SET `last_post_id` = (SELECT `id` FROM `posts` WHERE `posts`.`thread_id` = `threads`.`id` AND `posts`.`deleted_at` IS NULL ORDER BY `id` DESC LIMIT 1) WHERE `last_post_id` IS NULL');
-                    $pdo->exec('UPDATE `threads` SET `last_post_user_id` = (SELECT `user_id` FROM `posts` WHERE `posts`.`thread_id` = `threads`.`id` AND `posts`.`deleted_at` IS NULL ORDER BY `id` DESC LIMIT 1) WHERE `last_post_user_id` IS NULL');
+                }
+                $pdo->exec('UPDATE `threads` SET `last_post_id` = (SELECT `id` FROM `posts` WHERE `posts`.`thread_id` = `threads`.`id` AND `posts`.`deleted_at` IS NULL ORDER BY `id` DESC LIMIT 1) WHERE `last_post_id` IS NULL');
+                $pdo->exec('UPDATE `threads` SET `last_post_user_id` = (SELECT `user_id` FROM `posts` WHERE `posts`.`thread_id` = `threads`.`id` AND `posts`.`deleted_at` IS NULL ORDER BY `id` DESC LIMIT 1) WHERE `last_post_user_id` IS NULL');
+                if ($this->hasColumn($pdo, 'threads', 'last_post_at')) {
                     $pdo->exec('UPDATE `threads` SET `last_post_at` = COALESCE((SELECT `created_at` FROM `posts` WHERE `posts`.`thread_id` = `threads`.`id` AND `posts`.`deleted_at` IS NULL ORDER BY `id` DESC LIMIT 1), `updated_at`, `created_at`) WHERE `last_post_at` IS NULL');
-                } catch (\Throwable $e) {
-                    error_log($e->getMessage());
                 }
             }
         }
@@ -112,5 +113,49 @@ return new class () extends Migration {
     {
         $this->dropTableIfExists($pdo, 'thread_view_buffer');
         $this->dropTableIfExists($pdo, 'category_read_positions');
+
+        if ($this->hasTable($pdo, 'categories')) {
+            foreach ([
+                'link_url',
+                'last_post_username',
+                'last_post_user_id',
+                'last_post_at',
+                'last_post_id',
+                'last_thread_slug',
+                'last_thread_title',
+                'last_thread_id',
+                'posts_count',
+                'threads_count',
+                'node_type',
+            ] as $column) {
+                $this->dropColumn($pdo, 'categories', $column);
+            }
+        }
+
+        if ($this->hasTable($pdo, 'posts')) {
+            $this->dropIndex($pdo, 'posts', 'idx_posts_thread_position');
+            $this->dropColumn($pdo, 'posts', 'position');
+        }
+
+        if ($this->hasTable($pdo, 'threads')) {
+            $this->dropIndex($pdo, 'threads', 'idx_threads_cat_pinned_last_post');
+            $this->dropIndex($pdo, 'threads', 'idx_threads_type_deleted');
+            $this->dropIndex($pdo, 'threads', 'idx_threads_solved_deleted');
+
+            foreach ([
+                'last_post_username',
+                'last_post_user_id',
+                'last_post_id',
+                'first_post_id',
+                'custom_fields',
+                'suggestion_status',
+                'suggestion_votes',
+                'thread_type',
+                'solution_post_id',
+                'is_solved',
+            ] as $column) {
+                $this->dropColumn($pdo, 'threads', $column);
+            }
+        }
     }
 };

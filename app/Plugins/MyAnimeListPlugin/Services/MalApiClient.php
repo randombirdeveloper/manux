@@ -33,9 +33,18 @@ final class MalApiClient implements ExternalListProviderInterface
         $this->logger = $logger ?? ($c !== null && $c->has(LoggerInterface::class) ? $c->get(LoggerInterface::class) : null);
     }
 
-    public function getProviderKey(): string { return 'myanimelist'; }
-    public function getProviderName(): string { return (string)__('plugins.mal.provider_name'); }
-    public function getProfile(int $userId): ?MalProfile { return $this->profiles?->findByUserId($userId); }
+    public function getProviderKey(): string
+    {
+        return 'myanimelist';
+    }
+    public function getProviderName(): string
+    {
+        return (string)__('plugins.mal.provider_name');
+    }
+    public function getProfile(int $userId): ?MalProfile
+    {
+        return $this->profiles?->findByUserId($userId);
+    }
 
     public function linkAccount(int $userId, string $malUsername): ?MalProfile
     {
@@ -275,11 +284,12 @@ final class MalApiClient implements ExternalListProviderInterface
 
     private function updateRateLimits(mixed $response): void
     {
-        if (is_object($response) && method_exists($response, 'getHeader')) {
-            if (($l = $response->getHeader('x-ratelimit-limit')) !== null && $l !== '') { $this->rateLimitLimit = (int)$l; }
-            if (($r = $response->getHeader('x-ratelimit-remaining')) !== null && $r !== '') { $this->rateLimitRemaining = (int)$r; }
-            if (($s = $response->getHeader('x-ratelimit-reset')) !== null && $s !== '') { $this->rateLimitReset = (int)$s; }
-            if (($a = $response->getHeader('retry-after')) !== null && $a !== '') { $this->retryAfter = (int)$a; }
+        if (!is_object($response) || !method_exists($response, 'getHeader')) {
+            return;
         }
+        $this->rateLimitLimit = ($l = $response->getHeader('x-ratelimit-limit')) !== null && $l !== '' ? (int)$l : $this->rateLimitLimit;
+        $this->rateLimitRemaining = ($r = $response->getHeader('x-ratelimit-remaining')) !== null && $r !== '' ? (int)$r : $this->rateLimitRemaining;
+        $this->rateLimitReset = ($s = $response->getHeader('x-ratelimit-reset')) !== null && $s !== '' ? (int)$s : $this->rateLimitReset;
+        $this->retryAfter = ($a = $response->getHeader('retry-after')) !== null && $a !== '' ? (int)$a : $this->retryAfter;
     }
 }

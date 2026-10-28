@@ -25,5 +25,11 @@ return new class extends Migration {
 
     public function down(object $pdo): void
     {
+        if ($this->hasTable($pdo, 'posts')) {
+            $this->dropColumn($pdo, 'posts', 'version');
+            $this->dropColumn($pdo, 'posts', 'last_edited_by');
+            $this->dropColumn($pdo, 'posts', 'wiki_locked');
+            $this->dropColumn($pdo, 'posts', 'is_wiki');
+        }
     }
 };

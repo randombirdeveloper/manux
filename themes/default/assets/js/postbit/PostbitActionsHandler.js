@@ -121,7 +121,7 @@ export class PostbitActionsHandler {
       if (delThreadBtn) {
         e.preventDefault();
         const deleteUrl = delThreadBtn.dataset.deleteUrl || '';
-        const redirectUrl = delThreadBtn.dataset.redirectUrl || '/threads';
+        const redirectUrl = delThreadBtn.dataset.redirectUrl || '/';
         const confirmMsg = delThreadBtn.dataset.confirm || '';
         const confirmBtnText = delThreadBtn.dataset.swalConfirmText || '';
         const cancelBtnText = delThreadBtn.dataset.swalCancelText || '';

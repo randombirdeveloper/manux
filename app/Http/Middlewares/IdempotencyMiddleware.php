@@ -55,7 +55,7 @@ class IdempotencyMiddleware implements MiddlewareInterface
         $tenantId = (string)($request->getAttribute('tenant_id') ?: TenantContext::getTenantId() ?: 'default');
         $serverParams = $request->getServerParams();
         $remoteAddr = isset($serverParams['REMOTE_ADDR']) ? (string)$serverParams['REMOTE_ADDR'] : 'anonymous';
-        $principalId = (string)($request->getAttribute('user_id') ?: $remoteAddr);
+        $principalId = (string)($request->getAttribute('user_id') ?: $request->getAttribute('auth_user_id') ?: ($_SESSION['user_id'] ?? null) ?: $remoteAddr);
         $path = $request->getUri()->getPath();
 
         $scopeInput = implode(':', [$tenantId, $principalId, $method, $path, $idempotencyKey]);
@@ -93,11 +93,13 @@ class IdempotencyMiddleware implements MiddlewareInterface
         $response = $handler->handle($request);
 
         if ($response->getStatusCode() < 500) {
+            $headers = $response->getHeaders();
+            unset($headers['Set-Cookie'], $headers['set-cookie']);
             $this->store->complete(
                 $cacheKey,
                 [
                     'status' => $response->getStatusCode(),
-                    'headers' => $response->getHeaders(),
+                    'headers' => $headers,
                     'body' => (string)$response->getBody(),
                 ],
                 $this->ttl

@@ -142,7 +142,7 @@ final class WorkspaceSplitComponent extends AbstractComponent
         $activeSort = (string)($_GET['sort'] ?? ($slots['sort'] ?? ''));
         $activeStatus = (string)($_GET['status'] ?? ($slots['status'] ?? ''));
         $activeUnanswered = (string)($_GET['unanswered'] ?? ($slots['unanswered'] ?? ''));
-        $baseUrl = function_exists('route') ? route('threads.index') : '/threads';
+        $baseUrl = route('threads.index');
 
         return array_merge($p, $slots, [
             'props' => $p,
@@ -161,7 +161,7 @@ final class WorkspaceSplitComponent extends AbstractComponent
             'popular_url' => $baseUrl . '?sort=popular',
             'solved_url' => $baseUrl . '?status=solved',
             'unanswered_url' => $baseUrl . '?unanswered=1',
-            'create_url' => function_exists('route') ? route('threads.create') : '/threads/create',
+            'create_url' => route('threads.create'),
             'filter_all_label' => (string)__('theme.discussions.status_all'),
             'filter_popular_label' => (string)__('theme.sidebar_nav.popular'),
             'filter_solved_label' => (string)__('theme.discussions.status_solved'),

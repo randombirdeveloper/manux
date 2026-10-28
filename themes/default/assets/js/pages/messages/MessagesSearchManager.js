@@ -76,6 +76,16 @@ export class MessagesSearchManager {
               const uAvatar = u.avatar_url || '';
               const uInitials = (uName.slice(0, 2) || 'U').toUpperCase();
 
+              const escapeAttr = (str) => String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+              const safeName = escapeAttr(uName);
+              const safeInitials = escapeAttr(uInitials);
+              const safeAvatar = escapeAttr(uAvatar);
+
               const btn = document.createElement('button');
               btn.type = 'button';
               btn.className = 'dm-recipient-item';
@@ -84,14 +94,15 @@ export class MessagesSearchManager {
 
               btn.innerHTML = `
                 <div class="dm-avatar-wrap dm-avatar-wrap--sm user-avatar-wrap relative overflow-hidden inline-flex items-center justify-center" data-user-avatar>
-                  <div class="dm-avatar-initials avatar-fallback text-xs" data-avatar-fallback>${uInitials}</div>
-                  ${uAvatar ? `<img src="${uAvatar}" alt="${uName}" class="dm-avatar-img user-avatar-img opacity-0" data-avatar-img width="28" height="28" />` : ''}
+                  <div class="dm-avatar-initials avatar-fallback text-xs" data-avatar-fallback>${safeInitials}</div>
+                  ${safeAvatar ? `<img src="${safeAvatar}" alt="${safeName}" class="dm-avatar-img user-avatar-img opacity-0" data-avatar-img width="28" height="28" />` : ''}
                 </div>
-                <span class="font-medium text-sm">${uName}</span>
+                <span class="font-medium text-sm">${safeName}</span>
               `;
 
               btn.addEventListener('click', () => {
-                const existingConv = convList?.querySelector(`.dm-conv-item[data-username="${uName}"]`);
+                const escapedSelector = typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ? CSS.escape(uName) : safeName;
+                const existingConv = convList?.querySelector(`.dm-conv-item[data-username="${escapedSelector}"]`);
                 if (existingConv) {
                   existingConv.click();
                   return;

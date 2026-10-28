@@ -8,7 +8,7 @@
         {{ slot('layout.before_content') }}
     {% endblock %}
 
-    <main class="site-main" id="main-content" data-shell-section="shell-main" data-theme="{{ _theme.slug ?? 'default' }}">
+    <main class="site-main" id="main-content" data-shell-section="shell-main" data-theme-slug="{{ sanitize(_theme.slug ?? 'default') }}">
         {% block content %}
             {{ (content is defined and content is not empty) ? content : content() }}
         {% endblock %}

@@ -80,7 +80,7 @@ final class AttachmentService implements AttachmentServiceInterface
 
         $mime = $safeMimeMap[$ext];
         $hash = file_exists($tmpPath) ? hash_file('sha256', $tmpPath) : hash('sha256', uniqid('', true));
-        $savedFileName = $hash . ($ext !== '' ? ".{$ext}" : '');
+        $savedFileName = "{$hash}.{$ext}";
         $destination = "{$this->storageDir}/{$savedFileName}";
 
         if (file_exists($tmpPath)) {
@@ -103,7 +103,7 @@ final class AttachmentService implements AttachmentServiceInterface
         $attachment->mime_type = $mime;
         $attachment->file_hash = (string)$hash;
         $attachment->original_name = $originalName;
-        $attachment->extension = $ext !== '' ? $ext : null;
+        $attachment->extension = $ext;
         $attachment->is_image = str_starts_with($mime, 'image/') ? 1 : 0;
         $attachment->status = \App\Domain\Enums\AttachmentStatus::PENDING->value;
 

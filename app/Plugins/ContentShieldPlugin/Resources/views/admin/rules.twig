@@ -18,6 +18,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="lg:col-span-1">
             <form action="{{ sanitize(route('admin.content_shield.rules.store')) }}" method="POST" class="card p-5 rounded-2xl border border-white/10 bg-surface-elevated flex flex-col gap-4">
+                {{ csrf_field()|raw }}
                 <h3 class="text-sm font-semibold text-white m-0 flex items-center gap-2">
                     <i class="fa-solid fa-plus text-xs text-rose-400"></i>
                     <span>{{ sanitize(__('content_shield.add_rules_btn')) }}</span>
@@ -91,6 +92,8 @@
                                         </td>
                                         <td class="py-2.5 px-4 text-right">
                                             <form action="{{ sanitize(route('admin.content_shield.rules.delete', {'id': r.id})) }}" method="POST" class="inline" data-confirm="{{ sanitize(__('content_shield.delete_rule_title')) }}" {{ confirmation_dataset(route('admin.content_shield.rules.delete', {'id': r.id}), 'DELETE') }}>
+                                                {{ csrf_field()|raw }}
+                                                <input type="hidden" name="_method" value="DELETE" />
                                                 <button type="submit" class="btn btn--ghost btn--xs text-danger hover:text-red-400">
                                                     <i class="fa-solid fa-trash-can text-xs"></i>
                                                 </button>

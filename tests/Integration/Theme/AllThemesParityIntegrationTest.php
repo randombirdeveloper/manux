@@ -461,5 +461,3 @@ final class AllThemesParityIntegrationTest extends TestCase
         }
     }
 }
-
-

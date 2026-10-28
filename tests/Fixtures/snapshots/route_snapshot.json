@@ -4600,7 +4600,9 @@
         "prefix_href": "",
         "slug": "/admin/media/providers",
         "prefix_slug": "",
-        "middlewares": [],
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
         "permission": "media.manage",
         "plugin": "media-library"
     },
@@ -4627,7 +4629,9 @@
         "prefix_href": "",
         "slug": "/admin/media/templates",
         "prefix_slug": "",
-        "middlewares": [],
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
         "permission": "media.manage",
         "plugin": "media-library"
     },
@@ -4655,7 +4659,9 @@
         "prefix_href": "",
         "slug": "/admin/media/templates/{id}/review",
         "prefix_slug": "",
-        "middlewares": [],
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
         "permission": "media.manage",
         "plugin": "media-library"
     },

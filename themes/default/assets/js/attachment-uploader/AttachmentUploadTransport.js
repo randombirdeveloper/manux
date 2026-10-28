@@ -33,7 +33,15 @@ export function uploadSingleFile(file, options) {
     }
   };
 
+  const onAbortUpload = function () {
+    xhr.abort();
+    itemElement.remove();
+  };
+
   xhr.onload = function () {
+    if (removeBtn) {
+      removeBtn.removeEventListener('click', onAbortUpload);
+    }
     if (xhr.status >= 200 && xhr.status < 300) {
       try {
         const response = JSON.parse(xhr.responseText);
@@ -48,8 +56,13 @@ export function uploadSingleFile(file, options) {
             statusText.remove();
           }
 
-          if (attachmentData.is_image && attachmentData.thumbnail_url) {
-            thumbContainer.innerHTML = '<img class="attachment-thumb" src="' + attachmentData.thumbnail_url + '" alt="">';
+          if (attachmentData.is_image && attachmentData.thumbnail_url && thumbContainer) {
+            thumbContainer.textContent = '';
+            const thumbImg = document.createElement('img');
+            thumbImg.className = 'attachment-thumb';
+            thumbImg.src = String(attachmentData.thumbnail_url);
+            thumbImg.alt = '';
+            thumbContainer.appendChild(thumbImg);
           }
 
           const hiddenInput = document.createElement('input');
@@ -59,7 +72,9 @@ export function uploadSingleFile(file, options) {
           hiddenInput.setAttribute('data-attachment-input', attachmentData.id);
           itemElement.appendChild(hiddenInput);
 
-          bindRemoveButton(removeBtn, attachmentData.id, itemElement, uploadUrl, msgConfirmDelete);
+          if (removeBtn) {
+            bindRemoveButton(removeBtn, attachmentData.id, itemElement, uploadUrl, msgConfirmDelete);
+          }
           return;
         }
       } catch (e) {}
@@ -76,8 +91,7 @@ export function uploadSingleFile(file, options) {
 
   xhr.send(formData);
 
-  removeBtn.addEventListener('click', function () {
-    xhr.abort();
-    itemElement.remove();
-  }, { once: true });
+  if (removeBtn) {
+    removeBtn.addEventListener('click', onAbortUpload, { once: true });
+  }
 }

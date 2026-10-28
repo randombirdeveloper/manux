@@ -41,7 +41,9 @@ export const showSocialToast = (message, icon = 'success', scope = document) => 
     const toast = document.createElement('div');
     toast.className = `app-sleek-toast app-sleek-toast--${icon}`;
     const iconClass = icon === 'success' ? 'fa-check' : (icon === 'error' ? 'fa-triangle-exclamation' : 'fa-info');
-    toast.innerHTML = `<div class="app-sleek-toast__icon"><i class="fa-solid ${iconClass}"></i></div><div class="app-sleek-toast__msg">${finalMsg}</div>`;
+    toast.innerHTML = `<div class="app-sleek-toast__icon"><i class="fa-solid ${iconClass}"></i></div><div class="app-sleek-toast__msg"></div>`;
+    const msgEl = toast.querySelector('.app-sleek-toast__msg');
+    if (msgEl) msgEl.textContent = String(finalMsg);
     container.appendChild(toast);
     setTimeout(() => {
       toast.classList.add('is-hiding');

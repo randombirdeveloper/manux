@@ -52,7 +52,7 @@ class ClubService
         }
 
         $now = date('Y-m-d H:i:s');
-        $clubId = (int)$this->em->query('clubs')->insert([
+        $clubId = (int)$this->em->query('clubs')->insertGetId([
             'tenant_id' => $tenantId,
             'name' => $name,
             'slug' => $slug,

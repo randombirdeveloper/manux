@@ -114,5 +114,10 @@ return new class () extends Migration {
         $this->dropTableIfExists($pdo, 'permission_combinations');
         $this->dropTableIfExists($pdo, 'node_permissions');
         $this->dropTableIfExists($pdo, 'user_secondary_roles');
+
+        if ($this->hasTable($pdo, 'users')) {
+            $this->dropColumn($pdo, 'users', 'permission_combination_id');
+            $this->dropColumn($pdo, 'users', 'secondary_role_ids');
+        }
     }
 };

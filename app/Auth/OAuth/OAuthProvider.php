@@ -17,6 +17,7 @@ class OAuthProvider
     protected string $authorizeUrl;
     protected string $tokenUrl;
     protected string $userInfoUrl;
+    protected string $scope;
     protected HttpClientInterface $httpClient;
 
     public function __construct(array $config = [], ?HttpClientInterface $httpClient = null)
@@ -27,6 +28,7 @@ class OAuthProvider
         $this->authorizeUrl = $config['authorize_url'] ?? 'https://github.com/login/oauth/authorize';
         $this->tokenUrl = $config['token_url'] ?? 'https://github.com/login/oauth/access_token';
         $this->userInfoUrl = $config['user_info_url'] ?? 'https://api.github.com/user';
+        $this->scope = $config['scope'] ?? 'user:email';
         $this->httpClient = $httpClient ?? app(HttpClientInterface::class);
     }
 
@@ -35,7 +37,7 @@ class OAuthProvider
         $params = [
             'client_id' => $this->clientId,
             'redirect_uri' => $this->redirectUri,
-            'scope' => 'user:email',
+            'scope' => $this->scope,
             'state' => $state,
             'response_type' => 'code',
         ];
@@ -55,6 +57,7 @@ class OAuthProvider
         }
 
         $postData = [
+            'grant_type' => 'authorization_code',
             'client_id' => $this->clientId,
             'client_secret' => $this->clientSecret,
             'code' => $code,

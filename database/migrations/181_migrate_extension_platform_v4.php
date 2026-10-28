@@ -32,61 +32,52 @@ return new class () extends Migration {
 
         if ($this->hasTable($pdo, 'extension_states')) {
             foreach ($idMap as $oldId => $newId) {
-                try {
-                    $checkStmt = $pdo->prepare('SELECT COUNT(*) FROM extension_states WHERE extension_id = :new_id');
-                    $checkStmt->execute([':new_id' => $newId]);
-                    $exists = (int)$checkStmt->fetchColumn() > 0;
+                $checkStmt = $pdo->prepare('SELECT COUNT(*) FROM extension_states WHERE extension_id = :new_id');
+                $checkStmt->execute([':new_id' => $newId]);
+                $exists = (int)$checkStmt->fetchColumn() > 0;
 
-                    if (!$exists) {
-                        $updateStmt = $pdo->prepare('UPDATE extension_states SET extension_id = :new_id WHERE extension_id = :old_id');
-                        $updateStmt->execute([':new_id' => $newId, ':old_id' => $oldId]);
-                    } else {
-                        $deleteStmt = $pdo->prepare('DELETE FROM extension_states WHERE extension_id = :old_id');
-                        $deleteStmt->execute([':old_id' => $oldId]);
-                    }
-                } catch (\Throwable) {
+                if (!$exists) {
+                    $updateStmt = $pdo->prepare('UPDATE extension_states SET extension_id = :new_id WHERE extension_id = :old_id');
+                    $updateStmt->execute([':new_id' => $newId, ':old_id' => $oldId]);
+                } else {
+                    $deleteStmt = $pdo->prepare('DELETE FROM extension_states WHERE extension_id = :old_id');
+                    $deleteStmt->execute([':old_id' => $oldId]);
                 }
             }
         }
 
-        if ($this->hasTable($pdo, 'settings')) {
-            try {
-                $stmt = $pdo->prepare("SELECT value FROM settings WHERE `key` = 'disabled_plugins' LIMIT 1");
-                $stmt->execute();
-                $val = $stmt->fetchColumn();
-                if ($val !== false && is_string($val)) {
-                    $disabled = json_decode($val, true);
-                    if (is_array($disabled)) {
-                        foreach ($disabled as $pluginId) {
-                            $mappedId = $idMap[$pluginId] ?? str_replace('-', '_', strtolower((string)$pluginId));
-                            try {
-                                $upsert = $pdo->prepare('SELECT COUNT(*) FROM extension_states WHERE scope_key = :scope AND extension_id = :ext_id');
-                                $upsert->execute([':scope' => 'global', ':ext_id' => $mappedId]);
-                                if ((int)$upsert->fetchColumn() === 0) {
-                                    $ins = $pdo->prepare('INSERT INTO extension_states (scope_key, extension_id, enabled, updated_at) VALUES (:scope, :ext_id, 0, :now)');
-                                    $ins->execute([':scope' => 'global', ':ext_id' => $mappedId, ':now' => $now]);
-                                } else {
-                                    $upd = $pdo->prepare('UPDATE extension_states SET enabled = 0, updated_at = :now WHERE scope_key = :scope AND extension_id = :ext_id');
-                                    $upd->execute([':now' => $now, ':scope' => 'global', ':ext_id' => $mappedId]);
-                                }
-                            } catch (\Throwable) {
-                            }
+        if ($this->hasTable($pdo, 'settings') && $this->hasColumn($pdo, 'settings', 'key') && $this->hasColumn($pdo, 'settings', 'value')) {
+            $stmt = $pdo->prepare("SELECT value FROM settings WHERE `key` = 'disabled_plugins' LIMIT 1");
+            $stmt->execute();
+            $val = $stmt->fetchColumn();
+            if ($val !== false && is_string($val) && $this->hasTable($pdo, 'extension_states')) {
+                $disabled = json_decode($val, true);
+                if (is_array($disabled)) {
+                    foreach ($disabled as $pluginId) {
+                        $mappedId = $idMap[$pluginId] ?? str_replace('-', '_', strtolower((string)$pluginId));
+                        $upsert = $pdo->prepare('SELECT COUNT(*) FROM extension_states WHERE scope_key = :scope AND extension_id = :ext_id');
+                        $upsert->execute([':scope' => 'global', ':ext_id' => $mappedId]);
+                        if ((int)$upsert->fetchColumn() === 0) {
+                            $ins = $pdo->prepare('INSERT INTO extension_states (scope_key, extension_id, enabled, updated_at) VALUES (:scope, :ext_id, 0, :now)');
+                            $ins->execute([':scope' => 'global', ':ext_id' => $mappedId, ':now' => $now]);
+                        } else {
+                            $upd = $pdo->prepare('UPDATE extension_states SET enabled = 0, updated_at = :now WHERE scope_key = :scope AND extension_id = :ext_id');
+                            $upd->execute([':now' => $now, ':scope' => 'global', ':ext_id' => $mappedId]);
                         }
                     }
                 }
+            }
 
-                $themeStmt = $pdo->prepare("SELECT value FROM settings WHERE `key` = 'active_theme' OR `key` = 'theme' ORDER BY `key` ASC LIMIT 1");
-                $themeStmt->execute();
-                $themeVal = $themeStmt->fetchColumn();
-                $selectedTheme = ($themeVal !== false && is_string($themeVal) && trim($themeVal) !== '') ? trim($themeVal) : 'default';
+            $themeStmt = $pdo->prepare("SELECT value FROM settings WHERE `key` = 'active_theme' OR `key` = 'theme' ORDER BY `key` ASC LIMIT 1");
+            $themeStmt->execute();
+            $themeVal = $themeStmt->fetchColumn();
+            $selectedTheme = ($themeVal !== false && is_string($themeVal) && trim($themeVal) !== '') ? trim($themeVal) : 'default';
 
-                $selCheck = $pdo->prepare('SELECT COUNT(*) FROM extension_selections WHERE scope_key = :scope AND selection_type = :type');
-                $selCheck->execute([':scope' => 'global', ':type' => 'theme']);
-                if ((int)$selCheck->fetchColumn() === 0) {
-                    $insTheme = $pdo->prepare('INSERT INTO extension_selections (scope_key, selection_type, extension_id, updated_at) VALUES (:scope, :type, :ext_id, :now)');
-                    $insTheme->execute([':scope' => 'global', ':type' => 'theme', ':ext_id' => $selectedTheme, ':now' => $now]);
-                }
-            } catch (\Throwable) {
+            $selCheck = $pdo->prepare('SELECT COUNT(*) FROM extension_selections WHERE scope_key = :scope AND selection_type = :type');
+            $selCheck->execute([':scope' => 'global', ':type' => 'theme']);
+            if ((int)$selCheck->fetchColumn() === 0) {
+                $insTheme = $pdo->prepare('INSERT INTO extension_selections (scope_key, selection_type, extension_id, updated_at) VALUES (:scope, :type, :ext_id, :now)');
+                $insTheme->execute([':scope' => 'global', ':type' => 'theme', ':ext_id' => $selectedTheme, ':now' => $now]);
             }
         }
     }

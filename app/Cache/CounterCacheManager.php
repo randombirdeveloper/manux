@@ -78,9 +78,10 @@ final class CounterCacheManager
         $flushedCount = 0;
         foreach ($this->buffer as $entityType => $entries) {
             foreach ($entries as $entityId => $delta) {
-                if ($delta > 0) {
-                    $persister($entityType, $entityId, $delta);
-                    $flushedCount += $delta;
+                $intDelta = (int)$delta;
+                if ($intDelta !== 0) {
+                    $persister($entityType, $entityId, $intDelta);
+                    $flushedCount += (int)abs($intDelta);
                 }
             }
         }
@@ -99,10 +100,8 @@ final class CounterCacheManager
         $tableColumnMap = [
             'thread_views' => ['table' => 'threads', 'column' => 'views', 'key' => 'id'],
             'thread_posts' => ['table' => 'threads', 'column' => 'reply_count', 'key' => 'id'],
-            'category_threads' => ['table' => 'categories', 'column' => 'thread_count', 'key' => 'id'],
-            'category_posts' => ['table' => 'categories', 'column' => 'post_count', 'key' => 'id'],
-            'user_posts' => ['table' => 'users', 'column' => 'post_count', 'key' => 'id'],
-            'user_threads' => ['table' => 'users', 'column' => 'thread_count', 'key' => 'id'],
+            'category_threads' => ['table' => 'categories', 'column' => 'threads_count', 'key' => 'id'],
+            'category_posts' => ['table' => 'categories', 'column' => 'posts_count', 'key' => 'id'],
         ];
 
         $totalFlushed = 0;
@@ -118,12 +117,20 @@ final class CounterCacheManager
             $keyCol = $meta['key'];
 
             foreach ($entries as $entityId => $delta) {
-                if ($delta > 0) {
+                $intDelta = (int)$delta;
+                if ($intDelta > 0) {
                     (new \App\Database\Query\QueryBuilder($conn))
                         ->table($table)
                         ->where($keyCol, $entityId)
-                        ->increment($column, $delta);
-                    $totalFlushed += $delta;
+                        ->increment($column, $intDelta);
+                    $totalFlushed += $intDelta;
+                } elseif ($intDelta < 0) {
+                    $absDelta = (int)abs($intDelta);
+                    (new \App\Database\Query\QueryBuilder($conn))
+                        ->table($table)
+                        ->where($keyCol, $entityId)
+                        ->decrement($column, $absDelta);
+                    $totalFlushed += $absDelta;
                 }
             }
         }

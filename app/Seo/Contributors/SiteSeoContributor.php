@@ -51,7 +51,7 @@ final class SiteSeoContributor implements SeoMetadataContributorInterface
         }
 
         if (($context->routeName === 'forum.index' || $context->routeName === 'home' || $context->requestPath === '/') && $metadata->structuredData === null) {
-            $searchUrl = (function_exists('route') ? route('search.results') : ($context->baseUrl . '/search')) . '?q={search_term_string}';
+            $searchUrl = route('search.results') . '?q={search_term_string}';
             $metadata->structuredData = $this->structuredDataBuilder->buildWebSite($siteName, $context->baseUrl, $searchUrl);
         }
     }

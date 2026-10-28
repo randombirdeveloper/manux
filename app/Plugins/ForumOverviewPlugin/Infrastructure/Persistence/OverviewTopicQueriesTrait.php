@@ -33,9 +33,20 @@ trait OverviewTopicQueriesTrait
                     $j->on('c.id', '=', 't.category_id')->whereNull('c.deleted_at');
                 }, 'c')
                 ->select(
-                    't.id', 't.title', 't.slug', 't.views', 't.created_at', 't.user_id', 't.content AS _has_op',
-                    'u.username AS author_name', 'u.username', 'u.avatar AS author_avatar',
-                    'c.id AS category_id', 'c.name AS category_name', 'c.slug AS category_slug', 'c.icon AS category_icon'
+                    't.id',
+                    't.title',
+                    't.slug',
+                    't.views',
+                    't.created_at',
+                    't.user_id',
+                    't.content AS _has_op',
+                    'u.username AS author_name',
+                    'u.username',
+                    'u.avatar AS author_avatar',
+                    'c.id AS category_id',
+                    'c.name AS category_name',
+                    'c.slug AS category_slug',
+                    'c.icon AS category_icon'
                 )
                 ->selectSub($subQuery, 'reply_count')
                 ->whereNull('t.deleted_at');
@@ -92,9 +103,20 @@ trait OverviewTopicQueriesTrait
                     $j->on('c.id', '=', 't.category_id')->whereNull('c.deleted_at');
                 }, 'c')
                 ->select(
-                    't.id', 't.title', 't.slug', 't.views', 't.created_at', 't.user_id', 't.content AS _has_op',
-                    'u.username AS author_name', 'u.username', 'u.avatar AS author_avatar',
-                    'c.id AS category_id', 'c.name AS category_name', 'c.slug AS category_slug', 'c.icon AS category_icon'
+                    't.id',
+                    't.title',
+                    't.slug',
+                    't.views',
+                    't.created_at',
+                    't.user_id',
+                    't.content AS _has_op',
+                    'u.username AS author_name',
+                    'u.username',
+                    'u.avatar AS author_avatar',
+                    'c.id AS category_id',
+                    'c.name AS category_name',
+                    'c.slug AS category_slug',
+                    'c.icon AS category_icon'
                 )
                 ->selectSub($subReply, 'reply_count')
                 ->selectSubCoalesce($subLastActive, 't.created_at', 'last_active_at')

@@ -243,7 +243,14 @@
                 var title = 'Spoiler';
                 if (attrs) {
                     var titleMatch = attrs.match(/title="([^"]+)"/i);
-                    if (titleMatch) title = titleMatch[1];
+                    if (titleMatch) {
+                        title = titleMatch[1]
+                            .replace(/&/g, '&amp;')
+                            .replace(/</g, '&lt;')
+                            .replace(/>/g, '&gt;')
+                            .replace(/"/g, '&quot;')
+                            .replace(/'/g, '&#39;');
+                    }
                 }
                 return '<details class="spoiler-widget spoiler-widget--collapse" data-spoiler="collapse"><summary class="spoiler-widget__summary"><span class="spoiler-widget__icon-wrap"><i class="fa-solid fa-eye-slash spoiler-widget__icon"></i></span><span class="spoiler-widget__title">' + title + '</span><i class="fa-solid fa-chevron-down spoiler-widget__arrow"></i></summary><div class="spoiler-widget__body">' + inner + '</div></details>';
             });
@@ -258,6 +265,15 @@
             const sanitized = sanitizeEditorMarkup(markup);
             const processedMarkup = transformSpoilersForPreview(sanitized);
             const previewDocument = new DOMParser().parseFromString(processedMarkup, 'text/html');
+            previewDocument.querySelectorAll('script, iframe, object, embed, style, link, meta, base, form, svg, math').forEach(el => el.remove());
+            previewDocument.querySelectorAll('*').forEach(el => {
+                Array.from(el.attributes).forEach(attr => {
+                    const val = attr.value.replace(/[\u0000-\u0020]+/g, '').toLowerCase();
+                    if (attr.name.toLowerCase().startsWith('on') || val.startsWith('javascript:') || val.startsWith('vbscript:') || val.startsWith('data:text/html')) {
+                        el.removeAttribute(attr.name);
+                    }
+                });
+            });
             previewContent.replaceChildren(...Array.from(previewDocument.body.childNodes).map(node => document.importNode(node, true)));
             if (window.SpoilerPlugin && typeof window.SpoilerPlugin.initViewer === 'function') {
                 window.SpoilerPlugin.initViewer(previewContent);

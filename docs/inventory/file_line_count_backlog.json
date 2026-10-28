@@ -1,7 +1,7 @@
 {
     "threshold": 300,
-    "files_scanned": 3443,
-    "total_lines": 294043,
+    "files_scanned": 3444,
+    "total_lines": 294573,
     "backlog_count": 23,
     "backlog": [
         {

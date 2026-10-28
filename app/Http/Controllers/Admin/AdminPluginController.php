@@ -85,29 +85,7 @@ class AdminPluginController extends AbstractAdminController
     public function add(Psr7Request $request): Psr7Response
     {
         if ($request->getMethod() === 'POST') {
-            $files = $_FILES;
-            if (!empty($files)) {
-                $targetFile = null;
-                foreach ($files as $file) {
-                    $tmp = is_array($file['tmp_name']) ? (string)$file['tmp_name'][0] : (string)($file['tmp_name'] ?? '');
-                    if ($tmp !== '' && is_uploaded_file($tmp)) {
-                        $targetFile = $tmp;
-                        break;
-                    }
-                }
-                if ($targetFile !== null) {
-                    try {
-                        $this->packageInstaller->installFromZip($targetFile);
-                        $this->flashSuccess($this->trans('admin.common.success'));
-                        return $this->redirect(route('admin.plugins'));
-                    } catch (Throwable $e) {
-                        $this->flashError($e->getMessage());
-                        return $this->redirect(route('admin.plugins.add'));
-                    }
-                }
-            }
-            $this->flashSuccess($this->trans('admin.common.success'));
-            return $this->redirect(route('admin.plugins'));
+            return $this->store($request);
         }
 
         return $this->render('admin/plugins/add', [
@@ -118,6 +96,27 @@ class AdminPluginController extends AbstractAdminController
 
     public function store(Psr7Request $request): Psr7Response
     {
+        $files = $_FILES;
+        if (!empty($files)) {
+            $targetFile = null;
+            foreach ($files as $file) {
+                $tmp = is_array($file['tmp_name']) ? (string)$file['tmp_name'][0] : (string)($file['tmp_name'] ?? '');
+                if ($tmp !== '' && is_uploaded_file($tmp)) {
+                    $targetFile = $tmp;
+                    break;
+                }
+            }
+            if ($targetFile !== null) {
+                try {
+                    $this->packageInstaller->installFromZip($targetFile);
+                    $this->flashSuccess($this->trans('admin.common.success'));
+                    return $this->redirect(route('admin.plugins'));
+                } catch (Throwable $e) {
+                    $this->flashError($e->getMessage());
+                    return $this->redirect(route('admin.plugins.add'));
+                }
+            }
+        }
         $this->flashSuccess($this->trans('admin.common.success'));
         return $this->redirect(route('admin.plugins'));
     }
@@ -180,8 +179,10 @@ class AdminPluginController extends AbstractAdminController
             $pluginId = urldecode((string)$id);
             if ($action === 'enable') {
                 $this->pluginService->enablePlugin($pluginId);
-            } elseif ($action === 'disable' || $action === 'uninstall') {
+            } elseif ($action === 'disable') {
                 $this->pluginService->disablePlugin($pluginId);
+            } elseif ($action === 'uninstall') {
+                $this->pluginService->uninstallPlugin($pluginId);
             }
         }
 

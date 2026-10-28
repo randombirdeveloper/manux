@@ -33,7 +33,7 @@ class AdminImpersonationController extends AbstractAdminController
 
         if ($started) {
             $this->flashSuccess($this->trans('admin.modules.members.impersonation_started'));
-            return $this->redirect(route('home'));
+            return $this->redirect(route('forum.index'));
         }
 
         $this->flashError($this->trans('admin.common.error'));
@@ -50,6 +50,6 @@ class AdminImpersonationController extends AbstractAdminController
             return $this->redirect(route('admin.members'));
         }
 
-        return $this->redirect(route('home'));
+        return $this->redirect(route('forum.index'));
     }
 }

@@ -84,9 +84,6 @@ final class DatabaseAdvancedPollRepository
                 return true;
             }
             $currentRep = (int)$row['reputation'];
-            if ($currentRep === 0) {
-                return true;
-            }
             if ($currentRep < $points) {
                 return false;
             }

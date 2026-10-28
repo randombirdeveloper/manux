@@ -99,7 +99,7 @@ final class EmbedProviderRegistry implements EmbedProviderRegistryInterface
         $kind = strtolower(trim((string)($attributes['kind'] ?? 'video')));
         $title = trim((string)($attributes['title'] ?? ''));
 
-        if ($provider === '' || $id === '' || !in_array($provider, self::SUPPORTED_PROVIDERS, true)) {
+        if ($provider === '' || $id === '' || !in_array($provider, self::SUPPORTED_PROVIDERS, true) || !preg_match('/^[a-zA-Z0-9_-]{1,64}$/', $id)) {
             return null;
         }
 
@@ -243,7 +243,8 @@ final class EmbedProviderRegistry implements EmbedProviderRegistryInterface
         $id = XssFilter::escape($descriptor->id);
         $kind = XssFilter::escape($descriptor->kind);
         $title = XssFilter::escape($descriptor->title !== '' ? $descriptor->title : (string)__('plugins.rich_editor.twitch_stream'));
-        $host = parse_url((string)($_SERVER['HTTP_HOST'] ?? 'localhost'), PHP_URL_HOST) ?: 'localhost';
+        $rawHost = (string)($_SERVER['HTTP_HOST'] ?? 'localhost');
+        $host = parse_url(str_contains($rawHost, '://') ? $rawHost : 'http://' . $rawHost, PHP_URL_HOST) ?: 'localhost';
         $embedSrc = match ($descriptor->kind) {
             'clip' => 'https://clips.twitch.tv/embed?clip=' . $id . '&parent=' . urlencode((string)$host) . '&autoplay=true',
             'channel' => 'https://player.twitch.tv/?channel=' . $id . '&parent=' . urlencode((string)$host) . '&autoplay=true',

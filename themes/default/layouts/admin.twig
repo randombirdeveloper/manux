@@ -36,11 +36,13 @@
                 {{ file_include(headerPartial, _context) }}
             </div>
             <main class="admin-main-content" id="main-content" tabindex="-1" data-admin-route="{{ sanitize(activeRouteName) }}" data-admin-spa-content="true">
-                {% if (swalSuccess is not empty) %}
-                    <div data-swal-type="success" data-swal-toast="true" data-swal-title="{{ sanitize(__('admin.common.success')) }}" data-swal-text="{{ sanitize(swalSuccess) }}" class="hidden"></div>
+                {% set resolvedSwalSuccess = swalSuccess ?? (flash ? flash.get('success') : null) %}
+                {% set resolvedSwalError = swalError ?? (flash ? flash.get('error') : null) %}
+                {% if (resolvedSwalSuccess is not empty) %}
+                    <div data-swal-type="success" data-swal-toast="true" data-swal-title="{{ sanitize(__('admin.common.success')) }}" data-swal-text="{{ sanitize(resolvedSwalSuccess) }}" class="hidden"></div>
                 {% endif %}
-                {% if (swalError is not empty) %}
-                    <div data-swal-type="error" data-swal-title="{{ sanitize(__('admin.common.error')) }}" data-swal-text="{{ sanitize(swalError) }}" class="hidden"></div>
+                {% if (resolvedSwalError is not empty) %}
+                    <div data-swal-type="error" data-swal-title="{{ sanitize(__('admin.common.error')) }}" data-swal-text="{{ sanitize(resolvedSwalError) }}" class="hidden"></div>
                 {% endif %}
                 {{ breadcrumb_render(activeRouteName) }}
                 {{ render_content() }}

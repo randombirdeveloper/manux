@@ -16,8 +16,7 @@ class ThemeCompiler
         ?ThemeCustomizer $customizer = null,
         ?string $distPath = null,
         ?\App\View\ThemeManager $themeManager = null
-    )
-    {
+    ) {
         $this->customizer = $customizer ?? new ThemeCustomizer();
         $this->distPath = $distPath ?? \App\Core\Path::public('assets/css');
         $this->themeManager = $themeManager ?? new \App\View\ThemeManager();

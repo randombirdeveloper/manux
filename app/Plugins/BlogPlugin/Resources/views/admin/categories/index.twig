@@ -27,6 +27,7 @@
                                     </div>
                                     <div class="flex items-center gap-2">
                                         <form action="{{ sanitize(route('admin.blog.categories.delete')) }}" method="POST" class="inline">
+                                            {{ csrf_field()|raw }}
                                             <input type="hidden" name="_method" value="DELETE" />
                                             <input type="hidden" name="id" value="{{ cat.getId() }}" />
                                             <button type="submit" class="btn btn--danger btn--xs" data-confirm="{{ sanitize(__('blog.admin.confirm_delete')) }}">
@@ -48,6 +49,7 @@
                 <h2 class="admin-card__title">{{ sanitize(__('blog.admin.save')) }} {{ sanitize(__('blog.admin.categories')) }}</h2>
             </div>
             <form action="{{ sanitize(route('admin.blog.categories.save')) }}" method="POST" class="p-4 space-y-4">
+                {{ csrf_field()|raw }}
                 <div>
                     <label for="cat_name" class="admin-form-label">{{ sanitize(__('blog.admin.category_name')) }} *</label>
                     <input type="text" name="name" id="cat_name" required class="admin-form-input" />

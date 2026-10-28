@@ -50,6 +50,8 @@ class AdminPrivateMessageController extends AbstractAdminController
             $tableBuilder->addRow($m);
         }
 
+        $tableBuilder->enablePagination($perPage, $page, (int)($result['total'] ?? count($messages)));
+
         return $this->render('admin/private-messages/index', [
             'pageTitle' => $this->trans('admin.modules.private_messages.title'),
             'activeRoute' => 'private_messages',
@@ -70,7 +72,7 @@ class AdminPrivateMessageController extends AbstractAdminController
             $adminId = (int)($request->getAttribute('auth_user_id') ?? $_SESSION['admin_user_id'] ?? $_SESSION['user_id'] ?? 0);
             (new \App\Security\AuditLogger())->log('admin.private_message.viewed', $adminId > 0 ? $adminId : null, [
                 'message_id' => (int)$msg->id,
-                'sender_id' => (int)($msg->sender_id ?? 0),
+                'sender_id' => (int)$msg->sender_id,
             ]);
         } catch (\Throwable $e) {
             unset($e);

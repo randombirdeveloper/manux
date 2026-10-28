@@ -69,7 +69,7 @@ export class TierMediaSearchModal {
             const titleStr = item.titleRomaji || item.title || '';
             const safeTitle = TierMediaSearchModal.escapeHtml(titleStr);
             const coverUrl = item.coverImage || '/themes/default/assets/images/placeholder-cover.jpg';
-            const safeCover = encodeURI(coverUrl);
+            const safeCover = TierMediaSearchModal.escapeHtml(encodeURI(coverUrl));
             card.innerHTML = `
               <div class="media-card__cover-wrap">
                 <img src="${safeCover}" alt="${safeTitle}" class="media-card__cover" loading="lazy" />
@@ -108,10 +108,12 @@ export class TierMediaSearchModal {
     const importUrl = this.editor?.dataset?.importUrl || '';
     if (!importUrl) return;
 
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
     fetch(importUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'X-CSRF-TOKEN': csrfToken,
       },
       body: JSON.stringify({
         provider: itemDTO.provider,

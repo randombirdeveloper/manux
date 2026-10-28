@@ -270,4 +270,3 @@ return  [
     'plugin' => null,
   ],
 ];
-

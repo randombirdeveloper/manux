@@ -265,9 +265,9 @@ final class ManuxCommunitySeeder extends Seeder
                 'kitsu_url' => 'https://kitsu.app/' . $type . '/' . $kitsuId,
                 'anilist_url' => $anilistId !== null ? 'https://anilist.co/' . $type . '/' . $anilistId : null,
             ];
-            $stmt->execute(['tenant_id'=>self::TENANT,'type'=>$type,'format'=>$format,'status'=>'finished','season_year'=>$year,'title'=>$title,'title_english'=>$title,'cover'=>$cover,'banner'=>$banner,'episodes'=>$type === 'anime' ? $progress : null,'chapters'=>$type === 'manga' ? $progress : null,'average_score'=>$score,'popularity'=>$rank,'mal_id'=>$malId,'kitsu_id'=>$kitsuId,'anilist_id'=>$anilistId,'extra_meta'=>json_encode($extraMeta, JSON_UNESCAPED_SLASHES),'created_at'=>$now,'updated_at'=>$now]);
+            $stmt->execute(['tenant_id' => self::TENANT,'type' => $type,'format' => $format,'status' => 'finished','season_year' => $year,'title' => $title,'title_english' => $title,'cover' => $cover,'banner' => $banner,'episodes' => $type === 'anime' ? $progress : null,'chapters' => $type === 'manga' ? $progress : null,'average_score' => $score,'popularity' => $rank,'mal_id' => $malId,'kitsu_id' => $kitsuId,'anilist_id' => $anilistId,'extra_meta' => json_encode($extraMeta, JSON_UNESCAPED_SLASHES),'created_at' => $now,'updated_at' => $now]);
             $idStmt = $pdo->prepare('SELECT id FROM media_items WHERE kitsu_id=:kitsu_id AND type=:type LIMIT 1');
-            $idStmt->execute(['kitsu_id'=>$kitsuId,'type'=>$type]);
+            $idStmt->execute(['kitsu_id' => $kitsuId,'type' => $type]);
             $ids[$type][$kitsuId] = (int)$idStmt->fetchColumn();
         }
         $this->seedMediaLists($pdo, $adminId, $ids, $now);
@@ -288,19 +288,19 @@ final class ManuxCommunitySeeder extends Seeder
             $coverRow = $pdo->query('SELECT cover_image FROM media_items WHERE id=' . (int)$entryIds[0])->fetch(PDO::FETCH_ASSOC);
             $title = $this->localized($titleKey);
             $description = $this->localized($descriptionKey);
-            $listStmt->execute(['tenant_id'=>self::TENANT,'user_id'=>$adminId,'title'=>$title,'slug'=>$slug,'description'=>$description,'visibility'=>'public','entries_count'=>count($entryIds),'cover_image_path'=>null,'cover_entry_id'=>$entryIds[0],'created_at'=>$now,'updated_at'=>$now]);
+            $listStmt->execute(['tenant_id' => self::TENANT,'user_id' => $adminId,'title' => $title,'slug' => $slug,'description' => $description,'visibility' => 'public','entries_count' => count($entryIds),'cover_image_path' => null,'cover_entry_id' => $entryIds[0],'created_at' => $now,'updated_at' => $now]);
             $listId = (int)$pdo->lastInsertId();
             foreach ($entryIds as $position => $mediaId) {
-                $itemStmt->execute(['list_id'=>$listId,'media_item_id'=>$mediaId,'position'=>$position + 1,'notes'=>null,'created_at'=>$now]);
+                $itemStmt->execute(['list_id' => $listId,'media_item_id' => $mediaId,'position' => $position + 1,'notes' => null,'created_at' => $now]);
             }
-            $projectionStmt->execute(['tenant_id'=>self::TENANT,'list_kind'=>'collection','list_id'=>$listId,'owner_user_id'=>$adminId,'title'=>$title,'slug'=>$slug,'description'=>$description,'visibility'=>'public','cover_image_path'=>$coverRow['cover_image'] ?? null,'cover_entry_id'=>$entryIds[0],'entries_count'=>count($entryIds),'anime_count'=>$type === 'anime' ? count($entryIds) : 0,'manga_count'=>$type === 'manga' ? count($entryIds) : 0,'created_at'=>$now,'updated_at'=>$now]);
+            $projectionStmt->execute(['tenant_id' => self::TENANT,'list_kind' => 'collection','list_id' => $listId,'owner_user_id' => $adminId,'title' => $title,'slug' => $slug,'description' => $description,'visibility' => 'public','cover_image_path' => $coverRow['cover_image'] ?? null,'cover_entry_id' => $entryIds[0],'entries_count' => count($entryIds),'anime_count' => $type === 'anime' ? count($entryIds) : 0,'manga_count' => $type === 'manga' ? count($entryIds) : 0,'created_at' => $now,'updated_at' => $now]);
         }
 
         $tierDefinitions = [
             ['anime','populer-anime-tier-listesi','manux_seed.lists.anime_tier_title','manux_seed.lists.anime_tier_description', [['41370','42765','6448'],['10740','3936','1555'],['1376','1415','11209'],['3532','11','244']]],
             ['manga','populer-manhwa-manga-tier-listesi','manux_seed.lists.manga_tier_title','manux_seed.lists.manga_tier_description', [['60854','54114','56452'],['56632','54597','58485'],['54688','25436','57618'],['23815','58010','56166','54173']]],
         ];
-        $tierRows = [['id'=>'s','label'=>'S','color'=>'#ff7f7f'],['id'=>'a','label'=>'A','color'=>'#ffbf7f'],['id'=>'b','label'=>'B','color'=>'#ffff7f'],['id'=>'c','label'=>'C','color'=>'#7fff7f']];
+        $tierRows = [['id' => 's','label' => 'S','color' => '#ff7f7f'],['id' => 'a','label' => 'A','color' => '#ffbf7f'],['id' => 'b','label' => 'B','color' => '#ffff7f'],['id' => 'c','label' => 'C','color' => '#7fff7f']];
         $templateStmt = $pdo->prepare('INSERT INTO media_tier_templates (tenant_id,created_by,title,slug,description,category,default_tiers_json,entry_pool_json,status,approved_by,approved_at,usage_count,created_at,updated_at) VALUES (:tenant_id,:created_by,:title,:slug,:description,:category,:tiers,:pool,:status,:approved_by,:approved_at,1,:created_at,:updated_at)');
         $tierStmt = $pdo->prepare('INSERT INTO media_tier_lists (tenant_id,user_id,template_id,title,slug,description,visibility,cover_image_path,cover_entry_id,tiers_json,created_at,updated_at) VALUES (:tenant_id,:user_id,:template_id,:title,:slug,:description,:visibility,:cover_image_path,:cover_entry_id,:tiers_json,:created_at,:updated_at)');
         foreach ($tierDefinitions as [$type,$slug,$titleKey,$descriptionKey,$groups]) {
@@ -313,12 +313,12 @@ final class ManuxCommunitySeeder extends Seeder
             }
             $title = $this->localized($titleKey);
             $description = $this->localized($descriptionKey);
-            $templateStmt->execute(['tenant_id'=>self::TENANT,'created_by'=>$adminId,'title'=>$title,'slug'=>$slug . '-sablon','description'=>$description,'category'=>$type,'tiers'=>json_encode($tierRows, JSON_UNESCAPED_UNICODE),'pool'=>json_encode($pool),'status'=>'approved','approved_by'=>$adminId,'approved_at'=>$now,'created_at'=>$now,'updated_at'=>$now]);
+            $templateStmt->execute(['tenant_id' => self::TENANT,'created_by' => $adminId,'title' => $title,'slug' => $slug . '-sablon','description' => $description,'category' => $type,'tiers' => json_encode($tierRows, JSON_UNESCAPED_UNICODE),'pool' => json_encode($pool),'status' => 'approved','approved_by' => $adminId,'approved_at' => $now,'created_at' => $now,'updated_at' => $now]);
             $templateId = (int)$pdo->lastInsertId();
             $coverRow = $pdo->query('SELECT cover_image FROM media_items WHERE id=' . (int)$pool[0])->fetch(PDO::FETCH_ASSOC);
-            $tierStmt->execute(['tenant_id'=>self::TENANT,'user_id'=>$adminId,'template_id'=>$templateId,'title'=>$title,'slug'=>$slug,'description'=>$description,'visibility'=>'public','cover_image_path'=>null,'cover_entry_id'=>$pool[0],'tiers_json'=>json_encode(['rows'=>$rows,'pool'=>[]], JSON_UNESCAPED_UNICODE),'created_at'=>$now,'updated_at'=>$now]);
+            $tierStmt->execute(['tenant_id' => self::TENANT,'user_id' => $adminId,'template_id' => $templateId,'title' => $title,'slug' => $slug,'description' => $description,'visibility' => 'public','cover_image_path' => null,'cover_entry_id' => $pool[0],'tiers_json' => json_encode(['rows' => $rows,'pool' => []], JSON_UNESCAPED_UNICODE),'created_at' => $now,'updated_at' => $now]);
             $tierId = (int)$pdo->lastInsertId();
-            $projectionStmt->execute(['tenant_id'=>self::TENANT,'list_kind'=>'tier','list_id'=>$tierId,'owner_user_id'=>$adminId,'title'=>$title,'slug'=>$slug,'description'=>$description,'visibility'=>'public','cover_image_path'=>$coverRow['cover_image'] ?? null,'cover_entry_id'=>$pool[0],'entries_count'=>count($pool),'anime_count'=>$type === 'anime' ? count($pool) : 0,'manga_count'=>$type === 'manga' ? count($pool) : 0,'created_at'=>$now,'updated_at'=>$now]);
+            $projectionStmt->execute(['tenant_id' => self::TENANT,'list_kind' => 'tier','list_id' => $tierId,'owner_user_id' => $adminId,'title' => $title,'slug' => $slug,'description' => $description,'visibility' => 'public','cover_image_path' => $coverRow['cover_image'] ?? null,'cover_entry_id' => $pool[0],'entries_count' => count($pool),'anime_count' => $type === 'anime' ? count($pool) : 0,'manga_count' => $type === 'manga' ? count($pool) : 0,'created_at' => $now,'updated_at' => $now]);
         }
     }
 
@@ -326,33 +326,33 @@ final class ManuxCommunitySeeder extends Seeder
     {
         $now = date('Y-m-d H:i:s');
         $categoryData = [
-            'anime'=>['anime-incelemeleri','#ef4444',1],
-            'manga'=>['manga-dosyalari','#0ea5e9',2],
-            'manhwa'=>['manhwa-webtoon','#14b8a6',3],
+            'anime' => ['anime-incelemeleri','#ef4444',1],
+            'manga' => ['manga-dosyalari','#0ea5e9',2],
+            'manhwa' => ['manhwa-webtoon','#14b8a6',3],
         ];
         $categoryStmt = $pdo->prepare('INSERT INTO blog_categories (tenant_id,parent_id,name,slug,description,color,display_order,created_at,updated_at) VALUES (:tenant_id,NULL,:name,:slug,:description,:color,:display_order,:created_at,:updated_at)');
         $categoryIds = [];
         foreach ($categoryData as $key => [$slug,$color,$order]) {
             $nameKey = 'manux_seed.blog_categories.'.$key.'.name';
             $descriptionKey = 'manux_seed.blog_categories.'.$key.'.description';
-            $categoryStmt->execute(['tenant_id'=>self::TENANT,'name'=>$this->localized($nameKey),'slug'=>$slug,'description'=>$this->localized($descriptionKey),'color'=>$color,'display_order'=>$order,'created_at'=>$now,'updated_at'=>$now]);
+            $categoryStmt->execute(['tenant_id' => self::TENANT,'name' => $this->localized($nameKey),'slug' => $slug,'description' => $this->localized($descriptionKey),'color' => $color,'display_order' => $order,'created_at' => $now,'updated_at' => $now]);
             $categoryIds[$key] = (int)$pdo->lastInsertId();
         }
         $covers = [
-            'evangelion'=>'/assets/images/community/categories/neon-genesis-evangelion.webp',
-            'psychopass'=>'/assets/images/community/categories/steins-gate.webp',
-            'historical'=>'/assets/media/banners/beginning_after_the_end.webp',
-            'orv'=>'/assets/media/banners/omniscient_reader.webp',
-            'eleceed'=>'/assets/media/banners/eleceed.webp',
-            'northern_blade'=>'/assets/media/banners/mount_hua_sect.webp',
+            'evangelion' => '/assets/images/community/categories/neon-genesis-evangelion.webp',
+            'psychopass' => '/assets/images/community/categories/steins-gate.webp',
+            'historical' => '/assets/media/banners/beginning_after_the_end.webp',
+            'orv' => '/assets/media/banners/omniscient_reader.webp',
+            'eleceed' => '/assets/media/banners/eleceed.webp',
+            'northern_blade' => '/assets/media/banners/mount_hua_sect.webp',
         ];
         $posts = [
-            'evangelion'=>['evangelionu-bugun-yeniden-izlemek','anime',380],
-            'psychopass'=>['psycho-pass-guvenli-toplumun-bedeli','anime',310],
-            'historical'=>['tarihi-romantizm-mangalari-neden-etkileyici','manga',245],
-            'orv'=>['solo-leveling-mi-omniscient-reader-mi','manhwa',520],
-            'eleceed'=>['eleceed-hiz-mizah-bulunmus-aile','manhwa',410],
-            'northern_blade'=>['legend-of-the-northern-bladede-sessiz-guc','manhwa',465],
+            'evangelion' => ['evangelionu-bugun-yeniden-izlemek','anime',380],
+            'psychopass' => ['psycho-pass-guvenli-toplumun-bedeli','anime',310],
+            'historical' => ['tarihi-romantizm-mangalari-neden-etkileyici','manga',245],
+            'orv' => ['solo-leveling-mi-omniscient-reader-mi','manhwa',520],
+            'eleceed' => ['eleceed-hiz-mizah-bulunmus-aile','manhwa',410],
+            'northern_blade' => ['legend-of-the-northern-bladede-sessiz-guc','manhwa',465],
         ];
         $postStmt = $pdo->prepare('INSERT INTO blog_posts (tenant_id,author_id,slug,status,reading_time,comment_status,view_count,created_at,updated_at,published_at) VALUES (:tenant_id,:author_id,:slug,:status,:reading_time,:comment_status,:view_count,:created_at,:updated_at,:published_at)');
         $revisionStmt = $pdo->prepare('INSERT INTO blog_post_revisions (post_id,revision_number,author_id,reviewer_id,title,excerpt,content,cover_image_path,status,version,is_ai_generated,created_at,updated_at,reviewed_at) VALUES (:post_id,1,:author_id,:reviewer_id,:title,:excerpt,:content,:cover_image_path,:status,1,0,:created_at,:updated_at,:reviewed_at)');
@@ -377,12 +377,12 @@ final class ManuxCommunitySeeder extends Seeder
             }
             $content = $this->encodeTranslations($contentValues);
             $readingTime = max(2, (int)ceil(str_word_count(strip_tags($contentValues['tr'])) / 180));
-            $postStmt->execute(['tenant_id'=>self::TENANT,'author_id'=>$adminId,'slug'=>$slug,'status'=>'published','reading_time'=>$readingTime,'comment_status'=>'open','view_count'=>$views,'created_at'=>$now,'updated_at'=>$now,'published_at'=>$now]);
+            $postStmt->execute(['tenant_id' => self::TENANT,'author_id' => $adminId,'slug' => $slug,'status' => 'published','reading_time' => $readingTime,'comment_status' => 'open','view_count' => $views,'created_at' => $now,'updated_at' => $now,'published_at' => $now]);
             $postId = (int)$pdo->lastInsertId();
-            $revisionStmt->execute(['post_id'=>$postId,'author_id'=>$adminId,'reviewer_id'=>$adminId,'title'=>$this->localized($titleKey),'excerpt'=>$this->localized($excerptKey),'content'=>$content,'cover_image_path'=>$covers[$key],'status'=>'approved','created_at'=>$now,'updated_at'=>$now,'reviewed_at'=>$now]);
+            $revisionStmt->execute(['post_id' => $postId,'author_id' => $adminId,'reviewer_id' => $adminId,'title' => $this->localized($titleKey),'excerpt' => $this->localized($excerptKey),'content' => $content,'cover_image_path' => $covers[$key],'status' => 'approved','created_at' => $now,'updated_at' => $now,'reviewed_at' => $now]);
             $revisionId = (int)$pdo->lastInsertId();
-            $pivotStmt->execute(['revision_id'=>$revisionId,'category_id'=>$categoryIds[$category]]);
-            $updateStmt->execute(['current_revision_id'=>$revisionId,'published_revision_id'=>$revisionId,'live_revision_id'=>$revisionId,'post_id'=>$postId]);
+            $pivotStmt->execute(['revision_id' => $revisionId,'category_id' => $categoryIds[$category]]);
+            $updateStmt->execute(['current_revision_id' => $revisionId,'published_revision_id' => $revisionId,'live_revision_id' => $revisionId,'post_id' => $postId]);
         }
     }
 
@@ -404,7 +404,7 @@ final class ManuxCommunitySeeder extends Seeder
         $stmt = $pdo->prepare('INSERT INTO site_seo_settings (page_identifier,meta_title,meta_description,meta_keywords,og_title,og_description,og_image,og_type,twitter_card,robots,structured_data,created_at,updated_at) VALUES (:page_identifier,:meta_title,:meta_description,:meta_keywords,:og_title,:og_description,:og_image,:og_type,:twitter_card,:robots,:structured_data,:created_at,:updated_at)');
         foreach ($pages as [$identifier,$titleKey,$image]) {
             $title = $this->localized($titleKey);
-            $stmt->execute(['page_identifier'=>$identifier,'meta_title'=>$title,'meta_description'=>$description,'meta_keywords'=>$keywords,'og_title'=>$title,'og_description'=>$description,'og_image'=>$image,'og_type'=>'website','twitter_card'=>'summary_large_image','robots'=>'index, follow','structured_data'=>json_encode(['@context'=>'https://schema.org','@type'=>'WebSite','name'=>'Manux','description'=>$structuredDescription], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),'created_at'=>$now,'updated_at'=>$now]);
+            $stmt->execute(['page_identifier' => $identifier,'meta_title' => $title,'meta_description' => $description,'meta_keywords' => $keywords,'og_title' => $title,'og_description' => $description,'og_image' => $image,'og_type' => 'website','twitter_card' => 'summary_large_image','robots' => 'index, follow','structured_data' => json_encode(['@context' => 'https://schema.org','@type' => 'WebSite','name' => 'Manux','description' => $structuredDescription], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),'created_at' => $now,'updated_at' => $now]);
         }
         if ($this->tableExists($pdo, 'category_seo_metadata')) {
             $categoryStmt = $pdo->prepare('INSERT INTO category_seo_metadata (category_id,meta_title,meta_description,meta_keywords,og_image,robots_control,created_at,updated_at) VALUES (:category_id,:meta_title,:meta_description,:keywords,:og_image,:robots_control,:created_at,:updated_at)');
@@ -418,7 +418,7 @@ final class ManuxCommunitySeeder extends Seeder
                     unset($nameValue);
                 }
                 $categoryTitle = is_array($nameValues) ? $this->encodeTranslations($nameValues) : (string)($category['name'] ?? '') . ' | Manux';
-                $categoryStmt->execute(['category_id'=>$categoryId,'meta_title'=>$categoryTitle,'meta_description'=>$category['description'] ?? $description,'keywords'=>$keywords,'og_image'=>$category['banner_image'] ?? null,'robots_control'=>'index, follow','created_at'=>$now,'updated_at'=>$now]);
+                $categoryStmt->execute(['category_id' => $categoryId,'meta_title' => $categoryTitle,'meta_description' => $category['description'] ?? $description,'keywords' => $keywords,'og_image' => $category['banner_image'] ?? null,'robots_control' => 'index, follow','created_at' => $now,'updated_at' => $now]);
             }
         }
     }
@@ -428,23 +428,23 @@ final class ManuxCommunitySeeder extends Seeder
         $descriptionKey = 'manux_seed.seo.' . 'description';
         $keywordsKey = 'manux_seed.seo.' . 'keywords';
         $links = [
-            ['id'=>'manux_kitsu','platform'=>'website','url'=>'https://kitsu.app/','sort_order'=>1,'is_active'=>true],
-            ['id'=>'manux_anime_blog','platform'=>'website','url'=>'https://animegunlugum.blogspot.com/','sort_order'=>2,'is_active'=>true],
-            ['id'=>'manux_manhwa_blog','platform'=>'website','url'=>'https://harshitsagar.blog/category/manhwa/','sort_order'=>3,'is_active'=>true],
+            ['id' => 'manux_kitsu','platform' => 'website','url' => 'https://kitsu.app/','sort_order' => 1,'is_active' => true],
+            ['id' => 'manux_anime_blog','platform' => 'website','url' => 'https://animegunlugum.blogspot.com/','sort_order' => 2,'is_active' => true],
+            ['id' => 'manux_manhwa_blog','platform' => 'website','url' => 'https://harshitsagar.blog/category/manhwa/','sort_order' => 3,'is_active' => true],
         ];
         $settings = [
-            'site_name'=>'Manux',
-            'site_description'=>(string)__($descriptionKey),
-            'site_keywords'=>(string)__($keywordsKey),
-            'default_locale'=>'tr',
-            'social_links_data'=>(string)json_encode($links, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),
+            'site_name' => 'Manux',
+            'site_description' => (string)__($descriptionKey),
+            'site_keywords' => (string)__($keywordsKey),
+            'default_locale' => 'tr',
+            'social_links_data' => (string)json_encode($links, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
         ];
         $findStmt = $pdo->prepare('SELECT key_name FROM system_settings WHERE key_name=:key_name LIMIT 1');
         $insertStmt = $pdo->prepare('INSERT INTO system_settings (key_name,value_text,updated_at) VALUES (:key_name,:value_text,:updated_at)');
         $updateStmt = $pdo->prepare('UPDATE system_settings SET value_text=:value_text,updated_at=:updated_at WHERE key_name=:key_name');
         foreach ($settings as $key => $value) {
-            $data = ['key_name'=>$key,'value_text'=>$value,'updated_at'=>date('Y-m-d H:i:s')];
-            $findStmt->execute(['key_name'=>$key]);
+            $data = ['key_name' => $key,'value_text' => $value,'updated_at' => date('Y-m-d H:i:s')];
+            $findStmt->execute(['key_name' => $key]);
             ($findStmt->fetchColumn() === false ? $insertStmt : $updateStmt)->execute($data);
         }
     }

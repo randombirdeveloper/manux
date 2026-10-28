@@ -61,7 +61,7 @@ export function renderPodium(topThree, i18n, sort = 'reputation') {
     if (isAnonymous) {
       html += `<span class="leaderboard-podium__name">${escapeHtml(username)}</span>`;
     } else {
-      html += `<a href="${profileUrl}" class="leaderboard-podium__name">${escapeHtml(username)}</a>`;
+      html += `<a href="${escapeHtml(profileUrl)}" class="leaderboard-podium__name">${escapeHtml(username)}</a>`;
     }
 
     if (rankTitle) {
@@ -141,7 +141,7 @@ export function renderTable(leaderboard, i18n, sort = 'reputation') {
     if (isAnonymous) {
       html += `<span class="text-muted font-semibold">${escapeHtml(username)}</span>`;
     } else {
-      html += `<a href="${profileUrl}" class="font-semibold hover:text-primary transition-colors">${escapeHtml(username)}</a>`;
+      html += `<a href="${escapeHtml(profileUrl)}" class="font-semibold hover:text-primary transition-colors">${escapeHtml(username)}</a>`;
     }
 
     if (rankTitle) {

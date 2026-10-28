@@ -34,5 +34,10 @@ return new class extends Migration {
 
     public function down(object $pdo): void
     {
+        foreach (['post_revisions', 'thread_drafts', 'posts', 'threads'] as $table) {
+            if ($this->hasTable($pdo, $table)) {
+                $this->dropColumn($pdo, $table, 'content_format');
+            }
+        }
     }
 };

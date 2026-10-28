@@ -128,11 +128,13 @@
                                     {% if inc.status == 'pending' %}
                                         <div class="inline-flex items-center gap-1.5">
                                             <form action="{{ sanitize(route('admin.content_shield.incidents.confirm', {'id': inc.id})) }}" method="POST" class="inline">
+                                                {{ csrf_field()|raw }}
                                                 <button type="submit" class="btn btn--ghost btn--xs text-rose-400" title="{{ sanitize(__('content_shield.confirm_incident')) }}">
                                                     <i class="fa-solid fa-check text-xs"></i>
                                                 </button>
                                             </form>
                                             <form action="{{ sanitize(route('admin.content_shield.incidents.dismiss', {'id': inc.id})) }}" method="POST" class="inline">
+                                                {{ csrf_field()|raw }}
                                                 <button type="submit" class="btn btn--ghost btn--xs text-muted" title="{{ sanitize(__('content_shield.dismiss_incident')) }}">
                                                     <i class="fa-solid fa-xmark text-xs"></i>
                                                 </button>

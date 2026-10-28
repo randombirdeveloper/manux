@@ -43,7 +43,7 @@ class ContinueHubQueryService
         try {
             $rows = $this->em->query('read_positions', 'rp')
                 ->join('threads', 't.id', '=', 'rp.thread_id', 't')
-                ->select('t.id', 't.title', 't.slug', 't.views', 'rp.post_id as last_read_post_id', 'rp.updated_at')
+                ->select('t.id', 't.title', 't.slug', 't.views', 'rp.last_read_post_id', 'rp.updated_at')
                 ->where('rp.user_id', $userId)
                 ->whereNull('t.deleted_at')
                 ->orderBy('rp.updated_at', 'DESC')
@@ -80,7 +80,6 @@ class ContinueHubQueryService
             $rows = $this->em->query('topic_drafts')
                 ->select('id', 'title', 'category_id', 'updated_at')
                 ->where('user_id', $userId)
-                ->where('status', 0)
                 ->orderBy('updated_at', 'DESC')
                 ->limit(10)
                 ->get();

@@ -85,6 +85,7 @@ return new class extends Migration {
             $pdo->exec("ALTER TABLE feed_session_items_legacy RENAME TO feed_session_items");
             $this->addUniqueIndex($pdo, 'feed_session_items', 'uniq_session_rank', ['session_id', 'rank_position']);
             $this->addUniqueIndex($pdo, 'feed_session_items', 'uniq_session_thread', ['session_id', 'thread_id']);
+            $this->addIndex($pdo, 'feed_session_items', 'idx_feed_items_content_lookup', ['session_id', 'content_type', 'content_id']);
             return;
         }
 

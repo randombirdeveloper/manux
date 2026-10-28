@@ -98,6 +98,7 @@ final class RouteContributionMapper
             }
 
             $metadata = [
+                'name' => $name,
                 'owner' => $defaultOwner,
                 'scope' => $scope,
                 'authentication' => $auth,

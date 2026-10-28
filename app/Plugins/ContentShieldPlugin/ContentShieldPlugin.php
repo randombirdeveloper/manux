@@ -71,18 +71,19 @@ final class ContentShieldPlugin
             return;
         }
 
-        $router->get('/admin/content-shield', [AdminContentShieldController::class, 'index'], [], 'admin.content_shield.index');
-        $router->get('/admin/content-shield/rules', [AdminContentShieldController::class, 'rules'], [], 'admin.content_shield.rules');
-        $router->post('/admin/content-shield/rules/store', [AdminContentShieldController::class, 'storeRule'], [], 'admin.content_shield.rules.store');
-        $router->delete('/admin/content-shield/rules/delete/{id}', [AdminContentShieldController::class, 'destroyRule'], [], 'admin.content_shield.rules.delete');
+        $adminMw = [\App\Http\Middlewares\AdminAuthMiddleware::class];
+        $router->get('/admin/content-shield', [AdminContentShieldController::class, 'index'], $adminMw, 'admin.content_shield.index');
+        $router->get('/admin/content-shield/rules', [AdminContentShieldController::class, 'rules'], $adminMw, 'admin.content_shield.rules');
+        $router->post('/admin/content-shield/rules/store', [AdminContentShieldController::class, 'storeRule'], $adminMw, 'admin.content_shield.rules.store');
+        $router->delete('/admin/content-shield/rules/delete/{id}', [AdminContentShieldController::class, 'destroyRule'], $adminMw, 'admin.content_shield.rules.delete');
 
-        $router->get('/admin/content-shield/whitelist', [AdminContentShieldController::class, 'whitelist'], [], 'admin.content_shield.whitelist');
-        $router->post('/admin/content-shield/whitelist/store', [AdminContentShieldController::class, 'storeWhitelist'], [], 'admin.content_shield.whitelist.store');
-        $router->delete('/admin/content-shield/whitelist/delete/{id}', [AdminContentShieldController::class, 'destroyWhitelist'], [], 'admin.content_shield.whitelist.delete');
+        $router->get('/admin/content-shield/whitelist', [AdminContentShieldController::class, 'whitelist'], $adminMw, 'admin.content_shield.whitelist');
+        $router->post('/admin/content-shield/whitelist/store', [AdminContentShieldController::class, 'storeWhitelist'], $adminMw, 'admin.content_shield.whitelist.store');
+        $router->delete('/admin/content-shield/whitelist/delete/{id}', [AdminContentShieldController::class, 'destroyWhitelist'], $adminMw, 'admin.content_shield.whitelist.delete');
 
-        $router->get('/admin/content-shield/sandbox', [AdminContentShieldController::class, 'sandbox'], [], 'admin.content_shield.sandbox');
-        $router->post('/admin/content-shield/incidents/confirm/{id}', [AdminContentShieldController::class, 'confirmIncident'], [], 'admin.content_shield.incidents.confirm');
-        $router->post('/admin/content-shield/incidents/dismiss/{id}', [AdminContentShieldController::class, 'dismissIncident'], [], 'admin.content_shield.incidents.dismiss');
+        $router->get('/admin/content-shield/sandbox', [AdminContentShieldController::class, 'sandbox'], $adminMw, 'admin.content_shield.sandbox');
+        $router->post('/admin/content-shield/incidents/confirm/{id}', [AdminContentShieldController::class, 'confirmIncident'], $adminMw, 'admin.content_shield.incidents.confirm');
+        $router->post('/admin/content-shield/incidents/dismiss/{id}', [AdminContentShieldController::class, 'dismissIncident'], $adminMw, 'admin.content_shield.incidents.dismiss');
 
         $router->post('/api/v1/content-shield/analyze', [ContentShieldApiController::class, 'analyze'], [], 'api.v1.content_shield.analyze');
         $router->post('/api/v1/content-shield/incidents/{id}/action', [ContentShieldApiController::class, 'actionIncident'], [], 'api.v1.content_shield.incidents.action');

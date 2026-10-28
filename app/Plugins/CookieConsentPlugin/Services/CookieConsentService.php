@@ -55,7 +55,7 @@ final class CookieConsentService
         ];
 
         foreach ($booleanKeys as $bKey) {
-            $clean[$bKey] = !empty($input[$bKey]) && $input[$bKey] !== '0' ? '1' : '0';
+            $clean[$bKey] = !empty($input[$bKey]) ? '1' : '0';
         }
 
         $position = (string)($input['banner_position'] ?? $defaults['banner_position']);

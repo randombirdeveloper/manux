@@ -20,9 +20,10 @@ final class DirectDatabaseWriter implements DirectDatabaseWriterInterface
     private function getConnection(): Connection
     {
         if ($this->connection === null) {
-            $this->connection = function_exists('app') && app()->has(Connection::class)
+            $resolved = function_exists('app') && app()->has(Connection::class)
                 ? app(Connection::class)
-                : new Connection();
+                : null;
+            $this->connection = $resolved instanceof Connection ? $resolved : new Connection();
         }
         return $this->connection;
     }
@@ -178,18 +179,34 @@ final class DirectDatabaseWriter implements DirectDatabaseWriterInterface
     private function applyWhereString(QueryBuilder $qb, string $where, array $params): void
     {
         $cleanWhere = trim($where);
-        if (preg_match('/^`?([a-zA-Z0-9_]+)`?\s*(=|!=|<>|<|>|<=|>=|LIKE)\s*\?$/i', $cleanWhere, $matches) === 1) {
-            $qb->where($matches[1], $matches[2], $params[0] ?? null);
-            return;
+        if ($cleanWhere === '') {
+            throw new \InvalidArgumentException('Unsafe empty WHERE clause');
         }
 
-        $clauses = preg_split('/\s+AND\s+/i', $cleanWhere);
-        if ($clauses !== false && count($clauses) > 1 && count($clauses) === count($params)) {
-            foreach ($clauses as $i => $clause) {
-                if (preg_match('/^`?([a-zA-Z0-9_]+)`?\s*(=|!=|<>|<|>|<=|>=|LIKE)\s*\?$/i', trim($clause), $m) === 1) {
-                    $qb->where($m[1], $m[2], $params[$i]);
-                }
+        $clauses = preg_split('/\s+AND\s+/i', $cleanWhere) ?: [$cleanWhere];
+        $paramIdx = 0;
+        $applied = 0;
+
+        foreach ($clauses as $clause) {
+            $trimmed = trim($clause);
+            if (preg_match('/^`?([a-zA-Z0-9_]+)`?\s*(=|!=|<>|<|>|<=|>=|LIKE)\s*\?$/i', $trimmed, $m) === 1) {
+                $qb->where($m[1], $m[2], $params[$paramIdx++] ?? null);
+                $applied++;
+            } elseif (preg_match('/^`?([a-zA-Z0-9_]+)`?\s+IN\s*\(([^)]+)\)$/i', $trimmed, $m) === 1) {
+                $vals = array_map(static fn (string $v): string => trim($v, " \t\n\r\0\x0B'\""), explode(',', $m[2]));
+                $qb->whereIn($m[1], $vals);
+                $applied++;
+            } elseif (preg_match('/^`?([a-zA-Z0-9_]+)`?\s+IS\s+NULL$/i', $trimmed, $m) === 1) {
+                $qb->whereNull($m[1]);
+                $applied++;
+            } elseif (preg_match('/^`?([a-zA-Z0-9_]+)`?\s+IS\s+NOT\s+NULL$/i', $trimmed, $m) === 1) {
+                $qb->whereNotNull($m[1]);
+                $applied++;
             }
+        }
+
+        if ($applied !== count($clauses)) {
+            throw new \InvalidArgumentException('Unsupported WHERE clause: ' . $cleanWhere);
         }
     }
 }

@@ -176,9 +176,7 @@ final class FeedController
             ];
         }, $threads);
 
-        $feedRssPath = function_exists('route_path') && \App\Core\Routing\RouteCatalog::getDefaultInstance()->has('feed.rss')
-            ? route_path('feed.rss')
-            : '/feed/rss';
+        $feedRssPath = route_path('feed.rss');
 
         $xml = $this->rssBuilder->build(
             (string)__('feeds.title.site'),

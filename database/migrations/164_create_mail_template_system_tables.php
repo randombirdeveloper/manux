@@ -69,6 +69,12 @@ return new class extends Migration {
 
     public function down(object $pdo): void
     {
+        if ($this->hasTable($pdo, 'newsletter_campaigns')) {
+            $this->dropColumn($pdo, 'newsletter_campaigns', 'layout_id');
+            $this->dropColumn($pdo, 'newsletter_campaigns', 'template_version_id');
+            $this->dropColumn($pdo, 'newsletter_campaigns', 'template_id');
+        }
+
         if ($this->hasTable($pdo, 'mail_template_assignments')) {
             $this->dropTable($pdo, 'mail_template_assignments');
         }

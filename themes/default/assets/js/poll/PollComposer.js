@@ -3,7 +3,8 @@ import { PollDomUtils } from './PollDomUtils.js';
 export class PollComposer {
   static init() {
     const composer = document.querySelector('[data-poll-composer]');
-    if (!composer) return;
+    if (!composer || composer.dataset.pollBound === '1') return;
+    composer.dataset.pollBound = '1';
 
     const toggle = composer.querySelector('[data-poll-composer-toggle]');
     const fields = composer.querySelector('[data-poll-composer-fields]');
@@ -139,7 +140,7 @@ export class PollComposer {
       const redirectUrl = threadResult.redirect_url || (threadResult.thread_url || '');
 
       try {
-        const pollEndpointTpl = container.getAttribute('data-poll-create-template') || window.__appConfig?.api?.threadPollTemplate || '';
+        const pollEndpointTpl = composer.getAttribute('data-poll-create-template') || window.__appConfig?.api?.threadPollTemplate || '';
         const pollUrl = pollEndpointTpl ? pollEndpointTpl.replace(':id', String(threadId)) : '';
         if (!pollUrl) return;
         const pollRes = await fetch(pollUrl, {

@@ -28,7 +28,7 @@ final class OutboxEntityStateMutator
         int|string|null $tenantId,
         ?string $eventType
     ): bool {
-        if ($message->id === null) {
+        if ($message->id === null || !$message->isPending()) {
             return false;
         }
         if ($tenantId !== null && (string)$message->tenant_id !== (string)$tenantId) {
@@ -83,7 +83,6 @@ final class OutboxEntityStateMutator
         return $message instanceof OutboxMessage
             && (!empty($message->processed_at)
                 || $message->getStatus() === OutboxStatus::PROCESSED
-                || $message->status === 'processed'
                 || $message->status === 1);
     }
 }

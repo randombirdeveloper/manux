@@ -16,4 +16,3 @@ return  [
   'device_mobile' => 'Mobile',
   'device_tablet' => 'Tablet',
 ];
-

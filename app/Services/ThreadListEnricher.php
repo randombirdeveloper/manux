@@ -87,7 +87,7 @@ final class ThreadListEnricher
         $nonDenormalizedIds = [];
         foreach ($threads as $t) {
             $tid = (int)($t->id ?? 0);
-            if ($tid > 0 && ((empty($t->last_post_id) && empty($t->last_post_username)) || (int)($t->reply_count ?? 0) === 0)) {
+            if ($tid > 0 && empty($t->last_post_id) && empty($t->last_post_username) && empty($t->first_post_id)) {
                 $nonDenormalizedIds[] = $tid;
             }
         }

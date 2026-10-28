@@ -216,7 +216,23 @@ final class MediaPresetService
         }
 
         $raw = (string)file_get_contents($sourcePath);
-        if ($raw === '' || !\App\Security\FileUploadSanitizer::inspectBinaryContent($raw) || @getimagesize($sourcePath) === false) {
+        $imageInfo = @getimagesize($sourcePath);
+        if ($raw === '' || $imageInfo === false) {
+            throw new InvalidArgumentException(__('validation.invalid_image'));
+        }
+
+        $ext = match ($imageInfo['mime']) {
+            'image/png' => 'png',
+            'image/jpeg' => 'jpg',
+            'image/gif' => 'gif',
+            'image/webp' => 'webp',
+            'image/avif', 'image/heif' => 'avif',
+            default => strtolower(pathinfo($sourcePath, PATHINFO_EXTENSION)),
+        };
+
+        try {
+            \App\Security\FileUploadSanitizer::inspectBinaryContent($raw, $ext);
+        } catch (\Throwable) {
             throw new InvalidArgumentException(__('validation.invalid_image'));
         }
 

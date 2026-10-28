@@ -151,14 +151,15 @@ final class DatabaseSearchService
                 "(CASE
                     WHEN LOWER(t.title) = :ord_exact THEN 1
                     WHEN t.title LIKE :ord_phrase THEN 2
-                    WHEN t.title LIKE :ord_like THEN 3
-                    WHEN t.content LIKE :ord_like THEN 4
+                    WHEN t.title LIKE :ord_title_like THEN 3
+                    WHEN t.content LIKE :ord_content_like THEN 4
                     ELSE 5
                 END) ASC, t.created_at DESC, t.id DESC",
                 [
                     'ord_exact' => strtolower($exactQuery),
                     'ord_phrase' => $phraseQuery,
-                    'ord_like' => $likeQuery,
+                    'ord_title_like' => $likeQuery,
+                    'ord_content_like' => $likeQuery,
                 ]
             );
         }

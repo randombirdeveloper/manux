@@ -75,8 +75,11 @@ final class AdminResponder
             $params = $paramsOrStatus;
         }
 
-        if (function_exists('route') && \App\Core\Routing\RouteCatalog::getDefaultInstance()->has($urlOrRoute)) {
-            $urlOrRoute = route($urlOrRoute, $params);
+        if (function_exists('route') && !str_starts_with($urlOrRoute, '/') && !str_starts_with($urlOrRoute, 'http')) {
+            $resolved = route($urlOrRoute, $params);
+            if ($resolved !== '#') {
+                $urlOrRoute = $resolved;
+            }
         }
 
         return new Psr7Response($status, ['Location' => $urlOrRoute]);

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Plugins\SocialRelationsPlugin;
 
-
 final class SocialRelationsPlugin
 {
     public function getName(): string

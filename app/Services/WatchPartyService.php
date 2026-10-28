@@ -82,6 +82,11 @@ final class WatchPartyService
             throw new \InvalidArgumentException('validation.in');
         }
 
+        $party = $this->repository->findParty($partyId, $tenantId);
+        if ($party !== null && isset($party['host_id']) && (int)$party['host_id'] > 0 && (int)$party['host_id'] !== $userId) {
+            throw new \RuntimeException('errors.forbidden');
+        }
+
         $now = date('Y-m-d H:i:s');
         $this->repository->updatePlaybackState($partyId, $state, $timestampSec, $tenantId, $now);
         $this->repository->updateHeartbeat($partyId, $userId, $tenantId, $now);

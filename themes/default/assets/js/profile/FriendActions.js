@@ -137,7 +137,7 @@ export class FriendActions {
         e.preventDefault();
         const userId = btn.dataset.userId;
         const confirmText = btn.dataset.confirmText || document.querySelector('[data-swal-config]')?.dataset?.swalWarning || '';
-        const swal = this.getSwal();
+        const swal = typeof this.getSwal === 'function' ? this.getSwal() : (window.getSwalDark ? window.getSwalDark() : window.Swal);
 
         if (swal) {
           const result = await swal.fire({

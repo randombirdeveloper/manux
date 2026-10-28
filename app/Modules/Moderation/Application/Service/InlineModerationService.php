@@ -50,7 +50,10 @@ final class InlineModerationService
                 continue;
             }
 
-            if (trim($source->content) !== '') {
+            $sourcePosts = $this->posts->findByThread($sourceId, 500, 0);
+            $firstPostHasOp = isset($sourcePosts[0]) && $sourcePosts[0] instanceof Post
+                && trim((string)$sourcePosts[0]->content) === trim($source->content);
+            if (!$firstPostHasOp && trim($source->content) !== '') {
                 $opPost = new Post([
                     'thread_id' => $targetThreadId,
                     'user_id' => $source->user_id,
@@ -62,7 +65,6 @@ final class InlineModerationService
                 $movedPostCount++;
             }
 
-            $sourcePosts = $this->posts->findByThread($sourceId, 500, 0);
             foreach ($sourcePosts as $post) {
                 if (!$post instanceof Post) {
                     continue;
@@ -236,20 +238,29 @@ final class InlineModerationService
             }
 
             switch ($action) {
-                case 'lock': $thread->is_locked = true; break;
-                case 'unlock': $thread->is_locked = false; break;
-                case 'pin': $thread->is_pinned = true; break;
-                case 'unpin': $thread->is_pinned = false; break;
-                case 'solve': $thread->is_solved = true; break;
-                case 'unsolve': $thread->is_solved = false; break;
-                case 'prefix': $thread->prefix_id = isset($params['prefix_id']) ? (int)$params['prefix_id'] : null; break;
+                case 'lock': $thread->is_locked = true;
+                    break;
+                case 'unlock': $thread->is_locked = false;
+                    break;
+                case 'pin': $thread->is_pinned = true;
+                    break;
+                case 'unpin': $thread->is_pinned = false;
+                    break;
+                case 'solve': $thread->is_solved = true;
+                    break;
+                case 'unsolve': $thread->is_solved = false;
+                    break;
+                case 'prefix': $thread->prefix_id = isset($params['prefix_id']) ? (int)$params['prefix_id'] : null;
+                    break;
                 case 'move':
                     if (!empty($params['category_id'])) {
                         $thread->category_id = (int)$params['category_id'];
                     }
                     break;
-                case 'soft_delete': $thread->deleted_at = $now; break;
-                case 'restore': $thread->deleted_at = null; break;
+                case 'soft_delete': $thread->deleted_at = $now;
+                    break;
+                case 'restore': $thread->deleted_at = null;
+                    break;
                 default: continue 2;
             }
 

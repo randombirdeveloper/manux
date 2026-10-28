@@ -38,7 +38,7 @@ class AdminBlogReviewAction extends AbstractAdminController
         $pendingRevision = $this->revisionRepo->findById($revId);
 
         if ($post === null || $pendingRevision === null || $post->getTenantId() !== $tenantId) {
-            return $this->redirect('admin.blog.overview');
+            return $this->redirect(route('admin.blog.overview'));
         }
 
         $liveRevision = null;
@@ -64,13 +64,13 @@ class AdminBlogReviewAction extends AbstractAdminController
         $body = $request->getParsedBody();
         $postId = (int)($body['post_id'] ?? 0);
         $revId = (int)($body['revision_id'] ?? 0);
-        $reviewerId = (int)($_SESSION['user']['id'] ?? 1);
+        $reviewerId = $this->getAuthenticatedUserId($request) ?: 1;
         $isAi = isset($body['is_ai_generated']) ? (bool)$body['is_ai_generated'] : null;
 
         $this->postService->publishRevision($postId, $revId, $reviewerId, $tenantId, $isAi);
         $this->statsService->invalidateCache();
 
-        return $this->redirect('admin.blog.overview');
+        return $this->redirect(route('admin.blog.overview'));
     }
 
     public function rejectRevision(Psr7Request $request): Psr7Response
@@ -80,10 +80,10 @@ class AdminBlogReviewAction extends AbstractAdminController
         $postId = (int)($body['post_id'] ?? 0);
         $revId = (int)($body['revision_id'] ?? 0);
         $note = (string)($body['feedback_note'] ?? '');
-        $reviewerId = (int)($_SESSION['user']['id'] ?? 1);
+        $reviewerId = $this->getAuthenticatedUserId($request) ?: 1;
 
         $this->postService->rejectRevision($postId, $revId, $note, $reviewerId, $tenantId);
 
-        return $this->redirect('admin.blog.overview');
+        return $this->redirect(route('admin.blog.overview'));
     }
 }

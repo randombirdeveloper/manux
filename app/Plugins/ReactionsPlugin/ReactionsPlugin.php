@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Plugins\ReactionsPlugin;
 
-
 final class ReactionsPlugin
 {
     public function getName(): string

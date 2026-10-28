@@ -184,7 +184,7 @@ class HeaderConfig
         if (!isset($existingRoutes['blog.index']) && class_exists(\App\Core\Routing\RouteCatalog::class)) {
             $catalog = \App\Core\Routing\RouteCatalog::getDefaultInstance();
             if ($catalog->has('blog.index')) {
-                $blogUrl = function_exists('route') ? route('blog.index', [], $locale) : '/blog';
+                $blogUrl = route('blog.index', [], $locale);
                 $nav[] = [
                     'route' => 'blog.index',
                     'label_key' => 'theme.sidebar_nav.blog',

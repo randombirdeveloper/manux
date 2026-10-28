@@ -22,6 +22,7 @@ class DiscordProvider extends OAuthProvider
             'authorize_url' => 'https://discord.com/api/oauth2/authorize',
             'token_url' => 'https://discord.com/api/oauth2/token',
             'user_info_url' => 'https://discord.com/api/users/@me',
+            'scope' => 'identify email',
         ], $httpClient);
     }
 }

@@ -100,11 +100,12 @@ final class ThreadMutationReplyHelper
     {
         $userId = WebAuthHelper::resolveUserId();
         $thread = $this->threads->find($threadId);
-        if ($thread instanceof Thread && $thread->user_id !== $userId && ($this->authorization === null || !$this->authorization->allows($userId, \App\Domain\Enums\SystemCapability::THREAD_MANAGE))) {
+        $isModerator = $this->authorization !== null && $this->authorization->allows($userId, \App\Domain\Enums\SystemCapability::THREAD_MANAGE);
+        if ($thread instanceof Thread && $thread->user_id !== $userId && !$isModerator) {
             return new Psr7Response(403, ['Content-Type' => 'text/html; charset=UTF-8'], $this->translator->trans('errors.forbidden'));
         }
 
-        $this->commandBus->dispatch(new AcceptSolutionCommand($threadId, $postId, $userId));
+        $this->commandBus->dispatch(new AcceptSolutionCommand($threadId, $postId, $userId, $isModerator));
         $_SESSION['flash_success'] = $this->translator->trans('threads.solution_accepted');
         $redirectUrl = function_exists('thread_url') && $thread instanceof Thread
             ? thread_url($thread, [], 'post-' . $postId)

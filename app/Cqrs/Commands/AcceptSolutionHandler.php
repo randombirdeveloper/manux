@@ -54,15 +54,25 @@ final class AcceptSolutionHandler implements CommandHandlerInterface
             }
         }
 
+        $threadHadSolution = false;
         foreach ($this->posts->findBy(['thread_id' => $command->thread_id]) as $candidate) {
-            if ($candidate instanceof Post && $candidate->is_solution && $candidate->id !== $post->id) {
-                $candidate->is_solution = false;
-                $candidate->updated_at = date('Y-m-d H:i:s');
-                $this->posts->save($candidate);
+            if ($candidate instanceof Post && $candidate->is_solution) {
+                $threadHadSolution = true;
+                if ($candidate->id !== $post->id) {
+                    $candidate->is_solution = false;
+                    $candidate->updated_at = date('Y-m-d H:i:s');
+                    $this->posts->save($candidate);
+                    $oldAuthor = $this->users->find((int)$candidate->user_id);
+                    if ($oldAuthor instanceof User) {
+                        $oldAuthor->reputation = max(0, $oldAuthor->reputation - $this->rewardPoints);
+                        $oldAuthor->updated_at = date('Y-m-d H:i:s');
+                        $this->users->save($oldAuthor);
+                    }
+                }
             }
         }
 
-        $wasSolution = $post->is_solution;
+        $wasSolution = (bool)$post->is_solution;
         $post->is_solution = true;
         $post->updated_at = date('Y-m-d H:i:s');
         $this->posts->save($post);
@@ -75,11 +85,13 @@ final class AcceptSolutionHandler implements CommandHandlerInterface
                 $this->users->save($author);
             }
 
-            $selector = $this->users->find((int)$command->user_id);
-            if ($selector instanceof User && $selector->id !== $post->user_id) {
-                $selector->reputation += 2;
-                $selector->updated_at = date('Y-m-d H:i:s');
-                $this->users->save($selector);
+            if (!$threadHadSolution) {
+                $selector = $this->users->find((int)$command->user_id);
+                if ($selector instanceof User && $selector->id !== $post->user_id) {
+                    $selector->reputation += 2;
+                    $selector->updated_at = date('Y-m-d H:i:s');
+                    $this->users->save($selector);
+                }
             }
         }
 

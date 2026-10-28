@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-return  [
+return array (
   '000_create_roles_table.php' => '33d9ad06b29cd306d50063fb411a8790e8ccdc7779167a59f00b8a199695c162',
   '000b_create_permissions_table.php' => 'd89c6f452e68049a7a6746f6c4d4ed796c0bd6c182b57b6ca3d7d68b45b02bff',
   '000c_create_role_permissions_table.php' => 'b0bb09f326f451b5bd64ece87e2e05702f83aed852487d4a5602e88311489a8f',
@@ -46,7 +46,7 @@ return  [
   '038_add_reconciled_indexes.php' => 'f24ba84f27858aebaf25f6c3a32cd8779232a59cd4949c6010596d347e17742c',
   '039_make_conversation_legacy_columns_nullable.php' => 'e6930b367cc9b1e8cb0f5c84cdcb0da59693848ff1c43a27fdecab7a4a7e704e',
   '040_reconcile_contract_indexes.php' => 'f24ba84f27858aebaf25f6c3a32cd8779232a59cd4949c6010596d347e17742c',
-  '041_contract_personal_access_tokens_table.php' => 'ee84f0842258409f8e119ae383fa680262df3212c9a3ac2c03bae1dbeaed5bc9',
+  '041_contract_personal_access_tokens_table.php' => '3d9f2c09f036ebed3faa1033e63f97870b5d4c2f3ceae552b8ad160f1dd3b1db',
   '042_create_user_two_factor_auth_table.php' => 'a97c03fc0f3588be8687640807c7b658da83100cfa61773939a5dfdb41860fcb',
   '043_create_thread_seo_metadata_table.php' => 'acadb3caf034a3cbd8b0c59c0dc8dfb1f8e798c45b6be4c0b75cc70eb46387aa',
   '044_create_site_seo_settings_table.php' => '0281ce4ceba4e52f3f8eb8577ae1a1e6a66dcc1137defd87cfccfbb1313d1fe0',
@@ -84,7 +84,7 @@ return  [
   '080_create_tenants.php' => 'f98a1ffad1749b378730f7e0bd2491b2206450b81c5a9f2bc3be1a13cb96d085',
   '081_create_tenant_memberships.php' => '50a7b784b9b051da4d5bb634a9b767fc3bc43357bf225af852e0f213a79d6fbc',
   '082_expand_tenant_scope.php' => 'a209386ed34437372d4f94d580484489619d80b28d92fd113318aa526d30cd12',
-  '083_backfill_tenant_scope.php' => 'be46f3e21d637aad63a379ab91df5d2efc2888212aa233889856b8820b7782e8',
+  '083_backfill_tenant_scope.php' => 'ccf85c527778e90749c53325ce35903af054531b7245300431ac804f02171d51',
   '084_contract_tenant_scope.php' => '0942b702c339bbeab3d8f58c2649a0351b30eac5a51aaf816cb37cd98e1d1830',
   '085_create_post_reactions.php' => '320740c9c491ee2f9af3bf9c964d17e426897d5fc765f8bac99a0795161c17d3',
   '086_create_announcements_table.php' => '612860e30bd9d4e466c1a08de9dfb1211e79a627ad088631f24f4eca33def751',
@@ -147,16 +147,16 @@ return  [
   '143_enhance_notification_preferences_and_sounds.php' => 'c132932fb20c7685bebf98254dc3b0f35007236b7cb66bc93b32040873044fdd',
   '144_add_thread_versions_and_redirects.php' => '6ebc78306c6ccca6ac7e2c5aa867e66e8764ca0a2fb043bd293deff0344b32a0',
   '145_add_thread_subscription_levels.php' => '54e7b897edf9ce3343be1a90597b3bc7f3a0e0cdb8b58c1b1fd5aede52e1c716',
-  '146_add_thread_auto_close_and_scheduled_publication.php' => '8980ecd680b83fc8c58940edea0a6bf302c50a78964723738308e84061961021',
+  '146_add_thread_auto_close_and_scheduled_publication.php' => '57e35215dae70b88fcf077e41ef716c430dfddb71da6ad0bcb9cda2ded3481f3',
   '147_create_activity_items_projection_table.php' => 'fc2243b566cba054e66b3c4861162eaea115d4b5fcaefeb78aaa9ff92d024b4c',
-  '149_add_wiki_post_and_revision_fields.php' => 'eb3c440ab3b5494191ca61a5a72d40165c48f96d19f17eab847c0a9c6a01c829',
-  '150_create_thread_ratings_table.php' => 'b5a84b685b8f80d92d5343891004493baf03f39cfe024c476e61440cbb47996c',
+  '149_add_wiki_post_and_revision_fields.php' => 'eca45bfb059c6d4e04f888239471efb06723d195d245a3c24ff83129f6448762',
+  '150_create_thread_ratings_table.php' => '2a903ed137d4c5ebdadf1060d34793cecf1667e6fbf335c9dd086ce759792f87',
   '151_create_inbound_reply_tokens_and_idempotency.php' => 'bab274d371991b4a15645ea6f151ae9f0578ad7569051a89e9e8d38ebfb99bcb',
-  '152_add_content_format_to_threads_posts_drafts_revisions.php' => '1f552ad7beb4722dab3a717cbe2c136d286f5100d5b0b7edddf8a84e48dbd8be',
+  '152_add_content_format_to_threads_posts_drafts_revisions.php' => '7645966c3b224b5690557848a9c97ba7708d3ebda96eb0dcc91e9c0cb087bf15',
   '153_add_unique_index_to_polls_thread_id.php' => '297258b6b352d4d427a3d77bf13aa2240ac65bacbaf68ed18e6abb4d4d2980c4',
   '154_enhance_discovery_feed_sources_and_sessions.php' => '30530ad1e7b8cd70bce9bdf8121775c5b102e585801269a4e4d61194dcdfbfdc',
   '155_add_updated_at_to_translation_overrides.php' => '4e7f00f1958857e1094d2fa3e9a2ec7cb147a043d32e6aa75ceefbf138facb5f',
-  '156_update_feed_session_items_unique_index.php' => '70713255b7491c2f0f4b104d561ad014621446bba0fdd691b9969af5406f3a0e',
+  '156_update_feed_session_items_unique_index.php' => '8b0c2b57cbd41bd679ef09f20da06df9050bf9dbae790bdeb89cd2156e9faa5c',
   '157_add_targeted_performance_composite_indexes.php' => 'c7ac375043d08a42b3ed02de0aff870c070167876c49c80528240b008a5b2ef3',
   '158_create_continue_hub_tables_and_indexes.php' => '28716fa31d2f5e89278b780c64ad25d8d25223808ca454e91af7d608f46bc23d',
   '159_create_onboarding_progress_table.php' => '5b87eead61b146fa5617837d4dc75fc636fc6f55b28e6cad59cc42c5eb26fdbc',
@@ -164,7 +164,7 @@ return  [
   '161_create_guide_steps_and_user_progress_tables.php' => 'b79f280e1c8e482657682cf31382ddf44f63d3d82e959261d2dd41eba9e0a1bf',
   '162_enhance_outbox_envelope_and_consumer_deduplication.php' => 'b16850c43806e4211bd4a6dd1e576b393af7b49f51a739d65561f93ff1b940a6',
   '163_create_scheduler_leases_and_task_runs_tables.php' => 'bcae38974f2438df717b234d227f142f861c0dbbf3bdad0ccbe0edb755f6b94c',
-  '164_create_mail_template_system_tables.php' => 'b7914b3346e2c43dd7f18400492d7b0c1e1df96ab9968aa424caf3f6e47d5c60',
+  '164_create_mail_template_system_tables.php' => '7a480926ba43795623d7099d70111b8281cfd028be993583b988017f4299dd95',
   '165_create_seo_url_redirects_and_dynamic_cards.php' => '1d478cc50461fa4ae1ff2e9af10e8a14fbfac1a1b9fb3f272a384a6968f40045',
   '166_add_covering_performance_indexes.php' => '00325cf187ce48ee33d633b26cba951e60cbc8d47ba8d851bc471aca6c866151',
   '167_add_critical_system_and_tenant_indexes.php' => 'be4b844511ae7e3d70b0d0daf3f610136bfe6a397b37aef480ca5f95f38e3bbc',
@@ -181,10 +181,9 @@ return  [
   '178_add_homepage_showcase_to_categories_table.php' => '0836b177fc8d0d255eca24b00ef0362211260c8bcaaa34e09ee358d7e8f4e3a8',
   '179_enable_guest_content_creation_permissions.php' => '49748f28d8cbb9cef7ac78c464b2a7ea0094c52e73d790d859a24b11b8262340',
   '180_add_author_name_to_threads_and_posts_tables.php' => 'a4eabc5a2ba6606ab08b546259a5cc1f09ea2135c271251bb185493fbb7b4a42',
-  '181_migrate_extension_platform_v4.php' => '4953a390e0a2a1c073df45f6bb5c3d70f97961e53d785e724bbe945b2de86981',
-  '182_xenforo_denormalization_and_read_marking.php' => 'd6f31701e763538f70a465a2b5b46530d312bc5f38b28bfbdc2d355d8bee9c81',
-  '183_xenforo_secondary_roles_compiled_permissions_and_custom_fields.php' => 'bc7af7b9f344c5a4634f7775d5c2750280a2fcdcb7449e75a3b1ff0919bd0522',
+  '181_migrate_extension_platform_v4.php' => '0a6be37d586be60159baed3bb46fc791b7d77d38b07117e751fc304ad1a45217',
+  '182_xenforo_denormalization_and_read_marking.php' => '8c15e6ff2a7ab827ce44d50ef1fae8d40ddadcb8c34ab25ee37bb443ed31b0fc',
+  '183_xenforo_secondary_roles_compiled_permissions_and_custom_fields.php' => '9221adcd56bdeffc409a1465c224bf1b8109d12cfe0bac6f19fc7b5d3fb912a4',
   '184_xenforo_spam_cleaner_warning_actions_unfurl_and_upgrades.php' => 'ccc63b5bb6e693dca35d4e1fc890a84ac12fe79e5cd72873f3f7d5efe888c5cf',
   '185_drop_reconciled_legacy_shadow_tables.php' => 'a8af60d0701ff598c91362b28a888f710cf5e192da1abd626be35a532bb5cd6f',
-];
-
+);

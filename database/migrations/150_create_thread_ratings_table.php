@@ -38,5 +38,11 @@ return new class extends Migration {
     public function down(object $pdo): void
     {
         $this->dropTableIfExists($pdo, 'thread_ratings');
+
+        if ($this->hasTable($pdo, 'threads')) {
+            $this->dropColumn($pdo, 'threads', 'bayesian_rating');
+            $this->dropColumn($pdo, 'threads', 'rating_count');
+            $this->dropColumn($pdo, 'threads', 'rating_sum');
+        }
     }
 };

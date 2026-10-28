@@ -52,42 +52,42 @@ final class ManifestAuditCommand implements CommandInterface
         try {
             foreach ($sources as $source) {
                 foreach ($source->discover() as $manifest) {
-                if (!$manifest instanceof ExtensionManifest) {
-                    continue;
-                }
+                    if (!$manifest instanceof ExtensionManifest) {
+                        continue;
+                    }
 
-                $id = $manifest->getId();
+                    $id = $manifest->getId();
 
-                try {
-                    $validator->validate($manifest, $validatedIds);
-                    $validatedIds[] = $id;
-                    $manifests[$id] = $manifest;
-                } catch (Throwable $e) {
-                    $errors[] = $id . ': ' . $e->getMessage();
-                }
+                    try {
+                        $validator->validate($manifest, $validatedIds);
+                        $validatedIds[] = $id;
+                        $manifests[$id] = $manifest;
+                    } catch (Throwable $e) {
+                        $errors[] = $id . ': ' . $e->getMessage();
+                    }
 
-                $basePath = $manifest->getBasePath();
-                $resources = $manifest->getResources();
+                    $basePath = $manifest->getBasePath();
+                    $resources = $manifest->getResources();
 
-                foreach ($resources->getRoutes() as $entry) {
-                    $routeRel = is_array($entry) ? ($entry['path'] ?? '') : (string)$entry;
-                    if ($routeRel !== '') {
-                        $fullPath = $basePath . DIRECTORY_SEPARATOR . $routeRel;
-                        if (!file_exists($fullPath)) {
-                            $errors[] = $id . ': missing route file: ' . $routeRel;
+                    foreach ($resources->getRoutes() as $entry) {
+                        $routeRel = is_array($entry) ? ($entry['path'] ?? '') : (string)$entry;
+                        if ($routeRel !== '') {
+                            $fullPath = $basePath . DIRECTORY_SEPARATOR . $routeRel;
+                            if (!file_exists($fullPath)) {
+                                $errors[] = $id . ': missing route file: ' . $routeRel;
+                            }
                         }
                     }
-                }
 
-                foreach ($resources->getViews() as $entry) {
-                    $viewRel = is_array($entry) ? ($entry['path'] ?? '') : (string)$entry;
-                    if ($viewRel !== '') {
-                        $fullPath = $basePath . DIRECTORY_SEPARATOR . $viewRel;
-                        if (!is_dir($fullPath) && !file_exists($fullPath)) {
-                            $errors[] = $id . ': missing view path: ' . $viewRel;
+                    foreach ($resources->getViews() as $entry) {
+                        $viewRel = is_array($entry) ? ($entry['path'] ?? '') : (string)$entry;
+                        if ($viewRel !== '') {
+                            $fullPath = $basePath . DIRECTORY_SEPARATOR . $viewRel;
+                            if (!is_dir($fullPath) && !file_exists($fullPath)) {
+                                $errors[] = $id . ': missing view path: ' . $viewRel;
+                            }
                         }
                     }
-                }
                 }
             }
 

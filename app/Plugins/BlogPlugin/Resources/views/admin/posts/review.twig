@@ -42,6 +42,7 @@
             </div>
             <div class="p-4 space-y-4">
                 <form action="{{ sanitize(route('admin.blog.review.approve')) }}" method="POST" class="space-y-3">
+                    {{ csrf_field()|raw }}
                     <input type="hidden" name="post_id" value="{{ post.getId() }}" />
                     <input type="hidden" name="revision_id" value="{{ pendingRevision.getId() }}" />
                     <div class="flex items-center space-x-2">
@@ -57,6 +58,7 @@
                 </form>
 
                 <form action="{{ sanitize(route('admin.blog.review.reject')) }}" method="POST" class="space-y-3">
+                    {{ csrf_field()|raw }}
                     <input type="hidden" name="post_id" value="{{ post.getId() }}" />
                     <input type="hidden" name="revision_id" value="{{ pendingRevision.getId() }}" />
                     <div>

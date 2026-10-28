@@ -23,8 +23,7 @@ final class ThemePackageInstaller
         ?string $themesPath = null,
         ?ExtensionSecurityPolicy $securityPolicy = null,
         ?ThemePackageValidator $packageValidator = null
-    )
-    {
+    ) {
         $this->themesPath = $themesPath ?? \App\Core\Path::base('extensions/installed');
         $this->securityPolicy = $securityPolicy ?? ExtensionSecurityPolicy::fromConfig();
         $this->packageValidator = $packageValidator ?? new ThemePackageValidator(

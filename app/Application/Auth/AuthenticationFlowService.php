@@ -35,7 +35,6 @@ final class AuthenticationFlowService
         string $city = ''
     ): array {
         $identifier = trim($identifier);
-        $password = trim($password);
 
         if ($this->userRepository === null) {
             return [
@@ -46,7 +45,7 @@ final class AuthenticationFlowService
             ];
         }
 
-        if ($identifier === '' || $password === '') {
+        if ($identifier === '' || trim($password) === '') {
             return [
                 'status' => 'failed',
                 'message' => $this->trans('auth.login_failed'),

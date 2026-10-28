@@ -63,7 +63,7 @@ class BlogAuthorController
                     $rev = $this->revisionRepo->findById($revId);
                     $post->setCurrentRevision($rev);
                     $catIds = $this->revisionRepo->getCategoryIds($revId);
-                    $categories = array_values(array_filter(array_map(fn(int $cid) => $this->categoryService->getById($cid), $catIds)));
+                    $categories = array_values(array_filter(array_map(fn (int $cid) => $this->categoryService->getById($cid), $catIds)));
                     $post->setCategories($categories);
                 }
             }

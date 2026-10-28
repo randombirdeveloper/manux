@@ -69,6 +69,7 @@
                                 <td>{{ date('d.m.Y H:i', strtotime(comment.getCreatedAt())) }}</td>
                                 <td>
                                     <form action="{{ sanitize(route('admin.blog.comments.moderate')) }}" method="POST" class="flex items-center gap-1">
+                                        {{ csrf_field()|raw }}
                                         <input type="hidden" name="id" value="{{ comment.getId() }}" />
                                         {% if status.value != 'approved' %}
                                             <button type="submit" name="action" value="approve" class="btn btn--success btn--xs" title="{{ sanitize(__('blog.admin.approve')) }}">

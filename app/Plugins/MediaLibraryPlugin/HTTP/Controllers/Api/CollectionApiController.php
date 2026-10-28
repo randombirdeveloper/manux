@@ -205,9 +205,18 @@ class CollectionApiController
         }
     }
 
-    public function addItem(Psr7Request $request): Psr7Response { return $this->itemHandler->addItem($request); }
-    public function removeItem(Psr7Request $request): Psr7Response { return $this->itemHandler->removeItem($request); }
-    public function reorder(Psr7Request $request): Psr7Response { return $this->itemHandler->reorder($request); }
+    public function addItem(Psr7Request $request): Psr7Response
+    {
+        return $this->itemHandler->addItem($request);
+    }
+    public function removeItem(Psr7Request $request): Psr7Response
+    {
+        return $this->itemHandler->removeItem($request);
+    }
+    public function reorder(Psr7Request $request): Psr7Response
+    {
+        return $this->itemHandler->reorder($request);
+    }
 
     public function duplicate(Psr7Request $request): Psr7Response
     {

@@ -130,5 +130,3 @@ final class ImprovementPlanVerificationTest extends TestCase
         self::assertSame('', $html);
     }
 }
-
-

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Application\Contracts\PrincipalAuthorizationInterface;
+use App\Domain\Enums\SystemCapability;
 use App\Http\Psr7Response;
 use App\Moderation\Services\AppealService;
 use Psr\Http\Message\ServerRequestInterface;
@@ -11,11 +13,13 @@ use Psr\Http\Message\ServerRequestInterface;
 final class ModerationAppealApiController extends ApiController
 {
     private AppealService $appealService;
+    private ?PrincipalAuthorizationInterface $authorization;
 
-    public function __construct(?AppealService $appealService = null)
+    public function __construct(?AppealService $appealService = null, ?PrincipalAuthorizationInterface $authorization = null)
     {
         parent::__construct();
         $this->appealService = $appealService ?? app(AppealService::class);
+        $this->authorization = $authorization ?? ($appealService === null && \App\Core\Container::getInstance()->has(PrincipalAuthorizationInterface::class) ? app(PrincipalAuthorizationInterface::class) : null);
     }
 
     public function submit(ServerRequestInterface $request): Psr7Response
@@ -50,7 +54,10 @@ final class ModerationAppealApiController extends ApiController
 
     public function queue(ServerRequestInterface $request): Psr7Response
     {
-        $this->authenticatedUserId($request);
+        $userId = $this->authenticatedUserId($request);
+        if ($userId <= 0 || ($this->authorization !== null && !$this->authorization->allows($userId, SystemCapability::MODERATION_VIEW))) {
+            return $this->jsonError('errors.forbidden', 403);
+        }
         $tenantId = (string)($request->getAttribute('tenant_id') ?? 'default');
 
         $pending = $this->appealService->getPendingAppeals($tenantId);
@@ -62,6 +69,9 @@ final class ModerationAppealApiController extends ApiController
     public function review(ServerRequestInterface $request): Psr7Response
     {
         $moderatorId = $this->authenticatedUserId($request);
+        if ($moderatorId <= 0 || ($this->authorization !== null && !$this->authorization->allows($moderatorId, SystemCapability::MODERATE_ALL))) {
+            return $this->jsonError('errors.forbidden', 403);
+        }
         $tenantId = (string)($request->getAttribute('tenant_id') ?? 'default');
         $appealId = (int)($request->getAttribute('id') ?? 0);
         $body = (array)$request->getParsedBody();

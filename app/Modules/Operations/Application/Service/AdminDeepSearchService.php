@@ -34,7 +34,7 @@ final class AdminDeepSearchService
                 'raw_label' => $label,
                 'description' => $desc,
                 'group' => $group,
-                'url' => '/admin/settings?tab=' . rawurlencode($group) . '&highlight=' . rawurlencode((string)$key),
+                'url' => admin_url('settings?tab=' . rawurlencode($group) . '&highlight=' . rawurlencode((string)$key)),
                 'tab' => $group,
                 'focus_selector' => "[data-setting-key=\"{$key}\"], [name=\"{$key}\"]",
             ];
@@ -61,7 +61,7 @@ final class AdminDeepSearchService
                 'raw_label' => $label,
                 'description' => $desc,
                 'group' => $extensionId,
-                'url' => '/admin/extensions/' . rawurlencode($extensionId) . '/settings?highlight=' . rawurlencode((string)$key),
+                'url' => admin_url('extensions/' . rawurlencode($extensionId) . '/settings?highlight=' . rawurlencode((string)$key)),
                 'tab' => 'settings',
                 'focus_selector' => "[data-setting-key=\"{$fullKey}\"]",
             ];
@@ -112,7 +112,7 @@ final class AdminDeepSearchService
                 'raw_label' => $label,
                 'description' => is_array($meta) ? (string)($meta['description'] ?? $permKey) : $permKey,
                 'group' => $group,
-                'url' => '/admin/roles/permissions?highlight=' . rawurlencode($permKey),
+                'url' => admin_url('roles/permissions?highlight=' . rawurlencode($permKey)),
                 'tab' => $group,
                 'focus_selector' => "[data-permission-slug=\"{$permKey}\"]",
             ];
@@ -133,7 +133,7 @@ final class AdminDeepSearchService
                 'raw_label' => $name,
                 'description' => is_array($tpl) ? (string)($tpl['description'] ?? ('Template #' . $idx)) : 'Twig Template',
                 'group' => 'templates',
-                'url' => '/admin/themes/templates?file=' . rawurlencode($name),
+                'url' => admin_url('themes/templates?file=' . rawurlencode($name)),
                 'tab' => 'templates',
                 'focus_selector' => null,
             ];
@@ -156,7 +156,7 @@ final class AdminDeepSearchService
                 'raw_label' => $text,
                 'description' => $text,
                 'group' => $group,
-                'url' => '/admin/languages/phrases?search=' . rawurlencode($k),
+                'url' => admin_url('languages/phrases?search=' . rawurlencode($k)),
                 'tab' => $group,
                 'focus_selector' => "[data-phrase-key=\"{$k}\"]",
             ];
@@ -171,7 +171,7 @@ final class AdminDeepSearchService
             }
             $key = (string)($act['key'] ?? ('action_' . $idx));
             $title = (string)($act['title'] ?? $key);
-            $url = (string)($act['url'] ?? '/admin');
+            $url = (string)($act['url'] ?? admin_url());
             $this->entries['action:' . $key] = [
                 'type' => 'quick_action',
                 'key' => $key,

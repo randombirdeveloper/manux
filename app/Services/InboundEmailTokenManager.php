@@ -36,7 +36,7 @@ final class InboundEmailTokenManager
         $expiresAt = date('Y-m-d H:i:s', time() + ($ttlDays * 86400));
         $createdAt = date('Y-m-d H:i:s');
 
-        (new QueryBuilder())->table('inbound_reply_tokens')->insert([
+        (new QueryBuilder($this->entityManager->getConnection()))->table('inbound_reply_tokens')->insert([
             'tenant_id' => $tenantId,
             'token_hash' => $tokenHash,
             'user_id' => $userId,
@@ -54,7 +54,7 @@ final class InboundEmailTokenManager
         $tokenHash = hash('sha256', $token);
         $now = date('Y-m-d H:i:s');
 
-        $row = (new QueryBuilder())->table('inbound_reply_tokens')
+        $row = (new QueryBuilder($this->entityManager->getConnection()))->table('inbound_reply_tokens')
             ->where('tenant_id', '=', $tenantId)
             ->where('token_hash', '=', $tokenHash)
             ->whereNull('used_at')
@@ -66,14 +66,14 @@ final class InboundEmailTokenManager
 
     public function markUsed(int $tokenId): void
     {
-        (new QueryBuilder())->table('inbound_reply_tokens')
+        (new QueryBuilder($this->entityManager->getConnection()))->table('inbound_reply_tokens')
             ->where('id', '=', $tokenId)
             ->update(['used_at' => date('Y-m-d H:i:s')]);
     }
 
     public function revokeUserTokens(int $userId, string $tenantId = 'default'): void
     {
-        (new QueryBuilder())->table('inbound_reply_tokens')
+        (new QueryBuilder($this->entityManager->getConnection()))->table('inbound_reply_tokens')
             ->where('tenant_id', '=', $tenantId)
             ->where('user_id', '=', $userId)
             ->whereNull('used_at')
@@ -84,7 +84,7 @@ final class InboundEmailTokenManager
     {
         $messageHash = hash('sha256', $messageId);
 
-        $row = (new QueryBuilder())->table('inbound_email_idempotency')
+        $row = (new QueryBuilder($this->entityManager->getConnection()))->table('inbound_email_idempotency')
             ->where('tenant_id', '=', $tenantId)
             ->where('message_id_hash', '=', $messageHash)
             ->first();
@@ -96,7 +96,7 @@ final class InboundEmailTokenManager
     {
         $messageHash = hash('sha256', $messageId);
 
-        (new QueryBuilder())->table('inbound_email_idempotency')->insert([
+        (new QueryBuilder($this->entityManager->getConnection()))->table('inbound_email_idempotency')->insert([
             'tenant_id' => $tenantId,
             'message_id_hash' => $messageHash,
             'status' => $status,

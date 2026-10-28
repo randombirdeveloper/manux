@@ -46,7 +46,7 @@ class RateLimiterMiddleware implements MiddlewareInterface
 
         $tenantId = (string)($request->getAttribute('tenant_id') ?? (TenantContext::getCurrentTenant() ?? 'global'));
         $clientIp = $this->ipResolver->resolve($request);
-        $userId = $request->getAttribute('user_id');
+        $userId = $request->getAttribute('user_id') ?? ($_SESSION['user_id'] ?? null);
         $isAuthenticated = is_numeric($userId) && (int)$userId > 0;
         $roleId = $isAuthenticated ? $request->getAttribute('role_id') : null;
         if ($isAuthenticated && $roleId === null && isset($_SESSION['role_id'])) {
@@ -54,8 +54,8 @@ class RateLimiterMiddleware implements MiddlewareInterface
         }
         $identifier = $isAuthenticated ? "user_{$userId}" : "ip_{$clientIp}";
 
-        [$limit, $decay] = $this->resolveLimitsForPath($path, $roleId !== null ? (int)$roleId : null, $isAuthenticated);
-        $windowKey = 'rate_limit_sliding_' . $this->prefix . '_' . $tenantId . '_' . md5($identifier);
+        [$limit, $decay, $bucket] = $this->resolveLimitsForPath($path, $roleId !== null ? (int)$roleId : null, $isAuthenticated);
+        $windowKey = 'rate_limit_sliding_' . $this->prefix . '_' . $bucket . '_' . $tenantId . '_' . md5($identifier);
         $now = microtime(true);
         $timestamps = $this->getSlidingWindowHits($windowKey, $now, $decay);
 
@@ -101,44 +101,52 @@ class RateLimiterMiddleware implements MiddlewareInterface
 
     private function resolveLimitsForPath(string $path, ?int $roleId = null, bool $isAuthenticated = false): array
     {
-        $authPrefixes = [
+        if ($isAuthenticated && $roleId !== null) {
+            $role = \App\Domain\Enums\UserRole::tryFrom($roleId);
+            if ($role !== null && $role->isStaff()) {
+                return [max($this->maxAttempts, 5000), $this->decaySeconds, 'staff'];
+            }
+        }
+
+        $authPrefixes = array_values(array_unique(array_filter([
             '/api/auth',
             '/api/v1/auth',
             '/auth/',
-            '/login',
-            '/giris',
-            '/register',
-            '/kayit',
+            route_path('login', [], 'en'),
+            route_path('login', [], 'tr'),
+            route_path('login', [], 'de'),
+            route_path('register', [], 'en'),
+            route_path('register', [], 'tr'),
+            route_path('register', [], 'de'),
             '/password/',
             '/sifre-',
-            '/admin/login',
+            route_path('admin.login', [], 'en'),
+            route_path('admin.login', [], 'tr'),
+            route_path('admin.login', [], 'de'),
             '/yonetim/giris',
-        ];
+        ])));
         foreach ($authPrefixes as $authPrefix) {
             if ($path === rtrim($authPrefix, '/') || str_starts_with($path, $authPrefix)) {
-                return [min($this->maxAttempts, 10), 60];
+                return [min($this->maxAttempts, 10), 60, 'auth'];
             }
         }
 
         if ($isAuthenticated && $roleId !== null) {
             $role = \App\Domain\Enums\UserRole::tryFrom($roleId);
-            if ($role !== null && $role->isStaff()) {
-                return [max($this->maxAttempts, 5000), $this->decaySeconds];
-            }
             if ($role === \App\Domain\Enums\UserRole::VIP) {
-                return [max($this->maxAttempts, 300), $this->decaySeconds];
+                return [max($this->maxAttempts, 300), $this->decaySeconds, 'vip'];
             }
         }
 
         if (str_starts_with($path, '/api/')) {
-            return [min($this->maxAttempts, 120), $this->decaySeconds];
+            return [min($this->maxAttempts, 120), $this->decaySeconds, 'api'];
         }
 
         if ($isAuthenticated) {
-            return [max($this->maxAttempts, 120), $this->decaySeconds];
+            return [max($this->maxAttempts, 120), $this->decaySeconds, 'web'];
         }
 
-        return [$this->maxAttempts, $this->decaySeconds];
+        return [$this->maxAttempts, $this->decaySeconds, 'web'];
     }
 
     private function getSlidingWindowHits(string $key, float $now, int $decaySeconds): array

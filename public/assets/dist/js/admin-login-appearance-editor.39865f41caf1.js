@@ -58,6 +58,8 @@
         }
     }
 
+    const getCsrfToken = () => document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || form?.querySelector('input[name="_token"]')?.value || ''
+
     document.querySelectorAll('[data-tab-target]').forEach(btn => {
         btn.addEventListener('click', () => {
             const targetId = btn.dataset.tabTarget
@@ -103,7 +105,7 @@
             try {
                 const res = await fetch(form.action, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
                     body: JSON.stringify(getFormDataConfig())
                 })
                 const data = await res.json()
@@ -144,8 +146,8 @@
                     showCancelButton: true,
                     confirmButtonColor: '#eb1536',
                     cancelButtonColor: '#374151',
-                    confirmButtonText: deleteBtn.dataset.confirmBtn || '',
-                    cancelButtonText: deleteBtn.dataset.cancelBtn || ''
+                    confirmButtonText: btn.dataset.confirmBtn || '',
+                    cancelButtonText: btn.dataset.cancelBtn || ''
                 })
                 if (!result.isConfirmed) return
             }
@@ -153,7 +155,7 @@
             try {
                 const res = await fetch(deleteEndpoint, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
                     body: JSON.stringify({ url })
                 })
                 const data = await res.json()
@@ -231,7 +233,7 @@
         try {
             const res = await fetch(form?.dataset?.uploadUrl || '', {
                 method: 'POST',
-                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
                 body: formData
             })
             const data = await res.json()
@@ -283,7 +285,7 @@
             try {
                 const res = await fetch(resetEndpoint, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+                    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() }
                 })
                 const data = await res.json()
                 if (data.success) {

@@ -10,7 +10,11 @@ var STATIC_ASSETS = [
 self.addEventListener('install', function(event) {
     event.waitUntil(
         caches.open(CACHE_NAME).then(function(cache) {
-            return cache.addAll(STATIC_ASSETS);
+            return Promise.allSettled(
+                STATIC_ASSETS.map(function(asset) {
+                    return cache.add(asset);
+                })
+            );
         })
     );
     self.skipWaiting();
@@ -40,7 +44,10 @@ self.addEventListener('fetch', function(event) {
                 if (response) {
                     return response;
                 }
-                return caches.match('/');
+                if (event.request.mode === 'navigate') {
+                    return caches.match('/');
+                }
+                return new Response('', { status: 504 });
             });
         })
     );

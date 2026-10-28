@@ -28,13 +28,14 @@
         },
         "041_contract_personal_access_tokens_table.php": {
             "original_sha256": "5d7be8bb977d0c14b2239a15dd1b56e011c88b3bd3c53bf033131dbdc44c3731",
-            "transformed_sha256": "ee84f0842258409f8e119ae383fa680262df3212c9a3ac2c03bae1dbeaed5bc9",
+            "transformed_sha256": "3d9f2c09f036ebed3faa1033e63f97870b5d4c2f3ceae552b8ad160f1dd3b1db",
             "description": "Converted raw SQL table creation/drop and index operations to Migration createTable, dropTable, addIndex, and addUniqueIndex calls"
         },
         "156_update_feed_session_items_unique_index.php": {
             "original_sha256": "fd9f27c0d2a350a4656059c21efc0ff2acc71accfeaf2e27823edba25efb385c",
-            "transformed_sha256": "70713255b7491c2f0f4b104d561ad014621446bba0fdd691b9969af5406f3a0e",
+            "transformed_sha256": "8b0c2b57cbd41bd679ef09f20da06df9050bf9dbae790bdeb89cd2156e9faa5c",
             "description": "Converted raw SQL table creation/drop and index operations to Migration createTable, dropTable, addIndex, and addUniqueIndex calls"
         }
-    }
+    },
+    "entries": null
 }

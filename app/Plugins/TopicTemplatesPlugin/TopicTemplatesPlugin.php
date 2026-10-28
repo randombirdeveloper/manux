@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Plugins\TopicTemplatesPlugin;
 
-
 final class TopicTemplatesPlugin
 {
     public function getName(): string

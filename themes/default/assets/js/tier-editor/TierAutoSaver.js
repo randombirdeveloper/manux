@@ -72,18 +72,20 @@ export class TierAutoSaver {
       tiers: this.serializeTiers(),
     };
 
-    this.isSaving = true;
-
     const baseUrl = this.editor.dataset.saveUrl || '';
     if (!baseUrl) return;
 
+    this.isSaving = true;
+
     const url = tierListId ? `${baseUrl}/${tierListId}` : baseUrl;
     const method = tierListId ? 'PUT' : 'POST';
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
     fetch(url, {
       method: method,
       headers: {
         'Content-Type': 'application/json',
+        'X-CSRF-TOKEN': csrfToken,
       },
       body: JSON.stringify(payload),
     })

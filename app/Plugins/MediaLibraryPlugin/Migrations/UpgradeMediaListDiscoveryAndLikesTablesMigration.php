@@ -206,55 +206,7 @@ class UpgradeMediaListDiscoveryAndLikesTablesMigration extends Migration
             $likeStmt->execute(['tenant_id' => $tenantId, 'list_id' => $listId]);
             $likeCount = (int)$likeStmt->fetchColumn();
 
-            $upsertStmt = $conn->prepare("
-                INSERT INTO media_list_discovery_index (
-                    tenant_id, list_kind, list_id, owner_user_id, title, slug, description, visibility,
-                    cover_image_path, cover_entry_id, entries_count, anime_count, manga_count, like_count,
-                    created_at, updated_at
-                ) VALUES (
-                    :tenant_id, 'collection', :list_id, :owner_user_id, :title, :slug, :description, :visibility,
-                    :cover_image_path, :cover_entry_id, :entries_count, :anime_count, :manga_count, :like_count,
-                    :created_at, :updated_at
-                )
-                ON DUPLICATE KEY UPDATE
-                    title = VALUES(title),
-                    slug = VALUES(slug),
-                    description = VALUES(description),
-                    visibility = VALUES(visibility),
-                    cover_image_path = VALUES(cover_image_path),
-                    cover_entry_id = VALUES(cover_entry_id),
-                    entries_count = VALUES(entries_count),
-                    anime_count = VALUES(anime_count),
-                    manga_count = VALUES(manga_count),
-                    like_count = VALUES(like_count),
-                    updated_at = VALUES(updated_at)
-            ");
-
-            if ($this->driver($conn) === 'sqlite') {
-                $upsertStmt = $conn->prepare("
-                    INSERT INTO media_list_discovery_index (
-                        tenant_id, list_kind, list_id, owner_user_id, title, slug, description, visibility,
-                        cover_image_path, cover_entry_id, entries_count, anime_count, manga_count, like_count,
-                        created_at, updated_at
-                    ) VALUES (
-                        :tenant_id, 'collection', :list_id, :owner_user_id, :title, :slug, :description, :visibility,
-                        :cover_image_path, :cover_entry_id, :entries_count, :anime_count, :manga_count, :like_count,
-                        :created_at, :updated_at
-                    )
-                    ON CONFLICT(tenant_id, list_kind, list_id) DO UPDATE SET
-                        title = excluded.title,
-                        slug = excluded.slug,
-                        description = excluded.description,
-                        visibility = excluded.visibility,
-                        cover_image_path = excluded.cover_image_path,
-                        cover_entry_id = excluded.cover_entry_id,
-                        entries_count = excluded.entries_count,
-                        anime_count = excluded.anime_count,
-                        manga_count = excluded.manga_count,
-                        like_count = excluded.like_count,
-                        updated_at = excluded.updated_at
-                ");
-            }
+            $upsertStmt = $this->prepareDiscoveryUpsert($conn, 'collection');
 
             $upsertStmt->execute([
                 'tenant_id' => $tenantId,
@@ -354,55 +306,7 @@ class UpgradeMediaListDiscoveryAndLikesTablesMigration extends Migration
             $likeStmt->execute(['tenant_id' => $tenantId, 'list_id' => $listId]);
             $likeCount = (int)$likeStmt->fetchColumn();
 
-            $upsertStmt = $conn->prepare("
-                INSERT INTO media_list_discovery_index (
-                    tenant_id, list_kind, list_id, owner_user_id, title, slug, description, visibility,
-                    cover_image_path, cover_entry_id, entries_count, anime_count, manga_count, like_count,
-                    created_at, updated_at
-                ) VALUES (
-                    :tenant_id, 'tier', :list_id, :owner_user_id, :title, :slug, :description, :visibility,
-                    :cover_image_path, :cover_entry_id, :entries_count, :anime_count, :manga_count, :like_count,
-                    :created_at, :updated_at
-                )
-                ON DUPLICATE KEY UPDATE
-                    title = VALUES(title),
-                    slug = VALUES(slug),
-                    description = VALUES(description),
-                    visibility = VALUES(visibility),
-                    cover_image_path = VALUES(cover_image_path),
-                    cover_entry_id = VALUES(cover_entry_id),
-                    entries_count = VALUES(entries_count),
-                    anime_count = VALUES(anime_count),
-                    manga_count = VALUES(manga_count),
-                    like_count = VALUES(like_count),
-                    updated_at = VALUES(updated_at)
-            ");
-
-            if ($this->driver($conn) === 'sqlite') {
-                $upsertStmt = $conn->prepare("
-                    INSERT INTO media_list_discovery_index (
-                        tenant_id, list_kind, list_id, owner_user_id, title, slug, description, visibility,
-                        cover_image_path, cover_entry_id, entries_count, anime_count, manga_count, like_count,
-                        created_at, updated_at
-                    ) VALUES (
-                        :tenant_id, 'tier', :list_id, :owner_user_id, :title, :slug, :description, :visibility,
-                        :cover_image_path, :cover_entry_id, :entries_count, :anime_count, :manga_count, :like_count,
-                        :created_at, :updated_at
-                    )
-                    ON CONFLICT(tenant_id, list_kind, list_id) DO UPDATE SET
-                        title = excluded.title,
-                        slug = excluded.slug,
-                        description = excluded.description,
-                        visibility = excluded.visibility,
-                        cover_image_path = excluded.cover_image_path,
-                        cover_entry_id = excluded.cover_entry_id,
-                        entries_count = excluded.entries_count,
-                        anime_count = excluded.anime_count,
-                        manga_count = excluded.manga_count,
-                        like_count = excluded.like_count,
-                        updated_at = excluded.updated_at
-                ");
-            }
+            $upsertStmt = $this->prepareDiscoveryUpsert($conn, 'tier');
 
             $upsertStmt->execute([
                 'tenant_id' => $tenantId,
@@ -422,6 +326,59 @@ class UpgradeMediaListDiscoveryAndLikesTablesMigration extends Migration
                 'updated_at' => (string)$tierList['updated_at'],
             ]);
         }
+    }
+
+    private function prepareDiscoveryUpsert(PDO|MemoryPdo $conn, string $listKind): object
+    {
+        if ($this->driver($conn) === 'sqlite') {
+            return $conn->prepare("
+                INSERT INTO media_list_discovery_index (
+                    tenant_id, list_kind, list_id, owner_user_id, title, slug, description, visibility,
+                    cover_image_path, cover_entry_id, entries_count, anime_count, manga_count, like_count,
+                    created_at, updated_at
+                ) VALUES (
+                    :tenant_id, '{$listKind}', :list_id, :owner_user_id, :title, :slug, :description, :visibility,
+                    :cover_image_path, :cover_entry_id, :entries_count, :anime_count, :manga_count, :like_count,
+                    :created_at, :updated_at
+                )
+                ON CONFLICT(tenant_id, list_kind, list_id) DO UPDATE SET
+                    title = excluded.title,
+                    slug = excluded.slug,
+                    description = excluded.description,
+                    visibility = excluded.visibility,
+                    cover_image_path = excluded.cover_image_path,
+                    cover_entry_id = excluded.cover_entry_id,
+                    entries_count = excluded.entries_count,
+                    anime_count = excluded.anime_count,
+                    manga_count = excluded.manga_count,
+                    like_count = excluded.like_count,
+                    updated_at = excluded.updated_at
+            ");
+        }
+
+        return $conn->prepare("
+            INSERT INTO media_list_discovery_index (
+                tenant_id, list_kind, list_id, owner_user_id, title, slug, description, visibility,
+                cover_image_path, cover_entry_id, entries_count, anime_count, manga_count, like_count,
+                created_at, updated_at
+            ) VALUES (
+                :tenant_id, '{$listKind}', :list_id, :owner_user_id, :title, :slug, :description, :visibility,
+                :cover_image_path, :cover_entry_id, :entries_count, :anime_count, :manga_count, :like_count,
+                :created_at, :updated_at
+            )
+            ON DUPLICATE KEY UPDATE
+                title = VALUES(title),
+                slug = VALUES(slug),
+                description = VALUES(description),
+                visibility = VALUES(visibility),
+                cover_image_path = VALUES(cover_image_path),
+                cover_entry_id = VALUES(cover_entry_id),
+                entries_count = VALUES(entries_count),
+                anime_count = VALUES(anime_count),
+                manga_count = VALUES(manga_count),
+                like_count = VALUES(like_count),
+                updated_at = VALUES(updated_at)
+        ");
     }
 
     public function down(object $pdo): void

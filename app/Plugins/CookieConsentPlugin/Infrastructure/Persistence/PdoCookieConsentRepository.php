@@ -202,7 +202,7 @@ final class PdoCookieConsentRepository implements CookieConsentRepositoryInterfa
         return new ConsentRecord(
             tenantId: (string)($row['tenant_id'] ?? 'default'),
             consentToken: (string)($row['consent_token'] ?? ''),
-            userId: isset($row['user_id']) && $row['user_id'] !== null ? (int)$row['user_id'] : null,
+            userId: isset($row['user_id']) ? (int)$row['user_id'] : null,
             ipHash: (string)($row['ip_hash'] ?? ''),
             userAgent: (string)($row['user_agent'] ?? ''),
             policyVersion: (string)($row['policy_version'] ?? '1.0'),

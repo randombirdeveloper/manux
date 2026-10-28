@@ -206,6 +206,12 @@ FwIDAQAB
 
         $decoded = base64_decode($clean, true);
         if ($decoded !== false) {
+            if (strlen($decoded) === 44 && str_starts_with($decoded, "\x30\x2a\x30\x05\x06\x03\x2b\x65\x70\x03\x21\x00")) {
+                return substr($decoded, 12);
+            }
+            if (strlen($decoded) === 48 && str_starts_with($decoded, "\x30\x2e\x02\x01\x00\x30\x05\x06\x03\x2b\x65\x70\x04\x22\x04\x20")) {
+                return substr($decoded, 16);
+            }
             return $decoded;
         }
 
