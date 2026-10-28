@@ -241,6 +241,8 @@
   - **Ne İşe Yarar**: `performance:budget-check` komutu tarafından üretilen rota bazlı CSS/JS boyut ve bütçe doğrulama çıktısıdır.
 - **`docs/permission-matrix.json`** (2496 satır)
   - **Ne İşe Yarar**: Tüm rotaların gerektirdiği izinleri ve kimlik doğrulama şemalarını eşleyen yetki matrisi artefaktıdır (`RouteCatalogDriftTest` tarafından doğrulanır).
+- **`docs/screenshots/`**
+  - **Ne İşe Yarar**: `README.md` ve dokümantasyonda kullanılan forum anasayfası (`homepage.png`) ve yönetim paneli (`admin.png`) ekran görüntülerini tutar.
 
 #### `.github/`
 - **`.github/workflows/ci.yml`** (122 satır)

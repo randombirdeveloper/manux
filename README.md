@@ -23,6 +23,14 @@ Unlike legacy forum engines, Mangaforum enforces strict architectural boundaries
 
 ---
 
+## 📸 Visual Showcase
+
+| Community Discussion Hub & Category Stream | Admin Control & Authentication Wall |
+| :---: | :---: |
+| ![Forum Homepage](docs/screenshots/homepage.png) | ![Admin Panel](docs/screenshots/admin.png) |
+
+---
+
 ## 🏛️ System Architecture
 
 ### 1. Hexagonal Core & 9 Bounded Context Modules

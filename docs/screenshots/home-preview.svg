@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740" width="1200" height="740" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="740" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0a0e17"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="crimson" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+    <linearGradient id="purple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1f293d"/>
+      <stop offset="100%" stop-color="#141c2e"/>
+    </linearGradient>
+    <linearGradient id="heroGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#31102b"/>
+      <stop offset="50%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="versusGoku" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#ef4444"/>
+    </linearGradient>
+    <linearGradient id="versusSaitama" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Arka Plan -->
+  <rect width="1200" height="740" rx="16" fill="url(#bg)"/>
+
+  <!-- Üst Tarayıcı / Uygulama Başlığı -->
+  <rect x="0" y="0" width="1200" height="64" rx="16" fill="#070a10"/>
+  <circle cx="28" cy="32" r="7" fill="#ef4444"/>
+  <circle cx="50" cy="32" r="7" fill="#f59e0b"/>
+  <circle cx="72" cy="32" r="7" fill="#10b981"/>
+
+  <!-- Logo -->
+  <rect x="96" y="16" width="32" height="32" rx="8" fill="url(#crimson)"/>
+  <text x="105" y="38" fill="#ffffff" font-family="system-ui, sans-serif" font-size="16" font-weight="900">M</text>
+  <text x="136" y="37" fill="#ffffff" font-family="system-ui, sans-serif" font-size="15" font-weight="800" letter-spacing="0.5">MANGAFORUM</text>
+
+  <!-- Arama Çubuğu -->
+  <rect x="290" y="16" width="400" height="32" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="310" y="37" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="13">🔍 Manga, anime veya karakter ara (örn: One Piece, Gojo)...</text>
+
+  <!-- Sağ Kullanıcı Profili & Rozetler -->
+  <rect x="710" y="16" width="140" height="32" rx="8" fill="#1e1b4b" stroke="#4338ca"/>
+  <text x="724" y="37" fill="#a5b4fc" font-family="system-ui, sans-serif" font-size="12" font-weight="700">⚡ AniList: Senkron</text>
+
+  <rect x="860" y="16" width="150" height="32" rx="8" fill="#1e293b"/>
+  <text x="874" y="37" fill="#fbbf24" font-family="system-ui, sans-serif" font-size="12" font-weight="700">★ Lv.34 Otaku Master</text>
+
+  <rect x="1020" y="16" width="155" height="32" rx="8" fill="url(#crimson)"/>
+  <text x="1045" y="37" fill="#ffffff" font-family="system-ui, sans-serif" font-size="13" font-weight="700">+ Yeni Konu Aç</text>
+
+  <!-- İkinci Menü / Sekmeler -->
+  <rect x="32" y="78" width="1136" height="42" rx="10" fill="#0f172a" stroke="#1e293b"/>
+  <rect x="42" y="84" width="125" height="30" rx="6" fill="url(#crimson)"/>
+  <text x="56" y="104" fill="#ffffff" font-family="system-ui, sans-serif" font-size="13" font-weight="700">🔥 Keşfet (For You)</text>
+
+  <text x="190" y="104" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="13" font-weight="500">📖 Manga Tartışmaları</text>
+  <text x="360" y="104" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="13" font-weight="500">⚔️ Versus Arenası</text>
+  <text x="500" y="104" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="13" font-weight="500">📊 Tier Listeleri</text>
+  <text x="630" y="104" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="13" font-weight="500">🌸 Sonbahar 2026 Sezonu</text>
+  <text x="825" y="104" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="13" font-weight="500">🏆 Lider Tablosu</text>
+  <text x="965" y="104" fill="#f43f5e" font-family="system-ui, sans-serif" font-size="13" font-weight="600">🛍️ İtibar Mağazası</text>
+
+  <!-- SOL SÜTUN: Ana Akış (Width 740) -->
+  <!-- 1. Sezonluk Hero Banner -->
+  <rect x="32" y="132" width="740" height="115" rx="14" fill="url(#heroGrad)" stroke="#f43f5e" stroke-opacity="0.3"/>
+  <rect x="52" y="148" width="130" height="24" rx="6" fill="#be123c"/>
+  <text x="64" y="164" fill="#ffffff" font-family="system-ui, sans-serif" font-size="11" font-weight="800">🌸 HAFTALIK VİTRİN</text>
+  <text x="195" y="164" fill="#fda4af" font-family="system-ui, sans-serif" font-size="12">Geri Sayım: 2 Saat 15 Dakika Sonra Yayında</text>
+  <text x="52" y="200" fill="#ffffff" font-family="system-ui, sans-serif" font-size="18" font-weight="800">Chainsaw Man &amp; Dandadan Yeni Bölüm Canlı Tartışma Odası</text>
+  <text x="52" y="228" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="12">Otomatik açılan spoiler kalkanı aktif · 2,490 Otaku şu anda bu başlığı takip ediyor</text>
+
+  <!-- 2. Konu Kartı 1: One Piece Manga Teori -->
+  <rect x="32" y="260" width="740" height="225" rx="14" fill="url(#cardGrad)" stroke="#334155"/>
+  <!-- Rozetler -->
+  <rect x="52" y="278" width="110" height="24" rx="6" fill="#0284c7"/>
+  <text x="62" y="294" fill="#ffffff" font-family="system-ui, sans-serif" font-size="11" font-weight="700">#ONE-PIECE</text>
+  <rect x="170" y="278" width="85" height="24" rx="6" fill="#9333ea"/>
+  <text x="180" y="294" fill="#ffffff" font-family="system-ui, sans-serif" font-size="11" font-weight="700">#TEORİ</text>
+  <rect x="264" y="278" width="130" height="24" rx="6" fill="#475569"/>
+  <text x="274" y="294" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="11" font-weight="600">Bölüm 1125+ Spoiler</text>
+
+  <text x="415" y="294" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">@ZoroKing07 · 42 dakika önce · AniList 9.6/10</text>
+
+  <text x="52" y="332" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="17" font-weight="700">Elbaf Antik Devleri ve Güneş Tanrısı Nika Bağlantısı Analizi</text>
+  <text x="52" y="360" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="13">Son bölümde gördüğümüz gizemli antik silüetin taşıdığı hanedan arması, doğrudan 800 yıl önceki Void Century...</text>
+
+  <!-- Spoiler Gizleme Kalkanı Butonu -->
+  <rect x="52" y="388" width="310" height="34" rx="8" fill="#0f172a" stroke="#f43f5e"/>
+  <text x="68" y="410" fill="#fda4af" font-family="system-ui, sans-serif" font-size="12" font-weight="700">👁️ Spoiler İçeren 3 Manga Panelini Göster</text>
+
+  <!-- Etkileşim Butonları -->
+  <rect x="52" y="438" width="100" height="32" rx="8" fill="#1e293b"/>
+  <text x="68" y="459" fill="#f43f5e" font-family="system-ui, sans-serif" font-size="12" font-weight="700">🔥 348 Ateş</text>
+
+  <rect x="162" y="438" width="110" height="32" rx="8" fill="#1e293b"/>
+  <text x="178" y="459" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">💬 82 Yorum</text>
+
+  <rect x="282" y="438" width="110" height="32" rx="8" fill="#1e293b"/>
+  <text x="298" y="459" fill="#fbbf24" font-family="system-ui, sans-serif" font-size="12">⭐ Kaydet</text>
+
+  <rect x="402" y="438" width="120" height="32" rx="8" fill="#1e293b"/>
+  <text x="418" y="459" fill="#38bdf8" font-family="system-ui, sans-serif" font-size="12">↗ Paylaş</text>
+
+  <!-- 3. Konu Kartı 2: Tier List & Karakter Değerlendirmesi -->
+  <rect x="32" y="498" width="740" height="218" rx="14" fill="url(#cardGrad)" stroke="#334155"/>
+  <rect x="52" y="516" width="115" height="24" rx="6" fill="#10b981"/>
+  <text x="62" y="532" fill="#ffffff" font-family="system-ui, sans-serif" font-size="11" font-weight="700">#TIER-LIST</text>
+  <rect x="175" y="516" width="130" height="24" rx="6" fill="#e11d48"/>
+  <text x="185" y="532" fill="#ffffff" font-family="system-ui, sans-serif" font-size="11" font-weight="700">#JUJUTSU-KAISEN</text>
+  <text x="320" y="532" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">@GojoSatoruFan · 2 saat önce</text>
+
+  <text x="52" y="568" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="17" font-weight="700">Tüm Zamanların En Güçlü Özel Seviye Büyücüleri (Topluluk Oylaması)</text>
+  <text x="52" y="594" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="13">İnteraktif Tier List şablonu konuya eklenmiştir. Kendi sıralamanızı yapıp görsel olarak yorumlara ekleyebilirsiniz!</text>
+
+  <!-- Mini Tier Bar Önizlemesi -->
+  <rect x="52" y="618" width="696" height="38" rx="8" fill="#090d16" stroke="#1e293b"/>
+  <rect x="56" y="622" width="40" height="30" rx="6" fill="#ef4444"/>
+  <text x="70" y="642" fill="#ffffff" font-family="system-ui, sans-serif" font-size="14" font-weight="900">S</text>
+  <text x="108" y="642" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="12">Ryomen Sukuna · Gojo Satoru · Kenjaku</text>
+
+  <rect x="420" y="622" width="40" height="30" rx="6" fill="#f59e0b"/>
+  <text x="434" y="642" fill="#ffffff" font-family="system-ui, sans-serif" font-size="14" font-weight="900">A</text>
+  <text x="472" y="642" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="12">Yuta Okkotsu · Yuki Tsukumo</text>
+
+  <rect x="52" y="668" width="110" height="32" rx="8" fill="#1e293b"/>
+  <text x="68" y="689" fill="#f43f5e" font-family="system-ui, sans-serif" font-size="12" font-weight="700">❤️ 512 Beğeni</text>
+  <rect x="172" y="668" width="130" height="32" rx="8" fill="#1e293b"/>
+  <text x="188" y="689" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">📊 148 Sıralama</text>
+
+  <!-- SAĞ SÜTUN: Widget'lar (Width 364) -->
+  <!-- 1. Versus Arena Widget -->
+  <rect x="804" y="132" width="364" height="236" rx="14" fill="#0f172a" stroke="#e11d48" stroke-width="1.5"/>
+  <rect x="824" y="150" width="120" height="24" rx="6" fill="url(#crimson)"/>
+  <text x="834" y="166" fill="#ffffff" font-family="system-ui, sans-serif" font-size="11" font-weight="800">⚔️ VERSUS ARENA</text>
+  <text x="955" y="166" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11">Haftalık Düello #48</text>
+
+  <text x="824" y="200" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="800">Goku (Ultra Instinct) vs Saitama</text>
+  <text x="824" y="222" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">Toplam 14,890 Otaku oy kullandı</text>
+
+  <!-- Canlı Bar -->
+  <rect x="824" y="240" width="324" height="22" rx="8" fill="#1e293b"/>
+  <rect x="824" y="240" width="180" height="22" rx="8" fill="url(#versusGoku)"/>
+  <text x="836" y="256" fill="#ffffff" font-family="system-ui, sans-serif" font-size="11" font-weight="800">Goku: %56</text>
+  <text x="1065" y="256" fill="#ffffff" font-family="system-ui, sans-serif" font-size="11" font-weight="800">Saitama: %44</text>
+
+  <!-- Oy Verme Butonları -->
+  <rect x="824" y="278" width="155" height="34" rx="8" fill="url(#versusGoku)"/>
+  <text x="862" y="300" fill="#ffffff" font-family="system-ui, sans-serif" font-size="12" font-weight="800">⚡ Goku'ya Oy Ver</text>
+
+  <rect x="993" y="278" width="155" height="34" rx="8" fill="url(#versusSaitama)"/>
+  <text x="1025" y="300" fill="#ffffff" font-family="system-ui, sans-serif" font-size="12" font-weight="800">👊 Saitama'ya Oy Ver</text>
+
+  <text x="824" y="345" fill="#38bdf8" font-family="system-ui, sans-serif" font-size="12" font-weight="600">💬 Arenadaki 620 Tartışma Yorumunu İncele →</text>
+
+  <!-- 2. Otaku Liderlik Tablosu & Rozetler -->
+  <rect x="804" y="380" width="364" height="336" rx="14" fill="#0f172a" stroke="#1e293b"/>
+  <text x="824" y="410" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15" font-weight="800">🏆 Haftanın Otaku Liderleri</text>
+  <text x="1070" y="410" fill="#fbbf24" font-family="system-ui, sans-serif" font-size="12" font-weight="700">XP Tablosu</text>
+
+  <!-- 1. Sıra -->
+  <rect x="824" y="428" width="324" height="52" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.2"/>
+  <circle cx="848" cy="454" r="14" fill="#f59e0b"/>
+  <text x="844" y="459" fill="#000000" font-family="system-ui, sans-serif" font-size="13" font-weight="900">1</text>
+  <text x="872" y="448" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13" font-weight="700">@Renji_Abarai</text>
+  <text x="872" y="466" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11">👑 Bankai Ustası · Seviye 48</text>
+  <text x="1080" y="458" fill="#fbbf24" font-family="system-ui, sans-serif" font-size="12" font-weight="800">18.4K XP</text>
+
+  <!-- 2. Sıra -->
+  <rect x="824" y="488" width="324" height="52" rx="10" fill="#141c2e"/>
+  <circle cx="848" cy="514" r="14" fill="#94a3b8"/>
+  <text x="844" y="519" fill="#000000" font-family="system-ui, sans-serif" font-size="13" font-weight="900">2</text>
+  <text x="872" y="508" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13" font-weight="700">@Mikasa_Ackerman</text>
+  <text x="872" y="526" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11">⚔️ Titan Avcısı · Seviye 42</text>
+  <text x="1080" y="518" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12" font-weight="800">14.1K XP</text>
+
+  <!-- 3. Sıra -->
+  <rect x="824" y="548" width="324" height="52" rx="10" fill="#141c2e"/>
+  <circle cx="848" cy="574" r="14" fill="#b45309"/>
+  <text x="844" y="579" fill="#ffffff" font-family="system-ui, sans-serif" font-size="13" font-weight="900">3</text>
+  <text x="872" y="568" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13" font-weight="700">@Killua_Zoldyck</text>
+  <text x="872" y="586" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11">⚡ Godspeed · Seviye 39</text>
+  <text x="1080" y="578" fill="#d97706" font-family="system-ui, sans-serif" font-size="12" font-weight="800">11.8K XP</text>
+
+  <!-- İtibar Mağazası Çağrısı -->
+  <rect x="824" y="618" width="324" height="82" rx="10" fill="#1e1b4b" stroke="#6366f1"/>
+  <text x="840" y="642" fill="#c7d2fe" font-family="system-ui, sans-serif" font-size="13" font-weight="800">🛍️ İtibar Mağazasında Yeni Eşyalar!</text>
+  <text x="840" y="662" fill="#a5b4fc" font-family="system-ui, sans-serif" font-size="11">Animasyonlu Sharingan Çerçevesi &amp; VIP Unvanlar</text>
+  <rect x="840" y="672" width="130" height="22" rx="6" fill="#6366f1"/>
+  <text x="852" y="687" fill="#ffffff" font-family="system-ui, sans-serif" font-size="11" font-weight="700">Mağazayı Gez →</text>
+</svg>
