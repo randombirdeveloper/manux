@@ -25,9 +25,13 @@ Unlike legacy forum engines, Mangaforum enforces strict architectural boundaries
 
 ## 📸 Visual Showcase
 
-| Community Discussion Hub & Category Stream | Admin Control & Authentication Wall |
+### Community Discussion Hub & Category Stream
+![Forum Homepage](docs/screenshots/homepage.png)
+
+### Administration Control Center
+| Administration Dashboard & Metric Overview | Admin Security Wall & Theme Customizer |
 | :---: | :---: |
-| ![Forum Homepage](docs/screenshots/homepage.png) | ![Admin Panel](docs/screenshots/admin.png) |
+| ![Admin Dashboard](docs/screenshots/admin-dashboard.png) | ![Admin Login Wall](docs/screenshots/admin.png) |
 
 ---
 

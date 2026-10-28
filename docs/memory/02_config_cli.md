@@ -242,7 +242,7 @@
 - **`docs/permission-matrix.json`** (2496 satır)
   - **Ne İşe Yarar**: Tüm rotaların gerektirdiği izinleri ve kimlik doğrulama şemalarını eşleyen yetki matrisi artefaktıdır (`RouteCatalogDriftTest` tarafından doğrulanır).
 - **`docs/screenshots/`**
-  - **Ne İşe Yarar**: `README.md` ve dokümantasyonda kullanılan forum anasayfası (`homepage.png`) ve yönetim paneli (`admin.png`) ekran görüntülerini tutar.
+  - **Ne İşe Yarar**: `README.md` ve dokümantasyonda kullanılan forum anasayfası (`homepage.png`), yönetim paneli anasayfası (`admin-dashboard.png`) ve admin giriş duvarı (`admin.png`) ekran görüntülerini tutar.
 
 #### `.github/`
 - **`.github/workflows/ci.yml`** (122 satır)

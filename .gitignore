@@ -21,6 +21,7 @@
 /storage/phpstan/
 /storage/implementation-snapshots/
 /tests/storage/*
+/public/storage/
 /public/assets/uploads/*
 !/public/assets/uploads/.gitkeep
 /node_modules/
